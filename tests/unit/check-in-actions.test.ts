@@ -30,10 +30,10 @@ describe("respondToCheckInAction", () => {
     expect(res).toEqual({ success: true, easedSessions: 3 });
   });
 
-  it("maps FailedPrecondition to the expired message", async () => {
+  it("maps FailedPrecondition to the unavailable message", async () => {
     mockRespond.mockRejectedValue(new ConnectError("expired", Code.FailedPrecondition));
     const res = await respondToCheckInAction("ci-1", "KEEP");
-    expect(res).toEqual({ success: false, message: "This suggestion has expired." });
+    expect(res).toEqual({ success: false, message: "This suggestion is no longer available." });
   });
 
   it("maps other errors to a generic failure message", async () => {
@@ -42,6 +42,25 @@ describe("respondToCheckInAction", () => {
     expect(res).toEqual({
       success: false,
       message: "Could not save your answer. Please try again.",
+    });
+  });
+
+  it("passes MOVE with the target weekday", async () => {
+    mockRespond.mockResolvedValue({ easedSessions: 0 });
+    await respondToCheckInAction("ci-2", "MOVE", 5);
+    expect(mockRespond).toHaveBeenCalledWith({
+      checkInId: "ci-2",
+      choice: CheckInChoice.MOVE_SLOT,
+      moveTo: 5,
+    });
+  });
+
+  it("maps REMOVE to REMOVE_SLOT", async () => {
+    mockRespond.mockResolvedValue({ easedSessions: 0 });
+    await respondToCheckInAction("ci-2", "REMOVE");
+    expect(mockRespond).toHaveBeenCalledWith({
+      checkInId: "ci-2",
+      choice: CheckInChoice.REMOVE_SLOT,
     });
   });
 });

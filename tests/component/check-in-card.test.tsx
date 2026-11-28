@@ -83,14 +83,112 @@ describe("CheckInCard", () => {
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-1", "KEEP"));
   });
 
-  it("shows expired message on failure", async () => {
+  it("shows unavailable message on failure", async () => {
     vi.mocked(respondToCheckInAction).mockResolvedValue({
       success: false,
-      message: "This suggestion has expired.",
+      message: "This suggestion is no longer available.",
     });
     render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Ease me back in" }));
-    await waitFor(() => expect(toast.error).toHaveBeenCalledWith("This suggestion has expired."));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("This suggestion is no longer available."),
+    );
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+});
+
+const stuck: Extract<CheckInView, { kind: "STUCK_SLOT" }> = {
+  id: "ci-2",
+  kind: "STUCK_SLOT",
+  missedDates: ["Wed 4 Nov", "Wed 11 Nov", "Wed 18 Nov"],
+  day: "Wednesday",
+  time: "17:30–19:00",
+  moveOptions: [1, 2, 4],
+  canRemove: true,
+};
+
+describe("CheckInCard stuck slot", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(respondToCheckInAction).mockResolvedValue({ success: true });
+  });
+
+  it.each([
+    ["MOTIVATIONAL", "Wednesdays don't seem to work for you. Want to move that session?"],
+    ["STRICT", "You've missed Wednesday three weeks running. Let's fix the schedule."],
+    [
+      "SCIENTIFIC",
+      "Three missed Wednesday sessions in a row point to a schedule conflict. Moving the slot keeps your training consistent.",
+    ],
+  ])("renders the %s headline", (style, headline) => {
+    render(<CheckInCard checkIn={stuck} coachStyle={style} />);
+    expect(screen.getByText(headline)).toBeTruthy();
+    expect(
+      screen.getByText("Missed Wednesday 17:30–19:00: Wed 4 Nov, Wed 11 Nov, Wed 18 Nov"),
+    ).toBeTruthy();
+    expect(screen.getByText("Same time: 17:30–19:00")).toBeTruthy();
+    expect(screen.getByText("Your schedule only changes if you agree.")).toBeTruthy();
+  });
+
+  it("renders a chip per move option only", () => {
+    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Mon", "Tue", "Thu"]);
+  });
+
+  it("hides the move row without options", () => {
+    render(<CheckInCard checkIn={{ ...stuck, moveOptions: [] }} coachStyle="STRICT" />);
+    expect(screen.queryByText("Move to:")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Move session" })).toBeNull();
+  });
+
+  it("disables Move session until a chip is picked, then sends MOVE", async () => {
+    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    const move = screen.getByRole("button", { name: "Move session" }) as HTMLButtonElement;
+    expect(move.disabled).toBe(true);
+    fireEvent.click(screen.getByRole("radio", { name: "Thu" }));
+    expect(move.disabled).toBe(false);
+    fireEvent.click(move);
+    await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "MOVE", 4));
+    expect(toast.success).toHaveBeenCalledWith("Moved to Thursday. Your plan is being updated.");
+    expect(mockRefresh).toHaveBeenCalled();
+  });
+
+  it("removes the slot with a toast", async () => {
+    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    fireEvent.click(screen.getByRole("button", { name: "Remove Wednesday" }));
+    await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "REMOVE"));
+    expect(toast.success).toHaveBeenCalledWith(
+      "Removed Wednesday from your schedule. Your plan is being updated.",
+    );
+  });
+
+  it("hides Remove when it is not allowed", () => {
+    render(<CheckInCard checkIn={{ ...stuck, canRemove: false }} coachStyle="STRICT" />);
+    expect(screen.queryByRole("button", { name: "Remove Wednesday" })).toBeNull();
+  });
+
+  it("keep and close both send KEEP without a toast", async () => {
+    const { unmount } = render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    fireEvent.click(screen.getByRole("button", { name: "Keep my schedule" }));
+    await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "KEEP"));
+    unmount();
+    vi.mocked(respondToCheckInAction).mockClear();
+    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "KEEP"));
+    expect(toast.success).not.toHaveBeenCalled();
+  });
+
+  it("toasts the action's message when the check-in is gone", async () => {
+    vi.mocked(respondToCheckInAction).mockResolvedValue({
+      success: false,
+      message: "This suggestion is no longer available.",
+    });
+    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    fireEvent.click(screen.getByRole("button", { name: "Keep my schedule" }));
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith("This suggestion is no longer available."),
+    );
     expect(mockRefresh).toHaveBeenCalled();
   });
 });

@@ -20,4 +20,11 @@ describe("checkInCopy", () => {
   it("accepts a differently cased style", () => {
     expect(checkInCopy("MISSED_STREAK", "Strict").headline).toContain("Three sessions missed");
   });
+
+  it("words the stuck-slot headline with the day", () => {
+    expect(checkInCopy("STUCK_SLOT", "MOTIVATIONAL", "Wednesday").headline).toBe(
+      "Wednesdays don't seem to work for you. Want to move that session?",
+    );
+    expect(checkInCopy("STUCK_SLOT", "unknown", "Monday").headline).toContain("Mondays");
+  });
 });
