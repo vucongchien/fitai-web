@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
+import { CheckInCard } from "@/features/check-in/ui/check-in-card";
 import type { HomePageData } from "@/features/home/model/home-page.types";
 import { CoachNote } from "@/features/home/ui/coach-note";
 import { EvidenceSection } from "@/features/home/ui/evidence-section";
@@ -44,6 +45,10 @@ export function HomeView({ data }: HomeViewProps) {
 
   return (
     <div className="home-container space-y-6 px-5 sm:px-6 pb-8 bg-white">
+      {data.checkIn ? (
+        <CheckInCard checkIn={data.checkIn} coachStyle={data.coachStyle ?? ""} />
+      ) : null}
+
       {/* Realtime AI Plan Adjustment Banner (Real Data 100%) */}
       <AIAdjustmentBanner />
 

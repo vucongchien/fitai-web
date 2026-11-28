@@ -1,3 +1,5 @@
+import type { CheckInView } from "@/features/check-in/model/check-in.types";
+
 export type TodayItemCategory = "meal" | "snack" | "workout";
 
 export type SessionStatus = "complete" | "next" | "planned" | "rest" | "skipped";
@@ -68,6 +70,8 @@ export interface HomePageData {
     coins: number;
   };
   coachNote: string | null;
+  checkIn?: CheckInView;
+  coachStyle?: string;
   userName?: string;
   profileCompletionRate: number;
   missingFields?: string[];
