@@ -8,7 +8,7 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 
 1. [Admin Exercise Service Unit Tests (`tests/unit/admin-exercise-service.test.ts`)](#1-admin-exercise-service-unit-tests)
 2. [Admin User Service Unit Tests (`tests/unit/admin-user-service.test.ts`)](#2-admin-user-service-unit-tests)
-3. [Admin UI Component Tests (`tests/components/admin-table.test.tsx`)](#3-admin-ui-component-tests)
+3. [Admin UI Component Tests (`tests/component/admin-table.test.tsx`)](#3-admin-ui-component-tests)
 
 ---
 
@@ -55,7 +55,7 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 
 ## 3. Admin UI Component Tests
 
-- **File**: `tests/components/admin-table.test.tsx`
+- **File**: `tests/component/admin-table.test.tsx`
 - **Mục tiêu**: Kiểm tra việc render của Admin Table với các trạng thái Loading, Empty, Error và Data.
 
 ### Kịch bản chi tiết:
@@ -65,3 +65,4 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
    - [x] Hiển thị Skeleton Loading khi đang tải dữ liệu.
    - [x] Hiển thị Empty State khi danh sách trả về rỗng.
    - [x] Trigger callback nạp trang tiếp theo khi element Sentinel đi vào viewport.
+   - [x] Do not trigger another page while the sentinel remains in the viewport after a page load; wait for it to leave and re-enter.
