@@ -10,7 +10,7 @@ export async function cancelActiveSessionAction(
 ): Promise<CancelActiveSessionResult> {
   const accessToken = await getAccessToken();
   if (!accessToken) {
-    return { ok: false, message: "Phiên đăng nhập đã hết hạn." };
+    return { ok: false, message: "Your session has expired. Please sign in again." };
   }
 
   try {
@@ -18,6 +18,6 @@ export async function cancelActiveSessionAction(
     return { ok: true };
   } catch (error) {
     console.warn("[cancelActiveSessionAction] abort failed:", error);
-    return { ok: false, message: "Không thể hủy buổi tập. Vui lòng thử lại." };
+    return { ok: false, message: "We couldn't cancel that workout. Please try again." };
   }
 }

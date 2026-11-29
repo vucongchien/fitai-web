@@ -1,14 +1,16 @@
 "use client";
 
+import { Timer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 import { cancelActiveSessionAction } from "@/features/roadmap/server/cancel-active-session-action";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface ActiveSessionConflictBannerProps {
   sessionId: string;
-  planId: string;
   continueHref: string;
 }
 
@@ -17,10 +19,12 @@ export function ActiveSessionConflictBanner({
   continueHref,
 }: ActiveSessionConflictBannerProps) {
   const router = useRouter();
+  const titleId = useId();
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleCancel() {
+    setError(null);
     startTransition(async () => {
       const result = await cancelActiveSessionAction(sessionId);
       if (result.ok) {
@@ -33,20 +37,38 @@ export function ActiveSessionConflictBanner({
 
   return (
     <section
-      role="alert"
-      className="rounded-[var(--radius-card)] border border-[var(--color-border)] p-4"
+      aria-labelledby={titleId}
+      className="mb-4 w-full rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-[var(--color-text)]"
     >
-      <h2 className="text-base font-semibold">Bạn đang có một buổi tập chưa kết thúc</h2>
-      <div className="mt-3 flex flex-wrap gap-2">
-        <Link href={continueHref} className="btn-primary">
-          Tiếp tục buổi đang mở
-        </Link>
-        <button type="button" onClick={handleCancel} disabled={isPending} className="btn-secondary">
-          Hủy buổi đó
-        </button>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="shrink-0 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 text-[var(--color-action)]">
+            <Timer aria-hidden="true" className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 id={titleId} className="text-sm font-semibold">
+              You have a workout in progress
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-sm">
+              Continue it, or cancel it to start this one.
+            </p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Link
+            href={continueHref}
+            className={buttonVariants({ variant: "primary" })}
+            transitionTypes={NAV_FORWARD}
+          >
+            <span className="ui-button__label">Continue workout</span>
+          </Link>
+          <Button variant="secondary" onClick={handleCancel} loading={isPending}>
+            Cancel it
+          </Button>
+        </div>
       </div>
       {error ? (
-        <p className="mt-3 text-sm text-[var(--color-danger)]" aria-live="polite">
+        <p role="alert" className="mt-3 text-sm text-[var(--color-danger)]">
           {error}
         </p>
       ) : null}

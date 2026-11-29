@@ -1,11 +1,10 @@
 import { Suspense } from "react";
 
 import { getRoadmapPageData } from "@/features/roadmap/server/get-roadmap-page-data";
-import { ActiveSessionConflictBanner } from "@/features/roadmap/ui/active-session-conflict-banner";
+import { ActiveSessionConflictSlot } from "@/features/roadmap/ui/active-session-conflict-slot";
 import { RoadmapView } from "@/features/roadmap/ui/roadmap-view";
 import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout-stats-data";
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
-import { getActiveWorkoutSession } from "@/features/workout/server/workout-actions";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Workout" };
@@ -18,34 +17,6 @@ async function WorkoutStatsContent({ children }: { children?: React.ReactNode })
 async function RoadmapContent() {
   const data = await getRoadmapPageData();
   return <RoadmapView data={data} />;
-}
-
-async function ActiveSessionConflictContent({
-  searchParams,
-}: {
-  searchParams: Promise<{ conflict?: string }>;
-}) {
-  const { conflict } = await searchParams;
-  if (conflict !== "active_session") {
-    return null;
-  }
-
-  const state = await getActiveWorkoutSession();
-  if (state.status === "active") {
-    return (
-      <ActiveSessionConflictBanner
-        sessionId={state.sessionId}
-        planId={state.planId}
-        continueHref={`/workouts/live/${state.planId}`}
-      />
-    );
-  }
-  if (state.status === "error") {
-    return (
-      <output className="mb-4 block text-sm text-[var(--color-danger)]">{state.message}</output>
-    );
-  }
-  return null;
 }
 
 function StatsSkeleton() {
@@ -85,7 +56,7 @@ export default function RoadmapPage({
 
       <div className="px-5 sm:px-6 pb-8 bg-white">
         <Suspense fallback={null}>
-          <ActiveSessionConflictContent searchParams={searchParams} />
+          <ActiveSessionConflictSlot searchParams={searchParams} />
         </Suspense>
         <Suspense fallback={STATS_FALLBACK}>
           <WorkoutStatsContent>

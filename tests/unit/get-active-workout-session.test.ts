@@ -8,20 +8,15 @@ const mocks = vi.hoisted(() => ({
 vi.mock("server-only", () => ({}));
 vi.mock("@/shared/auth/session", () => ({
   getAccessToken: mocks.getAccessToken,
-  getAuthenticatedUserId: vi.fn(),
 }));
 vi.mock("@/shared/api/server/transport", () => ({
   createServerTransport: vi.fn(() => ({})),
 }));
-vi.mock("@connectrpc/connect", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@connectrpc/connect")>()),
-  createClient: () => ({
-    getActiveWorkoutSession: mocks.getActiveWorkoutSession,
-    abortWorkoutSession: vi.fn(),
-  }),
+vi.mock("@connectrpc/connect", () => ({
+  createClient: () => ({ getActiveWorkoutSession: mocks.getActiveWorkoutSession }),
 }));
 
-import { getActiveWorkoutSession } from "@/features/workout/server/workout-actions";
+import { getActiveWorkoutSession } from "@/features/workout/server/get-active-workout-session";
 
 afterEach(() => {
   vi.clearAllMocks();
@@ -35,23 +30,16 @@ describe("getActiveWorkoutSession", () => {
     await expect(getActiveWorkoutSession()).resolves.toEqual({ status: "none" });
   });
 
-  it("returns the active session with its start time", async () => {
+  it("returns the active session ids", async () => {
     mocks.getAccessToken.mockResolvedValue("token");
     mocks.getActiveWorkoutSession.mockResolvedValue({
-      session: {
-        sessionId: "session-1",
-        planId: "plan-1",
-        startedAt: { seconds: BigInt(1_700_000_000), nanos: 0 },
-      },
+      session: { sessionId: "session-1", planId: "plan-1" },
     });
 
-    const result = await getActiveWorkoutSession();
-
-    expect(result).toEqual({
+    await expect(getActiveWorkoutSession()).resolves.toEqual({
       status: "active",
       sessionId: "session-1",
       planId: "plan-1",
-      startedAt: new Date(1_700_000_000 * 1000),
     });
   });
 
