@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import type { ActivityFeedVM } from "../model/social.types";
@@ -26,7 +27,9 @@ export function CommunityView({
   const [activeTab, setActiveTab] = useState<FeedTab>("all");
   const [followingFeed, setFollowingFeed] = useState<ActivityFeedVM | null>(null);
   const [loadingFollowing, setLoadingFollowing] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const searchOpen = searchParams.get("search") === "posts";
 
   const handleTabChange = async (tab: FeedTab) => {
     if (tab === activeTab) return;
@@ -44,57 +47,63 @@ export function CommunityView({
   };
 
   const tabBar = (
-    <div
-      role="tablist"
-      aria-label="Community feed filter"
-      className="grid grid-cols-2 border-b border-neutral-100 bg-white"
-    >
-      <button
-        type="button"
-        role="tab"
-        aria-selected={activeTab === "all"}
-        onClick={() => handleTabChange("all")}
-        className={[
-          "relative py-3 text-sm font-semibold transition-colors cursor-pointer",
-          activeTab === "all" ? "text-neutral-900" : "text-neutral-400 hover:text-neutral-600",
-        ].join(" ")}
+    <div className="flex items-stretch border-b border-neutral-100 bg-white">
+      <div
+        role="tablist"
+        aria-label="Community feed filter"
+        className="grid min-w-0 flex-1 grid-cols-2"
       >
-        For You
-        {activeTab === "all" && (
-          <span className="absolute bottom-0 left-1/4 right-1/4 h-[2px] rounded-full bg-neutral-900" />
-        )}
-      </button>
-      <button
-        type="button"
-        role="tab"
-        aria-selected={activeTab === "following"}
-        onClick={() => handleTabChange("following")}
-        className={[
-          "relative py-3 text-sm font-semibold transition-colors cursor-pointer",
-          activeTab === "following"
-            ? "text-neutral-900"
-            : "text-neutral-400 hover:text-neutral-600",
-        ].join(" ")}
-      >
-        Following
-        {activeTab === "following" && (
-          <span className="absolute bottom-0 left-1/4 right-1/4 h-[2px] rounded-full bg-neutral-900" />
-        )}
-      </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "all"}
+          onClick={() => handleTabChange("all")}
+          className={[
+            "relative min-h-12 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-action",
+            activeTab === "all" ? "text-neutral-900" : "text-neutral-500 hover:text-neutral-800",
+          ].join(" ")}
+        >
+          For You
+          {activeTab === "all" && (
+            <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-t-full bg-action" />
+          )}
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "following"}
+          onClick={() => handleTabChange("following")}
+          className={[
+            "relative min-h-12 text-sm font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-action",
+            activeTab === "following"
+              ? "text-neutral-900"
+              : "text-neutral-500 hover:text-neutral-800",
+          ].join(" ")}
+        >
+          Following
+          {activeTab === "following" && (
+            <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-t-full bg-action" />
+          )}
+        </button>
+      </div>
     </div>
   );
 
   const header = (
-    <div className="px-5 sm:px-6 pt-5 pb-3 border-b border-neutral-100 bg-white flex items-center justify-between">
-      <h1 className="text-[17px] font-bold text-neutral-900 tracking-tight">For you</h1>
-      <button
-        type="button"
-        onClick={() => setSearchOpen(true)}
-        aria-label="Search posts"
-        className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <Search size={20} aria-hidden="true" />
-      </button>
+    <div className="bg-white md:flex md:min-h-16 md:items-center md:justify-between md:px-6 md:pt-2">
+      <h1 className="sr-only md:not-sr-only md:text-xl md:font-bold md:text-neutral-900 md:tracking-tight">
+        Community
+      </h1>
+      {!searchOpen && (
+        <button
+          type="button"
+          onClick={() => router.push("/community?search=posts")}
+          aria-label="Search posts"
+          className="hidden h-12 w-12 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action md:flex"
+        >
+          <Search size={20} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 
@@ -102,7 +111,7 @@ export function CommunityView({
     return (
       <>
         {header}
-        <PostSearch onClose={() => setSearchOpen(false)} currentUserId={currentUserId} />
+        <PostSearch onClose={() => router.replace("/community")} currentUserId={currentUserId} />
       </>
     );
   }

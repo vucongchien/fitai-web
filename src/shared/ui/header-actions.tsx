@@ -3,12 +3,14 @@
 import { Bell, Search } from "lucide-react";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
+import type { ReactNode } from "react";
 
 import { listNotificationsAction } from "@/features/notification/server/notification-actions";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface HeaderActionsProps {
   hasNotifications?: boolean;
+  search?: ReactNode;
 }
 
 class NotificationBadgeStore {
@@ -46,7 +48,7 @@ class NotificationBadgeStore {
 
 export const notificationBadgeStore = new NotificationBadgeStore();
 
-export function HeaderActions({ hasNotifications }: HeaderActionsProps) {
+export function HeaderActions({ hasNotifications, search }: HeaderActionsProps) {
   const storeUnread = useSyncExternalStore(
     notificationBadgeStore.subscribe,
     notificationBadgeStore.getSnapshot,
@@ -58,14 +60,18 @@ export function HeaderActions({ hasNotifications }: HeaderActionsProps) {
 
   return (
     <div className="header-actions">
-      <Link
-        aria-label="Search exercises"
-        className="header-actions__button"
-        href="/search"
-        transitionTypes={NAV_FORWARD}
-      >
-        <Search aria-hidden="true" size={18} strokeWidth={2} />
-      </Link>
+      {search === undefined ? (
+        <Link
+          aria-label="Search exercises"
+          className="header-actions__button"
+          href="/search"
+          transitionTypes={NAV_FORWARD}
+        >
+          <Search aria-hidden="true" size={18} strokeWidth={2} />
+        </Link>
+      ) : (
+        search
+      )}
       <Link
         aria-label={unreadState ? "Notifications, unread items available" : "Notifications"}
         className="header-actions__button"
