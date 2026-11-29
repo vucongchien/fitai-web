@@ -21,12 +21,6 @@ import {
   normaliseFrameRgb01,
 } from "@/features/workout/domain/onnx-decode";
 import {
-  CandidateTarget,
-  IoUTracker,
-  normalizeL2,
-  UserTargetTracker,
-} from "@/features/workout/domain/target-tracker";
-import {
   calibrationDistance,
   calibrationHint,
   calibrationLighting,
@@ -37,6 +31,12 @@ import type { Keypoint, Pose } from "@/features/workout/domain/pose-metrics";
 import { parseMotionRule } from "@/features/workout/domain/rule-parser";
 import { freshAccumulator, summarise } from "@/features/workout/domain/set-telemetry";
 import type { Accumulator } from "@/features/workout/domain/set-telemetry";
+import {
+  CandidateTarget,
+  IoUTracker,
+  normalizeL2,
+  UserTargetTracker,
+} from "@/features/workout/domain/target-tracker";
 import type {
   InferenceMode,
   InferenceRequest,
