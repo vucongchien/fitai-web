@@ -15,12 +15,17 @@ import { PoseFilter } from "@/features/workout/domain/one-euro-filter";
 import {
   decodeHeatmap,
   decodeSimcc,
-  decodeYoloV8Pose,
-  type DecodedPoseKeypoints,
+  decodeYoloPoseMulti,
   MODEL_IO,
   normaliseFrame,
   normaliseFrameRgb01,
 } from "@/features/workout/domain/onnx-decode";
+import {
+  CandidateTarget,
+  IoUTracker,
+  normalizeL2,
+  UserTargetTracker,
+} from "@/features/workout/domain/target-tracker";
 import {
   calibrationDistance,
   calibrationHint,
@@ -56,11 +61,19 @@ let accumulator: Accumulator = freshAccumulator();
 let darkFrames = 0;
 let inputBuffer: Float32Array | null = null;
 let prevPoseKeypoints: Keypoint[] | null = null;
-let prevActorBox: { cx: number; cy: number; w: number; h: number } | null = null;
 let isYoloPoseModel = false;
 let activeInputWidth = MODEL_IO.inputWidth;
 let activeInputHeight = MODEL_IO.inputHeight;
 let activeInputName = MODEL_IO.poseInputName;
+
+let reidSession: OrtSession | null = null;
+let reidInputName = "input";
+let reidCanvas: OffscreenCanvas | null = null;
+let reidCtx: OffscreenCanvasRenderingContext2D | null = null;
+let reidInputBuffer: Float32Array | null = null;
+const userTracker = new UserTargetTracker(30, 0.65, 45);
+const iouTracker = new IoUTracker(30, 0.3);
+let frameCounter = 0;
 
 let activeSpec: MotionSpec | null = null;
 let edgeReferee: EdgeRefereeSession | null = null;
@@ -153,6 +166,53 @@ async function initEdgeReferee(spec: MotionSpec | null): Promise<void> {
   edgeReferee = new EdgeRefereeSession(motionRule, spec.recommendedCameraAngle || "side");
 }
 
+async function extractReidEmbedding(
+  samplerCanvas: OffscreenCanvas,
+  bbox: { x1: number; y1: number; w: number; h: number },
+): Promise<Float32Array | null> {
+  if (!reidSession || !reidCtx) {
+    return null;
+  }
+  const cX = Math.max(0, Math.min(640 - 10, bbox.x1));
+  const cY = Math.max(0, Math.min(640 - 10, bbox.y1));
+  const cW = Math.max(10, Math.min(640 - cX, bbox.w));
+  const cH = Math.max(10, Math.min(640 - cY, bbox.h));
+
+  if (cW < 15 || cH < 15) {
+    return null;
+  }
+
+  reidCtx.drawImage(samplerCanvas, cX, cY, cW, cH, 0, 0, 128, 256);
+  const imgData = reidCtx.getImageData(0, 0, 128, 256);
+  const raw = imgData.data;
+  const pixels = 128 * 256;
+  reidInputBuffer ??= new Float32Array(pixels * 3);
+
+  const mean = [0.485, 0.456, 0.406];
+  const std = [0.229, 0.224, 0.225];
+  const inv255 = 1 / 255;
+
+  for (let i = 0; i < pixels; i += 1) {
+    const offset = i * 4;
+    reidInputBuffer[i] = (raw[offset]! * inv255 - mean[0]!) / std[0]!;
+    reidInputBuffer[pixels + i] = (raw[offset + 1]! * inv255 - mean[1]!) / std[1]!;
+    reidInputBuffer[pixels * 2 + i] = (raw[offset + 2]! * inv255 - mean[2]!) / std[2]!;
+  }
+
+  try {
+    const tensor = new ort!.Tensor("float32", reidInputBuffer, [1, 3, 256, 128]);
+    const out = await reidSession.run({ [reidInputName]: tensor });
+    const feat = Object.values(out)[0]?.data as Float32Array;
+    if (!feat || feat.length === 0) {
+      return null;
+    }
+    return normalizeL2(feat);
+  } catch (err) {
+    console.warn("[AI Worker] Re-ID inference error:", err);
+    return null;
+  }
+}
+
 async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
   activeSpec = next;
   ort = await import("onnxruntime-web/all");
@@ -177,12 +237,50 @@ async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
     });
   }
 
+  // Load Re-ID detector session if onnxDetectorUrl is provided
+  if (next.onnxDetectorUrl) {
+    try {
+      const detectorBuffer = await fetchModel(next.onnxDetectorUrl);
+      for (const ep of ["webgpu", "webgl", "wasm"] as const) {
+        try {
+          reidSession = await ort.InferenceSession.create(detectorBuffer, {
+            executionProviders: [ep],
+          });
+          break;
+        } catch {
+          // Fallback to next EP
+        }
+      }
+      if (!reidSession) {
+        reidSession = await ort.InferenceSession.create(detectorBuffer, {
+          executionProviders: ["wasm"],
+        });
+      }
+      reidInputName = reidSession.inputNames?.[0] ?? "input";
+    } catch (err) {
+      console.warn("[AI Worker] Failed to load Re-ID detector model:", err);
+      reidSession = null;
+    }
+  }
+
+  reidCanvas = new OffscreenCanvas(128, 256);
+  reidCtx = reidCanvas.getContext("2d", { willReadFrequently: true });
+  if (reidCtx) {
+    reidCtx.imageSmoothingEnabled = true;
+    reidCtx.imageSmoothingQuality = "high";
+  }
+
+  userTracker.reset();
+  iouTracker.reset();
+  frameCounter = 0;
+
   const firstInputName = poseSession.inputNames?.[0] ?? MODEL_IO.poseInputName;
   activeInputName = firstInputName;
   isYoloPoseModel =
     firstInputName === MODEL_IO.yoloInputName ||
     poseSession.outputNames?.includes("output0") ||
-    next.onnxSkeletonUrl.toLowerCase().includes("yolo");
+    next.onnxSkeletonUrl.toLowerCase().includes("yolo") ||
+    next.onnxSkeletonUrl.toLowerCase().includes("halpe");
 
   activeInputWidth = isYoloPoseModel ? MODEL_IO.yoloInputWidth : MODEL_IO.inputWidth;
   activeInputHeight = isYoloPoseModel ? MODEL_IO.yoloInputHeight : MODEL_IO.inputHeight;
@@ -196,6 +294,7 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
   if (!ort || !poseSession) {
     return null;
   }
+  frameCounter += 1;
 
   try {
     inputBuffer ??= new Float32Array(activeInputWidth * activeInputHeight * 3);
@@ -205,7 +304,7 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
     const tensor = new ort.Tensor("float32", input, [1, 3, activeInputHeight, activeInputWidth]);
     const output = await poseSession.run({ [activeInputName]: tensor });
 
-    let decoded: DecodedPoseKeypoints | null = null;
+    let decodedPoints: { x: number; y: number; score: number }[] | null = null;
 
     if (isYoloPoseModel) {
       const yoloOut = output["output0"] ?? Object.values(output)[0];
@@ -214,20 +313,56 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
       }
       const numChannels = Number(yoloOut.dims?.[1] ?? 56);
       const numAnchors = Number(yoloOut.dims?.[2] ?? 8400);
-      decoded = decodeYoloV8Pose(
+
+      const detectedPersons = decodeYoloPoseMulti(
         yoloOut.data as Float32Array,
         numChannels,
         numAnchors,
         KEYPOINT_NAMES.length,
         0.25,
-        prevActorBox,
+        0.45,
+        5,
       );
-      if (!decoded) {
-        prevActorBox = null;
+
+      if (detectedPersons.length === 0) {
+        userTracker.processFrame([], frameCounter);
+        prevPoseKeypoints = null;
         return null;
       }
-      if (decoded.box) {
-        prevActorBox = decoded.box;
+
+      // Track bounding boxes with IoU tracker to obtain stable track IDs
+      const trackedBoxes = iouTracker.update(detectedPersons.map((p) => p.bbox));
+
+      // Extract Re-ID embeddings for candidates (up to top 3)
+      const candidateTargets: CandidateTarget[] = [];
+      const samplerCanvas = sampler?.getCanvas();
+
+      for (let i = 0; i < detectedPersons.length; i += 1) {
+        const p = detectedPersons[i]!;
+        const trackId = trackedBoxes[i]?.trackId ?? i + 1;
+        let embedding: Float32Array | null = null;
+
+        if (samplerCanvas && reidSession && i < 3) {
+          embedding = await extractReidEmbedding(samplerCanvas, p.bbox);
+        }
+
+        candidateTargets.push({
+          bbox: p.bbox,
+          embedding,
+          index: i,
+          trackId,
+        });
+      }
+
+      // Execute UserTargetTracker logic (Locking, Re-ID verification, 45-frame timeout, EMA)
+      const trackingResult = userTracker.processFrame(candidateTargets, frameCounter);
+
+      if (trackingResult.targetIndex !== null && detectedPersons[trackingResult.targetIndex]) {
+        decodedPoints = detectedPersons[trackingResult.targetIndex]!.keypoints;
+      } else {
+        // Target lost / stranger rejected -> do not emit stranger's pose!
+        prevPoseKeypoints = null;
+        return null;
       }
     } else {
       const [xName, yName] = MODEL_IO.poseOutputNames;
@@ -235,7 +370,7 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
       const simccY = yName ? output[yName] : undefined;
 
       if (simccX && simccY) {
-        decoded = decodeSimcc(
+        decodedPoints = decodeSimcc(
           simccX.data as Float32Array,
           simccY.data as Float32Array,
           KEYPOINT_NAMES.length,
@@ -248,7 +383,7 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
         const { dims } = single;
         const mapHeight = Number(dims[2] ?? 64);
         const mapWidth = Number(dims[3] ?? 48);
-        decoded = decodeHeatmap(
+        decodedPoints = decodeHeatmap(
           single.data as Float32Array,
           KEYPOINT_NAMES.length,
           mapWidth,
@@ -259,7 +394,11 @@ async function inferPose(frame: CroppedLetterboxedFrame): Promise<Pose | null> {
       }
     }
 
-    const rawKeypoints: Keypoint[] = decoded.map((point) => {
+    if (!decodedPoints) {
+      return null;
+    }
+
+    const rawKeypoints: Keypoint[] = decodedPoints.map((point) => {
       const mapped = toSourceCoords(point.x, point.y, frame);
       if (frame.cropOffset) {
         mapped.x += frame.cropOffset.x;
@@ -403,12 +542,16 @@ async function handleMessage(request: InferenceRequest): Promise<void> {
         accumulator = freshAccumulator();
         darkFrames = 0;
         prevPoseKeypoints = null;
-        prevActorBox = null;
+        userTracker.reset();
+        iouTracker.reset();
+        frameCounter = 0;
         poseFilter?.reset();
         refereeInitPromise = initEdgeReferee(activeSpec);
       } else if (request.mode === "idle") {
         prevPoseKeypoints = null;
-        prevActorBox = null;
+        userTracker.reset();
+        iouTracker.reset();
+        frameCounter = 0;
         poseFilter?.reset();
         edgeReferee = null;
         refereeInitPromise = null;
@@ -444,7 +587,9 @@ async function handleMessage(request: InferenceRequest): Promise<void> {
     case "stop-set": {
       mode = "idle";
       prevPoseKeypoints = null;
-      prevActorBox = null;
+      userTracker.reset();
+      iouTracker.reset();
+      frameCounter = 0;
       poseFilter?.reset();
       if (refereeInitPromise) {
         await refereeInitPromise.catch(() => {});

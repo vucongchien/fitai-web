@@ -51,7 +51,11 @@ function getInitialOnboardingValues(): OnboardingValues {
       return { ...onboardingDefaults, ...parsed.data };
     }
   } catch {
-    localStorage.removeItem(storageKey);
+    if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {}
+    }
   }
   return onboardingDefaults;
 }

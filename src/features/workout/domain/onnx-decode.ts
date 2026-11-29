@@ -53,29 +53,55 @@ export function normaliseFrameRgb01(frame: LetterboxedFrame, out?: Float32Array)
   return tensor;
 }
 
-export interface TargetAimPosition {
+export interface DetectedPersonBBox {
   cx: number;
   cy: number;
-  w?: number;
-  h?: number;
+  w: number;
+  h: number;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
 }
 
-export type DecodedPoseKeypoints = { x: number; y: number; score: number }[] & {
-  box?: { cx: number; cy: number; w: number; h: number };
-  score?: number;
-};
+export interface DetectedPerson {
+  bbox: DetectedPersonBBox;
+  score: number;
+  keypoints: { x: number; y: number; score: number }[];
+}
 
-// Decodes YOLOv8/YOLO11-pose output tensor [1, 56, N] anchors with Position-Based Aiming & Continuity Locking
-export function decodeYoloV8Pose(
+export function calculateIoU(
+  boxA: { x1: number; y1: number; x2: number; y2: number },
+  boxB: { x1: number; y1: number; x2: number; y2: number },
+): number {
+  const xLeft = Math.max(boxA.x1, boxB.x1);
+  const yTop = Math.max(boxA.y1, boxB.y1);
+  const xRight = Math.min(boxA.x2, boxB.x2);
+  const yBottom = Math.min(boxA.y2, boxB.y2);
+
+  if (xRight <= xLeft || yBottom <= yTop) {
+    return 0;
+  }
+
+  const intersectionArea = (xRight - xLeft) * (yBottom - yTop);
+  const areaA = (boxA.x2 - boxA.x1) * (boxA.y2 - boxA.y1);
+  const areaB = (boxB.x2 - boxB.x1) * (boxB.y2 - boxB.y1);
+  const unionArea = areaA + areaB - intersectionArea;
+
+  return unionArea <= 0 ? 0 : intersectionArea / unionArea;
+}
+
+// Decodes YOLOv8/YOLO11/Halpe pose output tensor [1, 56, N] into all detected persons using NMS
+export function decodeYoloPoseMulti(
   output: Float32Array,
   numChannels = 56,
   numAnchors = 8400,
   keypointCount = 17,
   minPersonScore = 0.25,
-  targetAim?: TargetAimPosition | null,
-): DecodedPoseKeypoints | null {
-  let bestAnchor = -1;
-  let bestRank = -Infinity;
+  iouThreshold = 0.45,
+  maxDetections = 10,
+): DetectedPerson[] {
+  const candidates: DetectedPerson[] = [];
   const scoreRowOffset = 4 * numAnchors;
 
   for (let a = 0; a < numAnchors; a += 1) {
@@ -89,65 +115,56 @@ export function decodeYoloV8Pose(
     const bw = output[2 * numAnchors + a]!;
     const bh = output[3 * numAnchors + a]!;
 
-    let rank: number;
-    if (targetAim) {
-      // Spatial Continuity Locking: Prioritize actor closest to previously tracked position
-      const distNorm = Math.hypot(cx - targetAim.cx, cy - targetAim.cy) / 640.0;
-      const proximity = Math.max(0, 1.0 - distNorm / 0.45);
-      const targetArea = (targetAim.w ?? bw) * (targetAim.h ?? bh);
-      const currentArea = bw * bh;
-      const sizeConsistency =
-        targetArea > 0
-          ? Math.max(
-              0,
-              1.0 - Math.abs(currentArea - targetArea) / Math.max(currentArea, targetArea),
-            )
-          : 0.5;
-      rank = score * 0.4 + proximity * 0.45 + sizeConsistency * 0.15;
-    } else {
-      // Initial Setup / Center-Aiming: Prioritize staging area in front of camera
-      const distToCenter = Math.hypot(cx - 320.0, cy - 320.0) / 320.0;
-      const centerFactor = Math.max(0, 1.0 - Math.min(1.0, distToCenter));
-      const areaNorm = Math.min(1.0, (bw * bh) / (640.0 * 640.0 * 0.35));
-      rank = score * 0.5 + areaNorm * 0.3 + centerFactor * 0.2;
+    const x1 = Math.max(0, cx - bw / 2);
+    const y1 = Math.max(0, cy - bh / 2);
+    const x2 = cx + bw / 2;
+    const y2 = cy + bh / 2;
+
+    const keypoints: { x: number; y: number; score: number }[] = [];
+    for (let k = 0; k < keypointCount; k += 1) {
+      const baseChannel = 5 + k * 3;
+      if (baseChannel + 2 >= numChannels) {
+        break;
+      }
+      const kx = output[baseChannel * numAnchors + a]!;
+      const ky = output[(baseChannel + 1) * numAnchors + a]!;
+      const kConf = output[(baseChannel + 2) * numAnchors + a]!;
+      keypoints.push({
+        score: Math.min(1, Math.max(0, kConf)),
+        x: kx,
+        y: ky,
+      });
     }
 
-    if (rank > bestRank) {
-      bestRank = rank;
-      bestAnchor = a;
-    }
-  }
-
-  if (bestAnchor < 0) {
-    return null;
-  }
-
-  const points: { x: number; y: number; score: number }[] = [];
-  for (let k = 0; k < keypointCount; k += 1) {
-    const baseChannel = 5 + k * 3;
-    if (baseChannel + 2 >= numChannels) {
-      break;
-    }
-    const x = output[baseChannel * numAnchors + bestAnchor]!;
-    const y = output[(baseChannel + 1) * numAnchors + bestAnchor]!;
-    const conf = output[(baseChannel + 2) * numAnchors + bestAnchor]!;
-    points.push({
-      score: Math.min(1, Math.max(0, conf)),
-      x,
-      y,
+    candidates.push({
+      bbox: { cx, cy, h: bh, w: bw, x1, x2, y1, y2 },
+      keypoints,
+      score,
     });
   }
 
-  const res = points as DecodedPoseKeypoints;
-  res.box = {
-    cx: output[0 * numAnchors + bestAnchor]!,
-    cy: output[1 * numAnchors + bestAnchor]!,
-    h: output[3 * numAnchors + bestAnchor]!,
-    w: output[2 * numAnchors + bestAnchor]!,
-  };
-  res.score = output[scoreRowOffset + bestAnchor]!;
+  // Sort descending by person confidence score
+  candidates.sort((a, b) => b.score - a.score);
 
-  return res;
+  // Apply Non-Maximum Suppression (NMS)
+  const selected: DetectedPerson[] = [];
+  for (const cand of candidates) {
+    let suppressed = false;
+    for (const prev of selected) {
+      if (calculateIoU(cand.bbox, prev.bbox) > iouThreshold) {
+        suppressed = true;
+        break;
+      }
+    }
+    if (!suppressed) {
+      selected.push(cand);
+      if (selected.length >= maxDetections) {
+        break;
+      }
+    }
+  }
+
+  return selected;
 }
 
 // SimCC decode: two 1-D classification maps per joint (x and y)

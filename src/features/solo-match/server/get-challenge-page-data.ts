@@ -106,7 +106,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
   const defaultResult: SoloMatchSessionPageData = {
     currentUserId,
     match: null,
-    onnxSkeletonUrl: "/models/yolo26n-pose.onnx",
+    onnxSkeletonUrl: "/models/halpe_best.onnx",
     planId: `solo-${matchId || "default"}`,
     recommendedCameraAngle: "side",
   };
@@ -125,7 +125,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     }
 
     const match = mapProtoMatchToSummary(matchRes.match);
-    let onnxSkeletonUrl = "/models/yolo26n-pose.onnx";
+    let onnxSkeletonUrl = "/models/halpe_best.onnx";
     let recommendedCameraAngle = "side";
     let planId = `solo-${matchId}-${currentUserId}`;
     let blockedReason: string | undefined;

@@ -316,8 +316,8 @@ export function useSoloDuel({
           dialogueEngineUrl: "",
           exerciseId: match.exerciseId || "push_up",
           localRulesUrl: "",
-          onnxDetectorUrl: "",
-          onnxSkeletonUrl: onnxSkeletonUrl || "/models/yolo26n-pose.onnx",
+          onnxDetectorUrl: "/models/osnet_x0_25_msmt17.onnx",
+          onnxSkeletonUrl: onnxSkeletonUrl || "/models/halpe_best.onnx",
           recommendedCameraAngle: recommendedCameraAngle || "side",
           rep_type: match.challengeType === "DURATION" ? "timed" : "rep",
           romRange: {

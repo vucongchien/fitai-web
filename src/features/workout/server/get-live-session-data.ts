@@ -103,9 +103,9 @@ function adaptLiveSessionPlan({
         motionSpecs[exId] = {
           exerciseId: exId,
           onnxDetectorUrl:
-            spec.onnxDetectorUrl || spec.onnx_detector_url || "/models/yolo26n-pose.onnx",
+            spec.onnxDetectorUrl || spec.onnx_detector_url || "/models/osnet_x0_25_msmt17.onnx",
           onnxSkeletonUrl:
-            spec.onnxSkeletonUrl || spec.onnx_skeleton_url || "/models/yolo26n-pose.onnx",
+            spec.onnxSkeletonUrl || spec.onnx_skeleton_url || "/models/halpe_best.onnx",
           localRulesUrl: resolveRulesAssetUrl(rawRulesUrl, exId, info?.name),
           dialogueEngineUrl: resolveDialogueAssetUrl(rawDialogueUrl, exId, info?.name),
           recommendedCameraAngle: (spec.recommendedCameraAngle || "side").toLowerCase(),
@@ -142,8 +142,8 @@ function adaptLiveSessionPlan({
       const isTimedName = isTimedExerciseSlug(ex.id, ex.name, rawRulesUrl);
       motionSpecs[ex.id] = {
         exerciseId: ex.id,
-        onnxDetectorUrl: ex.onnxDetectorUrl || ex.onnx_detector_url || "/models/yolo26n-pose.onnx",
-        onnxSkeletonUrl: ex.onnxSkeletonUrl || ex.onnx_skeleton_url || "/models/yolo26n-pose.onnx",
+        onnxDetectorUrl: ex.onnxDetectorUrl || ex.onnx_detector_url || "/models/osnet_x0_25_msmt17.onnx",
+        onnxSkeletonUrl: ex.onnxSkeletonUrl || ex.onnx_skeleton_url || "/models/halpe_best.onnx",
         localRulesUrl: resolveRulesAssetUrl(rawRulesUrl, ex.id, ex.name),
         dialogueEngineUrl: resolveDialogueAssetUrl(rawDialogueUrl, ex.id, ex.name),
         recommendedCameraAngle: "side",
@@ -397,8 +397,8 @@ function buildAi12ExercisesSessionPlan(sessionId: string): LiveSessionPlan {
   for (const cfg of AI_12_EXERCISES_CONFIG) {
     motionSpecs[cfg.id] = {
       exerciseId: cfg.id,
-      onnxDetectorUrl: "/models/yolo26n-pose.onnx",
-      onnxSkeletonUrl: "/models/yolo26n-pose.onnx",
+      onnxDetectorUrl: "/models/osnet_x0_25_msmt17.onnx",
+      onnxSkeletonUrl: "/models/halpe_best.onnx",
       localRulesUrl: resolveRulesAssetUrl(undefined, cfg.id, cfg.name),
       dialogueEngineUrl: resolveDialogueAssetUrl(undefined, cfg.id, cfg.name),
       recommendedCameraAngle: cfg.angle,

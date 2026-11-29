@@ -122,6 +122,10 @@ export class BitmapSampler {
     };
   }
 
+  getCanvas(): OffscreenCanvas {
+    return this.canvas;
+  }
+
   dispose(): void {
     this.context = null;
   }
