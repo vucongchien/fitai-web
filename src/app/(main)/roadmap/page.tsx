@@ -43,7 +43,7 @@ const ROADMAP_FALLBACK = <RoadmapSkeleton />;
 export default function RoadmapPage({
   searchParams,
 }: {
-  searchParams: Promise<{ conflict?: string }>;
+  searchParams: Promise<{ conflict?: string; next?: string }>;
 }) {
   return (
     <PageTransition className="w-full">

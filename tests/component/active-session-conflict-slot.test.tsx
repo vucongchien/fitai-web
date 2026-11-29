@@ -6,14 +6,22 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("server-only", () => ({}));
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
-}));
 vi.mock("@/features/workout/server/get-active-workout-session", () => ({
   getActiveWorkoutSession: mocks.getActiveWorkoutSession,
 }));
-vi.mock("@/features/roadmap/server/cancel-active-session-action", () => ({
-  cancelActiveSessionAction: vi.fn(),
+vi.mock("@/features/roadmap/ui/active-session-conflict-banner", () => ({
+  ActiveSessionConflictBanner: (props: {
+    sessionId: string;
+    continueHref: string;
+    afterCancelHref: string;
+  }) => (
+    <div
+      data-testid="banner"
+      data-session={props.sessionId}
+      data-continue={props.continueHref}
+      data-after-cancel={props.afterCancelHref}
+    />
+  ),
 }));
 
 import { ActiveSessionConflictSlot } from "@/features/roadmap/ui/active-session-conflict-slot";
@@ -22,42 +30,50 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function renderSlot(conflict?: string) {
-  const node = await ActiveSessionConflictSlot({ searchParams: Promise.resolve({ conflict }) });
+async function renderSlot(params: { conflict?: string; next?: string }) {
+  const node = await ActiveSessionConflictSlot({ searchParams: Promise.resolve(params) });
   return render(<>{node}</>);
 }
 
+const ACTIVE = { status: "active", sessionId: "session-1", planId: "plan-a" } as const;
+
 describe("ActiveSessionConflictSlot", () => {
   it("does not look up the session without the conflict param", async () => {
-    const { container } = await renderSlot(undefined);
+    const { container } = await renderSlot({});
 
     expect(container.textContent).toBe("");
     expect(mocks.getActiveWorkoutSession).not.toHaveBeenCalled();
   });
 
   it("ignores other conflict values", async () => {
-    await renderSlot("something_else");
+    await renderSlot({ conflict: "something_else" });
 
     expect(mocks.getActiveWorkoutSession).not.toHaveBeenCalled();
   });
 
-  it("renders the banner with a Continue link to the active plan", async () => {
-    mocks.getActiveWorkoutSession.mockResolvedValue({
-      status: "active",
-      sessionId: "session-1",
-      planId: "plan-1",
-    });
+  it("passes the open session and the requested live session to the banner", async () => {
+    mocks.getActiveWorkoutSession.mockResolvedValue(ACTIVE);
 
-    await renderSlot("active_session");
+    await renderSlot({ conflict: "active_session", next: "/workouts/live/plan-b" });
 
-    const link = screen.getByRole("link", { name: "Continue workout" });
-    expect(link.getAttribute("href")).toBe("/workouts/live/plan-1");
+    const banner = screen.getByTestId("banner");
+    expect(banner.dataset.session).toBe("session-1");
+    expect(banner.dataset.continue).toBe("/workouts/live/plan-a");
+    expect(banner.dataset.afterCancel).toBe("/workouts/live/plan-b");
+  });
+
+  it("falls back to /roadmap when next is not a live session path", async () => {
+    mocks.getActiveWorkoutSession.mockResolvedValue(ACTIVE);
+
+    await renderSlot({ conflict: "active_session", next: "https://evil.example" });
+
+    expect(screen.getByTestId("banner").dataset.afterCancel).toBe("/roadmap");
   });
 
   it("renders nothing when the session already ended", async () => {
     mocks.getActiveWorkoutSession.mockResolvedValue({ status: "none" });
 
-    const { container } = await renderSlot("active_session");
+    const { container } = await renderSlot({ conflict: "active_session" });
 
     expect(container.textContent).toBe("");
   });
@@ -68,7 +84,7 @@ describe("ActiveSessionConflictSlot", () => {
       message: "We couldn't check your current workout.",
     });
 
-    await renderSlot("active_session");
+    await renderSlot({ conflict: "active_session" });
 
     expect(screen.getByText("We couldn't check your current workout.")).toBeTruthy();
   });

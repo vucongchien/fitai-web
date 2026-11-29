@@ -12,25 +12,33 @@ import { NAV_FORWARD } from "@/shared/ui/transition-types";
 interface ActiveSessionConflictBannerProps {
   sessionId: string;
   continueHref: string;
+  afterCancelHref: string;
 }
 
 export function ActiveSessionConflictBanner({
   sessionId,
   continueHref,
+  afterCancelHref,
 }: ActiveSessionConflictBannerProps) {
   const router = useRouter();
   const titleId = useId();
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
-  function handleCancel() {
+  function askToConfirm() {
     setError(null);
+    setConfirming(true);
+  }
+
+  function handleConfirmCancel() {
     startTransition(async () => {
       const result = await cancelActiveSessionAction(sessionId);
       if (result.ok) {
-        router.replace("/roadmap");
+        router.replace(afterCancelHref);
         return;
       }
+      setConfirming(false);
       setError(result.message);
     });
   }
@@ -50,22 +58,35 @@ export function ActiveSessionConflictBanner({
               You have a workout in progress
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-sm">
-              Continue it, or cancel it to start this one.
+              {confirming
+                ? "Cancel that workout? It ends now and can't be resumed."
+                : "Continue it, or cancel it to start this one."}
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          <Link
-            href={continueHref}
-            className={buttonVariants({ variant: "primary" })}
-            transitionTypes={NAV_FORWARD}
-          >
-            <span className="ui-button__label">Continue workout</span>
-          </Link>
-          <Button variant="secondary" onClick={handleCancel} loading={isPending}>
-            Cancel it
-          </Button>
-        </div>
+        {confirming ? (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="danger" onClick={handleConfirmCancel} loading={isPending}>
+              Yes, cancel it
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)} disabled={isPending}>
+              Keep it
+            </Button>
+          </div>
+        ) : (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link
+              href={continueHref}
+              className={buttonVariants({ variant: "primary" })}
+              transitionTypes={NAV_FORWARD}
+            >
+              <span className="ui-button__label">Continue workout</span>
+            </Link>
+            <Button variant="secondary" onClick={askToConfirm}>
+              Cancel it
+            </Button>
+          </div>
+        )}
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-[var(--color-danger)]">

@@ -19,10 +19,18 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-function renderBanner() {
+function renderBanner(afterCancelHref = "/workouts/live/plan-b") {
   return render(
-    <ActiveSessionConflictBanner sessionId="session-1" continueHref="/workouts/live/plan-1" />,
+    <ActiveSessionConflictBanner
+      sessionId="session-1"
+      continueHref="/workouts/live/plan-a"
+      afterCancelHref={afterCancelHref}
+    />,
   );
+}
+
+function startCancel() {
+  fireEvent.click(screen.getByRole("button", { name: "Cancel it" }));
 }
 
 describe("ActiveSessionConflictBanner", () => {
@@ -34,20 +42,41 @@ describe("ActiveSessionConflictBanner", () => {
     expect(screen.getByRole("button", { name: "Cancel it" })).toBeTruthy();
   });
 
-  it("links Continue to the live route for the plan", () => {
+  it("links Continue to the open session's live route", () => {
     renderBanner();
 
     const link = screen.getByRole("link", { name: "Continue workout" });
-    expect(link.getAttribute("href")).toBe("/workouts/live/plan-1");
+    expect(link.getAttribute("href")).toBe("/workouts/live/plan-a");
   });
 
-  it("cancels the session once and returns to roadmap without the conflict param", async () => {
-    mocks.cancelActiveSessionAction.mockResolvedValue({ ok: true });
+  it("asks for confirmation before cancelling", () => {
     renderBanner();
 
-    fireEvent.click(screen.getByRole("button", { name: "Cancel it" }));
+    startCancel();
 
-    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/roadmap"));
+    expect(screen.getByText("Cancel that workout? It ends now and can't be resumed.")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Yes, cancel it" })).toBeTruthy();
+    expect(mocks.cancelActiveSessionAction).not.toHaveBeenCalled();
+  });
+
+  it("goes back to the choice without cancelling when the user keeps it", () => {
+    renderBanner();
+
+    startCancel();
+    fireEvent.click(screen.getByRole("button", { name: "Keep it" }));
+
+    expect(screen.getByRole("link", { name: "Continue workout" })).toBeTruthy();
+    expect(mocks.cancelActiveSessionAction).not.toHaveBeenCalled();
+  });
+
+  it("cancels once and goes to the session the user wanted to start", async () => {
+    mocks.cancelActiveSessionAction.mockResolvedValue({ ok: true });
+    renderBanner("/workouts/live/plan-b");
+
+    startCancel();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/workouts/live/plan-b"));
     expect(mocks.cancelActiveSessionAction).toHaveBeenCalledTimes(1);
     expect(mocks.cancelActiveSessionAction).toHaveBeenCalledWith("session-1");
   });
@@ -59,7 +88,8 @@ describe("ActiveSessionConflictBanner", () => {
     });
     renderBanner();
 
-    fireEvent.click(screen.getByRole("button", { name: "Cancel it" }));
+    startCancel();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
 
     const alert = await screen.findByRole("alert");
     expect(alert.textContent).toBe("We couldn't cancel that workout. Please try again.");
