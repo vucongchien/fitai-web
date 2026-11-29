@@ -39,21 +39,33 @@ export const onboardingGoalEnum = z.enum(["build-muscle", "fat-loss", "strength"
 const onboardingObjectSchema = z.object({
   goals: z.array(onboardingGoalEnum).min(1, "Choose at least one goal."),
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  heightCm: z.number().min(120, "Enter a height from 120 to 230 cm.").max(230),
-  weightKg: z.number().min(35, "Enter a weight from 35 to 300 kg.").max(300),
-  targetWeightKg: z.number().min(35, "Enter a target weight from 35 to 300 kg.").max(300),
+  heightCm: z
+    .number({ error: "Enter your height." })
+    .min(120, "Enter a height from 120 to 230 cm.")
+    .max(230),
+  weightKg: z
+    .number({ error: "Enter your current weight." })
+    .min(35, "Enter a weight from 35 to 300 kg.")
+    .max(300),
+  targetWeightKg: z
+    .number({ error: "Enter your target weight." })
+    .min(35, "Enter a target weight from 35 to 300 kg.")
+    .max(300),
+  // Optional: most people do not know it. Left empty, nothing is sent and the backend keeps it unset.
   bodyFatPercent: z
     .number()
     .min(5, "Body fat must be at least 5%.")
-    .max(60, "Body fat must not exceed 60%."),
+    .max(60, "Body fat must not exceed 60%.")
+    .optional(),
   targetBodyFatPercent: z
     .number()
     .min(5, "Target body fat must be at least 5%.")
     .max(60, "Target body fat must not exceed 60%.")
     .optional(),
-  gender: z.enum(["female", "male", "other"]),
+  gender: z.enum(["female", "male", "other"], { error: "Choose your gender." }),
   dateOfBirth: z
     .string()
+    .min(1, "Enter your date of birth.")
     .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date format (YYYY-MM-DD).")
     .refine((dob) => validateAgeBetween(dob, 14, 90), {
       message: "Age must be between 14 and 90 years old.",
@@ -101,16 +113,17 @@ export const onboardingDraftSchema = onboardingObjectSchema.partial();
 
 export type OnboardingValues = z.infer<typeof onboardingSchema>;
 
-export const onboardingDefaults: OnboardingValues = {
+/** Start state: the user enters their own body measurements, gender and date of birth. */
+export type OnboardingFormValues = Omit<
+  OnboardingValues,
+  "gender" | "heightCm" | "weightKg" | "targetWeightKg"
+> &
+  Partial<Pick<OnboardingValues, "gender" | "heightCm" | "weightKg" | "targetWeightKg">>;
+
+export const onboardingDefaults: OnboardingFormValues = {
   goals: ["build-muscle"],
   experienceLevel: "intermediate",
-  heightCm: 175,
-  weightKg: 70,
-  targetWeightKg: 68,
-  bodyFatPercent: 18.5,
-  targetBodyFatPercent: 15,
-  gender: "female",
-  dateOfBirth: "1998-05-15",
+  dateOfBirth: "",
   preferredWorkoutTimes: {
     mon: ["17:30-19:00"],
     wed: ["17:30-19:00"],

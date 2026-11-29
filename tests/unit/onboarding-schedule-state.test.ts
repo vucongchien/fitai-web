@@ -165,6 +165,11 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
 
       const result = await saveOnboardingProfileServerAction({
         ...onboardingDefaults,
+        gender: "male",
+        dateOfBirth: "1995-10-20",
+        heightCm: 175,
+        weightKg: 70,
+        targetWeightKg: 68,
         preferredWorkoutTimes: customTimesMap,
       });
 
@@ -198,6 +203,11 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
       // Trường hợp form values bị mất state hoặc rỗng
       await saveOnboardingProfileServerAction({
         ...onboardingDefaults,
+        gender: "male",
+        dateOfBirth: "1995-10-20",
+        heightCm: 175,
+        weightKg: 70,
+        targetWeightKg: 68,
         preferredWorkoutTimes: {}, // rỗng do unmount hoặc mất snapshot
       });
 

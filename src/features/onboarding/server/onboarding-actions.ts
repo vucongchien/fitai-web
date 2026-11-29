@@ -40,15 +40,15 @@ export async function saveOnboardingProfileServerAction(
       userId,
       goals: mapGoalToProto(rawGoals),
       preferredWorkoutTimes: preferredTimes,
-      bodyFatPercent: values.bodyFatPercent ?? 18.5,
+      bodyFatPercent: values.bodyFatPercent,
       dateOfBirth: values.dateOfBirth,
     });
 
     const res = await profileClient.saveHealthProfile({
       weightKg: values.weightKg,
       heightCm: values.heightCm,
-      dateOfBirth: values.dateOfBirth || "1998-05-15",
-      gender: (values.gender || "FEMALE").toUpperCase(),
+      dateOfBirth: values.dateOfBirth,
+      gender: values.gender.toUpperCase(),
       goals: mapGoalToProto(rawGoals),
       injuries: injuriesPayload,
       experienceLevel: mapExperienceToProto(values.experienceLevel),
@@ -57,8 +57,9 @@ export async function saveOnboardingProfileServerAction(
       preferredMuscleGroups: values.muscleFocus || [],
       coachStyle: mapCoachStyleToProto(values.coachStyle),
       targetWeightKg: values.targetWeightKg,
-      targetBodyFatPercent: values.targetBodyFatPercent ?? 15,
-      bodyFatPercent: values.bodyFatPercent ?? 18.5,
+      // Unset (0) when the user gave none; the backend only stores values above 0.
+      targetBodyFatPercent: values.targetBodyFatPercent,
+      bodyFatPercent: values.bodyFatPercent,
       timezone: timeZone,
     });
 

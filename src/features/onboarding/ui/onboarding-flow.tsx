@@ -11,7 +11,10 @@ import {
   onboardingDraftSchema,
   onboardingSchema,
 } from "@/features/onboarding/domain/onboarding-schema";
-import type { OnboardingValues } from "@/features/onboarding/domain/onboarding-schema";
+import type {
+  OnboardingFormValues,
+  OnboardingValues,
+} from "@/features/onboarding/domain/onboarding-schema";
 import { calculateWeeklyScheduleStats } from "@/features/onboarding/domain/workout-times-normalizer";
 import {
   initiateOnboardingRoadmapServerAction,
@@ -27,9 +30,10 @@ import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 
 // v3: equipment / muscles / injury became proto enums.
-const storageKey = "fitai-onboarding-draft-v3";
+// v4: drafts saved before carried a made-up date of birth, gender and body fat; drop them.
+const storageKey = "fitai-onboarding-draft-v4";
 
-function getInitialOnboardingValues(): OnboardingValues {
+function getInitialOnboardingValues(): OnboardingFormValues {
   if (typeof window === "undefined") {
     return onboardingDefaults;
   }
@@ -54,6 +58,11 @@ function getInitialOnboardingValues(): OnboardingValues {
     localStorage.removeItem(storageKey);
   }
   return onboardingDefaults;
+}
+
+/** An empty number box means "not entered", not NaN. */
+function emptyAsUnset(value: unknown): number | undefined {
+  return value === "" || value === null || value === undefined ? undefined : Number(value);
 }
 
 function saveDraftToStorage(data: Partial<OnboardingValues>) {
@@ -394,7 +403,8 @@ export function OnboardingFlow() {
                     inputMode="numeric"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("heightCm", { valueAsNumber: true })}
+                    placeholder="e.g. 170"
+                    {...register("heightCm", { setValueAs: emptyAsUnset })}
                   />
                   <span>cm</span>
                 </span>
@@ -410,7 +420,8 @@ export function OnboardingFlow() {
                     step="0.1"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("weightKg", { valueAsNumber: true })}
+                    placeholder="e.g. 65"
+                    {...register("weightKg", { setValueAs: emptyAsUnset })}
                   />
                   <span>kg</span>
                 </span>
@@ -426,7 +437,8 @@ export function OnboardingFlow() {
                     step="0.1"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("targetWeightKg", { valueAsNumber: true })}
+                    placeholder="e.g. 62"
+                    {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
                   />
                   <span>kg</span>
                 </span>
@@ -445,7 +457,7 @@ export function OnboardingFlow() {
                     type="number"
                     placeholder="e.g. 18.5"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("bodyFatPercent", { valueAsNumber: true })}
+                    {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
                   />
                   <span>%</span>
                 </span>
@@ -534,6 +546,14 @@ export function OnboardingFlow() {
                   </ChoiceButton>
                 ))}
               </div>
+              {errors.gender ? (
+                <small
+                  className="mt-2 block text-[0.78rem] text-[var(--color-danger)]"
+                  role="alert"
+                >
+                  {errors.gender.message}
+                </small>
+              ) : null}
             </fieldset>
           </section>
         ) : null}
@@ -711,12 +731,12 @@ export function OnboardingFlow() {
               </div>
               <div>
                 <dt>Date of Birth</dt>
-                <dd>{dateOfBirth || "1998-05-15"}</dd>
+                <dd>{dateOfBirth || "Not set"}</dd>
               </div>
               <div>
                 <dt>Body Fat / Target</dt>
                 <dd>
-                  {bodyFatPercent ?? 18.5}% (Target: {targetWeightKg} kg)
+                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"} (Target: {targetWeightKg} kg)
                 </dd>
               </div>
               {bmiInfo && (
