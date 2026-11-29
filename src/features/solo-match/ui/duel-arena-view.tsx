@@ -30,7 +30,8 @@ export interface DuelArenaViewProps {
   blockedReason?: string;
   currentUserId: string;
   match: SoloMatchSummary | null;
-  onnxSkeletonUrl: string;
+  onnxPoseUrl?: string;
+  onnxReidUrl?: string;
   planId?: string;
   recommendedCameraAngle: string;
 }
@@ -39,7 +40,8 @@ export function DuelArenaView({
   blockedReason,
   currentUserId,
   match,
-  onnxSkeletonUrl,
+  onnxPoseUrl,
+  onnxReidUrl,
   planId,
   recommendedCameraAngle,
 }: DuelArenaViewProps) {
@@ -59,7 +61,8 @@ export function DuelArenaView({
     // A blocked duel never starts the camera or the referee.
     match: blockedReason ? null : match,
     onMatchEnded: handleMatchEnded,
-    onnxSkeletonUrl,
+    onnxPoseUrl,
+    onnxReidUrl,
     planId,
     recommendedCameraAngle,
   });

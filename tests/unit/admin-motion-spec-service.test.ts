@@ -105,8 +105,8 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
           {
             exerciseId: "ex-squat",
             exerciseName: "Barbell Squat",
-            onnxDetectorUrl: "https://storage/detector.onnx",
-            onnxSkeletonUrl: "https://storage/skeleton.onnx",
+            onnxPoseUrl: "https://storage/skeleton.onnx",
+            onnxReidUrl: "https://storage/detector.onnx",
             localRulesUrl: "https://storage/rules.json",
             dialogueEngineUrl: "https://storage/dialogue.json",
             recommendedCameraAngle: "FRONT_45",
@@ -114,7 +114,8 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
           {
             exerciseId: "ex-plank",
             exerciseName: "Plank",
-            onnxDetectorUrl: "",
+            onnxPoseUrl: "",
+            onnxReidUrl: "",
             localRulesUrl: "",
             dialogueEngineUrl: "",
           },
@@ -145,7 +146,8 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
           {
             exerciseId: "ex-bench",
             exerciseName: "Bench Press",
-            onnxDetectorUrl: "https://storage/detector.onnx",
+            onnxPoseUrl: "https://storage/pose.onnx",
+            onnxReidUrl: "https://storage/detector.onnx",
             localRulesUrl: "https://storage/rules.json",
             dialogueEngineUrl: "https://storage/voice.json",
           },
@@ -173,8 +175,8 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
     mockGetMotionSpecification.mockResolvedValue(
       create(GetMotionSpecificationResponseSchema, {
         exerciseId: "ex-squat",
-        onnxDetectorUrl: "https://storage/detector.onnx",
-        onnxSkeletonUrl: "https://storage/skeleton.onnx",
+        onnxPoseUrl: "https://storage/skeleton.onnx",
+        onnxReidUrl: "https://storage/detector.onnx",
         localRulesUrl: "",
         dialogueEngineUrl: "",
         recommendedCameraAngle: "SIDE",
@@ -203,15 +205,16 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
       await import("@/features/admin/api/admin-motion-spec-service");
     const res = await updateMotionSpecification({
       exerciseId: "ex-squat",
-      onnxDetectorUrl: "https://storage/detector-v2.onnx",
+      onnxPoseUrl: "https://storage/pose-v2.onnx",
+      onnxReidUrl: "https://storage/detector-v2.onnx",
       localRulesUrl: "https://storage/rules-v2.json",
       dialogueEngineUrl: "https://storage/dialogue-v2.json",
     });
 
     expect(mockUpdateMotionSpecification).toHaveBeenCalledWith({
       exerciseId: "ex-squat",
-      onnxDetectorUrl: "https://storage/detector-v2.onnx",
-      onnxSkeletonUrl: "",
+      onnxPoseUrl: "https://storage/pose-v2.onnx",
+      onnxReidUrl: "https://storage/detector-v2.onnx",
       localRulesUrl: "https://storage/rules-v2.json",
       dialogueEngineUrl: "https://storage/dialogue-v2.json",
       recommendedCameraAngle: "",

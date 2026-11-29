@@ -100,12 +100,13 @@ function adaptLiveSessionPlan({
         const info = infosRes.find((inf) => inf.exercise?.id === exId)?.exercise;
         const rawRulesUrl = spec.localRulesUrl || spec.rules_url;
         const rawDialogueUrl = spec.dialogueEngineUrl || spec.dialogues_url;
+        const rawPoseUrl = spec.onnxPoseUrl || spec.onnx_pose_url;
+        const rawReidUrl = spec.onnxReidUrl || spec.onnx_reid_url;
         motionSpecs[exId] = {
           exerciseId: exId,
-          onnxDetectorUrl:
-            spec.onnxDetectorUrl || spec.onnx_detector_url || "/models/osnet_x0_25_msmt17.onnx",
-          onnxSkeletonUrl:
-            spec.onnxSkeletonUrl || spec.onnx_skeleton_url || "/models/halpe_best.onnx",
+          // REAL FLOW: 100% backend URL, commented out local fallback
+          onnxPoseUrl: rawPoseUrl || "", // /* fallback: "/models/halpe_best.onnx" */
+          onnxReidUrl: rawReidUrl || "", // /* fallback: "/models/osnet_x0_25_msmt17.onnx" */
           localRulesUrl: resolveRulesAssetUrl(rawRulesUrl, exId, info?.name),
           dialogueEngineUrl: resolveDialogueAssetUrl(rawDialogueUrl, exId, info?.name),
           recommendedCameraAngle: (spec.recommendedCameraAngle || "side").toLowerCase(),
@@ -140,10 +141,13 @@ function adaptLiveSessionPlan({
       const rawRulesUrl = ex.rulesUrl || ex.rules_url;
       const rawDialogueUrl = ex.dialoguesUrl || ex.dialogues_url;
       const isTimedName = isTimedExerciseSlug(ex.id, ex.name, rawRulesUrl);
+      const rawPoseUrl = ex.onnxPoseUrl || ex.onnx_pose_url;
+      const rawReidUrl = ex.onnxReidUrl || ex.onnx_reid_url;
       motionSpecs[ex.id] = {
         exerciseId: ex.id,
-        onnxDetectorUrl: ex.onnxDetectorUrl || ex.onnx_detector_url || "/models/osnet_x0_25_msmt17.onnx",
-        onnxSkeletonUrl: ex.onnxSkeletonUrl || ex.onnx_skeleton_url || "/models/halpe_best.onnx",
+        // REAL FLOW: 100% backend URL, commented out local fallback
+        onnxPoseUrl: rawPoseUrl || "", // /* fallback: "/models/halpe_best.onnx" */
+        onnxReidUrl: rawReidUrl || "", // /* fallback: "/models/osnet_x0_25_msmt17.onnx" */
         localRulesUrl: resolveRulesAssetUrl(rawRulesUrl, ex.id, ex.name),
         dialogueEngineUrl: resolveDialogueAssetUrl(rawDialogueUrl, ex.id, ex.name),
         recommendedCameraAngle: "side",
@@ -397,8 +401,8 @@ function buildAi12ExercisesSessionPlan(sessionId: string): LiveSessionPlan {
   for (const cfg of AI_12_EXERCISES_CONFIG) {
     motionSpecs[cfg.id] = {
       exerciseId: cfg.id,
-      onnxDetectorUrl: "/models/osnet_x0_25_msmt17.onnx",
-      onnxSkeletonUrl: "/models/halpe_best.onnx",
+      onnxPoseUrl: "/models/halpe_best.onnx",
+      onnxReidUrl: "/models/osnet_x0_25_msmt17.onnx",
       localRulesUrl: resolveRulesAssetUrl(undefined, cfg.id, cfg.name),
       dialogueEngineUrl: resolveDialogueAssetUrl(undefined, cfg.id, cfg.name),
       recommendedCameraAngle: cfg.angle,

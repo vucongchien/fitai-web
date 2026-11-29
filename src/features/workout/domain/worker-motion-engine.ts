@@ -64,7 +64,7 @@ export class WorkerMotionEngine implements MotionEngine {
     }
 
     const effectiveSpec: MotionSpec = this.fallbackOnnxUrl
-      ? { ...context.spec, onnxSkeletonUrl: this.fallbackOnnxUrl }
+      ? { ...context.spec, onnxPoseUrl: this.fallbackOnnxUrl }
       : context.spec;
 
     this.video = context.video;
@@ -73,7 +73,7 @@ export class WorkerMotionEngine implements MotionEngine {
     const worker = getOrCreateSharedWorker();
     this.worker = worker;
 
-    const initKey = `${effectiveSpec.onnxSkeletonUrl}:${WASM_PATHS}`;
+    const initKey = `${effectiveSpec.onnxPoseUrl}:${WASM_PATHS}`;
     if (sharedWorkerInitKey !== initKey) {
       if (sharedWorkerInitPromise) {
         await sharedWorkerInitPromise.catch(() => {});

@@ -219,7 +219,22 @@ async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
   ort.env.wasm.wasmPaths = wasmPaths;
   ort.env.wasm.numThreads = 1;
 
-  const skeletonBuffer = await fetchModel(next.onnxSkeletonUrl);
+  // REAL FLOW: strictly require model URL from backend, commented out local fallback
+  const poseModelUrl = next.onnxPoseUrl || ""; // /* fallback: "/models/halpe_best.onnx" */
+  if (!poseModelUrl) {
+    console.error(
+      "[AI Worker] ERROR: onnxPoseUrl is missing from backend MotionSpec! (Real flow requires S3 / remote model URL).",
+    );
+    throw new Error(
+      "[AI Worker] onnxPoseUrl is empty. Real flow requires a valid model URL from backend / S3.",
+    );
+  }
+  console.info(
+    `[AI Worker] Loading Pose Model from: ${poseModelUrl} (${
+      poseModelUrl.startsWith("http") ? "Remote / S3" : "Local asset"
+    })`,
+  );
+  const skeletonBuffer = await fetchModel(poseModelUrl);
 
   for (const ep of ["webgpu", "webgl", "wasm"] as const) {
     try {
@@ -237,10 +252,16 @@ async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
     });
   }
 
-  // Load Re-ID detector session if onnxDetectorUrl is provided
-  if (next.onnxDetectorUrl) {
+  // Load Re-ID detector session if onnxReidUrl is provided
+  const reidModelUrl = next.onnxReidUrl || "";
+  if (reidModelUrl) {
+    console.info(
+      `[AI Worker] Loading Re-ID Model from: ${reidModelUrl} (${
+        reidModelUrl.startsWith("http") ? "Remote / S3" : "Local asset"
+      })`,
+    );
     try {
-      const detectorBuffer = await fetchModel(next.onnxDetectorUrl);
+      const detectorBuffer = await fetchModel(reidModelUrl);
       for (const ep of ["webgpu", "webgl", "wasm"] as const) {
         try {
           reidSession = await ort.InferenceSession.create(detectorBuffer, {
@@ -261,6 +282,10 @@ async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
       console.warn("[AI Worker] Failed to load Re-ID detector model:", err);
       reidSession = null;
     }
+  } else {
+    console.warn(
+      "[AI Worker] onnxReidUrl is empty in backend MotionSpec. Re-ID tracking is disabled (single-detection only).",
+    );
   }
 
   reidCanvas = new OffscreenCanvas(128, 256);
@@ -279,8 +304,8 @@ async function init(next: MotionSpec, wasmPaths: string): Promise<void> {
   isYoloPoseModel =
     firstInputName === MODEL_IO.yoloInputName ||
     poseSession.outputNames?.includes("output0") ||
-    next.onnxSkeletonUrl.toLowerCase().includes("yolo") ||
-    next.onnxSkeletonUrl.toLowerCase().includes("halpe");
+    poseModelUrl.toLowerCase().includes("yolo") ||
+    poseModelUrl.toLowerCase().includes("halpe");
 
   activeInputWidth = isYoloPoseModel ? MODEL_IO.yoloInputWidth : MODEL_IO.inputWidth;
   activeInputHeight = isYoloPoseModel ? MODEL_IO.yoloInputHeight : MODEL_IO.inputHeight;
