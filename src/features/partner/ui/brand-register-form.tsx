@@ -93,7 +93,7 @@ export function BrandRegisterForm({
           and activate your partner role directly.
         </p>
         <Link
-          href="/login?redirect=/partner#register"
+          href="/partner/login?next=apply"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] text-sm font-semibold hover:opacity-90 transition-opacity"
         >
           <LogIn className="size-4" />

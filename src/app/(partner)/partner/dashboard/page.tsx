@@ -28,7 +28,7 @@ async function PartnerDashboardGate() {
   const [session, isBrandAccount] = await Promise.all([getAuthenticatedSession(), isBrand()]);
 
   if (!session.accessToken) {
-    redirect("/login?redirect=/partner/dashboard");
+    redirect("/partner/login");
   }
 
   if (!isBrandAccount) {

@@ -153,6 +153,13 @@ export function PartnerLanding({ isAuthenticated, isBrandAccount, userName }: Pa
               >
                 Open Dashboard
               </Link>
+            ) : !isAuthenticated ? (
+              <Link
+                href="/partner/login"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-sm font-semibold hover:bg-[var(--color-surface-subtle)] transition-colors"
+              >
+                Partner Sign In
+              </Link>
             ) : null}
           </div>
         </section>

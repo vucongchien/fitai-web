@@ -26,6 +26,9 @@
 
 ## 3. Manual E2E Verification
 
+- Mở dashboard khi chưa đăng nhập trên domain chính và subdomain đối tác. Cả hai phải chuyển tới `/partner/login` trên cùng host.
+- Từ nút đăng nhập ở đầu Partner Portal, đăng nhập bằng tài khoản BRAND và kiểm tra dashboard. Với tài khoản USER, kiểm tra thông báo yêu cầu quyền và liên kết đăng ký.
+- Từ nút đăng nhập cạnh form đăng ký đối tác, đăng nhập và kiểm tra trình duyệt quay lại `/partner#register`. Kiểm tra với mật khẩu, OAuth và đăng ký tài khoản mới.
 - Truy cập `http://partner.localhost:3000` khi chưa đăng nhập $\rightarrow$ hiển thị Landing Page Partner + nút đăng nhập.
 - Đăng nhập tài khoản `user` $\rightarrow$ gửi form đăng ký Brand Partner $\rightarrow$ xác nhận hiển thị ở `http://admin.localhost:3000/brands`.
 - Admin bấm **Approve** $\rightarrow$ tài khoản có role `brand` truy cập được `http://partner.localhost:3000/dashboard`.

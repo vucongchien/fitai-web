@@ -12,7 +12,7 @@ import {
   verifyOtpAction,
 } from "@/features/auth/server/auth-actions";
 
-export function useRegisterFlow() {
+export function useRegisterFlow(destination?: string) {
   const router = useRouter();
   const [subStep, setSubStep] = useState<RegisterSubStep>("VERIFY_IDENTIFIER");
   const [isOtpSent, setIsOtpSent] = useState(false);
@@ -93,7 +93,7 @@ export function useRegisterFlow() {
       });
 
       if (result.success) {
-        router.push(result.data.redirectUrl);
+        router.push(destination ?? result.data.redirectUrl);
       } else {
         setErrorMessage(result.error);
       }
