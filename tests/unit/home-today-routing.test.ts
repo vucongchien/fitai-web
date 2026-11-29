@@ -2,17 +2,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { getHomePageData } from "@/features/home/server/get-home-page-data";
 import {
+  CheckInKind,
   RoadmapPhase,
   SessionPlanStatus,
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 
 const mockGetActiveRoadmap = vi.fn();
 const mockGetTodayMenu = vi.fn();
+const mockGetActiveCheckIn = vi.fn();
 
 vi.mock("@connectrpc/connect", () => ({
   createClient: () => ({
     getActiveRoadmap: mockGetActiveRoadmap,
     getTodayMenu: mockGetTodayMenu,
+    getActiveCheckIn: mockGetActiveCheckIn,
     getNutritionSummary: vi.fn().mockResolvedValue({ consumedCalories: 0, targetCalories: 2000 }),
     getNutritionHistory: vi.fn().mockResolvedValue({ meals: [] }),
     getProfile: vi.fn().mockResolvedValue({ profile: {} }),
@@ -43,6 +46,8 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
     mockGetActiveRoadmap.mockReset();
     mockGetTodayMenu.mockReset();
     mockGetTodayMenu.mockResolvedValue({ meals: null });
+    mockGetActiveCheckIn.mockReset();
+    mockGetActiveCheckIn.mockResolvedValue({});
   });
 
   afterEach(() => {
@@ -146,5 +151,32 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
     expect(mealItems[1]?.title).toBe("Lunch");
     expect(mealItems[1]?.subtitle).toBe("Com Tam Suon Nuong");
     expect(mealItems[1]?.href).toBe("/nutrition/lunch");
+  });
+
+  it("maps the active check-in with formatted missed dates", async () => {
+    mockGetActiveRoadmap.mockResolvedValue({ roadmap: undefined });
+    mockGetActiveCheckIn.mockResolvedValue({
+      checkIn: {
+        checkInId: "ci-1",
+        kind: CheckInKind.MISSED_STREAK,
+        missedDates: [{ year: 2026, month: 11, day: 20 }],
+        sessionsToEase: 2,
+      },
+    });
+    const data = await getHomePageData();
+    expect(data.checkIn).toEqual({
+      id: "ci-1",
+      kind: "MISSED_STREAK",
+      missedDates: ["Fri 20 Nov"],
+      sessionsToEase: 2,
+    });
+  });
+
+  it("treats a failed check-in call as no check-in", async () => {
+    mockGetActiveRoadmap.mockResolvedValue({ roadmap: undefined });
+    mockGetActiveCheckIn.mockRejectedValue(new Error("unavailable"));
+    const data = await getHomePageData();
+    expect(data.checkIn).toBeUndefined();
+    expect(data.todayTimeline).toBeDefined();
   });
 });

@@ -2,6 +2,7 @@ import { createClient } from "@connectrpc/connect";
 import "server-only";
 import { redirect } from "next/navigation";
 
+import { toCheckInView } from "@/features/check-in/model/check-in.mapper";
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
 import {
   EMPTY_FILTERS,
@@ -224,6 +225,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         exerciseRes,
         nutHistoryRes,
         gamificationRes,
+        checkInRes,
       ] = await Promise.allSettled([
         coachingClient.getActiveRoadmap({}),
         nutritionClient.getNutritionSummary({}),
@@ -238,9 +240,12 @@ export async function getHomePageData(): Promise<HomePageData> {
             })
           : Promise.resolve({ meals: [] }),
         getHomeGamificationData(),
+        coachingClient.getActiveCheckIn({}),
       ]);
 
       const roadmap = roadmapRes.status === "fulfilled" ? roadmapRes.value.roadmap : undefined;
+      const checkIn =
+        checkInRes.status === "fulfilled" ? toCheckInView(checkInRes.value.checkIn) : undefined;
       const nutrition = nutritionRes.status === "fulfilled" ? nutritionRes.value : undefined;
       const menu = menuRes.status === "fulfilled" ? menuRes.value : undefined;
       const history = historyRes.status === "fulfilled" ? historyRes.value.sessions : [];
@@ -457,6 +462,8 @@ export async function getHomePageData(): Promise<HomePageData> {
         streak: { days: gamification.streakDays || streakDays },
         gamification,
         coachNote,
+        checkIn,
+        coachStyle: profileVm.settings.coachStyle.toUpperCase(),
         userName,
         profileCompletionRate: completionRate,
         missingFields,
