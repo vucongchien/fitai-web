@@ -11,7 +11,7 @@ interface MuscleGroupSelectorProps {
 export function MuscleGroupSelector({ categories }: MuscleGroupSelectorProps) {
   return (
     <section className="content-section muscle-selector-section">
-      <div className="content-section__header flex items-center justify-between">
+      <div className="content-section__header">
         <h2>Target Muscle Groups</h2>
       </div>
 

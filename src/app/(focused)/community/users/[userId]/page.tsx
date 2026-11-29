@@ -7,7 +7,6 @@ import { ProfileTabbedSkeleton } from "@/features/social/ui/profile-tabbed-skele
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { BackButton } from "@/shared/ui/back-button";
-import { HeaderActions } from "@/shared/ui/header-actions";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Profile — FITAI" };
@@ -50,9 +49,6 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userId
           />
           <span className="font-bold text-sm text-neutral-800">Athlete Profile</span>
           <span className="focused-header__spacer" />
-          <div className="md:hidden">
-            <HeaderActions />
-          </div>
         </header>
 
         <Suspense fallback={PROFILE_FALLBACK}>

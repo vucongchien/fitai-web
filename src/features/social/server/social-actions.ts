@@ -145,6 +145,21 @@ export async function fetchMoreFeedAction(
   }
 }
 
+export async function searchPostsAction(query: string, cursor = ""): Promise<ActivityFeedVM> {
+  const term = query.trim();
+  if (!term) {
+    return { items: [], nextCursor: "" };
+  }
+  try {
+    const client = await getSocialClient();
+    const res = await client.searchPosts({ query: term, cursor, pageSize: 20 });
+    return { items: res.items.map(mapFeedItem), nextCursor: res.nextCursor };
+  } catch (error) {
+    console.error("[searchPostsAction]", error);
+    throw new Error("Unable to search posts. Please try again.", { cause: error });
+  }
+}
+
 export async function fetchMoreProfileFeedAction(
   userId: string,
   cursor: string,
