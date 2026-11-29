@@ -41,8 +41,8 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
   const [activeTab, setActiveTab] = useState<"general" | "rules" | "voice">("general");
 
   // General fields
-  const [onnxDetectorUrl, setOnnxDetectorUrl] = useState(spec.onnxDetectorUrl || "");
-  const [onnxSkeletonUrl, setOnnxSkeletonUrl] = useState(spec.onnxSkeletonUrl || "");
+  const [onnxPoseUrl, setOnnxPoseUrl] = useState(spec.onnxPoseUrl || "");
+  const [onnxReidUrl, setOnnxReidUrl] = useState(spec.onnxReidUrl || "");
   const [localRulesUrl, setLocalRulesUrl] = useState(spec.localRulesUrl || "");
   const [dialogueEngineUrl, setDialogueEngineUrl] = useState(spec.dialogueEngineUrl || "");
   const [recommendedCameraAngle, setRecommendedCameraAngle] = useState(
@@ -81,8 +81,8 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
     try {
       const updated = await updateMotionSpecification({
         exerciseId: spec.exerciseId,
-        onnxDetectorUrl,
-        onnxSkeletonUrl,
+        onnxPoseUrl,
+        onnxReidUrl,
         localRulesUrl,
         dialogueEngineUrl,
         recommendedCameraAngle,
@@ -358,34 +358,34 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label
-                  htmlFor={`${fieldIdBase}-onnxDetectorUrl`}
+                  htmlFor={`${fieldIdBase}-onnxPoseUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  ONNX Object Detector Model URL
+                  ONNX Pose Estimation Model URL
                 </label>
                 <input
-                  id={`${fieldIdBase}-onnxDetectorUrl`}
+                  id={`${fieldIdBase}-onnxPoseUrl`}
                   type="text"
-                  value={onnxDetectorUrl}
-                  onChange={(e) => setOnnxDetectorUrl(e.target.value)}
-                  placeholder="https://storage.fitai.com/models/yolov8_detector.onnx"
+                  value={onnxPoseUrl}
+                  onChange={(e) => setOnnxPoseUrl(e.target.value)}
+                  placeholder="/models/halpe_best.onnx"
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>
 
               <div>
                 <label
-                  htmlFor={`${fieldIdBase}-onnxSkeletonUrl`}
+                  htmlFor={`${fieldIdBase}-onnxReidUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  ONNX Pose Skeleton Landmarker URL
+                  ONNX Person Re-ID Model URL
                 </label>
                 <input
-                  id={`${fieldIdBase}-onnxSkeletonUrl`}
+                  id={`${fieldIdBase}-onnxReidUrl`}
                   type="text"
-                  value={onnxSkeletonUrl}
-                  onChange={(e) => setOnnxSkeletonUrl(e.target.value)}
-                  placeholder="https://storage.fitai.com/models/pose_landmarker.onnx"
+                  value={onnxReidUrl}
+                  onChange={(e) => setOnnxReidUrl(e.target.value)}
+                  placeholder="/models/osnet_x0_25_msmt17.onnx"
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>

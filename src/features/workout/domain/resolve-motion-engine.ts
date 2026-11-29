@@ -19,14 +19,9 @@ export async function resolveMotionEngine(spec: MotionSpec | null): Promise<Moti
     return new ManualMotionEngine();
   }
 
-  if (await isReachable(spec.onnxSkeletonUrl)) {
-    return new WorkerMotionEngine();
-  }
-
-  for (const fallbackUrl of ["/models/yolo11n-pose.onnx", "/models/yolov8n-pose.onnx"]) {
-    if (fallbackUrl !== spec.onnxSkeletonUrl && (await isReachable(fallbackUrl))) {
-      return new WorkerMotionEngine(fallbackUrl);
-    }
+  const poseUrl = spec.onnxPoseUrl;
+  if (poseUrl && (await isReachable(poseUrl))) {
+    return new WorkerMotionEngine(poseUrl);
   }
 
   return new ManualMotionEngine();

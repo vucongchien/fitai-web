@@ -238,13 +238,15 @@ export async function fetchMotionSpecifications({
     const mapped: AdminMotionSpecification[] = (res.motionSpecifications || []).map((item) => {
       const hasRules = Boolean(item.localRulesUrl && item.localRulesUrl.trim().length > 0);
       const hasVoice = Boolean(item.dialogueEngineUrl && item.dialogueEngineUrl.trim().length > 0);
-      const hasOnnx = Boolean(item.onnxDetectorUrl && item.onnxDetectorUrl.trim().length > 0);
+      const poseUrl = item.onnxPoseUrl || "";
+      const reidUrl = item.onnxReidUrl || "";
+      const hasOnnx = Boolean(poseUrl.trim().length > 0);
 
       return {
         exerciseId: item.exerciseId || "",
         exerciseName: item.exerciseName || "",
-        onnxDetectorUrl: item.onnxDetectorUrl || "",
-        onnxSkeletonUrl: item.onnxSkeletonUrl || "",
+        onnxPoseUrl: poseUrl,
+        onnxReidUrl: reidUrl,
         localRulesUrl: hasRules
           ? resolveRulesAssetUrl(item.localRulesUrl, item.exerciseId, item.exerciseName)
           : "",
@@ -309,13 +311,15 @@ export async function searchMotionSpecifications({
     const mapped: AdminMotionSpecification[] = (res.motionSpecifications || []).map((item) => {
       const hasRules = Boolean(item.localRulesUrl && item.localRulesUrl.trim().length > 0);
       const hasVoice = Boolean(item.dialogueEngineUrl && item.dialogueEngineUrl.trim().length > 0);
-      const hasOnnx = Boolean(item.onnxDetectorUrl && item.onnxDetectorUrl.trim().length > 0);
+      const poseUrl = item.onnxPoseUrl || "";
+      const reidUrl = item.onnxReidUrl || "";
+      const hasOnnx = Boolean(poseUrl.trim().length > 0);
 
       return {
         exerciseId: item.exerciseId || "",
         exerciseName: item.exerciseName || "",
-        onnxDetectorUrl: item.onnxDetectorUrl || "",
-        onnxSkeletonUrl: item.onnxSkeletonUrl || "",
+        onnxPoseUrl: poseUrl,
+        onnxReidUrl: reidUrl,
         localRulesUrl: hasRules
           ? resolveRulesAssetUrl(item.localRulesUrl, item.exerciseId, item.exerciseName)
           : "",
@@ -356,8 +360,8 @@ export async function fetchMotionSpecificationByExerciseId(
 ): Promise<AdminMotionSpecification | null> {
   let spec: AdminMotionSpecification = {
     exerciseId,
-    onnxDetectorUrl: "",
-    onnxSkeletonUrl: "",
+    onnxPoseUrl: "",
+    onnxReidUrl: "",
     localRulesUrl: "",
     dialogueEngineUrl: "",
     recommendedCameraAngle: "",
@@ -374,12 +378,14 @@ export async function fetchMotionSpecificationByExerciseId(
       if (res) {
         const hasRules = Boolean(res.localRulesUrl && res.localRulesUrl.trim().length > 0);
         const hasVoice = Boolean(res.dialogueEngineUrl && res.dialogueEngineUrl.trim().length > 0);
-        const hasOnnx = Boolean(res.onnxDetectorUrl && res.onnxDetectorUrl.trim().length > 0);
+        const poseUrl = res.onnxPoseUrl || "";
+        const reidUrl = res.onnxReidUrl || "";
+        const hasOnnx = Boolean(poseUrl.trim().length > 0);
 
         spec = {
           exerciseId: res.exerciseId,
-          onnxDetectorUrl: res.onnxDetectorUrl || "",
-          onnxSkeletonUrl: res.onnxSkeletonUrl || "",
+          onnxPoseUrl: poseUrl,
+          onnxReidUrl: reidUrl,
           localRulesUrl: hasRules ? resolveRulesAssetUrl(res.localRulesUrl, res.exerciseId) : "",
           dialogueEngineUrl: hasVoice
             ? resolveDialogueAssetUrl(res.dialogueEngineUrl, res.exerciseId)
@@ -436,10 +442,13 @@ export async function updateMotionSpecification(
     const { accessToken } = await getAuthenticatedSession();
     const client = createClient(AdminWorkoutExecutionService, createServerTransport(accessToken));
 
+    const poseUrl = data.onnxPoseUrl || "";
+    const reidUrl = data.onnxReidUrl || "";
+
     await client.updateMotionSpecification({
       exerciseId: data.exerciseId,
-      onnxDetectorUrl: data.onnxDetectorUrl || "",
-      onnxSkeletonUrl: data.onnxSkeletonUrl || "",
+      onnxPoseUrl: poseUrl,
+      onnxReidUrl: reidUrl,
       localRulesUrl: data.localRulesUrl || "",
       dialogueEngineUrl: data.dialogueEngineUrl || "",
       recommendedCameraAngle: data.recommendedCameraAngle || "",
@@ -451,14 +460,16 @@ export async function updateMotionSpecification(
     );
   }
 
+  const poseUrl = data.onnxPoseUrl || "";
+  const reidUrl = data.onnxReidUrl || "";
   const hasRules = Boolean(data.localRulesUrl && data.localRulesUrl.trim().length > 0);
   const hasVoice = Boolean(data.dialogueEngineUrl && data.dialogueEngineUrl.trim().length > 0);
-  const hasOnnx = Boolean(data.onnxDetectorUrl && data.onnxDetectorUrl.trim().length > 0);
+  const hasOnnx = Boolean(poseUrl.trim().length > 0);
 
   return {
     exerciseId: data.exerciseId,
-    onnxDetectorUrl: data.onnxDetectorUrl || "",
-    onnxSkeletonUrl: data.onnxSkeletonUrl || "",
+    onnxPoseUrl: poseUrl,
+    onnxReidUrl: reidUrl,
     localRulesUrl: data.localRulesUrl || "",
     dialogueEngineUrl: data.dialogueEngineUrl || "",
     recommendedCameraAngle: data.recommendedCameraAngle || "",

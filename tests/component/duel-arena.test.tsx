@@ -116,7 +116,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -201,7 +201,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -251,7 +251,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -310,7 +310,7 @@ describe(DuelArenaView, () => {
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
-          onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+          onnxPoseUrl="/models/yolo11n-pose.onnx"
           recommendedCameraAngle="side"
         />,
       );
@@ -375,7 +375,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={durationMatch}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -411,7 +411,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={durationMatch}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -462,7 +462,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -521,7 +521,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -546,7 +546,7 @@ describe(DuelArenaView, () => {
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
-        onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+        onnxPoseUrl="/models/yolo11n-pose.onnx"
         recommendedCameraAngle="side"
       />,
     );
@@ -607,7 +607,7 @@ describe(DuelArenaView, () => {
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
-          onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+          onnxPoseUrl="/models/yolo11n-pose.onnx"
           recommendedCameraAngle="side"
         />,
       );
@@ -632,7 +632,7 @@ describe(DuelArenaView, () => {
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
-          onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+          onnxPoseUrl="/models/yolo11n-pose.onnx"
           recommendedCameraAngle="side"
         />,
       );
@@ -658,7 +658,7 @@ describe(DuelArenaView, () => {
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
-          onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+          onnxPoseUrl="/models/yolo11n-pose.onnx"
           recommendedCameraAngle="side"
         />,
       );
@@ -724,7 +724,7 @@ describe(DuelArenaView, () => {
           <DuelArenaView
             currentUserId="user-me"
             match={buildLiveMatch()}
-            onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+            onnxPoseUrl="/models/yolo11n-pose.onnx"
             recommendedCameraAngle="side"
           />
         </StrictMode>,
@@ -746,7 +746,7 @@ describe(DuelArenaView, () => {
           <DuelArenaView
             currentUserId="user-me"
             match={buildLiveMatch()}
-            onnxSkeletonUrl="/models/yolo11n-pose.onnx"
+            onnxPoseUrl="/models/yolo11n-pose.onnx"
             recommendedCameraAngle="side"
           />
         </StrictMode>,

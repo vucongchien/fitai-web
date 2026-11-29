@@ -414,15 +414,49 @@ export function inferCameraView(
   torsoLen: number,
   minConfidence: number,
 ): "front" | "side" {
-  if (torsoLen <= 1e-6) {
-    return "front";
-  }
   const sL = landmarkMap.get(5);
   const sR = landmarkMap.get(6);
-  if (sL && sR && sL.visibility >= minConfidence && sR.visibility >= minConfidence) {
-    const shoulderSpan = Math.abs(sL.x - sR.x);
-    return shoulderSpan / torsoLen >= 0.45 ? "front" : "side";
+  const hL = landmarkMap.get(11);
+  const hR = landmarkMap.get(12);
+
+  if (
+    sL &&
+    sR &&
+    hL &&
+    hR &&
+    sL.visibility >= minConfidence &&
+    sR.visibility >= minConfidence &&
+    hL.visibility >= minConfidence &&
+    hR.visibility >= minConfidence
+  ) {
+    const midShX = (sL.x + sR.x) * 0.5;
+    const midShY = (sL.y + sR.y) * 0.5;
+    const midHipX = (hL.x + hR.x) * 0.5;
+    const midHipY = (hL.y + hR.y) * 0.5;
+    const calculatedTorso = Math.max(10.0, Math.hypot(midShX - midHipX, midShY - midHipY));
+    const effectiveTorso = torsoLen > 1e-6 ? torsoLen : calculatedTorso;
+
+    const shDx = Math.abs(sL.x - sR.x);
+    const hipDx = Math.abs(hL.x - hR.x);
+
+    const shRatio = shDx / effectiveTorso;
+    const hipRatio = hipDx / effectiveTorso;
+
+    if (shRatio < 0.35 && hipRatio < 0.32) {
+      return "side";
+    }
+    if (shRatio >= 0.35) {
+      return "front";
+    }
+    return shRatio < hipRatio ? "side" : "front";
   }
+
+  if (sL && sR && sL.visibility >= minConfidence && sR.visibility >= minConfidence) {
+    const effectiveTorso = torsoLen > 1e-6 ? torsoLen : 1.0;
+    const shoulderSpan = Math.abs(sL.x - sR.x);
+    return shoulderSpan / effectiveTorso >= 0.35 ? "front" : "side";
+  }
+
   return "side";
 }
 

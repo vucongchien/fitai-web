@@ -65,7 +65,8 @@ export interface SoloMatchSessionPageData {
   blockedReason?: string;
   currentUserId: string;
   match: SoloMatchSummary | null;
-  onnxSkeletonUrl: string;
+  onnxPoseUrl: string;
+  onnxReidUrl: string;
   planId: string;
   recommendedCameraAngle: string;
 }
@@ -106,7 +107,8 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
   const defaultResult: SoloMatchSessionPageData = {
     currentUserId,
     match: null,
-    onnxSkeletonUrl: "/models/yolo26n-pose.onnx",
+    onnxPoseUrl: "",
+    onnxReidUrl: "",
     planId: `solo-${matchId || "default"}`,
     recommendedCameraAngle: "side",
   };
@@ -125,7 +127,8 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     }
 
     const match = mapProtoMatchToSummary(matchRes.match);
-    let onnxSkeletonUrl = "/models/yolo26n-pose.onnx";
+    let onnxPoseUrl = "";
+    let onnxReidUrl = "";
     let recommendedCameraAngle = "side";
     let planId = `solo-${matchId}-${currentUserId}`;
     let blockedReason: string | undefined;
@@ -137,20 +140,20 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
           coachPersonality: "default",
           exerciseId: match.exerciseId,
         });
-        if (
-          specRes.onnxSkeletonUrl &&
-          !specRes.onnxSkeletonUrl.includes("your-project-ref") &&
-          !specRes.onnxSkeletonUrl.includes(
-            "storage.supabase.co/storage/v1/object/public/skeletons/rtmpose_s.onnx",
-          )
-        ) {
-          onnxSkeletonUrl = specRes.onnxSkeletonUrl;
+        console.info(
+          `[Solo Match] Loaded MotionSpec for ${match.exerciseId}: onnxPoseUrl=${specRes.onnxPoseUrl}, onnxReidUrl=${specRes.onnxReidUrl}`,
+        );
+        if (specRes.onnxPoseUrl) {
+          onnxPoseUrl = specRes.onnxPoseUrl;
+        }
+        if (specRes.onnxReidUrl) {
+          onnxReidUrl = specRes.onnxReidUrl;
         }
         if (specRes.recommendedCameraAngle) {
           recommendedCameraAngle = specRes.recommendedCameraAngle;
         }
-      } catch {
-        // Keep safe defaults if motion specification RPC is unavailable
+      } catch (err) {
+        console.warn(`[Solo Match] Failed to fetch MotionSpec for ${match.exerciseId}:`, err);
       }
 
       if (currentUserId) {
@@ -178,7 +181,8 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
       blockedReason,
       currentUserId,
       match,
-      onnxSkeletonUrl,
+      onnxPoseUrl,
+      onnxReidUrl,
       planId,
       recommendedCameraAngle,
     };

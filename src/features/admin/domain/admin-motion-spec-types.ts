@@ -49,8 +49,8 @@ export interface PoseRuleConfig {
 export interface AdminMotionSpecification {
   exerciseId: string;
   exerciseName?: string;
-  onnxDetectorUrl: string;
-  onnxSkeletonUrl: string;
+  onnxPoseUrl: string;
+  onnxReidUrl: string;
   localRulesUrl: string;
   dialogueEngineUrl: string;
   recommendedCameraAngle: CameraAngle | string;

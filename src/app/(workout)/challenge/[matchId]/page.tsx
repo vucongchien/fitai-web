@@ -15,7 +15,8 @@ async function DuelArenaContent({ params }: { params: Promise<{ matchId: string 
       blockedReason={data.blockedReason}
       currentUserId={data.currentUserId}
       match={data.match}
-      onnxSkeletonUrl={data.onnxSkeletonUrl}
+      onnxPoseUrl={data.onnxPoseUrl}
+      onnxReidUrl={data.onnxReidUrl}
       planId={data.planId}
       recommendedCameraAngle={data.recommendedCameraAngle}
     />

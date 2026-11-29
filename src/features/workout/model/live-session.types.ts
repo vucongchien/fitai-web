@@ -115,10 +115,10 @@ export interface VoiceFeedbackMetric {
 
 export interface MotionSpec {
   exerciseId: string;
-  /** ONNX person detector, served from S3. */
-  onnxDetectorUrl: string;
-  /** ONNX pose model (mmpose / RTMPose), served from S3. */
-  onnxSkeletonUrl: string;
+  /** ONNX pose estimation model URL (Halpe/YOLO). */
+  onnxPoseUrl: string;
+  /** ONNX Re-ID appearance embedding model URL (OSNet). */
+  onnxReidUrl: string;
   localRulesUrl: string;
   dialogueEngineUrl: string;
   recommendedCameraAngle: string;

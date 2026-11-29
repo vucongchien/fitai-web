@@ -73,7 +73,8 @@ function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel
 export interface UseSoloDuelOptions {
   match: SoloMatchSummary | null;
   onMatchEnded?: (matchId: string) => void;
-  onnxSkeletonUrl: string;
+  onnxPoseUrl?: string;
+  onnxReidUrl?: string;
   planId?: string;
   recommendedCameraAngle: string;
 }
@@ -81,7 +82,8 @@ export interface UseSoloDuelOptions {
 export function useSoloDuel({
   match,
   onMatchEnded,
-  onnxSkeletonUrl,
+  onnxPoseUrl,
+  onnxReidUrl,
   planId,
   recommendedCameraAngle,
 }: UseSoloDuelOptions) {
@@ -310,14 +312,18 @@ export function useSoloDuel({
         );
         workerRef.current = worker;
 
+        // REAL FLOW: Use 100% backend model URLs, commented out local fallback
+        const targetPoseUrl = onnxPoseUrl || ""; // /* fallback: "/models/halpe_best.onnx" */
+        const targetReidUrl = onnxReidUrl || ""; // /* fallback: "/models/osnet_x0_25_msmt17.onnx" */
+
         const spec: MotionSpec = {
           cueCooldownSec: {},
           cues: [],
           dialogueEngineUrl: "",
           exerciseId: match.exerciseId || "push_up",
           localRulesUrl: "",
-          onnxDetectorUrl: "",
-          onnxSkeletonUrl: onnxSkeletonUrl || "/models/yolo26n-pose.onnx",
+          onnxPoseUrl: targetPoseUrl,
+          onnxReidUrl: targetReidUrl,
           recommendedCameraAngle: recommendedCameraAngle || "side",
           rep_type: match.challengeType === "DURATION" ? "timed" : "rep",
           romRange: {
@@ -422,7 +428,8 @@ export function useSoloDuel({
     match?.exerciseId,
     match?.challengeType,
     match?.ceilingSeconds,
-    onnxSkeletonUrl,
+    onnxPoseUrl,
+    onnxReidUrl,
     planId,
     recommendedCameraAngle,
     stopPoseWorkerLoop,
