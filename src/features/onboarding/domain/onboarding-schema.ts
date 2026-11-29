@@ -39,9 +39,18 @@ export const onboardingGoalEnum = z.enum(["build-muscle", "fat-loss", "strength"
 const onboardingObjectSchema = z.object({
   goals: z.array(onboardingGoalEnum).min(1, "Choose at least one goal."),
   experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  heightCm: z.number().min(120, "Enter a height from 120 to 230 cm.").max(230),
-  weightKg: z.number().min(35, "Enter a weight from 35 to 300 kg.").max(300),
-  targetWeightKg: z.number().min(35, "Enter a target weight from 35 to 300 kg.").max(300),
+  heightCm: z
+    .number({ error: "Enter your height." })
+    .min(120, "Enter a height from 120 to 230 cm.")
+    .max(230),
+  weightKg: z
+    .number({ error: "Enter your current weight." })
+    .min(35, "Enter a weight from 35 to 300 kg.")
+    .max(300),
+  targetWeightKg: z
+    .number({ error: "Enter your target weight." })
+    .min(35, "Enter a target weight from 35 to 300 kg.")
+    .max(300),
   // Optional: most people do not know it. Left empty, nothing is sent and the backend keeps it unset.
   bodyFatPercent: z
     .number()
@@ -104,16 +113,16 @@ export const onboardingDraftSchema = onboardingObjectSchema.partial();
 
 export type OnboardingValues = z.infer<typeof onboardingSchema>;
 
-/** Start state: the user enters their own gender, date of birth and body fat. */
-export type OnboardingFormValues = Omit<OnboardingValues, "gender"> &
-  Partial<Pick<OnboardingValues, "gender">>;
+/** Start state: the user enters their own body measurements, gender and date of birth. */
+export type OnboardingFormValues = Omit<
+  OnboardingValues,
+  "gender" | "heightCm" | "weightKg" | "targetWeightKg"
+> &
+  Partial<Pick<OnboardingValues, "gender" | "heightCm" | "weightKg" | "targetWeightKg">>;
 
 export const onboardingDefaults: OnboardingFormValues = {
   goals: ["build-muscle"],
   experienceLevel: "intermediate",
-  heightCm: 175,
-  weightKg: 70,
-  targetWeightKg: 68,
   dateOfBirth: "",
   preferredWorkoutTimes: {
     mon: ["17:30-19:00"],

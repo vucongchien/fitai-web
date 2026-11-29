@@ -167,6 +167,9 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
         ...onboardingDefaults,
         gender: "male",
         dateOfBirth: "1995-10-20",
+        heightCm: 175,
+        weightKg: 70,
+        targetWeightKg: 68,
         preferredWorkoutTimes: customTimesMap,
       });
 
@@ -202,6 +205,9 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
         ...onboardingDefaults,
         gender: "male",
         dateOfBirth: "1995-10-20",
+        heightCm: 175,
+        weightKg: 70,
+        targetWeightKg: 68,
         preferredWorkoutTimes: {}, // rỗng do unmount hoặc mất snapshot
       });
 

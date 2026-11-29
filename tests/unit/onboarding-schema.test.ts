@@ -16,6 +16,9 @@ describe("onboarding Zod Schema & Validation Rules", () => {
     ...onboardingDefaults,
     gender: "male",
     dateOfBirth: "1995-10-20",
+    heightCm: 175,
+    weightKg: 70,
+    targetWeightKg: 68,
     equipment: [Equipment.BODY_ONLY],
   };
   it("accepts a valid onboarding profile with multi-goals and valid attributes", () => {

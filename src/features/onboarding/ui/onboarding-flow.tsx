@@ -60,6 +60,11 @@ function getInitialOnboardingValues(): OnboardingFormValues {
   return onboardingDefaults;
 }
 
+/** An empty number box means "not entered", not NaN. */
+function emptyAsUnset(value: unknown): number | undefined {
+  return value === "" || value === null || value === undefined ? undefined : Number(value);
+}
+
 function saveDraftToStorage(data: Partial<OnboardingValues>) {
   if (typeof window !== "undefined") {
     try {
@@ -398,7 +403,8 @@ export function OnboardingFlow() {
                     inputMode="numeric"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("heightCm", { valueAsNumber: true })}
+                    placeholder="e.g. 170"
+                    {...register("heightCm", { setValueAs: emptyAsUnset })}
                   />
                   <span>cm</span>
                 </span>
@@ -414,7 +420,8 @@ export function OnboardingFlow() {
                     step="0.1"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("weightKg", { valueAsNumber: true })}
+                    placeholder="e.g. 65"
+                    {...register("weightKg", { setValueAs: emptyAsUnset })}
                   />
                   <span>kg</span>
                 </span>
@@ -430,7 +437,8 @@ export function OnboardingFlow() {
                     step="0.1"
                     type="number"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("targetWeightKg", { valueAsNumber: true })}
+                    placeholder="e.g. 62"
+                    {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
                   />
                   <span>kg</span>
                 </span>
@@ -449,10 +457,7 @@ export function OnboardingFlow() {
                     type="number"
                     placeholder="e.g. 18.5"
                     onInvalid={(e) => e.preventDefault()}
-                    {...register("bodyFatPercent", {
-                      // An empty box means "not entered", not NaN.
-                      setValueAs: (v: string) => (v === "" ? undefined : Number(v)),
-                    })}
+                    {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
                   />
                   <span>%</span>
                 </span>
@@ -541,7 +546,14 @@ export function OnboardingFlow() {
                   </ChoiceButton>
                 ))}
               </div>
-              {errors.gender ? <small role="alert">{errors.gender.message}</small> : null}
+              {errors.gender ? (
+                <small
+                  className="mt-2 block text-[0.78rem] text-[var(--color-danger)]"
+                  role="alert"
+                >
+                  {errors.gender.message}
+                </small>
+              ) : null}
             </fieldset>
           </section>
         ) : null}

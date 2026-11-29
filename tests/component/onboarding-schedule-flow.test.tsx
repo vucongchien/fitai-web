@@ -51,6 +51,9 @@ describe("OnboardingFlow Component & Schedule State Lifecycle", () => {
 
     // STEP 2: Baseline & Targets -> Bấm Continue
     expect(await screen.findByText(/set your baseline & targets/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/^height/i), { target: { value: "175" } });
+    fireEvent.change(screen.getByLabelText(/current weight/i), { target: { value: "70" } });
+    fireEvent.change(screen.getByLabelText(/target weight/i), { target: { value: "68" } });
     fireEvent.change(screen.getByLabelText(/date of birth/i), { target: { value: "1995-10-20" } });
     fireEvent.click(screen.getByRole("button", { name: /^male$/i }));
     clickNext();
