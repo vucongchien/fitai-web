@@ -1,12 +1,13 @@
 "use client";
 
-import { X } from "lucide-react";
+import { CalendarX2, Feather, ShieldCheck, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
 import { checkInCopy, shortWeekday, WEEKDAY_NAMES } from "@/features/check-in/domain/check-in-copy";
 import type { CheckInView } from "@/features/check-in/model/check-in.types";
 import { respondToCheckInAction } from "@/features/check-in/server/check-in-actions";
+import { FitAiMascotSvg } from "@/shared/ui/fitai-mascot-svg";
 import { toast } from "@/shared/ui/toast";
 
 interface CheckInCardProps {
@@ -61,17 +62,20 @@ export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
   }
 
   return (
-    <section aria-label="Coach check-in" className="relative space-y-3 rounded-2xl border p-4">
+    <section aria-label="Coach check-in" className="checkin-card">
       <button
         aria-label="Dismiss"
-        className="absolute right-3 top-3"
+        className="checkin-card__dismiss"
         disabled={isPending}
         onClick={() => respond("KEEP")}
         type="button"
       >
         <X aria-hidden="true" size={16} />
       </button>
-      <p className="pr-6 font-medium">{headline}</p>
+      <div className="checkin-card__coach">
+        <FitAiMascotSvg className="checkin-card__mascot" decorative />
+        <p className="checkin-card__bubble">{headline}</p>
+      </div>
       {checkIn.kind === "STUCK_SLOT" ? (
         <StuckSlotBody checkIn={checkIn} isPending={isPending} respond={respond} />
       ) : (
@@ -83,6 +87,15 @@ export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
         />
       )}
     </section>
+  );
+}
+
+function Footnote({ children }: { children: string }) {
+  return (
+    <p className="checkin-card__note">
+      <ShieldCheck aria-hidden="true" size={13} />
+      <span>{children}</span>
+    </p>
   );
 }
 
@@ -106,16 +119,24 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
 
   return (
     <>
-      <p className="text-sm">Missed: {checkIn.missedDates.join(", ")}</p>
-      {checkIn.sessionsToEase > 0 && (
-        <p className="text-sm">
-          We&apos;ll lighten {checkIn.sessionsToEase} {plural(checkIn.sessionsToEase)} in the next 7
-          days.
+      <div className="checkin-card__facts">
+        <p className="checkin-card__fact checkin-card__fact--missed">
+          <CalendarX2 aria-hidden="true" size={15} />
+          <span>Missed: {checkIn.missedDates.join(", ")}</span>
         </p>
-      )}
-      <div className="flex gap-2">
+        {checkIn.sessionsToEase > 0 && (
+          <p className="checkin-card__fact checkin-card__fact--ease">
+            <Feather aria-hidden="true" size={15} />
+            <span>
+              We&apos;ll lighten {checkIn.sessionsToEase} {plural(checkIn.sessionsToEase)} in the
+              next 7 days.
+            </span>
+          </p>
+        )}
+      </div>
+      <div className="checkin-card__actions">
         <button
-          className="rounded-xl bg-black px-4 py-2 text-white"
+          className="checkin-card__btn checkin-card__btn--primary"
           disabled={isPending}
           onClick={() => respond("EASE", { onSuccess: onEased })}
           type="button"
@@ -123,7 +144,7 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
           Ease me back in
         </button>
         <button
-          className="rounded-xl border px-4 py-2"
+          className="checkin-card__btn"
           disabled={isPending}
           onClick={() => respond("KEEP")}
           type="button"
@@ -131,7 +152,7 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
           Keep my plan
         </button>
       </div>
-      <p className="text-xs opacity-70">Your plan only changes if you agree.</p>
+      <Footnote>Your plan only changes if you agree.</Footnote>
     </>
   );
 }
@@ -148,21 +169,24 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
 
   return (
     <>
-      <p className="text-sm">
-        Missed {day} {time}: {checkIn.missedDates.join(", ")}
-      </p>
+      <div className="checkin-card__facts">
+        <p className="checkin-card__fact checkin-card__fact--missed">
+          <CalendarX2 aria-hidden="true" size={15} />
+          <span>
+            Missed {day} {time}: {checkIn.missedDates.join(", ")}
+          </span>
+        </p>
+      </div>
       {checkIn.moveOptions.length > 0 && (
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Move to">
-            <span aria-hidden="true" className="text-sm">
+        <div className="checkin-card__move">
+          <div className="checkin-card__chips" role="radiogroup" aria-label="Move to">
+            <span aria-hidden="true" className="checkin-card__label">
               Move to:
             </span>
             {checkIn.moveOptions.map((weekday) => (
               <button
                 aria-checked={moveTo === weekday}
-                className={`rounded-full border px-3 py-1 text-sm ${
-                  moveTo === weekday ? "bg-black text-white" : ""
-                }`}
+                className="checkin-card__chip"
                 disabled={isPending}
                 key={weekday}
                 onClick={() => setMoveTo(weekday)}
@@ -173,13 +197,13 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
               </button>
             ))}
           </div>
-          <p className="text-xs opacity-70">Same time: {time}</p>
+          <p className="checkin-card__hint">Same time: {time}</p>
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="checkin-card__actions">
         {checkIn.moveOptions.length > 0 && (
           <button
-            className="rounded-xl bg-black px-4 py-2 text-white disabled:opacity-50"
+            className="checkin-card__btn checkin-card__btn--primary"
             disabled={isPending || moveTo === undefined}
             onClick={() =>
               moveTo !== undefined &&
@@ -196,7 +220,7 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
         )}
         {checkIn.canRemove && (
           <button
-            className="rounded-xl border px-4 py-2"
+            className="checkin-card__btn"
             disabled={isPending}
             onClick={() =>
               respond("REMOVE", {
@@ -210,7 +234,7 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
           </button>
         )}
         <button
-          className="rounded-xl border px-4 py-2"
+          className="checkin-card__btn"
           disabled={isPending}
           onClick={() => respond("KEEP")}
           type="button"
@@ -218,7 +242,7 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
           Keep my schedule
         </button>
       </div>
-      <p className="text-xs opacity-70">Your schedule only changes if you agree.</p>
+      <Footnote>Your schedule only changes if you agree.</Footnote>
     </>
   );
 }

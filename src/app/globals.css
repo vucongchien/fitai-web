@@ -8820,6 +8820,220 @@ details[open] > .meal-recipe__summary::after {
   opacity: 0.9;
 }
 
+/* Coach check-in card (BR-AC-05/06) */
+.checkin-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem 0.9rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-surface, 1rem);
+  animation: checkin-card-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.checkin-card__dismiss {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: grid;
+  width: 1.75rem;
+  height: 1.75rem;
+  place-items: center;
+  color: var(--color-text-muted);
+  border-radius: 50%;
+  transition: background-color 150ms ease;
+}
+.checkin-card__dismiss:hover {
+  background: var(--color-surface-subtle);
+}
+.checkin-card__coach {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  padding-right: 1.75rem;
+}
+.checkin-card__mascot {
+  width: 3.5rem;
+  height: 3.5rem;
+  transform-origin: 50% 90%;
+  animation: checkin-mascot-hop 2.4s ease-in-out 400ms 2;
+}
+.checkin-card__bubble {
+  position: relative;
+  margin: 0 0 0.35rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: 1rem 1rem 1rem 0.3rem;
+}
+.checkin-card__bubble::before {
+  position: absolute;
+  bottom: -1.5px;
+  left: -0.5rem;
+  width: 0.6rem;
+  height: 0.75rem;
+  content: "";
+  background: var(--color-surface);
+  border-bottom: 1.5px solid var(--color-border);
+  border-left: 1.5px solid var(--color-border);
+  border-bottom-left-radius: 0.6rem;
+  transform: skewX(-25deg);
+}
+.checkin-card__facts {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.checkin-card__fact {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--color-text);
+}
+.checkin-card__fact svg {
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.checkin-card__fact--missed svg {
+  color: var(--color-danger);
+}
+.checkin-card__fact--ease svg {
+  color: var(--color-recovery-strong, var(--color-recovery));
+}
+.checkin-card__move {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+.checkin-card__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+.checkin-card__label {
+  margin-right: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.checkin-card__chip {
+  min-width: 2.9rem;
+  padding: 0.35rem 0.7rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+.checkin-card__chip:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
+}
+.checkin-card__chip[aria-checked="true"],
+.checkin-card__chip[aria-checked="true"]:hover:not(:disabled) {
+  color: var(--color-action);
+  background: var(--color-action-soft);
+  border-color: var(--color-action);
+}
+.checkin-card__hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--color-text-muted);
+}
+.checkin-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.checkin-card__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.55rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+}
+.checkin-card__btn:hover:not(:disabled) {
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
+}
+.checkin-card__btn--primary {
+  color: #ffffff;
+  background: var(--color-action);
+  border-color: var(--color-action);
+}
+.checkin-card__btn--primary:hover:not(:disabled) {
+  background: var(--color-action-hover);
+  border-color: var(--color-action-hover);
+}
+.checkin-card__btn:focus-visible,
+.checkin-card__chip:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.checkin-card__btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+.checkin-card__note {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--color-text-muted);
+}
+@keyframes checkin-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+}
+@keyframes checkin-mascot-hop {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  10% {
+    transform: translateY(-6px) rotate(-6deg);
+  }
+  20% {
+    transform: translateY(0) rotate(4deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkin-card,
+  .checkin-card__mascot {
+    animation: none;
+  }
+}
+
 /* Muscle Group Target Selector (iOS Pill Row / Grid) */
 .muscle-selector-section {
   display: flex;
