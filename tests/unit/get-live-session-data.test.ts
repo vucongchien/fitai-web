@@ -13,11 +13,16 @@ const mockGetMotionSpecification = vi.fn();
 const mockGetWorkoutHistory = vi.fn();
 const mockGetPersonalRecords = vi.fn();
 const mockNotFound = vi.fn();
+const mockRedirect = vi.fn();
 
 vi.mock("next/navigation", () => ({
   notFound: () => {
     mockNotFound();
     throw new Error("NEXT_NOT_FOUND");
+  },
+  redirect: (url: string) => {
+    mockRedirect(url);
+    throw new Error("NEXT_REDIRECT");
   },
 }));
 
@@ -57,6 +62,7 @@ describe("getLiveSessionData gRPC Live Session Execution", () => {
     mockGetWorkoutHistory.mockReset();
     mockGetPersonalRecords.mockReset();
     mockNotFound.mockReset();
+    mockRedirect.mockReset();
 
     mockStartWorkoutSession.mockResolvedValue({ sessionId: "ses_live_active_999" });
     mockGetMotionSpecification.mockResolvedValue({ motionSpecification: undefined });
@@ -143,5 +149,26 @@ describe("getLiveSessionData gRPC Live Session Execution", () => {
 
     await expect(getLiveSessionData("invalid_plan_id")).rejects.toThrow("NEXT_NOT_FOUND");
     expect(mockNotFound).toHaveBeenCalledTimes(1);
+  });
+
+  it("redirects to roadmap with the requested session as next when another session is open", async () => {
+    mockGetSessionPlan.mockResolvedValue(
+      create(GetSessionPlanResponseSchema, {
+        sessionPlan: {
+          sessionPlanId: "plan_b",
+          prescription: { mainExercises: [], warmUps: [], coolDowns: [] },
+        },
+      }),
+    );
+    mockStartWorkoutSession.mockRejectedValue(
+      Object.assign(new Error("active workout session already exists for user"), { code: 9 }),
+    );
+
+    const { getLiveSessionData } = await import("@/features/workout/server/get-live-session-data");
+
+    await expect(getLiveSessionData("plan_b")).rejects.toThrow("NEXT_REDIRECT");
+    expect(mockRedirect).toHaveBeenCalledWith(
+      "/roadmap?conflict=active_session&next=%2Fworkouts%2Flive%2Fplan_b",
+    );
   });
 });

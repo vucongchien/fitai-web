@@ -8,6 +8,7 @@ import {
   resolveRulesAssetUrl,
 } from "@/features/workout/domain/motion-asset-url";
 import { estimatedDurationMin } from "@/features/workout/domain/session-flow";
+import { activeSessionConflictHref } from "@/features/workout/model/active-session-conflict";
 import type {
   LiveExercise,
   LiveSessionPlan,
@@ -496,7 +497,7 @@ export async function getLiveSessionData(planId: string): Promise<LiveSessionPla
       console.warn(
         "[getLiveSessionData] Active session conflict detected. Redirecting to recovery.",
       );
-      redirect("/roadmap?conflict=active_session");
+      redirect(activeSessionConflictHref(targetPlanId));
     }
     console.error("[getLiveSessionData] CRITICAL ERROR: Could not obtain execution session UUID.");
     notFound();

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 
 import { getRoadmapPageData } from "@/features/roadmap/server/get-roadmap-page-data";
+import { ActiveSessionConflictSlot } from "@/features/roadmap/ui/active-session-conflict-slot";
 import { RoadmapView } from "@/features/roadmap/ui/roadmap-view";
 import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout-stats-data";
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
@@ -39,7 +40,11 @@ function RoadmapSkeleton() {
 const STATS_FALLBACK = <StatsSkeleton />;
 const ROADMAP_FALLBACK = <RoadmapSkeleton />;
 
-export default function RoadmapPage() {
+export default function RoadmapPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ conflict?: string; next?: string }>;
+}) {
   return (
     <PageTransition className="w-full">
       <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
@@ -50,6 +55,9 @@ export default function RoadmapPage() {
       </header>
 
       <div className="px-5 sm:px-6 pb-8 bg-white">
+        <Suspense fallback={null}>
+          <ActiveSessionConflictSlot searchParams={searchParams} />
+        </Suspense>
         <Suspense fallback={STATS_FALLBACK}>
           <WorkoutStatsContent>
             <Suspense fallback={ROADMAP_FALLBACK}>

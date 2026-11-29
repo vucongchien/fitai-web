@@ -1,0 +1,98 @@
+"use client";
+
+import { Timer } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useId, useState, useTransition } from "react";
+
+import { cancelActiveSessionAction } from "@/features/roadmap/server/cancel-active-session-action";
+import { Button, buttonVariants } from "@/shared/ui/button";
+import { NAV_FORWARD } from "@/shared/ui/transition-types";
+
+interface ActiveSessionConflictBannerProps {
+  sessionId: string;
+  continueHref: string;
+  afterCancelHref: string;
+}
+
+export function ActiveSessionConflictBanner({
+  sessionId,
+  continueHref,
+  afterCancelHref,
+}: ActiveSessionConflictBannerProps) {
+  const router = useRouter();
+  const titleId = useId();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isPending, startTransition] = useTransition();
+
+  function askToConfirm() {
+    setError(null);
+    setConfirming(true);
+  }
+
+  function handleConfirmCancel() {
+    startTransition(async () => {
+      const result = await cancelActiveSessionAction(sessionId);
+      if (result.ok) {
+        router.replace(afterCancelHref);
+        return;
+      }
+      setConfirming(false);
+      setError(result.message);
+    });
+  }
+
+  return (
+    <section
+      aria-labelledby={titleId}
+      className="mb-4 w-full rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] p-4 text-[var(--color-text)]"
+    >
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-start gap-3">
+          <div className="shrink-0 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 text-[var(--color-action)]">
+            <Timer aria-hidden="true" className="h-5 w-5" />
+          </div>
+          <div>
+            <h2 id={titleId} className="text-sm font-semibold">
+              You have a workout in progress
+            </h2>
+            <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-sm">
+              {confirming
+                ? "Cancel that workout? It ends now and can't be resumed."
+                : "Continue it, or cancel it to start this one."}
+            </p>
+          </div>
+        </div>
+        {confirming ? (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button variant="danger" onClick={handleConfirmCancel} loading={isPending}>
+              Yes, cancel it
+            </Button>
+            <Button variant="secondary" onClick={() => setConfirming(false)} disabled={isPending}>
+              Keep it
+            </Button>
+          </div>
+        ) : (
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Link
+              href={continueHref}
+              className={buttonVariants({ variant: "primary" })}
+              transitionTypes={NAV_FORWARD}
+            >
+              <span className="ui-button__label">Continue workout</span>
+            </Link>
+            <Button variant="secondary" onClick={askToConfirm}>
+              Cancel it
+            </Button>
+          </div>
+        )}
+      </div>
+      {error ? (
+        <p role="alert" className="mt-3 text-sm text-[var(--color-danger)]">
+          {error}
+        </p>
+      ) : null}
+    </section>
+  );
+}
