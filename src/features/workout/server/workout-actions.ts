@@ -363,6 +363,38 @@ export async function abortWorkoutSession(
   };
 }
 
+export type ActiveWorkoutSessionState =
+  | { status: "none" }
+  | { status: "active"; sessionId: string; planId: string; startedAt: Date }
+  | { status: "error"; message: string };
+
+// Reads the caller's in-progress session; never throws so the banner can degrade.
+export async function getActiveWorkoutSession(): Promise<ActiveWorkoutSessionState> {
+  const accessToken = await getAccessToken();
+  if (!accessToken) {
+    return { status: "error", message: "Phiên đăng nhập đã hết hạn." };
+  }
+
+  try {
+    const transport = createServerTransport(accessToken);
+    const executionClient = createClient(WorkoutExecutionService, transport);
+    const res = await executionClient.getActiveWorkoutSession({});
+    const session = res.session;
+    if (!session) {
+      return { status: "none" };
+    }
+    return {
+      status: "active",
+      sessionId: session.sessionId,
+      planId: session.planId,
+      startedAt: new Date(Number(session.startedAt?.seconds ?? 0) * 1000),
+    };
+  } catch (err) {
+    console.warn("[getActiveWorkoutSession] failed:", err);
+    return { status: "error", message: "Không thể kiểm tra buổi tập đang mở." };
+  }
+}
+
 export interface CompleteSessionResult {
   sessionId: string;
   totalSets: number;

@@ -192,7 +192,7 @@ export interface SetLogDraft {
 }
 
 /** Reasons offered when the user stops early — ux-flow-spec §5.6. */
-export type AbortReason = "pain" | "out-of-time" | "uncomfortable";
+export type AbortReason = "pain" | "out-of-time" | "uncomfortable" | "user_cancelled";
 
 export interface SessionReport {
   sessionId: string;
