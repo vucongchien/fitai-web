@@ -14,7 +14,7 @@ import {
 } from "@/shared/lib/taxonomy";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { HeaderActions } from "@/shared/ui/header-actions";
-import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
+import { NAV_BACK } from "@/shared/ui/transition-types";
 
 interface ExerciseDetailProps {
   exercise: ExerciseSummary;
@@ -198,15 +198,11 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
       </main>
 
       <footer className="detail-action">
-        <Link
-          className="primary-button full-width-btn"
-          href={startAdhocUrl}
-          transitionTypes={NAV_FORWARD}
-        >
+        <a className="primary-button full-width-btn" href={startAdhocUrl}>
           <Play fill="currentColor" size={16} />
           <span>Start Workout With This Exercise</span>
           <ArrowRight aria-hidden="true" size={16} />
-        </Link>
+        </a>
       </footer>
     </div>
   );

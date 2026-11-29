@@ -104,18 +104,17 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
                 </div>
 
                 <div className="exercise-showcase-card__actions">
-                  <Link
+                  <a
                     className="exercise-showcase-card__add-btn"
                     href={
                       ex.prescription
                         ? `/workouts/adhoc?exerciseId=${encodeURIComponent(ex.id)}&name=${encodeURIComponent(ex.name)}&prescription=${encodeURIComponent(ex.prescription)}`
                         : `/workouts/adhoc?exerciseId=${encodeURIComponent(ex.id)}&name=${encodeURIComponent(ex.name)}`
                     }
-                    transitionTypes={NAV_FORWARD}
                   >
                     <Play fill="currentColor" size={12} />
                     <span>Start Exercise</span>
-                  </Link>
+                  </a>
                 </div>
               </div>
             </div>
