@@ -142,4 +142,22 @@ describe("onboarding server action (SaveHealthProfile)", () => {
     expect(result.success).toBe(false);
     expect(result.message).toContain("Connection reset");
   });
+
+  it("sends no made-up date of birth, gender or body fat", async () => {
+    const { saveOnboardingProfileServerAction } =
+      await import("@/features/onboarding/server/onboarding-actions");
+
+    await saveOnboardingProfileServerAction({
+      ...BASE,
+      gender: "female",
+      dateOfBirth: "2001-03-09",
+      bodyFatPercent: undefined,
+      targetBodyFatPercent: undefined,
+    });
+
+    const payload = mockSaveHealthProfile.mock.calls[0][0];
+    expect(payload).toMatchObject({ gender: "FEMALE", dateOfBirth: "2001-03-09" });
+    expect(payload.bodyFatPercent).toBeUndefined();
+    expect(payload.targetBodyFatPercent).toBeUndefined();
+  });
 });

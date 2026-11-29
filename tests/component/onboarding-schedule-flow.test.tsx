@@ -51,6 +51,8 @@ describe("OnboardingFlow Component & Schedule State Lifecycle", () => {
 
     // STEP 2: Baseline & Targets -> Bấm Continue
     expect(await screen.findByText(/set your baseline & targets/i)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(/date of birth/i), { target: { value: "1995-10-20" } });
+    fireEvent.click(screen.getByRole("button", { name: /^male$/i }));
     clickNext();
 
     // STEP 3: Shape your week (Schedule Picker)
