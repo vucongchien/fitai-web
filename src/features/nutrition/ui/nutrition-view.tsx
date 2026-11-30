@@ -3,6 +3,7 @@ import { Beef, Droplet, Salad, Wheat } from "lucide-react";
 import { WEEK_DAYS } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { MealTimeline } from "@/features/nutrition/ui/meal-timeline";
+import { TodayMenuStatus } from "@/features/nutrition/ui/today-menu-status";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
 import { TrendLineChart } from "@/shared/ui/charts/trend-line-chart";
 
@@ -38,6 +39,9 @@ export function NutritionView({ data }: NutritionViewProps) {
           <h2>Today&rsquo;s Meals</h2>
           <p>Scheduled menu options and logged meals</p>
         </div>
+        {data.menuState && data.menuState !== "ready" ? (
+          <TodayMenuStatus missingForMenu={data.missingForMenu ?? []} state={data.menuState} />
+        ) : null}
         <MealTimeline slots={data.slots} />
       </section>
 

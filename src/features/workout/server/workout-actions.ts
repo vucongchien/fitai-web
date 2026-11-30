@@ -12,6 +12,7 @@ import {
   sessionVolumeKg,
 } from "@/features/workout/domain/training-load";
 import type { AdhocPrescription } from "@/features/workout/model/adhoc-types";
+import { NO_PLAN_MESSAGE } from "@/features/workout/model/begin-session-messages";
 import type { AbortReason, SetLogDraft } from "@/features/workout/model/live-session.types";
 import type { AdhocConfig, ExerciseResult } from "@/features/workout/model/workout.types";
 import { toAppError } from "@/shared/api/errors/app-error";
@@ -212,19 +213,11 @@ export async function beginWorkoutSession(
     try {
       adhocPlan = await coachingClient.createAdhocSessionPlan({ exerciseIds, prescription });
     } catch (error) {
-      // Only NotFound (no active roadmap) is worth a retry; other refusals are the answer.
-      if (ConnectError.from(error).code !== Code.NotFound) {
-        throw error;
+      // No plan yet: it is generated in the background, never awaited here.
+      if (ConnectError.from(error).code === Code.NotFound) {
+        return { ok: false, message: NO_PLAN_MESSAGE };
       }
-      try {
-        await coachingClient.initiateRoadmap({});
-      } catch (initErr) {
-        // Another request started the roadmap first; it can be used all the same.
-        if (ConnectError.from(initErr).code !== Code.AlreadyExists) {
-          throw initErr;
-        }
-      }
-      adhocPlan = await coachingClient.createAdhocSessionPlan({ exerciseIds, prescription });
+      throw error;
     }
 
     const planId = adhocPlan.sessionPlan?.sessionPlanId;

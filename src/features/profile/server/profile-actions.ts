@@ -41,27 +41,26 @@ export async function updateProfileServerAction(
     }
 
     const weightKg =
-      updated.highlights?.currentWeightKg ?? current?.highlights.currentWeightKg ?? 70;
-    const heightCm = updated.healthMetrics?.heightCm ?? current?.healthMetrics.heightCm ?? 175;
+      updated.highlights?.currentWeightKg ?? current?.highlights.currentWeightKg ?? 0;
+    const heightCm = updated.healthMetrics?.heightCm ?? current?.healthMetrics.heightCm ?? 0;
     const targetWeightKg =
-      updated.highlights?.targetWeightKg ?? current?.highlights.targetWeightKg ?? 68;
+      updated.highlights?.targetWeightKg ?? current?.highlights.targetWeightKg ?? 0;
     const bodyFatPercent =
-      updated.highlights?.bodyFatPercent ?? current?.highlights.bodyFatPercent ?? 18.5;
+      updated.highlights?.bodyFatPercent ?? current?.highlights.bodyFatPercent ?? 0;
     const targetBodyFatPercent =
       updated.healthMetrics?.targetBodyFatPercent ??
       current?.healthMetrics.targetBodyFatPercent ??
-      15;
-    const dateOfBirth = updated.user?.dateOfBirth ?? current?.user.dateOfBirth ?? "1998-05-15";
-    const gender = (updated.user?.gender ?? current?.user.gender ?? "FEMALE").toUpperCase();
+      0;
+    const dateOfBirth = updated.user?.dateOfBirth ?? current?.user.dateOfBirth ?? "";
+    const gender = (updated.user?.gender ?? current?.user.gender ?? "").toUpperCase();
     const experienceLevel = (
       updated.user?.experienceLevel ??
       current?.user.experienceLevel ??
-      "INTERMEDIATE"
+      ""
     ).toUpperCase();
 
-    const rawGoals = updated.healthMetrics?.goals ??
-      current?.healthMetrics.goals ?? ["BUILD_MUSCLE"];
-    const goalsEnum = await Promise.all(rawGoals.map(mapGoalToEnum));
+    const rawGoals = updated.healthMetrics?.goals ?? current?.healthMetrics.goals ?? [];
+    const goalsEnum = rawGoals.map(mapGoalToEnum).filter(Boolean);
 
     const rawEquipment =
       updated.settings?.availableEquipment ?? current?.settings.availableEquipment ?? [];
@@ -71,12 +70,11 @@ export async function updateProfileServerAction(
       current?.healthMetrics.preferredMuscleGroups ??
       [];
 
-    const coachStyleStr =
-      updated.settings?.coachStyle ?? current?.settings.coachStyle ?? "MOTIVATIONAL";
-    const coachStyleEnum = await mapCoachStyleToEnum(coachStyleStr);
+    const coachStyleStr = updated.settings?.coachStyle ?? current?.settings.coachStyle ?? "";
+    const coachStyleEnum = mapCoachStyleToEnum(coachStyleStr);
 
-    const rawPreferredTimes = updated.settings?.preferredWorkoutTimes ??
-      current?.settings.preferredWorkoutTimes ?? ["Mon PM", "Wed PM", "Fri PM"];
+    const rawPreferredTimes =
+      updated.settings?.preferredWorkoutTimes ?? current?.settings.preferredWorkoutTimes ?? [];
     const preferredWorkoutTimes = formatWorkoutTimesToProto(rawPreferredTimes as any);
 
     const res = await client.updateProfile({
