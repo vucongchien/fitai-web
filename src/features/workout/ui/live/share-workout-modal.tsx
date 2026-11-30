@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2, Share2, Sparkles, X } from "lucide-react";
+import { Coins, Loader2, Share2, Sparkles, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import type { SessionReport } from "@/features/workout/model/live-session.types";
@@ -66,6 +66,10 @@ export function ShareWorkoutModal({ isOpen, onClose, report, onSuccess }: ShareW
               </h2>
               <p className="text-xs text-neutral-500">
                 Post your workout achievements to the Activity Feed
+              </p>
+              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700">
+                <Coins size={12} aria-hidden="true" />
+                Earn +5 FitCoins for your first share each day
               </p>
             </div>
           </div>
