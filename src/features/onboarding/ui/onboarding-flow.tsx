@@ -202,6 +202,7 @@ export function OnboardingFlow({
   const visibleSteps = useMemo(() => stepsToShow(resume, missing), [resume, missing]);
   const [position, setPosition] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [left, setLeft] = useState(false);
   const steps = visibleSteps.length > 0 ? visibleSteps : [...ONBOARDING_STEPS];
   const current = steps[Math.min(position, steps.length - 1)];
   const isLast = position >= steps.length - 1;
@@ -309,13 +310,15 @@ export function OnboardingFlow({
       return;
     }
     clearDraft(userId);
-    if (result.missingForPlan.length === 0) {
+    if (result.missingFields.length === 0) {
       // Already running or already planned is fine; the home card shows its state.
       const started = await startRoadmapGenerationAction();
       if (started.ok) {
         generationStore.set(started.generation);
       }
     }
+    // Next keeps this instance for back navigation; never show its stale steps again.
+    setLeft(true);
     router.push(returnTo, { transitionTypes: ["nav-forward"] });
     // The destination may be cached from before onboarding: read it again.
     router.refresh();
@@ -348,13 +351,25 @@ export function OnboardingFlow({
   async function finishLater() {
     setIsSubmitting(true);
     try {
-      await finish([]);
+      // Keep what this step holds when it is valid; leaving is never blocked.
+      const valid = await trigger(current.fields as never);
+      await finish(valid ? current.fields : []);
     } finally {
       setIsSubmitting(false);
     }
   }
 
   const errorMessage = Object.values(errors)[0]?.message;
+
+  if (left) {
+    return (
+      <div
+        aria-busy="true"
+        aria-label="Loading your answers"
+        className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
+      />
+    );
+  }
 
   return (
     <div className="onboarding-flow" onInput={() => saveDraft(userId, getValues())}>

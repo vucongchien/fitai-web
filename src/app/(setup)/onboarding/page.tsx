@@ -34,7 +34,7 @@ async function loadStoredProfile(): Promise<{
     return {
       userId,
       values: formValuesFromProfile(profile, onboardingDefaults),
-      missing: [...new Set([...profile.missingForPlan, ...profile.missingForMenu])],
+      missing: [...profile.missingFields],
     };
   } catch {
     // No profile yet (registration still being processed): start empty; the first save creates it.
@@ -51,6 +51,8 @@ async function OnboardingContent({
   const { userId, values, missing } = await loadStoredProfile();
   return (
     <OnboardingFlow
+      // A fresh instance per server render: Next may reveal the one it kept from a past visit.
+      key={crypto.randomUUID()}
       initialValues={values}
       missing={missing}
       resume={params.resume === "1"}

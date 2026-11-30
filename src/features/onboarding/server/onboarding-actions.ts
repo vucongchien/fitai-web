@@ -12,10 +12,8 @@ import type { OnboardingFormValues } from "../domain/onboarding-schema";
 export interface OnboardingSaveResult {
   ok: boolean;
   message: string;
-  /** Field codes a roadmap still needs; empty once one can be generated. */
-  missingForPlan: string[];
-  /** Field codes a menu still needs. */
-  missingForMenu: string[];
+  /** Field codes still missing; the plan and the menu start once it is empty. */
+  missingFields: string[];
 }
 
 /** Saves one onboarding step; `finish` marks onboarding finished. */
@@ -35,8 +33,7 @@ export async function saveOnboardingStepAction(
     return {
       ok: true,
       message: res.message || "Saved",
-      missingForPlan: [...res.missingForPlan],
-      missingForMenu: [...res.missingForMenu],
+      missingFields: [...res.missingFields],
     };
   } catch (error) {
     console.error(
@@ -46,8 +43,7 @@ export async function saveOnboardingStepAction(
     return {
       ok: false,
       message: (error as Error)?.message || "Could not save your answers. Please try again.",
-      missingForPlan: [],
-      missingForMenu: [],
+      missingFields: [],
     };
   }
 }

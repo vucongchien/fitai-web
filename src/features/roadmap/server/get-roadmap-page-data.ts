@@ -33,7 +33,7 @@ async function noRoadmapData(accessToken: string, userId: string): Promise<Roadm
       generationRes.status === "fulfilled"
         ? toRoadmapGenerationView(generationRes.value.generation)
         : null,
-    missingForPlan: profileRes.status === "fulfilled" ? [...profileRes.value.missingForPlan] : [],
+    missingFields: profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [],
   };
 }
 

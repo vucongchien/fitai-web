@@ -31,8 +31,7 @@ const card = (props: Partial<Props>) => (
     from="/home"
     generation={null}
     hasActiveRoadmap={false}
-    missingForMenu={[]}
-    missingForPlan={[]}
+    missingFields={[]}
     {...props}
   />
 );
@@ -44,7 +43,7 @@ describe("CoachStatusCard: the one notice on Home", () => {
   });
 
   it("an incomplete profile shows one card listing everything still missing", () => {
-    render(card({ missingForPlan: ["weight", "equipment"], missingForMenu: ["weight", "height"] }));
+    render(card({ missingFields: ["weight", "equipment", "height"] }));
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(screen.getByText(/complete your profile/i)).toBeInTheDocument();
     expect(screen.getByText(/your weight, your equipment and your height/i)).toBeInTheDocument();
@@ -55,24 +54,17 @@ describe("CoachStatusCard: the one notice on Home", () => {
     );
   });
 
-  it("with a plan, only what the menu needs is asked", () => {
-    render(card({ hasActiveRoadmap: true, missingForMenu: ["gender"] }));
+  it("a plan that lost a field still asks for it", () => {
+    render(card({ hasActiveRoadmap: true, missingFields: ["gender"] }));
     expect(screen.getByText(/your gender/i)).toBeInTheDocument();
-    expect(screen.getByText(/to get your daily menu/i)).toBeInTheDocument();
   });
 
-  it("while the plan is built, the menu hint stays inside the same card", async () => {
+  it("while the plan is built the card shows only progress, and can be cancelled", async () => {
     cancel.mockResolvedValue({ ok: true, generation: gen("cancelled") });
-    render(
-      card({
-        generation: gen("running", { pendingProfileChange: true }),
-        missingForMenu: ["height"],
-      }),
-    );
+    render(card({ generation: gen("running", { pendingProfileChange: true }) }));
     expect(screen.getByRole("status")).toHaveTextContent(/building your plan/i);
     expect(screen.getByText(/latest changes will be applied/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /add your height/i })).toBeInTheDocument();
-    expect(screen.queryByText(/complete your profile/i)).toBeNull();
+    expect(screen.queryByText(/daily menu/i)).toBeNull();
 
     fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
     expect(cancel).not.toHaveBeenCalled();

@@ -154,46 +154,18 @@ function toFeaturedExercise(ex: ExerciseSummary): FeaturedExerciseItem {
   };
 }
 
-function computeProfileCompletion(profileVm: ProfileViewModel): {
-  rate: number;
-  missingFields: string[];
-} {
-  let score = 0;
-  const missing: string[] = [];
-
-  if (profileVm.highlights.currentWeightKg > 0) {
-    score += 20;
-  } else {
-    missing.push("Weight");
-  }
-  if (profileVm.healthMetrics.heightCm > 0) {
-    score += 20;
-  } else {
-    missing.push("Height");
-  }
-  if (
-    profileVm.user.dateOfBirth ||
-    (profileVm.user.gender && profileVm.user.gender !== "Not set")
-  ) {
-    score += 20;
-  } else {
-    missing.push("Personal Details");
-  }
-  if (profileVm.healthMetrics.goals && profileVm.healthMetrics.goals.length > 0) {
-    score += 20;
-  } else {
-    missing.push("Training Goals");
-  }
-  if (
-    profileVm.user.experienceLevel ||
-    (profileVm.settings.availableEquipment && profileVm.settings.availableEquipment.length > 0)
-  ) {
-    score += 20;
-  } else {
-    missing.push("Equipment & Setup");
-  }
-
-  return { rate: score, missingFields: missing };
+/** A rough completion score for the progress ring when the profile service gives none. */
+function computeProfileCompletion(profileVm: ProfileViewModel): number {
+  const filled = [
+    profileVm.highlights.currentWeightKg > 0,
+    profileVm.healthMetrics.heightCm > 0,
+    Boolean(profileVm.user.dateOfBirth) ||
+      Boolean(profileVm.user.gender && profileVm.user.gender !== "Not set"),
+    (profileVm.healthMetrics.goals?.length ?? 0) > 0,
+    Boolean(profileVm.user.experienceLevel) ||
+      (profileVm.settings.availableEquipment?.length ?? 0) > 0,
+  ];
+  return filled.filter(Boolean).length * 20;
 }
 
 export async function getHomePageData(): Promise<HomePageData> {
@@ -203,8 +175,7 @@ export async function getHomePageData(): Promise<HomePageData> {
   }
 
   const profileVm = await getProfileData();
-  const { rate: computedRate, missingFields: computedMissing } =
-    computeProfileCompletion(profileVm);
+  const computedRate = computeProfileCompletion(profileVm);
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
@@ -279,7 +250,6 @@ export async function getHomePageData(): Promise<HomePageData> {
           : (await exerciseSearchRepository.search(EMPTY_FILTERS, 4)).map(toFeaturedExercise);
 
       let completionRate = computedRate;
-      let missingFields = computedMissing;
 
       if (
         profileProto &&
@@ -291,7 +261,6 @@ export async function getHomePageData(): Promise<HomePageData> {
             ? profileProto.completionRate * 100
             : profileProto.completionRate,
         );
-        missingFields = completionRate >= 100 ? [] : computedMissing;
       }
 
       const todayTimeline: TodayTimelineItem[] = [];
@@ -473,10 +442,8 @@ export async function getHomePageData(): Promise<HomePageData> {
         coachStyle: profileVm.settings.coachStyle.toUpperCase(),
         userName,
         profileCompletionRate: completionRate,
-        missingFields,
         generation,
-        missingForPlan: [...(profileProto?.missingForPlan ?? [])],
-        missingForMenu: [...(profileProto?.missingForMenu ?? [])],
+        missingFields: [...(profileProto?.missingFields ?? [])],
         todayTimeline,
         evidenceItems,
         nutritionSummary: {
@@ -557,10 +524,8 @@ export async function getHomePageData(): Promise<HomePageData> {
     coachNote: null,
     userName,
     profileCompletionRate: computedRate,
-    missingFields: computedMissing,
     generation: null,
-    missingForPlan: [],
-    missingForMenu: [],
+    missingFields: [],
     todayTimeline: fallbackTodayTimeline,
     evidenceItems: [],
     nutritionSummary: {

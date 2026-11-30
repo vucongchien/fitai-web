@@ -37,8 +37,7 @@ describe("saveOnboardingStepAction", () => {
       create(SaveHealthProfileResponseSchema, {
         userId: "usr-onboarding-123",
         message: "Health profile saved successfully",
-        missingForPlan: ["equipment"],
-        missingForMenu: ["height"],
+        missingFields: ["equipment", "height"],
       }),
     );
   });
@@ -71,8 +70,7 @@ describe("saveOnboardingStepAction", () => {
     expect(result).toEqual({
       ok: true,
       message: "Health profile saved successfully",
-      missingForPlan: ["equipment"],
-      missingForMenu: ["height"],
+      missingFields: ["equipment", "height"],
     });
   });
 
@@ -96,6 +94,6 @@ describe("saveOnboardingStepAction", () => {
     });
 
     expect(result.ok).toBe(false);
-    expect(result.missingForPlan).toEqual([]);
+    expect(result.missingFields).toEqual([]);
   });
 });

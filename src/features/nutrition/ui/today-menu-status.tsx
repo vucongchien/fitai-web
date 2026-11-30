@@ -15,10 +15,10 @@ import { NAV_FORWARD } from "@/shared/ui/transition-types";
 /** Says why today's menu is not shown yet, and how to get it. */
 export function TodayMenuStatus({
   state,
-  missingForMenu,
+  missingFields,
 }: {
   state: TodayMenuState;
-  missingForMenu: string[];
+  missingFields: string[];
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
@@ -43,7 +43,7 @@ export function TodayMenuStatus({
           </Link>
         }
       >
-        <p>Add {formatMissingFields(missingForMenu)} to get your daily menu.</p>
+        <p>Add {formatMissingFields(missingFields)} to get your training plan and daily menu.</p>
       </StatusNotice>
     );
   }

@@ -75,12 +75,10 @@ export interface HomePageData {
   coachStyle?: string;
   userName?: string;
   profileCompletionRate: number;
-  missingFields?: string[];
   /** The latest background roadmap generation (null when none). */
   generation?: RoadmapGenerationView | null;
-  /** Profile field codes a roadmap / a menu still needs. */
-  missingForPlan?: string[];
-  missingForMenu?: string[];
+  /** Profile field codes still missing; the plan and the menu start once it is empty. */
+  missingFields?: string[];
   todayTimeline: TodayTimelineItem[];
   evidenceItems: EvidenceItem[];
   nutritionSummary: NutritionSummary;

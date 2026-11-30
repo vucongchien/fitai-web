@@ -5,19 +5,19 @@ export type TodayMenuState = "ready" | "incomplete" | "preparing" | "missing";
 
 export function todayMenuState({
   hasMenu,
-  missingForMenu,
+  missingFields,
   profileUpdatedAt,
   now,
 }: {
   hasMenu: boolean;
-  missingForMenu: readonly string[];
+  missingFields: readonly string[];
   profileUpdatedAt: string;
   now: number;
 }): TodayMenuState {
   if (hasMenu) {
     return "ready";
   }
-  if (missingForMenu.length > 0) {
+  if (missingFields.length > 0) {
     return "incomplete";
   }
   const updated = Date.parse(profileUpdatedAt);

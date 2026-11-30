@@ -36,5 +36,5 @@ export interface NutritionPageData {
   todayStats: TodayNutritionStats;
   /** Whether today's menu exists, is being prepared, or what it still needs. */
   menuState?: TodayMenuState;
-  missingForMenu?: string[];
+  missingFields?: string[];
 }

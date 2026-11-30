@@ -40,7 +40,7 @@ export function NutritionView({ data }: NutritionViewProps) {
           <p>Scheduled menu options and logged meals</p>
         </div>
         {data.menuState && data.menuState !== "ready" ? (
-          <TodayMenuStatus missingForMenu={data.missingForMenu ?? []} state={data.menuState} />
+          <TodayMenuStatus missingFields={data.missingFields ?? []} state={data.menuState} />
         ) : null}
         <MealTimeline slots={data.slots} />
       </section>

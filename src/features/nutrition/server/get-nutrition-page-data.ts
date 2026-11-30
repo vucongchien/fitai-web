@@ -62,17 +62,17 @@ async function getRealNutritionPageData(
       ? (menuRes.value.meals as any) || menuRes.value
       : undefined;
 
-  const missingForMenu =
-    profileRes.status === "fulfilled" ? [...profileRes.value.missingForMenu] : [];
+  const missingFields =
+    profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [];
   return {
     ...adaptNutritionPageData(summary, history, today, todayMenu),
     menuState: todayMenuState({
       hasMenu: menuRes.status === "fulfilled",
-      missingForMenu,
+      missingFields,
       profileUpdatedAt: profileRes.status === "fulfilled" ? profileRes.value.updatedAt : "",
       now: Date.now(),
     }),
-    missingForMenu,
+    missingFields,
   };
 }
 

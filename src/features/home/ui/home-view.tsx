@@ -35,8 +35,7 @@ export function HomeView({ data }: HomeViewProps) {
         from="/home"
         generation={data.generation ?? null}
         hasActiveRoadmap={Boolean(data.hasActiveRoadmap)}
-        missingForMenu={data.missingForMenu ?? []}
-        missingForPlan={data.missingForPlan ?? []}
+        missingFields={data.missingFields ?? []}
       />
 
       {/* AI Coach Greeting & Note */}

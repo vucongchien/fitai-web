@@ -56,7 +56,7 @@ export interface RoadmapPageData {
   };
   /** Without a roadmap: the latest generation and what the profile still needs. */
   generation?: RoadmapGenerationView | null;
-  missingForPlan?: string[];
+  missingFields?: string[];
 }
 
 /** One week of the full four-week schedule. */

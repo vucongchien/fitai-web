@@ -19,11 +19,10 @@ vi.mock("@/features/roadmap/server/coaching-actions", () => ({
 
 window.scrollTo = vi.fn();
 
-const saved = (missingForPlan: string[]) => ({
+const saved = (missingFields: string[]) => ({
   ok: true,
   message: "Saved",
-  missingForPlan,
-  missingForMenu: [],
+  missingFields,
 });
 
 describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
@@ -36,17 +35,30 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
     startGeneration.mockResolvedValue({ ok: true, generation: null });
   });
 
-  it("finish later saves nothing, finishes onboarding and starts no plan for an incomplete profile", async () => {
+  it("finish later keeps what the current step holds, finishes onboarding, starts no plan", async () => {
     render(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
     fireEvent.click(screen.getByRole("button", { name: /finish later/i }));
 
     await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/home", expect.anything()));
     expect(saveStep).toHaveBeenCalledWith(
-      expect.anything(),
-      [],
+      expect.objectContaining({ goals: ["build-muscle"] }),
+      ["goals"],
       expect.objectContaining({ finish: true }),
     );
     expect(startGeneration).not.toHaveBeenCalled();
+  });
+
+  it("once left, the kept page shows no stale steps", async () => {
+    render(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
+    expect(await screen.findByText(/your current weight and experience/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /finish later/i }));
+    await waitFor(() => expect(mockPush).toHaveBeenCalled());
+    // Next keeps this instance for back navigation; the next visit mounts a fresh one.
+    expect(await screen.findByLabelText(/loading your answers/i)).toBeInTheDocument();
+    expect(screen.queryByText(/step \d+ of/i)).toBeNull();
   });
 
   it("continue saves only the step's fields; a blank step saves nothing new", async () => {
@@ -104,8 +116,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
     saveStep.mockResolvedValue({
       ok: false,
       message: "down",
-      missingForPlan: [],
-      missingForMenu: [],
+      missingFields: [],
     });
     render(<OnboardingFlow userId="usr-1" />);
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
