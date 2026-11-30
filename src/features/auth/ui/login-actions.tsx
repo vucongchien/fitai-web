@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 
+import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 import { Button } from "@/shared/ui/button";
 
 import { FacebookMark, GoogleMark } from "./provider-marks";
@@ -12,8 +13,11 @@ export type OAuthMessage =
   | { type: "OAUTH_COMPLETE"; dest?: string }
   | { type: "OAUTH_ERROR"; message?: string };
 
-export function openOAuthPopup(provider: OAuthProvider) {
-  const url = `/api/auth/oauth/${provider}?popup=1`;
+export function openOAuthPopup(provider: OAuthProvider, destination?: string) {
+  const params = new URLSearchParams({ popup: "1" });
+  const invitePath = safeInternalRedirect(destination);
+  if (invitePath) params.set("redirect", invitePath);
+  const url = `/api/auth/oauth/${provider}?${params.toString()}`;
   const popup = window.open(url, "oauth_popup", "popup=yes,width=500,height=650");
 
   if (!popup) {

@@ -14,6 +14,24 @@ export function createSoloMatchBrowserClient() {
   return createClient(SoloMatchService, transport);
 }
 
+export function createSoloInvite(inviteeUserId = "", force = false) {
+  return createSoloMatchBrowserClient().createInvite({ inviteeUserId, force });
+}
+
+export function watchSoloInvite(code: string, signal: AbortSignal) {
+  return createSoloMatchBrowserClient().watchInvite({ code }, { signal });
+}
+
+export async function acceptSoloInvite(code: string) {
+  const { match } = await createSoloMatchBrowserClient().acceptInvite({ code });
+  if (!match?.matchId) throw new Error("The invitation did not return a match.");
+  return mapProtoMatchToSummary(match);
+}
+
+export function cancelSoloInvite(code: string) {
+  return createSoloMatchBrowserClient().cancelInvite({ code });
+}
+
 export interface StreamJoinQueueCallbacks {
   onCancelled: (message: string) => void;
   onMatched: (match: SoloMatchSummary) => void;

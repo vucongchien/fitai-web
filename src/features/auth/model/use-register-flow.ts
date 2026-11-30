@@ -85,6 +85,7 @@ export function useRegisterFlow(destination?: string) {
         password: data.password,
         fullName: data.fullName.trim(),
         avatarUrl: data.avatarUrl || undefined,
+        destination,
       });
 
       if (result.success) {

@@ -77,6 +77,7 @@ export function mapProtoMatchToSummary(view: SoloMatchView): SoloMatchSummary {
 
   return {
     challengeType: normalizeChallengeType(view.challengeType ?? "REPS"),
+    checkInSeconds: view.checkInSeconds > 0 ? view.checkInSeconds : CHECKIN_WINDOW_SECONDS,
     endedAtIso: timestampToIso(view.endedAt),
     exerciseId: view.exerciseId ?? "",
     exerciseName: view.exerciseName || "Solo Challenge",
@@ -104,7 +105,7 @@ export function computeRemainingReadySeconds(
     return fallbackSeconds;
   }
   const diffSeconds = Math.ceil((deadlineMs - nowMs) / 1000);
-  return Math.max(0, Math.min(CHECKIN_WINDOW_SECONDS, diffSeconds));
+  return Math.max(0, Math.min(fallbackSeconds, diffSeconds));
 }
 
 export function computeRelativeLaneProgress(
@@ -275,7 +276,11 @@ export function createInitialMatchmakingState(
     (activeMatch.status === "PENDING_READY" || activeMatch.status === "IN_PROGRESS")
   ) {
     if (activeMatch.status === "PENDING_READY") {
-      const remaining = computeRemainingReadySeconds(activeMatch.readyDeadlineIso, nowMs);
+      const remaining = computeRemainingReadySeconds(
+        activeMatch.readyDeadlineIso,
+        nowMs,
+        activeMatch.checkInSeconds,
+      );
       if (remaining <= 0) {
         return {
           activeMatch,
@@ -362,6 +367,7 @@ export function reduceMatchmakingState(
       const remaining = computeRemainingReadySeconds(
         action.match.readyDeadlineIso,
         action.nowMs ?? Date.now(),
+        action.match.checkInSeconds,
       );
       const nextPhase: SoloMatchLobbyPhase = remaining <= 0 ? "expired" : "matched";
       return {
@@ -376,7 +382,7 @@ export function reduceMatchmakingState(
         statusMessage:
           nextPhase === "expired"
             ? "Match check-in expired"
-            : "Opponent found! Enter the arena within 60 seconds.",
+            : "Opponent found! Enter the arena before check-in expires.",
       };
     }
 
@@ -391,6 +397,7 @@ export function reduceMatchmakingState(
         ? computeRemainingReadySeconds(
             state.activeMatch.readyDeadlineIso,
             action.nowMs ?? Date.now(),
+            state.activeMatch.checkInSeconds,
           )
         : Math.max(0, state.remainingReadySeconds - 1);
 

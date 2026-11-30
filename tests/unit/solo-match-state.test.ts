@@ -174,6 +174,19 @@ describe("Solo Match Domain State & Invariants", () => {
     expect(computeRemainingReadySeconds(null, 1000, 60)).toBe(60);
   });
 
+  it("preserves the full invitation check-in window", () => {
+    const nowMs = Date.parse("2026-11-30T10:00:00Z");
+    const match = {
+      ...makeMockMatch(),
+      checkInSeconds: 180,
+      readyDeadlineIso: "2026-11-30T10:03:00Z",
+    };
+    const initial = createInitialMatchmakingState(match, nowMs);
+    expect(initial.remainingReadySeconds).toBe(180);
+    const next = reduceMatchmakingState(initial, { type: "READY_TICK", nowMs: nowMs + 1_000 });
+    expect(next.remainingReadySeconds).toBe(179);
+  });
+
   it("computes tug-of-war split with 50/50 tie and clamped [12, 88] bounds", () => {
     expect(computeTugOfWarSplit(0, 0)).toEqual({
       delta: 0,

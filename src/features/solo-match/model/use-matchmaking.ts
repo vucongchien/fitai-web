@@ -39,7 +39,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     void refreshActiveMatch();
   }
 
-  // Tick the 60s check-in countdown when in "matched" phase
+  // Tick the server check-in window while the match is waiting.
   const isTicking =
     state.phase === "matched" &&
     Boolean(state.activeMatch) &&
@@ -119,6 +119,10 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
         return;
       }
       const rawMessage = err instanceof Error ? err.message : String(err);
+      if (rawMessage.toLowerCase().includes("you have an open invite")) {
+        dispatch({ errorMessage: "You have an open invite.", type: "STREAM_ERROR" });
+        return;
+      }
 
       // If server reports an active match already exists, immediately recover it
       if (rawMessage.toLowerCase().includes("active match")) {

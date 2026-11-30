@@ -16,6 +16,7 @@ import { DuelComboOverlay } from "@/features/solo-match/ui/duel-combo-overlay";
 import { DuelParticleCanvas } from "@/features/solo-match/ui/duel-particle-canvas";
 import { DuelRepGauge } from "@/features/solo-match/ui/duel-rep-gauge";
 import { DuelVersusHud } from "@/features/solo-match/ui/duel-versus-hud";
+import { DuelWaitingNotice } from "@/features/solo-match/ui/duel-waiting-notice";
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
@@ -23,6 +24,7 @@ import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-over
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { Button } from "@/shared/ui/button";
 import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
 
 export interface DuelArenaViewProps {
@@ -57,7 +59,16 @@ export function DuelArenaView({
     [router],
   );
 
-  const { camera, forfeitMatch, liveState, pose, submitScore } = useSoloDuel({
+  const {
+    camera,
+    checkInExpired,
+    checkInSeconds,
+    forfeitMatch,
+    liveState,
+    pose,
+    retryCamera,
+    submitScore,
+  } = useSoloDuel({
     // A blocked duel never starts the camera or the referee.
     match: blockedReason ? null : match,
     onMatchEnded: handleMatchEnded,
@@ -66,6 +77,7 @@ export function DuelArenaView({
     planId,
     recommendedCameraAngle,
   });
+  const waiting = liveState.myStatus === "WAITING" || liveState.connectionPhase === "reconnecting";
 
   const headerActions: HeaderAction[] = useMemo(
     () => [
@@ -148,7 +160,7 @@ export function DuelArenaView({
   return (
     <div
       className="live-screen live-screen--duel"
-      data-camera-active={!isSpectating}
+      data-camera-active={!isSpectating && !checkInExpired}
       data-spectating={isSpectating}
     >
       {/* Universal Session Header with Form Guide action button */}
@@ -159,7 +171,7 @@ export function DuelArenaView({
       />
 
       {/* Row 2: Top Arena Scoreboard Strip (OUTSIDE and ABOVE Camera Stage) */}
-      {!isSpectating ? (
+      {!isSpectating && !waiting ? (
         <div className="w-full pt-1 pb-1">
           <DuelVersusHud
             challengeType={match.challengeType}
@@ -264,29 +276,48 @@ export function DuelArenaView({
             ) : null}
 
             {/* Live Rep / Form Progress Gauge */}
-            <DuelRepGauge
-              challengeType={match.challengeType}
-              currentAngle={liveState.currentAngle}
-              exerciseId={match.exerciseId || "push_up"}
-              lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-              myFormScore={liveState.myFormScore}
-            />
+            {!waiting ? (
+              <>
+                <DuelRepGauge
+                  challengeType={match.challengeType}
+                  currentAngle={liveState.currentAngle}
+                  exerciseId={match.exerciseId || "push_up"}
+                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
+                  myFormScore={liveState.myFormScore}
+                />
 
-            {/* Combo Streak & Milestone Celebrations */}
-            <DuelComboOverlay
-              comboStreak={liveState.comboStreak}
-              lastMilestone={liveState.lastMilestone}
-              lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-            />
+                {/* Combo Streak & Milestone Celebrations */}
+                <DuelComboOverlay
+                  comboStreak={liveState.comboStreak}
+                  lastMilestone={liveState.lastMilestone}
+                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
+                />
 
-            {/* Hybrid 2D Canvas Particle Burst */}
-            <DuelParticleCanvas
-              lastMilestone={liveState.lastMilestone}
-              lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-              myValue={liveState.myValue}
-              opponentValue={liveState.opponentValue}
-            />
+                {/* Hybrid 2D Canvas Particle Burst */}
+                <DuelParticleCanvas
+                  lastMilestone={liveState.lastMilestone}
+                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
+                  myValue={liveState.myValue}
+                  opponentValue={liveState.opponentValue}
+                />
+              </>
+            ) : null}
           </CameraStage>
+          {waiting && (camera.state === "ready" || checkInExpired) ? (
+            <DuelWaitingNotice
+              opponent={opponentDisplayName}
+              initials={opponentDisplayName.slice(0, 2).toUpperCase()}
+              seconds={checkInSeconds}
+              state={checkInExpired ? "expired" : liveState.hasStarted ? "reconnecting" : "waiting"}
+            />
+          ) : null}
+          {!checkInExpired && (camera.state === "denied" || camera.state === "unavailable") ? (
+            <div className="absolute inset-x-3 bottom-3 z-20 flex justify-center">
+              <Button variant="secondary" onClick={retryCamera}>
+                Try camera again
+              </Button>
+            </div>
+          ) : null}
         </div>
       )}
 
@@ -302,6 +333,13 @@ export function DuelArenaView({
               View Match Report
             </Link>
           </div>
+        ) : waiting ? (
+          <Link
+            href="/challenge"
+            className="col-span-3 mx-auto inline-flex min-h-12 items-center px-4 text-sm font-semibold"
+          >
+            Back to Solo Challenge
+          </Link>
         ) : (
           <>
             {/* Left: Forfeit secondary action with pepper-grey border */}

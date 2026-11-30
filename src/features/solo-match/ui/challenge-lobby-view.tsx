@@ -9,6 +9,7 @@ import {
   Swords,
   Timer,
   Trophy,
+  UsersRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -19,6 +20,7 @@ import {
   formatSecondsClock,
 } from "@/features/solo-match/domain/match-state";
 import type { ChallengePageData } from "@/features/solo-match/model/solo-match.types";
+import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useMatchmaking } from "@/features/solo-match/model/use-matchmaking";
 import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
@@ -30,6 +32,12 @@ interface ChallengeLobbyViewProps {
 
 export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
   const { cancelQueue, resetToIdle, startQueue, state } = useMatchmaking(data.activeMatch);
+  const { cameraError, ensureReady, pending } = useDuelCameraGate();
+  const hasOpenInvite = state.errorMessage === "You have an open invite.";
+
+  async function handleFindMatch() {
+    if (await ensureReady()) void startQueue();
+  }
 
   return (
     <>
@@ -86,14 +94,26 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
             </div>
 
             <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-              <button
-                className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-action-hover)] active:scale-[0.99]"
-                onClick={startQueue}
-                type="button"
-              >
-                <RotateCcw aria-hidden="true" size={16} />
-                <span>Find New Match</span>
-              </button>
+              {hasOpenInvite ? (
+                <Link
+                  className="ui-button ui-button--primary ui-button--medium"
+                  href="/challenge/invite"
+                >
+                  Go to invite
+                </Link>
+              ) : (
+                <button
+                  className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-4 text-sm font-bold text-white transition-colors hover:bg-[var(--color-action-hover)] active:scale-[0.99]"
+                  disabled={pending}
+                  onClick={handleFindMatch}
+                  type="button"
+                >
+                  <RotateCcw aria-hidden="true" size={16} />
+                  <span>
+                    {pending ? "Checking camera…" : cameraError ? "Try again" : "Find New Match"}
+                  </span>
+                </button>
+              )}
               <button
                 className="flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-white px-4 text-sm font-semibold text-[var(--color-text)] transition-colors hover:bg-neutral-50 active:scale-[0.99]"
                 onClick={resetToIdle}
@@ -102,6 +122,11 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 <span>Back to Lobby</span>
               </button>
             </div>
+            {cameraError ? (
+              <p role="alert" className="mt-3 text-sm text-[var(--color-text-muted)]">
+                {cameraError}
+              </p>
+            ) : null}
           </section>
         ) : (
           /* Sleek, unboxed Arena Action area with zero layout shift on search */
@@ -218,14 +243,31 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 <button
                   className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-5 text-sm font-bold text-white shadow-xs transition-all hover:bg-[var(--color-action-hover)] active:scale-[0.99] cursor-pointer"
                   data-testid="find-match-button"
-                  onClick={startQueue}
+                  disabled={pending}
+                  onClick={handleFindMatch}
                   type="button"
                 >
                   <Swords aria-hidden="true" size={18} />
-                  <span>Find Match</span>
+                  <span>
+                    {pending ? "Checking camera…" : cameraError ? "Try again" : "Find Match"}
+                  </span>
                 </button>
               )}
             </div>
+            {cameraError ? (
+              <p role="alert" className="mt-3 text-sm text-[var(--color-text-muted)]">
+                {cameraError}
+              </p>
+            ) : null}
+            {state.phase !== "queued" ? (
+              <Link
+                href="/challenge/invite"
+                className="ui-button ui-button--secondary ui-button--large mt-3 w-full"
+              >
+                <UsersRound aria-hidden="true" size={18} />
+                Invite a friend
+              </Link>
+            ) : null}
           </section>
         )}
 

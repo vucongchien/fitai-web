@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
+import { isPublicSoloInvitePath } from "@/shared/auth/solo-invite-redirect";
 import { detectSubdomain, resolveSubdomainRewrite } from "@/shared/routing/subdomain";
 
 const STATIC_EXT_REGEX =
@@ -33,6 +34,7 @@ export async function proxy(request: NextRequest) {
     (subdomain === "main" && effectivePathname === "/") ||
     effectivePathname === "/partner" ||
     effectivePathname === "/partner/login" ||
+    isPublicSoloInvitePath(effectivePathname) ||
     effectivePathname === "/lab" ||
     effectivePathname.startsWith("/lab/") ||
     (process.env.NODE_ENV !== "production" &&

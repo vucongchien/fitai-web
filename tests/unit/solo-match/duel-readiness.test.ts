@@ -1,0 +1,43 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { checkDuelCamera } from "@/features/solo-match/model/duel-readiness";
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("Solo camera readiness", () => {
+  it("releases the probe stream before returning ready", async () => {
+    const stop = vi.fn();
+    const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });
+    vi.stubGlobal("Worker", class {});
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: true });
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: false,
+      video: {
+        facingMode: "user",
+        frameRate: { ideal: 30 },
+        height: { ideal: 720 },
+        width: { ideal: 1280 },
+      },
+    });
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    ["NotAllowedError", "permission"],
+    ["NotFoundError", "missing"],
+    ["NotReadableError", "busy"],
+  ])("reports %s as a recoverable camera issue", async (name, reason) => {
+    vi.stubGlobal("Worker", class {});
+    vi.stubGlobal("navigator", {
+      mediaDevices: { getUserMedia: vi.fn().mockRejectedValue(new DOMException("", name)) },
+    });
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason });
+  });
+
+  it("reports an unsupported browser without a camera API", async () => {
+    vi.stubGlobal("navigator", {});
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason: "unsupported" });
+  });
+});

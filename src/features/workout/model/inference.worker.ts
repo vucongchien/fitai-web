@@ -545,6 +545,30 @@ async function runSetFrame(frame: CroppedLetterboxedFrame): Promise<void> {
 
 async function handleMessage(request: InferenceRequest): Promise<void> {
   switch (request.type) {
+    case "preload-runtime":
+    case "preload-model": {
+      try {
+        if (request.type === "preload-runtime") {
+          await Promise.all([
+            import("onnxruntime-web/all"),
+            fetch("/ort/ort-wasm-simd-threaded.jsep.wasm").then(async (response) => {
+              if (!response.ok) throw new Error("ONNX runtime unavailable");
+              await response.arrayBuffer();
+            }),
+          ]);
+        } else {
+          await fetchModel(request.url);
+        }
+        post({ type: "ready" });
+      } catch (error) {
+        post({
+          type: "init-failed",
+          message: error instanceof Error ? error.message : "Inference assets unavailable",
+        });
+      }
+      return;
+    }
+
     case "init": {
       try {
         await init(request.spec, request.wasmPaths);

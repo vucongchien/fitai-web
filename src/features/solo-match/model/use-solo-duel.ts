@@ -10,6 +10,7 @@ import type { ComboState } from "@/features/solo-match/domain/combo-tracker";
 import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
 import { SoloRefereeClient } from "@/features/solo-match/domain/solo-referee-client";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
 import { supportsInferenceWorker } from "@/features/workout/domain/worker-motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
@@ -33,6 +34,7 @@ export interface SoloDuelLiveState {
   connectionPhase: "connecting" | "connected" | "reconnecting" | "ended" | "error";
   currentAngle: number;
   detectedErrors: string[];
+  hasStarted: boolean;
   isSettling: boolean;
   lastCoachCue: string;
   lastMilestone?: number | null;
@@ -88,6 +90,7 @@ export function useSoloDuel({
   recommendedCameraAngle,
 }: UseSoloDuelOptions) {
   const camera = useCameraStream();
+  const [cameraAttempt, setCameraAttempt] = useState(0);
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
 
@@ -100,6 +103,7 @@ export function useSoloDuel({
     connectionPhase: "connecting",
     currentAngle: 0,
     detectedErrors: [],
+    hasStarted: match?.status === "IN_PROGRESS",
     isSettling: false,
     lastCoachCue: "",
     lastMilestone: null,
@@ -116,6 +120,12 @@ export function useSoloDuel({
     remainingCeilingSeconds: match?.ceilingSeconds ?? 300,
     repPhase: "idle",
   }));
+  const checkInDeadline =
+    !liveState.hasStarted && match?.status === "PENDING_READY" && match.readyDeadlineIso
+      ? Date.parse(match.readyDeadlineIso)
+      : 0;
+  const checkInSeconds = useInviteSeconds(checkInDeadline, match?.checkInSeconds ?? 60);
+  const checkInExpired = checkInDeadline > 0 && checkInSeconds === 0;
 
   const refereeClientRef = useRef<SoloRefereeClient | null>(null);
   const workerRef = useRef<Worker | null>(null);
@@ -150,7 +160,7 @@ export function useSoloDuel({
 
   // Connect Referee Stream & Camera + Pose Worker
   const subscribeSession = useCallback(() => {
-    if (!match || match.status === "COMPLETED" || match.status === "CANCELLED") {
+    if (!match || match.status === "COMPLETED" || match.status === "CANCELLED" || checkInExpired) {
       return () => {};
     }
 
@@ -206,6 +216,8 @@ export function useSoloDuel({
         connectionPhase: resp.matchEnded ? "ended" : "connected",
         currentAngle: Math.round(resp.currentAngle || 0),
         detectedErrors,
+        hasStarted:
+          prev.hasStarted || mappedMyStatus === "ACTIVE" || mappedMyStatus === "SPECTATING",
         isSettling: prev.isSettling || resp.matchEnded,
         lastCoachCue: resp.audioCue || prev.lastCoachCue,
         lastMilestone: comboStateRef.current.lastMilestone,
@@ -250,53 +262,54 @@ export function useSoloDuel({
     const challengeType =
       match.challengeType === "DURATION" ? SoloChallengeType.DURATION : SoloChallengeType.REPS;
 
-    void client
-      .connect({
-        cameraAngle: recommendedCameraAngle || "side",
-        challengeType,
-        exerciseId: match.exerciseId || "push_up",
-        matchId: match.matchId,
-        planId: planId || `solo-${match.matchId}`,
-        onClose: () => {
-          if (!cancelled && !matchEndedHandledRef.current) {
+    const connectReferee = () =>
+      void client
+        .connect({
+          cameraAngle: recommendedCameraAngle || "side",
+          challengeType,
+          exerciseId: match.exerciseId || "push_up",
+          matchId: match.matchId,
+          planId: planId || `solo-${match.matchId}`,
+          onClose: () => {
+            if (!cancelled && !matchEndedHandledRef.current) {
+              setLiveState((prev) => ({
+                ...prev,
+                connectionPhase: prev.matchEnded ? "ended" : "error",
+              }));
+            }
+          },
+          onError: () => {
+            // Handled via reconnect callback or onClose
+          },
+          onReconnecting: (attempt) => {
+            if (!cancelled) {
+              setLiveState((prev) => ({
+                ...prev,
+                connectionPhase: "reconnecting",
+                reconnectAttempt: attempt,
+              }));
+            }
+          },
+          onResponse: handleRefereeResponse,
+          timeCeilingSeconds: match.ceilingSeconds || 300,
+        })
+        .then(() => {
+          if (!cancelled) {
             setLiveState((prev) => ({
               ...prev,
-              connectionPhase: prev.matchEnded ? "ended" : "error",
+              connectionPhase:
+                prev.connectionPhase === "connecting" ? "connected" : prev.connectionPhase,
             }));
           }
-        },
-        onError: () => {
-          // Handled via reconnect callback or onClose
-        },
-        onReconnecting: (attempt) => {
+        })
+        .catch(() => {
           if (!cancelled) {
             setLiveState((prev) => ({
               ...prev,
               connectionPhase: "reconnecting",
-              reconnectAttempt: attempt,
             }));
           }
-        },
-        onResponse: handleRefereeResponse,
-        timeCeilingSeconds: match.ceilingSeconds || 300,
-      })
-      .then(() => {
-        if (!cancelled) {
-          setLiveState((prev) => ({
-            ...prev,
-            connectionPhase:
-              prev.connectionPhase === "connecting" ? "connected" : prev.connectionPhase,
-          }));
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setLiveState((prev) => ({
-            ...prev,
-            connectionPhase: "reconnecting",
-          }));
-        }
-      });
+        });
 
     // Start camera and ONNX pose worker
     void (async () => {
@@ -305,6 +318,7 @@ export function useSoloDuel({
         return;
       }
 
+      connectReferee();
       try {
         const worker = new Worker(
           new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
@@ -423,6 +437,8 @@ export function useSoloDuel({
       refereeClientRef.current = null;
     };
   }, [
+    cameraAttempt,
+    checkInExpired,
     match?.matchId,
     match?.status,
     match?.exerciseId,
@@ -442,7 +458,8 @@ export function useSoloDuel({
   );
 
   // Second-by-second countdown interval for match ceiling timer
-  const isCeilingTicking = !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
+  const isCeilingTicking =
+    liveState.hasStarted && !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
   const subscribeCeilingTimer = useCallback(() => {
     if (!isCeilingTicking) {
       return () => {};
@@ -491,9 +508,12 @@ export function useSoloDuel({
 
   return {
     camera,
+    checkInExpired,
+    checkInSeconds,
     forfeitMatch,
     liveState,
     pose,
+    retryCamera: () => setCameraAttempt((attempt) => attempt + 1),
     submitScore,
   };
 }

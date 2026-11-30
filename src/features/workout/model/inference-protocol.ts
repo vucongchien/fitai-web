@@ -7,6 +7,8 @@ export type InferenceMode = "idle" | "calibration" | "set";
 
 export type InferenceRequest =
   | { type: "init"; spec: MotionSpec; wasmPaths: string }
+  | { type: "preload-runtime" }
+  | { type: "preload-model"; url: string }
   | { type: "mode"; mode: InferenceMode; spec?: MotionSpec }
   | { type: "frame"; bitmap: ImageBitmap }
   | { type: "stop-set" };

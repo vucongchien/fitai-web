@@ -25,6 +25,7 @@ export interface SoloMatchSummary {
   exerciseId: string;
   exerciseName: string;
   challengeType: SoloChallengeType;
+  checkInSeconds?: number;
   ceilingSeconds?: number;
   status: SoloMatchStatus;
   participants: SoloParticipant[];

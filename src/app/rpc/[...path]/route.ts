@@ -19,7 +19,6 @@ const forwardedRequestHeaders = [
 const forwardedResponseHeaders = [
   "connect-accept-encoding",
   "connect-content-encoding",
-  "content-encoding",
   "content-type",
   "grpc-encoding",
   "grpc-message",
@@ -63,6 +62,8 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
       requestHeaders.set(name, value);
     }
   }
+  // Fetch decodes HTTP compression. Connect stream compression is carried separately.
+  requestHeaders.set("accept-encoding", "identity");
 
   const cookieStore = await cookies();
   let accessToken = cookieStore.get("fitai_access_token")?.value;
