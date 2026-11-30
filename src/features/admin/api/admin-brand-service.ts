@@ -67,7 +67,7 @@ function mapProtoToBrandItem(item: BrandRequest): AdminBrandRequestItem {
   return {
     id: item.id,
     userId: item.userId,
-    brandName: item.brandName || "Chưa đặt tên",
+    brandName: item.brandName || "Unnamed brand",
     description: item.description || "",
     contactPhone: item.contactPhone || "",
     address: item.address || "",
@@ -133,7 +133,7 @@ export async function rejectBrandRequest(requestId: string, reason: string): Pro
 
   const res = await client.rejectBrand({
     requestId,
-    reason: reason || "Yêu cầu không đáp ứng tiêu chuẩn đối tác FITAI",
+    reason: reason || "The application does not meet the FITAI partner requirements",
   });
   return res.success;
 }

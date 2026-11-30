@@ -6,6 +6,7 @@ import { Suspense } from "react";
 
 import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
+import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
@@ -27,7 +28,11 @@ function PartnerDashboardSkeleton() {
 }
 
 async function PartnerDashboardGate() {
-  const [session, isBrandAccount] = await Promise.all([getAuthenticatedSession(), isBrand()]);
+  const [session, isBrandAccount, displayName] = await Promise.all([
+    getAuthenticatedSession(),
+    isBrand(),
+    getDisplayName(),
+  ]);
 
   if (!session.accessToken) {
     redirect("/partner/login");
@@ -42,7 +47,7 @@ async function PartnerDashboardGate() {
           </div>
           <h1 className="text-xl font-bold font-display">Brand Partner Access Required</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Your current account ({session.userName || "Member"}, role:{" "}
+            Your current account ({displayName || "Member"}, role:{" "}
             <span className="font-semibold text-[var(--color-text)]">{session.role || "USER"}</span>
             ) does not have Brand Partner permissions yet.
           </p>
@@ -86,7 +91,7 @@ async function PartnerDashboardGate() {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-            {session.userName || "Brand Partner"}
+            {displayName || "Brand Partner"}
           </span>
           <Link
             href="/partner"
@@ -105,7 +110,7 @@ async function PartnerDashboardGate() {
             </div>
             <div>
               <h1 className="text-xl font-bold font-display">
-                Welcome, {session.userName || "Brand Partner"}
+                Welcome, {displayName || "Brand Partner"}
               </h1>
               <p className="text-sm text-[var(--color-text-muted)]">
                 Account status:{" "}
