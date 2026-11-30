@@ -50,6 +50,7 @@ export function RoadmapView({ data }: RoadmapViewProps) {
           from="/roadmap"
           generation={data.generation ?? null}
           hasActiveRoadmap={false}
+          missingForMenu={[]}
           missingForPlan={data.missingForPlan ?? []}
         />
       </div>

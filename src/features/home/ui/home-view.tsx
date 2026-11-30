@@ -10,7 +10,6 @@ import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
 import { EvidenceSection } from "@/features/home/ui/evidence-section";
 import { ExerciseShowcaseSection } from "@/features/home/ui/exercise-showcase-section";
 import { MuscleGroupSelector } from "@/features/home/ui/muscle-group-selector";
-import { ProfileCompletionBanner } from "@/features/home/ui/profile-completion-banner";
 import { QuickActionsFab } from "@/features/home/ui/quick-actions-fab";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
@@ -36,14 +35,12 @@ export function HomeView({ data }: HomeViewProps) {
         from="/home"
         generation={data.generation ?? null}
         hasActiveRoadmap={Boolean(data.hasActiveRoadmap)}
+        missingForMenu={data.missingForMenu ?? []}
         missingForPlan={data.missingForPlan ?? []}
       />
 
       {/* AI Coach Greeting & Note */}
       <CoachNote message={data.coachNote} />
-
-      {/* What the daily menu still needs */}
-      <ProfileCompletionBanner missingForMenu={data.missingForMenu ?? []} />
 
       {/* 1v1 Solo Challenge Entry Card */}
       <ChallengeEntryCard />

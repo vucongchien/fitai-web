@@ -208,7 +208,6 @@ export function OnboardingFlow({
   const stepID: StepID = current.id;
 
   const {
-    clearErrors,
     formState: { errors },
     getValues,
     register,
@@ -346,12 +345,6 @@ export function OnboardingFlow({
     await advance(current.fields);
   }
 
-  /** Skipping sends nothing for the step: what is stored stays. */
-  async function skipStep() {
-    clearErrors(current.fields as never);
-    await advance([]);
-  }
-
   async function finishLater() {
     setIsSubmitting(true);
     try {
@@ -428,7 +421,7 @@ export function OnboardingFlow({
             <p>
               {stepID === "training"
                 ? "Your coach uses these to choose safe starting loads."
-                : "Calories are computed from these. Skip anything you prefer to add later."}
+                : "Calories are computed from these. Leave anything blank to add it later."}
             </p>
 
             <div className="field-grid">
@@ -838,9 +831,6 @@ export function OnboardingFlow({
           variant="secondary"
         >
           <ArrowLeft aria-hidden="true" size={19} />
-        </Button>
-        <Button disabled={isSubmitting} onClick={skipStep} type="button" variant="secondary">
-          Skip
         </Button>
         <Button onClick={continueFlow} disabled={isSubmitting} size="large" type="button">
           {isLast

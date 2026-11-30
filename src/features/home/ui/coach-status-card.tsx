@@ -20,8 +20,9 @@ interface CoachStatusCardProps {
   /** The latest generation as the server read it with the page. */
   generation: RoadmapGenerationView | null;
   hasActiveRoadmap: boolean;
-  /** Profile field codes a roadmap still needs. */
+  /** Profile field codes a roadmap / a daily menu still needs. */
   missingForPlan: string[];
+  missingForMenu: string[];
   /** The page to come back to after completing the profile. */
   from: string;
 }
@@ -37,6 +38,7 @@ export function CoachStatusCard({
   generation,
   hasActiveRoadmap,
   missingForPlan,
+  missingForMenu,
   from,
 }: CoachStatusCardProps) {
   const live = useSyncExternalStore(generationStore.subscribe, generationStore.get, () => null);
@@ -52,7 +54,19 @@ export function CoachStatusCard({
   const unfinished = isGenerationUnfinished(current);
   const now = Date.now();
 
-  if (hasActiveRoadmap && !unfinished) {
+  const missing = [...new Set([...missingForPlan, ...missingForMenu])];
+  const menuHint =
+    missingForMenu.length > 0 ? (
+      <Link
+        className="coach-status-card__hint"
+        href={completeProfileHref(from)}
+        transitionTypes={NAV_FORWARD}
+      >
+        Add {formatMissingFields(missingForMenu)} to also get a daily menu
+      </Link>
+    ) : null;
+
+  if (hasActiveRoadmap && !unfinished && missingForMenu.length === 0) {
     return null;
   }
 
@@ -102,6 +116,7 @@ export function CoachStatusCard({
               You can keep using the app; we'll let you know when it's ready.
               {current.pendingProfileChange ? " Your latest changes will be applied." : ""}
             </p>
+            {menuHint}
           </div>
         </div>
         <p className="coach-status-card__meta" aria-hidden="true">
@@ -138,14 +153,22 @@ export function CoachStatusCard({
     );
   }
 
-  if (missingForPlan.length > 0) {
+  if (missingForPlan.length > 0 || hasActiveRoadmap) {
+    const purpose =
+      missingForPlan.length === 0
+        ? "your daily menu"
+        : missingForMenu.length === 0
+          ? "your training plan"
+          : "your training plan and daily menu";
     return (
       <section className="coach-status-card" aria-labelledby="coach-status-title">
         <div className="coach-status-card__body">
           <Sparkles aria-hidden="true" size={18} />
           <div>
-            <h3 id="coach-status-title">Your coach needs a few more details</h3>
-            <p>Add {formatMissingFields(missingForPlan)} to get your training plan.</p>
+            <h3 id="coach-status-title">Complete your profile</h3>
+            <p>
+              Add {formatMissingFields(missing)} to get {purpose}.
+            </p>
           </div>
         </div>
         <div className="coach-status-card__actions">
@@ -180,6 +203,7 @@ export function CoachStatusCard({
               ? "It was not your fault. Try again in a moment."
               : "It takes a minute or two in the background."}
           </p>
+          {menuHint}
         </div>
       </div>
       <div className="coach-status-card__actions">

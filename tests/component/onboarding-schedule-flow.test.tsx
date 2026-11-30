@@ -49,7 +49,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
     expect(startGeneration).not.toHaveBeenCalled();
   });
 
-  it("continue saves only the step's fields; skip saves nothing", async () => {
+  it("continue saves only the step's fields; a blank step saves nothing new", async () => {
     render(<OnboardingFlow userId="usr-1" />);
     expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();
 
@@ -64,10 +64,15 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
     );
 
     expect(await screen.findByText(/your current weight and experience/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^skip$/i })).toBeNull();
     saveStep.mockClear();
-    fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     expect(await screen.findByText(/a few details for your daily menu/i)).toBeInTheDocument();
-    expect(saveStep).not.toHaveBeenCalled();
+    expect(saveStep).toHaveBeenCalledWith(
+      expect.objectContaining({ weightKg: undefined }),
+      ["weightKg", "experienceLevel"],
+      expect.objectContaining({ finish: false }),
+    );
   });
 
   it("finishing a profile ready for a plan starts one in the background and leaves at once", async () => {
