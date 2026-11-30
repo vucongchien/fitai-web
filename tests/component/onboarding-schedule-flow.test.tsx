@@ -1,110 +1,111 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import * as onboardingActions from "@/features/onboarding/server/onboarding-actions";
+import { onboardingDefaults } from "@/features/onboarding/domain/onboarding-schema";
 import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
-// Mock next/navigation
 const mockPush = vi.fn();
-vi.mock("next/navigation", () => ({
-  useRouter: () => ({
-    push: mockPush,
-  }),
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+
+const saveStep = vi.fn();
+const startGeneration = vi.fn();
+vi.mock("@/features/onboarding/server/onboarding-actions", () => ({
+  saveOnboardingStepAction: (...args: unknown[]) => saveStep(...args),
+}));
+vi.mock("@/features/roadmap/server/coaching-actions", () => ({
+  startRoadmapGenerationAction: () => startGeneration(),
 }));
 
-// Mock window.scrollTo
 window.scrollTo = vi.fn();
 
-describe("OnboardingFlow Component & Schedule State Lifecycle", () => {
-  let saveActionSpy: ReturnType<typeof vi.spyOn>;
+const saved = (missingForPlan: string[]) => ({
+  ok: true,
+  message: "Saved",
+  missingForPlan,
+  missingForMenu: [],
+});
 
+describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    sessionStorage.clear();
-    saveActionSpy = vi
-      .spyOn(onboardingActions, "saveOnboardingProfileServerAction")
-      .mockResolvedValue({
-        success: true,
-        message: "Success",
-        aiCoachActivated: true,
-      });
+    localStorage.clear();
+    saveStep.mockResolvedValue(
+      saved(["goal", "experience_level", "workout_times", "equipment", "weight"]),
+    );
+    startGeneration.mockResolvedValue({ ok: true, generation: null });
   });
 
-  afterEach(() => {
-    saveActionSpy.mockRestore();
+  it("finish later saves nothing, finishes onboarding and starts no plan for an incomplete profile", async () => {
+    render(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /finish later/i }));
+
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/home", expect.anything()));
+    expect(saveStep).toHaveBeenCalledWith(
+      expect.anything(),
+      [],
+      expect.objectContaining({ finish: true }),
+    );
+    expect(startGeneration).not.toHaveBeenCalled();
   });
 
-  it("retains user-selected multi-day schedule across multi-step wizard navigation and submits it", async () => {
-    render(<OnboardingFlow />);
+  it("continue saves only the step's fields; skip saves nothing", async () => {
+    render(<OnboardingFlow userId="usr-1" />);
+    expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();
 
-    const clickNext = () => {
-      const continueBtns = screen.getAllByRole("button", { name: /continue/i });
-      const footerContinue =
-        continueBtns.find((b) => b.classList.contains("ui-button--primary")) || continueBtns[0];
-      fireEvent.click(footerContinue);
-    };
+    fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
+    await waitFor(() =>
+      expect(saveStep).toHaveBeenCalledWith(
+        expect.objectContaining({ goals: ["build-muscle"] }),
+        ["goals"],
+        expect.objectContaining({ finish: false }),
+      ),
+    );
 
-    // STEP 1: Primary Goals -> Bấm Continue
-    expect(await screen.findByText(/what are your primary goals/i)).toBeInTheDocument();
-    clickNext();
+    expect(await screen.findByText(/your current weight and experience/i)).toBeInTheDocument();
+    saveStep.mockClear();
+    fireEvent.click(screen.getByRole("button", { name: /^skip$/i }));
+    expect(await screen.findByText(/a few details for your daily menu/i)).toBeInTheDocument();
+    expect(saveStep).not.toHaveBeenCalled();
+  });
 
-    // STEP 2: Baseline & Targets -> Bấm Continue
-    expect(await screen.findByText(/set your baseline & targets/i)).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(/^height/i), { target: { value: "175" } });
-    fireEvent.change(screen.getByLabelText(/current weight/i), { target: { value: "70" } });
-    fireEvent.change(screen.getByLabelText(/target weight/i), { target: { value: "68" } });
-    fireEvent.change(screen.getByLabelText(/date of birth/i), { target: { value: "1995-10-20" } });
-    fireEvent.click(screen.getByRole("button", { name: /^male$/i }));
-    clickNext();
+  it("finishing a profile ready for a plan starts one in the background and leaves at once", async () => {
+    saveStep.mockResolvedValue(saved([]));
+    render(
+      <OnboardingFlow
+        initialValues={{ ...onboardingDefaults, equipment: [Equipment.DUMBBELL] }}
+        missing={["equipment"]}
+        resume
+        returnTo="/roadmap"
+        userId="usr-1"
+      />,
+    );
 
-    // STEP 3: Shape your week (Schedule Picker)
-    expect(await screen.findByText(/shape your weekly schedule/i)).toBeInTheDocument();
+    expect(screen.getByText(/step 1 of 1/i)).toBeInTheDocument();
+    expect(screen.getByText(/build around what you have/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /^finish$/i }));
 
-    // Mặc định Mon, Wed, Fri đang bật. Bật thêm Thứ 3 (Tue) và Thứ 5 (Thu)
-    const tueToggle = screen.getByLabelText("Toggle availability for Tue");
-    fireEvent.click(tueToggle);
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/roadmap", expect.anything()));
+    expect(saveStep).toHaveBeenCalledWith(
+      expect.objectContaining({ equipment: [Equipment.DUMBBELL] }),
+      ["equipment", "muscleFocus"],
+      expect.objectContaining({ finish: true }),
+    );
+    expect(startGeneration).toHaveBeenCalledTimes(1);
+  });
 
-    const thuToggle = screen.getByLabelText("Toggle availability for Thu");
-    fireEvent.click(thuToggle);
-
-    // Bấm Continue sang Step 4 (Unmount Step 3)
-    clickNext();
-
-    // STEP 4: Training Setup
-    expect(await screen.findByText(/build around what you have/i)).toBeInTheDocument();
-    const dumbbellBtn = screen.getByRole("button", { name: /^dumbbell$/i });
-    fireEvent.click(dumbbellBtn);
-    clickNext();
-
-    // STEP 5: Safety Constraints
-    expect(await screen.findByText(/is anything limiting movement now/i)).toBeInTheDocument();
-    clickNext();
-
-    // STEP 6: Review & Coach style
-    expect(await screen.findByText(/choose your ai coach tone/i)).toBeInTheDocument();
-    expect(screen.getByText(/5 days \/ week/i)).toBeInTheDocument();
-
-    // Bấm "Generate my plan" để submit
-    const submitBtn = screen.getByRole("button", { name: /generate my plan/i });
-    fireEvent.click(submitBtn);
-
-    // Chờ Server Action được gọi
-    await waitFor(() => {
-      expect(saveActionSpy).toHaveBeenCalledTimes(1);
+  it("stays on the step when the save fails", async () => {
+    saveStep.mockResolvedValue({
+      ok: false,
+      message: "down",
+      missingForPlan: [],
+      missingForMenu: [],
     });
-
-    // Kiểm tra payload gửi vào Server Action
-    const submittedFormValues = saveActionSpy.mock.calls[0][0];
-    const preferredTimes = submittedFormValues.preferredWorkoutTimes;
-    expect(submittedFormValues.equipment).toEqual([Equipment.DUMBBELL]);
-
-    // Phải chứa cả 5 ngày (mon, tue, wed, thu, fri)
-    expect(preferredTimes).toBeDefined();
-    expect(preferredTimes.mon).toBeDefined();
-    expect(preferredTimes.tue).toBeDefined();
-    expect(preferredTimes.wed).toBeDefined();
-    expect(preferredTimes.thu).toBeDefined();
-    expect(preferredTimes.fri).toBeDefined();
+    render(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
+    await waitFor(() => expect(saveStep).toHaveBeenCalled());
+    expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();
+    expect(mockPush).not.toHaveBeenCalled();
   });
 });

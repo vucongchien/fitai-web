@@ -53,13 +53,12 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       expect(result.success).toBe(true);
     });
 
-    it("rejects empty goals array", () => {
+    it("accepts no goal: the step can be skipped", () => {
       const result = onboardingSchema.safeParse({
         ...validDefaults,
         goals: [],
       });
-      expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe("Choose at least one goal.");
+      expect(result.success).toBe(true);
     });
   });
 
@@ -192,26 +191,13 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       expect(result.success).toBe(true);
     });
 
-    it("rejects empty workout time array", () => {
-      const result = onboardingSchema.safeParse({
-        ...validDefaults,
-        preferredWorkoutTimes: [],
-      });
-      expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe(
-        "Choose at least one preferred workout time window.",
-      );
-    });
-
-    it("rejects empty workout time map with no slots", () => {
-      const result = onboardingSchema.safeParse({
-        ...validDefaults,
-        preferredWorkoutTimes: {},
-      });
-      expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe(
-        "Choose at least one preferred workout time window.",
-      );
+    it("accepts no workout times: the step can be skipped", () => {
+      expect(
+        onboardingSchema.safeParse({ ...validDefaults, preferredWorkoutTimes: [] }).success,
+      ).toBe(true);
+      expect(
+        onboardingSchema.safeParse({ ...validDefaults, preferredWorkoutTimes: {} }).success,
+      ).toBe(true);
     });
   });
 
@@ -234,13 +220,8 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       ).toBe(false);
     });
 
-    it("rejects empty equipment array", () => {
-      const result = onboardingSchema.safeParse({
-        ...validDefaults,
-        equipment: [],
-      });
-      expect(result.success).toBe(false);
-      expect(result.error?.issues[0]?.message).toBe("Choose the equipment you can use.");
+    it("accepts no equipment: the step can be skipped", () => {
+      expect(onboardingSchema.safeParse({ ...validDefaults, equipment: [] }).success).toBe(true);
     });
   });
 
@@ -269,5 +250,28 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       const result = onboardingSchema.safeParse({ ...validDefaults, injuryStatus: "none" });
       expect(result.success).toBe(true);
     });
+  });
+});
+
+describe("skipped onboarding", () => {
+  it("accepts a form where every step was skipped", () => {
+    expect(onboardingSchema.safeParse(onboardingDefaults).success).toBe(true);
+  });
+
+  it("still rejects a value the user entered out of range", () => {
+    expect(onboardingSchema.safeParse({ ...onboardingDefaults, heightCm: 90 }).success).toBe(false);
+    expect(onboardingSchema.safeParse({ ...onboardingDefaults, weightKg: 400 }).success).toBe(
+      false,
+    );
+    expect(
+      onboardingSchema.safeParse({ ...onboardingDefaults, dateOfBirth: "2020-01-01" }).success,
+    ).toBe(false);
+  });
+
+  it("defaults choose nothing for the user", () => {
+    expect(onboardingDefaults.goals).toEqual([]);
+    expect(onboardingDefaults.experienceLevel).toBeUndefined();
+    expect(onboardingDefaults.coachStyle).toBeUndefined();
+    expect(onboardingDefaults.preferredWorkoutTimes).toEqual({});
   });
 });

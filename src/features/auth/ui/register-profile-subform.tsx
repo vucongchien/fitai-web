@@ -4,7 +4,6 @@ import { Eye, EyeOff } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import { Button } from "@/shared/ui/button";
 
 const AvatarCreator = dynamic(
@@ -28,8 +27,6 @@ interface RegisterProfileSubformProps {
     data: {
       fullName: string;
       password: string;
-      gender: Gender;
-      dateOfBirth: string;
       avatarUrl: string;
     },
   ) => void;
@@ -39,16 +36,12 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [gender, setGender] = useState<Gender>(Gender.MALE);
-  const [dateOfBirth, setDateOfBirth] = useState("2000-01-01");
   const [avatarUrl, setAvatarUrl] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     onSubmit(e, {
       fullName,
       password,
-      gender,
-      dateOfBirth,
       avatarUrl,
     });
   };
@@ -96,40 +89,6 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
           >
             {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
-        </div>
-      </div>
-
-      <div className="auth-form-row">
-        <div className="auth-field">
-          <label className="auth-label">Gender</label>
-          <div className="auth-gender-pills">
-            {([Gender.MALE, Gender.FEMALE] as const).map((g) => (
-              <button
-                key={g}
-                className={`auth-gender-pill ${gender === g ? "auth-gender-pill--active" : ""}`}
-                disabled={isPending}
-                onClick={() => setGender(g)}
-                type="button"
-              >
-                {g === Gender.MALE ? "Male" : "Female"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="auth-field">
-          <label className="auth-label" htmlFor="register-dob">
-            Date of birth
-          </label>
-          <input
-            id="register-dob"
-            className="auth-input"
-            disabled={isPending}
-            max={new Date().toISOString().split("T")[0]}
-            onChange={(e) => setDateOfBirth(e.target.value)}
-            type="date"
-            value={dateOfBirth}
-          />
         </div>
       </div>
 

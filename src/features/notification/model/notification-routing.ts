@@ -19,6 +19,8 @@ const EVENT_ROUTE_MAP: Record<string, string> = {
   "contracts.core.nutrition.v1.upcomingMealReminder": "/nutrition",
   "contracts.core.workout_execution.v1.event.NewPersonalRecordAchieved": "/profile",
   "contracts.core.workout_execution.v1.newPersonalRecordAchieved": "/profile",
+  "contracts.core.coaching.v1.event.RoadmapInitiated": "/roadmap",
+  "contracts.core.coaching.v1.event.RoadmapGenerationFailed": "/home",
 };
 
 function isSafeInternalPath(value: string): boolean {

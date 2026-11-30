@@ -3,27 +3,19 @@
 import { ArrowRight, Sparkles } from "lucide-react";
 import Link from "next/link";
 
+import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface ProfileCompletionBannerProps {
-  completionRate: number;
-  missingFields?: string[];
+  /** Profile field codes a daily menu still needs. */
+  missingForMenu: string[];
 }
 
-export function ProfileCompletionBanner({
-  completionRate,
-  missingFields = [],
-}: ProfileCompletionBannerProps) {
-  if (completionRate >= 100) {
+/** Says what the daily menu still needs; hidden once it needs nothing. */
+export function ProfileCompletionBanner({ missingForMenu }: ProfileCompletionBannerProps) {
+  if (missingForMenu.length === 0) {
     return null;
   }
-
-  const roundedRate = Math.min(100, Math.max(0, Math.round(completionRate || 0)));
-
-  const benefitMessage =
-    missingFields.length > 0
-      ? "Add your physical stats so FITAI calculates your accurate workout weights and calorie needs."
-      : "Calibrate your body metrics to unlock personalized training loads and nutrition targets.";
 
   return (
     <div className="profile-completion-banner">
@@ -34,28 +26,19 @@ export function ProfileCompletionBanner({
 
         <div className="profile-completion-banner__info">
           <div className="profile-completion-banner__header">
-            <h3>Personalize Your AI Coach</h3>
-            <span className="profile-completion-banner__badge">{roundedRate}% calibrated</span>
+            <h3>Get your daily menu</h3>
           </div>
-
-          <p>{benefitMessage}</p>
-
-          <div className="profile-completion-banner__progress-rail">
-            <div
-              className="profile-completion-banner__progress-fill"
-              style={{ width: `${roundedRate}%` }}
-            />
-          </div>
+          <p>Add {formatMissingFields(missingForMenu)} so FITAI can work out your calories.</p>
         </div>
       </div>
 
       <Link
-        aria-label="Personalize your health profile"
+        aria-label="Complete your profile for a daily menu"
         className="profile-completion-banner__cta"
-        href="/profile"
+        href={completeProfileHref("/home")}
         transitionTypes={NAV_FORWARD}
       >
-        <span>Personalize now</span>
+        <span>Complete profile</span>
         <ArrowRight size={14} />
       </Link>
     </div>

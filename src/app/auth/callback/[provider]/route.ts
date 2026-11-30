@@ -7,7 +7,7 @@ import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
-import { resolveEntryRoute } from "@/shared/auth/route-decision";
+import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
 
 const VALID_PROVIDERS = new Set(["google", "facebook"]);
 
@@ -19,14 +19,10 @@ async function resolvePostLoginRoute(accessToken: string, userId: string): Promi
   try {
     const client = createClient(ProfileService, createServerTransport(accessToken));
     const profile = await client.getProfile({ userId });
-    return resolveEntryRoute({
-      hasActiveRoadmap: false,
-      hasValidSession: true,
-      profileCompletionRate: profile.completionRate,
-    });
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(profile) });
   } catch (error) {
     console.warn(`[oauth/callback] getProfile failed userId=${userId}`, error);
-    return "/onboarding";
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(null, error) });
   }
 }
 

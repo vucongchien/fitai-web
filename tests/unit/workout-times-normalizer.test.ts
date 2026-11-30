@@ -160,10 +160,8 @@ describe("workout Times Normalizer & Schedule Engine", () => {
       expect(result).toStrictEqual(["mon:06:00-07:30", "wed:17:30-19:00"]);
     });
 
-    it("provides safe fallback when schedule is completely empty", () => {
-      const result = formatWorkoutTimesToProto({});
-      expect(result.length).toBeGreaterThan(0);
-      expect(result).toContain("mon:17:30-19:00");
+    it("sends no slot when the schedule is empty: none is made up", () => {
+      expect(formatWorkoutTimesToProto({})).toEqual([]);
     });
   });
 

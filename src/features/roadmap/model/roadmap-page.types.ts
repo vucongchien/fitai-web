@@ -1,3 +1,4 @@
+import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
 export type WeekState = "complete" | "active" | "planned";
 
 export interface WeekSummary {
@@ -53,6 +54,9 @@ export interface RoadmapPageData {
     type: "CONNECTION_ERROR" | "NO_ROADMAP";
     message: string;
   };
+  /** Without a roadmap: the latest generation and what the profile still needs. */
+  generation?: RoadmapGenerationView | null;
+  missingForPlan?: string[];
 }
 
 /** One week of the full four-week schedule. */

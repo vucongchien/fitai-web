@@ -16,52 +16,69 @@ import type {
   OnboardingValues,
 } from "@/features/onboarding/domain/onboarding-schema";
 import { calculateWeeklyScheduleStats } from "@/features/onboarding/domain/workout-times-normalizer";
-import {
-  initiateOnboardingRoadmapServerAction,
-  saveOnboardingProfileServerAction,
-} from "@/features/onboarding/server/onboarding-actions";
-import { PlanGeneratingView } from "@/features/onboarding/ui/components/plan-generating-view";
+import { saveOnboardingStepAction } from "@/features/onboarding/server/onboarding-actions";
 import { WorkoutSchedulePicker } from "@/features/onboarding/ui/components/workout-schedule-picker";
 import { InjuryFields } from "@/features/profile/components/injury-fields";
 import { calculateBMI } from "@/features/profile/model/profile.mapper";
+import { startRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
 import { browserTimeZone } from "@/shared/lib/browser-timezone";
 import { equipmentLabel, EQUIPMENT_OPTIONS, MUSCLE_GROUP_OPTIONS } from "@/shared/lib/taxonomy";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 
-// v3: equipment / muscles / injury became proto enums.
-// v4: drafts saved before carried a made-up date of birth, gender and body fat; drop them.
-const storageKey = "fitai-onboarding-draft-v4";
+// v5: drafts belong to one account and only fill what the server does not hold.
+const draftKey = (userId: string) => `fitai-onboarding-draft-v5:${userId}`;
 
-function getInitialOnboardingValues(): OnboardingFormValues {
-  if (typeof window === "undefined") {
-    return onboardingDefaults;
+function isEmpty(value: unknown): boolean {
+  if (value === undefined || value === null || value === "") {
+    return true;
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0;
+  }
+  return typeof value === "object" && Object.keys(value as object).length === 0;
+}
+
+/** Server values first; this browser's draft only fills fields the server lacks. */
+function withDraft(serverValues: OnboardingFormValues, userId: string): OnboardingFormValues {
+  if (typeof window === "undefined" || !userId) {
+    return serverValues;
   }
   try {
-    const stored = localStorage.getItem(storageKey);
-    if (!stored) {
-      return onboardingDefaults;
+    const stored = localStorage.getItem(draftKey(userId));
+    const parsed = stored ? onboardingDraftSchema.safeParse(JSON.parse(stored)) : null;
+    if (!parsed?.success) {
+      return serverValues;
     }
-    const parsedRaw = JSON.parse(stored);
-    if (parsedRaw.goal && !parsedRaw.goals) {
-      parsedRaw.goals = [parsedRaw.goal];
+    const merged: Record<string, unknown> = { ...serverValues };
+    for (const [key, value] of Object.entries(parsed.data)) {
+      if (isEmpty(merged[key]) && !isEmpty(value)) {
+        merged[key] = value;
+      }
     }
-    if (parsedRaw.availableDays && !parsedRaw.preferredWorkoutTimes) {
-      const time = parsedRaw.preferredTime || "PM";
-      parsedRaw.preferredWorkoutTimes = parsedRaw.availableDays.map((d: string) => `${d} ${time}`);
-    }
-    const parsed = onboardingDraftSchema.safeParse(parsedRaw);
-    if (parsed.success) {
-      return { ...onboardingDefaults, ...parsed.data };
-    }
+    return merged as OnboardingFormValues;
   } catch {
-    if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {}
-    }
+    return serverValues;
   }
-  return onboardingDefaults;
+}
+
+function saveDraft(userId: string, data: Partial<OnboardingValues>) {
+  if (typeof window === "undefined" || !userId) {
+    return;
+  }
+  try {
+    localStorage.setItem(draftKey(userId), JSON.stringify(data));
+  } catch {
+    // Ignore quota or disabled storage
+  }
+}
+
+function clearDraft(userId: string) {
+  try {
+    localStorage.removeItem(draftKey(userId));
+  } catch {
+    // Ignore disabled storage
+  }
 }
 
 /** An empty number box means "not entered", not NaN. */
@@ -69,35 +86,51 @@ function emptyAsUnset(value: unknown): number | undefined {
   return value === "" || value === null || value === undefined ? undefined : Number(value);
 }
 
-function saveDraftToStorage(data: Partial<OnboardingValues>) {
-  if (typeof window !== "undefined") {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(data));
-    } catch {
-      // Ignore quota or disabled storage
-    }
-  }
-}
-
-const steps = [
-  { title: "Choose your primary goals", fields: ["goals"] },
+/** Steps with the fields they save and the missing-field codes they fill. */
+export const ONBOARDING_STEPS = [
+  { id: "goals", title: "Choose your primary goals", fields: ["goals"], covers: ["goal"] },
   {
-    title: "Set your baseline & targets",
-    fields: [
-      "heightCm",
-      "weightKg",
-      "targetWeightKg",
-      "bodyFatPercent",
-      "dateOfBirth",
-      "gender",
-      "experienceLevel",
-    ],
+    id: "training",
+    title: "Your weight & experience",
+    fields: ["weightKg", "experienceLevel"],
+    covers: ["weight", "experience_level"],
   },
-  { title: "Shape your week", fields: ["preferredWorkoutTimes"] },
-  { title: "Choose your training setup", fields: ["equipment", "muscleFocus"] },
-  { title: "Add safety constraints", fields: ["injuryStatus", "injuryRegion"] },
-  { title: "Review & Choose coach style", fields: ["coachStyle"] },
+  {
+    id: "body",
+    title: "Body details for your menu",
+    fields: ["heightCm", "dateOfBirth", "gender", "targetWeightKg", "bodyFatPercent"],
+    covers: ["height", "date_of_birth", "gender"],
+  },
+  {
+    id: "week",
+    title: "Shape your week",
+    fields: ["preferredWorkoutTimes"],
+    covers: ["workout_times"],
+  },
+  {
+    id: "setup",
+    title: "Choose your training setup",
+    fields: ["equipment", "muscleFocus"],
+    covers: ["equipment"],
+  },
+  {
+    id: "safety",
+    title: "Add safety constraints",
+    fields: ["injuryStatus", "injuryRegion"],
+    covers: [],
+  },
+  { id: "coach", title: "Review & choose coach style", fields: ["coachStyle"], covers: [] },
 ] as const;
+
+type StepID = (typeof ONBOARDING_STEPS)[number]["id"];
+
+/** The steps to walk: all of them, or (resuming) only those filling a missing field. */
+export function stepsToShow(resume: boolean, missing: readonly string[]) {
+  if (!resume) {
+    return [...ONBOARDING_STEPS];
+  }
+  return ONBOARDING_STEPS.filter((s) => s.covers.some((code) => missing.includes(code)));
+}
 
 const goalOptions = [
   [
@@ -117,6 +150,10 @@ const goalOptions = [
     "Focus on stamina, cardiovascular longevity, and high-density work capacity.",
   ],
 ] as const;
+
+const GOAL_LABELS: Record<string, string> = Object.fromEntries(
+  goalOptions.map(([v, label]) => [v, label]),
+);
 
 function ChoiceButton({
   active,
@@ -141,14 +178,36 @@ function ChoiceButton({
   );
 }
 
-export function OnboardingFlow() {
+export interface OnboardingFlowProps {
+  /** The profile as stored, mapped to the form. */
+  initialValues?: OnboardingFormValues;
+  /** Field codes still missing (missing_for_plan + missing_for_menu). */
+  missing?: string[];
+  /** Resuming from "Complete profile": only the steps still needed. */
+  resume?: boolean;
+  /** Where to go once finished. */
+  returnTo?: string;
+  userId?: string;
+}
+
+export function OnboardingFlow({
+  initialValues = onboardingDefaults,
+  missing = [],
+  resume = false,
+  returnTo = "/home",
+  userId = "",
+}: OnboardingFlowProps) {
   const router = useRouter();
-  const [step, setStep] = useState(0);
+  const visibleSteps = useMemo(() => stepsToShow(resume, missing), [resume, missing]);
+  const [position, setPosition] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [generationState, setGenerationState] = useState<"idle" | "generating" | "error">("idle");
-  const [generationError, setGenerationError] = useState<string | null>(null);
+  const steps = visibleSteps.length > 0 ? visibleSteps : [...ONBOARDING_STEPS];
+  const current = steps[Math.min(position, steps.length - 1)];
+  const isLast = position >= steps.length - 1;
+  const stepID: StepID = current.id;
 
   const {
+    clearErrors,
     formState: { errors },
     getValues,
     register,
@@ -156,7 +215,7 @@ export function OnboardingFlow() {
     trigger,
     watch,
   } = useForm<OnboardingValues>({
-    defaultValues: getInitialOnboardingValues(),
+    defaultValues: withDraft(initialValues, userId),
     mode: "onChange",
     resolver: zodResolver(onboardingSchema),
   });
@@ -210,172 +269,132 @@ export function OnboardingFlow() {
     return null;
   }, [weightKg, heightCm]);
 
-  // Toggle goals (multi-select: support 1 or multiple goals)
-  const toggleGoal = (goalVal: "build-muscle" | "fat-loss") => {
-    const current = getValues("goals") || [];
-    const next = current.includes(goalVal)
-      ? current.length > 1
-        ? current.filter((g) => g !== goalVal)
-        : current
-      : [...current, goalVal];
-    setValue("goals", next as ["build-muscle" | "fat-loss", ...("build-muscle" | "fat-loss")[]], {
-      shouldDirty: true,
-      shouldValidate: true,
-    });
+  const toggleGoal = (goalVal: OnboardingValues["goals"][number]) => {
+    const currentGoals = getValues("goals") || [];
+    const next = currentGoals.includes(goalVal)
+      ? currentGoals.filter((g) => g !== goalVal)
+      : [...currentGoals, goalVal];
+    setValue("goals", next, { shouldDirty: true, shouldValidate: true });
+    saveDraft(userId, { ...getValues(), goals: next });
   };
 
-  // Toggle equipment or muscle focus
   function toggleList(field: "equipment" | "muscleFocus", item: number) {
-    const current: number[] = getValues(field) || [];
-    const next = current.includes(item)
-      ? current.filter((value) => value !== item)
-      : [...current, item];
-    setValue(field, next as any, { shouldDirty: true, shouldValidate: true });
-    saveDraftToStorage({ ...getValues(), [field]: next });
+    const currentItems: number[] = getValues(field) || [];
+    const next = currentItems.includes(item)
+      ? currentItems.filter((value) => value !== item)
+      : [...currentItems, item];
+    setValue(field, next as never, { shouldDirty: true, shouldValidate: true });
+    saveDraft(userId, { ...getValues(), [field]: next });
   }
 
-  const goBack = useCallback(() => setStep((current) => Math.max(0, current - 1)), []);
+  const goBack = useCallback(() => setPosition((p) => Math.max(0, p - 1)), []);
 
-  async function continueFlow() {
-    const currentFields = steps[step].fields;
-    const valid = await trigger(currentFields as any);
-    if (!valid) {
+  /** Saves `fields` (finishing onboarding when asked); false when the save failed. */
+  async function save(fields: readonly string[], finish: boolean) {
+    const result = await saveOnboardingStepAction(getValues(), fields, {
+      finish,
+      timeZone: browserTimeZone(),
+    });
+    if (!result.ok) {
+      toast.error("We couldn't save your answers. Check your connection and try again.");
+      return null;
+    }
+    return result;
+  }
+
+  /** Leaves onboarding: a profile ready for a plan starts one in the background. */
+  async function finish(fields: readonly string[]) {
+    const result = await save(fields, true);
+    if (!result) {
       return;
     }
-
-    if (step < steps.length - 1) {
-      setStep((current) => current + 1);
-      window.scrollTo({ behavior: "smooth", top: 0 });
-      return;
+    clearDraft(userId);
+    if (result.missingForPlan.length === 0) {
+      // Already running or already planned is fine; the home card shows its state.
+      await startRoadmapGenerationAction();
     }
+    router.push(returnTo, { transitionTypes: ["nav-forward"] });
+  }
 
-    // Bước cuối: validate toàn bộ form trước khi gửi
-    const allFields = steps.flatMap((s) => s.fields);
-    const allValid = await trigger(allFields as any);
-    if (!allValid) {
-      // Tìm step đầu tiên có lỗi và nhảy về đó
-      const errorFields = Object.keys(errors);
-      const firstErrorStepIndex = steps.findIndex((s) =>
-        s.fields.some((f) => errorFields.includes(f)),
-      );
-      if (firstErrorStepIndex !== -1 && firstErrorStepIndex !== step) {
-        setStep(firstErrorStepIndex);
-        window.scrollTo({ behavior: "smooth", top: 0 });
-      }
-      return;
-    }
-
-    const runRoadmapGeneration = async () => {
-      setGenerationState("generating");
-      setGenerationError(null);
-      try {
-        const roadmapRes = await initiateOnboardingRoadmapServerAction();
-        if (!roadmapRes.success) {
-          setGenerationState("error");
-          setGenerationError(roadmapRes.message);
-          return;
-        }
-        sessionStorage.setItem("fitai-onboarding-complete", "true");
-        router.push("/home", { transitionTypes: ["nav-forward"] });
-      } catch (error) {
-        console.error("Failed to generate roadmap via gRPC:", error);
-        setGenerationState("error");
-        setGenerationError("Network or server error while generating your 4-week plan.");
-      }
-    };
-
+  async function advance(fields: readonly string[]) {
     setIsSubmitting(true);
     try {
-      // Dùng getValues() để lấy snapshot đầy đủ tại thời điểm submit
-      const result = await saveOnboardingProfileServerAction(getValues(), browserTimeZone());
-      if (!result.success) {
-        console.error("[OnboardingFlow] Server returned error:", result.message);
-        toast.error(result.message || "Failed to save profile. Please review your information.");
+      if (isLast) {
+        await finish(fields);
         return;
       }
-    } catch (error) {
-      console.error("Failed to submit onboarding via gRPC:", error);
-      toast.error("Network or server error while saving profile. Please try again.");
-      return;
+      if (fields.length > 0 && !(await save(fields, false))) {
+        return;
+      }
+      setPosition((p) => p + 1);
+      window.scrollTo({ behavior: "smooth", top: 0 });
     } finally {
       setIsSubmitting(false);
     }
-
-    await runRoadmapGeneration();
   }
 
-  const handleRetryGeneration = useCallback(async () => {
-    setGenerationState("generating");
-    setGenerationError(null);
-    try {
-      const roadmapRes = await initiateOnboardingRoadmapServerAction();
-      if (!roadmapRes.success) {
-        setGenerationState("error");
-        setGenerationError(roadmapRes.message);
-        return;
-      }
-      sessionStorage.setItem("fitai-onboarding-complete", "true");
-      router.push("/home", { transitionTypes: ["nav-forward"] });
-    } catch (error) {
-      console.error("Failed to retry roadmap generation via gRPC:", error);
-      setGenerationState("error");
-      setGenerationError("Network or server error while generating your 4-week plan.");
+  async function continueFlow() {
+    if (!(await trigger(current.fields as never))) {
+      return;
     }
-  }, [router]);
+    await advance(current.fields);
+  }
 
-  const handleContinueAnyway = useCallback(() => {
-    sessionStorage.setItem("fitai-onboarding-complete", "true");
-    router.push("/home", { transitionTypes: ["nav-forward"] });
-  }, [router]);
+  /** Skipping sends nothing for the step: what is stored stays. */
+  async function skipStep() {
+    clearErrors(current.fields as never);
+    await advance([]);
+  }
 
-  if (generationState !== "idle") {
-    return (
-      <PlanGeneratingView
-        errorMessage={generationError}
-        onContinueAnyway={handleContinueAnyway}
-        onRetry={handleRetryGeneration}
-        status={generationState}
-        values={getValues()}
-      />
-    );
+  async function finishLater() {
+    setIsSubmitting(true);
+    try {
+      await finish([]);
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   const errorMessage = Object.values(errors)[0]?.message;
 
   return (
-    <div className="onboarding-flow" onInput={() => saveDraftToStorage(getValues())}>
+    <div className="onboarding-flow" onInput={() => saveDraft(userId, getValues())}>
       <header className="onboarding-progress">
         <div className="onboarding-progress__meta">
           <span>
-            Step {step + 1} of {steps.length}
+            Step {position + 1} of {steps.length}
           </span>
-          <strong>{steps[step].title}</strong>
+          <strong>{current.title}</strong>
+          <button
+            className="text-action"
+            disabled={isSubmitting}
+            onClick={finishLater}
+            type="button"
+          >
+            Finish later
+          </button>
         </div>
         <div
-          aria-label={`${step + 1} of ${steps.length} steps complete`}
+          aria-label={`${position + 1} of ${steps.length} steps complete`}
           className="onboarding-progress__rail"
         >
-          <span style={{ transform: `scaleX(${(step + 1) / steps.length})` }} />
+          <span style={{ transform: `scaleX(${(position + 1) / steps.length})` }} />
         </div>
       </header>
 
       <div className="onboarding-stage">
         {/* STEP 1: GOALS (Multi-select) */}
-        {step === 0 ? (
+        {stepID === "goals" ? (
           <section aria-labelledby="goal-heading">
             <h1 id="goal-heading">What are your primary goals?</h1>
             <p>
-              Select one or both goals. Your AI coach will optimize training volume accordingly.
+              Select one or more goals. Your AI coach will optimize training volume accordingly.
             </p>
             <div className="choice-grid">
               {goalOptions.map(([value, label, description]) => {
-                const isSelected = (goals || []).includes(value as any);
+                const isSelected = (goals || []).includes(value);
                 return (
-                  <ChoiceButton
-                    active={isSelected}
-                    key={value}
-                    onClick={() => toggleGoal(value as "build-muscle" | "fat-loss")}
-                  >
+                  <ChoiceButton active={isSelected} key={value} onClick={() => toggleGoal(value)}>
                     <span>
                       <strong>{label}</strong>
                       <small>{description}</small>
@@ -393,100 +412,118 @@ export function OnboardingFlow() {
         ) : null}
 
         {/* STEP 2: BASELINE & TARGETS (DOB, BodyFat, Instant BMI) */}
-        {step === 1 ? (
+        {stepID === "training" || stepID === "body" ? (
           <section aria-labelledby="baseline-heading">
-            <h1 id="baseline-heading">Set your baseline & physical targets.</h1>
-            <p>These biometric parameters tune starting resistance and calorie expenditure.</p>
+            <h1 id="baseline-heading">
+              {stepID === "training"
+                ? "Your current weight and experience."
+                : "A few details for your daily menu."}
+            </h1>
+            <p>
+              {stepID === "training"
+                ? "Your coach uses these to choose safe starting loads."
+                : "Calories are computed from these. Skip anything you prefer to add later."}
+            </p>
 
             <div className="field-grid">
-              {/* Height */}
-              <label className="form-field">
-                <span>Height</span>
-                <span className="input-with-unit">
-                  <input
-                    inputMode="numeric"
-                    type="number"
-                    onInvalid={(e) => e.preventDefault()}
-                    placeholder="e.g. 170"
-                    {...register("heightCm", { setValueAs: emptyAsUnset })}
-                  />
-                  <span>cm</span>
-                </span>
-                {errors.heightCm ? <small role="alert">{errors.heightCm.message}</small> : null}
-              </label>
+              {stepID === "body" ? (
+                <>
+                  {/* Height */}
+                  <label className="form-field">
+                    <span>Height</span>
+                    <span className="input-with-unit">
+                      <input
+                        inputMode="numeric"
+                        type="number"
+                        onInvalid={(e) => e.preventDefault()}
+                        placeholder="e.g. 170"
+                        {...register("heightCm", { setValueAs: emptyAsUnset })}
+                      />
+                      <span>cm</span>
+                    </span>
+                    {errors.heightCm ? <small role="alert">{errors.heightCm.message}</small> : null}
+                  </label>
+                </>
+              ) : null}
 
-              {/* Current Weight */}
-              <label className="form-field">
-                <span>Current Weight</span>
-                <span className="input-with-unit">
-                  <input
-                    inputMode="decimal"
-                    step="0.1"
-                    type="number"
-                    onInvalid={(e) => e.preventDefault()}
-                    placeholder="e.g. 65"
-                    {...register("weightKg", { setValueAs: emptyAsUnset })}
-                  />
-                  <span>kg</span>
-                </span>
-                {errors.weightKg ? <small role="alert">{errors.weightKg.message}</small> : null}
-              </label>
+              {stepID === "training" ? (
+                /* Current Weight */
+                <label className="form-field">
+                  <span>Current Weight</span>
+                  <span className="input-with-unit">
+                    <input
+                      inputMode="decimal"
+                      step="0.1"
+                      type="number"
+                      onInvalid={(e) => e.preventDefault()}
+                      placeholder="e.g. 65"
+                      {...register("weightKg", { setValueAs: emptyAsUnset })}
+                    />
+                    <span>kg</span>
+                  </span>
+                  {errors.weightKg ? <small role="alert">{errors.weightKg.message}</small> : null}
+                </label>
+              ) : null}
 
-              {/* Target Weight */}
-              <label className="form-field">
-                <span>Target Weight</span>
-                <span className="input-with-unit">
-                  <input
-                    inputMode="decimal"
-                    step="0.1"
-                    type="number"
-                    onInvalid={(e) => e.preventDefault()}
-                    placeholder="e.g. 62"
-                    {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
-                  />
-                  <span>kg</span>
-                </span>
-                {errors.targetWeightKg ? (
-                  <small role="alert">{errors.targetWeightKg.message}</small>
-                ) : null}
-              </label>
+              {stepID === "body" ? (
+                <>
+                  {/* Target Weight */}
+                  <label className="form-field">
+                    <span>Target Weight</span>
+                    <span className="input-with-unit">
+                      <input
+                        inputMode="decimal"
+                        step="0.1"
+                        type="number"
+                        onInvalid={(e) => e.preventDefault()}
+                        placeholder="e.g. 62"
+                        {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
+                      />
+                      <span>kg</span>
+                    </span>
+                    {errors.targetWeightKg ? (
+                      <small role="alert">{errors.targetWeightKg.message}</small>
+                    ) : null}
+                  </label>
 
-              {/* Body Fat (%) */}
-              <label className="form-field">
-                <span>Body Fat (%)</span>
-                <span className="input-with-unit">
-                  <input
-                    inputMode="decimal"
-                    step="0.1"
-                    type="number"
-                    placeholder="e.g. 18.5"
-                    onInvalid={(e) => e.preventDefault()}
-                    {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
-                  />
-                  <span>%</span>
-                </span>
-                {errors.bodyFatPercent ? (
-                  <small role="alert">{errors.bodyFatPercent.message}</small>
-                ) : null}
-              </label>
+                  {/* Body Fat (%) */}
+                  <label className="form-field">
+                    <span>Body Fat (%)</span>
+                    <span className="input-with-unit">
+                      <input
+                        inputMode="decimal"
+                        step="0.1"
+                        type="number"
+                        placeholder="e.g. 18.5"
+                        onInvalid={(e) => e.preventDefault()}
+                        {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
+                      />
+                      <span>%</span>
+                    </span>
+                    {errors.bodyFatPercent ? (
+                      <small role="alert">{errors.bodyFatPercent.message}</small>
+                    ) : null}
+                  </label>
 
-              {/* Date of Birth */}
-              <label className="form-field sm:col-span-2">
-                <span>Date of Birth (Ages 14-90)</span>
-                <input
-                  type="date"
-                  className="w-full h-11 px-3.5 text-sm rounded-xl border border-neutral-200 bg-white"
-                  onInvalid={(e) => e.preventDefault()}
-                  {...register("dateOfBirth")}
-                />
-                {errors.dateOfBirth ? (
-                  <small role="alert">{errors.dateOfBirth.message}</small>
-                ) : null}
-              </label>
+                  {/* Date of Birth */}
+                  <label className="form-field sm:col-span-2">
+                    <span>Date of Birth (Ages 14-90)</span>
+                    <input
+                      type="date"
+                      className="w-full h-11 px-3.5 text-sm rounded-xl border border-neutral-200 bg-white"
+                      onInvalid={(e) => e.preventDefault()}
+                      {...register("dateOfBirth")}
+                    />
+                    {errors.dateOfBirth ? (
+                      <small role="alert">{errors.dateOfBirth.message}</small>
+                    ) : null}
+                  </label>
+                </>
+              ) : null}
             </div>
 
             {/* Live BMI Calculation Badge */}
-            {bmiInfo && (
+            {stepID === "body" && bmiInfo && (
               <div className="mt-4 p-4 rounded-[var(--radius-card)] bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_20%,transparent)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Scale className="h-4 w-4 text-[var(--color-action)]" />
@@ -506,64 +543,68 @@ export function OnboardingFlow() {
             )}
 
             {/* Experience Level */}
-            <fieldset className="form-fieldset mt-4">
-              <legend>Experience Level</legend>
-              <div className="segmented-options">
-                {[
-                  ["beginner", "Beginner"],
-                  ["intermediate", "Intermediate"],
-                  ["advanced", "Advanced"],
-                ].map(([value, label]) => (
-                  <ChoiceButton
-                    active={experienceLevel === value}
-                    key={value}
-                    onClick={() =>
-                      setValue("experienceLevel", value as OnboardingValues["experienceLevel"], {
-                        shouldValidate: true,
-                      })
-                    }
-                  >
-                    <span>{label}</span>
-                  </ChoiceButton>
-                ))}
-              </div>
-            </fieldset>
+            {stepID === "training" ? (
+              <fieldset className="form-fieldset mt-4">
+                <legend>Experience Level</legend>
+                <div className="segmented-options">
+                  {[
+                    ["beginner", "Beginner"],
+                    ["intermediate", "Intermediate"],
+                    ["advanced", "Advanced"],
+                  ].map(([value, label]) => (
+                    <ChoiceButton
+                      active={experienceLevel === value}
+                      key={value}
+                      onClick={() =>
+                        setValue("experienceLevel", value as OnboardingValues["experienceLevel"], {
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      <span>{label}</span>
+                    </ChoiceButton>
+                  ))}
+                </div>
+              </fieldset>
+            ) : null}
 
             {/* Gender */}
-            <fieldset className="form-fieldset mt-4">
-              <legend>Gender</legend>
-              <div className="segmented-options">
-                {[
-                  ["female", "Female"],
-                  ["male", "Male"],
-                ].map(([value, label]) => (
-                  <ChoiceButton
-                    active={gender === value}
-                    key={value}
-                    onClick={() =>
-                      setValue("gender", value as OnboardingValues["gender"], {
-                        shouldValidate: true,
-                      })
-                    }
+            {stepID === "body" ? (
+              <fieldset className="form-fieldset mt-4">
+                <legend>Gender</legend>
+                <div className="segmented-options">
+                  {[
+                    ["female", "Female"],
+                    ["male", "Male"],
+                  ].map(([value, label]) => (
+                    <ChoiceButton
+                      active={gender === value}
+                      key={value}
+                      onClick={() =>
+                        setValue("gender", value as OnboardingValues["gender"], {
+                          shouldValidate: true,
+                        })
+                      }
+                    >
+                      <span>{label}</span>
+                    </ChoiceButton>
+                  ))}
+                </div>
+                {errors.gender ? (
+                  <small
+                    className="mt-2 block text-[0.78rem] text-[var(--color-danger)]"
+                    role="alert"
                   >
-                    <span>{label}</span>
-                  </ChoiceButton>
-                ))}
-              </div>
-              {errors.gender ? (
-                <small
-                  className="mt-2 block text-[0.78rem] text-[var(--color-danger)]"
-                  role="alert"
-                >
-                  {errors.gender.message}
-                </small>
-              ) : null}
-            </fieldset>
+                    {errors.gender.message}
+                  </small>
+                ) : null}
+              </fieldset>
+            ) : null}
           </section>
         ) : null}
 
         {/* STEP 3: SHAPE YOUR WEEK (Workout Schedule Picker with Clean iOS Style) */}
-        {step === 2 ? (
+        {stepID === "week" ? (
           <section aria-labelledby="week-heading" className="space-y-4">
             <div>
               <h1 id="week-heading">Shape your weekly schedule.</h1>
@@ -573,7 +614,7 @@ export function OnboardingFlow() {
             <WorkoutSchedulePicker
               value={preferredWorkoutTimes}
               onChange={(map) =>
-                setValue("preferredWorkoutTimes", map as any, {
+                setValue("preferredWorkoutTimes", map as Record<string, string[]>, {
                   shouldDirty: true,
                   shouldValidate: true,
                 })
@@ -584,7 +625,7 @@ export function OnboardingFlow() {
         ) : null}
 
         {/* STEP 4: TRAINING SETUP (Equipment & Muscle Focus) */}
-        {step === 3 ? (
+        {stepID === "setup" ? (
           <section aria-labelledby="setup-heading">
             <h1 id="setup-heading">Build around what you have.</h1>
             <p>The plan will only prescribe exercises matching your equipment setup.</p>
@@ -627,7 +668,7 @@ export function OnboardingFlow() {
         ) : null}
 
         {/* STEP 5: SAFETY CONSTRAINTS */}
-        {step === 4 ? (
+        {stepID === "safety" ? (
           <section aria-labelledby="safety-heading">
             <span aria-hidden="true" className="safety-symbol">
               <ShieldAlert size={25} />
@@ -693,7 +734,7 @@ export function OnboardingFlow() {
         ) : null}
 
         {/* STEP 6: COACH STYLE & REVIEW SUMMARY */}
-        {step === 5 ? (
+        {stepID === "coach" ? (
           <section aria-labelledby="review-heading">
             <h1 id="review-heading">Choose your AI Coach tone.</h1>
             <p>This changes guidance tone, not the safety rules or training logic.</p>
@@ -727,11 +768,7 @@ export function OnboardingFlow() {
             <dl className="review-list mt-6">
               <div>
                 <dt>Primary Goals</dt>
-                <dd>
-                  {(goals || [])
-                    .map((g) => (g === "build-muscle" ? "Build Muscle" : "Lose Fat"))
-                    .join(" & ") || "Build Muscle"}
-                </dd>
+                <dd>{(goals || []).map((g) => GOAL_LABELS[g] ?? g).join(" & ") || "Not set"}</dd>
               </div>
               <div>
                 <dt>Date of Birth</dt>
@@ -740,7 +777,8 @@ export function OnboardingFlow() {
               <div>
                 <dt>Body Fat / Target</dt>
                 <dd>
-                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"} (Target: {targetWeightKg} kg)
+                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"} (Target:{" "}
+                  {targetWeightKg ? `${targetWeightKg} kg` : "Not set"})
                 </dd>
               </div>
               {bmiInfo && (
@@ -753,13 +791,15 @@ export function OnboardingFlow() {
               )}
               <div>
                 <dt>Experience</dt>
-                <dd className="capitalize">{experienceLevel}</dd>
+                <dd className="capitalize">{experienceLevel || "Not set"}</dd>
               </div>
               <div>
                 <dt>Workout Schedule</dt>
                 <dd>
                   {(() => {
-                    const stats = calculateWeeklyScheduleStats(preferredWorkoutTimes as any);
+                    const stats = calculateWeeklyScheduleStats(
+                      preferredWorkoutTimes as Record<string, string[]>,
+                    );
                     if (stats.activeDaysCount === 0) {
                       return "No schedule selected";
                     }
@@ -769,7 +809,7 @@ export function OnboardingFlow() {
               </div>
               <div>
                 <dt>Equipment</dt>
-                <dd>{(equipment || []).map(equipmentLabel).join(", ")}</dd>
+                <dd>{(equipment || []).map(equipmentLabel).join(", ") || "Not set"}</dd>
               </div>
             </dl>
           </section>
@@ -785,7 +825,7 @@ export function OnboardingFlow() {
       <footer className="onboarding-actions">
         <Button
           aria-label="Go to previous step"
-          disabled={step === 0 || isSubmitting}
+          disabled={position === 0 || isSubmitting}
           onClick={goBack}
           size="icon"
           type="button"
@@ -793,12 +833,17 @@ export function OnboardingFlow() {
         >
           <ArrowLeft aria-hidden="true" size={19} />
         </Button>
+        <Button disabled={isSubmitting} onClick={skipStep} type="button" variant="secondary">
+          Skip
+        </Button>
         <Button onClick={continueFlow} disabled={isSubmitting} size="large" type="button">
-          {step === steps.length - 1
+          {isLast
             ? isSubmitting
-              ? "Generating via gRPC..."
-              : "Generate my plan"
-            : "Continue"}
+              ? "Saving..."
+              : "Finish"
+            : isSubmitting
+              ? "Saving..."
+              : "Continue"}
           <ArrowRight aria-hidden="true" size={18} />
         </Button>
       </footer>

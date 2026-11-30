@@ -5,14 +5,12 @@ import Link from "next/link";
 
 import type { TodayItemCategory, TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { cn } from "@/shared/lib/cn";
-import { Button, buttonVariants } from "@/shared/ui/button";
+import { buttonVariants } from "@/shared/ui/button";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface TodayTimelineProps {
   items: TodayTimelineItem[];
   hasActiveRoadmap?: boolean;
-  onGenerateRoadmap?: () => void;
-  isGeneratingRoadmap?: boolean;
 }
 
 function EventIcon({
@@ -34,61 +32,14 @@ function EventIcon({
   return <Soup aria-hidden="true" size={15} />;
 }
 
-export function TodayTimeline({
-  items,
-  hasActiveRoadmap = false,
-  onGenerateRoadmap,
-  isGeneratingRoadmap = false,
-}: TodayTimelineProps) {
+export function TodayTimeline({ items, hasActiveRoadmap = false }: TodayTimelineProps) {
   if (items.length === 0) {
     if (!hasActiveRoadmap) {
+      // The coach status card above says how to get a plan.
       return (
-        <div className="timeline-empty-card">
-          <div className="timeline-empty-card__icon">
-            <Sparkles size={20} />
-          </div>
-          <div>
-            <h3>No active training plan yet</h3>
-            <p>
-              Build your personalized 4-week roadmap to schedule daily workouts and meals tailored
-              to your body.
-            </p>
-          </div>
-          <div className="timeline-empty-card__actions">
-            {onGenerateRoadmap ? (
-              <Button
-                loading={isGeneratingRoadmap}
-                onClick={onGenerateRoadmap}
-                size="medium"
-                variant="primary"
-              >
-                <Sparkles size={15} />
-                <span>Build 4-Week Roadmap</span>
-              </Button>
-            ) : (
-              <Link
-                className={buttonVariants({ variant: "primary", size: "medium" })}
-                href="/roadmap"
-                transitionTypes={NAV_FORWARD}
-              >
-                <span className="ui-button__label">
-                  <Sparkles size={15} />
-                  Build 4-Week Roadmap
-                </span>
-              </Link>
-            )}
-            <Link
-              className={buttonVariants({ variant: "secondary", size: "medium" })}
-              href="/workouts/adhoc"
-              transitionTypes={NAV_FORWARD}
-            >
-              <span className="ui-button__label">
-                <Dumbbell size={15} />
-                Start Extra Workout
-              </span>
-            </Link>
-          </div>
-        </div>
+        <p className="text-sm text-[var(--color-text-muted)]">
+          Your sessions will show here once your plan is ready.
+        </p>
       );
     }
 

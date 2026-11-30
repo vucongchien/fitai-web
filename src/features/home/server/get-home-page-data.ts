@@ -1,6 +1,6 @@
 import { createClient } from "@connectrpc/connect";
-import "server-only";
 import { redirect } from "next/navigation";
+import "server-only";
 
 import { toCheckInView } from "@/features/check-in/model/check-in.mapper";
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
@@ -25,6 +25,7 @@ import {
 } from "@/features/nutrition/model/meal-detail.mapper";
 import type { ProfileViewModel } from "@/features/profile/model/profile.types";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
+import { toRoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
 import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows, toMealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import {
@@ -226,6 +227,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         nutHistoryRes,
         gamificationRes,
         checkInRes,
+        generationRes,
       ] = await Promise.allSettled([
         coachingClient.getActiveRoadmap({}),
         nutritionClient.getNutritionSummary({}),
@@ -241,6 +243,7 @@ export async function getHomePageData(): Promise<HomePageData> {
           : Promise.resolve({ meals: [] }),
         getHomeGamificationData(),
         coachingClient.getActiveCheckIn({}),
+        coachingClient.getRoadmapGeneration({}),
       ]);
 
       const roadmap = roadmapRes.status === "fulfilled" ? roadmapRes.value.roadmap : undefined;
@@ -250,6 +253,10 @@ export async function getHomePageData(): Promise<HomePageData> {
       const menu = menuRes.status === "fulfilled" ? menuRes.value : undefined;
       const history = historyRes.status === "fulfilled" ? historyRes.value.sessions : [];
       const profileProto = profileRes.status === "fulfilled" ? profileRes.value : undefined;
+      const generation =
+        generationRes.status === "fulfilled"
+          ? toRoadmapGenerationView(generationRes.value.generation)
+          : null;
 
       const nutHistoryMeals =
         nutHistoryRes.status === "fulfilled" && nutHistoryRes.value?.meals
@@ -467,6 +474,9 @@ export async function getHomePageData(): Promise<HomePageData> {
         userName,
         profileCompletionRate: completionRate,
         missingFields,
+        generation,
+        missingForPlan: [...(profileProto?.missingForPlan ?? [])],
+        missingForMenu: [...(profileProto?.missingForMenu ?? [])],
         todayTimeline,
         evidenceItems,
         nutritionSummary: {
@@ -548,6 +558,9 @@ export async function getHomePageData(): Promise<HomePageData> {
     userName,
     profileCompletionRate: computedRate,
     missingFields: computedMissing,
+    generation: null,
+    missingForPlan: [],
+    missingForMenu: [],
     todayTimeline: fallbackTodayTimeline,
     evidenceItems: [],
     nutritionSummary: {

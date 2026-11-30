@@ -8,12 +8,11 @@ import {
   detectIdentifierType,
   normalizePhoneNumber,
 } from "@/features/auth/model/auth-validation";
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
-import { resolveEntryRoute } from "@/shared/auth/route-decision";
+import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
 import { getAccessToken, isAdminRole, parseJWTRole } from "@/shared/auth/session";
 
 export type AuthActionResult<T = void> =
@@ -35,13 +34,9 @@ async function resolvePostLoginRoute(accessToken: string, userId: string): Promi
   try {
     const client = createClient(ProfileService, createServerTransport(accessToken));
     const profile = await client.getProfile({ userId });
-    return resolveEntryRoute({
-      hasActiveRoadmap: false,
-      hasValidSession: true,
-      profileCompletionRate: profile.completionRate,
-    });
-  } catch {
-    return "/onboarding";
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(profile) });
+  } catch (error) {
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(null, error) });
   }
 }
 
@@ -248,8 +243,6 @@ export async function registerAction(payload: {
   identifier: string;
   password: string;
   fullName: string;
-  gender: Gender;
-  dateOfBirth: string;
   avatarUrl?: string;
 }): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(payload.identifier);
@@ -267,9 +260,8 @@ export async function registerAction(payload: {
     await client.register({
       identifier,
       password: payload.password,
+      // Gender and date of birth are asked in onboarding.
       fullName: payload.fullName,
-      gender: payload.gender,
-      dateOfBirth: payload.dateOfBirth,
     });
 
     const loginRes = await client.login({ identifier, password: payload.password });

@@ -2,22 +2,19 @@
 
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useTransition } from "react";
 
 import { CheckInCard } from "@/features/check-in/ui/check-in-card";
 import type { HomePageData } from "@/features/home/model/home-page.types";
 import { CoachNote } from "@/features/home/ui/coach-note";
+import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
 import { EvidenceSection } from "@/features/home/ui/evidence-section";
 import { ExerciseShowcaseSection } from "@/features/home/ui/exercise-showcase-section";
 import { MuscleGroupSelector } from "@/features/home/ui/muscle-group-selector";
 import { ProfileCompletionBanner } from "@/features/home/ui/profile-completion-banner";
 import { QuickActionsFab } from "@/features/home/ui/quick-actions-fab";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
-import { initiateRoadmapServerAction } from "@/features/roadmap/server/coaching-actions";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
 import { ChallengeEntryCard } from "@/features/solo-match/ui/challenge-entry-card";
-import { toast } from "@/shared/ui/toast";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface HomeViewProps {
@@ -25,24 +22,6 @@ interface HomeViewProps {
 }
 
 export function HomeView({ data }: HomeViewProps) {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-
-  const handleGenerateRoadmap = () => {
-    startTransition(async () => {
-      try {
-        const res = await initiateRoadmapServerAction();
-        if (res.success) {
-          router.refresh();
-        } else {
-          toast.error(res.message || "Could not generate your roadmap. Please try again.");
-        }
-      } catch {
-        toast.error("Could not generate your roadmap. Please try again.");
-      }
-    });
-  };
-
   return (
     <div className="home-container space-y-6 px-5 sm:px-6 pb-8 bg-white">
       {data.checkIn ? (
@@ -52,14 +31,19 @@ export function HomeView({ data }: HomeViewProps) {
       {/* Realtime AI Plan Adjustment Banner (Real Data 100%) */}
       <AIAdjustmentBanner />
 
+      {/* Where the training plan stands: the one place that offers to create it */}
+      <CoachStatusCard
+        from="/home"
+        generation={data.generation ?? null}
+        hasActiveRoadmap={Boolean(data.hasActiveRoadmap)}
+        missingForPlan={data.missingForPlan ?? []}
+      />
+
       {/* AI Coach Greeting & Note */}
       <CoachNote message={data.coachNote} />
 
-      {/* Conditional Profile Completion Banner */}
-      <ProfileCompletionBanner
-        completionRate={data.profileCompletionRate}
-        missingFields={data.missingFields}
-      />
+      {/* What the daily menu still needs */}
+      <ProfileCompletionBanner missingForMenu={data.missingForMenu ?? []} />
 
       {/* 1v1 Solo Challenge Entry Card */}
       <ChallengeEntryCard />
@@ -71,12 +55,7 @@ export function HomeView({ data }: HomeViewProps) {
             <h2>Today&rsquo;s Schedule</h2>
           </div>
 
-          <TodayTimeline
-            hasActiveRoadmap={data.hasActiveRoadmap}
-            isGeneratingRoadmap={isPending}
-            items={data.todayTimeline}
-            onGenerateRoadmap={handleGenerateRoadmap}
-          />
+          <TodayTimeline hasActiveRoadmap={data.hasActiveRoadmap} items={data.todayTimeline} />
 
           <Link className="text-action" href="/roadmap" transitionTypes={NAV_FORWARD}>
             <span>Open 4-week roadmap</span>
