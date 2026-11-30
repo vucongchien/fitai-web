@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { fetchAdminExercises } from "@/features/admin/api/admin-exercise-service";
 import { AdminForbiddenView } from "@/features/admin/ui/admin-forbidden-view";
 import { AdminSidebar } from "@/features/admin/ui/admin-sidebar";
+import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isAdmin } from "@/shared/auth/session";
 
 export const metadata: Metadata = {
@@ -29,7 +30,7 @@ function AdminLoadingFallback() {
 }
 
 export async function AdminGate({ children }: { children: React.ReactNode }) {
-  const session = await getAuthenticatedSession();
+  const [session, displayName] = await Promise.all([getAuthenticatedSession(), getDisplayName()]);
 
   // 1. If not authenticated at all -> Redirect to admin login
   if (!session.accessToken) {
@@ -39,7 +40,7 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
   // 2. If authenticated but role is not ADMIN -> Show 403 Forbidden (Without deleting cookie)
   const isUserAdmin = await isAdmin();
   if (!isUserAdmin) {
-    return <AdminForbiddenView userName={session.userName} role={session.role} />;
+    return <AdminForbiddenView userName={displayName} role={session.role} />;
   }
 
   // 3. User is authorized ADMIN -> Validate with backend & Render Admin Dashboard
@@ -57,7 +58,7 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
       redirect("/admin/login?redirect=/admin");
     }
     if (connectError.code === Code.PermissionDenied) {
-      return <AdminForbiddenView userName={session.userName} role={session.role} />;
+      return <AdminForbiddenView userName={displayName} role={session.role} />;
     }
     pendingCount = 0;
   }
@@ -80,7 +81,7 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
 
           <div className="flex items-center gap-3">
             <div className="px-3 py-1 rounded-full bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)] text-[var(--color-action)] text-xs font-bold">
-              Admin Mode Active ({session.userName || "Admin"})
+              Admin Mode Active ({displayName || "Admin"})
             </div>
           </div>
         </header>

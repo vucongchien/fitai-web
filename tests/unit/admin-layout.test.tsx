@@ -25,6 +25,11 @@ vi.mock("@/features/admin/ui/admin-sidebar", () => ({
   ),
 }));
 
+const displayName = vi.fn().mockResolvedValue("");
+vi.mock("@/features/profile/server/get-display-name", () => ({
+  getDisplayName: () => displayName(),
+}));
+
 vi.mock("@/features/admin/ui/admin-query-provider", () => ({
   AdminQueryProvider: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="admin-query-provider">{children}</div>
@@ -100,6 +105,7 @@ describe("AdminGate Access Control & gRPC Backend Verification", () => {
   });
 
   it("renders Admin Dashboard with sidebar and children for valid admin", async () => {
+    displayName.mockResolvedValue("Super Admin");
     vi.spyOn(sessionModule, "getAuthenticatedSession").mockResolvedValue({
       accessToken: "valid_admin_token",
       role: "ADMIN",

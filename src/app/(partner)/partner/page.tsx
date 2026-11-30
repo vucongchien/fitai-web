@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { PartnerLanding } from "@/features/partner/ui/partner-landing";
+import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 
 export const metadata: Metadata = {
@@ -11,13 +12,17 @@ export const metadata: Metadata = {
 };
 
 async function PartnerLandingGate() {
-  const [session, isBrandAccount] = await Promise.all([getAuthenticatedSession(), isBrand()]);
+  const [session, isBrandAccount, displayName] = await Promise.all([
+    getAuthenticatedSession(),
+    isBrand(),
+    getDisplayName(),
+  ]);
 
   return (
     <PartnerLanding
       isAuthenticated={Boolean(session.accessToken)}
       isBrandAccount={isBrandAccount}
-      userName={session.userName}
+      userName={displayName}
     />
   );
 }
