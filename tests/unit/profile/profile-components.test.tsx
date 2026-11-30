@@ -1,12 +1,33 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { ProfileSettingsView } from "../../../src/features/profile/components/profile-settings-view";
 import { mapRawDataToProfileViewModel } from "../../../src/features/profile/model/profile.mapper";
+import {
+  createProfileImageUploadServerAction,
+  updateIdentityServerAction,
+} from "../../../src/features/profile/server/profile-actions";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     back: vi.fn(),
+  }),
+}));
+
+vi.mock("../../../src/features/profile/server/profile-actions", () => ({
+  updateProfileServerAction: vi.fn().mockResolvedValue({ success: true, message: "ok" }),
+  reportInjuryServerAction: vi.fn().mockResolvedValue({ success: true }),
+  recoverInjuryServerAction: vi.fn().mockResolvedValue({ success: true }),
+  updateIdentityServerAction: vi.fn().mockResolvedValue({
+    success: true,
+    fullName: "Emma Tran",
+    avatarUrl: "https://cdn.fitai.io/avatars/emma.png",
+    message: "Updated",
+  }),
+  createProfileImageUploadServerAction: vi.fn().mockResolvedValue({
+    success: true,
+    uploadUrl: "https://s3.amazonaws.com/presigned-put",
+    publicUrl: "https://cdn.fitai.io/avatars/emma.png",
   }),
 }));
 
@@ -22,6 +43,11 @@ describe("profile UI Components - ProfileSettingsView", () => {
     render(<ProfileSettingsView profile={mockProfileData} />);
 
     expect(screen.getByText("Settings")).toBeInTheDocument();
+
+    // Group 0: Public Profile
+    expect(screen.getByText("Public Profile")).toBeInTheDocument();
+    expect(screen.getByText("Name & Avatar")).toBeInTheDocument();
+    expect(screen.getByText("Emma Nguyen")).toBeInTheDocument();
 
     // Group 1: Training & Health Profile
     expect(screen.getByText("Training & Health Profile")).toBeInTheDocument();
@@ -89,5 +115,69 @@ describe("profile UI Components - ProfileSettingsView", () => {
     });
 
     global.fetch = originalFetch;
+  });
+
+  it("opens Name & Avatar modal and updates display name via updateIdentityServerAction", async () => {
+    render(<ProfileSettingsView profile={mockProfileData} />);
+
+    fireEvent.click(screen.getByText("Name & Avatar"));
+    const input = screen.getByLabelText("Display Name");
+    expect(input).toHaveValue("Emma Nguyen");
+
+    fireEvent.change(input, { target: { value: "Emma Tran" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => {
+      expect(updateIdentityServerAction).toHaveBeenCalledWith({ fullName: "Emma Tran" });
+    });
+
+    await waitFor(() => {
+      expect(screen.getByText("Emma Tran")).toBeInTheDocument();
+    });
+  });
+
+  it("uploads selected avatar via presigned URL and saves identity", async () => {
+    const originalFetch = global.fetch;
+    const originalCreateObjectURL = URL.createObjectURL;
+    const originalRevokeObjectURL = URL.revokeObjectURL;
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true });
+    global.fetch = fetchMock;
+    URL.createObjectURL = vi.fn(() => "blob:mock-avatar");
+    URL.revokeObjectURL = vi.fn();
+
+    render(<ProfileSettingsView profile={mockProfileData} />);
+
+    fireEvent.click(screen.getByText("Name & Avatar"));
+
+    const file = new File(["avatar-bytes"], "avatar.png", { type: "image/png" });
+    const fileInput = screen.getByTestId("avatar-file-input");
+    fireEvent.change(fileInput, { target: { files: [file] } });
+
+    fireEvent.click(screen.getByRole("button", { name: "Save Changes" }));
+
+    await waitFor(() => {
+      expect(createProfileImageUploadServerAction).toHaveBeenCalledWith({
+        fileName: "avatar.png",
+        contentType: "image/png",
+      });
+    });
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith("https://s3.amazonaws.com/presigned-put", {
+        method: "PUT",
+        headers: { "Content-Type": "image/png" },
+        body: file,
+      });
+    });
+
+    await waitFor(() => {
+      expect(updateIdentityServerAction).toHaveBeenCalledWith({
+        avatarUrl: "https://cdn.fitai.io/avatars/emma.png",
+      });
+    });
+
+    global.fetch = originalFetch;
+    URL.createObjectURL = originalCreateObjectURL;
+    URL.revokeObjectURL = originalRevokeObjectURL;
   });
 });

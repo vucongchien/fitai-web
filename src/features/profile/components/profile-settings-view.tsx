@@ -1,5 +1,7 @@
 "use client";
 
+import { User } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 import type { NotificationSettings } from "@/features/notification/server/notification-actions";
@@ -9,6 +11,7 @@ import { PageHeader } from "@/shared/ui/page-header";
 
 import type { ProfileViewModel } from "../model/profile.types";
 import { ChangePasswordModal } from "./change-password-modal";
+import { EditIdentityModal } from "./edit-identity-modal";
 import type { ModalType } from "./profile-details-modal";
 import { ProfileDetailsModal } from "./profile-details-modal";
 import { SettingsRow } from "./settings-row";
@@ -35,6 +38,7 @@ export function ProfileSettingsView({
 }: ProfileSettingsViewProps) {
   const [profile, setProfile] = useState<ProfileViewModel>(initialProfile);
   const [activeModal, setActiveModal] = useState<ModalType>(null);
+  const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -84,6 +88,36 @@ export function ProfileSettingsView({
 
       {/* Main Settings Container */}
       <main className="max-w-[560px] mx-auto px-4 pt-4 space-y-6">
+        {/* Group 0: Public Profile */}
+        <section className="space-y-2">
+          <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
+            Public Profile
+          </h2>
+          <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
+            <SettingsRow
+              label="Name & Avatar"
+              value={profile.user.name || "Set display name & avatar"}
+              icon={
+                profile.user.avatarUrl ? (
+                  <span className="relative block h-9 w-9 overflow-hidden rounded-full">
+                    <Image
+                      src={profile.user.avatarUrl}
+                      alt={profile.user.name || "User avatar"}
+                      fill
+                      sizes="36px"
+                      unoptimized
+                      className="object-cover"
+                    />
+                  </span>
+                ) : (
+                  <User className="h-4 w-4" />
+                )
+              }
+              onClick={() => setIsIdentityModalOpen(true)}
+            />
+          </div>
+        </section>
+
         {/* Group 1: Training & Health Profile */}
         <section className="space-y-2">
           <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
@@ -190,6 +224,23 @@ export function ProfileSettingsView({
           profile={profile}
           onClose={() => setActiveModal(null)}
           onSaveProfile={handleSave}
+        />
+      )}
+
+      {isIdentityModalOpen && (
+        <EditIdentityModal
+          initialName={profile.user.name}
+          initialAvatarUrl={profile.user.avatarUrl}
+          onClose={() => setIsIdentityModalOpen(false)}
+          onSaved={({ name, avatarUrl }) =>
+            handleSave({
+              user: {
+                ...profile.user,
+                name,
+                avatarUrl,
+              },
+            })
+          }
         />
       )}
 
