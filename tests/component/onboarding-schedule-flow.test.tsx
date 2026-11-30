@@ -6,7 +6,7 @@ import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
 const mockPush = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush, refresh: vi.fn() }) }));
 
 const saveStep = vi.fn();
 const startGeneration = vi.fn();

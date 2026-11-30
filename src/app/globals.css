@@ -2809,7 +2809,7 @@ a.week-route__row:hover {
   display: grid;
   margin: 2rem -0.25rem 0;
   padding: 1rem 0.25rem max(1rem, env(safe-area-inset-bottom));
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto auto 1fr;
   gap: 0.75rem;
   background: color-mix(in srgb, var(--color-surface) 94%, transparent);
   backdrop-filter: blur(12px);

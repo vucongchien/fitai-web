@@ -20,6 +20,7 @@ import { saveOnboardingStepAction } from "@/features/onboarding/server/onboardin
 import { WorkoutSchedulePicker } from "@/features/onboarding/ui/components/workout-schedule-picker";
 import { InjuryFields } from "@/features/profile/components/injury-fields";
 import { calculateBMI } from "@/features/profile/model/profile.mapper";
+import { generationStore } from "@/features/roadmap/model/generation-store";
 import { startRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
 import { browserTimeZone } from "@/shared/lib/browser-timezone";
 import { equipmentLabel, EQUIPMENT_OPTIONS, MUSCLE_GROUP_OPTIONS } from "@/shared/lib/taxonomy";
@@ -311,9 +312,14 @@ export function OnboardingFlow({
     clearDraft(userId);
     if (result.missingForPlan.length === 0) {
       // Already running or already planned is fine; the home card shows its state.
-      await startRoadmapGenerationAction();
+      const started = await startRoadmapGenerationAction();
+      if (started.ok) {
+        generationStore.set(started.generation);
+      }
     }
     router.push(returnTo, { transitionTypes: ["nav-forward"] });
+    // The destination may be cached from before onboarding: read it again.
+    router.refresh();
   }
 
   async function advance(fields: readonly string[]) {
