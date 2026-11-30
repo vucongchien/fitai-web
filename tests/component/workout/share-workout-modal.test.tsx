@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionReport } from "@/features/workout/model/live-session.types";
+import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
 
 vi.mock("@/features/workout/server/workout-actions", () => ({
@@ -22,9 +23,49 @@ const report: SessionReport = {
 };
 
 describe("ShareWorkoutModal", () => {
-  it("tells the user sharing earns FitCoins once a day", () => {
-    render(<ShareWorkoutModal isOpen onClose={vi.fn()} onSuccess={vi.fn()} report={report} />);
-    expect(screen.getByText(/earn \+5 FitCoins/i)).toBeInTheDocument();
-    expect(screen.getByText(/first share each day/i)).toBeInTheDocument();
+  beforeEach(() => vi.clearAllMocks());
+
+  it("offers the FitCoins reward when today's reward is still open", () => {
+    render(
+      <ShareWorkoutModal
+        isOpen
+        onClose={vi.fn()}
+        onSuccess={vi.fn()}
+        report={report}
+        rewardAvailable
+      />,
+    );
+    expect(screen.getByText("+5 FitCoins")).toBeInTheDocument();
+    expect(screen.getByText(/for your first share today/i)).toBeInTheDocument();
+  });
+
+  it("says the reward is claimed instead of promising coins again", () => {
+    render(
+      <ShareWorkoutModal
+        isOpen
+        onClose={vi.fn()}
+        onSuccess={vi.fn()}
+        report={report}
+        rewardAvailable={false}
+      />,
+    );
+    expect(screen.queryByText("+5 FitCoins")).not.toBeInTheDocument();
+    expect(screen.getByText(/today's share reward is already claimed/i)).toBeInTheDocument();
+  });
+
+  it("reports success to the caller", async () => {
+    vi.mocked(shareWorkoutSessionAction).mockResolvedValue({ success: true } as never);
+    const onSuccess = vi.fn();
+    render(
+      <ShareWorkoutModal
+        isOpen
+        onClose={vi.fn()}
+        onSuccess={onSuccess}
+        report={report}
+        rewardAvailable
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /share post/i }));
+    await waitFor(() => expect(onSuccess).toHaveBeenCalled());
   });
 });

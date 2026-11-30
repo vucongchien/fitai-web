@@ -1,8 +1,10 @@
 "use client";
 
-import { Coins, Loader2, Share2, Sparkles, X } from "lucide-react";
+import { Loader2, Share2, Sparkles, X } from "lucide-react";
 import { useState, useTransition } from "react";
 
+import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
+import { CoinRewardChip } from "@/features/gamification/ui/coin-reward-chip";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { Button } from "@/shared/ui/button";
@@ -12,9 +14,17 @@ interface ShareWorkoutModalProps {
   onClose: () => void;
   report: SessionReport;
   onSuccess: () => void;
+  /** Whether this share still earns today's FitCoins. */
+  rewardAvailable?: boolean;
 }
 
-export function ShareWorkoutModal({ isOpen, onClose, report, onSuccess }: ShareWorkoutModalProps) {
+export function ShareWorkoutModal({
+  isOpen,
+  onClose,
+  report,
+  onSuccess,
+  rewardAvailable = false,
+}: ShareWorkoutModalProps) {
   const [caption, setCaption] = useState("");
   const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
   const [isPending, startTransition] = useTransition();
@@ -66,10 +76,6 @@ export function ShareWorkoutModal({ isOpen, onClose, report, onSuccess }: ShareW
               </h2>
               <p className="text-xs text-neutral-500">
                 Post your workout achievements to the Activity Feed
-              </p>
-              <p className="mt-1 inline-flex items-center gap-1 text-xs font-medium text-amber-700">
-                <Coins size={12} aria-hidden="true" />
-                Earn +5 FitCoins for your first share each day
               </p>
             </div>
           </div>
@@ -181,6 +187,17 @@ export function ShareWorkoutModal({ isOpen, onClose, report, onSuccess }: ShareW
             {errorMsg}
           </div>
         )}
+
+        <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
+          {rewardAvailable ? (
+            <>
+              <CoinRewardChip amount={SHARE_COIN_REWARD} />
+              <span>for your first share today</span>
+            </>
+          ) : (
+            <span>Today's share reward is already claimed.</span>
+          )}
+        </div>
 
         {/* Action Buttons */}
         <div className="mt-6 flex items-center justify-end gap-3 pt-3 border-t border-neutral-100">
