@@ -1,9 +1,11 @@
-import { ArrowLeft, Award, Building2, Clock, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, Building2, Clock, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";
+import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
@@ -64,12 +66,8 @@ async function PartnerDashboardGate() {
     );
   }
 
+  const sponsoredPosts = await listMySponsoredPostsAction();
   const upcomingModules = [
-    {
-      icon: Sparkles,
-      title: "Sponsored Feed Campaigns",
-      description: "Create and manage promotional posts in the FITAI Community feed.",
-    },
     {
       icon: Award,
       title: "FitCoins Voucher Rewards",
@@ -122,8 +120,10 @@ async function PartnerDashboardGate() {
           </span>
         </div>
 
+        <SponsoredPostsPanel initialItems={sponsoredPosts} />
+
         <section className="space-y-4">
-          <h2 className="text-lg font-bold font-display">Campaign Management Modules</h2>
+          <h2 className="text-lg font-bold font-display">Coming soon</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {upcomingModules.map((mod) => {
               const Icon = mod.icon;
