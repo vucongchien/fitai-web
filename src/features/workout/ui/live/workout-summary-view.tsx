@@ -13,6 +13,8 @@ import {
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
+import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
+import { CoinRewardChip } from "@/features/gamification/ui/coin-reward-chip";
 import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
@@ -44,7 +46,14 @@ function getReportSnapshot(sessionId: string): SessionReport | null {
 
 const emptySubscribe = () => () => {};
 
-export function WorkoutSummaryView({ sessionId }: { sessionId: string }) {
+export function WorkoutSummaryView({
+  sessionId,
+  shareRewardAvailable = false,
+}: {
+  sessionId: string;
+  /** Whether sharing still earns today's FitCoins. */
+  shareRewardAvailable?: boolean;
+}) {
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isShared, setIsShared] = useState(false);
 
@@ -248,6 +257,7 @@ export function WorkoutSummaryView({ sessionId }: { sessionId: string }) {
                 <>
                   <Share2 size={18} />
                   Share to Community
+                  {shareRewardAvailable ? <CoinRewardChip amount={SHARE_COIN_REWARD} /> : null}
                 </>
               )}
             </button>
@@ -267,9 +277,14 @@ export function WorkoutSummaryView({ sessionId }: { sessionId: string }) {
             isOpen={shareModalOpen}
             onClose={() => setShareModalOpen(false)}
             report={report}
+            rewardAvailable={shareRewardAvailable}
             onSuccess={() => {
               setIsShared(true);
-              toast.success("Workout shared to Community Activity Feed!");
+              toast.success(
+                shareRewardAvailable
+                  ? `Shared to Community · +${SHARE_COIN_REWARD} FitCoins`
+                  : "Shared to Community",
+              );
             }}
           />
         </main>

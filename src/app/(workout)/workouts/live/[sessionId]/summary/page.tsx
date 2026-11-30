@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import { isShareRewardAvailable } from "@/features/gamification/server/get-share-reward";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 
 export const metadata = { title: "Workout Summary | FITAI" };
@@ -16,7 +17,11 @@ async function SummaryContent({
     notFound();
   }
 
-  return <WorkoutSummaryView sessionId={sessionId.trim()} />;
+  const shareRewardAvailable = await isShareRewardAvailable();
+
+  return (
+    <WorkoutSummaryView sessionId={sessionId.trim()} shareRewardAvailable={shareRewardAvailable} />
+  );
 }
 
 function SummarySkeleton() {
