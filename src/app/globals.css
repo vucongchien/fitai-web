@@ -9186,41 +9186,70 @@ details[open] > .meal-recipe__summary::after {
   opacity: 0.9;
 }
 
-/* Coach status card: where the athlete's plan stands (Home, Roadmap). */
+/* Coach status card: the one notice on Home and Roadmap, styled like the profile banner. */
 .coach-status-card {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  padding: 1rem 1.25rem;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  background: color-mix(in srgb, var(--color-surface) 95%, var(--color-action-soft));
+  border: 1px solid color-mix(in srgb, var(--color-action) 20%, transparent);
+  border-radius: var(--radius-surface, 1rem);
+  backdrop-filter: blur(16px);
 }
 
-.coach-status-card__body {
+@media (min-width: 48rem) {
+  .coach-status-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+  }
+}
+
+.coach-status-card__content {
   display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
-  color: var(--color-action);
+  gap: 0.85rem;
+  align-items: center;
+  flex: 1;
 }
 
-.coach-status-card h3 {
+.coach-status-card__icon {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--color-action);
+  background: var(--color-action-soft);
+  border-radius: 50%;
+}
+
+.coach-status-card__info {
+  flex: 1;
+}
+
+.coach-status-card__info h3 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  letter-spacing: -0.01em;
   color: var(--color-text);
 }
 
-.coach-status-card p {
-  margin: 0.25rem 0 0;
-  font-size: 0.8rem;
+.coach-status-card__info p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
   color: var(--color-text-muted);
 }
 
-.coach-status-card__meta {
-  margin: 0;
-  font-size: 0.75rem;
-  color: var(--color-text-muted);
+.coach-status-card__hint {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--color-action);
 }
 
 .coach-status-card__actions {
@@ -9228,12 +9257,53 @@ details[open] > .meal-recipe__summary::after {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.8rem;
+}
+
+.coach-status-card__question {
+  font-size: 0.78rem;
   color: var(--color-text);
 }
 
+.coach-status-card__cta,
+.coach-status-card__quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.coach-status-card__cta {
+  color: #ffffff;
+  background: var(--color-action);
+  border: 0;
+}
+
+.coach-status-card__quiet {
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.coach-status-card__cta:hover,
+.coach-status-card__quiet:hover {
+  opacity: 0.85;
+}
+
+.coach-status-card__cta:disabled,
+.coach-status-card__quiet:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
 .coach-status-card__spinner {
-  flex-shrink: 0;
   animation: coach-status-spin 1.2s linear infinite;
 }
 
@@ -9249,10 +9319,3 @@ details[open] > .meal-recipe__summary::after {
   }
 }
 
-.coach-status-card__hint {
-  display: inline-block;
-  margin-top: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-action);
-}

@@ -1,13 +1,14 @@
 "use client";
 
+import { ArrowRight, Loader2, Sparkles, UtensilsCrossed } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
+import { StatusNotice } from "@/features/home/ui/coach-status-card";
 import type { TodayMenuState } from "@/features/nutrition/model/today-menu-state";
 import { generateTodayMenuAction } from "@/features/nutrition/server/nutrition-actions";
 import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
-import { Button, buttonVariants } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -28,28 +29,34 @@ export function TodayMenuStatus({
 
   if (state === "incomplete") {
     return (
-      <div className="coach-status-card">
-        <h3>Get your daily menu</h3>
-        <p>Add {formatMissingFields(missingForMenu)} so FITAI can work out your calories.</p>
-        <div className="coach-status-card__actions">
+      <StatusNotice
+        icon={<Sparkles aria-hidden="true" size={18} />}
+        title="Complete your profile"
+        actions={
           <Link
-            className={buttonVariants({ variant: "primary", size: "medium" })}
+            className="coach-status-card__cta"
             href={completeProfileHref("/nutrition")}
             transitionTypes={NAV_FORWARD}
           >
-            Complete profile
+            <span>Complete profile</span>
+            <ArrowRight aria-hidden="true" size={14} />
           </Link>
-        </div>
-      </div>
+        }
+      >
+        <p>Add {formatMissingFields(missingForMenu)} to get your daily menu.</p>
+      </StatusNotice>
     );
   }
 
   if (state === "preparing") {
     return (
-      <div className="coach-status-card" role="status" aria-live="polite">
-        <h3>Preparing your menu…</h3>
+      <StatusNotice
+        icon={<Loader2 aria-hidden="true" className="coach-status-card__spinner" size={18} />}
+        live
+        title="Preparing your menu…"
+      >
         <p>It usually takes under a minute.</p>
-      </div>
+      </StatusNotice>
     );
   }
 
@@ -64,14 +71,21 @@ export function TodayMenuStatus({
     });
 
   return (
-    <div className="coach-status-card">
-      <h3>No menu for today yet.</h3>
-      <p>Build it now from your profile.</p>
-      <div className="coach-status-card__actions">
-        <Button loading={isPending} onClick={build} size="medium" variant="primary">
+    <StatusNotice
+      icon={<UtensilsCrossed aria-hidden="true" size={18} />}
+      title="No menu for today yet."
+      actions={
+        <button
+          className="coach-status-card__cta"
+          disabled={isPending}
+          onClick={build}
+          type="button"
+        >
           Create today&rsquo;s menu
-        </Button>
-      </div>
-    </div>
+        </button>
+      }
+    >
+      <p>Build it now from your profile.</p>
+    </StatusNotice>
   );
 }

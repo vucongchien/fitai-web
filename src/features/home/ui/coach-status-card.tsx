@@ -1,7 +1,8 @@
 "use client";
 
-import { Loader2, Sparkles } from "lucide-react";
+import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
 
 import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
@@ -12,7 +13,6 @@ import {
   cancelRoadmapGenerationAction,
   startRoadmapGenerationAction,
 } from "@/features/roadmap/server/coaching-actions";
-import { Button, buttonVariants } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -27,10 +27,40 @@ interface CoachStatusCardProps {
   from: string;
 }
 
-/** Minutes since a timestamp, for "started 3 min ago". */
 function minutesSince(iso: string | undefined, now: number): number {
   const at = iso ? Date.parse(iso) : Number.NaN;
   return Number.isFinite(at) ? Math.max(0, Math.floor((now - at) / 60_000)) : 0;
+}
+
+/** The banner layout shared by every status notice (icon, text, actions). */
+export function StatusNotice({
+  icon,
+  title,
+  live = false,
+  children,
+  actions,
+}: {
+  icon: ReactNode;
+  title: string;
+  live?: boolean;
+  children: ReactNode;
+  actions?: ReactNode;
+}) {
+  return (
+    <section className="coach-status-card" aria-label={title}>
+      <div
+        className="coach-status-card__content"
+        {...(live ? { role: "status", "aria-live": "polite" as const } : {})}
+      >
+        <div className="coach-status-card__icon">{icon}</div>
+        <div className="coach-status-card__info">
+          <h3>{title}</h3>
+          {children}
+        </div>
+      </div>
+      {actions ? <div className="coach-status-card__actions">{actions}</div> : null}
+    </section>
+  );
 }
 
 /** Where the athlete's plan stands, on Home and Roadmap. */
@@ -45,14 +75,16 @@ export function CoachStatusCard({
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  // The server's view comes with the page; the store carries what happened since
-  // (a start, a cancel, the watcher). A different, older store entry is ignored.
+  // The server's view comes with the page; the store carries what happened since.
   const current =
     live && (!generation || live.id === generation.id || live.createdAt >= generation.createdAt)
       ? live
       : generation;
   const unfinished = isGenerationUnfinished(current);
-  const now = Date.now();
+
+  if (hasActiveRoadmap && !unfinished && missingForMenu.length === 0) {
+    return null;
+  }
 
   const missing = [...new Set([...missingForPlan, ...missingForMenu])];
   const menuHint =
@@ -65,10 +97,6 @@ export function CoachStatusCard({
         Add {formatMissingFields(missingForMenu)} to also get a daily menu
       </Link>
     ) : null;
-
-  if (hasActiveRoadmap && !unfinished && missingForMenu.length === 0) {
-    return null;
-  }
 
   const startPlan = async () => {
     setBusy(true);
@@ -103,53 +131,56 @@ export function CoachStatusCard({
   };
 
   if (unfinished && current) {
-    const queued = current.status === "queued";
+    const minutes = minutesSince(current.startedAt ?? current.createdAt, Date.now());
     return (
-      <section className="coach-status-card" aria-labelledby="coach-status-title">
-        <div className="coach-status-card__body" role="status" aria-live="polite">
-          <Loader2 aria-hidden="true" className="coach-status-card__spinner" size={18} />
-          <div>
-            <h3 id="coach-status-title">
-              {queued ? "Waiting in line to build your plan…" : "Your coach is building your plan…"}
-            </h3>
-            <p>
-              You can keep using the app; we'll let you know when it's ready.
-              {current.pendingProfileChange ? " Your latest changes will be applied." : ""}
-            </p>
-            {menuHint}
-          </div>
-        </div>
-        <p className="coach-status-card__meta" aria-hidden="true">
-          Started {minutesSince(current.startedAt ?? current.createdAt, now)} min ago
-        </p>
-        {confirming ? (
-          <div className="coach-status-card__actions">
-            <span>Stop creating your plan?</span>
-            <Button disabled={busy} onClick={cancelPlan} size="medium" variant="secondary">
-              Yes, stop
-            </Button>
-            <Button
-              disabled={busy}
-              onClick={() => setConfirming(false)}
-              size="medium"
-              variant="quiet"
-            >
-              Keep going
-            </Button>
-          </div>
-        ) : (
-          <div className="coach-status-card__actions">
-            <Button
+      <StatusNotice
+        icon={<Loader2 aria-hidden="true" className="coach-status-card__spinner" size={18} />}
+        live
+        title={
+          current.status === "queued"
+            ? "Waiting in line to build your plan…"
+            : "Your coach is building your plan…"
+        }
+        actions={
+          confirming ? (
+            <>
+              <span className="coach-status-card__question">Stop creating your plan?</span>
+              <button
+                className="coach-status-card__cta"
+                disabled={busy}
+                onClick={cancelPlan}
+                type="button"
+              >
+                Yes, stop
+              </button>
+              <button
+                className="coach-status-card__quiet"
+                disabled={busy}
+                onClick={() => setConfirming(false)}
+                type="button"
+              >
+                Keep going
+              </button>
+            </>
+          ) : (
+            <button
+              className="coach-status-card__quiet"
               disabled={busy}
               onClick={() => setConfirming(true)}
-              size="medium"
-              variant="quiet"
+              type="button"
             >
               Cancel
-            </Button>
-          </div>
-        )}
-      </section>
+            </button>
+          )
+        }
+      >
+        <p>
+          You can keep using the app; we'll let you know when it's ready.
+          {current.pendingProfileChange ? " Your latest changes will be applied." : ""}
+          <span aria-hidden="true"> Started {minutes} min ago.</span>
+        </p>
+        {menuHint}
+      </StatusNotice>
     );
   }
 
@@ -161,56 +192,62 @@ export function CoachStatusCard({
           ? "your training plan"
           : "your training plan and daily menu";
     return (
-      <section className="coach-status-card" aria-labelledby="coach-status-title">
-        <div className="coach-status-card__body">
-          <Sparkles aria-hidden="true" size={18} />
-          <div>
-            <h3 id="coach-status-title">Complete your profile</h3>
-            <p>
-              Add {formatMissingFields(missing)} to get {purpose}.
-            </p>
-          </div>
-        </div>
-        <div className="coach-status-card__actions">
+      <StatusNotice
+        icon={<Sparkles aria-hidden="true" size={18} />}
+        title="Complete your profile"
+        actions={
           <Link
-            className={buttonVariants({ variant: "primary", size: "medium" })}
+            className="coach-status-card__cta"
             href={completeProfileHref(from)}
             transitionTypes={NAV_FORWARD}
           >
-            Complete profile
+            <span>Complete profile</span>
+            <ArrowRight aria-hidden="true" size={14} />
           </Link>
-        </div>
-      </section>
+        }
+      >
+        <p>
+          Add {formatMissingFields(missing)} to get {purpose}.
+        </p>
+      </StatusNotice>
     );
   }
 
   const failed = current?.status === "failed";
   const cancelled = current?.status === "cancelled";
   return (
-    <section className="coach-status-card" aria-labelledby="coach-status-title">
-      <div className="coach-status-card__body">
-        <Sparkles aria-hidden="true" size={18} />
-        <div>
-          <h3 id="coach-status-title">
-            {failed
-              ? "We couldn't create your plan."
-              : cancelled
-                ? "You cancelled plan creation."
-                : "Your coach can build your plan now."}
-          </h3>
-          <p>
-            {failed
-              ? "It was not your fault. Try again in a moment."
-              : "It takes a minute or two in the background."}
-          </p>
-          {menuHint}
-        </div>
-      </div>
-      <div className="coach-status-card__actions">
-        <Button loading={busy} onClick={startPlan} size="medium" variant="primary">
+    <StatusNotice
+      icon={
+        failed ? (
+          <AlertCircle aria-hidden="true" size={18} />
+        ) : (
+          <Sparkles aria-hidden="true" size={18} />
+        )
+      }
+      title={
+        failed
+          ? "We couldn't create your plan."
+          : cancelled
+            ? "You cancelled plan creation."
+            : "Your coach can build your plan now."
+      }
+      actions={
+        <button
+          className="coach-status-card__cta"
+          disabled={busy}
+          onClick={startPlan}
+          type="button"
+        >
           {failed ? "Try again" : "Create plan"}
-        </Button>
-      </div>
-    </section>
+        </button>
+      }
+    >
+      <p>
+        {failed
+          ? "It was not your fault. Try again in a moment."
+          : "It takes a minute or two in the background."}
+      </p>
+      {menuHint}
+    </StatusNotice>
   );
 }
