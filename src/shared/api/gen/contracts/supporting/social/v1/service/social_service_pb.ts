@@ -4,16 +4,59 @@
 
 import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
+
 import { file_google_api_annotations } from "../../../../../google/api/annotations_pb";
 import { file_protoc_gen_openapiv2_options_annotations } from "../../../../../protoc-gen-openapiv2/options/annotations_pb";
-import type { AddCommentRequestSchema, AddCommentResponseSchema, CreatePostRequestSchema, CreatePostResponseSchema, DeleteCommentRequestSchema, DeleteCommentResponseSchema, DeleteFeedItemRequestSchema, DeleteFeedItemResponseSchema, FollowUserRequestSchema, FollowUserResponseSchema, GetActivityFeedRequestSchema, GetActivityFeedResponseSchema, GetFollowersRequestSchema, GetFollowersResponseSchema, GetFollowingRequestSchema, GetFollowingResponseSchema, GetSocialSummaryRequestSchema, GetSocialSummaryResponseSchema, GetUserProfileFeedRequestSchema, GetUserProfileFeedResponseSchema, ListCommentsRequestSchema, ListCommentsResponseSchema, ListReactionsRequestSchema, ListReactionsResponseSchema, ReactTargetRequestSchema, ReactTargetResponseSchema, SearchPostsRequestSchema, SearchPostsResponseSchema, SearchUsersRequestSchema, SearchUsersResponseSchema, UnfollowUserRequestSchema, UnfollowUserResponseSchema } from "../message/social_messages_pb";
+import type {
+  AddCommentRequestSchema,
+  AddCommentResponseSchema,
+  CreatePostRequestSchema,
+  CreatePostResponseSchema,
+  DeleteCommentRequestSchema,
+  DeleteCommentResponseSchema,
+  DeleteFeedItemRequestSchema,
+  DeleteFeedItemResponseSchema,
+  FollowUserRequestSchema,
+  FollowUserResponseSchema,
+  GetActivityFeedRequestSchema,
+  GetActivityFeedResponseSchema,
+  GetFeedItemRequestSchema,
+  GetFeedItemResponseSchema,
+  GetFollowersRequestSchema,
+  GetFollowersResponseSchema,
+  GetFollowingRequestSchema,
+  GetFollowingResponseSchema,
+  GetSocialSummaryRequestSchema,
+  GetSocialSummaryResponseSchema,
+  GetUserProfileFeedRequestSchema,
+  GetUserProfileFeedResponseSchema,
+  ListCommentsRequestSchema,
+  ListCommentsResponseSchema,
+  ListReactionsRequestSchema,
+  ListReactionsResponseSchema,
+  ReactTargetRequestSchema,
+  ReactTargetResponseSchema,
+  SearchPostsRequestSchema,
+  SearchPostsResponseSchema,
+  SearchUsersRequestSchema,
+  SearchUsersResponseSchema,
+  UnfollowUserRequestSchema,
+  UnfollowUserResponseSchema,
+} from "../message/social_messages_pb";
 import { file_contracts_supporting_social_v1_message_social_messages } from "../message/social_messages_pb";
 
 /**
  * Describes the file contracts/supporting/social/v1/service/social_service.proto.
  */
-export const file_contracts_supporting_social_v1_service_social_service: GenFile = /*@__PURE__*/
-  fileDesc("Cjtjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvc2VydmljZS9zb2NpYWxfc2VydmljZS5wcm90bxImY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLnNlcnZpY2UyvBkKDVNvY2lhbFNlcnZpY2USpQEKCkZvbGxvd1VzZXISOS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Gb2xsb3dVc2VyUmVxdWVzdBo6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZvbGxvd1VzZXJSZXNwb25zZSIggtPkkwIaOgEqIhUvYXBpL3YxL3NvY2lhbC9mb2xsb3cSrQEKDFVuZm9sbG93VXNlchI7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlVuZm9sbG93VXNlclJlcXVlc3QaPC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5VbmZvbGxvd1VzZXJSZXNwb25zZSIigtPkkwIcOgEqIhcvYXBpL3YxL3NvY2lhbC91bmZvbGxvdxLaAQoMR2V0Rm9sbG93ZXJzEjsuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0Rm9sbG93ZXJzUmVxdWVzdBo8LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldEZvbGxvd2Vyc1Jlc3BvbnNlIk+C0+STAklaHRIbL2FwaS92MS9zb2NpYWwvbWUvZm9sbG93ZXJzEigvYXBpL3YxL3NvY2lhbC91c2Vycy97dXNlcl9pZH0vZm9sbG93ZXJzEtoBCgxHZXRGb2xsb3dpbmcSOy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRGb2xsb3dpbmdSZXF1ZXN0GjwuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0Rm9sbG93aW5nUmVzcG9uc2UiT4LT5JMCSVodEhsvYXBpL3YxL3NvY2lhbC9tZS9mb2xsb3dpbmcSKC9hcGkvdjEvc29jaWFsL3VzZXJzL3t1c2VyX2lkfS9mb2xsb3dpbmcS4gEKEEdldFNvY2lhbFN1bW1hcnkSPy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRTb2NpYWxTdW1tYXJ5UmVxdWVzdBpALmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldFNvY2lhbFN1bW1hcnlSZXNwb25zZSJLgtPkkwJFWhsSGS9hcGkvdjEvc29jaWFsL21lL3N1bW1hcnkSJi9hcGkvdjEvc29jaWFsL3VzZXJzL3t1c2VyX2lkfS9zdW1tYXJ5EsMBCgtTZWFyY2hVc2VycxI6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFVzZXJzUmVxdWVzdBo7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFVzZXJzUmVzcG9uc2UiO4LT5JMCNVodEhsvYXBpL3YxL3NvY2lhbC91c2Vycy9zZWFyY2gSFC9hcGkvdjEvc29jaWFsL3VzZXJzEqQBCgpDcmVhdGVQb3N0EjkuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuQ3JlYXRlUG9zdFJlcXVlc3QaOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5DcmVhdGVQb3N0UmVzcG9uc2UiH4LT5JMCGToBKiIUL2FwaS92MS9zb2NpYWwvcG9zdHMSwQEKDkRlbGV0ZUZlZWRJdGVtEj0uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlRmVlZEl0ZW1SZXF1ZXN0Gj4uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlRmVlZEl0ZW1SZXNwb25zZSIwgtPkkwIqKigvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9Eq8BCg9HZXRBY3Rpdml0eUZlZWQSPi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRBY3Rpdml0eUZlZWRSZXF1ZXN0Gj8uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0QWN0aXZpdHlGZWVkUmVzcG9uc2UiG4LT5JMCFRITL2FwaS92MS9zb2NpYWwvZmVlZBLiAQoSR2V0VXNlclByb2ZpbGVGZWVkEkEuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0VXNlclByb2ZpbGVGZWVkUmVxdWVzdBpCLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldFVzZXJQcm9maWxlRmVlZFJlc3BvbnNlIkWC0+STAj9aGBIWL2FwaS92MS9zb2NpYWwvbWUvZmVlZBIjL2FwaS92MS9zb2NpYWwvdXNlcnMve3VzZXJfaWR9L2ZlZWQSxAEKC1NlYXJjaFBvc3RzEjouY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuU2VhcmNoUG9zdHNSZXF1ZXN0GjsuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuU2VhcmNoUG9zdHNSZXNwb25zZSI8kkEWChJTb2NpYWwgLyBDb21tdW5pdHliAILT5JMCHRIbL2FwaS92MS9zb2NpYWwvcG9zdHMvc2VhcmNoEsUBCgtSZWFjdFRhcmdldBI6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlJlYWN0VGFyZ2V0UmVxdWVzdBo7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlJlYWN0VGFyZ2V0UmVzcG9uc2UiPYLT5JMCNzoBKiIyL2FwaS92MS9zb2NpYWwvZmVlZC1pdGVtcy97ZmVlZF9pdGVtX2lkfS9yZWFjdGlvbnMSyAEKDUxpc3RSZWFjdGlvbnMSPC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5MaXN0UmVhY3Rpb25zUmVxdWVzdBo9LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkxpc3RSZWFjdGlvbnNSZXNwb25zZSI6gtPkkwI0EjIvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9L3JlYWN0aW9ucxLBAQoKQWRkQ29tbWVudBI5LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkFkZENvbW1lbnRSZXF1ZXN0GjouY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuQWRkQ29tbWVudFJlc3BvbnNlIjyC0+STAjY6ASoiMS9hcGkvdjEvc29jaWFsL2ZlZWQtaXRlbXMve2ZlZWRfaXRlbV9pZH0vY29tbWVudHMSxAEKDExpc3RDb21tZW50cxI7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkxpc3RDb21tZW50c1JlcXVlc3QaPC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5MaXN0Q29tbWVudHNSZXNwb25zZSI5gtPkkwIzEjEvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9L2NvbW1lbnRzEroBCg1EZWxldGVDb21tZW50EjwuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlQ29tbWVudFJlcXVlc3QaPS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5EZWxldGVDb21tZW50UmVzcG9uc2UiLILT5JMCJiokL2FwaS92MS9zb2NpYWwvY29tbWVudHMve2NvbW1lbnRfaWR9GkqSQUcKElNvY2lhbCAvIENvbW11bml0eRIxQVBJIE3huqFuZyB4w6MgaOG7mWksIFRoZW8gZMO1aSB2w6AgQWN0aXZpdHkgRmVlZELvAlprZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvc2VydmljZTtzb2NpYWx2MXNlcnZpY2WSQf4BEpYBChpTb2NpYWwgJiBBY3Rpdml0eSBGZWVkIEFQSRJzQVBJIHF14bqjbiBsw70gcXVhbiBo4buHIGLhuqFuIGLDqC90aGVvIGTDtWksIGLDoGkgdmnhur90LCBkw7JuZyBob+G6oXQgxJHhu5luZyAoZmVlZCksIHJlYWN0aW9ucyB2w6AgYsOsbmggbHXhuq1uLjIDMS4wWlEKTwoKQmVhcmVyQXV0aBJBCAISLEJlYXJlciBhY2Nlc3MgdG9rZW4gKEZvcm1hdDogQmVhcmVyIDx0b2tlbj4pGg1BdXRob3JpemF0aW9uIAJiEAoOCgpCZWFyZXJBdXRoEgBiBnByb3RvMw", [file_google_api_annotations, file_protoc_gen_openapiv2_options_annotations, file_contracts_supporting_social_v1_message_social_messages]);
+export const file_contracts_supporting_social_v1_service_social_service: GenFile /*@__PURE__*/ =
+  fileDesc(
+    "Cjtjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvc2VydmljZS9zb2NpYWxfc2VydmljZS5wcm90bxImY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLnNlcnZpY2Uy9xoKDVNvY2lhbFNlcnZpY2USpQEKCkZvbGxvd1VzZXISOS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Gb2xsb3dVc2VyUmVxdWVzdBo6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZvbGxvd1VzZXJSZXNwb25zZSIggtPkkwIaOgEqIhUvYXBpL3YxL3NvY2lhbC9mb2xsb3cSrQEKDFVuZm9sbG93VXNlchI7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlVuZm9sbG93VXNlclJlcXVlc3QaPC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5VbmZvbGxvd1VzZXJSZXNwb25zZSIigtPkkwIcOgEqIhcvYXBpL3YxL3NvY2lhbC91bmZvbGxvdxLaAQoMR2V0Rm9sbG93ZXJzEjsuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0Rm9sbG93ZXJzUmVxdWVzdBo8LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldEZvbGxvd2Vyc1Jlc3BvbnNlIk+C0+STAklaHRIbL2FwaS92MS9zb2NpYWwvbWUvZm9sbG93ZXJzEigvYXBpL3YxL3NvY2lhbC91c2Vycy97dXNlcl9pZH0vZm9sbG93ZXJzEtoBCgxHZXRGb2xsb3dpbmcSOy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRGb2xsb3dpbmdSZXF1ZXN0GjwuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0Rm9sbG93aW5nUmVzcG9uc2UiT4LT5JMCSVodEhsvYXBpL3YxL3NvY2lhbC9tZS9mb2xsb3dpbmcSKC9hcGkvdjEvc29jaWFsL3VzZXJzL3t1c2VyX2lkfS9mb2xsb3dpbmcS4gEKEEdldFNvY2lhbFN1bW1hcnkSPy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRTb2NpYWxTdW1tYXJ5UmVxdWVzdBpALmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldFNvY2lhbFN1bW1hcnlSZXNwb25zZSJLgtPkkwJFWhsSGS9hcGkvdjEvc29jaWFsL21lL3N1bW1hcnkSJi9hcGkvdjEvc29jaWFsL3VzZXJzL3t1c2VyX2lkfS9zdW1tYXJ5EsMBCgtTZWFyY2hVc2VycxI6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFVzZXJzUmVxdWVzdBo7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFVzZXJzUmVzcG9uc2UiO4LT5JMCNVodEhsvYXBpL3YxL3NvY2lhbC91c2Vycy9zZWFyY2gSFC9hcGkvdjEvc29jaWFsL3VzZXJzEqQBCgpDcmVhdGVQb3N0EjkuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuQ3JlYXRlUG9zdFJlcXVlc3QaOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5DcmVhdGVQb3N0UmVzcG9uc2UiH4LT5JMCGToBKiIUL2FwaS92MS9zb2NpYWwvcG9zdHMSwQEKDkRlbGV0ZUZlZWRJdGVtEj0uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlRmVlZEl0ZW1SZXF1ZXN0Gj4uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlRmVlZEl0ZW1SZXNwb25zZSIwgtPkkwIqKigvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9Eq8BCg9HZXRBY3Rpdml0eUZlZWQSPi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5HZXRBY3Rpdml0eUZlZWRSZXF1ZXN0Gj8uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0QWN0aXZpdHlGZWVkUmVzcG9uc2UiG4LT5JMCFRITL2FwaS92MS9zb2NpYWwvZmVlZBLiAQoSR2V0VXNlclByb2ZpbGVGZWVkEkEuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0VXNlclByb2ZpbGVGZWVkUmVxdWVzdBpCLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkdldFVzZXJQcm9maWxlRmVlZFJlc3BvbnNlIkWC0+STAj9aGBIWL2FwaS92MS9zb2NpYWwvbWUvZmVlZBIjL2FwaS92MS9zb2NpYWwvdXNlcnMve3VzZXJfaWR9L2ZlZWQSuAEKC0dldEZlZWRJdGVtEjouY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0RmVlZEl0ZW1SZXF1ZXN0GjsuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuR2V0RmVlZEl0ZW1SZXNwb25zZSIwgtPkkwIqEigvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9EsQBCgtTZWFyY2hQb3N0cxI6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFBvc3RzUmVxdWVzdBo7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlNlYXJjaFBvc3RzUmVzcG9uc2UiPJJBFgoSU29jaWFsIC8gQ29tbXVuaXR5YgCC0+STAh0SGy9hcGkvdjEvc29jaWFsL3Bvc3RzL3NlYXJjaBLFAQoLUmVhY3RUYXJnZXQSOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdFRhcmdldFJlcXVlc3QaOy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdFRhcmdldFJlc3BvbnNlIj2C0+STAjc6ASoiMi9hcGkvdjEvc29jaWFsL2ZlZWQtaXRlbXMve2ZlZWRfaXRlbV9pZH0vcmVhY3Rpb25zEsgBCg1MaXN0UmVhY3Rpb25zEjwuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuTGlzdFJlYWN0aW9uc1JlcXVlc3QaPS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5MaXN0UmVhY3Rpb25zUmVzcG9uc2UiOoLT5JMCNBIyL2FwaS92MS9zb2NpYWwvZmVlZC1pdGVtcy97ZmVlZF9pdGVtX2lkfS9yZWFjdGlvbnMSwQEKCkFkZENvbW1lbnQSOS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5BZGRDb21tZW50UmVxdWVzdBo6LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkFkZENvbW1lbnRSZXNwb25zZSI8gtPkkwI2OgEqIjEvYXBpL3YxL3NvY2lhbC9mZWVkLWl0ZW1zL3tmZWVkX2l0ZW1faWR9L2NvbW1lbnRzEsQBCgxMaXN0Q29tbWVudHMSOy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5MaXN0Q29tbWVudHNSZXF1ZXN0GjwuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuTGlzdENvbW1lbnRzUmVzcG9uc2UiOYLT5JMCMxIxL2FwaS92MS9zb2NpYWwvZmVlZC1pdGVtcy97ZmVlZF9pdGVtX2lkfS9jb21tZW50cxK6AQoNRGVsZXRlQ29tbWVudBI8LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkRlbGV0ZUNvbW1lbnRSZXF1ZXN0Gj0uY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRGVsZXRlQ29tbWVudFJlc3BvbnNlIiyC0+STAiYqJC9hcGkvdjEvc29jaWFsL2NvbW1lbnRzL3tjb21tZW50X2lkfRpKkkFHChJTb2NpYWwgLyBDb21tdW5pdHkSMUFQSSBN4bqhbmcgeMOjIGjhu5lpLCBUaGVvIGTDtWkgdsOgIEFjdGl2aXR5IEZlZWRC7wJaa2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvc29jaWFsL3YxL3NlcnZpY2U7c29jaWFsdjFzZXJ2aWNlkkH+ARKWAQoaU29jaWFsICYgQWN0aXZpdHkgRmVlZCBBUEkSc0FQSSBxdeG6o24gbMO9IHF1YW4gaOG7hyBi4bqhbiBiw6gvdGhlbyBkw7VpLCBiw6BpIHZp4bq/dCwgZMOybmcgaG/huqF0IMSR4buZbmcgKGZlZWQpLCByZWFjdGlvbnMgdsOgIGLDrG5oIGx14bqtbi4yAzEuMFpRCk8KCkJlYXJlckF1dGgSQQgCEixCZWFyZXIgYWNjZXNzIHRva2VuIChGb3JtYXQ6IEJlYXJlciA8dG9rZW4+KRoNQXV0aG9yaXphdGlvbiACYhAKDgoKQmVhcmVyQXV0aBIAYgZwcm90bzM",
+    [
+      file_google_api_annotations,
+      file_protoc_gen_openapiv2_options_annotations,
+      file_contracts_supporting_social_v1_message_social_messages,
+    ],
+  );
 
 /**
  * @generated from service contracts.supporting.social.v1.service.SocialService
@@ -28,7 +71,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof FollowUserRequestSchema;
     output: typeof FollowUserResponseSchema;
-  },
+  };
   /**
    * Hủy theo dõi một người dùng
    *
@@ -38,7 +81,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof UnfollowUserRequestSchema;
     output: typeof UnfollowUserResponseSchema;
-  },
+  };
   /**
    * Lấy danh sách những người theo dõi một user (Followers)
    *
@@ -48,7 +91,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof GetFollowersRequestSchema;
     output: typeof GetFollowersResponseSchema;
-  },
+  };
   /**
    * Lấy danh sách những người mà một user đang theo dõi (Following)
    *
@@ -58,7 +101,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof GetFollowingRequestSchema;
     output: typeof GetFollowingResponseSchema;
-  },
+  };
   /**
    * Lấy trang thông tin cá nhân của user
    *
@@ -68,7 +111,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof GetSocialSummaryRequestSchema;
     output: typeof GetSocialSummaryResponseSchema;
-  },
+  };
   /**
    * Tìm kiếm danh sách người dùng và brand để theo dõi lẫn nhau (không hỗ trợ admin)
    *
@@ -78,7 +121,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof SearchUsersRequestSchema;
     output: typeof SearchUsersResponseSchema;
-  },
+  };
   /**
    * Tạo bài viết mới
    *
@@ -88,7 +131,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof CreatePostRequestSchema;
     output: typeof CreatePostResponseSchema;
-  },
+  };
   /**
    * Xóa bài viết / hoạt động
    *
@@ -98,7 +141,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof DeleteFeedItemRequestSchema;
     output: typeof DeleteFeedItemResponseSchema;
-  },
+  };
   /**
    * Lấy bảng tin hoạt động (Activity Feed) của bạn bè đang follow
    *
@@ -108,7 +151,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof GetActivityFeedRequestSchema;
     output: typeof GetActivityFeedResponseSchema;
-  },
+  };
   /**
    * Lấy dòng hoạt động trên trang cá nhân của một người dùng
    *
@@ -118,7 +161,17 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof GetUserProfileFeedRequestSchema;
     output: typeof GetUserProfileFeedResponseSchema;
-  },
+  };
+  /**
+   * One post by id, as the viewer may see it (NotFound when hidden or missing)
+   *
+   * @generated from rpc contracts.supporting.social.v1.service.SocialService.GetFeedItem
+   */
+  getFeedItem: {
+    methodKind: "unary";
+    input: typeof GetFeedItemRequestSchema;
+    output: typeof GetFeedItemResponseSchema;
+  };
   /**
    * Tìm kiếm bài viết theo từ khóa nội dung và người dùng
    *
@@ -128,7 +181,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof SearchPostsRequestSchema;
     output: typeof SearchPostsResponseSchema;
-  },
+  };
   /**
    * Thả cảm xúc hoặc toggle hủy cảm xúc trên Feed Item
    *
@@ -138,7 +191,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof ReactTargetRequestSchema;
     output: typeof ReactTargetResponseSchema;
-  },
+  };
   /**
    * Lấy danh sách các tương tác/cảm xúc trên Feed Item
    *
@@ -148,7 +201,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof ListReactionsRequestSchema;
     output: typeof ListReactionsResponseSchema;
-  },
+  };
   /**
    * Thêm bình luận vào Feed Item
    *
@@ -158,7 +211,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof AddCommentRequestSchema;
     output: typeof AddCommentResponseSchema;
-  },
+  };
   /**
    * Lấy danh sách bình luận trên Feed Item
    *
@@ -168,7 +221,7 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof ListCommentsRequestSchema;
     output: typeof ListCommentsResponseSchema;
-  },
+  };
   /**
    * Xóa bình luận
    *
@@ -178,7 +231,5 @@ export const SocialService: GenService<{
     methodKind: "unary";
     input: typeof DeleteCommentRequestSchema;
     output: typeof DeleteCommentResponseSchema;
-  },
-}> = /*@__PURE__*/
-  serviceDesc(file_contracts_supporting_social_v1_service_social_service, 0);
-
+  };
+}> /*@__PURE__*/ = serviceDesc(file_contracts_supporting_social_v1_service_social_service, 0);
