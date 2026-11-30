@@ -2,19 +2,23 @@
 // @generated from file contracts/supporting/social/v1/event/post_reacted.proto (package contracts.supporting.social.v1.event, syntax proto3)
 /* eslint-disable */
 
+import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { ReactionType } from "../message/social_messages_pb";
-import { file_contracts_supporting_social_v1_message_social_messages } from "../message/social_messages_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-import type { Message } from "@bufbuild/protobuf";
+
+import type { ReactionType } from "../message/social_messages_pb";
+import { file_contracts_supporting_social_v1_message_social_messages } from "../message/social_messages_pb";
 
 /**
  * Describes the file contracts/supporting/social/v1/event/post_reacted.proto.
  */
-export const file_contracts_supporting_social_v1_event_post_reacted: GenFile = /*@__PURE__*/
-  fileDesc("Cjdjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9yZWFjdGVkLnByb3RvEiRjb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEuZXZlbnQi9AEKC1Bvc3RSZWFjdGVkEhQKDGZlZWRfaXRlbV9pZBgBIAEoCRIVCg1wb3N0X293bmVyX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdXNlcl9uYW1lGAQgASgJEhcKD3VzZXJfYXZhdGFyX3VybBgFIAEoCRJLCg1yZWFjdGlvbl90eXBlGAYgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuUmVhY3Rpb25UeXBlEi4KCnJlYWN0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQmlaZ2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvc29jaWFsL3YxL2V2ZW50O3NvY2lhbHYxZXZlbnRiBnByb3RvMw", [file_contracts_supporting_social_v1_message_social_messages, file_google_protobuf_timestamp]);
+export const file_contracts_supporting_social_v1_event_post_reacted: GenFile /*@__PURE__*/ =
+  fileDesc(
+    "Cjdjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9yZWFjdGVkLnByb3RvEiRjb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEuZXZlbnQi9AEKC1Bvc3RSZWFjdGVkEhQKDGZlZWRfaXRlbV9pZBgBIAEoCRIVCg1wb3N0X293bmVyX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEQoJdXNlcl9uYW1lGAQgASgJEhcKD3VzZXJfYXZhdGFyX3VybBgFIAEoCRJLCg1yZWFjdGlvbl90eXBlGAYgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuUmVhY3Rpb25UeXBlEi4KCnJlYWN0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQmlaZ2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvc29jaWFsL3YxL2V2ZW50O3NvY2lhbHYxZXZlbnRiBnByb3RvMw",
+    [file_contracts_supporting_social_v1_message_social_messages, file_google_protobuf_timestamp],
+  );
 
 /**
  * @generated from message contracts.supporting.social.v1.event.PostReacted
@@ -60,6 +64,7 @@ export type PostReacted = Message<"contracts.supporting.social.v1.event.PostReac
  * Describes the message contracts.supporting.social.v1.event.PostReacted.
  * Use `create(PostReactedSchema)` to create a new message.
  */
-export const PostReactedSchema: GenMessage<PostReacted> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_social_v1_event_post_reacted, 0);
-
+export const PostReactedSchema: GenMessage<PostReacted> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_social_v1_event_post_reacted,
+  0,
+);
