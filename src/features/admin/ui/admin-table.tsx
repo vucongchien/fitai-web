@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, Inbox, Loader2, RefreshCw } from "lucide-react";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 
 // Fixed synthetic keys for placeholder skeleton rows.
 const SKELETON_ROW_KEYS = [
@@ -47,7 +47,8 @@ export function AdminTable<T>({
   emptyTitle = "No records found",
   emptyDescription = "Try adjusting your search term or filters.",
 }: AdminTableProps<T>) {
-  // React 19 Ref Callback Cleanup: IntersectionObserver triggers fetchNextPage when sentinel is visible
+  const hasTriggeredCurrentIntersection = useRef(false);
+
   const sentinelCallback = useCallback(
     (node: HTMLDivElement | null) => {
       if (!node || !fetchNextPage || !hasNextPage || isFetchingNextPage || isLoading) {
@@ -56,9 +57,22 @@ export function AdminTable<T>({
 
       const observer = new IntersectionObserver(
         (entries) => {
-          if (entries[0].isIntersecting) {
-            fetchNextPage();
+          const [entry] = entries;
+          if (!entry) {
+            return;
           }
+
+          if (!entry.isIntersecting) {
+            hasTriggeredCurrentIntersection.current = false;
+            return;
+          }
+
+          if (hasTriggeredCurrentIntersection.current) {
+            return;
+          }
+
+          hasTriggeredCurrentIntersection.current = true;
+          fetchNextPage();
         },
         { rootMargin: "100px" },
       );
@@ -164,7 +178,10 @@ export function AdminTable<T>({
         )}
 
         {/* Infinite Scroll Footer Sentinel */}
-        <div ref={sentinelCallback} className="py-4 px-4 flex items-center justify-center">
+        <div
+          ref={sentinelCallback}
+          className="py-4 px-4 flex items-center justify-center [overflow-anchor:none]"
+        >
           {isFetchingNextPage && (
             <div className="flex items-center gap-2 text-[var(--color-action)] text-xs font-semibold py-2">
               <Loader2 className="size-4 animate-spin" />

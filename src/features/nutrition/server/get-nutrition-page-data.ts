@@ -3,9 +3,11 @@ import { createClient } from "@connectrpc/connect";
 
 import { adaptNutritionPageData } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
+import { todayMenuState } from "@/features/nutrition/model/today-menu-state";
 import { dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
+import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
 
@@ -24,13 +26,14 @@ async function getRealNutritionPageData(
 
   console.info(`[getRealNutritionPageData] Calling gRPC for userId=${userId}, today=${today}`);
 
-  const [summaryRes, historyRes, menuRes] = await Promise.allSettled([
+  const [summaryRes, historyRes, menuRes, profileRes] = await Promise.allSettled([
     client.getNutritionSummary({}),
     client.getNutritionHistory({
       endDate: today,
       startDate: dayKeyRange(today, 7)[0] ?? today,
     }),
     client.getTodayMenu({}),
+    createClient(ProfileService, transport).getProfile({ userId }),
   ]);
 
   console.info(
@@ -59,7 +62,18 @@ async function getRealNutritionPageData(
       ? (menuRes.value.meals as any) || menuRes.value
       : undefined;
 
-  return adaptNutritionPageData(summary, history, today, todayMenu);
+  const missingFields =
+    profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [];
+  return {
+    ...adaptNutritionPageData(summary, history, today, todayMenu),
+    menuState: todayMenuState({
+      hasMenu: menuRes.status === "fulfilled",
+      missingFields,
+      profileUpdatedAt: profileRes.status === "fulfilled" ? profileRes.value.updatedAt : "",
+      now: Date.now(),
+    }),
+    missingFields,
+  };
 }
 
 export async function getNutritionPageData(): Promise<NutritionPageData> {

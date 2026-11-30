@@ -1,107 +1,49 @@
 "use server";
 
-import { Code, ConnectError, createClient } from "@connectrpc/connect";
+import { createClient } from "@connectrpc/connect";
 
-import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
-import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
+import { getAccessToken } from "@/shared/auth/session";
 
-import {
-  mapCoachStyleToProto,
-  mapExperienceToProto,
-  mapGoalToProto,
-  mapOnboardingInjuries,
-} from "../domain/onboarding-mapper";
-import type { OnboardingValues } from "../domain/onboarding-schema";
-import type { PreferredWorkoutTimesMap } from "../domain/workout-times-normalizer";
-import { formatWorkoutTimesToProto } from "../domain/workout-times-normalizer";
+import { saveInputForFields } from "../domain/onboarding-mapper";
+import type { OnboardingFormValues } from "../domain/onboarding-schema";
 
-export async function saveOnboardingProfileServerAction(
-  values: OnboardingValues,
-  /** IANA zone from the browser; empty lets the backend keep its default (UTC). */
-  timeZone = "",
-): Promise<{ success: boolean; message: string; aiCoachActivated?: boolean }> {
-  try {
-    const accessToken = await getAccessToken();
-    const userId = await getAuthenticatedUserId();
-    const transport = createServerTransport(accessToken);
-    const profileClient = createClient(ProfileService, transport);
-
-    const injuriesPayload = mapOnboardingInjuries(values);
-
-    const preferredTimes = formatWorkoutTimesToProto(
-      values.preferredWorkoutTimes as PreferredWorkoutTimesMap,
-    );
-
-    const rawGoals = values.goals.length > 0 ? values.goals : ["build-muscle"];
-
-    console.info("[saveOnboardingProfileServerAction] Saving health profile with payload:", {
-      userId,
-      goals: mapGoalToProto(rawGoals),
-      preferredWorkoutTimes: preferredTimes,
-      bodyFatPercent: values.bodyFatPercent,
-      dateOfBirth: values.dateOfBirth,
-    });
-
-    const res = await profileClient.saveHealthProfile({
-      weightKg: values.weightKg,
-      heightCm: values.heightCm,
-      dateOfBirth: values.dateOfBirth,
-      gender: values.gender.toUpperCase(),
-      goals: mapGoalToProto(rawGoals),
-      injuries: injuriesPayload,
-      experienceLevel: mapExperienceToProto(values.experienceLevel),
-      preferredWorkoutTimes: preferredTimes,
-      availableEquipment: values.equipment || [],
-      preferredMuscleGroups: values.muscleFocus || [],
-      coachStyle: mapCoachStyleToProto(values.coachStyle),
-      targetWeightKg: values.targetWeightKg,
-      // Unset (0) when the user gave none; the backend only stores values above 0.
-      targetBodyFatPercent: values.targetBodyFatPercent,
-      bodyFatPercent: values.bodyFatPercent,
-      timezone: timeZone,
-    });
-
-    return {
-      success: true,
-      message: res.message || "Onboarding profile saved successfully",
-      aiCoachActivated: res.aiCoachActivated ?? true,
-    };
-  } catch (error: any) {
-    console.error("[gRPC ProfileService.SaveHealthProfile] Error:", error?.message || error);
-    return {
-      success: false,
-      message: error?.message || "Failed to save onboarding profile to server",
-    };
-  }
+export interface OnboardingSaveResult {
+  ok: boolean;
+  message: string;
+  /** Field codes still missing; the plan and the menu start once it is empty. */
+  missingFields: string[];
 }
 
-export async function initiateOnboardingRoadmapServerAction(): Promise<{
-  success: boolean;
-  message: string;
-  roadmapId?: string;
-}> {
+/** Saves one onboarding step; `finish` marks onboarding finished. */
+export async function saveOnboardingStepAction(
+  values: OnboardingFormValues,
+  fields: readonly string[],
+  opts: { finish: boolean; timeZone: string },
+): Promise<OnboardingSaveResult> {
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
-    const coachingClient = createClient(CoachingService, transport);
-
-    const roadmapRes = await coachingClient.initiateRoadmap({});
+    const client = createClient(ProfileService, createServerTransport(await getAccessToken()));
+    const res = await client.saveHealthProfile({
+      ...saveInputForFields(values, fields),
+      // Empty keeps the stored zone; slot times are wall clock in it.
+      timezone: opts.timeZone,
+      finishOnboarding: opts.finish,
+    });
     return {
-      success: true,
-      message: "4-week roadmap generated successfully",
-      roadmapId: roadmapRes.roadmap?.roadmapId,
+      ok: true,
+      message: res.message || "Saved",
+      missingFields: [...res.missingFields],
     };
-  } catch (error: any) {
-    // The ProfileCompleted consumer may have created the roadmap first: that is success.
-    if (ConnectError.from(error).code === Code.AlreadyExists) {
-      return { success: true, message: "Your 4-week roadmap is ready" };
-    }
-    console.error("[gRPC CoachingService.InitiateRoadmap] Error:", error?.message || error);
+  } catch (error) {
+    console.error(
+      "[gRPC ProfileService.SaveHealthProfile] Error:",
+      (error as Error)?.message || error,
+    );
     return {
-      success: false,
-      message: error?.message || "Could not generate your 4-week plan right now. Please try again.",
+      ok: false,
+      message: (error as Error)?.message || "Could not save your answers. Please try again.",
+      missingFields: [],
     };
   }
 }

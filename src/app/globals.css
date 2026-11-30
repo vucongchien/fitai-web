@@ -8709,116 +8709,6 @@ details[open] > .meal-recipe__summary::after {
    ========================================================================== */
 
 /* Profile Completion Banner (iOS Frosted Callout) */
-.profile-completion-banner {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  padding: 1rem 1.15rem;
-  background: color-mix(in srgb, var(--color-surface) 95%, var(--color-action-soft));
-  border: 1px solid color-mix(in srgb, var(--color-action) 20%, transparent);
-  border-radius: var(--radius-surface, 1rem);
-  backdrop-filter: blur(16px);
-  transition:
-    transform var(--duration-state) ease,
-    border-color var(--duration-state) ease;
-}
-
-@media (min-width: 48rem) {
-  .profile-completion-banner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 1rem 1.25rem;
-  }
-}
-
-.profile-completion-banner__content {
-  display: flex;
-  gap: 0.85rem;
-  align-items: center;
-  flex: 1;
-}
-
-.profile-completion-banner__icon-wrap {
-  display: grid;
-  width: 2.2rem;
-  height: 2.2rem;
-  flex-shrink: 0;
-  place-items: center;
-  color: var(--color-action);
-  background: var(--color-action-soft);
-  border-radius: 50%;
-}
-
-.profile-completion-banner__info {
-  flex: 1;
-}
-
-.profile-completion-banner__header {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.profile-completion-banner__header h3 {
-  margin: 0;
-  font-size: 0.88rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-  color: var(--color-text);
-}
-
-.profile-completion-banner__badge {
-  padding: 0.1rem 0.45rem;
-  font-size: 0.68rem;
-  font-weight: 750;
-  color: var(--color-action);
-  background: var(--color-action-soft);
-  border-radius: 9999px;
-}
-
-.profile-completion-banner__info p {
-  margin: 0.2rem 0 0.45rem;
-  font-size: 0.78rem;
-  line-height: 1.4;
-  color: var(--color-text-muted);
-}
-
-.profile-completion-banner__progress-rail {
-  width: 100%;
-  height: 0.25rem;
-  background: var(--color-surface-subtle);
-  border-radius: 9999px;
-  overflow: hidden;
-}
-
-.profile-completion-banner__progress-fill {
-  height: 100%;
-  background: var(--color-action);
-  border-radius: inherit;
-  transition: width 400ms ease;
-}
-
-.profile-completion-banner__cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 0.5rem 1rem;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: var(--color-action);
-  border-radius: 9999px;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: opacity 150ms ease;
-}
-
-.profile-completion-banner__cta:hover {
-  opacity: 0.9;
-}
-
 /* Coach check-in card (BR-AC-05/06) */
 .checkin-card {
   position: relative;
@@ -9294,4 +9184,137 @@ details[open] > .meal-recipe__summary::after {
 
 .exercise-showcase-card__add-btn:hover {
   opacity: 0.9;
+}
+
+/* Coach status card: the one notice on Home and Roadmap, styled like the profile banner. */
+.coach-status-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1rem 1.15rem;
+  background: color-mix(in srgb, var(--color-surface) 95%, var(--color-action-soft));
+  border: 1px solid color-mix(in srgb, var(--color-action) 20%, transparent);
+  border-radius: var(--radius-surface, 1rem);
+  backdrop-filter: blur(16px);
+}
+
+@media (min-width: 48rem) {
+  .coach-status-card {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 1.25rem;
+  }
+}
+
+.coach-status-card__content {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  flex: 1;
+}
+
+.coach-status-card__icon {
+  display: grid;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--color-action);
+  background: var(--color-action-soft);
+  border-radius: 50%;
+}
+
+.coach-status-card__info {
+  flex: 1;
+}
+
+.coach-status-card__info h3 {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+.coach-status-card__info p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.coach-status-card__hint {
+  display: inline-block;
+  margin-top: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--color-action);
+}
+
+.coach-status-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.coach-status-card__question {
+  font-size: 0.78rem;
+  color: var(--color-text);
+}
+
+.coach-status-card__cta,
+.coach-status-card__quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border-radius: 9999px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.coach-status-card__cta {
+  color: #ffffff;
+  background: var(--color-action);
+  border: 0;
+}
+
+.coach-status-card__quiet {
+  color: var(--color-text);
+  background: transparent;
+  border: 1px solid var(--color-border);
+}
+
+.coach-status-card__cta:hover,
+.coach-status-card__quiet:hover {
+  opacity: 0.85;
+}
+
+.coach-status-card__cta:disabled,
+.coach-status-card__quiet:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.coach-status-card__spinner {
+  animation: coach-status-spin 1.2s linear infinite;
+}
+
+@keyframes coach-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coach-status-card__spinner {
+    animation: none;
+  }
 }

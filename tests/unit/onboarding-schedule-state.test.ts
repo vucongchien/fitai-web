@@ -45,25 +45,10 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
   });
 
   describe("1. formatWorkoutTimesToProto Behavior", () => {
-    it("returns exactly 3 default slots when input is undefined, null, or empty object", () => {
-      // Chứng minh: khi dữ liệu bị rỗng hoặc mất state, hàm fallback về đúng 3 slot
-      expect(formatWorkoutTimesToProto(undefined as any)).toStrictEqual([
-        "mon:17:30-19:00",
-        "wed:17:30-19:00",
-        "fri:17:30-19:00",
-      ]);
-
-      expect(formatWorkoutTimesToProto({} as any)).toStrictEqual([
-        "mon:17:30-19:00",
-        "wed:17:30-19:00",
-        "fri:17:30-19:00",
-      ]);
-
-      expect(formatWorkoutTimesToProto({ mon: [], wed: [] } as any)).toStrictEqual([
-        "mon:17:30-19:00",
-        "wed:17:30-19:00",
-        "fri:17:30-19:00",
-      ]);
+    it("returns no slot when nothing is selected: no schedule is made up", () => {
+      expect(formatWorkoutTimesToProto(undefined as any)).toStrictEqual([]);
+      expect(formatWorkoutTimesToProto({} as any)).toStrictEqual([]);
+      expect(formatWorkoutTimesToProto({ mon: [], wed: [] } as any)).toStrictEqual([]);
     });
 
     it("correctly serializes when user selects 5 days in a week", () => {
@@ -137,86 +122,6 @@ describe("Onboarding Schedule State & Serialization Verification", () => {
         "tue:17:30-19:00",
         "thu:18:00-19:30",
         "sat:09:00-10:30",
-      ]);
-    });
-  });
-
-  describe("3. saveOnboardingProfileServerAction Payload Verification", () => {
-    it("sends full multi-day schedule to gRPC SaveHealthProfile when provided in form values", async () => {
-      mockSaveHealthProfile.mockResolvedValue(
-        create(SaveHealthProfileResponseSchema, {
-          userId: "usr-test-123",
-          completionRate: 100,
-          aiCoachActivated: true,
-          message: "Profile saved successfully",
-        }),
-      );
-
-      const { saveOnboardingProfileServerAction } =
-        await import("@/features/onboarding/server/onboarding-actions");
-
-      const customTimesMap = {
-        mon: ["06:00-07:30", "17:30-19:00"],
-        tue: ["17:30-19:00"],
-        wed: ["17:30-19:00"],
-        thu: ["17:30-19:00"],
-        fri: ["17:30-19:00"],
-      };
-
-      const result = await saveOnboardingProfileServerAction({
-        ...onboardingDefaults,
-        gender: "male",
-        dateOfBirth: "1995-10-20",
-        heightCm: 175,
-        weightKg: 70,
-        targetWeightKg: 68,
-        preferredWorkoutTimes: customTimesMap,
-      });
-
-      expect(result.success).toBe(true);
-      expect(mockSaveHealthProfile).toHaveBeenCalledTimes(1);
-
-      const calledPayload = mockSaveHealthProfile.mock.calls[0][0];
-      expect(calledPayload.preferredWorkoutTimes).toStrictEqual([
-        "mon:06:00-07:30",
-        "mon:17:30-19:00",
-        "tue:17:30-19:00",
-        "wed:17:30-19:00",
-        "thu:17:30-19:00",
-        "fri:17:30-19:00",
-      ]);
-    });
-
-    it("demonstrates why 3 default slots get sent if form values contain empty or default preferredWorkoutTimes", async () => {
-      mockSaveHealthProfile.mockResolvedValue(
-        create(SaveHealthProfileResponseSchema, {
-          userId: "usr-test-123",
-          completionRate: 100,
-          aiCoachActivated: true,
-          message: "Profile saved successfully",
-        }),
-      );
-
-      const { saveOnboardingProfileServerAction } =
-        await import("@/features/onboarding/server/onboarding-actions");
-
-      // Trường hợp form values bị mất state hoặc rỗng
-      await saveOnboardingProfileServerAction({
-        ...onboardingDefaults,
-        gender: "male",
-        dateOfBirth: "1995-10-20",
-        heightCm: 175,
-        weightKg: 70,
-        targetWeightKg: 68,
-        preferredWorkoutTimes: {}, // rỗng do unmount hoặc mất snapshot
-      });
-
-      const calledPayload = mockSaveHealthProfile.mock.calls[0][0];
-      // Fallback về đúng 3 slot
-      expect(calledPayload.preferredWorkoutTimes).toStrictEqual([
-        "mon:17:30-19:00",
-        "wed:17:30-19:00",
-        "fri:17:30-19:00",
       ]);
     });
   });

@@ -40,6 +40,11 @@ describe("profile Actions", () => {
       expect(mapGoalToEnum("Endurance")).toBe("ENDURANCE");
     });
 
+    it("maps nothing chosen to nothing", () => {
+      expect(mapGoalToEnum("")).toBe("");
+      expect(mapCoachStyleToEnum("")).toBe("");
+    });
+
     it("maps coach style to protobuf enums", () => {
       expect(mapCoachStyleToEnum("Motivational")).toBe("MOTIVATIONAL");
       expect(mapCoachStyleToEnum("Strict")).toBe("STRICT");
@@ -48,6 +53,27 @@ describe("profile Actions", () => {
   });
 
   describe(updateProfileServerAction, () => {
+    it("sends nothing made up for what the athlete never entered", async () => {
+      mockUpdateProfile.mockResolvedValueOnce({ success: true, message: "ok" });
+
+      await updateProfileServerAction({ highlights: { currentWeightKg: 80 } } as never);
+
+      expect(mockUpdateProfile).toHaveBeenCalledWith(
+        expect.objectContaining({
+          weightKg: 80,
+          heightCm: 0,
+          dateOfBirth: "",
+          gender: "",
+          experienceLevel: "",
+          goals: [],
+          coachStyle: "",
+          preferredWorkoutTimes: [],
+          targetWeightKg: 0,
+          bodyFatPercent: 0,
+        }),
+      );
+    });
+
     it("serializes payload and calls gRPC client.updateProfile", async () => {
       mockUpdateProfile.mockResolvedValueOnce({
         success: true,

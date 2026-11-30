@@ -1,7 +1,4 @@
-/**
- * Availability Scheduler Types & Utilities
- * Clean, iOS-style 3-letter weekday scheduler.
- */
+/** Weekday availability scheduler types and helpers. */
 
 export type DayKey = "mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun";
 
@@ -40,9 +37,7 @@ export interface TimeOption {
   label: string;
 }
 
-/**
- * Builds clean time select options (HH:mm) from 05:00 to 22:30 with given minute step
- */
+/** Time options (HH:mm) from 05:00 to 22:30. */
 export function buildOptions(step = 30): TimeOption[] {
   const options: TimeOption[] = [];
   const startMin = 5 * 60; // 05:00
@@ -61,9 +56,7 @@ export function buildOptions(step = 30): TimeOption[] {
   return options;
 }
 
-/**
- * Default initial week schedule (Mon, Wed, Fri enabled with 17:30-19:00, rest days disabled)
- */
+/** A sample Mon/Wed/Fri week, for previews and tests only. */
 export function defaultWeek(): WeekAvailability {
   return {
     mon: {
@@ -85,9 +78,7 @@ export function defaultWeek(): WeekAvailability {
   };
 }
 
-/**
- * Converts WeekAvailability to PreferredWorkoutTimesMap (Record<DayKey, string[]>)
- */
+/** WeekAvailability to a day → slots map. */
 export function weekAvailabilityToMap(week: WeekAvailability): Partial<Record<DayKey, string[]>> {
   const result: Partial<Record<DayKey, string[]>> = {};
 
@@ -106,9 +97,7 @@ export function weekAvailabilityToMap(week: WeekAvailability): Partial<Record<Da
   return result;
 }
 
-/**
- * Converts any PreferredWorkoutTimesMap or array to WeekAvailability
- */
+/** A day → slots map or slot list to WeekAvailability; nothing chosen is all rest. */
 export function mapToWeekAvailability(
   inputMap: Partial<Record<DayKey, string[]>> | string[] | undefined,
 ): WeekAvailability {
@@ -122,8 +111,9 @@ export function mapToWeekAvailability(
     sun: { enabled: false, ranges: [] },
   };
 
+  // Nothing chosen shows every day as rest: no schedule is picked for the athlete.
   if (!inputMap) {
-    return defaultWeek();
+    return week;
   }
 
   // Array format
@@ -147,7 +137,7 @@ export function mapToWeekAvailability(
         }
       }
     }
-    return Object.values(week).some((d) => d.enabled) ? week : defaultWeek();
+    return week;
   }
 
   // Record<DayKey, string[]>
@@ -166,5 +156,5 @@ export function mapToWeekAvailability(
     }
   }
 
-  return Object.values(week).some((d) => d.enabled) ? week : defaultWeek();
+  return week;
 }

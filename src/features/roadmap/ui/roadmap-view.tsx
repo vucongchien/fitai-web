@@ -3,10 +3,10 @@
 import { Activity, ArrowRight, CalendarRange, Gauge, Printer, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useState } from "react";
 
+import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
 import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
-import { initiateRoadmapServerAction } from "@/features/roadmap/server/coaching-actions";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
 import { ExportRoadmapPdfDialog } from "@/features/roadmap/ui/export-roadmap-pdf-dialog";
 import { WeekRoute } from "@/features/roadmap/ui/week-route";
@@ -37,43 +37,35 @@ function ContextIcon({ iconName }: { iconName: string }) {
 
 export function RoadmapView({ data }: RoadmapViewProps) {
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
   const [exportOpen, setExportOpen] = useState(false);
-
-  const handleCreateRoadmap = () => {
-    startTransition(async () => {
-      const res = await initiateRoadmapServerAction();
-      if (res.success) {
-        router.refresh();
-      }
-    });
-  };
 
   const handleRetry = () => {
     router.refresh();
   };
 
+  if (data.error?.type === "NO_ROADMAP") {
+    return (
+      <div className="flex flex-col gap-6 mt-4">
+        <CoachStatusCard
+          from="/roadmap"
+          generation={data.generation ?? null}
+          hasActiveRoadmap={false}
+          missingFields={data.missingFields ?? []}
+        />
+      </div>
+    );
+  }
+
   if (data.error) {
-    const isNoRoadmap = data.error.type === "NO_ROADMAP";
     return (
       <div className="flex flex-col gap-6 mt-4">
         <section className="content-section">
           <FeedbackState
-            title={isNoRoadmap ? "Workout roadmap not configured yet" : "Server connection error"}
-            description={
-              isNoRoadmap
-                ? "Please update your Onboarding Profile so AI Coach can analyze your fitness level and automatically generate a personalized workout roadmap."
-                : "A connection issue occurred while communicating with the server. Please check your network connection and try again."
-            }
-            tone={isNoRoadmap ? "empty" : "error"}
-            actionLabel={
-              isPending
-                ? "Generating roadmap..."
-                : isNoRoadmap
-                  ? "Click to generate roadmap"
-                  : "Click to retry"
-            }
-            onActionClick={isNoRoadmap ? handleCreateRoadmap : handleRetry}
+            title="Server connection error"
+            description="A connection issue occurred while communicating with the server. Please check your network connection and try again."
+            tone="error"
+            actionLabel="Click to retry"
+            onActionClick={handleRetry}
           />
         </section>
       </div>

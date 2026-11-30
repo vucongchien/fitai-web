@@ -135,21 +135,18 @@ describe("workout Execution gRPC Actions", () => {
     expect(mockCreateAdhocSessionPlan).toHaveBeenCalledTimes(1);
   });
 
-  it("beginWorkoutSession starts a roadmap when the athlete has none, then builds the session", async () => {
-    mockCreateAdhocSessionPlan
-      .mockRejectedValueOnce(new ConnectError("no active roadmap for user", Code.NotFound))
-      .mockResolvedValueOnce(
-        create(CreateAdhocSessionPlanResponseSchema, {
-          sessionPlan: { sessionPlanId: "plan-new" },
-        }),
-      );
-    mockInitiateRoadmap.mockResolvedValue(create(InitiateRoadmapResponseSchema, {}));
+  it("beginWorkoutSession without a plan says so instead of waiting for one to be generated", async () => {
+    mockCreateAdhocSessionPlan.mockRejectedValueOnce(
+      new ConnectError("no active roadmap for user", Code.NotFound),
+    );
 
     const { beginWorkoutSession } = await import("@/features/workout/server/workout-actions");
+    const { NO_PLAN_MESSAGE } = await import("@/features/workout/model/begin-session-messages");
     const res = await beginWorkoutSession(["ex-squat"]);
 
-    expect(mockInitiateRoadmap).toHaveBeenCalledTimes(1);
-    expect(res).toEqual({ ok: true, sessionId: "plan-new" });
+    expect(mockInitiateRoadmap).not.toHaveBeenCalled();
+    expect(mockCreateAdhocSessionPlan).toHaveBeenCalledTimes(1);
+    expect(res).toEqual({ ok: false, message: NO_PLAN_MESSAGE });
   });
 
   it("logWorkoutSet sends set performance to gRPC LogWorkoutSet with per-rep telemetry", async () => {

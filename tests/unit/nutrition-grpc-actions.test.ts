@@ -25,6 +25,7 @@ vi.mock<typeof import("@connectrpc/connect")>(import("@connectrpc/connect"), () 
     getTodayMenu: mockGetTodayMenu,
     logMeal: mockLogMeal,
     recalibratePlanWithPantry: mockRecalibratePlanWithPantry,
+    getProfile: vi.fn().mockResolvedValue({ missingFields: [], updatedAt: "" }),
   }),
 }));
 

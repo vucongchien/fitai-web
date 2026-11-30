@@ -19,6 +19,15 @@ interface ProfileSettingsViewProps {
   onSaveProfile?: (updated: Partial<ProfileViewModel>) => void;
 }
 
+/** "72 kg • 180 cm • BMI 22.2"; unset measurements read "Not set" and hide the BMI. */
+export function bodySummary(weightKg: number, heightCm: number, bmi: number): string {
+  const weight = weightKg > 0 ? `${weightKg} kg` : "Weight not set";
+  const height = heightCm > 0 ? `${heightCm} cm` : "Height not set";
+  return weightKg > 0 && heightCm > 0 && bmi > 0
+    ? `${weight} • ${height} • BMI ${bmi}`
+    : `${weight} • ${height}`;
+}
+
 export function ProfileSettingsView({
   profile: initialProfile,
   initialNotificationSettings = null,
@@ -88,7 +97,11 @@ export function ProfileSettingsView({
             />
             <SettingsRow
               label="Body Metrics"
-              value={`${profile.highlights.currentWeightKg || 0} kg • ${profile.healthMetrics.heightCm || 0} cm • BMI ${profile.healthMetrics.bmi || 0}`}
+              value={bodySummary(
+                profile.highlights.currentWeightKg,
+                profile.healthMetrics.heightCm,
+                profile.healthMetrics.bmi,
+              )}
               onClick={() => setActiveModal("BODY_METRICS")}
             />
             <SettingsRow

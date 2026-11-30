@@ -2,17 +2,27 @@
 // @generated from file contracts/supporting/profile/v1/message/profile_messages.proto (package contracts.supporting.profile.v1.message, syntax proto3)
 /* eslint-disable */
 
+import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { BodySide, Equipment, InjurySeverity, JointRegion, MuscleGroup } from "../../../exercise/v1/message/taxonomy_pb";
+
+import type {
+  BodySide,
+  Equipment,
+  InjurySeverity,
+  JointRegion,
+  MuscleGroup,
+} from "../../../exercise/v1/message/taxonomy_pb";
 import { file_contracts_supporting_exercise_v1_message_taxonomy } from "../../../exercise/v1/message/taxonomy_pb";
-import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/supporting/profile/v1/message/profile_messages.proto.
  */
-export const file_contracts_supporting_profile_v1_message_profile_messages: GenFile = /*@__PURE__*/
-  fileDesc("Cj5jb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL21lc3NhZ2UvcHJvZmlsZV9tZXNzYWdlcy5wcm90bxInY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5tZXNzYWdlItICCgtJbmp1cnlJbnB1dBINCgVub3RlcxgDIAEoCRJFCgZyZWdpb24YBCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgFIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgGIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYByABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIARACSgQIAhADUgxtdXNjbGVfZ3JvdXAioQMKBkluanVyeRIRCglpbmp1cnlfaWQYASABKAkSDQoFbm90ZXMYBCABKAkSEwoLcmVwb3J0ZWRfYXQYBSABKAkSFAoMaXNfcmVjb3ZlcmVkGAYgASgIEhQKDHJlY292ZXJlZF9hdBgHIAEoCRJFCgZyZWdpb24YCCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgJIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgKIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYCyABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIAhADSgQIAxAEUgxtdXNjbGVfZ3JvdXAiiwEKDlBlcmlvZGljTWV0cmljEgoKAmlkGAEgASgJEhEKCXdlaWdodF9rZxgCIAEoAhIYChBib2R5X2ZhdF9wZXJjZW50GAMgASgCEhoKEnByb2dyZXNzX3Bob3RvX3VybBgEIAEoCRIRCglsb2dnZWRfYXQYBSABKAkSEQoJaGVpZ2h0X2NtGAYgASgCIqsEChhTYXZlSGVhbHRoUHJvZmlsZVJlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhEKCWhlaWdodF9jbRgCIAEoAhIVCg1kYXRlX29mX2JpcnRoGAMgASgJEg4KBmdlbmRlchgEIAEoCRINCgVnb2FscxgFIAMoCRJGCghpbmp1cmllcxgGIAMoCzI0LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnByb2ZpbGUudjEubWVzc2FnZS5Jbmp1cnlJbnB1dBIYChBleHBlcmllbmNlX2xldmVsGAcgASgJEh8KF3ByZWZlcnJlZF93b3Jrb3V0X3RpbWVzGAggAygJEhMKC2NvYWNoX3N0eWxlGAsgASgJEhgKEHRhcmdldF93ZWlnaHRfa2cYDCABKAISHwoXdGFyZ2V0X2JvZHlfZmF0X3BlcmNlbnQYDSABKAISGAoQYm9keV9mYXRfcGVyY2VudBgOIAEoAhJQChNhdmFpbGFibGVfZXF1aXBtZW50GA8gAygOMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuZXhlcmNpc2UudjEubWVzc2FnZS5FcXVpcG1lbnQSVgoXcHJlZmVycmVkX211c2NsZV9ncm91cHMYECADKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLk11c2NsZUdyb3VwEhAKCHRpbWV6b25lGBEgASgJSgQICRAKSgQIChALInIKGVNhdmVIZWFsdGhQcm9maWxlUmVzcG9uc2USDwoHdXNlcl9pZBgBIAEoCRIXCg9jb21wbGV0aW9uX3JhdGUYAiABKAISGgoSYWlfY29hY2hfYWN0aXZhdGVkGAMgASgIEg8KB21lc3NhZ2UYBCABKAkiJAoRR2V0UHJvZmlsZVJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSKmBQoSR2V0UHJvZmlsZVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSEQoJd2VpZ2h0X2tnGAIgASgCEhEKCWhlaWdodF9jbRgDIAEoAhIVCg1kYXRlX29mX2JpcnRoGAQgASgJEgsKA2FnZRgFIAEoBRIOCgZnZW5kZXIYBiABKAkSDQoFZ29hbHMYByADKAkSGAoQZXhwZXJpZW5jZV9sZXZlbBgIIAEoCRIfChdwcmVmZXJyZWRfd29ya291dF90aW1lcxgJIAMoCRJBCghpbmp1cmllcxgKIAMoCzIvLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnByb2ZpbGUudjEubWVzc2FnZS5Jbmp1cnkSEgoKY3JlYXRlZF9hdBgLIAEoCRISCgp1cGRhdGVkX2F0GAwgASgJEhMKC2NvYWNoX3N0eWxlGA8gASgJEhgKEHRhcmdldF93ZWlnaHRfa2cYECABKAISHwoXdGFyZ2V0X2JvZHlfZmF0X3BlcmNlbnQYESABKAISFwoPY29tcGxldGlvbl9yYXRlGBIgASgCEhgKEGJvZHlfZmF0X3BlcmNlbnQYEyABKAISEQoJZnVsbF9uYW1lGBQgASgJEhIKCmF2YXRhcl91cmwYFSABKAkSUAoTYXZhaWxhYmxlX2VxdWlwbWVudBgWIAMoDjIzLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuRXF1aXBtZW50ElYKF3ByZWZlcnJlZF9tdXNjbGVfZ3JvdXBzGBcgAygOMjUuY29udHJhY3RzLnN1cHBvcnRpbmcuZXhlcmNpc2UudjEubWVzc2FnZS5NdXNjbGVHcm91cBIQCgh0aW1lem9uZRgYIAEoCUoECA0QDkoECA4QDyLfAwoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhEKCWhlaWdodF9jbRgCIAEoAhIVCg1kYXRlX29mX2JpcnRoGAMgASgJEg4KBmdlbmRlchgEIAEoCRINCgVnb2FscxgFIAMoCRIYChBleHBlcmllbmNlX2xldmVsGAYgASgJEh8KF3ByZWZlcnJlZF93b3Jrb3V0X3RpbWVzGAcgAygJEhMKC2NvYWNoX3N0eWxlGAogASgJEhgKEHRhcmdldF93ZWlnaHRfa2cYCyABKAISHwoXdGFyZ2V0X2JvZHlfZmF0X3BlcmNlbnQYDCABKAISGAoQYm9keV9mYXRfcGVyY2VudBgNIAEoAhJQChNhdmFpbGFibGVfZXF1aXBtZW50GA4gAygOMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuZXhlcmNpc2UudjEubWVzc2FnZS5FcXVpcG1lbnQSVgoXcHJlZmVycmVkX211c2NsZV9ncm91cHMYDyADKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLk11c2NsZUdyb3VwEhAKCHRpbWV6b25lGBAgASgJSgQICBAJSgQICRAKIjkKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkiUAoZUmVwbGFjZVdvcmtvdXRTbG90UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhEKCWZyb21fc2xvdBgCIAEoCRIPCgd0b19zbG90GAMgASgJIhwKGlJlcGxhY2VXb3Jrb3V0U2xvdFJlc3BvbnNlIncKGUxvZ1BlcmlvZGljTWV0cmljc1JlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhgKEGJvZHlfZmF0X3BlcmNlbnQYAiABKAISGgoScHJvZ3Jlc3NfcGhvdG9fdXJsGAMgASgJEhEKCWhlaWdodF9jbRgEIAEoAiKjAQoaTG9nUGVyaW9kaWNNZXRyaWNzUmVzcG9uc2USDgoGbG9nX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEQoJd2VpZ2h0X2tnGAMgASgCEhgKEGJvZHlfZmF0X3BlcmNlbnQYBCABKAISEwoLc3luY19zdGF0dXMYBSABKAkSDwoHbWVzc2FnZRgGIAEoCRIRCgloZWlnaHRfY20YByABKAIiLwocR2V0Qm9keU1ldHJpY3NIaXN0b3J5UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJInoKHUdldEJvZHlNZXRyaWNzSGlzdG9yeVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSSAoHbWV0cmljcxgCIAMoCzI3LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnByb2ZpbGUudjEubWVzc2FnZS5QZXJpb2RpY01ldHJpYyLaAgoTUmVwb3J0SW5qdXJ5UmVxdWVzdBINCgVub3RlcxgDIAEoCRJFCgZyZWdpb24YBCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgFIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgGIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYByABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIARACSgQIAhADUgxtdXNjbGVfZ3JvdXAiSwoUUmVwb3J0SW5qdXJ5UmVzcG9uc2USEQoJaW5qdXJ5X2lkGAEgASgJEg8KB3N1Y2Nlc3MYAiABKAgSDwoHbWVzc2FnZRgDIAEoCSIpChRSZWNvdmVySW5qdXJ5UmVxdWVzdBIRCglpbmp1cnlfaWQYASABKAkiOQoVUmVjb3ZlckluanVyeVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIqChdHZXRJbmp1cnlIaXN0b3J5UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIm4KGEdldEluanVyeUhpc3RvcnlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEkEKCGluanVyaWVzGAIgAygLMi8uY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5tZXNzYWdlLkluanVyeSJlChVVcGRhdGVJZGVudGl0eVJlcXVlc3QSFgoJZnVsbF9uYW1lGAEgASgJSACIAQESFwoKYXZhdGFyX3VybBgCIAEoCUgBiAEBQgwKCl9mdWxsX25hbWVCDQoLX2F2YXRhcl91cmwiYQoWVXBkYXRlSWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEg8KB21lc3NhZ2UYBCABKAlCb1ptZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL21lc3NhZ2U7cHJvZmlsZXYxbWVzc2FnZWIGcHJvdG8z", [file_contracts_supporting_exercise_v1_message_taxonomy]);
+export const file_contracts_supporting_profile_v1_message_profile_messages: GenFile /*@__PURE__*/ =
+  fileDesc(
+    "Cj5jb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL21lc3NhZ2UvcHJvZmlsZV9tZXNzYWdlcy5wcm90bxInY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5tZXNzYWdlItICCgtJbmp1cnlJbnB1dBINCgVub3RlcxgDIAEoCRJFCgZyZWdpb24YBCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgFIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgGIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYByABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIARACSgQIAhADUgxtdXNjbGVfZ3JvdXAioQMKBkluanVyeRIRCglpbmp1cnlfaWQYASABKAkSDQoFbm90ZXMYBCABKAkSEwoLcmVwb3J0ZWRfYXQYBSABKAkSFAoMaXNfcmVjb3ZlcmVkGAYgASgIEhQKDHJlY292ZXJlZF9hdBgHIAEoCRJFCgZyZWdpb24YCCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgJIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgKIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYCyABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIAhADSgQIAxAEUgxtdXNjbGVfZ3JvdXAiiwEKDlBlcmlvZGljTWV0cmljEgoKAmlkGAEgASgJEhEKCXdlaWdodF9rZxgCIAEoAhIYChBib2R5X2ZhdF9wZXJjZW50GAMgASgCEhoKEnByb2dyZXNzX3Bob3RvX3VybBgEIAEoCRIRCglsb2dnZWRfYXQYBSABKAkSEQoJaGVpZ2h0X2NtGAYgASgCIsYEChhTYXZlSGVhbHRoUHJvZmlsZVJlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhEKCWhlaWdodF9jbRgCIAEoAhIVCg1kYXRlX29mX2JpcnRoGAMgASgJEg4KBmdlbmRlchgEIAEoCRINCgVnb2FscxgFIAMoCRJGCghpbmp1cmllcxgGIAMoCzI0LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnByb2ZpbGUudjEubWVzc2FnZS5Jbmp1cnlJbnB1dBIYChBleHBlcmllbmNlX2xldmVsGAcgASgJEh8KF3ByZWZlcnJlZF93b3Jrb3V0X3RpbWVzGAggAygJEhMKC2NvYWNoX3N0eWxlGAsgASgJEhgKEHRhcmdldF93ZWlnaHRfa2cYDCABKAISHwoXdGFyZ2V0X2JvZHlfZmF0X3BlcmNlbnQYDSABKAISGAoQYm9keV9mYXRfcGVyY2VudBgOIAEoAhJQChNhdmFpbGFibGVfZXF1aXBtZW50GA8gAygOMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuZXhlcmNpc2UudjEubWVzc2FnZS5FcXVpcG1lbnQSVgoXcHJlZmVycmVkX211c2NsZV9ncm91cHMYECADKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLk11c2NsZUdyb3VwEhAKCHRpbWV6b25lGBEgASgJEhkKEWZpbmlzaF9vbmJvYXJkaW5nGBIgASgISgQICRAKSgQIChALIpABChlTYXZlSGVhbHRoUHJvZmlsZVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSFwoPY29tcGxldGlvbl9yYXRlGAIgASgCEhoKEmFpX2NvYWNoX2FjdGl2YXRlZBgDIAEoCBIPCgdtZXNzYWdlGAQgASgJEhYKDm1pc3NpbmdfZmllbGRzGAUgAygJSgQIBhAHIiQKEUdldFByb2ZpbGVSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAki5AUKEkdldFByb2ZpbGVSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCXdlaWdodF9rZxgCIAEoAhIRCgloZWlnaHRfY20YAyABKAISFQoNZGF0ZV9vZl9iaXJ0aBgEIAEoCRILCgNhZ2UYBSABKAUSDgoGZ2VuZGVyGAYgASgJEg0KBWdvYWxzGAcgAygJEhgKEGV4cGVyaWVuY2VfbGV2ZWwYCCABKAkSHwoXcHJlZmVycmVkX3dvcmtvdXRfdGltZXMYCSADKAkSQQoIaW5qdXJpZXMYCiADKAsyLy5jb250cmFjdHMuc3VwcG9ydGluZy5wcm9maWxlLnYxLm1lc3NhZ2UuSW5qdXJ5EhIKCmNyZWF0ZWRfYXQYCyABKAkSEgoKdXBkYXRlZF9hdBgMIAEoCRITCgtjb2FjaF9zdHlsZRgPIAEoCRIYChB0YXJnZXRfd2VpZ2h0X2tnGBAgASgCEh8KF3RhcmdldF9ib2R5X2ZhdF9wZXJjZW50GBEgASgCEhcKD2NvbXBsZXRpb25fcmF0ZRgSIAEoAhIYChBib2R5X2ZhdF9wZXJjZW50GBMgASgCEhEKCWZ1bGxfbmFtZRgUIAEoCRISCgphdmF0YXJfdXJsGBUgASgJElAKE2F2YWlsYWJsZV9lcXVpcG1lbnQYFiADKA4yMy5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkVxdWlwbWVudBJWChdwcmVmZXJyZWRfbXVzY2xlX2dyb3VwcxgXIAMoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASEAoIdGltZXpvbmUYGCABKAkSFgoObWlzc2luZ19maWVsZHMYGSADKAkSHgoWb25ib2FyZGluZ19maW5pc2hlZF9hdBgbIAEoCUoECA0QDkoECA4QD0oECBoQGyLfAwoUVXBkYXRlUHJvZmlsZVJlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhEKCWhlaWdodF9jbRgCIAEoAhIVCg1kYXRlX29mX2JpcnRoGAMgASgJEg4KBmdlbmRlchgEIAEoCRINCgVnb2FscxgFIAMoCRIYChBleHBlcmllbmNlX2xldmVsGAYgASgJEh8KF3ByZWZlcnJlZF93b3Jrb3V0X3RpbWVzGAcgAygJEhMKC2NvYWNoX3N0eWxlGAogASgJEhgKEHRhcmdldF93ZWlnaHRfa2cYCyABKAISHwoXdGFyZ2V0X2JvZHlfZmF0X3BlcmNlbnQYDCABKAISGAoQYm9keV9mYXRfcGVyY2VudBgNIAEoAhJQChNhdmFpbGFibGVfZXF1aXBtZW50GA4gAygOMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuZXhlcmNpc2UudjEubWVzc2FnZS5FcXVpcG1lbnQSVgoXcHJlZmVycmVkX211c2NsZV9ncm91cHMYDyADKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLk11c2NsZUdyb3VwEhAKCHRpbWV6b25lGBAgASgJSgQICBAJSgQICRAKIjkKFVVwZGF0ZVByb2ZpbGVSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkiUAoZUmVwbGFjZVdvcmtvdXRTbG90UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhEKCWZyb21fc2xvdBgCIAEoCRIPCgd0b19zbG90GAMgASgJIhwKGlJlcGxhY2VXb3Jrb3V0U2xvdFJlc3BvbnNlIncKGUxvZ1BlcmlvZGljTWV0cmljc1JlcXVlc3QSEQoJd2VpZ2h0X2tnGAEgASgCEhgKEGJvZHlfZmF0X3BlcmNlbnQYAiABKAISGgoScHJvZ3Jlc3NfcGhvdG9fdXJsGAMgASgJEhEKCWhlaWdodF9jbRgEIAEoAiKjAQoaTG9nUGVyaW9kaWNNZXRyaWNzUmVzcG9uc2USDgoGbG9nX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEQoJd2VpZ2h0X2tnGAMgASgCEhgKEGJvZHlfZmF0X3BlcmNlbnQYBCABKAISEwoLc3luY19zdGF0dXMYBSABKAkSDwoHbWVzc2FnZRgGIAEoCRIRCgloZWlnaHRfY20YByABKAIiLwocR2V0Qm9keU1ldHJpY3NIaXN0b3J5UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJInoKHUdldEJvZHlNZXRyaWNzSGlzdG9yeVJlc3BvbnNlEg8KB3VzZXJfaWQYASABKAkSSAoHbWV0cmljcxgCIAMoCzI3LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnByb2ZpbGUudjEubWVzc2FnZS5QZXJpb2RpY01ldHJpYyLaAgoTUmVwb3J0SW5qdXJ5UmVxdWVzdBINCgVub3RlcxgDIAEoCRJFCgZyZWdpb24YBCABKA4yNS5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkpvaW50UmVnaW9uEkUKBm11c2NsZRgFIAEoDjI1LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuTXVzY2xlR3JvdXASQAoEc2lkZRgGIAEoDjIyLmNvbnRyYWN0cy5zdXBwb3J0aW5nLmV4ZXJjaXNlLnYxLm1lc3NhZ2UuQm9keVNpZGUSSgoIc2V2ZXJpdHkYByABKA4yOC5jb250cmFjdHMuc3VwcG9ydGluZy5leGVyY2lzZS52MS5tZXNzYWdlLkluanVyeVNldmVyaXR5SgQIARACSgQIAhADUgxtdXNjbGVfZ3JvdXAiSwoUUmVwb3J0SW5qdXJ5UmVzcG9uc2USEQoJaW5qdXJ5X2lkGAEgASgJEg8KB3N1Y2Nlc3MYAiABKAgSDwoHbWVzc2FnZRgDIAEoCSIpChRSZWNvdmVySW5qdXJ5UmVxdWVzdBIRCglpbmp1cnlfaWQYASABKAkiOQoVUmVjb3ZlckluanVyeVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIqChdHZXRJbmp1cnlIaXN0b3J5UmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJIm4KGEdldEluanVyeUhpc3RvcnlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEkEKCGluanVyaWVzGAIgAygLMi8uY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5tZXNzYWdlLkluanVyeSJlChVVcGRhdGVJZGVudGl0eVJlcXVlc3QSFgoJZnVsbF9uYW1lGAEgASgJSACIAQESFwoKYXZhdGFyX3VybBgCIAEoCUgBiAEBQgwKCl9mdWxsX25hbWVCDQoLX2F2YXRhcl91cmwiYQoWVXBkYXRlSWRlbnRpdHlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEg8KB21lc3NhZ2UYBCABKAlCb1ptZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL21lc3NhZ2U7cHJvZmlsZXYxbWVzc2FnZWIGcHJvdG8z",
+    [file_contracts_supporting_exercise_v1_message_taxonomy],
+  );
 
 /**
  * InjuryInput reports pain by joint region (required). muscle is optional;
@@ -51,8 +61,10 @@ export type InjuryInput = Message<"contracts.supporting.profile.v1.message.Injur
  * Describes the message contracts.supporting.profile.v1.message.InjuryInput.
  * Use `create(InjuryInputSchema)` to create a new message.
  */
-export const InjuryInputSchema: GenMessage<InjuryInput> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 0);
+export const InjuryInputSchema: GenMessage<InjuryInput> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  0,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.Injury
@@ -108,8 +120,10 @@ export type Injury = Message<"contracts.supporting.profile.v1.message.Injury"> &
  * Describes the message contracts.supporting.profile.v1.message.Injury.
  * Use `create(InjurySchema)` to create a new message.
  */
-export const InjurySchema: GenMessage<Injury> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 1);
+export const InjurySchema: GenMessage<Injury> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  1,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.PeriodicMetric
@@ -150,383 +164,426 @@ export type PeriodicMetric = Message<"contracts.supporting.profile.v1.message.Pe
  * Describes the message contracts.supporting.profile.v1.message.PeriodicMetric.
  * Use `create(PeriodicMetricSchema)` to create a new message.
  */
-export const PeriodicMetricSchema: GenMessage<PeriodicMetric> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 2);
+export const PeriodicMetricSchema: GenMessage<PeriodicMetric> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  2,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.SaveHealthProfileRequest
  */
-export type SaveHealthProfileRequest = Message<"contracts.supporting.profile.v1.message.SaveHealthProfileRequest"> & {
-  /**
-   * @generated from field: float weight_kg = 1;
-   */
-  weightKg: number;
+export type SaveHealthProfileRequest =
+  Message<"contracts.supporting.profile.v1.message.SaveHealthProfileRequest"> & {
+    /**
+     * @generated from field: float weight_kg = 1;
+     */
+    weightKg: number;
 
-  /**
-   * @generated from field: float height_cm = 2;
-   */
-  heightCm: number;
+    /**
+     * @generated from field: float height_cm = 2;
+     */
+    heightCm: number;
 
-  /**
-   * "YYYY-MM-DD" e.g. "1998-05-15"
-   *
-   * @generated from field: string date_of_birth = 3;
-   */
-  dateOfBirth: string;
+    /**
+     * "YYYY-MM-DD" e.g. "1998-05-15"
+     *
+     * @generated from field: string date_of_birth = 3;
+     */
+    dateOfBirth: string;
 
-  /**
-   * @generated from field: string gender = 4;
-   */
-  gender: string;
+    /**
+     * @generated from field: string gender = 4;
+     */
+    gender: string;
 
-  /**
-   * @generated from field: repeated string goals = 5;
-   */
-  goals: string[];
+    /**
+     * @generated from field: repeated string goals = 5;
+     */
+    goals: string[];
 
-  /**
-   * @generated from field: repeated contracts.supporting.profile.v1.message.InjuryInput injuries = 6;
-   */
-  injuries: InjuryInput[];
+    /**
+     * @generated from field: repeated contracts.supporting.profile.v1.message.InjuryInput injuries = 6;
+     */
+    injuries: InjuryInput[];
 
-  /**
-   * "BEGINNER", "INTERMEDIATE", "ADVANCED"
-   *
-   * @generated from field: string experience_level = 7;
-   */
-  experienceLevel: string;
+    /**
+     * "BEGINNER", "INTERMEDIATE", "ADVANCED"
+     *
+     * @generated from field: string experience_level = 7;
+     */
+    experienceLevel: string;
 
-  /**
-   * @generated from field: repeated string preferred_workout_times = 8;
-   */
-  preferredWorkoutTimes: string[];
+    /**
+     * @generated from field: repeated string preferred_workout_times = 8;
+     */
+    preferredWorkoutTimes: string[];
 
-  /**
-   * @generated from field: string coach_style = 11;
-   */
-  coachStyle: string;
+    /**
+     * @generated from field: string coach_style = 11;
+     */
+    coachStyle: string;
 
-  /**
-   * @generated from field: float target_weight_kg = 12;
-   */
-  targetWeightKg: number;
+    /**
+     * @generated from field: float target_weight_kg = 12;
+     */
+    targetWeightKg: number;
 
-  /**
-   * @generated from field: float target_body_fat_percent = 13;
-   */
-  targetBodyFatPercent: number;
+    /**
+     * @generated from field: float target_body_fat_percent = 13;
+     */
+    targetBodyFatPercent: number;
 
-  /**
-   * @generated from field: float body_fat_percent = 14;
-   */
-  bodyFatPercent: number;
+    /**
+     * @generated from field: float body_fat_percent = 14;
+     */
+    bodyFatPercent: number;
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 15;
-   */
-  availableEquipment: Equipment[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 15;
+     */
+    availableEquipment: Equipment[];
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 16;
-   */
-  preferredMuscleGroups: MuscleGroup[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 16;
+     */
+    preferredMuscleGroups: MuscleGroup[];
 
-  /**
-   * IANA name from the browser, e.g. "Asia/Ho_Chi_Minh"; empty = UTC
-   *
-   * @generated from field: string timezone = 17;
-   */
-  timezone: string;
-};
+    /**
+     * IANA name from the browser, e.g. "Asia/Ho_Chi_Minh"; empty keeps the stored zone
+     *
+     * @generated from field: string timezone = 17;
+     */
+    timezone: string;
+
+    /**
+     * Marks onboarding as finished (once; never cleared). Fields left at their
+     * zero value keep what is stored, so a skipped step sends nothing.
+     *
+     * @generated from field: bool finish_onboarding = 18;
+     */
+    finishOnboarding: boolean;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.SaveHealthProfileRequest.
  * Use `create(SaveHealthProfileRequestSchema)` to create a new message.
  */
-export const SaveHealthProfileRequestSchema: GenMessage<SaveHealthProfileRequest> = /*@__PURE__*/
+export const SaveHealthProfileRequestSchema: GenMessage<SaveHealthProfileRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 3);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.SaveHealthProfileResponse
  */
-export type SaveHealthProfileResponse = Message<"contracts.supporting.profile.v1.message.SaveHealthProfileResponse"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type SaveHealthProfileResponse =
+  Message<"contracts.supporting.profile.v1.message.SaveHealthProfileResponse"> & {
+    /**
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: float completion_rate = 2;
-   */
-  completionRate: number;
+    /**
+     * @generated from field: float completion_rate = 2;
+     */
+    completionRate: number;
 
-  /**
-   * @generated from field: bool ai_coach_activated = 3;
-   */
-  aiCoachActivated: boolean;
+    /**
+     * @generated from field: bool ai_coach_activated = 3;
+     */
+    aiCoachActivated: boolean;
 
-  /**
-   * @generated from field: string message = 4;
-   */
-  message: string;
-};
+    /**
+     * @generated from field: string message = 4;
+     */
+    message: string;
+
+    /**
+     * Field codes a complete profile still lacks; the roadmap and the daily menu
+     * start once it is empty: goal, experience_level, workout_times, equipment,
+     * weight, height, date_of_birth, gender.
+     *
+     * @generated from field: repeated string missing_fields = 5;
+     */
+    missingFields: string[];
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.SaveHealthProfileResponse.
  * Use `create(SaveHealthProfileResponseSchema)` to create a new message.
  */
-export const SaveHealthProfileResponseSchema: GenMessage<SaveHealthProfileResponse> = /*@__PURE__*/
+export const SaveHealthProfileResponseSchema: GenMessage<SaveHealthProfileResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 4);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetProfileRequest
  */
-export type GetProfileRequest = Message<"contracts.supporting.profile.v1.message.GetProfileRequest"> & {
-  /**
-   * Option for Admin/others to query user profile; if empty, uses context user_id
-   *
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
-};
+export type GetProfileRequest =
+  Message<"contracts.supporting.profile.v1.message.GetProfileRequest"> & {
+    /**
+     * Option for Admin/others to query user profile; if empty, uses context user_id
+     *
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetProfileRequest.
  * Use `create(GetProfileRequestSchema)` to create a new message.
  */
-export const GetProfileRequestSchema: GenMessage<GetProfileRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 5);
+export const GetProfileRequestSchema: GenMessage<GetProfileRequest> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  5,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetProfileResponse
  */
-export type GetProfileResponse = Message<"contracts.supporting.profile.v1.message.GetProfileResponse"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type GetProfileResponse =
+  Message<"contracts.supporting.profile.v1.message.GetProfileResponse"> & {
+    /**
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: float weight_kg = 2;
-   */
-  weightKg: number;
+    /**
+     * @generated from field: float weight_kg = 2;
+     */
+    weightKg: number;
 
-  /**
-   * @generated from field: float height_cm = 3;
-   */
-  heightCm: number;
+    /**
+     * @generated from field: float height_cm = 3;
+     */
+    heightCm: number;
 
-  /**
-   * @generated from field: string date_of_birth = 4;
-   */
-  dateOfBirth: string;
+    /**
+     * @generated from field: string date_of_birth = 4;
+     */
+    dateOfBirth: string;
 
-  /**
-   * @generated from field: int32 age = 5;
-   */
-  age: number;
+    /**
+     * @generated from field: int32 age = 5;
+     */
+    age: number;
 
-  /**
-   * @generated from field: string gender = 6;
-   */
-  gender: string;
+    /**
+     * @generated from field: string gender = 6;
+     */
+    gender: string;
 
-  /**
-   * @generated from field: repeated string goals = 7;
-   */
-  goals: string[];
+    /**
+     * @generated from field: repeated string goals = 7;
+     */
+    goals: string[];
 
-  /**
-   * @generated from field: string experience_level = 8;
-   */
-  experienceLevel: string;
+    /**
+     * @generated from field: string experience_level = 8;
+     */
+    experienceLevel: string;
 
-  /**
-   * @generated from field: repeated string preferred_workout_times = 9;
-   */
-  preferredWorkoutTimes: string[];
+    /**
+     * @generated from field: repeated string preferred_workout_times = 9;
+     */
+    preferredWorkoutTimes: string[];
 
-  /**
-   * @generated from field: repeated contracts.supporting.profile.v1.message.Injury injuries = 10;
-   */
-  injuries: Injury[];
+    /**
+     * @generated from field: repeated contracts.supporting.profile.v1.message.Injury injuries = 10;
+     */
+    injuries: Injury[];
 
-  /**
-   * @generated from field: string created_at = 11;
-   */
-  createdAt: string;
+    /**
+     * @generated from field: string created_at = 11;
+     */
+    createdAt: string;
 
-  /**
-   * @generated from field: string updated_at = 12;
-   */
-  updatedAt: string;
+    /**
+     * @generated from field: string updated_at = 12;
+     */
+    updatedAt: string;
 
-  /**
-   * @generated from field: string coach_style = 15;
-   */
-  coachStyle: string;
+    /**
+     * @generated from field: string coach_style = 15;
+     */
+    coachStyle: string;
 
-  /**
-   * @generated from field: float target_weight_kg = 16;
-   */
-  targetWeightKg: number;
+    /**
+     * @generated from field: float target_weight_kg = 16;
+     */
+    targetWeightKg: number;
 
-  /**
-   * @generated from field: float target_body_fat_percent = 17;
-   */
-  targetBodyFatPercent: number;
+    /**
+     * @generated from field: float target_body_fat_percent = 17;
+     */
+    targetBodyFatPercent: number;
 
-  /**
-   * @generated from field: float completion_rate = 18;
-   */
-  completionRate: number;
+    /**
+     * @generated from field: float completion_rate = 18;
+     */
+    completionRate: number;
 
-  /**
-   * @generated from field: float body_fat_percent = 19;
-   */
-  bodyFatPercent: number;
+    /**
+     * @generated from field: float body_fat_percent = 19;
+     */
+    bodyFatPercent: number;
 
-  /**
-   * @generated from field: string full_name = 20;
-   */
-  fullName: string;
+    /**
+     * @generated from field: string full_name = 20;
+     */
+    fullName: string;
 
-  /**
-   * @generated from field: string avatar_url = 21;
-   */
-  avatarUrl: string;
+    /**
+     * @generated from field: string avatar_url = 21;
+     */
+    avatarUrl: string;
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 22;
-   */
-  availableEquipment: Equipment[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 22;
+     */
+    availableEquipment: Equipment[];
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 23;
-   */
-  preferredMuscleGroups: MuscleGroup[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 23;
+     */
+    preferredMuscleGroups: MuscleGroup[];
 
-  /**
-   * IANA name; slot times and scheduled dates are wall clock in this zone
-   *
-   * @generated from field: string timezone = 24;
-   */
-  timezone: string;
-};
+    /**
+     * IANA name; slot times and scheduled dates are wall clock in this zone
+     *
+     * @generated from field: string timezone = 24;
+     */
+    timezone: string;
+
+    /**
+     * see SaveHealthProfileResponse.missing_fields
+     *
+     * @generated from field: repeated string missing_fields = 25;
+     */
+    missingFields: string[];
+
+    /**
+     * RFC3339; empty until onboarding is finished or skipped
+     *
+     * @generated from field: string onboarding_finished_at = 27;
+     */
+    onboardingFinishedAt: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetProfileResponse.
  * Use `create(GetProfileResponseSchema)` to create a new message.
  */
-export const GetProfileResponseSchema: GenMessage<GetProfileResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 6);
+export const GetProfileResponseSchema: GenMessage<GetProfileResponse> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  6,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.UpdateProfileRequest
  */
-export type UpdateProfileRequest = Message<"contracts.supporting.profile.v1.message.UpdateProfileRequest"> & {
-  /**
-   * @generated from field: float weight_kg = 1;
-   */
-  weightKg: number;
+export type UpdateProfileRequest =
+  Message<"contracts.supporting.profile.v1.message.UpdateProfileRequest"> & {
+    /**
+     * @generated from field: float weight_kg = 1;
+     */
+    weightKg: number;
 
-  /**
-   * @generated from field: float height_cm = 2;
-   */
-  heightCm: number;
+    /**
+     * @generated from field: float height_cm = 2;
+     */
+    heightCm: number;
 
-  /**
-   * "YYYY-MM-DD" e.g. "1998-05-15"
-   *
-   * @generated from field: string date_of_birth = 3;
-   */
-  dateOfBirth: string;
+    /**
+     * "YYYY-MM-DD" e.g. "1998-05-15"
+     *
+     * @generated from field: string date_of_birth = 3;
+     */
+    dateOfBirth: string;
 
-  /**
-   * @generated from field: string gender = 4;
-   */
-  gender: string;
+    /**
+     * @generated from field: string gender = 4;
+     */
+    gender: string;
 
-  /**
-   * @generated from field: repeated string goals = 5;
-   */
-  goals: string[];
+    /**
+     * @generated from field: repeated string goals = 5;
+     */
+    goals: string[];
 
-  /**
-   * @generated from field: string experience_level = 6;
-   */
-  experienceLevel: string;
+    /**
+     * @generated from field: string experience_level = 6;
+     */
+    experienceLevel: string;
 
-  /**
-   * @generated from field: repeated string preferred_workout_times = 7;
-   */
-  preferredWorkoutTimes: string[];
+    /**
+     * @generated from field: repeated string preferred_workout_times = 7;
+     */
+    preferredWorkoutTimes: string[];
 
-  /**
-   * @generated from field: string coach_style = 10;
-   */
-  coachStyle: string;
+    /**
+     * @generated from field: string coach_style = 10;
+     */
+    coachStyle: string;
 
-  /**
-   * @generated from field: float target_weight_kg = 11;
-   */
-  targetWeightKg: number;
+    /**
+     * @generated from field: float target_weight_kg = 11;
+     */
+    targetWeightKg: number;
 
-  /**
-   * @generated from field: float target_body_fat_percent = 12;
-   */
-  targetBodyFatPercent: number;
+    /**
+     * @generated from field: float target_body_fat_percent = 12;
+     */
+    targetBodyFatPercent: number;
 
-  /**
-   * @generated from field: float body_fat_percent = 13;
-   */
-  bodyFatPercent: number;
+    /**
+     * @generated from field: float body_fat_percent = 13;
+     */
+    bodyFatPercent: number;
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 14;
-   */
-  availableEquipment: Equipment[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.Equipment available_equipment = 14;
+     */
+    availableEquipment: Equipment[];
 
-  /**
-   * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 15;
-   */
-  preferredMuscleGroups: MuscleGroup[];
+    /**
+     * @generated from field: repeated contracts.supporting.exercise.v1.message.MuscleGroup preferred_muscle_groups = 15;
+     */
+    preferredMuscleGroups: MuscleGroup[];
 
-  /**
-   * IANA name; empty keeps the stored zone
-   *
-   * @generated from field: string timezone = 16;
-   */
-  timezone: string;
-};
+    /**
+     * IANA name; empty keeps the stored zone
+     *
+     * @generated from field: string timezone = 16;
+     */
+    timezone: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.UpdateProfileRequest.
  * Use `create(UpdateProfileRequestSchema)` to create a new message.
  */
-export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> = /*@__PURE__*/
+export const UpdateProfileRequestSchema: GenMessage<UpdateProfileRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 7);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.UpdateProfileResponse
  */
-export type UpdateProfileResponse = Message<"contracts.supporting.profile.v1.message.UpdateProfileResponse"> & {
-  /**
-   * @generated from field: bool success = 1;
-   */
-  success: boolean;
+export type UpdateProfileResponse =
+  Message<"contracts.supporting.profile.v1.message.UpdateProfileResponse"> & {
+    /**
+     * @generated from field: bool success = 1;
+     */
+    success: boolean;
 
-  /**
-   * @generated from field: string message = 2;
-   */
-  message: string;
-};
+    /**
+     * @generated from field: string message = 2;
+     */
+    message: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.UpdateProfileResponse.
  * Use `create(UpdateProfileResponseSchema)` to create a new message.
  */
-export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> = /*@__PURE__*/
+export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 8);
 
 /**
@@ -535,163 +592,168 @@ export const UpdateProfileResponseSchema: GenMessage<UpdateProfileResponse> = /*
  *
  * @generated from message contracts.supporting.profile.v1.message.ReplaceWorkoutSlotRequest
  */
-export type ReplaceWorkoutSlotRequest = Message<"contracts.supporting.profile.v1.message.ReplaceWorkoutSlotRequest"> & {
-  /**
-   * empty means the caller
-   *
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type ReplaceWorkoutSlotRequest =
+  Message<"contracts.supporting.profile.v1.message.ReplaceWorkoutSlotRequest"> & {
+    /**
+     * empty means the caller
+     *
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: string from_slot = 2;
-   */
-  fromSlot: string;
+    /**
+     * @generated from field: string from_slot = 2;
+     */
+    fromSlot: string;
 
-  /**
-   * @generated from field: string to_slot = 3;
-   */
-  toSlot: string;
-};
+    /**
+     * @generated from field: string to_slot = 3;
+     */
+    toSlot: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.ReplaceWorkoutSlotRequest.
  * Use `create(ReplaceWorkoutSlotRequestSchema)` to create a new message.
  */
-export const ReplaceWorkoutSlotRequestSchema: GenMessage<ReplaceWorkoutSlotRequest> = /*@__PURE__*/
+export const ReplaceWorkoutSlotRequestSchema: GenMessage<ReplaceWorkoutSlotRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 9);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.ReplaceWorkoutSlotResponse
  */
-export type ReplaceWorkoutSlotResponse = Message<"contracts.supporting.profile.v1.message.ReplaceWorkoutSlotResponse"> & {
-};
+export type ReplaceWorkoutSlotResponse =
+  Message<"contracts.supporting.profile.v1.message.ReplaceWorkoutSlotResponse"> & {};
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.ReplaceWorkoutSlotResponse.
  * Use `create(ReplaceWorkoutSlotResponseSchema)` to create a new message.
  */
-export const ReplaceWorkoutSlotResponseSchema: GenMessage<ReplaceWorkoutSlotResponse> = /*@__PURE__*/
+export const ReplaceWorkoutSlotResponseSchema: GenMessage<ReplaceWorkoutSlotResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 10);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.LogPeriodicMetricsRequest
  */
-export type LogPeriodicMetricsRequest = Message<"contracts.supporting.profile.v1.message.LogPeriodicMetricsRequest"> & {
-  /**
-   * @generated from field: float weight_kg = 1;
-   */
-  weightKg: number;
+export type LogPeriodicMetricsRequest =
+  Message<"contracts.supporting.profile.v1.message.LogPeriodicMetricsRequest"> & {
+    /**
+     * @generated from field: float weight_kg = 1;
+     */
+    weightKg: number;
 
-  /**
-   * @generated from field: float body_fat_percent = 2;
-   */
-  bodyFatPercent: number;
+    /**
+     * @generated from field: float body_fat_percent = 2;
+     */
+    bodyFatPercent: number;
 
-  /**
-   * @generated from field: string progress_photo_url = 3;
-   */
-  progressPhotoUrl: string;
+    /**
+     * @generated from field: string progress_photo_url = 3;
+     */
+    progressPhotoUrl: string;
 
-  /**
-   * @generated from field: float height_cm = 4;
-   */
-  heightCm: number;
-};
+    /**
+     * @generated from field: float height_cm = 4;
+     */
+    heightCm: number;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.LogPeriodicMetricsRequest.
  * Use `create(LogPeriodicMetricsRequestSchema)` to create a new message.
  */
-export const LogPeriodicMetricsRequestSchema: GenMessage<LogPeriodicMetricsRequest> = /*@__PURE__*/
+export const LogPeriodicMetricsRequestSchema: GenMessage<LogPeriodicMetricsRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 11);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.LogPeriodicMetricsResponse
  */
-export type LogPeriodicMetricsResponse = Message<"contracts.supporting.profile.v1.message.LogPeriodicMetricsResponse"> & {
-  /**
-   * @generated from field: string log_id = 1;
-   */
-  logId: string;
+export type LogPeriodicMetricsResponse =
+  Message<"contracts.supporting.profile.v1.message.LogPeriodicMetricsResponse"> & {
+    /**
+     * @generated from field: string log_id = 1;
+     */
+    logId: string;
 
-  /**
-   * @generated from field: string user_id = 2;
-   */
-  userId: string;
+    /**
+     * @generated from field: string user_id = 2;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: float weight_kg = 3;
-   */
-  weightKg: number;
+    /**
+     * @generated from field: float weight_kg = 3;
+     */
+    weightKg: number;
 
-  /**
-   * @generated from field: float body_fat_percent = 4;
-   */
-  bodyFatPercent: number;
+    /**
+     * @generated from field: float body_fat_percent = 4;
+     */
+    bodyFatPercent: number;
 
-  /**
-   * @generated from field: string sync_status = 5;
-   */
-  syncStatus: string;
+    /**
+     * @generated from field: string sync_status = 5;
+     */
+    syncStatus: string;
 
-  /**
-   * @generated from field: string message = 6;
-   */
-  message: string;
+    /**
+     * @generated from field: string message = 6;
+     */
+    message: string;
 
-  /**
-   * @generated from field: float height_cm = 7;
-   */
-  heightCm: number;
-};
+    /**
+     * @generated from field: float height_cm = 7;
+     */
+    heightCm: number;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.LogPeriodicMetricsResponse.
  * Use `create(LogPeriodicMetricsResponseSchema)` to create a new message.
  */
-export const LogPeriodicMetricsResponseSchema: GenMessage<LogPeriodicMetricsResponse> = /*@__PURE__*/
+export const LogPeriodicMetricsResponseSchema: GenMessage<LogPeriodicMetricsResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 12);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetBodyMetricsHistoryRequest
  */
-export type GetBodyMetricsHistoryRequest = Message<"contracts.supporting.profile.v1.message.GetBodyMetricsHistoryRequest"> & {
-  /**
-   * Option for Admin/others to query history; if empty, uses context user_id
-   *
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
-};
+export type GetBodyMetricsHistoryRequest =
+  Message<"contracts.supporting.profile.v1.message.GetBodyMetricsHistoryRequest"> & {
+    /**
+     * Option for Admin/others to query history; if empty, uses context user_id
+     *
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetBodyMetricsHistoryRequest.
  * Use `create(GetBodyMetricsHistoryRequestSchema)` to create a new message.
  */
-export const GetBodyMetricsHistoryRequestSchema: GenMessage<GetBodyMetricsHistoryRequest> = /*@__PURE__*/
+export const GetBodyMetricsHistoryRequestSchema: GenMessage<GetBodyMetricsHistoryRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 13);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetBodyMetricsHistoryResponse
  */
-export type GetBodyMetricsHistoryResponse = Message<"contracts.supporting.profile.v1.message.GetBodyMetricsHistoryResponse"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type GetBodyMetricsHistoryResponse =
+  Message<"contracts.supporting.profile.v1.message.GetBodyMetricsHistoryResponse"> & {
+    /**
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: repeated contracts.supporting.profile.v1.message.PeriodicMetric metrics = 2;
-   */
-  metrics: PeriodicMetric[];
-};
+    /**
+     * @generated from field: repeated contracts.supporting.profile.v1.message.PeriodicMetric metrics = 2;
+     */
+    metrics: PeriodicMetric[];
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetBodyMetricsHistoryResponse.
  * Use `create(GetBodyMetricsHistoryResponseSchema)` to create a new message.
  */
-export const GetBodyMetricsHistoryResponseSchema: GenMessage<GetBodyMetricsHistoryResponse> = /*@__PURE__*/
+export const GetBodyMetricsHistoryResponseSchema: GenMessage<GetBodyMetricsHistoryResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 14);
 
 /**
@@ -700,198 +762,207 @@ export const GetBodyMetricsHistoryResponseSchema: GenMessage<GetBodyMetricsHisto
  *
  * @generated from message contracts.supporting.profile.v1.message.ReportInjuryRequest
  */
-export type ReportInjuryRequest = Message<"contracts.supporting.profile.v1.message.ReportInjuryRequest"> & {
-  /**
-   * @generated from field: string notes = 3;
-   */
-  notes: string;
+export type ReportInjuryRequest =
+  Message<"contracts.supporting.profile.v1.message.ReportInjuryRequest"> & {
+    /**
+     * @generated from field: string notes = 3;
+     */
+    notes: string;
 
-  /**
-   * @generated from field: contracts.supporting.exercise.v1.message.JointRegion region = 4;
-   */
-  region: JointRegion;
+    /**
+     * @generated from field: contracts.supporting.exercise.v1.message.JointRegion region = 4;
+     */
+    region: JointRegion;
 
-  /**
-   * @generated from field: contracts.supporting.exercise.v1.message.MuscleGroup muscle = 5;
-   */
-  muscle: MuscleGroup;
+    /**
+     * @generated from field: contracts.supporting.exercise.v1.message.MuscleGroup muscle = 5;
+     */
+    muscle: MuscleGroup;
 
-  /**
-   * @generated from field: contracts.supporting.exercise.v1.message.BodySide side = 6;
-   */
-  side: BodySide;
+    /**
+     * @generated from field: contracts.supporting.exercise.v1.message.BodySide side = 6;
+     */
+    side: BodySide;
 
-  /**
-   * @generated from field: contracts.supporting.exercise.v1.message.InjurySeverity severity = 7;
-   */
-  severity: InjurySeverity;
-};
+    /**
+     * @generated from field: contracts.supporting.exercise.v1.message.InjurySeverity severity = 7;
+     */
+    severity: InjurySeverity;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.ReportInjuryRequest.
  * Use `create(ReportInjuryRequestSchema)` to create a new message.
  */
-export const ReportInjuryRequestSchema: GenMessage<ReportInjuryRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 15);
+export const ReportInjuryRequestSchema: GenMessage<ReportInjuryRequest> /*@__PURE__*/ = messageDesc(
+  file_contracts_supporting_profile_v1_message_profile_messages,
+  15,
+);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.ReportInjuryResponse
  */
-export type ReportInjuryResponse = Message<"contracts.supporting.profile.v1.message.ReportInjuryResponse"> & {
-  /**
-   * @generated from field: string injury_id = 1;
-   */
-  injuryId: string;
+export type ReportInjuryResponse =
+  Message<"contracts.supporting.profile.v1.message.ReportInjuryResponse"> & {
+    /**
+     * @generated from field: string injury_id = 1;
+     */
+    injuryId: string;
 
-  /**
-   * @generated from field: bool success = 2;
-   */
-  success: boolean;
+    /**
+     * @generated from field: bool success = 2;
+     */
+    success: boolean;
 
-  /**
-   * @generated from field: string message = 3;
-   */
-  message: string;
-};
+    /**
+     * @generated from field: string message = 3;
+     */
+    message: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.ReportInjuryResponse.
  * Use `create(ReportInjuryResponseSchema)` to create a new message.
  */
-export const ReportInjuryResponseSchema: GenMessage<ReportInjuryResponse> = /*@__PURE__*/
+export const ReportInjuryResponseSchema: GenMessage<ReportInjuryResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 16);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.RecoverInjuryRequest
  */
-export type RecoverInjuryRequest = Message<"contracts.supporting.profile.v1.message.RecoverInjuryRequest"> & {
-  /**
-   * @generated from field: string injury_id = 1;
-   */
-  injuryId: string;
-};
+export type RecoverInjuryRequest =
+  Message<"contracts.supporting.profile.v1.message.RecoverInjuryRequest"> & {
+    /**
+     * @generated from field: string injury_id = 1;
+     */
+    injuryId: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.RecoverInjuryRequest.
  * Use `create(RecoverInjuryRequestSchema)` to create a new message.
  */
-export const RecoverInjuryRequestSchema: GenMessage<RecoverInjuryRequest> = /*@__PURE__*/
+export const RecoverInjuryRequestSchema: GenMessage<RecoverInjuryRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 17);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.RecoverInjuryResponse
  */
-export type RecoverInjuryResponse = Message<"contracts.supporting.profile.v1.message.RecoverInjuryResponse"> & {
-  /**
-   * @generated from field: bool success = 1;
-   */
-  success: boolean;
+export type RecoverInjuryResponse =
+  Message<"contracts.supporting.profile.v1.message.RecoverInjuryResponse"> & {
+    /**
+     * @generated from field: bool success = 1;
+     */
+    success: boolean;
 
-  /**
-   * @generated from field: string message = 2;
-   */
-  message: string;
-};
+    /**
+     * @generated from field: string message = 2;
+     */
+    message: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.RecoverInjuryResponse.
  * Use `create(RecoverInjuryResponseSchema)` to create a new message.
  */
-export const RecoverInjuryResponseSchema: GenMessage<RecoverInjuryResponse> = /*@__PURE__*/
+export const RecoverInjuryResponseSchema: GenMessage<RecoverInjuryResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 18);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetInjuryHistoryRequest
  */
-export type GetInjuryHistoryRequest = Message<"contracts.supporting.profile.v1.message.GetInjuryHistoryRequest"> & {
-  /**
-   * Option for Admin/others to query history; if empty, uses context user_id
-   *
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
-};
+export type GetInjuryHistoryRequest =
+  Message<"contracts.supporting.profile.v1.message.GetInjuryHistoryRequest"> & {
+    /**
+     * Option for Admin/others to query history; if empty, uses context user_id
+     *
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetInjuryHistoryRequest.
  * Use `create(GetInjuryHistoryRequestSchema)` to create a new message.
  */
-export const GetInjuryHistoryRequestSchema: GenMessage<GetInjuryHistoryRequest> = /*@__PURE__*/
+export const GetInjuryHistoryRequestSchema: GenMessage<GetInjuryHistoryRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 19);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.GetInjuryHistoryResponse
  */
-export type GetInjuryHistoryResponse = Message<"contracts.supporting.profile.v1.message.GetInjuryHistoryResponse"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type GetInjuryHistoryResponse =
+  Message<"contracts.supporting.profile.v1.message.GetInjuryHistoryResponse"> & {
+    /**
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: repeated contracts.supporting.profile.v1.message.Injury injuries = 2;
-   */
-  injuries: Injury[];
-};
+    /**
+     * @generated from field: repeated contracts.supporting.profile.v1.message.Injury injuries = 2;
+     */
+    injuries: Injury[];
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.GetInjuryHistoryResponse.
  * Use `create(GetInjuryHistoryResponseSchema)` to create a new message.
  */
-export const GetInjuryHistoryResponseSchema: GenMessage<GetInjuryHistoryResponse> = /*@__PURE__*/
+export const GetInjuryHistoryResponseSchema: GenMessage<GetInjuryHistoryResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 20);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.UpdateIdentityRequest
  */
-export type UpdateIdentityRequest = Message<"contracts.supporting.profile.v1.message.UpdateIdentityRequest"> & {
-  /**
-   * @generated from field: optional string full_name = 1;
-   */
-  fullName?: string | undefined;
+export type UpdateIdentityRequest =
+  Message<"contracts.supporting.profile.v1.message.UpdateIdentityRequest"> & {
+    /**
+     * @generated from field: optional string full_name = 1;
+     */
+    fullName?: string | undefined;
 
-  /**
-   * @generated from field: optional string avatar_url = 2;
-   */
-  avatarUrl?: string | undefined;
-};
+    /**
+     * @generated from field: optional string avatar_url = 2;
+     */
+    avatarUrl?: string | undefined;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.UpdateIdentityRequest.
  * Use `create(UpdateIdentityRequestSchema)` to create a new message.
  */
-export const UpdateIdentityRequestSchema: GenMessage<UpdateIdentityRequest> = /*@__PURE__*/
+export const UpdateIdentityRequestSchema: GenMessage<UpdateIdentityRequest> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 21);
 
 /**
  * @generated from message contracts.supporting.profile.v1.message.UpdateIdentityResponse
  */
-export type UpdateIdentityResponse = Message<"contracts.supporting.profile.v1.message.UpdateIdentityResponse"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
+export type UpdateIdentityResponse =
+  Message<"contracts.supporting.profile.v1.message.UpdateIdentityResponse"> & {
+    /**
+     * @generated from field: string user_id = 1;
+     */
+    userId: string;
 
-  /**
-   * @generated from field: string full_name = 2;
-   */
-  fullName: string;
+    /**
+     * @generated from field: string full_name = 2;
+     */
+    fullName: string;
 
-  /**
-   * @generated from field: string avatar_url = 3;
-   */
-  avatarUrl: string;
+    /**
+     * @generated from field: string avatar_url = 3;
+     */
+    avatarUrl: string;
 
-  /**
-   * @generated from field: string message = 4;
-   */
-  message: string;
-};
+    /**
+     * @generated from field: string message = 4;
+     */
+    message: string;
+  };
 
 /**
  * Describes the message contracts.supporting.profile.v1.message.UpdateIdentityResponse.
  * Use `create(UpdateIdentityResponseSchema)` to create a new message.
  */
-export const UpdateIdentityResponseSchema: GenMessage<UpdateIdentityResponse> = /*@__PURE__*/
+export const UpdateIdentityResponseSchema: GenMessage<UpdateIdentityResponse> /*@__PURE__*/ =
   messageDesc(file_contracts_supporting_profile_v1_message_profile_messages, 22);
-
