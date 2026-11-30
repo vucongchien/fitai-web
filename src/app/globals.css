@@ -9480,8 +9480,22 @@ details[open] > .meal-recipe__summary::after {
   border: 1px solid var(--color-border);
 }
 
+.sponsored-panel__danger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffffff;
+  cursor: pointer;
+  background: var(--color-danger);
+  border: 0;
+  border-radius: 9999px;
+}
+
 .sponsored-panel__primary:disabled,
-.sponsored-panel__quiet:disabled {
+.sponsored-panel__quiet:disabled,
+.sponsored-panel__danger:disabled {
   cursor: default;
   opacity: 0.6;
 }

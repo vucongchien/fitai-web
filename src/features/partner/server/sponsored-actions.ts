@@ -53,7 +53,7 @@ export async function listMySponsoredPostsAction(): Promise<FeedItemVM[]> {
 
 export async function createSponsoredPostAction(input: SponsoredPostInput): Promise<ItemResult> {
   try {
-    const res = await (await socialClient()).createSponsoredPost(toProto(input));
+    const res = await (await socialClient()).createSponsoredPost({ input: toProto(input) });
     if (!res.item) {
       return { ok: false, error: "The post was not returned." };
     }
@@ -92,6 +92,19 @@ export async function endSponsoredPostAction(feedItemId: string): Promise<ItemRe
     return { ok: true, item: mapFeedItem(res.item) };
   } catch (error) {
     return { ok: false, error: errorText(error, "Could not end the post.") };
+  }
+}
+
+/** Removes the post everywhere, with its reactions and comments. */
+export async function deleteSponsoredPostAction(
+  feedItemId: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  try {
+    await (await socialClient()).deleteFeedItem({ feedItemId });
+    revalidatePath("/community");
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, error: errorText(error, "Could not delete the post.") };
   }
 }
 

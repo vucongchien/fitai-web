@@ -12,6 +12,7 @@ import type { SponsoredFormValues } from "@/features/partner/model/sponsored-for
 import {
   createSponsoredImageUploadAction,
   createSponsoredPostAction,
+  deleteSponsoredPostAction,
   endSponsoredPostAction,
   updateSponsoredPostAction,
 } from "@/features/partner/server/sponsored-actions";
@@ -61,6 +62,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
   );
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const setField = (key: keyof SponsoredFormValues, value: string) => {
@@ -99,6 +101,17 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
       const res = await endSponsoredPostAction(id);
       if (res.ok) {
         upsert(res.item);
+      } else {
+        setError(res.error);
+      }
+    });
+
+  const deleteAd = (id: string) =>
+    startTransition(async () => {
+      const res = await deleteSponsoredPostAction(id);
+      setConfirmDelete(null);
+      if (res.ok) {
+        setItems((cur) => cur.filter((it) => it.id !== id));
       } else {
         setError(res.error);
       }
@@ -309,6 +322,35 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                       End
                     </button>
                   ) : null}
+                  {confirmDelete === item.id ? (
+                    <>
+                      <button
+                        className="sponsored-panel__danger"
+                        disabled={pending}
+                        onClick={() => deleteAd(item.id)}
+                        type="button"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        className="sponsored-panel__quiet"
+                        disabled={pending}
+                        onClick={() => setConfirmDelete(null)}
+                        type="button"
+                      >
+                        Keep
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="sponsored-panel__quiet"
+                      disabled={pending}
+                      onClick={() => setConfirmDelete(item.id)}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  )}
                 </div>
               </li>
             );

@@ -8,11 +8,13 @@ import type { FeedItemVM } from "@/features/social/model/social.types";
 const create = vi.fn();
 const end = vi.fn();
 const upload = vi.fn();
+const remove = vi.fn();
 vi.mock("@/features/partner/server/sponsored-actions", () => ({
   createSponsoredPostAction: (input: unknown) => create(input),
   updateSponsoredPostAction: vi.fn(),
   endSponsoredPostAction: (id: string) => end(id),
   createSponsoredImageUploadAction: (name: string, type: string) => upload(name, type),
+  deleteSponsoredPostAction: (id: string) => remove(id),
 }));
 
 const adItem = (id: string, title: string, running = true): FeedItemVM => ({
@@ -140,5 +142,20 @@ describe("SponsoredPostsPanel", () => {
     expect(await screen.findByRole("alert")).toBeInTheDocument();
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("deletes a post only after confirming", async () => {
+    remove.mockResolvedValue({ ok: true });
+    render(
+      <SponsoredPostsPanel
+        initialItems={[adItem("ad-1", "Old ad", false), adItem("ad-2", "Keep me")]}
+      />,
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: /^delete$/i })[0]);
+    expect(remove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /yes, delete/i }));
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("ad-1"));
+    await waitFor(() => expect(screen.queryByText("Old ad")).toBeNull());
+    expect(screen.getByText("Keep me")).toBeInTheDocument();
   });
 });
