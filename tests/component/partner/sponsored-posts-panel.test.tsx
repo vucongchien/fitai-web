@@ -131,4 +131,14 @@ describe("SponsoredPostsPanel", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB/);
     expect(upload).not.toHaveBeenCalled();
   });
+
+  it("clears an old error once the partner edits the form", async () => {
+    render(<SponsoredPostsPanel initialItems={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
+    const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
+    fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    fill(/cover image url/i, "https://cdn.example.com/a.jpg");
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
 });

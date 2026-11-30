@@ -63,8 +63,10 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
   const [uploading, setUploading] = useState(false);
   const [pending, startTransition] = useTransition();
 
-  const setField = (key: keyof SponsoredFormValues, value: string) =>
+  const setField = (key: keyof SponsoredFormValues, value: string) => {
+    setError("");
     setEditing((cur) => (cur ? { ...cur, values: { ...cur.values, [key]: value } } : cur));
+  };
 
   const upsert = (item: FeedItemVM) =>
     setItems((cur) => [item, ...cur.filter((it) => it.id !== item.id)]);
