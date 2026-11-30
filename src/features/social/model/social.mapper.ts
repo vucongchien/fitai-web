@@ -2,14 +2,17 @@ import type {
   FeedItem,
   GetSocialSummaryResponse,
   CommentItem,
+  SponsoredContent,
   WorkoutMetricsSummary,
 } from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
+import { FeedItemType } from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
 
 import type {
   CommentVM,
   FeedItemVM,
   ReactionType,
   SocialSummaryVM,
+  SponsoredVM,
   WorkoutMetricsVM,
 } from "./social.types";
 
@@ -29,11 +32,27 @@ function mapWorkoutMetrics(data: WorkoutMetricsSummary): WorkoutMetricsVM {
   };
 }
 
+function mapSponsored(data: SponsoredContent): SponsoredVM {
+  return {
+    title: data.title,
+    coverImageUrl: data.coverImageUrl,
+    ctaLabel: data.ctaLabel,
+    ctaUrl: data.ctaUrl,
+    description: data.description,
+    promoCode: data.promoCode,
+    endsAt: data.endsAt ? protoTimestampToISO(data.endsAt) : undefined,
+    running: data.running,
+  };
+}
+
 export function mapFeedItem(item: FeedItem): FeedItemVM {
   const rawType = item.itemType?.toString() ?? "";
-  const itemType: FeedItemVM["itemType"] = rawType.includes("WORKOUT_ACTIVITY")
-    ? "WORKOUT_ACTIVITY"
-    : "POST";
+  const sponsored = item.itemType === FeedItemType.SPONSORED && item.sponsored;
+  const itemType: FeedItemVM["itemType"] = sponsored
+    ? "SPONSORED"
+    : rawType.includes("WORKOUT_ACTIVITY")
+      ? "WORKOUT_ACTIVITY"
+      : "POST";
 
   return {
     id: item.id,
@@ -47,6 +66,7 @@ export function mapFeedItem(item: FeedItem): FeedItemVM {
     userReaction: (item.userReaction ?? "") as ReactionType,
     createdAt: protoTimestampToISO(item.createdAt as any),
     workoutData: item.workoutData ? mapWorkoutMetrics(item.workoutData) : undefined,
+    ...(sponsored ? { sponsored: mapSponsored(sponsored) } : {}),
   };
 }
 

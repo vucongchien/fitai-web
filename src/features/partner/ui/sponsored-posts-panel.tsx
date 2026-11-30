@@ -1,0 +1,362 @@
+"use client";
+
+import { ImageUp, Plus } from "lucide-react";
+import { useState, useTransition } from "react";
+
+import {
+  checkCoverFile,
+  emptySponsoredForm,
+  parseSponsoredForm,
+} from "@/features/partner/model/sponsored-form";
+import type { SponsoredFormValues } from "@/features/partner/model/sponsored-form";
+import {
+  createSponsoredImageUploadAction,
+  createSponsoredPostAction,
+  deleteSponsoredPostAction,
+  endSponsoredPostAction,
+  updateSponsoredPostAction,
+} from "@/features/partner/server/sponsored-actions";
+import type { FeedItemVM } from "@/features/social/model/social.types";
+import { SponsoredCardBody } from "@/features/social/ui/sponsored-card-body";
+
+/** yyyy-mm-dd in local time, for a date input. */
+function localDay(iso?: string): string {
+  if (!iso) {
+    return "";
+  }
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function formFromItem(item: FeedItemVM): SponsoredFormValues {
+  const s = item.sponsored;
+  if (!s) {
+    return emptySponsoredForm;
+  }
+  return {
+    title: s.title,
+    coverImageUrl: s.coverImageUrl,
+    ctaLabel: s.ctaLabel,
+    ctaUrl: s.ctaUrl,
+    description: s.description,
+    promoCode: s.promoCode,
+    endsOn: s.running ? localDay(s.endsAt) : "",
+  };
+}
+
+const FIELDS: { key: keyof SponsoredFormValues; label: string; hint?: string; long?: boolean }[] = [
+  { key: "title", label: "Title", hint: "Up to 80 characters" },
+  { key: "coverImageUrl", label: "Cover image URL", hint: "https link, or upload below" },
+  { key: "ctaLabel", label: "Button label", hint: "e.g. Shop now" },
+  { key: "ctaUrl", label: "Button link", hint: "https link to your site" },
+  { key: "description", label: "Description", hint: "Optional, up to 500 characters", long: true },
+  { key: "promoCode", label: "Promo code", hint: "Optional" },
+];
+
+/** Where a partner creates, edits and ends its sponsored posts. */
+export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM[] }) {
+  const [items, setItems] = useState(initialItems);
+  const [editing, setEditing] = useState<{ id: string | null; values: SponsoredFormValues } | null>(
+    null,
+  );
+  const [error, setError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const [pending, startTransition] = useTransition();
+
+  const setField = (key: keyof SponsoredFormValues, value: string) => {
+    setError("");
+    setEditing((cur) => (cur ? { ...cur, values: { ...cur.values, [key]: value } } : cur));
+  };
+
+  const upsert = (item: FeedItemVM) =>
+    setItems((cur) => [item, ...cur.filter((it) => it.id !== item.id)]);
+
+  const save = () => {
+    if (!editing) {
+      return;
+    }
+    const parsed = parseSponsoredForm(editing.values);
+    if (!parsed.ok) {
+      setError(parsed.error);
+      return;
+    }
+    setError("");
+    startTransition(async () => {
+      const res = editing.id
+        ? await updateSponsoredPostAction(editing.id, parsed.input)
+        : await createSponsoredPostAction(parsed.input);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      upsert(res.item);
+      setEditing(null);
+    });
+  };
+
+  const endAd = (id: string) =>
+    startTransition(async () => {
+      const res = await endSponsoredPostAction(id);
+      if (res.ok) {
+        upsert(res.item);
+      } else {
+        setError(res.error);
+      }
+    });
+
+  const deleteAd = (id: string) =>
+    startTransition(async () => {
+      const res = await deleteSponsoredPostAction(id);
+      setConfirmDelete(null);
+      if (res.ok) {
+        setItems((cur) => cur.filter((it) => it.id !== id));
+      } else {
+        setError(res.error);
+      }
+    });
+
+  const uploadCover = async (file: File | undefined) => {
+    if (!file) {
+      return;
+    }
+    const problem = checkCoverFile(file);
+    if (problem) {
+      setError(problem);
+      return;
+    }
+    setError("");
+    setUploading(true);
+    try {
+      const signed = await createSponsoredImageUploadAction(file.name, file.type);
+      if (!signed.ok) {
+        setError(signed.error);
+        return;
+      }
+      const put = await fetch(signed.uploadUrl, { method: "PUT", body: file });
+      if (!put.ok) {
+        setError("The upload failed. Try again or paste an image link.");
+        return;
+      }
+      setField("coverImageUrl", signed.publicUrl);
+    } catch {
+      setError("The upload failed. Try again or paste an image link.");
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const preview = editing?.values;
+  const previewReady = preview && preview.title && preview.coverImageUrl && preview.ctaLabel;
+
+  return (
+    <section className="sponsored-panel" aria-labelledby="sponsored-panel-title">
+      <div className="sponsored-panel__head">
+        <div>
+          <h2 className="text-lg font-bold font-display" id="sponsored-panel-title">
+            Sponsored posts
+          </h2>
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Shown in every member&rsquo;s Community feed, with an in-app notification when you
+            publish.
+          </p>
+        </div>
+        {!editing ? (
+          <button
+            className="sponsored-panel__primary"
+            onClick={() => {
+              setError("");
+              setEditing({ id: null, values: emptySponsoredForm });
+            }}
+            type="button"
+          >
+            <Plus aria-hidden="true" size={16} />
+            New sponsored post
+          </button>
+        ) : null}
+      </div>
+
+      {error ? (
+        <p className="sponsored-panel__error" role="alert">
+          {error}
+        </p>
+      ) : null}
+
+      {editing ? (
+        <div className="sponsored-panel__editor">
+          <form
+            className="sponsored-panel__form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              save();
+            }}
+          >
+            {FIELDS.map((f) => (
+              <label className="sponsored-panel__field" key={f.key}>
+                <span>{f.label}</span>
+                {f.long ? (
+                  <textarea
+                    onChange={(e) => setField(f.key, e.target.value)}
+                    rows={3}
+                    value={editing.values[f.key]}
+                  />
+                ) : (
+                  <input
+                    onChange={(e) => setField(f.key, e.target.value)}
+                    type={f.key.endsWith("Url") ? "url" : "text"}
+                    value={editing.values[f.key]}
+                  />
+                )}
+                {f.hint ? <small>{f.hint}</small> : null}
+              </label>
+            ))}
+            <label className="sponsored-panel__upload">
+              <ImageUp aria-hidden="true" size={16} />
+              <span>{uploading ? "Uploading…" : "Upload cover (JPEG, PNG, WebP, ≤ 5 MB)"}</span>
+              <input
+                accept="image/jpeg,image/png,image/webp"
+                aria-label="Upload cover"
+                disabled={uploading}
+                onChange={(e) => void uploadCover(e.target.files?.[0])}
+                type="file"
+              />
+            </label>
+            <label className="sponsored-panel__field">
+              <span>End date</span>
+              <input
+                onChange={(e) => setField("endsOn", e.target.value)}
+                type="date"
+                value={editing.values.endsOn}
+              />
+              <small>Optional; leave empty to run until you end it</small>
+            </label>
+            <div className="sponsored-panel__buttons">
+              <button
+                className="sponsored-panel__primary"
+                disabled={pending || uploading}
+                type="submit"
+              >
+                {editing.id ? "Save" : "Publish"}
+              </button>
+              <button
+                className="sponsored-panel__quiet"
+                disabled={pending}
+                onClick={() => {
+                  setError("");
+                  setEditing(null);
+                }}
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+          <div className="sponsored-panel__preview" aria-label="Preview">
+            <p className="sponsored-panel__preview-label">Preview</p>
+            {previewReady ? (
+              <SponsoredCardBody
+                sponsored={{
+                  title: preview.title,
+                  coverImageUrl: preview.coverImageUrl,
+                  ctaLabel: preview.ctaLabel,
+                  ctaUrl: preview.ctaUrl,
+                  description: preview.description,
+                  promoCode: preview.promoCode,
+                  endsAt: preview.endsOn ? `${preview.endsOn}T23:59:59` : undefined,
+                  running: true,
+                }}
+              />
+            ) : (
+              <p className="text-sm text-[var(--color-text-muted)]">
+                Add a title, a cover and a button to see your post.
+              </p>
+            )}
+          </div>
+        </div>
+      ) : null}
+
+      {items.length === 0 && !editing ? (
+        <p className="text-sm text-[var(--color-text-muted)]">No sponsored posts yet.</p>
+      ) : (
+        <ul className="sponsored-panel__list">
+          {items.map((item) => {
+            const running = item.sponsored?.running ?? false;
+            return (
+              <li className="sponsored-panel__item" key={item.id}>
+                <div className="min-w-0">
+                  <p className="font-semibold truncate">{item.sponsored?.title ?? item.caption}</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">
+                    ♥ {item.reactionCount} · 💬 {item.commentCount}
+                    {item.sponsored?.endsAt && running
+                      ? ` · ends ${new Date(item.sponsored.endsAt).toLocaleDateString()}`
+                      : ""}
+                  </p>
+                </div>
+                <span
+                  className={
+                    running ? "sponsored-panel__status--on" : "sponsored-panel__status--off"
+                  }
+                >
+                  {running ? "Running" : "Ended"}
+                </span>
+                <div className="sponsored-panel__item-actions">
+                  <button
+                    className="sponsored-panel__quiet"
+                    disabled={pending}
+                    onClick={() => {
+                      setError("");
+                      setEditing({ id: item.id, values: formFromItem(item) });
+                    }}
+                    type="button"
+                  >
+                    Edit
+                  </button>
+                  {running ? (
+                    <button
+                      className="sponsored-panel__quiet"
+                      disabled={pending}
+                      onClick={() => endAd(item.id)}
+                      type="button"
+                    >
+                      End
+                    </button>
+                  ) : null}
+                  {confirmDelete === item.id ? (
+                    <>
+                      <button
+                        className="sponsored-panel__danger"
+                        disabled={pending}
+                        onClick={() => deleteAd(item.id)}
+                        type="button"
+                      >
+                        Yes, delete
+                      </button>
+                      <button
+                        className="sponsored-panel__quiet"
+                        disabled={pending}
+                        onClick={() => setConfirmDelete(null)}
+                        type="button"
+                      >
+                        Keep
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      className="sponsored-panel__quiet"
+                      disabled={pending}
+                      onClick={() => setConfirmDelete(item.id)}
+                      type="button"
+                    >
+                      Delete
+                    </button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}

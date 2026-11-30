@@ -12,12 +12,25 @@ export type WorkoutMetricsVM = {
   totalSets: number;
 };
 
+/** A brand partner's ad content. */
+export type SponsoredVM = {
+  title: string;
+  coverImageUrl: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  description: string;
+  promoCode: string;
+  /** ISO string; absent: runs until ended */
+  endsAt?: string;
+  running: boolean;
+};
+
 export type FeedItemVM = {
   id: string;
   userId: string;
   authorName: string;
   authorAvatarUrl: string;
-  itemType: "POST" | "WORKOUT_ACTIVITY";
+  itemType: "POST" | "WORKOUT_ACTIVITY" | "SPONSORED";
   caption: string;
   reactionCount: number;
   commentCount: number;
@@ -26,6 +39,7 @@ export type FeedItemVM = {
   /** ISO string */
   createdAt: string;
   workoutData?: WorkoutMetricsVM;
+  sponsored?: SponsoredVM;
 };
 
 export type CommentVM = {

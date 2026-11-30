@@ -7,6 +7,7 @@ import Link from "next/link";
 import { cacheFeedItem } from "../lib/post-cache";
 import type { FeedItemVM } from "../model/social.types";
 import { ReactionBar } from "./reaction-bar";
+import { SponsoredCardBody } from "./sponsored-card-body";
 import { WorkoutSummaryCard } from "./workout-summary-card";
 
 interface Props {
@@ -81,9 +82,13 @@ export function ThreadPostCard({
             >
               {post.authorName}
             </Link>
-            <span className="text-xs text-neutral-400 font-normal">
-              · {timeAgo(post.createdAt)}
-            </span>
+            {post.itemType === "SPONSORED" ? (
+              <span className="sponsored-post__label">Sponsored</span>
+            ) : (
+              <span className="text-xs text-neutral-400 font-normal">
+                · {timeAgo(post.createdAt)}
+              </span>
+            )}
           </div>
         </div>
 
@@ -97,8 +102,12 @@ export function ThreadPostCard({
         </button>
       </div>
 
+      {post.itemType === "SPONSORED" && post.sponsored ? (
+        <SponsoredCardBody sponsored={post.sponsored} />
+      ) : null}
+
       {/* 2. Caption */}
-      {post.caption && (
+      {post.itemType !== "SPONSORED" && post.caption && (
         <p className="mt-3 text-[15px] sm:text-[15.5px] text-neutral-900 leading-relaxed whitespace-pre-line">
           {post.caption}
         </p>
