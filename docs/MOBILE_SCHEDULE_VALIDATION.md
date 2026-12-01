@@ -1,6 +1,6 @@
 # Mobile: kế hoạch và chỉnh sửa buổi tập
 
-Checkpoint ngày 01/12/2026. Chỉ thay đổi `fitai-web`; dùng các RPC đã được pin ở backend `52d6694e2dd140b57e7327c71448ea0ea93af740`. Không đổi schema hoặc runtime, không thêm dependency.
+Checkpoint ngày 01/12/2026. Phần mobile dùng RPC hiện có; bản sửa start backend được pin tại `3edadf05a71d0484b2dd24bc95a1e694e85196e2`. Không đổi schema hoặc runtime mobile, không thêm dependency.
 
 ## Luồng đã triển khai
 
@@ -19,10 +19,12 @@ Checkpoint ngày 01/12/2026. Chỉ thay đổi `fitai-web`; dùng các RPC đã 
 
 Kết quả pipeline và APK của checkpoint ghi tại `E:/LEARN/a/scratch/fitai-mobile-schedule/validation.txt`. Các artifact của checkpoint trước được giữ riêng, không ghi đè.
 
+Bản sửa backend start được kiểm tra riêng tại `E:/LEARN/a/scratch/fitai-mobile-start/validation.txt`: 504 test module và 3.075 test toàn backend pass, gồm PostgreSQL cạnh tranh, outbox và gRPC qua module thật. Frontend có test giữ nguyên lỗi `AlreadyExists` cho plan đã kết thúc và không tự replay. Không build lại APK chỉ vì đổi pin; schema và code mobile không đổi trong bản sửa server.
+
 ## Phần còn thiếu
 
 - HTTPS/H2 trên VPS và nghiệm thu bắt đầu/sửa set đồng thời giữa web/mobile thật.
-- Backend `internal/workout_execution/module.go` hiện truyền `nil` vào `DailyWorkoutPlanClient` khi khởi tạo start handler. Cần nối validator quyền sở hữu kế hoạch phía server trước nghiệm thu; kiểm tra phía mobile không thay thế quyền truy cập server. Đồng thời cần kiểm tra quy tắc bắt đầu lại một plan đã kết thúc khi trạng thái Coaching đang cập nhật trễ.
+- Backend local đã nối validator quyền sở hữu/pending qua Coaching, khóa start theo người dùng và kiểm tra execution đã kết thúc. Cần rollout bản sửa và nghiệm thu thực tế trước khi đóng gate này. Bằng chứng và giới hạn atomicity ở `gym-companion/internal/workout_execution/tests/WORKOUT_START_TESTS.md`; chưa triển khai trên VPS.
 - Chưa có ghi thời lượng cho timed exercise. Không gán giây vào trường repetitions để giả lập hỗ trợ.
 - Chưa có camera AI, âm thanh khi nghỉ và phục hồi đồng hồ qua lần đóng app. Đồng hồ nghỉ là reminder dùng thời gian thiết bị, không phải số đo inference.
 - Nội dung editor chưa bấm giữ/lưu chỉ ở bộ nhớ màn hình. Start/check-in/regeneration chưa có pending intent bền vững qua crash; app không tự replay.

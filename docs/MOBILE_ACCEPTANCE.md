@@ -70,9 +70,9 @@ Cập nhật ưu tiên 01/12/2026: người dùng cho phép vượt 30 MB; ưu t
 ## Việc phải hoàn tất trước nghiệm thu luồng lõi
 
 1. Triển khai backend có migration `08-workout-set-version.sql` và RPC ghi theo version trước khi bật luồng lưu mobile. Đã có bằng chứng PostgreSQL/gRPC local cho hai lệnh cùng ghi version 0: một lệnh thành công, một lệnh `ABORTED`; còn phải kiểm tra qua HTTPS/VPS và trên thiết bị. UI sửa set thủ công đã có, vẫn cần nghiệm thu cạnh tranh giữa web/mobile thật.
-2. Nối validator quyền sở hữu kế hoạch ở start handler backend (module hiện truyền `nil`), kiểm tra bắt đầu lại plan đã kết thúc và nghiệm thu luồng thật sau khi cài HTTPS/H2: đăng nhập, refresh, tạo/tiếp tục, mất mạng trong lúc lưu, đọc lại, kết thúc và khôi phục app.
+2. Rollout bản sửa start backend: validator quyền sở hữu/pending qua Coaching, khóa transaction và từ chối tạo lại plan đã kết thúc đã có ở local. Nghiệm thu luồng thật sau khi cài HTTPS/H2: đăng nhập, refresh, tạo/tiếp tục, mất mạng trong lúc lưu, đọc lại, kết thúc và khôi phục app.
 3. Hoàn thiện nháp cho thao tác nhập chưa gửi, quy trình giải quyết xung đột và bài tập tính thời gian. Hiện nút giữ nháp là thao tác tường minh; không có hàng đợi offline hoặc tự gửi lại.
 4. Hoàn thiện camera/model/AI, streaming lease và snapshot phục hồi theo kế hoạch; chỉ bật từng bài sau khi có bằng chứng chất lượng.
 5. Đăng ký package Android và chứng chỉ ký với provider, cấu hình EAS project/signing/env; tạo bản AAB có provenance và đo kích thước phân phối thực tế.
 
-Hợp đồng mobile đang pin backend commit `52d6694e2dd140b57e7327c71448ea0ea93af740`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.
+Hợp đồng mobile đang pin backend commit `3edadf05a71d0484b2dd24bc95a1e694e85196e2`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.

@@ -47,6 +47,14 @@ function setup() {
 }
 
 describe("starting a mobile planned workout", () => {
+  it("preserves a finished-plan rejection and never replays the start", async () => {
+    const { run, clients } = setup();
+    clients.workouts.startWorkoutSession.mockRejectedValueOnce(
+      new ConnectError("This plan already has a finished execution.", Code.AlreadyExists),
+    );
+    await expect(run()).rejects.toMatchObject({ code: Code.AlreadyExists });
+    expect(clients.workouts.startWorkoutSession).toHaveBeenCalledTimes(1);
+  });
   it("revalidates the pending plan and uses its ID only in StartWorkoutSession", async () => {
     const { run, clients } = setup();
     expect(await run()).toMatchObject({
