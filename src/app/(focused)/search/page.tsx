@@ -1,8 +1,10 @@
 import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
 import { parseFilterParams } from "@/features/exercise/domain/exercise";
 import { SearchExperience } from "@/features/exercise/ui/search-experience";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 
 export const metadata = { title: "Search" };
 export const instant = false;
@@ -19,12 +21,24 @@ function toUrlSearchParams(raw: Awaited<SearchParams>): URLSearchParams {
   return params;
 }
 
-export default async function SearchPage({ searchParams }: { searchParams?: SearchParams }) {
+async function SearchContent({ searchParams }: { searchParams?: SearchParams }) {
   await connection();
   const rawParams = searchParams ? await searchParams : {};
   const exercises = await exerciseSearchRepository.search(
     parseFilterParams(toUrlSearchParams(rawParams)),
   );
 
-  return <SearchExperience initialExercises={exercises} />;
+  return (
+    <ScopedI18nProvider namespaces={["common", "workout"]}>
+      <SearchExperience initialExercises={exercises} />
+    </ScopedI18nProvider>
+  );
+}
+
+export default function SearchPage({ searchParams }: { searchParams?: SearchParams }) {
+  return (
+    <Suspense fallback={null}>
+      <SearchContent searchParams={searchParams} />
+    </Suspense>
+  );
 }

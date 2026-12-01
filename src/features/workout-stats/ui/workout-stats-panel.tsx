@@ -1,4 +1,7 @@
+"use client";
+
 import { Check, Dumbbell, Timer, Weight } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { formatVolume } from "@/features/workout-stats/model/workout-stats.mapper";
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
@@ -11,6 +14,8 @@ interface WorkoutStatsPanelProps {
 }
 
 export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
+  const t = useTranslations("workout");
+
   if (data.error) {
     return null;
   }
@@ -19,21 +24,31 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
 
   return (
     <MetricHero
-      ariaLabel={`${adherence.scheduled} sessions planned this week, ${adherence.completed} completed`}
+      ariaLabel={t("stats.heroAriaLabel", {
+        scheduled: adherence.scheduled,
+        completed: adherence.completed,
+      })}
       dateLabel={data.dateLabel}
       Icon={Dumbbell}
       max={adherence.scheduled}
       stats={[
-        { Icon: Check, label: "Completed", value: String(adherence.completed) },
+        { Icon: Check, label: t("stats.completed"), value: String(adherence.completed) },
         {
           Icon: Timer,
-          label: "Trained today",
-          value: data.minutesToday === 0 ? "—" : `${data.minutesToday} min`,
+          label: t("stats.trainedToday"),
+          value:
+            data.minutesToday === 0
+              ? "—"
+              : t("stats.minutesShort", { minutes: data.minutesToday }),
         },
-        { Icon: Weight, label: "Volume", value: formatVolume(data.volumeKg) },
+        { Icon: Weight, label: t("stats.volume"), value: formatVolume(data.volumeKg) },
       ]}
       tone="action"
-      unit={adherence.scheduled === 1 ? "session" : "sessions"}
+      unit={
+        adherence.scheduled === 1
+          ? t("stats.sessionUnitSingular")
+          : t("stats.sessionUnitPlural")
+      }
       value={adherence.completed}
       valueText={String(adherence.scheduled)}
     />
@@ -41,6 +56,8 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
 }
 
 export function TrainingVolumeSection({ data }: { data: WorkoutStatsData }) {
+  const t = useTranslations("workout");
+
   if (data.error) {
     return null;
   }
@@ -48,13 +65,13 @@ export function TrainingVolumeSection({ data }: { data: WorkoutStatsData }) {
   return (
     <section className="content-section">
       <div className="content-section__header">
-        <h2>Training volume</h2>
-        <p>Total lifted per week</p>
+        <h2>{t("stats.trainingVolumeTitle")}</h2>
+        <p>{t("stats.trainingVolumeSubtitle")}</p>
       </div>
       <VolumeBarChart
-        ariaLabel="Total training volume lifted each week over the last four weeks"
+        ariaLabel={t("stats.volumeChartAriaLabel")}
         bars={data.volumeTrend}
-        emptyMessage="Complete a session to start the volume record."
+        emptyMessage={t("stats.volumeEmptyMessage")}
       />
     </section>
   );

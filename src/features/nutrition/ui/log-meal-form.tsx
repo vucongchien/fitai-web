@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useActionState, useCallback, useId, useRef, useState } from "react";
 
 import { logMealAction } from "@/features/nutrition/server/nutrition-actions";
@@ -15,14 +16,8 @@ interface LogMealFormProps {
 
 const INITIAL: LogMealState = { status: "idle" };
 
-/**
- * Manual entry, for a meal that is not on today's menu.
- *
- * Collapsed by default: picking a menu option needs no typing at all, so this is the
- * exception. Name and calories are the only fields on show — macros stay folded away
- * because `LogMealRequest` accepts 0 and a guessed number is worse than an honest zero.
- */
 export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
+  const t = useTranslations("nutrition");
   const nameRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [macrosOpen, setMacrosOpen] = useState(false);
@@ -37,24 +32,28 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
   const closeForm = useCallback(() => setOpen(false), []);
   const showMacros = useCallback(() => setMacrosOpen(true), []);
 
-  const handleSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
-    const mealName = nameRef.current?.value.trim();
-    if (mealName) {
-      setValidationError(null);
-    } else {
-      e.preventDefault();
-      setValidationError("Please enter a meal name");
-      toast.error("Please enter a meal name");
-      nameRef.current?.focus();
-    }
-  }, []);
+  const handleSubmit = useCallback(
+    (e: React.FormEvent<HTMLFormElement>) => {
+      const mealName = nameRef.current?.value.trim();
+      if (mealName) {
+        setValidationError(null);
+      } else {
+        e.preventDefault();
+        const message = t("logForm.nameRequired");
+        setValidationError(message);
+        toast.error(message);
+        nameRef.current?.focus();
+      }
+    },
+    [t],
+  );
 
   // Collapse once the write has landed; the logged row above carries the confirmation.
   if (!open || state.status === "saved") {
     return (
       <button className="log-open" onClick={openForm} type="button">
         <ChevronDown aria-hidden="true" size={16} />
-        Log custom meal
+        {t("logForm.openButton")}
       </button>
     );
   }
@@ -64,13 +63,13 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
       <input name="slot" type="hidden" value={slot} />
 
       <div className="log-form__field">
-        <label htmlFor={`${formId}-name`}>What did you eat?</label>
+        <label htmlFor={`${formId}-name`}>{t("logForm.nameLabel")}</label>
         <input
           autoComplete="off"
           id={`${formId}-name`}
           name="mealName"
           ref={nameRef}
-          placeholder={`Your own ${slotLabel.toLowerCase()}`}
+          placeholder={t("logForm.namePlaceholder", { slot: slotLabel.toLowerCase() })}
           onChange={() => {
             if (validationError) {
               setValidationError(null);
@@ -88,7 +87,7 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
 
       <div className="log-form__field">
         <label htmlFor={`${formId}-calories`}>
-          Calories <span className="log-form__unit">(kcal)</span>
+          {t("logForm.caloriesLabel")} <span className="log-form__unit">(kcal)</span>
         </label>
         <input
           id={`${formId}-calories`}
@@ -105,9 +104,9 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
         <div className="log-form__grid">
           {(
             [
-              ["protein", "Protein"],
-              ["carbs", "Carbs"],
-              ["fat", "Fat"],
+              ["protein", t("macros.protein")],
+              ["carbs", t("macros.carbs")],
+              ["fat", t("macros.fat")],
             ] as const
           ).map(([key, label]) => (
             <div className="log-form__field" key={key}>
@@ -128,7 +127,7 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
         </div>
       ) : (
         <button className="log-form__more" onClick={showMacros} type="button">
-          Add protein, carbs and fat
+          {t("logForm.addMacros")}
         </button>
       )}
 
@@ -144,7 +143,9 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
           disabled={pending}
           type="submit"
         >
-          <span className="ui-button__label">{pending ? "Saving…" : "Save"}</span>
+          <span className="ui-button__label">
+            {pending ? t("logForm.saving") : t("logForm.save")}
+          </span>
         </button>
         <button
           className="ui-button ui-button--quiet ui-button--medium"
@@ -152,7 +153,7 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
           onClick={closeForm}
           type="button"
         >
-          <span className="ui-button__label">Cancel</span>
+          <span className="ui-button__label">{t("logForm.cancel")}</span>
         </button>
       </div>
     </form>

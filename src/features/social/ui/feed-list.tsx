@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 
@@ -26,12 +27,14 @@ export function FeedList({
   initialItems,
   initialNextCursor,
   currentUserId,
-  currentUserName = "You",
+  currentUserName,
   currentUserAvatarUrl = "",
   profileUserId,
   feedMode = "all",
   header,
 }: Props) {
+  const t = useTranslations("social");
+  const resolvedUserName = currentUserName ?? t("feed.you");
   const [items, setItems] = useState<FeedItemVM[]>(initialItems);
   const [cursor, setCursor] = useState(initialNextCursor);
   const [loading, setLoading] = useState(false);
@@ -81,19 +84,19 @@ export function FeedList({
               {currentUserAvatarUrl ? (
                 <Image
                   src={currentUserAvatarUrl}
-                  alt={currentUserName}
+                  alt={resolvedUserName}
                   fill
                   sizes="40px"
                   className="object-cover"
                 />
               ) : (
                 <span className="text-sm font-semibold text-neutral-600">
-                  {currentUserName.charAt(0).toUpperCase()}
+                  {resolvedUserName.charAt(0).toUpperCase()}
                 </span>
               )}
             </div>
             <span className="text-[14px] text-neutral-400 font-normal truncate hover:text-neutral-600 transition-colors">
-              What&apos;s new?
+              {t("feed.whatsNew")}
             </span>
           </div>
           <button
@@ -101,7 +104,7 @@ export function FeedList({
             onClick={() => setCreatePostOpen(true)}
             className="flex-shrink-0 h-[34px] px-4 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-[13px] font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-95 transition-all shadow-none cursor-pointer"
           >
-            Post
+            {t("feed.post")}
           </button>
         </div>
       )}
@@ -109,20 +112,18 @@ export function FeedList({
       <CreatePostModal
         isOpen={createPostOpen}
         onClose={() => setCreatePostOpen(false)}
-        userName={currentUserName}
+        userName={resolvedUserName}
         userAvatarUrl={currentUserAvatarUrl}
         onPostCreated={(newItem) => {
           setItems((prev) => [newItem, ...prev]);
-          toast.success("Post published to community feed!");
+          toast.success(t("feed.postPublished"));
         }}
       />
 
       {items.length === 0 && !loading && (
         <div className="py-16 text-center px-4">
-          <p className="text-sm font-medium text-neutral-600">No posts yet.</p>
-          <p className="mt-1 text-xs text-neutral-400">
-            Follow more people to see their latest updates here.
-          </p>
+          <p className="text-sm font-medium text-neutral-600">{t("feed.emptyTitle")}</p>
+          <p className="mt-1 text-xs text-neutral-400">{t("feed.emptyDescription")}</p>
         </div>
       )}
 
@@ -131,7 +132,7 @@ export function FeedList({
           key={item.id}
           item={item}
           currentUserId={currentUserId}
-          currentUserName={currentUserName}
+          currentUserName={resolvedUserName}
           currentUserAvatarUrl={currentUserAvatarUrl}
         />
       ))}
@@ -144,7 +145,7 @@ export function FeedList({
 
       {!cursor && items.length > 0 && (
         <div className="py-5 text-center text-xs text-neutral-400 bg-white">
-          You're all caught up
+          {t("feed.allCaughtUp")}
         </div>
       )}
     </div>

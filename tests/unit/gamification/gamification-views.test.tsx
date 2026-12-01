@@ -1,9 +1,26 @@
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import commonMessages from "../../../messages/en/common.json";
+import profileMessages from "../../../messages/en/profile.json";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ common: commonMessages, profile: profileMessages }}
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -15,7 +32,7 @@ vi.mock("next/navigation", () => ({
 describe("Gamification Views", () => {
   describe("ProfileFriendsCard", () => {
     it("renders friends title, add button, and tabs without count in title", () => {
-      render(
+      renderWithIntl(
         <ProfileFriendsCard followers={[]} following={[]} followerCount={0} followingCount={0} />,
       );
 
@@ -31,7 +48,7 @@ describe("Gamification Views", () => {
 
   describe("ProfileBadgesView", () => {
     it("renders page header and empty status without unnecessary done button", () => {
-      render(<ProfileBadgesView badges={[]} totalUnlocked={0} totalAvailable={0} />);
+      renderWithIntl(<ProfileBadgesView badges={[]} totalUnlocked={0} totalAvailable={0} />);
 
       expect(screen.getByText("All Achievements")).toBeDefined();
       expect(screen.queryByText("DONE")).toBeNull();
@@ -41,7 +58,7 @@ describe("Gamification Views", () => {
 
   describe("ProfileFriendsView", () => {
     it("renders friends search and clean tabs without unnecessary done button", () => {
-      render(
+      renderWithIntl(
         <ProfileFriendsView followers={[]} following={[]} followerCount={0} followingCount={0} />,
       );
 

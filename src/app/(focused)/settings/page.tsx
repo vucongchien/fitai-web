@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getNotificationSettingsAction } from "@/features/notification/server/notification-actions";
 import { ProfileSettingsView } from "@/features/profile/components/profile-settings-view";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Settings | FITAI" };
@@ -18,7 +19,9 @@ async function SettingsContent() {
     }),
   ]);
   return (
-    <ProfileSettingsView profile={profileData} initialNotificationSettings={notificationSettings} />
+    <ScopedI18nProvider namespaces={["common", "settings"]}>
+      <ProfileSettingsView profile={profileData} initialNotificationSettings={notificationSettings} />
+    </ScopedI18nProvider>
   );
 }
 

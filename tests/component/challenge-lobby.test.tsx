@@ -1,5 +1,10 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
+
+import enChallenge from "../../messages/en/challenge.json";
+import enCommon from "../../messages/en/common.json";
 
 import {
   cancelMatchQueueClient,
@@ -12,6 +17,16 @@ import type {
 } from "@/features/solo-match/model/solo-match.types";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
+
+const EN_MESSAGES = { challenge: enChallenge, common: enCommon };
+
+function renderWithIntl(ui: ReactElement) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock<typeof import("next/link")>(import("next/link"), () => ({
   default: ({
@@ -83,7 +98,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     expect(screen.getByTestId("find-match-button")).toBeInTheDocument();
     expect(screen.getByText("Push-up")).toBeInTheDocument();
@@ -105,7 +120,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     fireEvent.click(screen.getByTestId("find-match-button"));
 
@@ -136,7 +151,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     const enterLink = screen.getByTestId("enter-arena-link");
     expect(enterLink).toBeInTheDocument();
@@ -147,7 +162,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("renders ChallengeResultView with Victory badge, scores, and form percentages", () => {
     const completedMatch = buildSampleMatch();
 
-    render(<ChallengeResultView currentUserId="user-me" match={completedMatch} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={completedMatch} />);
 
     expect(screen.getByTestId("match-outcome-badge")).toHaveTextContent("Victory");
     expect(screen.getByTestId("result-my-score")).toHaveTextContent("44 reps");

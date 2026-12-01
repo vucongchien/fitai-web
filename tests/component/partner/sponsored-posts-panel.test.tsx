@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import enSocial from "../../../messages/en/social.json";
 import { checkCoverFile, parseSponsoredForm } from "@/features/partner/model/sponsored-form";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import type { FeedItemVM } from "@/features/social/model/social.types";
@@ -73,22 +75,26 @@ function fill(label: RegExp, value: string) {
   fireEvent.change(screen.getByLabelText(label), { target: { value } });
 }
 
+function renderPanel(initialItems: FeedItemVM[]) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={{ social: enSocial }}>
+      <SponsoredPostsPanel initialItems={initialItems} />
+    </NextIntlClientProvider>,
+  );
+}
+
 describe("SponsoredPostsPanel", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("lists the partner's ads with their status", () => {
-    render(
-      <SponsoredPostsPanel
-        initialItems={[adItem("ad-1", "Running ad"), adItem("ad-2", "Old ad", false)]}
-      />,
-    );
+    renderPanel([adItem("ad-1", "Running ad"), adItem("ad-2", "Old ad", false)]);
     expect(screen.getByText("Running ad")).toBeInTheDocument();
     expect(screen.getByText("Running")).toBeInTheDocument();
     expect(screen.getByText("Ended")).toBeInTheDocument();
   });
 
   it("refuses an unsafe link before calling the server", async () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderPanel([]);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fill(/^title/i, "Winter sale");
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
@@ -101,7 +107,7 @@ describe("SponsoredPostsPanel", () => {
 
   it("publishes with a live preview and shows the new ad", async () => {
     create.mockResolvedValue({ ok: true, item: adItem("ad-9", "Winter sale") });
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderPanel([]);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fill(/^title/i, "Winter sale");
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
@@ -119,14 +125,14 @@ describe("SponsoredPostsPanel", () => {
 
   it("ends a running ad", async () => {
     end.mockResolvedValue({ ok: true, item: adItem("ad-1", "Running ad", false) });
-    render(<SponsoredPostsPanel initialItems={[adItem("ad-1", "Running ad")]} />);
+    renderPanel([adItem("ad-1", "Running ad")]);
     fireEvent.click(screen.getByRole("button", { name: /^end$/i }));
     await waitFor(() => expect(end).toHaveBeenCalledWith("ad-1"));
     expect(await screen.findByText("Ended")).toBeInTheDocument();
   });
 
   it("rejects a cover over 5 MB without asking for an upload URL", async () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderPanel([]);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
@@ -135,7 +141,7 @@ describe("SponsoredPostsPanel", () => {
   });
 
   it("clears an old error once the partner edits the form", async () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderPanel([]);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
@@ -146,11 +152,7 @@ describe("SponsoredPostsPanel", () => {
 
   it("deletes a post only after confirming", async () => {
     remove.mockResolvedValue({ ok: true });
-    render(
-      <SponsoredPostsPanel
-        initialItems={[adItem("ad-1", "Old ad", false), adItem("ad-2", "Keep me")]}
-      />,
-    );
+    renderPanel([adItem("ad-1", "Old ad", false), adItem("ad-2", "Keep me")]);
     fireEvent.click(screen.getAllByRole("button", { name: /^delete$/i })[0]);
     expect(remove).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /yes, delete/i }));

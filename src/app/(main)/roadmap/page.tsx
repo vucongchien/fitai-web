@@ -1,3 +1,4 @@
+import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { Suspense } from "react";
 
 import { getRoadmapPageData } from "@/features/roadmap/server/get-roadmap-page-data";
@@ -5,6 +6,9 @@ import { ActiveSessionConflictSlot } from "@/features/roadmap/ui/active-session-
 import { RoadmapView } from "@/features/roadmap/ui/roadmap-view";
 import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout-stats-data";
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
+import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getRequestLocale } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Workout" };
@@ -17,6 +21,25 @@ async function WorkoutStatsContent({ children }: { children?: React.ReactNode })
 async function RoadmapContent() {
   const data = await getRoadmapPageData();
   return <RoadmapView data={data} />;
+}
+
+async function RoadmapHeader() {
+  const locale = await getRequestLocale();
+  const messages = await loadNamespaceMessages(locale, ["workout"]);
+  const t = createTranslator({
+    locale,
+    messages: messages as AbstractIntlMessages,
+    namespace: "workout",
+  });
+
+  return (
+    <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
+      <div>
+        <h1>{t("roadmap.title")}</h1>
+        <p>{t("roadmap.subtitle")}</p>
+      </div>
+    </header>
+  );
 }
 
 function StatsSkeleton() {
@@ -39,6 +62,11 @@ function RoadmapSkeleton() {
 
 const STATS_FALLBACK = <StatsSkeleton />;
 const ROADMAP_FALLBACK = <RoadmapSkeleton />;
+const HEADER_FALLBACK = (
+  <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
+    <div className="h-12 w-48 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)]" />
+  </header>
+);
 
 export default function RoadmapPage({
   searchParams,
@@ -47,23 +75,24 @@ export default function RoadmapPage({
 }) {
   return (
     <PageTransition className="w-full">
-      <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
-        <div>
-          <h1>Workout</h1>
-          <p>What you have completed, and what the four-week route holds next.</p>
-        </div>
-      </header>
+      <Suspense fallback={HEADER_FALLBACK}>
+        <RoadmapHeader />
+      </Suspense>
 
       <div className="px-5 sm:px-6 pb-8 bg-white">
-        <Suspense fallback={null}>
-          <ActiveSessionConflictSlot searchParams={searchParams} />
-        </Suspense>
         <Suspense fallback={STATS_FALLBACK}>
-          <WorkoutStatsContent>
-            <Suspense fallback={ROADMAP_FALLBACK}>
-              <RoadmapContent />
+          <ScopedI18nProvider namespaces={["common", "workout", "challenge", "home"]}>
+            <Suspense fallback={null}>
+              <ActiveSessionConflictSlot searchParams={searchParams} />
             </Suspense>
-          </WorkoutStatsContent>
+            <Suspense fallback={STATS_FALLBACK}>
+              <WorkoutStatsContent>
+                <Suspense fallback={ROADMAP_FALLBACK}>
+                  <RoadmapContent />
+                </Suspense>
+              </WorkoutStatsContent>
+            </Suspense>
+          </ScopedI18nProvider>
         </Suspense>
       </div>
     </PageTransition>

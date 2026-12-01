@@ -2,6 +2,7 @@
 
 import { Camera } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { generateMultiavatarSvg } from "@/features/auth/model/use-multiavatar";
@@ -13,6 +14,7 @@ interface AvatarCreatorProps {
 }
 
 export function AvatarCreator({ name, onAvatarChange, disabled = false }: AvatarCreatorProps) {
+  const t = useTranslations("auth");
   const [customImage, setCustomImage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -25,7 +27,7 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      alert("Image size cannot exceed 5MB.");
+      alert(t("avatar.maxSizeAlert"));
       return;
     }
 
@@ -43,17 +45,17 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
   return (
     <div className="avatar-creator">
       <button
-        aria-label="Upload custom photo"
+        aria-label={t("avatar.uploadPhoto")}
         className="avatar-creator__stage"
         disabled={disabled}
         onClick={() => fileInputRef.current?.click()}
-        title="Upload custom photo"
+        title={t("avatar.uploadPhoto")}
         type="button"
       >
         <div className="avatar-creator__circle">
           {customImage ? (
             <Image
-              alt="Profile photo"
+              alt={t("avatar.profilePhotoAlt")}
               className="avatar-creator__custom-img"
               height={88}
               src={customImage}
@@ -62,7 +64,7 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
             />
           ) : (
             <div
-              aria-label="Profile avatar"
+              aria-label={t("avatar.profileAvatarLabel")}
               className="avatar-creator__svg-wrap"
               dangerouslySetInnerHTML={{ __html: currentSvg }}
             />

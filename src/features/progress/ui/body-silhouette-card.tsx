@@ -2,6 +2,7 @@
 
 import { BACK_MUSCLES, FRONT_MUSCLES } from "body-muscles";
 import { AlertTriangle } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -50,6 +51,7 @@ export function BodySilhouetteCard({
   gender,
   catalogMuscles,
 }: BodySilhouetteCardProps) {
+  const t = useTranslations("profile.progress.body");
   const [selectedZone, setSelectedZone] = useState<BodyZoneId>("full");
   const [viewSide, setViewSide] = useState<MuscleViewSide>("front");
   const isFemale = gender?.toUpperCase() === "FEMALE";
@@ -115,24 +117,22 @@ export function BodySilhouetteCard({
 
   return (
     <section
-      aria-label="Body composition and silhouette"
+      aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-            Body Composition
+            {t("title")}
           </h2>
-          <p className="text-xs text-neutral-500">
-            Target focus &amp; injury status across body regions
-          </p>
+          <p className="text-xs text-neutral-500">{t("subtitle")}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           <div
             className="flex items-center gap-0.5 rounded-xl bg-neutral-100 p-1"
             role="group"
-            aria-label="Body view"
+            aria-label={t("viewAria")}
           >
             {(["front", "back"] as const).map((side) => (
               <button
@@ -144,13 +144,13 @@ export function BodySilhouetteCard({
                   setHoveredCallout(null);
                 }}
                 aria-pressed={viewSide === side}
-                className={`rounded-lg px-2.5 py-1 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+                className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
                   viewSide === side
                     ? "bg-white text-[var(--color-text)] shadow-xs"
                     : "text-neutral-500 hover:text-neutral-800"
                 }`}
               >
-                {side}
+                {side === "front" ? t("front") : t("back")}
               </button>
             ))}
           </div>
@@ -158,14 +158,14 @@ export function BodySilhouetteCard({
           <div
             className="flex items-center gap-1 rounded-xl bg-neutral-100 p-1"
             role="tablist"
-            aria-label="Body zone filter"
+            aria-label={t("zoneAria")}
           >
             {(
               [
-                { id: "full", label: "Full" },
-                { id: "upper", label: "Upper" },
-                { id: "core", label: "Core" },
-                { id: "lower", label: "Lower" },
+                { id: "full", label: t("zoneFull") },
+                { id: "upper", label: t("zoneUpper") },
+                { id: "core", label: t("zoneCore") },
+                { id: "lower", label: t("zoneLower") },
               ] as const
             ).map((tab) => {
               const active = selectedZone === tab.id;
@@ -199,7 +199,10 @@ export function BodySilhouetteCard({
             viewBox={viewBox}
             className="w-full max-w-[260px] h-64 select-none"
             role="img"
-            aria-label={`Human body ${isFemale ? "female" : "male"} ${viewSide} anatomy`}
+            aria-label={t("svgAria", {
+              gender: isFemale ? t("genderFemale") : t("genderMale"),
+              side: viewSide === "front" ? t("front").toLowerCase() : t("back").toLowerCase(),
+            })}
           >
             <g>
               {muscles.map((m) => {
@@ -268,7 +271,7 @@ export function BodySilhouetteCard({
                   key={c.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={`Highlight ${c.label}`}
+                  aria-label={t("highlightAria", { label: c.label })}
                   className="cursor-pointer outline-none"
                   opacity={matchesZone || isSelected ? 1 : 0.38}
                   onMouseEnter={() => setHoveredCallout(c.id)}
@@ -332,7 +335,7 @@ export function BodySilhouetteCard({
                   className="inline-flex items-center gap-1 rounded-full bg-[var(--color-effort-soft)] px-2.5 py-1 text-xs font-semibold text-[var(--color-effort-ink)]"
                 >
                   <AlertTriangle size={12} />
-                  Active injury: {formatMuscleLabel(inj.area)}
+                  {t("activeInjury", { area: formatMuscleLabel(inj.area) })}
                 </span>
               ))}
             </div>
@@ -340,7 +343,7 @@ export function BodySilhouetteCard({
 
           {preferredMuscleGroups.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-[11px] font-semibold text-neutral-500 mr-1">Focus:</span>
+              <span className="text-[11px] font-semibold text-neutral-500 mr-1">{t("focus")}</span>
               {preferredMuscleGroups.map((group) => (
                 <span
                   key={group}
@@ -354,13 +357,17 @@ export function BodySilhouetteCard({
 
           <div className="grid grid-cols-3 gap-2.5">
             <div className="flex flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 min-w-0">
-              <span className="text-[11px] font-medium text-neutral-500 truncate">Weight</span>
+              <span className="text-[11px] font-medium text-neutral-500 truncate">
+                {t("weight")}
+              </span>
               <p className="mt-1 font-display text-base font-bold text-[var(--color-text)] tabular-nums truncate">
                 {weightKg >= 20 ? `${weightKg} kg` : "—"}
               </p>
             </div>
             <div className="flex flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 min-w-0">
-              <span className="text-[11px] font-medium text-neutral-500 truncate">Height</span>
+              <span className="text-[11px] font-medium text-neutral-500 truncate">
+                {t("height")}
+              </span>
               <p className="mt-1 font-display text-base font-bold text-[var(--color-text)] tabular-nums truncate">
                 {heightCm >= 100 ? `${heightCm} cm` : "—"}
               </p>
@@ -374,7 +381,7 @@ export function BodySilhouetteCard({
                     : "border-neutral-200/80 bg-neutral-50/70"
               }`}
             >
-              <span className="text-[11px] font-medium text-neutral-500 truncate">BMI</span>
+              <span className="text-[11px] font-medium text-neutral-500 truncate">{t("bmi")}</span>
               <div className="mt-1 flex flex-wrap items-baseline gap-1.5 min-w-0">
                 <span className="font-display text-base font-bold text-[var(--color-text)] tabular-nums">
                   {bmi > 0 ? bmi : "—"}
@@ -399,28 +406,26 @@ export function BodySilhouetteCard({
           {weightKg > 0 && bodyFatPercent > 0 ? (
             <div>
               <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-neutral-600">Estimated Composition</span>
+                <span className="font-semibold text-neutral-600">{t("estimatedComposition")}</span>
                 <span className="text-[11px] text-neutral-500">
-                  Lean {leanMassKg} kg · Fat {fatMassKg} kg
+                  {t("leanFatSummary", { lean: leanMassKg, fat: fatMassKg })}
                 </span>
               </div>
               <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-neutral-100">
                 <div
                   className="bg-[var(--color-action)] transition-all"
                   style={{ width: `${leanPct}%` }}
-                  title={`Lean mass: ${leanMassKg} kg (${leanPct}%)`}
+                  title={t("leanMassTitle", { mass: leanMassKg, pct: leanPct })}
                 />
                 <div
                   className="bg-[var(--color-effort)] transition-all"
                   style={{ width: `${bodyFatPercent}%` }}
-                  title={`Fat mass: ${fatMassKg} kg (${bodyFatPercent}%)`}
+                  title={t("fatMassTitle", { mass: fatMassKg, pct: bodyFatPercent })}
                 />
               </div>
             </div>
           ) : (
-            <p className="text-xs text-neutral-500">
-              Log weight &amp; body fat % to see your lean vs. fat mass breakdown.
-            </p>
+            <p className="text-xs text-neutral-500">{t("compositionPrompt")}</p>
           )}
         </div>
       </div>

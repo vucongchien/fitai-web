@@ -1,5 +1,8 @@
+"use client";
+
 import { Award, Dumbbell, Flame, Zap } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -10,10 +13,16 @@ interface ProfileStatsGridProps {
 }
 
 export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
+  const tRoot = useTranslations();
+  const tr = (key: string, fallback: string, values?: Record<string, string | number>) => {
+    const fullKey = `profile.stats.${key}`;
+    return tRoot.has(fullKey) ? tRoot(fullKey, values) : fallback;
+  };
+
   const items = [
     {
       id: "streak",
-      label: "Day streak",
+      label: tr("dayStreak", "Day streak"),
       value: stats.streakDays.toString(),
       icon: <Flame className="h-5 w-5 text-amber-500 fill-amber-500" />,
       bg: "bg-amber-500/10",
@@ -21,7 +30,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     },
     {
       id: "xp",
-      label: "Total XP",
+      label: tr("totalXp", "Total XP"),
       value: stats.totalXp.toLocaleString(),
       icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
       bg: "bg-indigo-500/10",
@@ -29,7 +38,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     },
     {
       id: "workouts",
-      label: "Workouts completed",
+      label: tr("workoutsCompleted", "Workouts completed"),
       value: stats.completedWorkouts.toString(),
       icon: <Dumbbell className="h-5 w-5 text-emerald-500" />,
       bg: "bg-emerald-500/10",
@@ -37,7 +46,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     },
     {
       id: "rank",
-      label: "League rank",
+      label: tr("leagueRank", "League rank"),
       value: stats.leaderboardRank ? `#${stats.leaderboardRank}` : "--",
       icon: <Award className="h-5 w-5 text-amber-500" />,
       bg: "bg-amber-500/10",
@@ -48,14 +57,14 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
   return (
     <div className="w-full">
       <div className="text-[13px] font-bold tracking-wider text-neutral-400 uppercase mb-3 px-1">
-        STATISTICS
+        {tr("title", "STATISTICS")}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 auto-rows-fr gap-3">
         {items.map((item) => {
           const content = (
             <div
               className={cn(
-                "flex items-center gap-3.5 p-3.5 rounded-2xl border border-neutral-200/90 bg-white shadow-2xs transition-all",
+                "flex h-full items-center gap-3.5 p-3.5 rounded-2xl border border-neutral-200/90 bg-white shadow-2xs transition-all",
                 item.href
                   ? "hover:border-action/40 hover:shadow-xs group cursor-pointer"
                   : "hover:shadow-xs",
@@ -72,7 +81,10 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
                     {item.value}
                   </div>
                   {item.href && (
-                    <span className="text-[11px] text-action font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span
+                      aria-hidden="true"
+                      className="text-[11px] leading-none shrink-0 text-action font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
                       →
                     </span>
                   )}
@@ -89,15 +101,22 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
               <Link
                 key={item.id}
                 href={item.href}
-                className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-2xl"
-                aria-label={`View ${item.label}: ${item.value}`}
+                className="block h-full min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-2xl"
+                aria-label={tr("viewStatAria", `View ${item.label}: ${item.value}`, {
+                  label: item.label,
+                  value: item.value,
+                })}
               >
                 {content}
               </Link>
             );
           }
 
-          return <div key={item.id}>{content}</div>;
+          return (
+            <div key={item.id} className="h-full min-w-0">
+              {content}
+            </div>
+          );
         })}
       </div>
     </div>

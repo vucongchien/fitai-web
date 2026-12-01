@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { TrendLineChart, type TrendPoint } from "@/shared/ui/charts/trend-line-chart";
@@ -23,6 +24,7 @@ export function MetricTrendSection({
   nutrition,
   onOpenLogModal,
 }: MetricTrendSectionProps) {
+  const t = useTranslations("profile.progress.trend");
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("weightKg");
   const [showAllRows, setShowAllRows] = useState(false);
 
@@ -35,8 +37,19 @@ export function MetricTrendSection({
 
   const summaryLine = isCalories
     ? nutrition && nutrition.loggedDays > 0
-      ? `Avg ${nutrition.avgDailyCalories.toLocaleString("en-US")} kcal/day across ${nutrition.loggedDays} logged ${nutrition.loggedDays === 1 ? "day" : "days"}${targetValue > 0 ? ` (Goal: ${targetValue.toLocaleString("en-US")} kcal)` : ""}.`
-      : "No meals logged in the last 14 days."
+      ? targetValue > 0
+        ? t("caloriesSummaryGoal", {
+            avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
+            days: nutrition.loggedDays,
+            dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
+            goal: targetValue.toLocaleString("en-US"),
+          })
+        : t("caloriesSummaryNoGoal", {
+            avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
+            days: nutrition.loggedDays,
+            dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
+          })
+      : t("noMealsLast14Days")
     : summarizeMetricTrend(entries, selectedMetric, targetValue);
 
   const rawChartPoints: TrendPoint[] = isCalories
@@ -64,13 +77,13 @@ export function MetricTrendSection({
 
   return (
     <section
-      aria-label="Metric trend and check-in history"
+      aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-4"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-            Metric Trend
+            {t("title")}
           </h2>
           <p
             className="text-xs sm:text-[13px] text-neutral-600 mt-0.5 truncate"
@@ -95,7 +108,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            Weight (kg)
+            {t("tabWeight")}
           </button>
           <button
             type="button"
@@ -108,7 +121,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            Body Fat (%)
+            {t("tabBodyFat")}
           </button>
           <button
             type="button"
@@ -121,7 +134,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            Calories
+            {t("tabCalories")}
           </button>
         </div>
       </div>
@@ -131,22 +144,18 @@ export function MetricTrendSection({
         <TrendLineChart
           ariaLabel={
             isCalories
-              ? "Daily calorie intake trend over time"
+              ? t("chartAriaCalories")
               : selectedMetric === "weightKg"
-                ? "Weight trend over time in kilograms"
-                : "Body fat percentage trend over time"
+                ? t("chartAriaWeight")
+                : t("chartAriaBodyFat")
           }
-          emptyMessage={
-            isCalories
-              ? "No meals logged yet for this period."
-              : "No check-ins logged yet for this metric."
-          }
+          emptyMessage={isCalories ? t("emptyCalories") : t("emptyMetric")}
           height={190}
           points={chartPoints}
           reference={
             targetValue > 0
               ? {
-                  label: "Goal",
+                  label: t("goalLabel"),
                   value: targetValue,
                 }
               : undefined
@@ -160,7 +169,7 @@ export function MetricTrendSection({
       <div className="pt-2 border-t border-neutral-100">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-            Check-in History
+            {t("historyTitle")}
           </h3>
           <button
             type="button"
@@ -168,16 +177,13 @@ export function MetricTrendSection({
             className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-action)] hover:underline cursor-pointer"
           >
             <Plus size={13} />
-            Log check-in
+            {t("logCheckIn")}
           </button>
         </div>
 
         {newestFirst.length === 0 ? (
           <div className="rounded-xl bg-neutral-50 border border-dashed border-neutral-200 p-4 text-center">
-            <p className="text-xs text-neutral-600">
-              No body check-ins recorded yet. Log your first weight or body fat check-in to start
-              your history.
-            </p>
+            <p className="text-xs text-neutral-600">{t("emptyHistory")}</p>
           </div>
         ) : (
           <>
@@ -185,11 +191,11 @@ export function MetricTrendSection({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-neutral-200 text-neutral-500">
-                    <th className="py-2 pr-3 font-semibold">Date</th>
-                    <th className="py-2 px-2 font-semibold text-right">Weight</th>
-                    <th className="py-2 px-2 font-semibold text-right">Body Fat</th>
-                    <th className="py-2 px-2 font-semibold text-right">BMI</th>
-                    <th className="py-2 pl-2 font-semibold text-right">Photo</th>
+                    <th className="py-2 pr-3 font-semibold">{t("colDate")}</th>
+                    <th className="py-2 px-2 font-semibold text-right">{t("colWeight")}</th>
+                    <th className="py-2 px-2 font-semibold text-right">{t("colBodyFat")}</th>
+                    <th className="py-2 px-2 font-semibold text-right">{t("colBmi")}</th>
+                    <th className="py-2 pl-2 font-semibold text-right">{t("colPhoto")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -210,10 +216,10 @@ export function MetricTrendSection({
                       <td className="py-2.5 pl-2 text-right">
                         {row.progressPhotoUrl ? (
                           <span
-                            title="Progress photo attached"
+                            title={t("photoAttachedTitle")}
                             className="inline-flex items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] p-1"
                           >
-                            <Camera size={12} aria-label="Has photo" />
+                            <Camera size={12} aria-label={t("hasPhotoAria")} />
                           </span>
                         ) : (
                           <span className="text-neutral-300">—</span>
@@ -233,11 +239,11 @@ export function MetricTrendSection({
               >
                 {showAllRows ? (
                   <>
-                    Show less <ChevronUp size={14} />
+                    {t("showLess")} <ChevronUp size={14} />
                   </>
                 ) : (
                   <>
-                    Show all ({newestFirst.length}) <ChevronDown size={14} />
+                    {t("showAll", { count: newestFirst.length })} <ChevronDown size={14} />
                   </>
                 )}
               </button>

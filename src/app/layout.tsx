@@ -1,10 +1,12 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
+import { Be_Vietnam_Pro, Inter, JetBrains_Mono } from "next/font/google";
 import localFont from "next/font/local";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 
 import { AdminQueryProvider } from "@/features/admin/ui/admin-query-provider";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/shared/seo/site-config";
 import { ToastContainer } from "@/shared/ui/toast/toast-container";
 import { ToastProvider } from "@/shared/ui/toast/toast-context";
@@ -36,6 +38,25 @@ const data = localFont({
   src: "../assets/fonts/atkinson-hyperlegible-mono-latin-variable.woff2",
   variable: "--font-atkinson-mono",
   weight: "200 800",
+});
+
+const viDisplay = Be_Vietnam_Pro({
+  display: "swap",
+  subsets: ["vietnamese"],
+  variable: "--font-vi-display",
+  weight: ["500", "600", "700", "800"],
+});
+
+const viBody = Inter({
+  display: "swap",
+  subsets: ["vietnamese"],
+  variable: "--font-vi-body",
+});
+
+const viData = JetBrains_Mono({
+  display: "swap",
+  subsets: ["vietnamese"],
+  variable: "--font-vi-data",
 });
 
 export const metadata: Metadata = {
@@ -94,11 +115,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html className={`${display.variable} ${body.variable} ${data.variable}`} lang="en">
+    <html
+      className={`${display.variable} ${body.variable} ${data.variable} ${viDisplay.variable} ${viBody.variable} ${viData.variable}`}
+      lang="en"
+    >
       <body data-design-direction="triple-lane" data-design-seed="4ff89157">
         <AdminQueryProvider>
           <ToastProvider>
-            {children}
+            <Suspense fallback={null}>
+              <ScopedI18nProvider namespaces={["common"]}>{children}</ScopedI18nProvider>
+            </Suspense>
             <ToastContainer />
           </ToastProvider>
         </AdminQueryProvider>

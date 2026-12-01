@@ -3,6 +3,7 @@
 import { Timer } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import { cancelActiveSessionAction } from "@/features/roadmap/server/cancel-active-session-action";
@@ -20,6 +21,7 @@ export function ActiveSessionConflictBanner({
   continueHref,
   afterCancelHref,
 }: ActiveSessionConflictBannerProps) {
+  const t = useTranslations("workout");
   const router = useRouter();
   const titleId = useId();
   const [confirming, setConfirming] = useState(false);
@@ -55,22 +57,20 @@ export function ActiveSessionConflictBanner({
           </div>
           <div>
             <h2 id={titleId} className="text-sm font-semibold">
-              You have a workout in progress
+              {t("conflict.title")}
             </h2>
             <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-sm">
-              {confirming
-                ? "Cancel that workout? It ends now and can't be resumed."
-                : "Continue it, or cancel it to start this one."}
+              {confirming ? t("conflict.confirmDescription") : t("conflict.defaultDescription")}
             </p>
           </div>
         </div>
         {confirming ? (
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button variant="danger" onClick={handleConfirmCancel} loading={isPending}>
-              Yes, cancel it
+              {t("conflict.confirmCancelButton")}
             </Button>
             <Button variant="secondary" onClick={() => setConfirming(false)} disabled={isPending}>
-              Keep it
+              {t("conflict.keepButton")}
             </Button>
           </div>
         ) : (
@@ -80,10 +80,10 @@ export function ActiveSessionConflictBanner({
               className={buttonVariants({ variant: "primary" })}
               transitionTypes={NAV_FORWARD}
             >
-              <span className="ui-button__label">Continue workout</span>
+              <span className="ui-button__label">{t("conflict.continueButton")}</span>
             </Link>
             <Button variant="secondary" onClick={askToConfirm}>
-              Cancel it
+              {t("conflict.cancelButton")}
             </Button>
           </div>
         )}

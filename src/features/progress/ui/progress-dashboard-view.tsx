@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { ProgressDashboardData } from "../model/types";
@@ -17,6 +18,7 @@ interface ProgressDashboardViewProps {
 }
 
 export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
+  const t = useTranslations("profile.progress.header");
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
 
   return (
@@ -25,11 +27,9 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="font-display text-2xl font-bold tracking-tight text-[var(--color-text)]">
-            Body &amp; Progress
+            {t("title")}
           </h1>
-          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">
-            Track your body metrics, consistency, and transformation
-          </p>
+          <p className="text-xs sm:text-sm text-neutral-500 mt-0.5">{t("subtitle")}</p>
         </div>
 
         <button
@@ -38,7 +38,7 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
           className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-3.5 py-2 text-xs sm:text-sm font-bold text-white shadow-xs hover:bg-[var(--color-action-hover)] active:scale-98 transition-all cursor-pointer"
         >
           <Plus size={16} />
-          Log Check-in
+          {t("logCheckIn")}
         </button>
       </header>
 

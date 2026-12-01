@@ -1,11 +1,22 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 
+import enOnboarding from "../../messages/en/onboarding.json";
 import { AvailabilityScheduler } from "../../src/features/onboarding/ui/components/scheduler/availability-scheduler";
+import type { AvailabilitySchedulerProps } from "../../src/features/onboarding/ui/components/scheduler/availability-scheduler";
 import { defaultWeek } from "../../src/features/onboarding/ui/components/scheduler/types";
+
+function renderScheduler(props: AvailabilitySchedulerProps) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={{ onboarding: enOnboarding }}>
+      <AvailabilityScheduler {...props} />
+    </NextIntlClientProvider>,
+  );
+}
 
 describe("availabilityScheduler Component", () => {
   it("renders 7 weekday rows with 3-letter labels", () => {
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} />);
+    renderScheduler({ defaultValue: defaultWeek() });
 
     expect(screen.getByText("Mon")).toBeInTheDocument();
     expect(screen.getByText("Tue")).toBeInTheDocument();
@@ -18,7 +29,7 @@ describe("availabilityScheduler Component", () => {
 
   it("toggles day availability when switch is clicked", () => {
     const handleChange = vi.fn();
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
+    renderScheduler({ defaultValue: defaultWeek(), onChange: handleChange });
 
     // Toggle Tue (currently disabled)
     const tuesdayToggle = screen.getByLabelText("Toggle availability for Tue");
@@ -33,7 +44,7 @@ describe("availabilityScheduler Component", () => {
 
   it("updates start time when select value changes", () => {
     const handleChange = vi.fn();
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
+    renderScheduler({ defaultValue: defaultWeek(), onChange: handleChange });
 
     const startSelect = screen.getByLabelText("Start time for Mon");
     fireEvent.change(startSelect, { target: { value: "06:00" } });
@@ -49,7 +60,7 @@ describe("availabilityScheduler Component", () => {
 
   it("updates end time when select value changes", () => {
     const handleChange = vi.fn();
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
+    renderScheduler({ defaultValue: defaultWeek(), onChange: handleChange });
 
     const endSelect = screen.getByLabelText("End time for Mon");
     fireEvent.change(endSelect, { target: { value: "07:30" } });
@@ -65,7 +76,7 @@ describe("availabilityScheduler Component", () => {
 
   it("adds a new time slot row underneath when '+' button is clicked", () => {
     const handleChange = vi.fn();
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
+    renderScheduler({ defaultValue: defaultWeek(), onChange: handleChange });
 
     const addButtons = screen.getAllByRole("button", { name: "Add another time window" });
     expect(addButtons.length).toBeGreaterThan(0);
@@ -86,7 +97,7 @@ describe("availabilityScheduler Component", () => {
   });
 
   it("shows rest day label when day is disabled", () => {
-    render(<AvailabilityScheduler defaultValue={defaultWeek()} />);
+    renderScheduler({ defaultValue: defaultWeek() });
     const restDayLabels = screen.getAllByText("Rest");
     expect(restDayLabels.length).toBeGreaterThan(0);
   });

@@ -2,13 +2,18 @@ import { Suspense } from "react";
 
 import { getChallengePageData } from "@/features/solo-match/server/get-challenge-page-data";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Solo Challenge — 1v1 Live Arena | FITAI" };
 
 async function ChallengeLobbyContent() {
   const data = await getChallengePageData();
-  return <ChallengeLobbyView data={data} />;
+  return (
+    <ScopedI18nProvider namespaces={["common", "challenge"]}>
+      <ChallengeLobbyView data={data} />
+    </ScopedI18nProvider>
+  );
 }
 
 function ChallengeLobbySkeleton() {

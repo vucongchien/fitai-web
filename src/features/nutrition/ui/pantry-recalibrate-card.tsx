@@ -1,6 +1,7 @@
 "use client";
 
 import { ChefHat, Plus, Refrigerator, RotateCcw, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import type {
@@ -10,23 +11,17 @@ import type {
 import { recalibratePantryAction } from "@/features/nutrition/server/nutrition-actions";
 import { LogMealButton } from "@/features/nutrition/ui/log-meal-button";
 
-const POPULAR_INGREDIENTS = [
-  "Skinless Chicken Breast",
-  "Chicken Eggs",
-  "Lean Beef",
-  "Sweet Potato",
-  "Broccoli",
-  "White Rice",
-  "Extra Virgin Olive Oil",
-  "Fresh Shrimp",
-  "Tofu",
-];
-
-const PRICE_LABEL: Record<string, string> = {
-  high: "HIGHER COST",
-  low: "BUDGET",
-  medium: "MID COST",
-};
+const POPULAR_INGREDIENT_KEYS = [
+  "chickenBreast",
+  "chickenEggs",
+  "leanBeef",
+  "sweetPotato",
+  "broccoli",
+  "whiteRice",
+  "oliveOil",
+  "freshShrimp",
+  "tofu",
+] as const;
 
 function isPantryOption(option: PantryMealOption, pantryIngs: string[]): boolean {
   if (pantryIngs.length === 0) return true;
@@ -42,10 +37,14 @@ function isPantryOption(option: PantryMealOption, pantryIngs: string[]): boolean
 }
 
 export function PantryRecalibrateCard() {
-  const [ingredients, setIngredients] = useState<string[]>([
-    "Skinless Chicken Breast",
-    "Broccoli",
-    "Sweet Potato",
+  const t = useTranslations("nutrition");
+  const popularIngredients = POPULAR_INGREDIENT_KEYS.map((key) =>
+    t(`pantry.popularIngredients.${key}`),
+  );
+  const [ingredients, setIngredients] = useState<string[]>(() => [
+    t("pantry.popularIngredients.chickenBreast"),
+    t("pantry.popularIngredients.broccoli"),
+    t("pantry.popularIngredients.sweetPotato"),
   ]);
   const [inputVal, setInputVal] = useState("");
   const [isPending, startTransition] = useTransition();
@@ -69,7 +68,7 @@ export function PantryRecalibrateCard() {
 
   const handleSubmitRecalibrate = () => {
     if (ingredients.length === 0) {
-      setStatusMsg({ type: "error", text: "Please enter at least 1 ingredient in your fridge!" });
+      setStatusMsg({ type: "error", text: t("pantry.minIngredientError") });
       return;
     }
 
@@ -79,7 +78,7 @@ export function PantryRecalibrateCard() {
       if (res.success) {
         setStatusMsg({
           type: "success",
-          text: "✨ Successfully generated menu from available pantry ingredients!",
+          text: t("pantry.successMessage"),
         });
         if (res.meals) {
           setGeneratedMenu(res.meals);
@@ -87,7 +86,7 @@ export function PantryRecalibrateCard() {
       } else {
         setStatusMsg({
           type: "error",
-          text: res.message || "Could not recalibrate menu. Please try again!",
+          text: res.message || t("pantry.errorFallback"),
         });
       }
     });
@@ -96,6 +95,14 @@ export function PantryRecalibrateCard() {
   const handleResetToInputMode = () => {
     setGeneratedMenu(null);
     setStatusMsg(null);
+  };
+
+  const getPriceTierLabel = (tier?: string) => {
+    const tierKey = tier ? tier.toLowerCase() : "medium";
+    if (tierKey === "low" || tierKey === "medium" || tierKey === "high") {
+      return t(`pantry.priceTierUpper.${tierKey}`);
+    }
+    return t("pantry.priceTierUpper.medium");
   };
 
   if (generatedMenu) {
@@ -143,13 +150,13 @@ export function PantryRecalibrateCard() {
               </div>
               <div>
                 <h2 className="text-lg font-bold text-[var(--color-text)] flex items-center gap-2">
-                  Pantry Recipes
+                  {t("pantry.recipesTitle")}
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--color-recovery)] text-[var(--color-action-contrast)] font-medium">
-                    AI Generated
+                    {t("pantry.aiGeneratedBadge")}
                   </span>
                 </h2>
                 <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
-                  Generated optimal recipes from {ingredients.length} pantry ingredients:{" "}
+                  {t("pantry.recipesSubtitle", { count: ingredients.length })}{" "}
                   <strong className="text-[var(--color-recovery)] font-semibold">
                     {ingredients.join(", ")}
                   </strong>
@@ -164,7 +171,7 @@ export function PantryRecalibrateCard() {
             className="px-3.5 py-1.5 text-xs font-semibold text-[var(--color-text-muted)] bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-input)] transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <RotateCcw size={14} />
-            Change ingredients
+            {t("pantry.changeIngredients")}
           </button>
         </div>
 
@@ -173,7 +180,7 @@ export function PantryRecalibrateCard() {
             {uniqueDisplayItems.map(({ option, slotKey }, index: number) => {
               const hasSteps = option.recipeSteps && option.recipeSteps.length > 0;
               const tierKey = option.priceTier ? option.priceTier.toLowerCase() : "medium";
-              const tierLabel = PRICE_LABEL[tierKey] || "MID COST";
+              const tierLabel = getPriceTierLabel(option.priceTier);
 
               return (
                 <li className="meal-choice" key={`${option.mealName}-${index}`}>
@@ -190,19 +197,19 @@ export function PantryRecalibrateCard() {
 
                   <dl className="meal-macros">
                     <div className="meal-macro meal-macro--calories">
-                      <dt>CALORIES</dt>
+                      <dt>{t("macros.calories").toUpperCase()}</dt>
                       <dd className="data-value">{option.calories} kcal</dd>
                     </div>
                     <div className="meal-macro meal-macro--protein">
-                      <dt>PROTEIN</dt>
+                      <dt>{t("macros.protein").toUpperCase()}</dt>
                       <dd className="data-value">{option.protein} g</dd>
                     </div>
                     <div className="meal-macro meal-macro--carbs">
-                      <dt>CARBS</dt>
+                      <dt>{t("macros.carbs").toUpperCase()}</dt>
                       <dd className="data-value">{option.carbs} g</dd>
                     </div>
                     <div className="meal-macro meal-macro--fat">
-                      <dt>FAT</dt>
+                      <dt>{t("macros.fat").toUpperCase()}</dt>
                       <dd className="data-value">{option.fat} g</dd>
                     </div>
                   </dl>
@@ -210,14 +217,14 @@ export function PantryRecalibrateCard() {
                   <details className="meal-recipe" open={Boolean(hasSteps)}>
                     <summary className="meal-recipe__summary">
                       <span className="meal-recipe__summary-title">
-                        <ChefHat size={14} aria-hidden="true" /> How to cook it
+                        <ChefHat size={14} aria-hidden="true" /> {t("detail.howToCook")}
                       </span>
                       {hasSteps ? (
                         <span className="meal-recipe__count">
-                          {option.recipeSteps!.length} steps
+                          {t("detail.stepsCount", { count: option.recipeSteps!.length })}
                         </span>
                       ) : (
-                        <span className="meal-recipe__count">Quick prep</span>
+                        <span className="meal-recipe__count">{t("detail.quickPrep")}</span>
                       )}
                     </summary>
                     {hasSteps ? (
@@ -234,19 +241,19 @@ export function PantryRecalibrateCard() {
                         <li>
                           <span className="meal-recipe__step-num">1</span>
                           <span className="meal-recipe__step-text">
-                            Prepare ingredients and portion to your target serving size.
+                            {t("detail.fallbackStep1")}
                           </span>
                         </li>
                         <li>
                           <span className="meal-recipe__step-num">2</span>
                           <span className="meal-recipe__step-text">
-                            Cook or assemble to your preferred method.
+                            {t("detail.fallbackStep2")}
                           </span>
                         </li>
                         <li>
                           <span className="meal-recipe__step-num">3</span>
                           <span className="meal-recipe__step-text">
-                            Serve fresh and log any macro adjustments if needed.
+                            {t("detail.fallbackStep3")}
                           </span>
                         </li>
                       </ol>
@@ -267,8 +274,7 @@ export function PantryRecalibrateCard() {
           </ul>
         ) : (
           <div className="p-8 text-center text-xs text-[var(--color-text-dim)] italic bg-[var(--color-surface-subtle)] rounded-[var(--radius-card)] border border-dashed border-[var(--color-border)]">
-            No meal options found from pantry ingredients. Please click &quot;Change
-            ingredients&quot;.
+            {t("pantry.noOptions")}
           </div>
         )}
       </section>
@@ -279,19 +285,18 @@ export function PantryRecalibrateCard() {
     <section className="content-section">
       <div className="content-section__header">
         <h2 className="flex items-center gap-2">
-          <Refrigerator size={18} className="text-[var(--color-recovery)]" /> Pantry &amp; Available
-          Ingredients
+          <Refrigerator size={18} className="text-[var(--color-recovery)]" /> {t("pantry.title")}
         </h2>
-        <p>Enter food items in your fridge for AI to suggest optimal meals</p>
+        <p>{t("pantry.subtitle")}</p>
       </div>
 
       <div className="meal-choice space-y-4">
         <div>
           <span className="text-xs font-semibold text-[var(--color-text-dim)] uppercase tracking-wider block mb-2">
-            Popular ingredient suggestions:
+            {t("pantry.popularLabel")}
           </span>
           <div className="flex flex-wrap gap-1.5">
-            {POPULAR_INGREDIENTS.map((item) => {
+            {popularIngredients.map((item) => {
               const isAdded = ingredients.some((ing) => ing.toLowerCase() === item.toLowerCase());
               return (
                 <button
@@ -325,7 +330,7 @@ export function PantryRecalibrateCard() {
               type="text"
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
-              placeholder="Enter ingredient name (e.g. Chicken breast, Eggs, Shrimp...)"
+              placeholder={t("pantry.inputPlaceholder")}
               className="flex-1 px-3.5 py-2 text-sm bg-[var(--color-surface-subtle)] border border-[var(--color-border)] rounded-[var(--radius-input)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] focus:border-[var(--color-action)] transition-all placeholder:text-[var(--color-text-dim)] text-[var(--color-text)]"
             />
             <button
@@ -333,7 +338,7 @@ export function PantryRecalibrateCard() {
               disabled={!inputVal.trim()}
               className="px-4 py-2 text-sm font-semibold bg-[var(--color-action)] text-[var(--color-action-contrast)] rounded-[var(--radius-input)] hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <Plus size={16} /> Add
+              <Plus size={16} /> {t("pantry.addButton")}
             </button>
           </form>
 
@@ -349,7 +354,7 @@ export function PantryRecalibrateCard() {
                     type="button"
                     onClick={() => handleRemoveIngredient(index)}
                     className="text-[var(--color-text-muted)] group-hover:text-[var(--color-effort)] hover:scale-110 transition-all p-0.5 cursor-pointer"
-                    title="Remove ingredient"
+                    title={t("pantry.removeTitle")}
                   >
                     <X size={12} />
                   </button>
@@ -358,7 +363,7 @@ export function PantryRecalibrateCard() {
             </div>
           ) : (
             <div className="p-3 text-center text-xs text-[var(--color-text-dim)] italic bg-[var(--color-surface-subtle)] rounded-[var(--radius-input)] border border-dashed border-[var(--color-border)]">
-              No ingredients added yet. Select from suggestions above or enter custom items.
+              {t("pantry.emptyIngredients")}
             </div>
           )}
         </div>
@@ -391,12 +396,12 @@ export function PantryRecalibrateCard() {
           {isPending ? (
             <>
               <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              <span>AI recalibrating menu...</span>
+              <span>{t("pantry.recalibrating")}</span>
             </>
           ) : (
             <>
               <Sparkles size={16} />
-              <span>Recalibrate menu from pantry ({ingredients.length} ingredients)</span>
+              <span>{t("pantry.recalibrateCta", { count: ingredients.length })}</span>
             </>
           )}
         </button>

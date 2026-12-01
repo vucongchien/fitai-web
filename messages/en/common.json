@@ -1,0 +1,41 @@
+{
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "actions": {
+    "back": "Back",
+    "save": "Save",
+    "cancel": "Cancel",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "retrying": "Retrying...",
+    "apply": "Apply",
+    "saving": "Saving...",
+    "clear": "Clear"
+  },
+  "nav": {
+    "today": "Today",
+    "nutrition": "Nutrition",
+    "workout": "Workout",
+    "progress": "Progress",
+    "arena": "Arena",
+    "community": "Community",
+    "profile": "Profile",
+    "notifications": "Notifications",
+    "notificationsUnread": "Notifications, unread items available",
+    "unreadNotifications": "Unread notifications",
+    "settings": "Settings",
+    "desktopNavigation": "Desktop navigation",
+    "desktopPrimary": "Desktop primary",
+    "primaryNavigation": "Primary navigation"
+  },
+  "header": {
+    "backTo": "Back to {destination}",
+    "nutrition": "Nutrition",
+    "soloChallenge": "Solo Challenge",
+    "roadmap": "Roadmap",
+    "searchPosts": "Search posts",
+    "searchExercises": "Search exercises"
+  }
+}

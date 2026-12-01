@@ -2,6 +2,7 @@
 import { ArrowLeft, Loader2, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useTransition } from "react";
 
 import {
@@ -35,6 +36,7 @@ interface ActiveChip {
 }
 
 export function SearchExperience({ initialExercises }: SearchExperienceProps) {
+  const t = useTranslations("workout");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -104,10 +106,10 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
       }
     }
     if (filters.aiOnly) {
-      chips.push({ id: "ai-only", label: "AI Feedback", facet: "aiOnly", value: 1 });
+      chips.push({ id: "ai-only", label: t("search.aiFeedbackChip"), facet: "aiOnly", value: 1 });
     }
     return chips;
-  }, [filters]);
+  }, [filters, t]);
 
   const removeChip = useCallback(
     (facet: ActiveChip["facet"], value: number) => {
@@ -123,11 +125,43 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
     [filters, updateFilters],
   );
 
+  const cardLabels = useMemo(
+    () => ({
+      fallbackMeta: t("search.card.fallbackMeta"),
+      openAria: (name: string) => t("search.card.openAria", { name }),
+      aiTrackingAria: t("search.card.aiTrackingAria"),
+      restSeconds: (seconds: number) => t("search.card.restSeconds", { seconds }),
+    }),
+    [t],
+  );
+
+  const filterPanelLabels = useMemo(
+    () => ({
+      title: t("search.filter.title"),
+      closeAria: t("search.filter.closeAria"),
+      dialogAria: t("search.filter.dialogAria"),
+      facets: {
+        muscles: t("search.filter.facets.muscles"),
+        equipment: t("search.filter.facets.equipment"),
+        categories: t("search.filter.facets.categories"),
+        levels: t("search.filter.facets.levels"),
+      },
+      aiOnlyTitle: t("search.filter.aiOnlyTitle"),
+      aiOnlyDescription: t("search.filter.aiOnlyDescription"),
+      clearAll: t("search.filter.clearAll"),
+      showResults: (count: number) =>
+        count === 1
+          ? t("search.filter.showResultsSingular", { count })
+          : t("search.filter.showResultsPlural", { count }),
+    }),
+    [t],
+  );
+
   return (
     <div className="focused-page search-focus">
       <header className="focused-header search-header">
         <Link
-          aria-label="Back"
+          aria-label={t("search.backAria")}
           className="focused-header__back"
           href="/home"
           transitionTypes={NAV_BACK}
@@ -141,16 +175,16 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             autoFocus
             type="search"
             inputMode="search"
-            placeholder="Find movements, muscles, equipment"
+            placeholder={t("search.placeholder")}
             value={filters.q}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search exercises"
+            aria-label={t("search.searchAria")}
           />
           {isSearching ? (
             <Loader2 className="animate-spin text-[var(--color-text-muted)]" size={16} />
           ) : filters.q ? (
             <button
-              aria-label="Clear search"
+              aria-label={t("search.clearSearchAria")}
               className="search-field__clear"
               onClick={clearQuery}
               type="button"
@@ -162,7 +196,11 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
         <button
           aria-expanded={panelOpen}
-          aria-label={activeCount === 0 ? "Filters" : `Filters, ${activeCount} active`}
+          aria-label={
+            activeCount === 0
+              ? t("search.filtersAria")
+              : t("search.filtersActiveAria", { count: activeCount })
+          }
           className="icon-button"
           data-active={activeCount > 0 || undefined}
           onClick={openPanel}
@@ -176,7 +214,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
       <main className="focused-main">
         <div className="search-meta">
           <span>
-            {results.length} of {rawExercises.length} movements
+            {t("search.resultsCount", { shown: results.length, total: rawExercises.length })}
           </span>
           {activeCount > 0 ? (
             <button
@@ -184,7 +222,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
               onClick={clearFacets}
               type="button"
             >
-              Reset filters
+              {t("search.resetFilters")}
             </button>
           ) : null}
         </div>
@@ -209,11 +247,11 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
           <div className="search-empty-flow flex flex-col gap-6 py-4">
             <EmptyState
               icon={SearchX}
-              title="No movements match"
-              description="Try removing a filter or broadening your search options."
+              title={t("search.emptyTitle")}
+              description={t("search.emptyDescription")}
               action={
                 <button className="secondary-button" onClick={resetSearch} type="button">
-                  Reset search
+                  {t("search.resetSearch")}
                 </button>
               }
             />
@@ -221,12 +259,12 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             {rawExercises.length > 0 ? (
               <section className="search-recommendations border-t border-[var(--color-border)] pt-4">
                 <h3 className="text-sm font-bold mb-3 text-[var(--color-text)]">
-                  Suggested movements
+                  {t("search.suggestedMovements")}
                 </h3>
                 <ol className="ex-grid">
                   {rawExercises.slice(0, 8).map((exercise) => (
                     <li key={`rec-${exercise.id}`}>
-                      <ExerciseCard exercise={exercise} />
+                      <ExerciseCard exercise={exercise} labels={cardLabels} />
                     </li>
                   ))}
                 </ol>
@@ -237,7 +275,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
           <ol className="ex-grid">
             {results.map((exercise) => (
               <li key={exercise.id}>
-                <ExerciseCard exercise={exercise} />
+                <ExerciseCard exercise={exercise} labels={cardLabels} />
               </li>
             ))}
           </ol>
@@ -251,6 +289,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
         onChange={updateFilters}
         onClear={clearFacets}
         onClose={closePanel}
+        labels={filterPanelLabels}
       />
     </div>
   );

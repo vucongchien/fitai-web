@@ -1,23 +1,27 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
-const loginErrors: Record<string, string> = {
-  callback_failed: "We could not finish signing you in. Check your connection and try again.",
-  invalid_provider: "That sign-in provider is not available. Choose Google or Facebook.",
-  invalid_state: "Your sign-in session expired. Start again to keep your account secure.",
-  missing_code: "The provider did not return a sign-in code. Start again to continue.",
-};
+const KNOWN_ERROR_KEYS = new Set([
+  "callback_failed",
+  "invalid_provider",
+  "invalid_state",
+  "missing_code",
+]);
 
 export function LoginErrorAlert() {
   const searchParams = useSearchParams();
+  const t = useTranslations("auth");
   const error = searchParams.get("error");
 
   if (!error) {
     return null;
   }
 
-  const errorMessage = loginErrors[error] ?? "Sign-in did not complete. Start again to continue.";
+  const errorMessage = KNOWN_ERROR_KEYS.has(error)
+    ? t(`errors.${error}` as "errors.callback_failed")
+    : t("errors.fallback");
 
   return (
     <p className="login-error" role="alert">

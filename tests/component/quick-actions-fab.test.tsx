@@ -1,8 +1,21 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
+import homeMessages from "../../messages/en/home.json";
 import type { QuickAction } from "@/features/home/model/home-page.types";
 import { QuickActionsFab } from "@/features/home/ui/quick-actions-fab";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={{ home: homeMessages }}>
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 const mockActions: QuickAction[] = [
   {
@@ -30,7 +43,7 @@ const mockActions: QuickAction[] = [
 
 describe("quickActionsFab Component", () => {
   it("renders closed by default", () => {
-    const { container } = render(<QuickActionsFab actions={mockActions} />);
+    const { container } = renderWithIntl(<QuickActionsFab actions={mockActions} />);
 
     const trigger = container.querySelector(".home-fab-trigger");
     expect(trigger).toBeInTheDocument();
@@ -38,7 +51,7 @@ describe("quickActionsFab Component", () => {
   });
 
   it("opens options menu with animation when trigger is clicked", () => {
-    const { container } = render(<QuickActionsFab actions={mockActions} />);
+    const { container } = renderWithIntl(<QuickActionsFab actions={mockActions} />);
 
     const trigger = container.querySelector(".home-fab-trigger")!;
     fireEvent.click(trigger);
@@ -49,7 +62,7 @@ describe("quickActionsFab Component", () => {
   });
 
   it("toggles trigger aria-expanded state when clicked twice", () => {
-    const { container } = render(<QuickActionsFab actions={mockActions} />);
+    const { container } = renderWithIntl(<QuickActionsFab actions={mockActions} />);
 
     const trigger = container.querySelector(".home-fab-trigger")!;
     fireEvent.click(trigger);
@@ -60,7 +73,7 @@ describe("quickActionsFab Component", () => {
   });
 
   it("renders correct number of action items from props", () => {
-    const { container } = render(<QuickActionsFab actions={mockActions} />);
+    const { container } = renderWithIntl(<QuickActionsFab actions={mockActions} />);
 
     const trigger = container.querySelector(".home-fab-trigger")!;
     fireEvent.click(trigger);

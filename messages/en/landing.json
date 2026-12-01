@@ -1,0 +1,158 @@
+{
+  "header": {
+    "navAriaLabel": "Landing sections",
+    "nav": {
+      "movementLab": "Movement Lab",
+      "roadmap": "4-Week Route",
+      "bodyMap": "Body Map"
+    },
+    "signIn": "Sign in",
+    "startTraining": "Start training"
+  },
+  "trialConsult": {
+    "heading": "Ready for your 4-week plan?",
+    "goalGroupAriaLabel": "Consultation goal",
+    "goals": {
+      "lose_fat": {
+        "label": "Lose Fat",
+        "mascotLine": "Let me generate your 4-week fat-loss plan & 1,850 kcal high-protein meals!"
+      },
+      "build_muscle": {
+        "label": "Build Muscle",
+        "mascotLine": "Let me generate your 4-week hypertrophy plan & 2,350 kcal muscle-building meals!"
+      },
+      "get_stronger": {
+        "label": "Get Stronger",
+        "mascotLine": "Let me generate your 4-week strength plan & 2,600 kcal recovery meals!"
+      }
+    },
+    "ctaStart": "Start 4-week trial",
+    "ctaPreview": "Preview Today"
+  },
+  "adaptiveRoadmap": {
+    "kicker": "AI WORKOUT & NUTRITION",
+    "heading": "Built for your goal and lifestyle.",
+    "plans": {
+      "beginners": {
+        "group": "Beginners",
+        "workout": "3x/wk · Guided form",
+        "nutrition": "2,000 kcal · Balanced"
+      },
+      "fatLoss": {
+        "group": "Fat Loss",
+        "workout": "4x/wk · Metabolic",
+        "nutrition": "1,850 kcal · 150g P"
+      },
+      "muscleGain": {
+        "group": "Muscle & Strength",
+        "workout": "4–5x/wk · Hypertrophy",
+        "nutrition": "2,450 kcal · 175g P"
+      },
+      "busy": {
+        "group": "Busy Schedule",
+        "workout": "3x/wk · 30m express",
+        "nutrition": "Quick 3-meal plan"
+      }
+    }
+  },
+  "movementLab": {
+    "kicker": "FORM ASSESSMENT",
+    "heading": "Real-time joint tracking, or manual logging.",
+    "exerciseGroupAriaLabel": "Exercise",
+    "formStateGroupAriaLabel": "Form state",
+    "poseAriaLabel": "{exerciseName} biomechanical pose",
+    "states": {
+      "clean": "Clean",
+      "alert": "Alert"
+    },
+    "exercises": {
+      "squat": {
+        "name": "Squat",
+        "cleanCue": "Full parallel depth reached with balanced hip-to-ankle center of mass.",
+        "warningCue": "Danger: excessive forward torso lean (>52°). Drive chest up out of the hole."
+      },
+      "push_up": {
+        "name": "Push-up",
+        "cleanCue": "Bottom depth confirmed (82°); press evenly through palms to finish rep.",
+        "warningCue": "Danger: lower-back sag (>0.35). Tighten core before pressing up."
+      },
+      "plank": {
+        "name": "Plank",
+        "cleanCue": "Locked horizontal hold: elbows stacked at 83° and neutral pelvis.",
+        "warningCue": "Danger: hip sag >0.20 detected. Tuck tailbone and press forearms down."
+      }
+    }
+  },
+  "communitySolo": {
+    "kicker": "COMMUNITY & SOLO",
+    "heading": "Train solo. Compete together.",
+    "soloCardKicker": "SOLO MATCH · LIVE 1V1",
+    "youLabel": "You",
+    "communityCardKicker": "COMMUNITY FEED",
+    "demoFeed": {
+      "caption": "Hit all 4 slots this week with 96% form accuracy.",
+      "workoutTitle": "Lower & Squat Mechanics · Clean Form"
+    }
+  },
+  "bodyEvidence": {
+    "kicker": "PROGRESS TRACKING",
+    "heading": "Track every muscle and milestone.",
+    "anatomyAriaLabel": "Interactive human body muscle anatomy",
+    "highlightMuscleAriaLabel": "Highlight {muscle}",
+    "muscles": {
+      "shoulders": "Shoulders",
+      "chest": "Chest",
+      "arms": "Arms",
+      "abs": "Abs & Core",
+      "quads": "Quads",
+      "calves": "Calves"
+    },
+    "galleryAriaLabel": "Progress photo comparison",
+    "galleryTitle": "Transformation Gallery",
+    "gallerySubtitle": "Drag the slider to compare Before & After check-ins",
+    "afterPhotoAlt": "After photo from Week 8",
+    "beforePhotoAlt": "Before photo from Week 1",
+    "sliderAriaLabel": "Before and after comparison slider",
+    "beforeBadge": "Before · Week 1 (74.5 kg)",
+    "afterBadge": "After · Week 8 (70 kg)"
+  },
+  "closingCta": {
+    "heading": "Understand your body. Own every rep.",
+    "startPlan": "Start your 4-week plan",
+    "openToday": "Open Today view"
+  },
+  "footer": {
+    "faq": {
+      "kicker": "COMMON QUESTIONS",
+      "heading": "How FITAI works in practice",
+      "items": {
+        "freePlan": {
+          "question": "What does FITAI include for free?",
+          "answer": "FITAI builds personalized four-week adaptive workout and nutrition roadmaps (capped at up to six sessions per week), includes live on-device biomechanical form checks across 12 core exercises with full manual logging parity, and lets you inspect every exercise spec publicly in the Movement Lab."
+        },
+        "privacy": {
+          "question": "Does FITAI upload my workout camera video to the cloud?",
+          "answer": "No. Pose estimation runs directly in your browser using YOLOv8n-Pose or YOLO11n-Pose via ONNX Runtime Web, smoothing 17 COCO keypoints with a One-Euro Filter without streaming raw camera video to an external inference server."
+        },
+        "exercises": {
+          "question": "Which 12 exercises have live biomechanical angle and form rules?",
+          "answer": "Squat, Push-up, Plank, Deadlift, Lunge, Barbell Bench Press, Bicep Curl, Lateral Raise, Pull-up, Shoulder Press, Sit-up, and Triceps Dip each ship with inspectable phase thresholds and form guardrails."
+        },
+        "missedOrPain": {
+          "question": "What happens if I miss a workout day or report pain?",
+          "answer": "Missed sessions shift calmly across your remaining calendar availability with zero penalty streaks. Reporting active soreness or injury halts the session immediately, swaps affected exercises, and caps recovery load at 50% PR (fitness guidance only, not medical diagnosis)."
+        }
+      }
+    },
+    "labBanner": {
+      "kicker": "OPEN KNOWLEDGE & MOVEMENT LAB",
+      "heading": "Inspect every biomechanical rule behind FITAI.",
+      "glossaryLink": "Biomechanics Glossary",
+      "browseAllLink": "Browse all 12 exercises"
+    },
+    "specsHeading": "Biomechanical Form Specs (12 Exercises)",
+    "guidesHeading": "Architecture Guides & Feeds",
+    "allGuides": "All Guides",
+    "disclaimer": "FITAI provides AI-assisted training guidance, not medical diagnosis."
+  }
+}

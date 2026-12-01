@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
@@ -29,7 +30,17 @@ export function WorkoutSchedulePicker({
   disabled = false,
   className = "",
 }: WorkoutSchedulePickerProps) {
+  const t = useTranslations();
   const [limitHit, setLimitHit] = useState(false);
+
+  const label = (
+    key: string,
+    fallback: string,
+    values?: Record<string, string | number>,
+  ): string => {
+    const fullKey = `onboarding.schedule.${key}`;
+    return t.has(fullKey) ? t(fullKey, values) : fallback;
+  };
 
   // Convert input value to WeekAvailability
   const weekState = useMemo(() => mapToWeekAvailability(value), [value]);
@@ -67,39 +78,69 @@ export function WorkoutSchedulePicker({
           {stats.hasSchedule ? (
             <>
               <span className="font-semibold text-neutral-900">
-                {trainingSessions} training {trainingSessions === 1 ? "session" : "sessions"}
+                {trainingSessions === 1
+                  ? label("trainingSessionSingle", `${trainingSessions} training session`, {
+                      count: trainingSessions,
+                    })
+                  : label("trainingSessionPlural", `${trainingSessions} training sessions`, {
+                      count: trainingSessions,
+                    })}
               </span>
               {recoverySessions > 0 && (
                 <>
                   <span className="text-neutral-300">+</span>
                   <span className="text-emerald-700">
-                    {recoverySessions} recovery {recoverySessions === 1 ? "session" : "sessions"}
+                    {recoverySessions === 1
+                      ? label("recoverySessionSingle", `${recoverySessions} recovery session`, {
+                          count: recoverySessions,
+                        })
+                      : label("recoverySessionPlural", `${recoverySessions} recovery sessions`, {
+                          count: recoverySessions,
+                        })}
                   </span>
                 </>
               )}
               <span className="text-neutral-300">•</span>
-              <span>~{stats.totalHoursPerWeek}h / week</span>
+              <span>
+                {label("hoursPerWeek", `~${stats.totalHoursPerWeek}h / week`, {
+                  hours: stats.totalHoursPerWeek,
+                })}
+              </span>
             </>
           ) : (
-            <span className="text-amber-700 font-medium">No workout days selected</span>
+            <span className="text-amber-700 font-medium">
+              {label("noWorkoutDays", "No workout days selected")}
+            </span>
           )}
         </div>
 
         <div className="text-[11px] text-neutral-400 font-medium">
-          {stats.restDays.length} rest {stats.restDays.length === 1 ? "day" : "days"}
+          {stats.restDays.length === 1
+            ? label("restDaySingle", `${stats.restDays.length} rest day`, {
+                count: stats.restDays.length,
+              })
+            : label("restDayPlural", `${stats.restDays.length} rest days`, {
+                count: stats.restDays.length,
+              })}
         </div>
       </div>
 
       {/* Guidance */}
       <p className="text-[11px] leading-relaxed text-neutral-500" data-testid="schedule-guidance">
-        Beginners do best with 3–4 sessions a week. Your coach plans up to {MAX_SESSIONS_PER_WEEK}{" "}
-        training sessions; any extra slot becomes a 20–30 min recovery session (mobility,
-        stretching, easy cardio) so each muscle group gets about 48 hours to recover.
+        {label(
+          "guidance",
+          `Beginners do best with 3–4 sessions a week. Your coach plans up to ${MAX_SESSIONS_PER_WEEK} training sessions; any extra slot becomes a 20–30 min recovery session (mobility, stretching, easy cardio) so each muscle group gets about 48 hours to recover.`,
+          { maxSessions: MAX_SESSIONS_PER_WEEK },
+        )}
       </p>
 
       {limitHit && (
         <p className="text-xs font-medium text-amber-700" role="status">
-          You can pick at most {MAX_WEEKLY_SLOTS} slots a week. Remove one to add another.
+          {label(
+            "limitHit",
+            `You can pick at most ${MAX_WEEKLY_SLOTS} slots a week. Remove one to add another.`,
+            { maxSlots: MAX_WEEKLY_SLOTS },
+          )}
         </p>
       )}
 

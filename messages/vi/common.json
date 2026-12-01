@@ -1,0 +1,41 @@
+{
+  "language": {
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "actions": {
+    "back": "Quay lại",
+    "save": "Lưu",
+    "cancel": "Hủy",
+    "loading": "Đang tải...",
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại...",
+    "apply": "Áp dụng",
+    "saving": "Đang lưu...",
+    "clear": "Xóa"
+  },
+  "nav": {
+    "today": "Hôm nay",
+    "nutrition": "Dinh dưỡng",
+    "workout": "Luyện tập",
+    "progress": "Tiến độ",
+    "arena": "Đấu trường",
+    "community": "Cộng đồng",
+    "profile": "Hồ sơ",
+    "notifications": "Thông báo",
+    "notificationsUnread": "Thông báo, có mục chưa đọc",
+    "unreadNotifications": "Thông báo chưa đọc",
+    "settings": "Cài đặt",
+    "desktopNavigation": "Điều hướng máy tính",
+    "desktopPrimary": "Điều hướng chính",
+    "primaryNavigation": "Điều hướng chính"
+  },
+  "header": {
+    "backTo": "Quay lại {destination}",
+    "nutrition": "Dinh dưỡng",
+    "soloChallenge": "Thử thách đơn",
+    "roadmap": "Lộ trình",
+    "searchPosts": "Tìm kiếm bài viết",
+    "searchExercises": "Tìm kiếm bài tập"
+  }
+}

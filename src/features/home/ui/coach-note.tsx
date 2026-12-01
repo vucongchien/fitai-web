@@ -1,6 +1,7 @@
 "use client";
 
 import { Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 interface CoachNoteProps {
@@ -9,6 +10,7 @@ interface CoachNoteProps {
 }
 
 export function CoachNote({ message, type = "recovery" }: CoachNoteProps) {
+  const t = useTranslations("home.coachNote");
   const [dismissed, setDismissed] = useState(false);
   const dismiss = useCallback(() => setDismissed(true), []);
 
@@ -22,11 +24,11 @@ export function CoachNote({ message, type = "recovery" }: CoachNoteProps) {
         <Sparkles size={18} />
       </span>
       <div className="coach-note-banner__content">
-        <strong>AI Coach Note</strong>
+        <strong>{t("title")}</strong>
         <p>{message}</p>
       </div>
       <button
-        aria-label="Dismiss note"
+        aria-label={t("dismiss")}
         className="coach-note-banner__close"
         onClick={dismiss}
         type="button"

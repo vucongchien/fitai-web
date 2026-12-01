@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Friends | FITAI" };
@@ -46,7 +47,9 @@ export default function ProfileFriendsPage() {
   return (
     <PageTransition>
       <Suspense fallback={<FriendsSkeleton />}>
-        <FriendsContent />
+        <ScopedI18nProvider namespaces={["common", "profile"]}>
+          <FriendsContent />
+        </ScopedI18nProvider>
       </Suspense>
     </PageTransition>
   );

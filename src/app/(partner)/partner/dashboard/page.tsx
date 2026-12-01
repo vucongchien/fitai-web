@@ -8,6 +8,7 @@ import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 export const metadata: Metadata = {
@@ -161,7 +162,9 @@ async function PartnerDashboardGate() {
 export default function PartnerDashboardPage() {
   return (
     <Suspense fallback={<PartnerDashboardSkeleton />}>
-      <PartnerDashboardGate />
+      <ScopedI18nProvider namespaces={["common", "social"]}>
+        <PartnerDashboardGate />
+      </ScopedI18nProvider>
     </Suspense>
   );
 }

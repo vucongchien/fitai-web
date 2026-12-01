@@ -1,8 +1,22 @@
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
+
+import enCommon from "../../messages/en/common.json";
+import enNutrition from "../../messages/en/nutrition.json";
 
 import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
 import { MealDetailView } from "@/features/nutrition/ui/meal-detail-view";
+
+const EN_MESSAGES = { common: enCommon, nutrition: enNutrition };
+
+function renderMealDetail(data: MealDetailPageData) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+      <MealDetailView data={data} locale="en" messages={EN_MESSAGES} />
+    </NextIntlClientProvider>,
+  );
+}
 
 const MOCK_DATA_WITH_RECIPE: MealDetailPageData = {
   slot: "breakfast",
@@ -50,7 +64,7 @@ const MOCK_DATA_CUSTOM: MealDetailPageData = {
 
 describe(MealDetailView, () => {
   it("renders logged meal section with item name and calories", () => {
-    render(<MealDetailView data={MOCK_DATA_WITH_RECIPE} />);
+    renderMealDetail(MOCK_DATA_WITH_RECIPE);
 
     expect(screen.getByText("LOGGED TODAY")).toBeInTheDocument();
     expect(screen.getByText("Lean beef pho")).toBeInTheDocument();
@@ -58,7 +72,7 @@ describe(MealDetailView, () => {
   });
 
   it("renders 'How to cook it' header for a logged meal with recipe steps", () => {
-    render(<MealDetailView data={MOCK_DATA_WITH_RECIPE} />);
+    renderMealDetail(MOCK_DATA_WITH_RECIPE);
 
     // Should show the recipe section title
     const recipeHeaders = screen.getAllByText("How to cook it");
@@ -69,7 +83,7 @@ describe(MealDetailView, () => {
   });
 
   it("renders 'How to cook it' with quick-prep guide when no recipe steps exist", () => {
-    render(<MealDetailView data={MOCK_DATA_CUSTOM} />);
+    renderMealDetail(MOCK_DATA_CUSTOM);
 
     // Section title always present
     const recipeHeaders = screen.getAllByText("How to cook it");
@@ -81,7 +95,7 @@ describe(MealDetailView, () => {
   });
 
   it("renders suggestions and log custom meal form header", () => {
-    render(<MealDetailView data={MOCK_DATA_WITH_RECIPE} />);
+    renderMealDetail(MOCK_DATA_WITH_RECIPE);
 
     expect(screen.getByText(/Other options today/)).toBeInTheDocument();
     expect(screen.getByText("Oatmeal with berries")).toBeInTheDocument();
@@ -89,24 +103,20 @@ describe(MealDetailView, () => {
   });
 
   it("renders 'How to cook it' for a suggestion card with no steps (quick-prep mode)", () => {
-    render(<MealDetailView data={MOCK_DATA_WITH_RECIPE} />);
+    renderMealDetail(MOCK_DATA_WITH_RECIPE);
 
     // Oatmeal with berries has recipeSteps: [] so should show quick prep
     expect(screen.getByText("Quick prep")).toBeInTheDocument();
   });
 
   it("renders empty state when no meals logged", () => {
-    render(
-      <MealDetailView
-        data={{
-          slot: "lunch",
-          slotLabel: "Lunch",
-          loggedMeals: [],
-          loggedCalories: 0,
-          choices: [],
-        }}
-      />,
-    );
+    renderMealDetail({
+      slot: "lunch",
+      slotLabel: "Lunch",
+      loggedMeals: [],
+      loggedCalories: 0,
+      choices: [],
+    });
 
     expect(screen.getByText(/Nothing logged for/)).toBeInTheDocument();
   });

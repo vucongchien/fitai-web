@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { getLeaderboardData } from "@/features/leaderboard/server/get-leaderboard";
 import { LeaderboardSkeleton } from "@/features/leaderboard/ui/leaderboard-skeleton";
 import { LeaderboardView } from "@/features/leaderboard/ui/leaderboard-view";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata: Metadata = {
@@ -20,7 +21,9 @@ export default function LeaderboardPage() {
   return (
     <PageTransition className="w-full">
       <Suspense fallback={<LeaderboardSkeleton />}>
-        <LeaderboardContent />
+        <ScopedI18nProvider namespaces={["common", "profile"]}>
+          <LeaderboardContent />
+        </ScopedI18nProvider>
       </Suspense>
     </PageTransition>
   );

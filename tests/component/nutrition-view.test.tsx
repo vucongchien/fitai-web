@@ -1,8 +1,14 @@
 import { cleanup, render } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
+
+import enCommon from "../../messages/en/common.json";
+import enNutrition from "../../messages/en/nutrition.json";
 
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { NutritionView } from "@/features/nutrition/ui/nutrition-view";
+
+const EN_MESSAGES = { common: enCommon, nutrition: enNutrition };
 
 afterEach(cleanup);
 
@@ -23,7 +29,11 @@ describe(NutritionView, () => {
   };
 
   it("renders with recovery tone (green) for nutrition view", () => {
-    const { container } = render(<NutritionView data={mockData} />);
+    const { container } = render(
+      <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+        <NutritionView data={mockData} locale="en" messages={EN_MESSAGES} />
+      </NextIntlClientProvider>,
+    );
 
     const ring = container.querySelector(".progress-ring");
     expect(ring).toHaveClass("progress-ring--recovery");
