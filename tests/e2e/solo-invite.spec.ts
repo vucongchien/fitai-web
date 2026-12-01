@@ -200,3 +200,37 @@ async function capture(page: Page, path: string) {
   await page.screenshot({ animations: "disabled", path });
   return path;
 }
+
+test("embedded mobile browser can select an invitation link without clipboard access", async ({
+  browser,
+}) => {
+  test.skip(!app, "requires a running FITAI frontend");
+  const context = await browser.newContext({
+    hasTouch: true,
+    userAgent:
+      "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36 Zalo",
+    viewport: { width: 320, height: 640 },
+  });
+  try {
+    const page = await context.newPage();
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: {
+          writeText: () => Promise.reject(new DOMException("Clipboard blocked", "NotAllowedError")),
+        },
+      });
+    });
+    const url = new URL("/challenge/invite/ABCDEFGH", app).href;
+    await page.goto(url);
+    await expect(page.getByText(/Open this link in Chrome or Safari/)).toBeVisible();
+    await page.getByRole("button", { name: "Copy link" }).click();
+    const link = page.getByRole("textbox", { name: "Invitation link" });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveValue(url);
+    await link.tap();
+    expect(await link.evaluate((input: HTMLInputElement) => input.selectionEnd)).toBe(url.length);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  } finally {
+    await context.close();
+  }
+});

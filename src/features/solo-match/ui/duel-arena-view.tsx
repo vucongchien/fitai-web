@@ -77,7 +77,15 @@ export function DuelArenaView({
     planId,
     recommendedCameraAngle,
   });
-  const waiting = liveState.myStatus === "WAITING" || liveState.connectionPhase === "reconnecting";
+  const connection = liveState.connectionPhase;
+  const waitingNoticeState = checkInExpired
+    ? "expired"
+    : connection === "connecting" || connection === "reconnecting" || connection === "error"
+      ? connection
+      : liveState.myStatus === "WAITING"
+        ? "waiting"
+        : null;
+  const waiting = waitingNoticeState !== null;
 
   const headerActions: HeaderAction[] = useMemo(
     () => [
@@ -303,12 +311,13 @@ export function DuelArenaView({
               </>
             ) : null}
           </CameraStage>
-          {waiting && (camera.state === "ready" || checkInExpired) ? (
+          {waitingNoticeState && (camera.state === "ready" || checkInExpired) ? (
             <DuelWaitingNotice
               opponent={opponentDisplayName}
               initials={opponentDisplayName.slice(0, 2).toUpperCase()}
               seconds={checkInSeconds}
-              state={checkInExpired ? "expired" : liveState.hasStarted ? "reconnecting" : "waiting"}
+              state={waitingNoticeState}
+              onRetry={retryCamera}
             />
           ) : null}
           {!checkInExpired && (camera.state === "denied" || camera.state === "unavailable") ? (

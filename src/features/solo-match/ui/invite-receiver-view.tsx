@@ -45,6 +45,7 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
   const [avatarError, setAvatarError] = useState(false);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState(false);
+  const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [confirmedIntent, setConfirmedIntent] = useState(false);
   const [deadline] = useState(() => Date.now() + (invite?.remainingSeconds ?? 0) * 1000);
   const seconds = useInviteSeconds(deadline, invite?.remainingSeconds ?? 0);
@@ -95,11 +96,14 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
   }
 
   async function copyLink() {
+    const url = new URL(destination, window.location.origin).href;
     try {
-      await navigator.clipboard.writeText(new URL(destination, window.location.origin).href);
+      await navigator.clipboard.writeText(url);
+      setManualCopyUrl("");
       setCopied(true);
     } catch {
-      setError("Copy the link from your browser’s share menu or address bar.");
+      setCopied(false);
+      setManualCopyUrl(url);
     }
   }
 
@@ -164,9 +168,30 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
         {embedded ? (
           <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
             <p>Open this link in Chrome or Safari to enable the camera.</p>
-            <Button size="large" variant="secondary" onClick={copyLink}>
+            <Button
+              size="large"
+              variant="secondary"
+              className="w-full sm:w-auto"
+              onClick={copyLink}
+            >
               <Copy aria-hidden="true" size={17} /> {copied ? "Link copied" : "Copy link"}
             </Button>
+            {manualCopyUrl ? (
+              <div className="space-y-2">
+                <label className="block space-y-2">
+                  <span className="block text-sm font-semibold">Invitation link</span>
+                  <input
+                    readOnly
+                    value={manualCopyUrl}
+                    onFocus={(event) => event.currentTarget.select()}
+                    className="min-h-12 w-full min-w-0 rounded-[10px] border border-[var(--color-border)] px-3 text-base"
+                  />
+                </label>
+                <p className="text-sm text-[var(--color-text-muted)]" role="status">
+                  Touch and hold the link to copy it.
+                </p>
+              </div>
+            ) : null}
           </div>
         ) : isOpen || canRetry ? (
           userId ? (

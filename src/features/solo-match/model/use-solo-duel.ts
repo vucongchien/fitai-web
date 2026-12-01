@@ -298,15 +298,9 @@ export function useSoloDuel({
             setLiveState((prev) => ({
               ...prev,
               connectionPhase:
-                prev.connectionPhase === "connecting" ? "connected" : prev.connectionPhase,
-            }));
-          }
-        })
-        .catch(() => {
-          if (!cancelled) {
-            setLiveState((prev) => ({
-              ...prev,
-              connectionPhase: "reconnecting",
+                prev.connectionPhase === "connecting" && client.isConnected
+                  ? "connected"
+                  : prev.connectionPhase,
             }));
           }
         });
@@ -513,7 +507,10 @@ export function useSoloDuel({
     forfeitMatch,
     liveState,
     pose,
-    retryCamera: () => setCameraAttempt((attempt) => attempt + 1),
+    retryCamera: () => {
+      setLiveState((prev) => ({ ...prev, connectionPhase: "connecting", reconnectAttempt: 0 }));
+      setCameraAttempt((attempt) => attempt + 1);
+    },
     submitScore,
   };
 }
