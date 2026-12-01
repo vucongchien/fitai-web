@@ -65,6 +65,9 @@ export default function EntryScreen() {
         <ActiveWorkout />
         <CoachStatus />
         <Action title="Choose an exercise" onPress={() => router.push("/exercises")} />
+        <Action title="Nutrition" variant="secondary" onPress={() => router.push("/nutrition")} />
+        <Action title="Progress" variant="secondary" onPress={() => router.push("/progress")} />
+        <Action title="Profile" variant="secondary" onPress={() => router.push("/profile")} />
         {error ? <ErrorMessage>{error}</ErrorMessage> : null}
         <Action
           title={loggingOut === auth.generation ? "Signing out…" : "Sign out"}

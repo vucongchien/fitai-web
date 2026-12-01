@@ -126,6 +126,7 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   content: { padding: 20, gap: 20, paddingBottom: 36 },
+  section: { gap: 20 },
   title: {
     color: colors.ink,
     fontFamily: fonts.display,

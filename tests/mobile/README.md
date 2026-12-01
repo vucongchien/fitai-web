@@ -11,5 +11,7 @@
 
 Run: `pnpm exec vitest run tests/mobile`.
 
+- Nutrition/progress: UTC inclusive date validation, calendar boundaries, explicit macro validation, confirmed meal IDs, unknown-write locks, definite rejection, duplicate taps and late replies after account cancellation. Fixtures are synthetic contract messages; they do not prove production nutrition or profile integration.
+
 - Onboarding: server-first seeding, narrow step requests, optional numbers, invalid measurements, real calendar/age boundaries, weekly-slot limits/overlap, and read-back confirmation including active injury details.
 - Onboarding flow: duplicate taps, lost replies, explicit reconciliation/reload, account cancellation, incomplete setup, and separate acknowledgment of profile save versus plan creation. DOM adapters test behavior; native appearance and keyboard/scroll behavior require emulator/device checks.

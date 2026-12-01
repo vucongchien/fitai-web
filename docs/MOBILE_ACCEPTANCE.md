@@ -60,7 +60,9 @@ Cập nhật ưu tiên 01/12/2026: người dùng cho phép vượt 30 MB; ưu t
 - Emulator Android API 35 đã chạy APK arm64 release/R8: đăng nhập qua TLS/gRPC native, bearer/UTF-8, 80 stream bidi tương tác rồi hủy, lỗi server đóng sớm, khôi phục SecureStore/SQLite và dọn dữ liệu khi logout đều pass. Fixture dùng dữ liệu tổng hợp qua proxy thật; đây chưa phải nghiệm thu nghiệp vụ backend/VPS. Đã sửa lỗi `onReady` của RPC gửi một request và lỗi async iterator trên Hermes được phát hiện ở bước này.
 - Đã build APK arm64 release với R8 và kiểm tra ELF/ZIP 16 KB. APK local dùng chứng chỉ debug của template; chưa phải bản phát hành có signing/provenance.
 - CI đã có kiểm tra hợp đồng pin theo commit, mobile lint/type/test/Metro và native release khi có thay đổi tương ứng. Chưa hoàn thành pipeline EAS release, ký production, rollout/rollback theo digest và kiểm chứng workflow trên GitHub.
-- VPS hiện chỉ có IP `180.93.42.156`; cấu hình TLS được chuẩn bị tại `gym-companion/infra/gateway/tls`, chưa triển khai. Chưa có endpoint HTTPS/H2 đã được xác nhận, SSH/access trong phiên làm việc hoặc điện thoại thật kết nối ADB.
+- Đã nối thêm dinh dưỡng (menu, pantry, ghi bữa ăn, lịch sử theo ngày UTC, insight, dị ứng và đặt giờ ăn), tiến độ (lịch sử tập có phân trang, ghi/xem số đo) và hồ sơ (đổi tên, mở lại thiết lập sức khỏe). Đây là các luồng RPC đã triển khai, chưa nghiệm thu với VPS thật. Ảnh đại diện/ảnh tiến độ, quản lý đầy đủ chấn thương và biểu đồ vẫn còn thiếu.
+- Ghi bữa ăn/số đo không tự gửi lại khi mất phản hồi. Khóa kết quả chưa rõ chỉ tồn tại trong màn hình hiện tại; chưa có nháp bền vững hoặc đối soát qua lần khởi động lại cho hai loại bản ghi này. RPC hiện không có idempotency key. API đọc giờ ăn hiện chưa có, nên màn hình chỉ nhập giờ muốn thay đổi và hiển thị xác nhận từ lần lưu.
+- VPS hiện chỉ có IP `180.93.42.156`; cấu hình TLS được chuẩn bị tại `gym-companion/infra/gateway/tls`, chưa triển khai. Chưa có endpoint HTTPS/H2, quyền truy cập SSH hoặc điện thoại thật kết nối ADB đã được xác nhận.
 - Chưa có số tải từ Play Store, số đo inference/pin/RAM, độ chính xác hoặc ba buổi đo thiết bị thật. Các ngưỡng trên vẫn chưa được tuyên bố đạt.
 
 ## Việc phải hoàn tất trước nghiệm thu luồng lõi
@@ -71,4 +73,4 @@ Cập nhật ưu tiên 01/12/2026: người dùng cho phép vượt 30 MB; ưu t
 4. Hoàn thiện camera/model/AI, streaming lease và snapshot phục hồi theo kế hoạch; chỉ bật từng bài sau khi có bằng chứng chất lượng.
 5. Đăng ký package Android và chứng chỉ ký với provider, cấu hình EAS project/signing/env; tạo bản AAB có provenance và đo kích thước phân phối thực tế.
 
-Hợp đồng mobile đang pin backend commit `57c1e998512945a9a8a6cfc9a7a79a1da132e37e`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.
+Hợp đồng mobile đang pin backend commit `52d6694e2dd140b57e7327c71448ea0ea93af740`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.
