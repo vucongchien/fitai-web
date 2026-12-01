@@ -4,7 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 
 import { AuthProvider, useAuth } from "../auth/provider";
-import { colors } from "../ui/primitives";
+import { colors, fonts } from "../ui/primitives";
 
 function Routes() {
   const { status } = useAuth();
@@ -13,10 +13,13 @@ function Routes() {
       screenOptions={{
         headerTintColor: colors.ink,
         headerStyle: { backgroundColor: colors.paper },
+        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20, fontWeight: "700" },
       }}
     >
       <Stack.Screen name="index" options={{ title: "FITAI" }} />
       <Stack.Protected guard={status === "signed-in"}>
+        <Stack.Screen name="onboarding" options={{ title: "Set up your coach" }} />
+        <Stack.Screen name="roadmap" options={{ title: "Training plan" }} />
         <Stack.Screen name="exercises" options={{ title: "Choose an exercise" }} />
         <Stack.Screen name="workout/[exerciseId]" options={{ title: "Workout" }} />
         <Stack.Screen name="session/[sessionId]" options={{ title: "Live workout" }} />

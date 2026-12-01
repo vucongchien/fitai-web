@@ -66,11 +66,7 @@ export default function ExercisesScreen() {
             }
           >
             <Text style={styles.rowTitle}>{item.name}</Text>
-            <Body>
-              {item.hasAiSupported
-                ? "Camera analysis available · Manual logging available"
-                : "Manual logging"}
-            </Body>
+            <Body>Manual logging</Body>
           </Pressable>
         )}
       />

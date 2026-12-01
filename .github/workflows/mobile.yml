@@ -32,6 +32,7 @@ jobs:
               - '.github/workflows/ci.yml'
               - '.github/workflows/mobile.yml'
             native:
+              - 'apps/mobile/assets/fonts/**'
               - 'apps/mobile/src/api/**'
               - 'apps/mobile/src/auth/**'
               - 'apps/mobile/src/native-check/**'

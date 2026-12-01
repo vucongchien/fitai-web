@@ -2,6 +2,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 
 import { useAuth } from "../auth/provider";
+import { CoachStatus } from "../profile/coach-status";
 import { Action, Body, ErrorMessage, Field, Loading, Screen } from "../ui/primitives";
 import { ActiveWorkout } from "../workout/active-workout";
 
@@ -59,11 +60,10 @@ export default function EntryScreen() {
     );
   if (auth.status === "signed-in")
     return (
-      <Screen title="Ready for your next set?">
-        <Body>
-          Choose an exercise and record a session. Camera analysis is being validated for mobile.
-        </Body>
+      <Screen title="Today">
+        <Body>Continue your workout or choose your next exercise.</Body>
         <ActiveWorkout />
+        <CoachStatus />
         <Action title="Choose an exercise" onPress={() => router.push("/exercises")} />
         {error ? <ErrorMessage>{error}</ErrorMessage> : null}
         <Action

@@ -88,10 +88,7 @@ export default function ExerciseScreen() {
           {info.instructions.map((instruction, index) => (
             <Body key={`${index}:${instruction}`}>{instruction}</Body>
           ))}
-          <Body>
-            Record your repetitions and weight manually. Camera analysis will be available after
-            device validation.
-          </Body>
+          <Body>Record your repetitions and weight after each set.</Body>
         </>
       ) : !exercise.isPending && !exercise.isError ? (
         <Body>This exercise is unavailable.</Body>

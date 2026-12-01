@@ -6,6 +6,9 @@ export const View = React.forwardRef<HTMLDivElement, any>(
       accessibilityLabel,
       accessibilityRole,
       accessibilityState,
+      accessibilityElementsHidden,
+      importantForAccessibility,
+      pointerEvents: _pointerEvents,
       children,
       style,
       testID,
@@ -16,6 +19,11 @@ export const View = React.forwardRef<HTMLDivElement, any>(
     return (
       <div
         aria-label={accessibilityLabel}
+        aria-hidden={
+          accessibilityElementsHidden ||
+          importantForAccessibility === "no-hide-descendants" ||
+          undefined
+        }
         data-testid={testID}
         ref={ref}
         role={accessibilityRole}
@@ -35,6 +43,7 @@ export const Text = React.forwardRef<HTMLSpanElement, any>(
       accessibilityLabel,
       accessibilityRole,
       accessibilityState,
+      accessibilityValue,
       children,
       style,
       testID,
@@ -45,6 +54,10 @@ export const Text = React.forwardRef<HTMLSpanElement, any>(
     return (
       <span
         aria-label={accessibilityLabel}
+        aria-valuemin={accessibilityValue?.min}
+        aria-valuemax={accessibilityValue?.max}
+        aria-valuenow={accessibilityValue?.now}
+        aria-valuetext={accessibilityValue?.text}
         data-testid={testID}
         ref={ref}
         role={accessibilityRole}

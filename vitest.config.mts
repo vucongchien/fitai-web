@@ -12,6 +12,12 @@ export default defineConfig({
       react: fileURLToPath(new URL("node_modules/react", import.meta.url)),
       "react-dom": fileURLToPath(new URL("node_modules/react-dom", import.meta.url)),
       "react-native": fileURLToPath(new URL("tests/mocks/react-native.tsx", import.meta.url)),
+      "expo-router": fileURLToPath(
+        new URL("apps/mobile/node_modules/expo-router", import.meta.url),
+      ),
+      "@tanstack/react-query": fileURLToPath(
+        new URL("node_modules/@tanstack/react-query", import.meta.url),
+      ),
       "server-only": fileURLToPath(new URL("tests/mocks/server-only.ts", import.meta.url)),
     },
   },

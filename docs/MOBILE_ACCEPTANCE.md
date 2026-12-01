@@ -27,16 +27,18 @@ Mỗi nhóm phải có Loading, Error, Empty và dữ liệu thật. Hoàn thàn
 
 ## Ngưỡng kỹ thuật cần kiểm chứng
 
-| Tiêu chí               | Ngưỡng                                                             | Bằng chứng nghiệm thu                                                                                        |
-| ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Tải app ban đầu        | ≤30.000.000 byte, không kèm model                                  | Bản production AAB được phân phối cho Android arm64 tham chiếu; APK universal/debug không thay thế số đo này |
-| Model mặc định         | ≤15.000.000 byte                                                   | Kích thước và SHA-256 đối chiếu file tải; file được giữ qua lần mở app tiếp theo                             |
-| Inference              | ≥15 frame/giây; p95 ≤150 ms                                        | Mỗi lần đo 10 phút trên máy Android thật 6 GB RAM; ghi rõ model, bản release, thiết bị và phạm vi latency    |
-| Độ ổn định             | 3 lần đo liên tiếp không crash                                     | Logcat và báo cáo của từng lần đo                                                                            |
-| Độ chính xác rep       | Sai lệch ≤1 rep mỗi clip 20 rep; đứng yên/mất người không tăng rep | Ít nhất 10 clip có nhãn cho mỗi bài được bật AI; chưa có số liệu thì chưa được tuyên bố đạt                  |
-| Độ chính xác thời gian | Sai lệch ≤1 giây mỗi 60 giây                                       | Clip có mốc bắt đầu/kết thúc chuẩn cho bài tính thời gian                                                    |
+| Tiêu chí               | Ngưỡng                                                               | Bằng chứng nghiệm thu                                                                                     |
+| ---------------------- | -------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Tải app ban đầu        | Mục tiêu tham khảo ≤30.000.000 byte, không kèm model; được phép vượt | Đo bản production AAB theo thiết bị để theo dõi; không dùng kích thước làm gate chặn triển khai           |
+| Model mặc định         | ≤15.000.000 byte                                                     | Kích thước và SHA-256 đối chiếu file tải; file được giữ qua lần mở app tiếp theo                          |
+| Inference              | ≥15 frame/giây; p95 ≤150 ms                                          | Mỗi lần đo 10 phút trên máy Android thật 6 GB RAM; ghi rõ model, bản release, thiết bị và phạm vi latency |
+| Độ ổn định             | 3 lần đo liên tiếp không crash                                       | Logcat và báo cáo của từng lần đo                                                                         |
+| Độ chính xác rep       | Sai lệch ≤1 rep mỗi clip 20 rep; đứng yên/mất người không tăng rep   | Ít nhất 10 clip có nhãn cho mỗi bài được bật AI; chưa có số liệu thì chưa được tuyên bố đạt               |
+| Độ chính xác thời gian | Sai lệch ≤1 giây mỗi 60 giây                                         | Clip có mốc bắt đầu/kết thúc chuẩn cho bài tính thời gian                                                 |
 
 Tách riêng download size, installed size, model/cache, RAM, latency, FPS và pin. Emulator có thể xác nhận điều hướng và UI, nhưng không chứng minh hiệu năng trên thiết bị thật.
+
+Cập nhật ưu tiên 01/12/2026: người dùng cho phép vượt 30 MB; ưu tiên triển khai nhanh, giữ kiến trúc gọn, tránh thêm cơ chế phức tạp chỉ để giảm dung lượng. Mobile bám bố cục, màu sắc và cách tổ chức luồng của web, điều chỉnh điều khiển cho màn hình cảm ứng.
 
 ## Mốc kiểm chứng
 
@@ -51,7 +53,8 @@ Tách riêng download size, installed size, model/cache, RAM, latency, FPS và p
 - Đã có màn hình đăng nhập bằng mật khẩu, tìm/xem bài tập, tạo/tiếp tục buổi tập thủ công, ghi set, hoàn thành/dừng và đọc kết quả thật. Luồng này chưa được nghiệm thu end-to-end với VPS.
 - Nháp SQLite dùng khóa tài khoản/buổi tập và payload Protobuf. Ghi set luôn lưu ý định trước RPC, đọc lại kết quả kể cả khi mất phản hồi và không tự phát lại thao tác chưa rõ kết quả. Đăng xuất xóa nháp của tài khoản; lỗi xóa được giữ để retry.
 - Ghi set dùng RPC riêng `LogWorkoutSetVersioned` và điều kiện version được kiểm tra trong transaction. Server cũ từ chối RPC này; mobile không hạ về cách ghi cũ. Nháp chưa xác nhận chỉ được thử lại khi người dùng chọn, sau khi đọc lại server; nháp xung đột được giữ để người dùng xem và chọn bản server. SQLite chặn ghi đè nháp đang chờ và chỉ xóa đúng nội dung đã đối chiếu.
-- Các màn hình chưa cung cấp đầy đủ tính năng của web. Chưa có social login, đăng ký/OTP, onboarding, roadmap/schedule, nutrition, community/challenge, push hoặc đầy đủ cài đặt/tiến độ/thành tích.
+- Đã bổ sung onboarding 7 bước qua `ProfileService`, đọc hồ sơ đã lưu, kiểm tra ngày sinh/lịch/số đo, lưu từng bước và đối chiếu server khi phản hồi không rõ. Kết thúc hồ sơ đủ dữ liệu yêu cầu tạo kế hoạch; Home đọc trạng thái job, cho yêu cầu/hủy và mở danh sách buổi tập của kế hoạch hiện tại. Các luồng này còn cần nghiệm thu với backend/VPS thật; nháp chưa bấm lưu mới nằm trong bộ nhớ màn hình.
+- Các màn hình chưa cung cấp đầy đủ tính năng của web. Chưa có social login, đăng ký/OTP, thay đổi lịch và thực thi đầy đủ buổi tập theo kế hoạch, nutrition, community/challenge, push hoặc đầy đủ cài đặt/tiến độ/thành tích.
 - Camera/ONNX còn là adapter nội bộ; chưa bật AI trong luồng người dùng. Chưa có calibration/khóa người, phục hồi trạng thái referee, chuẩn hóa frame được nghiệm thu hoặc manifest model có phiên bản.
 - Gateway đã có test gRPC native TLS/H2 → proxy → service cho bidi và lỗi đóng stream sớm. Các test này chạy local, không thay thế kiểm tra từ Android qua VPS.
 - Emulator Android API 35 đã chạy APK arm64 release/R8: đăng nhập qua TLS/gRPC native, bearer/UTF-8, 80 stream bidi tương tác rồi hủy, lỗi server đóng sớm, khôi phục SecureStore/SQLite và dọn dữ liệu khi logout đều pass. Fixture dùng dữ liệu tổng hợp qua proxy thật; đây chưa phải nghiệm thu nghiệp vụ backend/VPS. Đã sửa lỗi `onReady` của RPC gửi một request và lỗi async iterator trên Hermes được phát hiện ở bước này.
@@ -68,4 +71,4 @@ Tách riêng download size, installed size, model/cache, RAM, latency, FPS và p
 4. Hoàn thiện camera/model/AI, streaming lease và snapshot phục hồi theo kế hoạch; chỉ bật từng bài sau khi có bằng chứng chất lượng.
 5. Đăng ký package Android và chứng chỉ ký với provider, cấu hình EAS project/signing/env; tạo bản AAB có provenance và đo kích thước phân phối thực tế.
 
-Hợp đồng mobile đang pin backend commit `e7cd03af711d536d97d93f40daf347de01daacb4`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.
+Hợp đồng mobile đang pin backend commit `57c1e998512945a9a8a6cfc9a7a79a1da132e37e`. Commit này hiện chỉ có ở local; phải publish backend trước khi CI frontend có thể checkout SHA từ GitHub. Không đổi pin sang một branch hoặc `latest` để bỏ qua yêu cầu này.

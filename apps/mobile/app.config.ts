@@ -31,8 +31,29 @@ const config: ExpoConfig = {
     allowBackup: false,
   },
   plugins: [
-    variant === "e2e" ? ["expo-router", { root: "./src/native-check" }] : "expo-router",
-    "expo-font",
+    variant === "e2e" && !process.env.FITAI_E2E_UI
+      ? ["expo-router", { root: "./src/native-check" }]
+      : "expo-router",
+    [
+      "expo-font",
+      {
+        android: {
+          fonts: [
+            {
+              fontFamily: "FitaiDisplay",
+              fontDefinitions: [{ path: "./assets/fonts/anybody-display.ttf", weight: 700 }],
+            },
+            {
+              fontFamily: "FitaiBody",
+              fontDefinitions: [
+                { path: "./assets/fonts/atkinson-regular.ttf", weight: 400 },
+                { path: "./assets/fonts/atkinson-semibold.ttf", weight: 600 },
+              ],
+            },
+          ],
+        },
+      },
+    ],
     "expo-secure-store",
     "expo-sqlite",
     "expo-dev-client",

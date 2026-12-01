@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from "react";
+import type { PropsWithChildren, ReactNode } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -20,12 +20,19 @@ export const colors = {
   muted: "#50565C",
   border: "#C9CDD1",
   blue: "#4B57F2",
+  blueSoft: "#EEF0FF",
   coral: "#FF5A47",
   green: "#14834C",
   danger: "#C92F42",
 } as const;
 
-export function Screen({ title, children }: PropsWithChildren<{ title: string }>) {
+export const fonts = { display: "FitaiDisplay", body: "FitaiBody" } as const;
+
+export function Screen({
+  title,
+  children,
+  beforeTitle,
+}: PropsWithChildren<{ title: string; beforeTitle?: ReactNode }>) {
   return (
     <SafeAreaView style={styles.safe} edges={["left", "right", "bottom"]}>
       <KeyboardAvoidingView
@@ -37,6 +44,7 @@ export function Screen({ title, children }: PropsWithChildren<{ title: string }>
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
         >
+          {beforeTitle}
           <Text accessibilityRole="header" style={styles.title}>
             {title}
           </Text>
@@ -118,9 +126,16 @@ export function Field({ label, ...props }: TextInputProps & { label: string }) {
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   content: { padding: 20, gap: 20, paddingBottom: 36 },
-  title: { color: colors.ink, fontSize: 30, fontWeight: "700", letterSpacing: -0.7 },
-  body: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  error: { color: colors.danger, fontSize: 16, lineHeight: 24 },
+  title: {
+    color: colors.ink,
+    fontFamily: fonts.display,
+    fontSize: 36,
+    fontWeight: "700",
+    letterSpacing: -1,
+    lineHeight: 38,
+  },
+  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+  error: { color: colors.danger, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
   loading: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 16 },
   button: {
     backgroundColor: colors.blue,
@@ -136,9 +151,15 @@ export const styles = StyleSheet.create({
   secondaryButton: { backgroundColor: "#ECEEF0" },
   secondaryButtonText: { color: colors.ink },
   dangerButton: { backgroundColor: colors.danger },
-  buttonText: { color: colors.surface, fontSize: 16, fontWeight: "600", textAlign: "center" },
+  buttonText: {
+    color: colors.surface,
+    fontFamily: fonts.body,
+    fontSize: 16,
+    fontWeight: "600",
+    textAlign: "center",
+  },
   field: { gap: 8 },
-  label: { color: colors.ink, fontSize: 16, fontWeight: "600" },
+  label: { color: colors.ink, fontFamily: fonts.body, fontSize: 16, fontWeight: "600" },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
@@ -148,7 +169,8 @@ export const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 14,
     fontSize: 16,
+    fontFamily: fonts.body,
   },
   row: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 18, gap: 8 },
-  rowTitle: { color: colors.ink, fontWeight: "600", fontSize: 18 },
+  rowTitle: { color: colors.ink, fontFamily: fonts.display, fontWeight: "700", fontSize: 21 },
 });

@@ -10,3 +10,6 @@
 - Artifact isolation: validate package identity, reject UTF-8/UTF-16 fixture markers and obfuscated test CA resources in application APKs, and require both in the explicit e2e variant. Run `python -m unittest discover -s tests/mobile -p 'test_*.py'`.
 
 Run: `pnpm exec vitest run tests/mobile`.
+
+- Onboarding: server-first seeding, narrow step requests, optional numbers, invalid measurements, real calendar/age boundaries, weekly-slot limits/overlap, and read-back confirmation including active injury details.
+- Onboarding flow: duplicate taps, lost replies, explicit reconciliation/reload, account cancellation, incomplete setup, and separate acknowledgment of profile save versus plan creation. DOM adapters test behavior; native appearance and keyboard/scroll behavior require emulator/device checks.

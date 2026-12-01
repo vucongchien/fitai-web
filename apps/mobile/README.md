@@ -61,3 +61,7 @@ python scripts/run-mobile-native-check.py <e2e.apk> --adb <sdk-adb> --serial emu
 Use the actual ADB emulator serial; the runner refuses physical devices. On Windows, `aapt.exe` and `adb.exe` live under the Android SDK. The e2e variant has its own package and router root; its CA trusts only `10.0.2.2`, with plaintext disabled. It has no EAS release profile.
 
 Before building a normal variant, unset `FITAI_E2E_CA`, set the intended `APP_VARIANT` and RPC origin, and run prebuild again. The plugin removes its owned CA/XML and manifest setting even without `--clean`. Run artifact isolation on the resulting APK; it rejects fixture code, the local CA and the wrong package. Android CI runs this check on its preview artifact.
+
+For local UI checks, `FITAI_E2E_UI=1` uses the normal app router inside the isolated e2e package, with the same loopback-only CA. The fixture provides a synthetic seeded profile for onboarding. This UI-test APK is separate from the native transport harness expected by `--variant e2e`; it is not a distribution artifact. Unset both `FITAI_E2E_UI` and `FITAI_E2E_CA` for normal builds.
+
+The Android UI reuses the web's Anybody/Atkinson fonts and design colors. The 30 MB initial-download target is advisory; implementation speed, straightforward code and working client features take priority over size-specific optimizations.
