@@ -1,0 +1,128 @@
+name: Android checks
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile: ${{ steps.paths.outputs.mobile }}
+      native: ${{ steps.paths.outputs.native }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: paths
+        with:
+          filters: |
+            mobile:
+              - 'apps/mobile/**'
+              - 'src/shared/api/gen/**'
+              - 'tests/mobile/**'
+              - 'scripts/audit-mobile.mjs'
+              - 'scripts/check-mobile-release.py'
+              - 'scripts/check-android-artifact.py'
+              - 'scripts/run-mobile-native-check.py'
+              - 'package.json'
+              - 'pnpm-*.yaml'
+              - '.github/workflows/ci.yml'
+              - '.github/workflows/mobile.yml'
+            native:
+              - 'apps/mobile/src/api/**'
+              - 'apps/mobile/src/auth/**'
+              - 'apps/mobile/src/native-check/**'
+              - 'apps/mobile/plugins/**'
+              - 'apps/mobile/modules/**'
+              - 'apps/mobile/app.config.ts'
+              - 'apps/mobile/package.json'
+              - 'apps/mobile/eas.json'
+              - 'apps/mobile/*config*'
+              - 'scripts/check-mobile-release.py'
+              - 'scripts/check-android-artifact.py'
+              - 'package.json'
+              - 'pnpm-*.yaml'
+              - '.github/workflows/mobile.yml'
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fitai/mobile exec expo install --check
+      - run: pnpm audit:mobile
+      - run: pnpm exec oxlint --quiet apps/mobile/src tests/mobile
+      - run: pnpm typecheck:mobile
+      - run: pnpm test:mobile
+      - run: python -m unittest discover -s tests/mobile -p 'test_*.py'
+      - run: pnpm --filter @fitai/mobile export:android
+
+  native:
+    needs: [changes, check]
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_VARIANT: preview
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fitai/mobile exec expo prebuild --platform android --no-install
+      - name: Compile release with native modules and R8
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
+      - name: Check ELF and APK alignment
+        run: python scripts/check-android-artifact.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --output apps/mobile/android/app/build/outputs/apk/release/native-report.json
+      - name: Reject local transport fixtures in the application APK
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          python scripts/check-mobile-release.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --variant preview --aapt "$AAPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-ci-${{ github.sha }}
+          path: |
+            apps/mobile/android/app/build/outputs/apk/release/*.apk
+            apps/mobile/android/app/build/outputs/apk/release/native-report.json
+            apps/mobile/android/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 7
+
+  status:
+    if: always()
+    needs: [changes, check, native]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful applicable checks
+        env:
+          DETECT: ${{ needs.changes.result }}
+          CHECK: ${{ needs.check.result }}
+          NATIVE: ${{ needs.native.result }}
+        run: |
+          test "$DETECT" = success
+          for result in "$CHECK" "$NATIVE"; do
+            case "$result" in success|skipped) ;; *) exit 1 ;; esac
+          done

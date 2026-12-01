@@ -1,0 +1,12 @@
+# Mobile tests
+
+- Native gRPC transport: UTF-8/binary, metadata, deadlines, cancellation, terminal status, bidi, early return and producer failures.
+- Bridge doubles validate the TypeScript contract; they do not prove Android SDK or ingress interoperability.
+- Auth sessions: refresh rotation, concurrent refresh, account cancellation, clock skew, foreground refresh, serialized secure storage and logout cleanup failures.
+- Manual workout: durable intent before RPC, lost-response read-back, conflict detection, double taps, account changes, numeric validation and no automatic mutation replay.
+- Conditional writes: use the distinct versioned RPC, fail closed on old servers, preserve unresolved intents and reconcile before an explicit retry. Different concurrent requests cannot share a success result.
+- SQLite: reopen real persisted files, migrate older payloads, retain lossless versions, isolate account/session keys, serialize logout cleanup, reject pending-intent overwrites and ignore stale draft cleanup.
+- Native test trust: restrict the local CA to the e2e package/emulator host, reject private keys, remove owned resources when switching variants and preserve unrelated network policies.
+- Artifact isolation: validate package identity, reject UTF-8/UTF-16 fixture markers and obfuscated test CA resources in application APKs, and require both in the explicit e2e variant. Run `python -m unittest discover -s tests/mobile -p 'test_*.py'`.
+
+Run: `pnpm exec vitest run tests/mobile`.

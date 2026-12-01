@@ -2,382 +2,355 @@
 // @generated from file contracts/supporting/social/v1/message/social_messages.proto (package contracts.supporting.social.v1.message, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/supporting/social/v1/message/social_messages.proto.
  */
-export const file_contracts_supporting_social_v1_message_social_messages: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjxjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvbWVzc2FnZS9zb2NpYWxfbWVzc2FnZXMucHJvdG8SJmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlIikKEUZvbGxvd1VzZXJSZXF1ZXN0EhQKDGZvbGxvd2luZ19pZBgBIAEoCSI2ChJGb2xsb3dVc2VyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIisKE1VuZm9sbG93VXNlclJlcXVlc3QSFAoMZm9sbG93aW5nX2lkGAEgASgJIjgKFFVuZm9sbG93VXNlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJhChFVc2VyU29jaWFsU3VtbWFyeRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEhQKDGlzX2ZvbGxvd2luZxgEIAEoCCJJChNHZXRGb2xsb3dlcnNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEg4KBmN1cnNvchgDIAEoCSKOAQoUR2V0Rm9sbG93ZXJzUmVzcG9uc2USTAoJZm9sbG93ZXJzGAEgAygLMjkuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuVXNlclNvY2lhbFN1bW1hcnkSEwoLbmV4dF9jdXJzb3IYAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUiSQoTR2V0Rm9sbG93aW5nUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRIOCgZjdXJzb3IYAyABKAkijgEKFEdldEZvbGxvd2luZ1Jlc3BvbnNlEkwKCWZvbGxvd2luZxgBIAMoCzI5LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlVzZXJTb2NpYWxTdW1tYXJ5EhMKC25leHRfY3Vyc29yGAIgASgJEhMKC3RvdGFsX2NvdW50GAMgASgFIioKF0dldFNvY2lhbFN1bW1hcnlSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiuwEKGEdldFNvY2lhbFN1bW1hcnlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEgwKBHJvbGUYBCABKAkSFgoOZm9sbG93ZXJfY291bnQYBSABKAUSFwoPZm9sbG93aW5nX2NvdW50GAYgASgFEhIKCnBvc3RfY291bnQYByABKAUSFAoMaXNfZm9sbG93aW5nGAggASgIIqEBChVXb3Jrb3V0TWV0cmljc1N1bW1hcnkSEgoKc2Vzc2lvbl9pZBgBIAEoCRIVCg13b3Jrb3V0X3RpdGxlGAIgASgJEhgKEGR1cmF0aW9uX3NlY29uZHMYAyABKAUSFwoPdG90YWxfdm9sdW1lX2tnGAQgASgCEhYKDmV4ZXJjaXNlX2NvdW50GAUgASgFEhIKCnRvdGFsX3NldHMYBiABKAUiygQKCEZlZWRJdGVtEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSGQoRYXV0aG9yX2F2YXRhcl91cmwYBCABKAkSRwoJaXRlbV90eXBlGAUgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW1UeXBlEg8KB2NhcHRpb24YBiABKAkSEgoKbWVkaWFfdXJscxgHIAMoCRISCgp2aXNpYmlsaXR5GAggASgJEhYKDnJlYWN0aW9uX2NvdW50GAkgASgFEhUKDWNvbW1lbnRfY291bnQYCiABKAUSFQoNdXNlcl9yZWFjdGlvbhgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJYCgx3b3Jrb3V0X2RhdGEYDiABKAsyPS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Xb3Jrb3V0TWV0cmljc1N1bW1hcnlIAIgBARJQCglzcG9uc29yZWQYDyABKAsyOC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRDb250ZW50SAGIAQFCDwoNX3dvcmtvdXRfZGF0YUIMCgpfc3BvbnNvcmVkItYBChBTcG9uc29yZWRDb250ZW50Eg0KBXRpdGxlGAEgASgJEhcKD2NvdmVyX2ltYWdlX3VybBgCIAEoCRIRCgljdGFfbGFiZWwYAyABKAkSDwoHY3RhX3VybBgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRISCgpwcm9tb19jb2RlGAYgASgJEjAKB2VuZHNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQESDwoHcnVubmluZxgIIAEoCEIKCghfZW5kc19hdCLHAQoSU3BvbnNvcmVkUG9zdElucHV0Eg0KBXRpdGxlGAEgASgJEhcKD2NvdmVyX2ltYWdlX3VybBgCIAEoCRIRCgljdGFfbGFiZWwYAyABKAkSDwoHY3RhX3VybBgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRISCgpwcm9tb19jb2RlGAYgASgJEjAKB2VuZHNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQFCCgoIX2VuZHNfYXQiZwoaQ3JlYXRlU3BvbnNvcmVkUG9zdFJlcXVlc3QSSQoFaW5wdXQYASABKAsyOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRQb3N0SW5wdXQiXQobQ3JlYXRlU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSJ9ChpVcGRhdGVTcG9uc29yZWRQb3N0UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSSQoFaW5wdXQYAiABKAsyOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRQb3N0SW5wdXQiXQobVXBkYXRlU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSIvChdFbmRTcG9uc29yZWRQb3N0UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkiWgoYRW5kU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSIdChtMaXN0TXlTcG9uc29yZWRQb3N0c1JlcXVlc3QiXwocTGlzdE15U3BvbnNvcmVkUG9zdHNSZXNwb25zZRI/CgVpdGVtcxgBIAMoCzIwLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZlZWRJdGVtIkwKIUNyZWF0ZVNwb25zb3JlZEltYWdlVXBsb2FkUmVxdWVzdBIRCglmaWxlX25hbWUYASABKAkSFAoMY29udGVudF90eXBlGAIgASgJIkwKIkNyZWF0ZVNwb25zb3JlZEltYWdlVXBsb2FkUmVzcG9uc2USEgoKdXBsb2FkX3VybBgBIAEoCRISCgpwdWJsaWNfdXJsGAIgASgJIkwKEUNyZWF0ZVBvc3RSZXF1ZXN0Eg8KB2NhcHRpb24YASABKAkSEgoKbWVkaWFfdXJscxgCIAMoCRISCgp2aXNpYmlsaXR5GAMgASgJIlQKEkNyZWF0ZVBvc3RSZXNwb25zZRI+CgRpdGVtGAEgASgLMjAuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW0iLQoVRGVsZXRlRmVlZEl0ZW1SZXF1ZXN0EhQKDGZlZWRfaXRlbV9pZBgBIAEoCSIpChZEZWxldGVGZWVkSXRlbVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiTgoWR2V0QWN0aXZpdHlGZWVkUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSDgoGY3Vyc29yGAIgASgJEhEKCWZlZWRfbW9kZRgDIAEoCSJvChdHZXRBY3Rpdml0eUZlZWRSZXNwb25zZRI/CgVpdGVtcxgBIAMoCzIwLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZlZWRJdGVtEhMKC25leHRfY3Vyc29yGAIgASgJIk8KGUdldFVzZXJQcm9maWxlRmVlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSDgoGY3Vyc29yGAMgASgJInIKGkdldFVzZXJQcm9maWxlRmVlZFJlc3BvbnNlEj8KBWl0ZW1zGAEgAygLMjAuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW0SEwoLbmV4dF9jdXJzb3IYAiABKAkiKgoSR2V0RmVlZEl0ZW1SZXF1ZXN0EhQKDGZlZWRfaXRlbV9pZBgBIAEoCSJVChNHZXRGZWVkSXRlbVJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSJ3ChJSZWFjdFRhcmdldFJlcXVlc3QSFAoMZmVlZF9pdGVtX2lkGAEgASgJEksKDXJlYWN0aW9uX3R5cGUYAiABKA4yNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvblR5cGUiWAoTUmVhY3RUYXJnZXRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEhgKEGN1cnJlbnRfcmVhY3Rpb24YAiABKAkSFgoOcmVhY3Rpb25fY291bnQYAyABKAUizAEKDFJlYWN0aW9uSXRlbRIPCgd1c2VyX2lkGAEgASgJEhMKC2F1dGhvcl9uYW1lGAIgASgJEhkKEWF1dGhvcl9hdmF0YXJfdXJsGAMgASgJEksKDXJlYWN0aW9uX3R5cGUYBCABKA4yNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvblR5cGUSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLAoUTGlzdFJlYWN0aW9uc1JlcXVlc3QSFAoMZmVlZF9pdGVtX2lkGAEgASgJInUKFUxpc3RSZWFjdGlvbnNSZXNwb25zZRJHCglyZWFjdGlvbnMYASADKAsyNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvbkl0ZW0SEwoLdG90YWxfY291bnQYAiABKAUi1wEKC0NvbW1lbnRJdGVtEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSGQoRYXV0aG9yX2F2YXRhcl91cmwYBCABKAkSFAoMZmVlZF9pdGVtX2lkGAUgASgJEhYKCXBhcmVudF9pZBgGIAEoCUgAiAEBEg8KB2NvbnRlbnQYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDAoKX3BhcmVudF9pZCJgChFBZGRDb21tZW50UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSDwoHY29udGVudBgCIAEoCRIWCglwYXJlbnRfaWQYAyABKAlIAIgBAUIMCgpfcGFyZW50X2lkIloKEkFkZENvbW1lbnRSZXNwb25zZRJECgdjb21tZW50GAEgASgLMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuQ29tbWVudEl0ZW0iTgoTTGlzdENvbW1lbnRzUmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEg4KBmN1cnNvchgDIAEoCSKHAQoUTGlzdENvbW1lbnRzUmVzcG9uc2USRQoIY29tbWVudHMYASADKAsyMy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Db21tZW50SXRlbRITCgtuZXh0X2N1cnNvchgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSIqChREZWxldGVDb21tZW50UmVxdWVzdBISCgpjb21tZW50X2lkGAEgASgJIigKFURlbGV0ZUNvbW1lbnRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIIlQKElNlYXJjaFVzZXJzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIMCgRyb2xlGAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRIOCgZjdXJzb3IYBCABKAkihgEKEERpc2NvdmVyVXNlckl0ZW0SDwoHdXNlcl9pZBgBIAEoCRIRCglmdWxsX25hbWUYAiABKAkSEgoKYXZhdGFyX3VybBgDIAEoCRIMCgRyb2xlGAQgASgJEhQKDGlzX2ZvbGxvd2luZxgFIAEoCBIWCg5mb2xsb3dlcl9jb3VudBgGIAEoBSKIAQoTU2VhcmNoVXNlcnNSZXNwb25zZRJHCgV1c2VycxgBIAMoCzI4LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkRpc2NvdmVyVXNlckl0ZW0SEwoLbmV4dF9jdXJzb3IYAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUisQEKElNlYXJjaFBvc3RzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIUCgd1c2VyX2lkGAIgASgJSACIAQESRwoJaXRlbV90eXBlGAMgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW1UeXBlEhEKCXBhZ2Vfc2l6ZRgEIAEoBRIOCgZjdXJzb3IYBSABKAlCCgoIX3VzZXJfaWQigAEKE1NlYXJjaFBvc3RzUmVzcG9uc2USPwoFaXRlbXMYASADKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbRITCgtuZXh0X2N1cnNvchgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSqPAQoMUmVhY3Rpb25UeXBlEh0KGVJFQUNUSU9OX1RZUEVfVU5TUEVDSUZJRUQQABIWChJSRUFDVElPTl9UWVBFX0xJS0UQARIWChJSRUFDVElPTl9UWVBFX0ZJUkUQAhIYChRSRUFDVElPTl9UWVBFX01VU0NMRRADEhYKElJFQUNUSU9OX1RZUEVfQ0xBUBAEKooBCgxGZWVkSXRlbVR5cGUSHgoaRkVFRF9JVEVNX1RZUEVfVU5TUEVDSUZJRUQQABIXChNGRUVEX0lURU1fVFlQRV9QT1NUEAESIwofRkVFRF9JVEVNX1RZUEVfV09SS09VVF9BQ1RJVklUWRACEhwKGEZFRURfSVRFTV9UWVBFX1NQT05TT1JFRBADQm1aa2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvc29jaWFsL3YxL21lc3NhZ2U7c29jaWFsdjFtZXNzYWdlYgZwcm90bzM",
-    [file_google_protobuf_timestamp],
-  );
+export const file_contracts_supporting_social_v1_message_social_messages: GenFile = /*@__PURE__*/
+  fileDesc("Cjxjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvbWVzc2FnZS9zb2NpYWxfbWVzc2FnZXMucHJvdG8SJmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlIikKEUZvbGxvd1VzZXJSZXF1ZXN0EhQKDGZvbGxvd2luZ19pZBgBIAEoCSI2ChJGb2xsb3dVc2VyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIisKE1VuZm9sbG93VXNlclJlcXVlc3QSFAoMZm9sbG93aW5nX2lkGAEgASgJIjgKFFVuZm9sbG93VXNlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJhChFVc2VyU29jaWFsU3VtbWFyeRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEhQKDGlzX2ZvbGxvd2luZxgEIAEoCCJJChNHZXRGb2xsb3dlcnNSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEg4KBmN1cnNvchgDIAEoCSKOAQoUR2V0Rm9sbG93ZXJzUmVzcG9uc2USTAoJZm9sbG93ZXJzGAEgAygLMjkuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuVXNlclNvY2lhbFN1bW1hcnkSEwoLbmV4dF9jdXJzb3IYAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUiSQoTR2V0Rm9sbG93aW5nUmVxdWVzdBIPCgd1c2VyX2lkGAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRIOCgZjdXJzb3IYAyABKAkijgEKFEdldEZvbGxvd2luZ1Jlc3BvbnNlEkwKCWZvbGxvd2luZxgBIAMoCzI5LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLlVzZXJTb2NpYWxTdW1tYXJ5EhMKC25leHRfY3Vyc29yGAIgASgJEhMKC3RvdGFsX2NvdW50GAMgASgFIioKF0dldFNvY2lhbFN1bW1hcnlSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiuwEKGEdldFNvY2lhbFN1bW1hcnlSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEhEKCWZ1bGxfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEgwKBHJvbGUYBCABKAkSFgoOZm9sbG93ZXJfY291bnQYBSABKAUSFwoPZm9sbG93aW5nX2NvdW50GAYgASgFEhIKCnBvc3RfY291bnQYByABKAUSFAoMaXNfZm9sbG93aW5nGAggASgIIqEBChVXb3Jrb3V0TWV0cmljc1N1bW1hcnkSEgoKc2Vzc2lvbl9pZBgBIAEoCRIVCg13b3Jrb3V0X3RpdGxlGAIgASgJEhgKEGR1cmF0aW9uX3NlY29uZHMYAyABKAUSFwoPdG90YWxfdm9sdW1lX2tnGAQgASgCEhYKDmV4ZXJjaXNlX2NvdW50GAUgASgFEhIKCnRvdGFsX3NldHMYBiABKAUiygQKCEZlZWRJdGVtEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSGQoRYXV0aG9yX2F2YXRhcl91cmwYBCABKAkSRwoJaXRlbV90eXBlGAUgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW1UeXBlEg8KB2NhcHRpb24YBiABKAkSEgoKbWVkaWFfdXJscxgHIAMoCRISCgp2aXNpYmlsaXR5GAggASgJEhYKDnJlYWN0aW9uX2NvdW50GAkgASgFEhUKDWNvbW1lbnRfY291bnQYCiABKAUSFQoNdXNlcl9yZWFjdGlvbhgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJYCgx3b3Jrb3V0X2RhdGEYDiABKAsyPS5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Xb3Jrb3V0TWV0cmljc1N1bW1hcnlIAIgBARJQCglzcG9uc29yZWQYDyABKAsyOC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRDb250ZW50SAGIAQFCDwoNX3dvcmtvdXRfZGF0YUIMCgpfc3BvbnNvcmVkItYBChBTcG9uc29yZWRDb250ZW50Eg0KBXRpdGxlGAEgASgJEhcKD2NvdmVyX2ltYWdlX3VybBgCIAEoCRIRCgljdGFfbGFiZWwYAyABKAkSDwoHY3RhX3VybBgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRISCgpwcm9tb19jb2RlGAYgASgJEjAKB2VuZHNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQESDwoHcnVubmluZxgIIAEoCEIKCghfZW5kc19hdCLHAQoSU3BvbnNvcmVkUG9zdElucHV0Eg0KBXRpdGxlGAEgASgJEhcKD2NvdmVyX2ltYWdlX3VybBgCIAEoCRIRCgljdGFfbGFiZWwYAyABKAkSDwoHY3RhX3VybBgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRISCgpwcm9tb19jb2RlGAYgASgJEjAKB2VuZHNfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSACIAQFCCgoIX2VuZHNfYXQiZwoaQ3JlYXRlU3BvbnNvcmVkUG9zdFJlcXVlc3QSSQoFaW5wdXQYASABKAsyOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRQb3N0SW5wdXQiXQobQ3JlYXRlU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSJ9ChpVcGRhdGVTcG9uc29yZWRQb3N0UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSSQoFaW5wdXQYAiABKAsyOi5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5TcG9uc29yZWRQb3N0SW5wdXQiXQobVXBkYXRlU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSIvChdFbmRTcG9uc29yZWRQb3N0UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkiWgoYRW5kU3BvbnNvcmVkUG9zdFJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSIdChtMaXN0TXlTcG9uc29yZWRQb3N0c1JlcXVlc3QiXwocTGlzdE15U3BvbnNvcmVkUG9zdHNSZXNwb25zZRI/CgVpdGVtcxgBIAMoCzIwLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZlZWRJdGVtIkwKIUNyZWF0ZVNwb25zb3JlZEltYWdlVXBsb2FkUmVxdWVzdBIRCglmaWxlX25hbWUYASABKAkSFAoMY29udGVudF90eXBlGAIgASgJIkwKIkNyZWF0ZVNwb25zb3JlZEltYWdlVXBsb2FkUmVzcG9uc2USEgoKdXBsb2FkX3VybBgBIAEoCRISCgpwdWJsaWNfdXJsGAIgASgJIkwKEUNyZWF0ZVBvc3RSZXF1ZXN0Eg8KB2NhcHRpb24YASABKAkSEgoKbWVkaWFfdXJscxgCIAMoCRISCgp2aXNpYmlsaXR5GAMgASgJIlQKEkNyZWF0ZVBvc3RSZXNwb25zZRI+CgRpdGVtGAEgASgLMjAuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW0iLQoVRGVsZXRlRmVlZEl0ZW1SZXF1ZXN0EhQKDGZlZWRfaXRlbV9pZBgBIAEoCSIpChZEZWxldGVGZWVkSXRlbVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiTgoWR2V0QWN0aXZpdHlGZWVkUmVxdWVzdBIRCglwYWdlX3NpemUYASABKAUSDgoGY3Vyc29yGAIgASgJEhEKCWZlZWRfbW9kZRgDIAEoCSJvChdHZXRBY3Rpdml0eUZlZWRSZXNwb25zZRI/CgVpdGVtcxgBIAMoCzIwLmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkZlZWRJdGVtEhMKC25leHRfY3Vyc29yGAIgASgJIk8KGUdldFVzZXJQcm9maWxlRmVlZFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSDgoGY3Vyc29yGAMgASgJInIKGkdldFVzZXJQcm9maWxlRmVlZFJlc3BvbnNlEj8KBWl0ZW1zGAEgAygLMjAuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW0SEwoLbmV4dF9jdXJzb3IYAiABKAkiKgoSR2V0RmVlZEl0ZW1SZXF1ZXN0EhQKDGZlZWRfaXRlbV9pZBgBIAEoCSJVChNHZXRGZWVkSXRlbVJlc3BvbnNlEj4KBGl0ZW0YASABKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbSJ3ChJSZWFjdFRhcmdldFJlcXVlc3QSFAoMZmVlZF9pdGVtX2lkGAEgASgJEksKDXJlYWN0aW9uX3R5cGUYAiABKA4yNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvblR5cGUiWAoTUmVhY3RUYXJnZXRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEhgKEGN1cnJlbnRfcmVhY3Rpb24YAiABKAkSFgoOcmVhY3Rpb25fY291bnQYAyABKAUizAEKDFJlYWN0aW9uSXRlbRIPCgd1c2VyX2lkGAEgASgJEhMKC2F1dGhvcl9uYW1lGAIgASgJEhkKEWF1dGhvcl9hdmF0YXJfdXJsGAMgASgJEksKDXJlYWN0aW9uX3R5cGUYBCABKA4yNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvblR5cGUSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiLAoUTGlzdFJlYWN0aW9uc1JlcXVlc3QSFAoMZmVlZF9pdGVtX2lkGAEgASgJInUKFUxpc3RSZWFjdGlvbnNSZXNwb25zZRJHCglyZWFjdGlvbnMYASADKAsyNC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5SZWFjdGlvbkl0ZW0SEwoLdG90YWxfY291bnQYAiABKAUi1wEKC0NvbW1lbnRJdGVtEgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSEwoLYXV0aG9yX25hbWUYAyABKAkSGQoRYXV0aG9yX2F2YXRhcl91cmwYBCABKAkSFAoMZmVlZF9pdGVtX2lkGAUgASgJEhYKCXBhcmVudF9pZBgGIAEoCUgAiAEBEg8KB2NvbnRlbnQYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDAoKX3BhcmVudF9pZCJgChFBZGRDb21tZW50UmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSDwoHY29udGVudBgCIAEoCRIWCglwYXJlbnRfaWQYAyABKAlIAIgBAUIMCgpfcGFyZW50X2lkIloKEkFkZENvbW1lbnRSZXNwb25zZRJECgdjb21tZW50GAEgASgLMjMuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuQ29tbWVudEl0ZW0iTgoTTGlzdENvbW1lbnRzUmVxdWVzdBIUCgxmZWVkX2l0ZW1faWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEg4KBmN1cnNvchgDIAEoCSKHAQoUTGlzdENvbW1lbnRzUmVzcG9uc2USRQoIY29tbWVudHMYASADKAsyMy5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5Db21tZW50SXRlbRITCgtuZXh0X2N1cnNvchgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSIqChREZWxldGVDb21tZW50UmVxdWVzdBISCgpjb21tZW50X2lkGAEgASgJIigKFURlbGV0ZUNvbW1lbnRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIIlQKElNlYXJjaFVzZXJzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIMCgRyb2xlGAIgASgJEhEKCXBhZ2Vfc2l6ZRgDIAEoBRIOCgZjdXJzb3IYBCABKAkihgEKEERpc2NvdmVyVXNlckl0ZW0SDwoHdXNlcl9pZBgBIAEoCRIRCglmdWxsX25hbWUYAiABKAkSEgoKYXZhdGFyX3VybBgDIAEoCRIMCgRyb2xlGAQgASgJEhQKDGlzX2ZvbGxvd2luZxgFIAEoCBIWCg5mb2xsb3dlcl9jb3VudBgGIAEoBSKIAQoTU2VhcmNoVXNlcnNSZXNwb25zZRJHCgV1c2VycxgBIAMoCzI4LmNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5tZXNzYWdlLkRpc2NvdmVyVXNlckl0ZW0SEwoLbmV4dF9jdXJzb3IYAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUisQEKElNlYXJjaFBvc3RzUmVxdWVzdBINCgVxdWVyeRgBIAEoCRIUCgd1c2VyX2lkGAIgASgJSACIAQESRwoJaXRlbV90eXBlGAMgASgOMjQuY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLm1lc3NhZ2UuRmVlZEl0ZW1UeXBlEhEKCXBhZ2Vfc2l6ZRgEIAEoBRIOCgZjdXJzb3IYBSABKAlCCgoIX3VzZXJfaWQigAEKE1NlYXJjaFBvc3RzUmVzcG9uc2USPwoFaXRlbXMYASADKAsyMC5jb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEubWVzc2FnZS5GZWVkSXRlbRITCgtuZXh0X2N1cnNvchgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSqPAQoMUmVhY3Rpb25UeXBlEh0KGVJFQUNUSU9OX1RZUEVfVU5TUEVDSUZJRUQQABIWChJSRUFDVElPTl9UWVBFX0xJS0UQARIWChJSRUFDVElPTl9UWVBFX0ZJUkUQAhIYChRSRUFDVElPTl9UWVBFX01VU0NMRRADEhYKElJFQUNUSU9OX1RZUEVfQ0xBUBAEKooBCgxGZWVkSXRlbVR5cGUSHgoaRkVFRF9JVEVNX1RZUEVfVU5TUEVDSUZJRUQQABIXChNGRUVEX0lURU1fVFlQRV9QT1NUEAESIwofRkVFRF9JVEVNX1RZUEVfV09SS09VVF9BQ1RJVklUWRACEhwKGEZFRURfSVRFTV9UWVBFX1NQT05TT1JFRBADQm1aa2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvc29jaWFsL3YxL21lc3NhZ2U7c29jaWFsdjFtZXNzYWdlYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.FollowUserRequest
  */
-export type FollowUserRequest =
-  Message<"contracts.supporting.social.v1.message.FollowUserRequest"> & {
-    /**
-     * User ID của người muốn theo dõi
-     *
-     * @generated from field: string following_id = 1;
-     */
-    followingId: string;
-  };
+export type FollowUserRequest = Message<"contracts.supporting.social.v1.message.FollowUserRequest"> & {
+  /**
+   * User ID của người muốn theo dõi
+   *
+   * @generated from field: string following_id = 1;
+   */
+  followingId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.FollowUserRequest.
  * Use `create(FollowUserRequestSchema)` to create a new message.
  */
-export const FollowUserRequestSchema: GenMessage<FollowUserRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  0,
-);
+export const FollowUserRequestSchema: GenMessage<FollowUserRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 0);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.FollowUserResponse
  */
-export type FollowUserResponse =
-  Message<"contracts.supporting.social.v1.message.FollowUserResponse"> & {
-    /**
-     * @generated from field: bool success = 1;
-     */
-    success: boolean;
+export type FollowUserResponse = Message<"contracts.supporting.social.v1.message.FollowUserResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
 
-    /**
-     * @generated from field: string message = 2;
-     */
-    message: string;
-  };
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.FollowUserResponse.
  * Use `create(FollowUserResponseSchema)` to create a new message.
  */
-export const FollowUserResponseSchema: GenMessage<FollowUserResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  1,
-);
+export const FollowUserResponseSchema: GenMessage<FollowUserResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 1);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.UnfollowUserRequest
  */
-export type UnfollowUserRequest =
-  Message<"contracts.supporting.social.v1.message.UnfollowUserRequest"> & {
-    /**
-     * User ID của người muốn hủy theo dõi
-     *
-     * @generated from field: string following_id = 1;
-     */
-    followingId: string;
-  };
+export type UnfollowUserRequest = Message<"contracts.supporting.social.v1.message.UnfollowUserRequest"> & {
+  /**
+   * User ID của người muốn hủy theo dõi
+   *
+   * @generated from field: string following_id = 1;
+   */
+  followingId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.UnfollowUserRequest.
  * Use `create(UnfollowUserRequestSchema)` to create a new message.
  */
-export const UnfollowUserRequestSchema: GenMessage<UnfollowUserRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  2,
-);
+export const UnfollowUserRequestSchema: GenMessage<UnfollowUserRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 2);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.UnfollowUserResponse
  */
-export type UnfollowUserResponse =
-  Message<"contracts.supporting.social.v1.message.UnfollowUserResponse"> & {
-    /**
-     * @generated from field: bool success = 1;
-     */
-    success: boolean;
+export type UnfollowUserResponse = Message<"contracts.supporting.social.v1.message.UnfollowUserResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
 
-    /**
-     * @generated from field: string message = 2;
-     */
-    message: string;
-  };
+  /**
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.UnfollowUserResponse.
  * Use `create(UnfollowUserResponseSchema)` to create a new message.
  */
-export const UnfollowUserResponseSchema: GenMessage<UnfollowUserResponse> /*@__PURE__*/ =
+export const UnfollowUserResponseSchema: GenMessage<UnfollowUserResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 3);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.UserSocialSummary
  */
-export type UserSocialSummary =
-  Message<"contracts.supporting.social.v1.message.UserSocialSummary"> & {
-    /**
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type UserSocialSummary = Message<"contracts.supporting.social.v1.message.UserSocialSummary"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: string full_name = 2;
-     */
-    fullName: string;
+  /**
+   * @generated from field: string full_name = 2;
+   */
+  fullName: string;
 
-    /**
-     * @generated from field: string avatar_url = 3;
-     */
-    avatarUrl: string;
+  /**
+   * @generated from field: string avatar_url = 3;
+   */
+  avatarUrl: string;
 
-    /**
-     * @generated from field: bool is_following = 4;
-     */
-    isFollowing: boolean;
-  };
+  /**
+   * @generated from field: bool is_following = 4;
+   */
+  isFollowing: boolean;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.UserSocialSummary.
  * Use `create(UserSocialSummarySchema)` to create a new message.
  */
-export const UserSocialSummarySchema: GenMessage<UserSocialSummary> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  4,
-);
+export const UserSocialSummarySchema: GenMessage<UserSocialSummary> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 4);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFollowersRequest
  */
-export type GetFollowersRequest =
-  Message<"contracts.supporting.social.v1.message.GetFollowersRequest"> & {
-    /**
-     * Bỏ trống nếu gọi cho bản thân (/me/followers)
-     *
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type GetFollowersRequest = Message<"contracts.supporting.social.v1.message.GetFollowersRequest"> & {
+  /**
+   * Bỏ trống nếu gọi cho bản thân (/me/followers)
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: int32 page_size = 2;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 3;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 3;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFollowersRequest.
  * Use `create(GetFollowersRequestSchema)` to create a new message.
  */
-export const GetFollowersRequestSchema: GenMessage<GetFollowersRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  5,
-);
+export const GetFollowersRequestSchema: GenMessage<GetFollowersRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 5);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFollowersResponse
  */
-export type GetFollowersResponse =
-  Message<"contracts.supporting.social.v1.message.GetFollowersResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.UserSocialSummary followers = 1;
-     */
-    followers: UserSocialSummary[];
+export type GetFollowersResponse = Message<"contracts.supporting.social.v1.message.GetFollowersResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.UserSocialSummary followers = 1;
+   */
+  followers: UserSocialSummary[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
 
-    /**
-     * @generated from field: int32 total_count = 3;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFollowersResponse.
  * Use `create(GetFollowersResponseSchema)` to create a new message.
  */
-export const GetFollowersResponseSchema: GenMessage<GetFollowersResponse> /*@__PURE__*/ =
+export const GetFollowersResponseSchema: GenMessage<GetFollowersResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 6);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFollowingRequest
  */
-export type GetFollowingRequest =
-  Message<"contracts.supporting.social.v1.message.GetFollowingRequest"> & {
-    /**
-     * Bỏ trống nếu gọi cho bản thân (/me/following)
-     *
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type GetFollowingRequest = Message<"contracts.supporting.social.v1.message.GetFollowingRequest"> & {
+  /**
+   * Bỏ trống nếu gọi cho bản thân (/me/following)
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: int32 page_size = 2;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 3;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 3;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFollowingRequest.
  * Use `create(GetFollowingRequestSchema)` to create a new message.
  */
-export const GetFollowingRequestSchema: GenMessage<GetFollowingRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  7,
-);
+export const GetFollowingRequestSchema: GenMessage<GetFollowingRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 7);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFollowingResponse
  */
-export type GetFollowingResponse =
-  Message<"contracts.supporting.social.v1.message.GetFollowingResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.UserSocialSummary following = 1;
-     */
-    following: UserSocialSummary[];
+export type GetFollowingResponse = Message<"contracts.supporting.social.v1.message.GetFollowingResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.UserSocialSummary following = 1;
+   */
+  following: UserSocialSummary[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
 
-    /**
-     * @generated from field: int32 total_count = 3;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFollowingResponse.
  * Use `create(GetFollowingResponseSchema)` to create a new message.
  */
-export const GetFollowingResponseSchema: GenMessage<GetFollowingResponse> /*@__PURE__*/ =
+export const GetFollowingResponseSchema: GenMessage<GetFollowingResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 8);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetSocialSummaryRequest
  */
-export type GetSocialSummaryRequest =
-  Message<"contracts.supporting.social.v1.message.GetSocialSummaryRequest"> & {
-    /**
-     * Bỏ trống nếu gọi cho bản thân (/me/summary)
-     *
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
-  };
+export type GetSocialSummaryRequest = Message<"contracts.supporting.social.v1.message.GetSocialSummaryRequest"> & {
+  /**
+   * Bỏ trống nếu gọi cho bản thân (/me/summary)
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetSocialSummaryRequest.
  * Use `create(GetSocialSummaryRequestSchema)` to create a new message.
  */
-export const GetSocialSummaryRequestSchema: GenMessage<GetSocialSummaryRequest> /*@__PURE__*/ =
+export const GetSocialSummaryRequestSchema: GenMessage<GetSocialSummaryRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 9);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetSocialSummaryResponse
  */
-export type GetSocialSummaryResponse =
-  Message<"contracts.supporting.social.v1.message.GetSocialSummaryResponse"> & {
-    /**
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type GetSocialSummaryResponse = Message<"contracts.supporting.social.v1.message.GetSocialSummaryResponse"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: string full_name = 2;
-     */
-    fullName: string;
+  /**
+   * @generated from field: string full_name = 2;
+   */
+  fullName: string;
 
-    /**
-     * @generated from field: string avatar_url = 3;
-     */
-    avatarUrl: string;
+  /**
+   * @generated from field: string avatar_url = 3;
+   */
+  avatarUrl: string;
 
-    /**
-     * @generated from field: string role = 4;
-     */
-    role: string;
+  /**
+   * @generated from field: string role = 4;
+   */
+  role: string;
 
-    /**
-     * @generated from field: int32 follower_count = 5;
-     */
-    followerCount: number;
+  /**
+   * @generated from field: int32 follower_count = 5;
+   */
+  followerCount: number;
 
-    /**
-     * @generated from field: int32 following_count = 6;
-     */
-    followingCount: number;
+  /**
+   * @generated from field: int32 following_count = 6;
+   */
+  followingCount: number;
 
-    /**
-     * @generated from field: int32 post_count = 7;
-     */
-    postCount: number;
+  /**
+   * @generated from field: int32 post_count = 7;
+   */
+  postCount: number;
 
-    /**
-     * @generated from field: bool is_following = 8;
-     */
-    isFollowing: boolean;
-  };
+  /**
+   * @generated from field: bool is_following = 8;
+   */
+  isFollowing: boolean;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetSocialSummaryResponse.
  * Use `create(GetSocialSummaryResponseSchema)` to create a new message.
  */
-export const GetSocialSummaryResponseSchema: GenMessage<GetSocialSummaryResponse> /*@__PURE__*/ =
+export const GetSocialSummaryResponseSchema: GenMessage<GetSocialSummaryResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 10);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.WorkoutMetricsSummary
  */
-export type WorkoutMetricsSummary =
-  Message<"contracts.supporting.social.v1.message.WorkoutMetricsSummary"> & {
-    /**
-     * @generated from field: string session_id = 1;
-     */
-    sessionId: string;
+export type WorkoutMetricsSummary = Message<"contracts.supporting.social.v1.message.WorkoutMetricsSummary"> & {
+  /**
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
 
-    /**
-     * @generated from field: string workout_title = 2;
-     */
-    workoutTitle: string;
+  /**
+   * @generated from field: string workout_title = 2;
+   */
+  workoutTitle: string;
 
-    /**
-     * @generated from field: int32 duration_seconds = 3;
-     */
-    durationSeconds: number;
+  /**
+   * @generated from field: int32 duration_seconds = 3;
+   */
+  durationSeconds: number;
 
-    /**
-     * @generated from field: float total_volume_kg = 4;
-     */
-    totalVolumeKg: number;
+  /**
+   * @generated from field: float total_volume_kg = 4;
+   */
+  totalVolumeKg: number;
 
-    /**
-     * @generated from field: int32 exercise_count = 5;
-     */
-    exerciseCount: number;
+  /**
+   * @generated from field: int32 exercise_count = 5;
+   */
+  exerciseCount: number;
 
-    /**
-     * @generated from field: int32 total_sets = 6;
-     */
-    totalSets: number;
-  };
+  /**
+   * @generated from field: int32 total_sets = 6;
+   */
+  totalSets: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.WorkoutMetricsSummary.
  * Use `create(WorkoutMetricsSummarySchema)` to create a new message.
  */
-export const WorkoutMetricsSummarySchema: GenMessage<WorkoutMetricsSummary> /*@__PURE__*/ =
+export const WorkoutMetricsSummarySchema: GenMessage<WorkoutMetricsSummary> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 11);
 
 /**
@@ -470,606 +443,565 @@ export type FeedItem = Message<"contracts.supporting.social.v1.message.FeedItem"
  * Describes the message contracts.supporting.social.v1.message.FeedItem.
  * Use `create(FeedItemSchema)` to create a new message.
  */
-export const FeedItemSchema: GenMessage<FeedItem> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  12,
-);
+export const FeedItemSchema: GenMessage<FeedItem> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 12);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.SponsoredContent
  */
-export type SponsoredContent =
-  Message<"contracts.supporting.social.v1.message.SponsoredContent"> & {
-    /**
-     * @generated from field: string title = 1;
-     */
-    title: string;
+export type SponsoredContent = Message<"contracts.supporting.social.v1.message.SponsoredContent"> & {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title: string;
 
-    /**
-     * @generated from field: string cover_image_url = 2;
-     */
-    coverImageUrl: string;
+  /**
+   * @generated from field: string cover_image_url = 2;
+   */
+  coverImageUrl: string;
 
-    /**
-     * @generated from field: string cta_label = 3;
-     */
-    ctaLabel: string;
+  /**
+   * @generated from field: string cta_label = 3;
+   */
+  ctaLabel: string;
 
-    /**
-     * @generated from field: string cta_url = 4;
-     */
-    ctaUrl: string;
+  /**
+   * @generated from field: string cta_url = 4;
+   */
+  ctaUrl: string;
 
-    /**
-     * @generated from field: string description = 5;
-     */
-    description: string;
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
 
-    /**
-     * @generated from field: string promo_code = 6;
-     */
-    promoCode: string;
+  /**
+   * @generated from field: string promo_code = 6;
+   */
+  promoCode: string;
 
-    /**
-     * unset: runs until ended
-     *
-     * @generated from field: optional google.protobuf.Timestamp ends_at = 7;
-     */
-    endsAt?: Timestamp | undefined;
+  /**
+   * unset: runs until ended
+   *
+   * @generated from field: optional google.protobuf.Timestamp ends_at = 7;
+   */
+  endsAt?: Timestamp | undefined;
 
-    /**
-     * still shown in feeds
-     *
-     * @generated from field: bool running = 8;
-     */
-    running: boolean;
-  };
+  /**
+   * still shown in feeds
+   *
+   * @generated from field: bool running = 8;
+   */
+  running: boolean;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SponsoredContent.
  * Use `create(SponsoredContentSchema)` to create a new message.
  */
-export const SponsoredContentSchema: GenMessage<SponsoredContent> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  13,
-);
+export const SponsoredContentSchema: GenMessage<SponsoredContent> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 13);
 
 /**
  * SponsoredPostInput is what a partner writes; the server validates every field.
  *
  * @generated from message contracts.supporting.social.v1.message.SponsoredPostInput
  */
-export type SponsoredPostInput =
-  Message<"contracts.supporting.social.v1.message.SponsoredPostInput"> & {
-    /**
-     * @generated from field: string title = 1;
-     */
-    title: string;
+export type SponsoredPostInput = Message<"contracts.supporting.social.v1.message.SponsoredPostInput"> & {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title: string;
 
-    /**
-     * @generated from field: string cover_image_url = 2;
-     */
-    coverImageUrl: string;
+  /**
+   * @generated from field: string cover_image_url = 2;
+   */
+  coverImageUrl: string;
 
-    /**
-     * @generated from field: string cta_label = 3;
-     */
-    ctaLabel: string;
+  /**
+   * @generated from field: string cta_label = 3;
+   */
+  ctaLabel: string;
 
-    /**
-     * @generated from field: string cta_url = 4;
-     */
-    ctaUrl: string;
+  /**
+   * @generated from field: string cta_url = 4;
+   */
+  ctaUrl: string;
 
-    /**
-     * @generated from field: string description = 5;
-     */
-    description: string;
+  /**
+   * @generated from field: string description = 5;
+   */
+  description: string;
 
-    /**
-     * @generated from field: string promo_code = 6;
-     */
-    promoCode: string;
+  /**
+   * @generated from field: string promo_code = 6;
+   */
+  promoCode: string;
 
-    /**
-     * @generated from field: optional google.protobuf.Timestamp ends_at = 7;
-     */
-    endsAt?: Timestamp | undefined;
-  };
+  /**
+   * @generated from field: optional google.protobuf.Timestamp ends_at = 7;
+   */
+  endsAt?: Timestamp | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SponsoredPostInput.
  * Use `create(SponsoredPostInputSchema)` to create a new message.
  */
-export const SponsoredPostInputSchema: GenMessage<SponsoredPostInput> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  14,
-);
+export const SponsoredPostInputSchema: GenMessage<SponsoredPostInput> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 14);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreateSponsoredPostRequest
  */
-export type CreateSponsoredPostRequest =
-  Message<"contracts.supporting.social.v1.message.CreateSponsoredPostRequest"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.SponsoredPostInput input = 1;
-     */
-    input?: SponsoredPostInput | undefined;
-  };
+export type CreateSponsoredPostRequest = Message<"contracts.supporting.social.v1.message.CreateSponsoredPostRequest"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.SponsoredPostInput input = 1;
+   */
+  input?: SponsoredPostInput | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreateSponsoredPostRequest.
  * Use `create(CreateSponsoredPostRequestSchema)` to create a new message.
  */
-export const CreateSponsoredPostRequestSchema: GenMessage<CreateSponsoredPostRequest> /*@__PURE__*/ =
+export const CreateSponsoredPostRequestSchema: GenMessage<CreateSponsoredPostRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 15);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreateSponsoredPostResponse
  */
-export type CreateSponsoredPostResponse =
-  Message<"contracts.supporting.social.v1.message.CreateSponsoredPostResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
-     */
-    item?: FeedItem | undefined;
-  };
+export type CreateSponsoredPostResponse = Message<"contracts.supporting.social.v1.message.CreateSponsoredPostResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
+   */
+  item?: FeedItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreateSponsoredPostResponse.
  * Use `create(CreateSponsoredPostResponseSchema)` to create a new message.
  */
-export const CreateSponsoredPostResponseSchema: GenMessage<CreateSponsoredPostResponse> /*@__PURE__*/ =
+export const CreateSponsoredPostResponseSchema: GenMessage<CreateSponsoredPostResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 16);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.UpdateSponsoredPostRequest
  */
-export type UpdateSponsoredPostRequest =
-  Message<"contracts.supporting.social.v1.message.UpdateSponsoredPostRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
+export type UpdateSponsoredPostRequest = Message<"contracts.supporting.social.v1.message.UpdateSponsoredPostRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
 
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.SponsoredPostInput input = 2;
-     */
-    input?: SponsoredPostInput | undefined;
-  };
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.SponsoredPostInput input = 2;
+   */
+  input?: SponsoredPostInput | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.UpdateSponsoredPostRequest.
  * Use `create(UpdateSponsoredPostRequestSchema)` to create a new message.
  */
-export const UpdateSponsoredPostRequestSchema: GenMessage<UpdateSponsoredPostRequest> /*@__PURE__*/ =
+export const UpdateSponsoredPostRequestSchema: GenMessage<UpdateSponsoredPostRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 17);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.UpdateSponsoredPostResponse
  */
-export type UpdateSponsoredPostResponse =
-  Message<"contracts.supporting.social.v1.message.UpdateSponsoredPostResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
-     */
-    item?: FeedItem | undefined;
-  };
+export type UpdateSponsoredPostResponse = Message<"contracts.supporting.social.v1.message.UpdateSponsoredPostResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
+   */
+  item?: FeedItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.UpdateSponsoredPostResponse.
  * Use `create(UpdateSponsoredPostResponseSchema)` to create a new message.
  */
-export const UpdateSponsoredPostResponseSchema: GenMessage<UpdateSponsoredPostResponse> /*@__PURE__*/ =
+export const UpdateSponsoredPostResponseSchema: GenMessage<UpdateSponsoredPostResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 18);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.EndSponsoredPostRequest
  */
-export type EndSponsoredPostRequest =
-  Message<"contracts.supporting.social.v1.message.EndSponsoredPostRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
-  };
+export type EndSponsoredPostRequest = Message<"contracts.supporting.social.v1.message.EndSponsoredPostRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.EndSponsoredPostRequest.
  * Use `create(EndSponsoredPostRequestSchema)` to create a new message.
  */
-export const EndSponsoredPostRequestSchema: GenMessage<EndSponsoredPostRequest> /*@__PURE__*/ =
+export const EndSponsoredPostRequestSchema: GenMessage<EndSponsoredPostRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 19);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.EndSponsoredPostResponse
  */
-export type EndSponsoredPostResponse =
-  Message<"contracts.supporting.social.v1.message.EndSponsoredPostResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
-     */
-    item?: FeedItem | undefined;
-  };
+export type EndSponsoredPostResponse = Message<"contracts.supporting.social.v1.message.EndSponsoredPostResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
+   */
+  item?: FeedItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.EndSponsoredPostResponse.
  * Use `create(EndSponsoredPostResponseSchema)` to create a new message.
  */
-export const EndSponsoredPostResponseSchema: GenMessage<EndSponsoredPostResponse> /*@__PURE__*/ =
+export const EndSponsoredPostResponseSchema: GenMessage<EndSponsoredPostResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 20);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListMySponsoredPostsRequest
  */
-export type ListMySponsoredPostsRequest =
-  Message<"contracts.supporting.social.v1.message.ListMySponsoredPostsRequest"> & {};
+export type ListMySponsoredPostsRequest = Message<"contracts.supporting.social.v1.message.ListMySponsoredPostsRequest"> & {
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListMySponsoredPostsRequest.
  * Use `create(ListMySponsoredPostsRequestSchema)` to create a new message.
  */
-export const ListMySponsoredPostsRequestSchema: GenMessage<ListMySponsoredPostsRequest> /*@__PURE__*/ =
+export const ListMySponsoredPostsRequestSchema: GenMessage<ListMySponsoredPostsRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 21);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListMySponsoredPostsResponse
  */
-export type ListMySponsoredPostsResponse =
-  Message<"contracts.supporting.social.v1.message.ListMySponsoredPostsResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
-     */
-    items: FeedItem[];
-  };
+export type ListMySponsoredPostsResponse = Message<"contracts.supporting.social.v1.message.ListMySponsoredPostsResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
+   */
+  items: FeedItem[];
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListMySponsoredPostsResponse.
  * Use `create(ListMySponsoredPostsResponseSchema)` to create a new message.
  */
-export const ListMySponsoredPostsResponseSchema: GenMessage<ListMySponsoredPostsResponse> /*@__PURE__*/ =
+export const ListMySponsoredPostsResponseSchema: GenMessage<ListMySponsoredPostsResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 22);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreateSponsoredImageUploadRequest
  */
-export type CreateSponsoredImageUploadRequest =
-  Message<"contracts.supporting.social.v1.message.CreateSponsoredImageUploadRequest"> & {
-    /**
-     * @generated from field: string file_name = 1;
-     */
-    fileName: string;
+export type CreateSponsoredImageUploadRequest = Message<"contracts.supporting.social.v1.message.CreateSponsoredImageUploadRequest"> & {
+  /**
+   * @generated from field: string file_name = 1;
+   */
+  fileName: string;
 
-    /**
-     * image/jpeg, image/png or image/webp
-     *
-     * @generated from field: string content_type = 2;
-     */
-    contentType: string;
-  };
+  /**
+   * image/jpeg, image/png or image/webp
+   *
+   * @generated from field: string content_type = 2;
+   */
+  contentType: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreateSponsoredImageUploadRequest.
  * Use `create(CreateSponsoredImageUploadRequestSchema)` to create a new message.
  */
-export const CreateSponsoredImageUploadRequestSchema: GenMessage<CreateSponsoredImageUploadRequest> /*@__PURE__*/ =
+export const CreateSponsoredImageUploadRequestSchema: GenMessage<CreateSponsoredImageUploadRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 23);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreateSponsoredImageUploadResponse
  */
-export type CreateSponsoredImageUploadResponse =
-  Message<"contracts.supporting.social.v1.message.CreateSponsoredImageUploadResponse"> & {
-    /**
-     * PUT the file here
-     *
-     * @generated from field: string upload_url = 1;
-     */
-    uploadUrl: string;
+export type CreateSponsoredImageUploadResponse = Message<"contracts.supporting.social.v1.message.CreateSponsoredImageUploadResponse"> & {
+  /**
+   * PUT the file here
+   *
+   * @generated from field: string upload_url = 1;
+   */
+  uploadUrl: string;
 
-    /**
-     * then use this as cover_image_url
-     *
-     * @generated from field: string public_url = 2;
-     */
-    publicUrl: string;
-  };
+  /**
+   * then use this as cover_image_url
+   *
+   * @generated from field: string public_url = 2;
+   */
+  publicUrl: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreateSponsoredImageUploadResponse.
  * Use `create(CreateSponsoredImageUploadResponseSchema)` to create a new message.
  */
-export const CreateSponsoredImageUploadResponseSchema: GenMessage<CreateSponsoredImageUploadResponse> /*@__PURE__*/ =
+export const CreateSponsoredImageUploadResponseSchema: GenMessage<CreateSponsoredImageUploadResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 24);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreatePostRequest
  */
-export type CreatePostRequest =
-  Message<"contracts.supporting.social.v1.message.CreatePostRequest"> & {
-    /**
-     * @generated from field: string caption = 1;
-     */
-    caption: string;
+export type CreatePostRequest = Message<"contracts.supporting.social.v1.message.CreatePostRequest"> & {
+  /**
+   * @generated from field: string caption = 1;
+   */
+  caption: string;
 
-    /**
-     * @generated from field: repeated string media_urls = 2;
-     */
-    mediaUrls: string[];
+  /**
+   * @generated from field: repeated string media_urls = 2;
+   */
+  mediaUrls: string[];
 
-    /**
-     * "PUBLIC", "FOLLOWERS_ONLY", "PRIVATE"
-     *
-     * @generated from field: string visibility = 3;
-     */
-    visibility: string;
-  };
+  /**
+   * "PUBLIC", "FOLLOWERS_ONLY", "PRIVATE"
+   *
+   * @generated from field: string visibility = 3;
+   */
+  visibility: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreatePostRequest.
  * Use `create(CreatePostRequestSchema)` to create a new message.
  */
-export const CreatePostRequestSchema: GenMessage<CreatePostRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  25,
-);
+export const CreatePostRequestSchema: GenMessage<CreatePostRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 25);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.CreatePostResponse
  */
-export type CreatePostResponse =
-  Message<"contracts.supporting.social.v1.message.CreatePostResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
-     */
-    item?: FeedItem | undefined;
-  };
+export type CreatePostResponse = Message<"contracts.supporting.social.v1.message.CreatePostResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
+   */
+  item?: FeedItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.CreatePostResponse.
  * Use `create(CreatePostResponseSchema)` to create a new message.
  */
-export const CreatePostResponseSchema: GenMessage<CreatePostResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  26,
-);
+export const CreatePostResponseSchema: GenMessage<CreatePostResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 26);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.DeleteFeedItemRequest
  */
-export type DeleteFeedItemRequest =
-  Message<"contracts.supporting.social.v1.message.DeleteFeedItemRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
-  };
+export type DeleteFeedItemRequest = Message<"contracts.supporting.social.v1.message.DeleteFeedItemRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.DeleteFeedItemRequest.
  * Use `create(DeleteFeedItemRequestSchema)` to create a new message.
  */
-export const DeleteFeedItemRequestSchema: GenMessage<DeleteFeedItemRequest> /*@__PURE__*/ =
+export const DeleteFeedItemRequestSchema: GenMessage<DeleteFeedItemRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 27);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.DeleteFeedItemResponse
  */
-export type DeleteFeedItemResponse =
-  Message<"contracts.supporting.social.v1.message.DeleteFeedItemResponse"> & {
-    /**
-     * @generated from field: bool success = 1;
-     */
-    success: boolean;
-  };
+export type DeleteFeedItemResponse = Message<"contracts.supporting.social.v1.message.DeleteFeedItemResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.DeleteFeedItemResponse.
  * Use `create(DeleteFeedItemResponseSchema)` to create a new message.
  */
-export const DeleteFeedItemResponseSchema: GenMessage<DeleteFeedItemResponse> /*@__PURE__*/ =
+export const DeleteFeedItemResponseSchema: GenMessage<DeleteFeedItemResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 28);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetActivityFeedRequest
  */
-export type GetActivityFeedRequest =
-  Message<"contracts.supporting.social.v1.message.GetActivityFeedRequest"> & {
-    /**
-     * @generated from field: int32 page_size = 1;
-     */
-    pageSize: number;
+export type GetActivityFeedRequest = Message<"contracts.supporting.social.v1.message.GetActivityFeedRequest"> & {
+  /**
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 2;
-     */
-    cursor: string;
+  /**
+   * @generated from field: string cursor = 2;
+   */
+  cursor: string;
 
-    /**
-     * @generated from field: string feed_mode = 3;
-     */
-    feedMode: string;
-  };
+  /**
+   * @generated from field: string feed_mode = 3;
+   */
+  feedMode: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetActivityFeedRequest.
  * Use `create(GetActivityFeedRequestSchema)` to create a new message.
  */
-export const GetActivityFeedRequestSchema: GenMessage<GetActivityFeedRequest> /*@__PURE__*/ =
+export const GetActivityFeedRequestSchema: GenMessage<GetActivityFeedRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 29);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetActivityFeedResponse
  */
-export type GetActivityFeedResponse =
-  Message<"contracts.supporting.social.v1.message.GetActivityFeedResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
-     */
-    items: FeedItem[];
+export type GetActivityFeedResponse = Message<"contracts.supporting.social.v1.message.GetActivityFeedResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
+   */
+  items: FeedItem[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
-  };
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetActivityFeedResponse.
  * Use `create(GetActivityFeedResponseSchema)` to create a new message.
  */
-export const GetActivityFeedResponseSchema: GenMessage<GetActivityFeedResponse> /*@__PURE__*/ =
+export const GetActivityFeedResponseSchema: GenMessage<GetActivityFeedResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 30);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetUserProfileFeedRequest
  */
-export type GetUserProfileFeedRequest =
-  Message<"contracts.supporting.social.v1.message.GetUserProfileFeedRequest"> & {
-    /**
-     * Bỏ trống nếu gọi cho bản thân (/me/feed)
-     *
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type GetUserProfileFeedRequest = Message<"contracts.supporting.social.v1.message.GetUserProfileFeedRequest"> & {
+  /**
+   * Bỏ trống nếu gọi cho bản thân (/me/feed)
+   *
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: int32 page_size = 2;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 3;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 3;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetUserProfileFeedRequest.
  * Use `create(GetUserProfileFeedRequestSchema)` to create a new message.
  */
-export const GetUserProfileFeedRequestSchema: GenMessage<GetUserProfileFeedRequest> /*@__PURE__*/ =
+export const GetUserProfileFeedRequestSchema: GenMessage<GetUserProfileFeedRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 31);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetUserProfileFeedResponse
  */
-export type GetUserProfileFeedResponse =
-  Message<"contracts.supporting.social.v1.message.GetUserProfileFeedResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
-     */
-    items: FeedItem[];
+export type GetUserProfileFeedResponse = Message<"contracts.supporting.social.v1.message.GetUserProfileFeedResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
+   */
+  items: FeedItem[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
-  };
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetUserProfileFeedResponse.
  * Use `create(GetUserProfileFeedResponseSchema)` to create a new message.
  */
-export const GetUserProfileFeedResponseSchema: GenMessage<GetUserProfileFeedResponse> /*@__PURE__*/ =
+export const GetUserProfileFeedResponseSchema: GenMessage<GetUserProfileFeedResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 32);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFeedItemRequest
  */
-export type GetFeedItemRequest =
-  Message<"contracts.supporting.social.v1.message.GetFeedItemRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
-  };
+export type GetFeedItemRequest = Message<"contracts.supporting.social.v1.message.GetFeedItemRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFeedItemRequest.
  * Use `create(GetFeedItemRequestSchema)` to create a new message.
  */
-export const GetFeedItemRequestSchema: GenMessage<GetFeedItemRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  33,
-);
+export const GetFeedItemRequestSchema: GenMessage<GetFeedItemRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 33);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.GetFeedItemResponse
  */
-export type GetFeedItemResponse =
-  Message<"contracts.supporting.social.v1.message.GetFeedItemResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
-     */
-    item?: FeedItem | undefined;
-  };
+export type GetFeedItemResponse = Message<"contracts.supporting.social.v1.message.GetFeedItemResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.FeedItem item = 1;
+   */
+  item?: FeedItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.GetFeedItemResponse.
  * Use `create(GetFeedItemResponseSchema)` to create a new message.
  */
-export const GetFeedItemResponseSchema: GenMessage<GetFeedItemResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  34,
-);
+export const GetFeedItemResponseSchema: GenMessage<GetFeedItemResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 34);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ReactTargetRequest
  */
-export type ReactTargetRequest =
-  Message<"contracts.supporting.social.v1.message.ReactTargetRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
+export type ReactTargetRequest = Message<"contracts.supporting.social.v1.message.ReactTargetRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
 
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.ReactionType reaction_type = 2;
-     */
-    reactionType: ReactionType;
-  };
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.ReactionType reaction_type = 2;
+   */
+  reactionType: ReactionType;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ReactTargetRequest.
  * Use `create(ReactTargetRequestSchema)` to create a new message.
  */
-export const ReactTargetRequestSchema: GenMessage<ReactTargetRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  35,
-);
+export const ReactTargetRequestSchema: GenMessage<ReactTargetRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 35);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ReactTargetResponse
  */
-export type ReactTargetResponse =
-  Message<"contracts.supporting.social.v1.message.ReactTargetResponse"> & {
-    /**
-     * @generated from field: bool success = 1;
-     */
-    success: boolean;
+export type ReactTargetResponse = Message<"contracts.supporting.social.v1.message.ReactTargetResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
 
-    /**
-     * Rỗng nếu vừa toggle hủy
-     *
-     * @generated from field: string current_reaction = 2;
-     */
-    currentReaction: string;
+  /**
+   * Rỗng nếu vừa toggle hủy
+   *
+   * @generated from field: string current_reaction = 2;
+   */
+  currentReaction: string;
 
-    /**
-     * @generated from field: int32 reaction_count = 3;
-     */
-    reactionCount: number;
-  };
+  /**
+   * @generated from field: int32 reaction_count = 3;
+   */
+  reactionCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ReactTargetResponse.
  * Use `create(ReactTargetResponseSchema)` to create a new message.
  */
-export const ReactTargetResponseSchema: GenMessage<ReactTargetResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  36,
-);
+export const ReactTargetResponseSchema: GenMessage<ReactTargetResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 36);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ReactionItem
@@ -1105,50 +1037,46 @@ export type ReactionItem = Message<"contracts.supporting.social.v1.message.React
  * Describes the message contracts.supporting.social.v1.message.ReactionItem.
  * Use `create(ReactionItemSchema)` to create a new message.
  */
-export const ReactionItemSchema: GenMessage<ReactionItem> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  37,
-);
+export const ReactionItemSchema: GenMessage<ReactionItem> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 37);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListReactionsRequest
  */
-export type ListReactionsRequest =
-  Message<"contracts.supporting.social.v1.message.ListReactionsRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
-  };
+export type ListReactionsRequest = Message<"contracts.supporting.social.v1.message.ListReactionsRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListReactionsRequest.
  * Use `create(ListReactionsRequestSchema)` to create a new message.
  */
-export const ListReactionsRequestSchema: GenMessage<ListReactionsRequest> /*@__PURE__*/ =
+export const ListReactionsRequestSchema: GenMessage<ListReactionsRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 38);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListReactionsResponse
  */
-export type ListReactionsResponse =
-  Message<"contracts.supporting.social.v1.message.ListReactionsResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.ReactionItem reactions = 1;
-     */
-    reactions: ReactionItem[];
+export type ListReactionsResponse = Message<"contracts.supporting.social.v1.message.ListReactionsResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.ReactionItem reactions = 1;
+   */
+  reactions: ReactionItem[];
 
-    /**
-     * @generated from field: int32 total_count = 2;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 2;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListReactionsResponse.
  * Use `create(ListReactionsResponseSchema)` to create a new message.
  */
-export const ListReactionsResponseSchema: GenMessage<ListReactionsResponse> /*@__PURE__*/ =
+export const ListReactionsResponseSchema: GenMessage<ListReactionsResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 39);
 
 /**
@@ -1200,344 +1128,315 @@ export type CommentItem = Message<"contracts.supporting.social.v1.message.Commen
  * Describes the message contracts.supporting.social.v1.message.CommentItem.
  * Use `create(CommentItemSchema)` to create a new message.
  */
-export const CommentItemSchema: GenMessage<CommentItem> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  40,
-);
+export const CommentItemSchema: GenMessage<CommentItem> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 40);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.AddCommentRequest
  */
-export type AddCommentRequest =
-  Message<"contracts.supporting.social.v1.message.AddCommentRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
+export type AddCommentRequest = Message<"contracts.supporting.social.v1.message.AddCommentRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
 
-    /**
-     * @generated from field: string content = 2;
-     */
-    content: string;
+  /**
+   * @generated from field: string content = 2;
+   */
+  content: string;
 
-    /**
-     * @generated from field: optional string parent_id = 3;
-     */
-    parentId?: string | undefined;
-  };
+  /**
+   * @generated from field: optional string parent_id = 3;
+   */
+  parentId?: string | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.AddCommentRequest.
  * Use `create(AddCommentRequestSchema)` to create a new message.
  */
-export const AddCommentRequestSchema: GenMessage<AddCommentRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  41,
-);
+export const AddCommentRequestSchema: GenMessage<AddCommentRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 41);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.AddCommentResponse
  */
-export type AddCommentResponse =
-  Message<"contracts.supporting.social.v1.message.AddCommentResponse"> & {
-    /**
-     * @generated from field: contracts.supporting.social.v1.message.CommentItem comment = 1;
-     */
-    comment?: CommentItem | undefined;
-  };
+export type AddCommentResponse = Message<"contracts.supporting.social.v1.message.AddCommentResponse"> & {
+  /**
+   * @generated from field: contracts.supporting.social.v1.message.CommentItem comment = 1;
+   */
+  comment?: CommentItem | undefined;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.AddCommentResponse.
  * Use `create(AddCommentResponseSchema)` to create a new message.
  */
-export const AddCommentResponseSchema: GenMessage<AddCommentResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  42,
-);
+export const AddCommentResponseSchema: GenMessage<AddCommentResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 42);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListCommentsRequest
  */
-export type ListCommentsRequest =
-  Message<"contracts.supporting.social.v1.message.ListCommentsRequest"> & {
-    /**
-     * @generated from field: string feed_item_id = 1;
-     */
-    feedItemId: string;
+export type ListCommentsRequest = Message<"contracts.supporting.social.v1.message.ListCommentsRequest"> & {
+  /**
+   * @generated from field: string feed_item_id = 1;
+   */
+  feedItemId: string;
 
-    /**
-     * @generated from field: int32 page_size = 2;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 3;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 3;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListCommentsRequest.
  * Use `create(ListCommentsRequestSchema)` to create a new message.
  */
-export const ListCommentsRequestSchema: GenMessage<ListCommentsRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  43,
-);
+export const ListCommentsRequestSchema: GenMessage<ListCommentsRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 43);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.ListCommentsResponse
  */
-export type ListCommentsResponse =
-  Message<"contracts.supporting.social.v1.message.ListCommentsResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.CommentItem comments = 1;
-     */
-    comments: CommentItem[];
+export type ListCommentsResponse = Message<"contracts.supporting.social.v1.message.ListCommentsResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.CommentItem comments = 1;
+   */
+  comments: CommentItem[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
 
-    /**
-     * @generated from field: int32 total_count = 3;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.ListCommentsResponse.
  * Use `create(ListCommentsResponseSchema)` to create a new message.
  */
-export const ListCommentsResponseSchema: GenMessage<ListCommentsResponse> /*@__PURE__*/ =
+export const ListCommentsResponseSchema: GenMessage<ListCommentsResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 44);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.DeleteCommentRequest
  */
-export type DeleteCommentRequest =
-  Message<"contracts.supporting.social.v1.message.DeleteCommentRequest"> & {
-    /**
-     * @generated from field: string comment_id = 1;
-     */
-    commentId: string;
-  };
+export type DeleteCommentRequest = Message<"contracts.supporting.social.v1.message.DeleteCommentRequest"> & {
+  /**
+   * @generated from field: string comment_id = 1;
+   */
+  commentId: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.DeleteCommentRequest.
  * Use `create(DeleteCommentRequestSchema)` to create a new message.
  */
-export const DeleteCommentRequestSchema: GenMessage<DeleteCommentRequest> /*@__PURE__*/ =
+export const DeleteCommentRequestSchema: GenMessage<DeleteCommentRequest> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 45);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.DeleteCommentResponse
  */
-export type DeleteCommentResponse =
-  Message<"contracts.supporting.social.v1.message.DeleteCommentResponse"> & {
-    /**
-     * @generated from field: bool success = 1;
-     */
-    success: boolean;
-  };
+export type DeleteCommentResponse = Message<"contracts.supporting.social.v1.message.DeleteCommentResponse"> & {
+  /**
+   * @generated from field: bool success = 1;
+   */
+  success: boolean;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.DeleteCommentResponse.
  * Use `create(DeleteCommentResponseSchema)` to create a new message.
  */
-export const DeleteCommentResponseSchema: GenMessage<DeleteCommentResponse> /*@__PURE__*/ =
+export const DeleteCommentResponseSchema: GenMessage<DeleteCommentResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_message_social_messages, 46);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.SearchUsersRequest
  */
-export type SearchUsersRequest =
-  Message<"contracts.supporting.social.v1.message.SearchUsersRequest"> & {
-    /**
-     * Từ khóa tìm kiếm theo họ tên
-     *
-     * @generated from field: string query = 1;
-     */
-    query: string;
+export type SearchUsersRequest = Message<"contracts.supporting.social.v1.message.SearchUsersRequest"> & {
+  /**
+   * Từ khóa tìm kiếm theo họ tên
+   *
+   * @generated from field: string query = 1;
+   */
+  query: string;
 
-    /**
-     * Lọc theo vai trò: "user", "brand" (để trống để lấy cả hai; KHÔNG hỗ trợ "admin")
-     *
-     * @generated from field: string role = 2;
-     */
-    role: string;
+  /**
+   * Lọc theo vai trò: "user", "brand" (để trống để lấy cả hai; KHÔNG hỗ trợ "admin")
+   *
+   * @generated from field: string role = 2;
+   */
+  role: string;
 
-    /**
-     * @generated from field: int32 page_size = 3;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 3;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 4;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 4;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SearchUsersRequest.
  * Use `create(SearchUsersRequestSchema)` to create a new message.
  */
-export const SearchUsersRequestSchema: GenMessage<SearchUsersRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  47,
-);
+export const SearchUsersRequestSchema: GenMessage<SearchUsersRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 47);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.DiscoverUserItem
  */
-export type DiscoverUserItem =
-  Message<"contracts.supporting.social.v1.message.DiscoverUserItem"> & {
-    /**
-     * @generated from field: string user_id = 1;
-     */
-    userId: string;
+export type DiscoverUserItem = Message<"contracts.supporting.social.v1.message.DiscoverUserItem"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
 
-    /**
-     * @generated from field: string full_name = 2;
-     */
-    fullName: string;
+  /**
+   * @generated from field: string full_name = 2;
+   */
+  fullName: string;
 
-    /**
-     * @generated from field: string avatar_url = 3;
-     */
-    avatarUrl: string;
+  /**
+   * @generated from field: string avatar_url = 3;
+   */
+  avatarUrl: string;
 
-    /**
-     * @generated from field: string role = 4;
-     */
-    role: string;
+  /**
+   * @generated from field: string role = 4;
+   */
+  role: string;
 
-    /**
-     * @generated from field: bool is_following = 5;
-     */
-    isFollowing: boolean;
+  /**
+   * @generated from field: bool is_following = 5;
+   */
+  isFollowing: boolean;
 
-    /**
-     * @generated from field: int32 follower_count = 6;
-     */
-    followerCount: number;
-  };
+  /**
+   * @generated from field: int32 follower_count = 6;
+   */
+  followerCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.DiscoverUserItem.
  * Use `create(DiscoverUserItemSchema)` to create a new message.
  */
-export const DiscoverUserItemSchema: GenMessage<DiscoverUserItem> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  48,
-);
+export const DiscoverUserItemSchema: GenMessage<DiscoverUserItem> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 48);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.SearchUsersResponse
  */
-export type SearchUsersResponse =
-  Message<"contracts.supporting.social.v1.message.SearchUsersResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.DiscoverUserItem users = 1;
-     */
-    users: DiscoverUserItem[];
+export type SearchUsersResponse = Message<"contracts.supporting.social.v1.message.SearchUsersResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.DiscoverUserItem users = 1;
+   */
+  users: DiscoverUserItem[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
 
-    /**
-     * @generated from field: int32 total_count = 3;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SearchUsersResponse.
  * Use `create(SearchUsersResponseSchema)` to create a new message.
  */
-export const SearchUsersResponseSchema: GenMessage<SearchUsersResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  49,
-);
+export const SearchUsersResponseSchema: GenMessage<SearchUsersResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 49);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.SearchPostsRequest
  */
-export type SearchPostsRequest =
-  Message<"contracts.supporting.social.v1.message.SearchPostsRequest"> & {
-    /**
-     * Từ khóa tìm kiếm trong caption
-     *
-     * @generated from field: string query = 1;
-     */
-    query: string;
+export type SearchPostsRequest = Message<"contracts.supporting.social.v1.message.SearchPostsRequest"> & {
+  /**
+   * Từ khóa tìm kiếm trong caption
+   *
+   * @generated from field: string query = 1;
+   */
+  query: string;
 
-    /**
-     * Lọc theo tác giả cụ thể (bỏ trống để tìm kiếm toàn mạng xã hội)
-     *
-     * @generated from field: optional string user_id = 2;
-     */
-    userId?: string | undefined;
+  /**
+   * Lọc theo tác giả cụ thể (bỏ trống để tìm kiếm toàn mạng xã hội)
+   *
+   * @generated from field: optional string user_id = 2;
+   */
+  userId?: string | undefined;
 
-    /**
-     * Lọc theo loại bài: FEED_ITEM_TYPE_UNSPECIFIED (tất cả), FEED_ITEM_TYPE_POST, FEED_ITEM_TYPE_WORKOUT_ACTIVITY
-     *
-     * @generated from field: contracts.supporting.social.v1.message.FeedItemType item_type = 3;
-     */
-    itemType: FeedItemType;
+  /**
+   * Lọc theo loại bài: FEED_ITEM_TYPE_UNSPECIFIED (tất cả), FEED_ITEM_TYPE_POST, FEED_ITEM_TYPE_WORKOUT_ACTIVITY
+   *
+   * @generated from field: contracts.supporting.social.v1.message.FeedItemType item_type = 3;
+   */
+  itemType: FeedItemType;
 
-    /**
-     * @generated from field: int32 page_size = 4;
-     */
-    pageSize: number;
+  /**
+   * @generated from field: int32 page_size = 4;
+   */
+  pageSize: number;
 
-    /**
-     * @generated from field: string cursor = 5;
-     */
-    cursor: string;
-  };
+  /**
+   * @generated from field: string cursor = 5;
+   */
+  cursor: string;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SearchPostsRequest.
  * Use `create(SearchPostsRequestSchema)` to create a new message.
  */
-export const SearchPostsRequestSchema: GenMessage<SearchPostsRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  50,
-);
+export const SearchPostsRequestSchema: GenMessage<SearchPostsRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 50);
 
 /**
  * @generated from message contracts.supporting.social.v1.message.SearchPostsResponse
  */
-export type SearchPostsResponse =
-  Message<"contracts.supporting.social.v1.message.SearchPostsResponse"> & {
-    /**
-     * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
-     */
-    items: FeedItem[];
+export type SearchPostsResponse = Message<"contracts.supporting.social.v1.message.SearchPostsResponse"> & {
+  /**
+   * @generated from field: repeated contracts.supporting.social.v1.message.FeedItem items = 1;
+   */
+  items: FeedItem[];
 
-    /**
-     * @generated from field: string next_cursor = 2;
-     */
-    nextCursor: string;
+  /**
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
 
-    /**
-     * @generated from field: int32 total_count = 3;
-     */
-    totalCount: number;
-  };
+  /**
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
 
 /**
  * Describes the message contracts.supporting.social.v1.message.SearchPostsResponse.
  * Use `create(SearchPostsResponseSchema)` to create a new message.
  */
-export const SearchPostsResponseSchema: GenMessage<SearchPostsResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  51,
-);
+export const SearchPostsResponseSchema: GenMessage<SearchPostsResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_message_social_messages, 51);
 
 /**
  * @generated from enum contracts.supporting.social.v1.message.ReactionType
@@ -1572,10 +1471,8 @@ export enum ReactionType {
 /**
  * Describes the enum contracts.supporting.social.v1.message.ReactionType.
  */
-export const ReactionTypeSchema: GenEnum<ReactionType> /*@__PURE__*/ = enumDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  0,
-);
+export const ReactionTypeSchema: GenEnum<ReactionType> = /*@__PURE__*/
+  enumDesc(file_contracts_supporting_social_v1_message_social_messages, 0);
 
 /**
  * @generated from enum contracts.supporting.social.v1.message.FeedItemType
@@ -1607,7 +1504,5 @@ export enum FeedItemType {
 /**
  * Describes the enum contracts.supporting.social.v1.message.FeedItemType.
  */
-export const FeedItemTypeSchema: GenEnum<FeedItemType> /*@__PURE__*/ = enumDesc(
-  file_contracts_supporting_social_v1_message_social_messages,
-  1,
-);
+export const FeedItemTypeSchema: GenEnum<FeedItemType> = /*@__PURE__*/
+  enumDesc(file_contracts_supporting_social_v1_message_social_messages, 1);

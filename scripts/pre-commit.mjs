@@ -127,8 +127,8 @@ function runLint(changedFiles) {
   }
 
   const res = spawnSync(
-    "npx",
-    ["--no-install", "oxlint", "-f", "agent", "--nextjs-plugin", "--quiet", ...targetArgs],
+    "pnpm",
+    ["exec", "oxlint", "-f", "agent", "--nextjs-plugin", "--quiet", ...targetArgs],
     {
       shell: true,
       cwd: CWD,
@@ -234,7 +234,7 @@ function runTest(changedFiles) {
     }
   } catch {}
 
-  const res = spawnSync("npx", ["--no-install", "vitest", ...testArgs], {
+  const res = spawnSync("pnpm", ["exec", "vitest", ...testArgs], {
     shell: true,
     cwd: CWD,
     encoding: "utf-8",
@@ -327,7 +327,7 @@ function runTypecheck(changedFiles) {
     }
   }
 
-  const res = spawnSync("npx", ["--no-install", "tsc", "--noEmit", "--pretty", "false"], {
+  const res = spawnSync("pnpm", ["exec", "tsc", "--noEmit", "--pretty", "false"], {
     shell: true,
     cwd: CWD,
     encoding: "utf-8",
@@ -349,6 +349,39 @@ function runTypecheck(changedFiles) {
   }
 
   printPass("type-check", Date.now() - start);
+}
+
+function runMobileChecks(changedFiles) {
+  const affectsMobile =
+    isAll ||
+    changedFiles.some(
+      (file) =>
+        file.startsWith("apps/mobile/") ||
+        file.startsWith("src/shared/api/gen/") ||
+        file.startsWith("tests/mobile/") ||
+        [
+          "scripts/audit-mobile.mjs",
+          "scripts/check-mobile-release.py",
+          "scripts/check-android-artifact.py",
+          "scripts/run-mobile-native-check.py",
+        ].includes(file) ||
+        ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(file),
+    );
+  if (!affectsMobile) return;
+  const commands = [
+    ["node", ["scripts/audit-mobile.mjs"]],
+    ["pnpm", ["--filter", "@fitai/mobile", "typecheck"]],
+    ["python", ["-m", "unittest", "discover", "-s", "tests/mobile", "-p", "test_*.py"]],
+    ["pnpm", ["--filter", "@fitai/mobile", "export:android"]],
+  ];
+  for (const [command, args] of commands) {
+    const start = Date.now();
+    const result = spawnSync(command, args, { shell: true, cwd: CWD, encoding: "utf8" });
+    if (result.status !== 0) {
+      printFailAndExit("mobile", cleanAnsi((result.stdout || "") + (result.stderr || "")));
+    }
+    printPass(`mobile: ${args.join(" ")}`, Date.now() - start);
+  }
 }
 
 // 4. BUILD STEP (Runs only when production app files or build configs change)
@@ -387,7 +420,7 @@ function runBuild(changedFiles) {
   }
 
   // 2. Run next build
-  const res = spawnSync("npx", ["--no-install", "next", "build"], {
+  const res = spawnSync("pnpm", ["exec", "next", "build"], {
     shell: true,
     cwd: CWD,
     encoding: "utf-8",
@@ -430,6 +463,7 @@ function main() {
   runLint(changedFiles);
   runTest(changedFiles);
   runTypecheck(changedFiles);
+  runMobileChecks(changedFiles);
   runBuild(changedFiles);
 
   const totalTime = ((Date.now() - totalStart) / 1000).toFixed(1);

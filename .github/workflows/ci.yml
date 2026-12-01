@@ -3,18 +3,8 @@ name: CI Pipeline
 on:
   push:
     branches: [main, master, dev]
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
-      - ".gitignore"
-      - ".gitattributes"
   pull_request:
     branches: [main, master, dev]
-    paths-ignore:
-      - "**/*.md"
-      - "docs/**"
-      - ".gitignore"
-      - ".gitattributes"
   workflow_dispatch:
 
 concurrency:
@@ -22,6 +12,47 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: frontend
+          persist-credentials: false
+      - id: pin
+        working-directory: frontend
+        run: node -e 'const fs = require("fs"); const p = JSON.parse(fs.readFileSync("contracts.lock.json", "utf8")); fs.appendFileSync(process.env.GITHUB_OUTPUT, `repository=${p.repository}\nrevision=${p.revision}\n`);'
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.revision }}
+          path: backend
+          token: ${{ secrets.CONTRACTS_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+          package_json_file: frontend/package.json
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - working-directory: frontend
+        run: pnpm install --frozen-lockfile
+      - working-directory: frontend
+        run: pnpm proto:check
+        env:
+          FITAI_BACKEND_DIR: ${{ github.workspace }}/backend
+
+  mobile:
+    uses: ./.github/workflows/mobile.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
   lint-and-typecheck:
     name: Lint & Typecheck
     runs-on: ubuntu-latest
@@ -116,7 +147,7 @@ jobs:
 
   ci-status:
     name: CI Status
-    needs: [lint-and-typecheck, unit-test, build]
+    needs: [lint-and-typecheck, unit-test, build, mobile, contracts]
     if: always()
     runs-on: ubuntu-latest
     steps:
@@ -124,7 +155,9 @@ jobs:
         run: |
           if [ "${{ needs.lint-and-typecheck.result }}" != "success" ] || \
              [ "${{ needs.unit-test.result }}" != "success" ] || \
-             [ "${{ needs.build.result }}" != "success" ]; then
+             [ "${{ needs.build.result }}" != "success" ] || \
+             [ "${{ needs.mobile.result }}" != "success" ] || \
+             [ "${{ needs.contracts.result }}" != "success" ]; then
             echo "One or more CI jobs failed."
             exit 1
           fi

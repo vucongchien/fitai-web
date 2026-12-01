@@ -2,20 +2,17 @@
 // @generated from file contracts/core/solo_match/v1/event/solo_match_started.proto (package contracts.core.solo_match.v1.event, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/core/solo_match/v1/event/solo_match_started.proto.
  */
-export const file_contracts_core_solo_match_v1_event_solo_match_started: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjtjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50L3NvbG9fbWF0Y2hfc3RhcnRlZC5wcm90bxIiY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5ldmVudCLlAQoQU29sb01hdGNoU3RhcnRlZBIQCghtYXRjaF9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIVCg1leGVyY2lzZV9uYW1lGAMgASgJEhYKDmNoYWxsZW5nZV90eXBlGAQgASgJEhIKCnBsYXllcjFfaWQYBSABKAkSEgoKcGxheWVyMl9pZBgGIAEoCRITCgtib3RfdXNlcl9pZBgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZzb3VyY2UYCSABKAlCalpoZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50O3NvbG9tYXRjaHYxZXZlbnRiBnByb3RvMw",
-    [file_google_protobuf_timestamp],
-  );
+export const file_contracts_core_solo_match_v1_event_solo_match_started: GenFile = /*@__PURE__*/
+  fileDesc("Cjtjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50L3NvbG9fbWF0Y2hfc3RhcnRlZC5wcm90bxIiY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5ldmVudCLlAQoQU29sb01hdGNoU3RhcnRlZBIQCghtYXRjaF9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIVCg1leGVyY2lzZV9uYW1lGAMgASgJEhYKDmNoYWxsZW5nZV90eXBlGAQgASgJEhIKCnBsYXllcjFfaWQYBSABKAkSEgoKcGxheWVyMl9pZBgGIAEoCRITCgtib3RfdXNlcl9pZBgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZzb3VyY2UYCSABKAlCalpoZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50O3NvbG9tYXRjaHYxZXZlbnRiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.core.solo_match.v1.event.SoloMatchStarted
@@ -73,7 +70,5 @@ export type SoloMatchStarted = Message<"contracts.core.solo_match.v1.event.SoloM
  * Describes the message contracts.core.solo_match.v1.event.SoloMatchStarted.
  * Use `create(SoloMatchStartedSchema)` to create a new message.
  */
-export const SoloMatchStartedSchema: GenMessage<SoloMatchStarted> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_event_solo_match_started,
-  0,
-);
+export const SoloMatchStartedSchema: GenMessage<SoloMatchStarted> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_event_solo_match_started, 0);

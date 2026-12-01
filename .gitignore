@@ -62,6 +62,7 @@ skills-lock.json
 # SEO / AEO / GEO benchmark reports
 /reports/
 /.stitch/
+__pycache__/
 
 # Local camera-AI training data and model experiments: too large for git
 /datasets/

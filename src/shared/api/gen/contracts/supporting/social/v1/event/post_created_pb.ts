@@ -2,20 +2,17 @@
 // @generated from file contracts/supporting/social/v1/event/post_created.proto (package contracts.supporting.social.v1.event, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/supporting/social/v1/event/post_created.proto.
  */
-export const file_contracts_supporting_social_v1_event_post_created: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjdjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9jcmVhdGVkLnByb3RvEiRjb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEuZXZlbnQimAEKC1Bvc3RDcmVhdGVkEg8KB3Bvc3RfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIPCgdjb250ZW50GAMgASgJEhIKCm1lZGlhX3VybHMYBCADKAkSEgoKdmlzaWJpbGl0eRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEJpWmdnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9zdXBwb3J0aW5nL3NvY2lhbC92MS9ldmVudDtzb2NpYWx2MWV2ZW50YgZwcm90bzM",
-    [file_google_protobuf_timestamp],
-  );
+export const file_contracts_supporting_social_v1_event_post_created: GenFile = /*@__PURE__*/
+  fileDesc("Cjdjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9jcmVhdGVkLnByb3RvEiRjb250cmFjdHMuc3VwcG9ydGluZy5zb2NpYWwudjEuZXZlbnQimAEKC1Bvc3RDcmVhdGVkEg8KB3Bvc3RfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIPCgdjb250ZW50GAMgASgJEhIKCm1lZGlhX3VybHMYBCADKAkSEgoKdmlzaWJpbGl0eRgFIAEoCRIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEJpWmdnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9zdXBwb3J0aW5nL3NvY2lhbC92MS9ldmVudDtzb2NpYWx2MWV2ZW50YgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.supporting.social.v1.event.PostCreated
@@ -56,7 +53,5 @@ export type PostCreated = Message<"contracts.supporting.social.v1.event.PostCrea
  * Describes the message contracts.supporting.social.v1.event.PostCreated.
  * Use `create(PostCreatedSchema)` to create a new message.
  */
-export const PostCreatedSchema: GenMessage<PostCreated> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_event_post_created,
-  0,
-);
+export const PostCreatedSchema: GenMessage<PostCreated> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_event_post_created, 0);

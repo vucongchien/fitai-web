@@ -7,6 +7,7 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      "@fitai/contracts": fileURLToPath(new URL("src/shared/api/gen", import.meta.url)),
       "@": fileURLToPath(new URL("src", import.meta.url)),
       react: fileURLToPath(new URL("node_modules/react", import.meta.url)),
       "react-dom": fileURLToPath(new URL("node_modules/react-dom", import.meta.url)),
@@ -49,9 +50,7 @@ export default defineConfig({
         "src/app/api/**",
       ],
       thresholds: {
-        // Baseline for the testable surface (UI + domain logic) after excluding
-        // Workers, proto-gen, server infra, and browser-native-API files.
-        // Increase incrementally as more tests are added.
+        // Coverage baseline excludes generated files and platform-only adapters.
         lines: 30,
         functions: 28,
         branches: 28,
