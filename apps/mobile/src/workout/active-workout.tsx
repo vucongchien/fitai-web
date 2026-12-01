@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 
 import { useAuth, useClients } from "../auth/provider";
-import { Action, Body, ErrorMessage, Loading } from "../ui/primitives";
+import { Action, ErrorMessage, Loading } from "../ui/primitives";
 
 export function ActiveWorkout() {
   const clients = useClients();
@@ -27,7 +27,7 @@ export function ActiveWorkout() {
       </>
     );
   const session = active.data.session;
-  if (!session) return <Body>You have no running workout.</Body>;
+  if (!session) return null;
   return (
     <Action
       title="Resume running workout"

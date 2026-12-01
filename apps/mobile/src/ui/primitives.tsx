@@ -14,7 +14,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export const colors = {
-  paper: "#F7F8F6",
+  paper: "#FFFFFF",
   surface: "#FFFFFF",
   ink: "#101214",
   muted: "#50565C",
@@ -108,48 +108,64 @@ export function Action({
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function Field({
+  label,
+  trailing,
+  ...props
+}: TextInputProps & { label: string; trailing?: ReactNode }) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <TextInput
-        {...props}
-        accessibilityLabel={label}
-        placeholderTextColor={colors.muted}
-        selectionColor={colors.blue}
-        style={styles.input}
-      />
+      <View style={{ position: "relative" }}>
+        <TextInput
+          {...props}
+          accessibilityLabel={label}
+          placeholderTextColor={colors.muted}
+          selectionColor={colors.blue}
+          style={[styles.input, trailing ? { paddingRight: 60 } : undefined]}
+        />
+        {trailing ? (
+          <View style={{ position: "absolute", right: 2, top: 2 }}>{trailing}</View>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
-  content: { padding: 20, gap: 20, paddingBottom: 36 },
+  content: {
+    padding: 20,
+    gap: 20,
+    paddingBottom: 36,
+    width: "100%",
+    maxWidth: 640,
+    alignSelf: "center",
+  },
   section: { gap: 20 },
   title: {
     color: colors.ink,
     fontFamily: fonts.display,
-    fontSize: 36,
+    fontSize: 30,
     fontWeight: "700",
-    letterSpacing: -1,
-    lineHeight: 38,
+    letterSpacing: -0.8,
+    lineHeight: 36,
   },
-  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
   error: { color: colors.danger, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
   loading: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 16 },
   button: {
     backgroundColor: colors.blue,
-    minHeight: 56,
-    borderRadius: 10,
+    minHeight: 48,
+    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
-    padding: 14,
+    padding: 12,
   },
   pressed: { opacity: 0.85 },
   disabled: { backgroundColor: colors.muted },
   disabledSecondary: { backgroundColor: "#C9CDD1" },
-  secondaryButton: { backgroundColor: "#ECEEF0" },
+  secondaryButton: { backgroundColor: "#F3F4F6", borderWidth: 1, borderColor: colors.border },
   secondaryButtonText: { color: colors.ink },
   dangerButton: { backgroundColor: colors.danger },
   buttonText: {
@@ -173,5 +189,11 @@ export const styles = StyleSheet.create({
     fontFamily: fonts.body,
   },
   row: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 18, gap: 8 },
-  rowTitle: { color: colors.ink, fontFamily: fonts.display, fontWeight: "700", fontSize: 21 },
+  rowTitle: {
+    color: colors.ink,
+    fontFamily: fonts.body,
+    fontWeight: "600",
+    fontSize: 18,
+    lineHeight: 24,
+  },
 });

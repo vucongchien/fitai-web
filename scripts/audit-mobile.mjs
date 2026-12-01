@@ -43,6 +43,17 @@ function visitFile(file) {
         errors.push(`${path.relative(root, file)}: dynamic dependency cannot be audited`);
       } else {
         const specifier = dependency.text;
+        if (specifier.startsWith(".") && specifier.endsWith(".png")) {
+          const asset = path.resolve(path.dirname(file), specifier);
+          if (
+            !fs.existsSync(asset) ||
+            !fs.statSync(asset).isFile() ||
+            !inside(fs.realpathSync(asset), fs.realpathSync(path.join(app, "assets")))
+          ) {
+            errors.push(`${path.relative(root, file)}: nonportable or missing asset ${specifier}`);
+          }
+          return;
+        }
         if (forbidden.test(specifier))
           errors.push(`${path.relative(root, file)}: forbidden dependency ${specifier}`);
         const resolved = ts.resolveModuleName(

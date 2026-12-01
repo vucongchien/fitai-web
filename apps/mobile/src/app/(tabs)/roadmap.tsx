@@ -8,10 +8,10 @@ import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { optionalResult } from "../api/read-result";
-import { useAuth, useClients } from "../auth/provider";
-import { Prescription } from "../profile/prescription";
-import { Action, Body, ErrorMessage, Loading, styles } from "../ui/primitives";
+import { optionalResult } from "../../api/read-result";
+import { useAuth, useClients } from "../../auth/provider";
+import { Prescription } from "../../profile/prescription";
+import { Action, Body, ErrorMessage, Loading, styles } from "../../ui/primitives";
 
 export default function RoadmapScreen() {
   const clients = useClients();
@@ -33,9 +33,9 @@ export default function RoadmapScreen() {
         keyExtractor={({ session }) => session.sessionPlanId}
         contentContainerStyle={styles.content}
         ListHeaderComponent={
-          <>
+          <View style={styles.section}>
             <Text accessibilityRole="header" style={styles.title}>
-              Your training plan
+              Workout
             </Text>
             <Action
               title="Schedule preferences & check-in"
@@ -61,7 +61,7 @@ export default function RoadmapScreen() {
                   : "Your coach plan is not ready yet. Check its status from home."}
               </Body>
             )}
-          </>
+          </View>
         }
         ListEmptyComponent={
           !plan.isPending && !plan.isError && plan.data?.roadmap ? (

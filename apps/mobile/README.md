@@ -15,7 +15,7 @@ pnpm test:mobile
 pnpm --filter @fitai/mobile export:android
 ```
 
-Native modules require a development build; Expo Go cannot run this application. Configure the public RPC origin with a trusted HTTPS certificate and HTTP/2. The app rejects plaintext endpoints. The prepared VPS TLS configuration has not been deployed.
+Native modules require a development build; Expo Go cannot run this application. Configure the public RPC origin with a trusted HTTPS certificate and HTTP/2. The app rejects plaintext endpoints. The VPS HTTPS edge is deployed; the updated Core/gateway rollout is still separate work documented in the acceptance status.
 
 ```sh
 APP_VARIANT=development pnpm --filter @fitai/mobile exec expo prebuild --platform android --no-install
@@ -64,4 +64,4 @@ Before building a normal variant, unset `FITAI_E2E_CA`, set the intended `APP_VA
 
 For local UI checks, `FITAI_E2E_UI=1` uses the normal app router inside the isolated e2e package, with the same loopback-only CA. The fixture provides a synthetic seeded profile for onboarding. This UI-test APK is separate from the native transport harness expected by `--variant e2e`; it is not a distribution artifact. Unset both `FITAI_E2E_UI` and `FITAI_E2E_CA` for normal builds.
 
-The Android UI reuses the web's Anybody/Atkinson fonts and design colors. The 30 MB initial-download target is advisory; implementation speed, straightforward code and working client features take priority over size-specific optimizations.
+The Android UI reuses the web's Anybody/Atkinson fonts, design colors, mascot and Lucide icons. Native tabs replace the Home button menu; see [UI alignment and local verification limits](../../docs/MOBILE_UI_ALIGNMENT.md). The 30 MB initial-download target is advisory; implementation speed, straightforward code and working client features take priority over size-specific optimizations.

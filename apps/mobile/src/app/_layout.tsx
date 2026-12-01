@@ -4,6 +4,7 @@ import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 
 import { AuthProvider, useAuth } from "../auth/provider";
+import { Brand, HeaderActions } from "../ui/navigation";
 import { colors, fonts } from "../ui/primitives";
 
 function Routes() {
@@ -12,21 +13,25 @@ function Routes() {
     <Stack
       screenOptions={{
         headerTintColor: colors.ink,
-        headerStyle: { backgroundColor: colors.paper },
+        headerStyle: { backgroundColor: colors.surface },
+        headerShadowVisible: false,
         headerTitleStyle: { fontFamily: fonts.display, fontSize: 20, fontWeight: "700" },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "FITAI" }} />
+      <Stack.Protected guard={status !== "signed-in"}>
+        <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+      </Stack.Protected>
       <Stack.Protected guard={status === "signed-in"}>
+        <Stack.Screen
+          name="(tabs)"
+          options={{ headerTitle: () => <Brand />, headerRight: () => <HeaderActions /> }}
+        />
         <Stack.Screen name="onboarding" options={{ title: "Set up your coach" }} />
-        <Stack.Screen name="roadmap" options={{ title: "Training plan" }} />
         <Stack.Screen name="schedule" options={{ title: "Your schedule" }} />
         <Stack.Screen name="plan/[planId]" options={{ title: "Planned session" }} />
-        <Stack.Screen name="nutrition" options={{ title: "Nutrition" }} />
         <Stack.Screen name="nutrition-history" options={{ title: "Meal history" }} />
         <Stack.Screen name="nutrition-preferences" options={{ title: "Food preferences" }} />
         <Stack.Screen name="progress" options={{ title: "Progress" }} />
-        <Stack.Screen name="profile" options={{ title: "Profile" }} />
         <Stack.Screen name="achievements" options={{ title: "Achievements" }} />
         <Stack.Screen name="leaderboard" options={{ title: "Leaderboard" }} />
         <Stack.Screen name="notifications" options={{ title: "Notifications" }} />

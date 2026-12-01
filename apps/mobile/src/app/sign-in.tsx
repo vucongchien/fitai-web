@@ -1,17 +1,26 @@
-import { router } from "expo-router";
+import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
+import { View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth } from "../auth/provider";
-import { CoachStatus } from "../profile/coach-status";
+import { Brand, IconButton } from "../ui/navigation";
 import { Action, Body, ErrorMessage, Field, Loading, Screen } from "../ui/primitives";
-import { ActiveWorkout } from "../workout/active-workout";
 
 export default function EntryScreen() {
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: "white" }} edges={["top"]}>
+      <SignInForm />
+    </SafeAreaView>
+  );
+}
+
+function SignInForm() {
   const auth = useAuth();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
-  const [loggingOut, setLoggingOut] = useState<number>();
   const [error, setError] = useState("");
 
   async function login() {
@@ -24,17 +33,6 @@ export default function EntryScreen() {
       setError("Could not sign in. Check your account details and connection, then try again.");
     } finally {
       setPending(false);
-    }
-  }
-
-  async function logout() {
-    setLoggingOut(auth.generation);
-    try {
-      await auth.logOut();
-    } catch {
-      // AuthSession publishes local cleanup and remote revocation failures.
-    } finally {
-      setLoggingOut(undefined);
     }
   }
 
@@ -58,41 +56,20 @@ export default function EntryScreen() {
         ) : null}
       </Screen>
     );
-  if (auth.status === "signed-in")
-    return (
-      <Screen title="Today">
-        <Body>Continue your workout or choose your next exercise.</Body>
-        <ActiveWorkout />
-        <CoachStatus />
-        <Action
-          title="Your schedule"
-          variant="secondary"
-          onPress={() => router.push("/schedule")}
-        />
-        <Action title="Choose an exercise" onPress={() => router.push("/exercises")} />
-        <Action title="Nutrition" variant="secondary" onPress={() => router.push("/nutrition")} />
-        <Action title="Progress" variant="secondary" onPress={() => router.push("/progress")} />
-        <Action title="Profile" variant="secondary" onPress={() => router.push("/profile")} />
-        <Action
-          title="Notifications"
-          variant="secondary"
-          onPress={() => router.push("/notifications")}
-        />
-        {error ? <ErrorMessage>{error}</ErrorMessage> : null}
-        <Action
-          title={loggingOut === auth.generation ? "Signing out…" : "Sign out"}
-          disabled={loggingOut === auth.generation}
-          onPress={() => {
-            void logout();
-          }}
-        />
-      </Screen>
-    );
   return (
-    <Screen title="Train with a clear next step.">
-      <Body>Sign in to your FITAI account to use your exercises and save your training.</Body>
+    <Screen
+      title="Log in"
+      beforeTitle={
+        <View style={{ gap: 24, paddingTop: 24 }}>
+          <Brand />
+        </View>
+      }
+    >
+      <Body>Your training plan, daily menu and progress, together.</Body>
       <Field
-        label="Email or phone number"
+        label="Email or phone"
+        placeholder="name@example.com or 09..."
+        editable={!pending}
         autoCapitalize="none"
         autoCorrect={false}
         autoComplete="username"
@@ -102,7 +79,16 @@ export default function EntryScreen() {
       />
       <Field
         label="Password"
-        secureTextEntry
+        placeholder="Enter your password"
+        editable={!pending}
+        secureTextEntry={!showPassword}
+        trailing={
+          <IconButton
+            label={showPassword ? "Hide password" : "Show password"}
+            icon={showPassword ? EyeOff : Eye}
+            onPress={() => setShowPassword(!showPassword)}
+          />
+        }
         autoComplete="current-password"
         textContentType="password"
         value={password}
@@ -110,7 +96,7 @@ export default function EntryScreen() {
       />
       {error || auth.error ? <ErrorMessage>{error || auth.error}</ErrorMessage> : null}
       <Action
-        title={pending ? "Signing in…" : "Sign in"}
+        title={pending ? "Logging in…" : "Log in"}
         disabled={pending || !identifier.trim() || !password}
         onPress={() => {
           void login();

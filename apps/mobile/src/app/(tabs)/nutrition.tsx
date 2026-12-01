@@ -1,17 +1,19 @@
 import type { MealOption } from "@fitai/contracts/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { router } from "expo-router";
+import { History, Salad } from "lucide-react-native";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
-import { useAccountWrite } from "../api/use-account-write";
-import { useAuth, useClients } from "../auth/provider";
-import { LogMeal } from "../nutrition/log-meal";
-import { mealTypes, titleCase, type MealType } from "../nutrition/model";
-import { menuQuery, summaryQuery } from "../nutrition/queries";
-import { useToday } from "../nutrition/today";
-import { Choice, Choices } from "../ui/choice";
-import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../ui/primitives";
+import { useAccountWrite } from "../../api/use-account-write";
+import { useAuth, useClients } from "../../auth/provider";
+import { DailySummary } from "../../nutrition/daily-summary";
+import { LogMeal } from "../../nutrition/log-meal";
+import { mealTypes, titleCase, type MealType } from "../../nutrition/model";
+import { menuQuery, summaryQuery } from "../../nutrition/queries";
+import { useToday } from "../../nutrition/today";
+import { Choice, Choices } from "../../ui/choice";
+import { NavigationRow } from "../../ui/navigation";
+import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../../ui/primitives";
 
 export default function NutritionScreen() {
   const clients = useClients();
@@ -64,8 +66,7 @@ export default function NutritionScreen() {
     );
 
   return (
-    <Screen key="nutrition" title="Fuel your progress.">
-      <Body>Your menu, meal log and daily targets. Dates follow UTC, like the web dashboard.</Body>
+    <Screen key="nutrition" title="Nutrition">
       {summary.isPending ? (
         <Loading label="Loading today’s totals…" />
       ) : summary.isError ? (
@@ -73,48 +74,29 @@ export default function NutritionScreen() {
           <ErrorMessage>Could not load nutrition totals.</ErrorMessage>
           <Action
             title="Retry totals"
+            variant="secondary"
             onPress={() => {
               void summary.refetch();
             }}
           />
         </>
       ) : summary.data ? (
-        <View style={styles.row}>
-          <Text style={styles.rowTitle}>
-            {Math.round(summary.data.consumedCalories)} / {Math.round(summary.data.targetCalories)}{" "}
-            kcal
-          </Text>
-          {summary.data.consumedMacros && summary.data.targetMacros ? (
-            <>
-              <Body>
-                Protein {Math.round(summary.data.consumedMacros.proteinGrams)} /{" "}
-                {Math.round(summary.data.targetMacros.proteinGrams)} g
-              </Body>
-              <Body>
-                Carbs {Math.round(summary.data.consumedMacros.carbGrams)} /{" "}
-                {Math.round(summary.data.targetMacros.carbGrams)} g · Fat{" "}
-                {Math.round(summary.data.consumedMacros.fatGrams)} /{" "}
-                {Math.round(summary.data.targetMacros.fatGrams)} g
-              </Body>
-            </>
-          ) : (
-            <Body>Macro totals are unavailable.</Body>
-          )}
-        </View>
+        <DailySummary summary={summary.data} day={day} />
       ) : (
         <Body>No daily plan yet. Generate your menu after completing your health profile.</Body>
       )}
       <Action title="Log a meal" onPress={() => setSelected({ type: "LUNCH", day })} />
-      <Action
-        title="Meal history"
-        variant="secondary"
-        onPress={() => router.push("/nutrition-history")}
-      />
-      <Action
-        title="Insights & food preferences"
-        variant="secondary"
-        onPress={() => router.push("/nutrition-preferences")}
-      />
+      <View>
+        <NavigationRow title="Meal history" icon={History} href="/nutrition-history" />
+        <NavigationRow
+          title="Insights & food preferences"
+          icon={Salad}
+          href="/nutrition-preferences"
+        />
+      </View>
+      <Text accessibilityRole="header" style={styles.rowTitle}>
+        Today's Meals
+      </Text>
       {menu.isPending ? (
         <Loading label="Loading your menu…" />
       ) : menu.isError ? (
@@ -122,6 +104,7 @@ export default function NutritionScreen() {
           <ErrorMessage>Could not load your menu.</ErrorMessage>
           <Action
             title="Retry menu"
+            variant="secondary"
             onPress={() => {
               void menu.refetch();
             }}

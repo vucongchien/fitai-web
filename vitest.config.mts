@@ -12,6 +12,9 @@ export default defineConfig({
       react: fileURLToPath(new URL("node_modules/react", import.meta.url)),
       "react-dom": fileURLToPath(new URL("node_modules/react-dom", import.meta.url)),
       "react-native": fileURLToPath(new URL("tests/mocks/react-native.tsx", import.meta.url)),
+      "lucide-react-native": fileURLToPath(
+        new URL("apps/mobile/node_modules/lucide-react-native", import.meta.url),
+      ),
       "expo-router": fileURLToPath(
         new URL("apps/mobile/node_modules/expo-router", import.meta.url),
       ),

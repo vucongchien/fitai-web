@@ -15,7 +15,7 @@
 
 Behavioral UI tests use DOM adapters and synthetic generated messages. The backend's loopback native fixture supplies a 23-message inbox, channel settings and representative achievements for Android UI validation. These do not prove production notification storage or earned rewards.
 
-Backend fixture checkpoint `2c2b27807c2f53231aeded02c1b24e886eebf278`: `make test-module MODULE=gateway` passed 124 tests; `make test-all` passed 3,076 tests with Docker/race and no cached test results. Final `make lint` passed all 19 configured linters, as did `buf lint proto` and `buf breaking proto --against <baseline>`. Tested snapshot fixture hashes match the committed source. `pnpm proto:check` confirms all 75 generated files match this exact pin; no protobuf schema changed.
+Backend fixture checkpoint `d8fe0c94d50403e5a47b62accc67d8a3a1ea6fa4`: `make test-module MODULE=gateway` passed 124 tests; `make test-all` passed 3,076 tests with Docker/race and no cached test results. Final `make lint` passed all 19 configured linters, as did `buf lint proto` and `buf breaking proto --against <baseline>`. Tested snapshot fixture hashes match the committed source. `pnpm proto:check` confirms all 75 generated files match this exact pin; no protobuf schema changed.
 
 ## Android runtime evidence
 

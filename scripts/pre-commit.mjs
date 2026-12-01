@@ -1,8 +1,10 @@
-import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 
+import crossSpawn from "cross-spawn";
+
+const spawnSync = crossSpawn.sync;
 const CWD = process.cwd();
 const VITEST_OUTPUT_FILE = path.join(CWD, ".vitest-precommit-temp.json");
 const isAll = process.argv.includes("--all");
@@ -38,7 +40,7 @@ function getChangedFiles() {
 
   // Check staged files first (git pre-commit hook runs on staged files)
   const staged = spawnSync("git", ["diff", "--cached", "--name-only", "--diff-filter=ACMR"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -51,7 +53,7 @@ function getChangedFiles() {
   // If no staged files (e.g. running `pnpm precommit` directly in terminal), check working tree
   if (files.length === 0) {
     const workingTree = spawnSync("git", ["diff", "--name-only", "--diff-filter=ACMR", "HEAD"], {
-      shell: true,
+      shell: false,
       cwd: CWD,
       encoding: "utf-8",
     });
@@ -70,7 +72,7 @@ function runSkillsAudit() {
   const start = Date.now();
 
   const res = spawnSync("node", ["scripts/audit-skills.mjs"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -89,7 +91,7 @@ function runCommentsAudit() {
   const start = Date.now();
 
   const res = spawnSync("node", ["scripts/audit-comments.mjs", isAll ? "--all" : "--staged"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -130,7 +132,7 @@ function runLint(changedFiles) {
     "pnpm",
     ["exec", "oxlint", "-f", "agent", "--nextjs-plugin", "--quiet", ...targetArgs],
     {
-      shell: true,
+      shell: false,
       cwd: CWD,
       encoding: "utf-8",
     },
@@ -235,7 +237,7 @@ function runTest(changedFiles) {
   } catch {}
 
   const res = spawnSync("pnpm", ["exec", "vitest", ...testArgs, "--maxWorkers=2"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -333,7 +335,7 @@ function runTypecheck(changedFiles) {
   }
 
   const res = spawnSync("pnpm", ["exec", "tsc", "--noEmit", "--pretty", "false"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -381,7 +383,7 @@ function runMobileChecks(changedFiles) {
   ];
   for (const [command, args] of commands) {
     const start = Date.now();
-    const result = spawnSync(command, args, { shell: true, cwd: CWD, encoding: "utf8" });
+    const result = spawnSync(command, args, { shell: false, cwd: CWD, encoding: "utf8" });
     if (result.status !== 0) {
       printFailAndExit("mobile", cleanAnsi((result.stdout || "") + (result.stderr || "")));
     }
@@ -415,7 +417,7 @@ function runBuild(changedFiles) {
 
   // 1. Copy ort assets first (required by next build)
   const ortRes = spawnSync("node", ["scripts/copy-ort-assets.mjs"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });
@@ -426,7 +428,7 @@ function runBuild(changedFiles) {
 
   // 2. Run next build
   const res = spawnSync("pnpm", ["exec", "next", "build"], {
-    shell: true,
+    shell: false,
     cwd: CWD,
     encoding: "utf-8",
   });

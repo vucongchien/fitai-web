@@ -37,6 +37,7 @@ vi.mock("../../apps/mobile/src/auth/provider", () => ({
   }),
 }));
 vi.mock("expo-router", () => ({ router: { replace: mocks.replace } }));
+vi.mock("lucide-react-native", () => ({ Sparkles: () => null }));
 vi.mock("../../apps/mobile/src/ui/primitives", () => ({
   Screen: ({ title, children }: { title: string; children: ReactNode }) => (
     <section>
@@ -113,7 +114,7 @@ describe("mobile coach status", () => {
         <CoachStatus />
       </QueryClientProvider>,
     );
-    await screen.findByText("Continue coach setup");
+    await screen.findByText("Complete profile");
     expect(screen.queryByText("Prepare my training plan")).not.toBeInTheDocument();
     expect(mocks.start).not.toHaveBeenCalled();
   });

@@ -2,12 +2,13 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { RoadmapGenerationStatus } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
+import { Sparkles } from "lucide-react-native";
 import { useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { optionalResult } from "../api/read-result";
 import { useAuth, useClients } from "../auth/provider";
-import { Action, Body, ErrorMessage, Loading, styles } from "../ui/primitives";
+import { Action, Body, colors, ErrorMessage, Loading, styles } from "../ui/primitives";
 import { profileQuery } from "./queries";
 
 const running = (status: RoadmapGenerationStatus | undefined) =>
@@ -83,23 +84,27 @@ export function CoachStatus() {
     );
   if (!profile.data?.onboardingFinishedAt || profile.data.missingFields.length)
     return (
-      <View style={styles.row}>
-        <Text style={styles.rowTitle}>
-          {profile.data?.fullName ? `Welcome, ${profile.data.fullName}` : "Set up your coach"}
-        </Text>
+      <View style={notice.container}>
+        <View style={notice.heading}>
+          <Sparkles size={20} color={colors.blue} />
+          <Text style={styles.rowTitle}>Complete your profile</Text>
+        </View>
         <Body>
           {profile.data?.missingFields.length
             ? `Your coach still needs: ${profile.data.missingFields.map((value) => value.replaceAll("_", " ")).join(", ")}.`
             : "Choose your goals, available time and safety constraints to prepare your plan."}
         </Body>
-        <Action title="Continue coach setup" onPress={() => router.push("/onboarding")} />
+        <Action title="Complete profile" onPress={() => router.push("/onboarding")} />
       </View>
     );
+  if (roadmap.data?.roadmap && !running(current?.status) && !generation.isError && !roadmap.isError)
+    return null;
   return (
-    <View style={styles.row}>
-      <Text style={styles.rowTitle}>
-        {profile.data.fullName ? `${profile.data.fullName}'s coach plan` : "Your coach plan"}
-      </Text>
+    <View style={notice.container}>
+      <View style={notice.heading}>
+        <Sparkles size={20} color={colors.blue} />
+        <Text style={styles.rowTitle}>Your coach plan</Text>
+      </View>
       {generation.isPending || roadmap.isPending ? (
         <Loading label="Checking your plan…" />
       ) : generation.isError || roadmap.isError ? (
@@ -155,11 +160,11 @@ export function CoachStatus() {
           <Action title="Check current status" variant="secondary" onPress={refresh} />
         </>
       ) : null}
-      <Action
-        title="Review coach setup"
-        variant="secondary"
-        onPress={() => router.push("/onboarding")}
-      />
     </View>
   );
 }
+
+const notice = StyleSheet.create({
+  container: { borderWidth: 1, borderColor: colors.border, borderRadius: 16, padding: 16, gap: 12 },
+  heading: { flexDirection: "row", alignItems: "center", gap: 10 },
+});

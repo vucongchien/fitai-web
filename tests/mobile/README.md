@@ -11,6 +11,8 @@
 
 Run: `pnpm exec vitest run tests/mobile`.
 
+- Today's schedule: saved time zone across midnight, per-session date override, undated sessions excluded, stable time ordering without mutating contract messages, and UTC fallback for invalid zones. Native navigation, layouts and font scaling are checked separately on Android.
+
 - Nutrition/progress: UTC inclusive date validation, calendar boundaries, explicit macro validation, confirmed meal IDs, unknown-write locks, definite rejection, duplicate taps and late replies after account cancellation. Fixtures are synthetic contract messages; they do not prove production nutrition or profile integration.
 - Planned workouts: revalidate the pending plan, distinguish plan IDs from execution IDs, resume the same plan, preserve a different active workout, reconcile lost start replies without replaying, and cancel writes after account changes.
 - Backend start compatibility: preserve `AlreadyExists` for an ended plan and do not replay a rejected start.
