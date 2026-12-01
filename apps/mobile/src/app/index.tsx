@@ -64,6 +64,11 @@ export default function EntryScreen() {
         <Body>Continue your workout or choose your next exercise.</Body>
         <ActiveWorkout />
         <CoachStatus />
+        <Action
+          title="Your schedule"
+          variant="secondary"
+          onPress={() => router.push("/schedule")}
+        />
         <Action title="Choose an exercise" onPress={() => router.push("/exercises")} />
         <Action title="Nutrition" variant="secondary" onPress={() => router.push("/nutrition")} />
         <Action title="Progress" variant="secondary" onPress={() => router.push("/progress")} />

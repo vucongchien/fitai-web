@@ -12,6 +12,10 @@
 Run: `pnpm exec vitest run tests/mobile`.
 
 - Nutrition/progress: UTC inclusive date validation, calendar boundaries, explicit macro validation, confirmed meal IDs, unknown-write locks, definite rejection, duplicate taps and late replies after account cancellation. Fixtures are synthetic contract messages; they do not prove production nutrition or profile integration.
+- Planned workouts: revalidate the pending plan, distinguish plan IDs from execution IDs, resume the same plan, preserve a different active workout, reconcile lost start replies without replaying, and cancel writes after account changes.
+- Manual set edits: captured versions, concurrent edits, AI-data preservation, durable unknown edit intents and different-version tap isolation.
+- Workout UI: edit values come from stored sets; explicit draft discard retains server data; version conflicts preserve inputs; uncertain edits expose reconciliation; rest reminders recompute deadlines on foreground.
+- Schedule/check-in UI: only server-permitted move/removal options, unknown-answer lock, deferred-regeneration copy, begin double taps and resume-other-workout routing. These fixtures do not replace native/VPS acceptance.
 
 - Onboarding: server-first seeding, narrow step requests, optional numbers, invalid measurements, real calendar/age boundaries, weekly-slot limits/overlap, and read-back confirmation including active injury details.
 - Onboarding flow: duplicate taps, lost replies, explicit reconciliation/reload, account cancellation, incomplete setup, and separate acknowledgment of profile save versus plan creation. DOM adapters test behavior; native appearance and keyboard/scroll behavior require emulator/device checks.

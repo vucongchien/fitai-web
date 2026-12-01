@@ -101,7 +101,11 @@ export function resolveSet(
 }
 
 export class ManualSession {
-  private pending?: { request: LogWorkoutSetRequest; promise: Promise<SetResolution> };
+  private pending?: {
+    request: LogWorkoutSetRequest;
+    expectedVersion?: bigint;
+    promise: Promise<SetResolution>;
+  };
 
   constructor(
     private readonly options: {
@@ -137,11 +141,17 @@ export class ManualSession {
   }
 
   save(request: LogWorkoutSetRequest): Promise<SetResolution> {
-    return this.exclusive(request, () => this.saveOnce(request));
+    return this.exclusive(request, 0n, () => this.saveOnce(request, 0n));
+  }
+
+  update(request: LogWorkoutSetRequest, expectedVersion: bigint): Promise<SetResolution> {
+    if (expectedVersion < 1n)
+      return Promise.reject(new Error("Reload this set before editing it."));
+    return this.exclusive(request, expectedVersion, () => this.saveOnce(request, expectedVersion));
   }
 
   retry(draft: SetDraft): Promise<SetResolution> {
-    return this.exclusive(draft.request, async () => {
+    return this.exclusive(draft.request, draft.expectedVersion, async () => {
       const { userId, sessionId, signal, drafts } = this.options;
       assertActive(signal);
       if (draft.expectedVersion === undefined)
@@ -161,15 +171,23 @@ export class ManualSession {
     });
   }
 
-  private exclusive(request: LogWorkoutSetRequest, operation: () => Promise<SetResolution>) {
+  private exclusive(
+    request: LogWorkoutSetRequest,
+    expectedVersion: bigint | undefined,
+    operation: () => Promise<SetResolution>,
+  ) {
     if (this.pending) {
-      if (sameRequest(this.pending.request, request)) return this.pending.promise;
+      if (
+        this.pending.expectedVersion === expectedVersion &&
+        sameRequest(this.pending.request, request)
+      )
+        return this.pending.promise;
       return Promise.reject(
         new Error("A different set is being recorded. Wait for confirmation first."),
       );
     }
     const promise = operation();
-    this.pending = { request, promise };
+    this.pending = { request, expectedVersion, promise };
     void promise.then(
       () => {
         if (this.pending?.promise === promise) this.pending = undefined;
@@ -181,7 +199,10 @@ export class ManualSession {
     return promise;
   }
 
-  private async saveOnce(request: LogWorkoutSetRequest): Promise<SetResolution> {
+  private async saveOnce(
+    request: LogWorkoutSetRequest,
+    expectedVersion: bigint,
+  ): Promise<SetResolution> {
     const { userId, sessionId, signal, drafts, api } = this.options;
     assertActive(signal);
     if (request.sessionId !== sessionId) throw new Error("Session does not match draft.");
@@ -191,13 +212,16 @@ export class ManualSession {
     assertActive(signal);
     if (before.userId !== userId) throw new Error("This workout belongs to another account.");
     if (before.status !== "IN_PROGRESS") throw new Error("This session is no longer in progress.");
-    if (
-      before.sets.some(
-        (set) => set.exerciseId === request.exerciseId && set.setNumber === request.setNumber,
-      )
-    )
+    const saved = before.sets.find(
+      (set) => set.exerciseId === request.exerciseId && set.setNumber === request.setNumber,
+    );
+    if (expectedVersion === 0n && saved)
       throw new Error("This set was already recorded. Reload the session.");
-    const draft: SetDraft = { request, expectedVersion: 0n, state: "uncertain" };
+    if (expectedVersion > 0n && (!saved || saved.version !== expectedVersion))
+      throw new Error("This set changed on the server. Reload it before editing.");
+    if (expectedVersion > 0n && saved && (saved.formScore !== undefined || saved.reps.length > 0))
+      throw new Error("AI-recorded sets cannot be replaced in the manual editor.");
+    const draft: SetDraft = { request, expectedVersion, state: "uncertain" };
     await drafts.write(userId, draft, signal);
     assertActive(signal);
     return this.attempt(draft);

@@ -20,6 +20,8 @@ function Routes() {
       <Stack.Protected guard={status === "signed-in"}>
         <Stack.Screen name="onboarding" options={{ title: "Set up your coach" }} />
         <Stack.Screen name="roadmap" options={{ title: "Training plan" }} />
+        <Stack.Screen name="schedule" options={{ title: "Your schedule" }} />
+        <Stack.Screen name="plan/[planId]" options={{ title: "Planned session" }} />
         <Stack.Screen name="nutrition" options={{ title: "Nutrition" }} />
         <Stack.Screen name="nutrition-history" options={{ title: "Meal history" }} />
         <Stack.Screen name="nutrition-preferences" options={{ title: "Food preferences" }} />

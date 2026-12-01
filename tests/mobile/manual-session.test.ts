@@ -67,6 +67,54 @@ function setup() {
 }
 
 describe("manual mobile workout", () => {
+  it("replaces a manual set at exactly its captured version and reads it back", async () => {
+    const { request, api, controller, state, detail } = setup();
+    state.saved = true;
+    const before = detail();
+    before.sets[0]!.version = 4n;
+    const changed = manualSet({ ...request, actualReps: 12 });
+    const after = create(GetWorkoutSessionDetailResponseSchema, {
+      ...before,
+      sets: [{ ...before.sets[0]!, ...changed, version: 5n }],
+    });
+    api.getWorkoutSessionDetail.mockResolvedValueOnce(before).mockResolvedValueOnce(after);
+    expect(await controller.update(changed, 4n)).toBe("confirmed");
+    expect(api.logWorkoutSetVersioned).toHaveBeenCalledWith(
+      { set: changed, expectedVersion: 4n },
+      expect.anything(),
+    );
+    expect(state.draft).toBeUndefined();
+  });
+  it("does not overwrite a set edited by another client after the editor opened", async () => {
+    const { request, api, controller, state } = setup();
+    state.saved = true;
+    await expect(controller.update(request, 2n)).rejects.toThrow("changed on the server");
+    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
+    expect(state.draft).toBeUndefined();
+  });
+  it("preserves AI data by rejecting a manual replacement before writing", async () => {
+    const { request, api, controller, state, detail } = setup();
+    state.saved = true;
+    const saved = detail();
+    saved.sets[0]!.formScore = 92;
+    api.getWorkoutSessionDetail.mockResolvedValueOnce(saved);
+    await expect(controller.update(request, 1n)).rejects.toThrow("AI-recorded");
+    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
+  });
+  it("keeps the captured edit version across an ambiguous response", async () => {
+    const { request, api, controller, state } = setup();
+    state.saved = true;
+    api.logWorkoutSetVersioned.mockRejectedValueOnce(new ConnectError("lost", Code.Unavailable));
+    expect(await controller.update(request, 1n)).toBe("uncertain");
+    expect(state.draft).toMatchObject({ state: "uncertain", expectedVersion: 1n });
+    expect(api.logWorkoutSetVersioned).toHaveBeenCalledTimes(1);
+  });
+  it("does not coalesce different write versions even when their payloads match", async () => {
+    const { request, controller } = setup();
+    const createSet = controller.save(request);
+    await expect(controller.update(request, 1n)).rejects.toThrow("different set");
+    await createSet;
+  });
   it("reconciles first and safely retries an unresolved conditional intent on user request", async () => {
     const { request, api, controller, state } = setup();
     api.logWorkoutSetVersioned.mockRejectedValueOnce(new ConnectError("Offline", Code.Unavailable));

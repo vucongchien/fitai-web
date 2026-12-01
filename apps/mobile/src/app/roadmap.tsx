@@ -3,12 +3,14 @@ import {
   SessionPlanStatus,
 } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { optionalResult } from "../api/read-result";
 import { useAuth, useClients } from "../auth/provider";
+import { Prescription } from "../profile/prescription";
 import { Action, Body, ErrorMessage, Loading, styles } from "../ui/primitives";
 
 export default function RoadmapScreen() {
@@ -35,6 +37,11 @@ export default function RoadmapScreen() {
             <Text accessibilityRole="header" style={styles.title}>
               Your training plan
             </Text>
+            <Action
+              title="Schedule preferences & check-in"
+              variant="secondary"
+              onPress={() => router.push("/schedule")}
+            />
             {plan.isPending ? (
               <Loading label="Loading your plan…" />
             ) : plan.isError ? (
@@ -90,33 +97,16 @@ export default function RoadmapScreen() {
             {expanded === session.sessionPlanId ? (
               <>
                 {session.reasoning ? <Body>{session.reasoning}</Body> : null}
-                {(
-                  [
-                    ["Warm-up", session.prescription?.warmUps],
-                    ["Main exercises", session.prescription?.mainExercises],
-                    ["Cool-down", session.prescription?.coolDowns],
-                  ] as const
-                ).map(([title, exercises]) =>
-                  exercises?.length ? (
-                    <View key={title} style={styles.field}>
-                      <Text style={styles.rowTitle}>{title}</Text>
-                      {exercises.map((exercise, index) => (
-                        <View key={`${exercise.exerciseId}:${index}`} style={styles.field}>
-                          <Text style={styles.label}>{exercise.exerciseName}</Text>
-                          <Body>
-                            {exercise.targetSets} sets ·{" "}
-                            {exercise.durationSeconds
-                              ? `${exercise.durationSeconds}s`
-                              : `${exercise.targetReps} reps`}
-                            {exercise.targetWeight ? ` · ${exercise.targetWeight} kg` : ""}
-                            {exercise.targetRpe ? ` · RPE ${exercise.targetRpe}` : ""}
-                          </Body>
-                          {exercise.notes ? <Body>{exercise.notes}</Body> : null}
-                        </View>
-                      ))}
-                    </View>
-                  ) : null,
-                )}
+                <Prescription prescription={session.prescription} />
+                <Action
+                  title="Open session"
+                  onPress={() =>
+                    router.push({
+                      pathname: "/plan/[planId]",
+                      params: { planId: session.sessionPlanId },
+                    })
+                  }
+                />
               </>
             ) : null}
           </View>

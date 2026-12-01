@@ -1,116 +1,15 @@
-import type { PrescribedExercise } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
-import { useQuery } from "@tanstack/react-query";
+import type { WorkoutSetDetail } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 
 import { useAuth, useClients } from "../../auth/provider";
-import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../../ui/primitives";
+import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
 import { workoutDrafts } from "../../workout/drafts";
-import { ManualSession, manualSet, resolveSet, type SetDraft } from "../../workout/manual-session";
-
-function SetEditor({
-  exercise,
-  sessionId,
-  setNumber,
-  draft,
-  disabled,
-  onSave,
-  onKeep,
-}: {
-  exercise: PrescribedExercise;
-  sessionId: string;
-  setNumber: number;
-  draft?: SetDraft;
-  disabled: boolean;
-  onSave: (request: ReturnType<typeof manualSet>) => Promise<void>;
-  onKeep: (request: ReturnType<typeof manualSet>) => Promise<void>;
-}) {
-  const [reps, setReps] = useState(String(draft?.request.actualReps ?? exercise.targetReps));
-  const [weight, setWeight] = useState(String(draft?.request.weight ?? exercise.targetWeight));
-  const [rpe, setRpe] = useState(String(draft?.request.rpe ?? 0));
-  const [error, setError] = useState("");
-
-  async function submit(action: typeof onSave) {
-    setError("");
-    try {
-      if (!reps.trim() || !weight.trim() || !rpe.trim())
-        throw new Error("Enter repetitions, weight and effort first.");
-      await action(
-        manualSet({
-          sessionId,
-          exerciseId: exercise.exerciseId,
-          setNumber,
-          targetReps: exercise.targetReps,
-          actualReps: Number(reps),
-          weight: Number(weight.replace(",", ".")),
-          rpe: Number(rpe.replace(",", ".")),
-        }),
-      );
-    } catch (failure) {
-      setError(
-        failure instanceof Error
-          ? failure.message
-          : "This set could not be recorded. Check the saved draft before trying again.",
-      );
-    }
-  }
-
-  return (
-    <View style={styles.field}>
-      <Text style={styles.rowTitle}>
-        {exercise.exerciseName || "Exercise"} · Set {setNumber}
-      </Text>
-      <Body>
-        Target: {exercise.targetSets} sets × {exercise.targetReps} reps · {exercise.targetWeight} kg
-      </Body>
-      {exercise.notes ? <Body>{exercise.notes}</Body> : null}
-      {exercise.durationSeconds > 0 ? (
-        <Body>
-          This is a timed exercise ({exercise.durationSeconds} seconds). Duration tracking is not
-          available in this manual recorder yet.
-        </Body>
-      ) : null}
-      <Field
-        label="Actual repetitions"
-        keyboardType="number-pad"
-        value={reps}
-        onChangeText={setReps}
-        editable={!disabled}
-      />
-      <Field
-        label="Weight (kg; 0 for bodyweight)"
-        keyboardType="decimal-pad"
-        value={weight}
-        onChangeText={setWeight}
-        editable={!disabled}
-      />
-      <Field
-        label="Effort (0 = unrated, 1–10 = RPE)"
-        keyboardType="decimal-pad"
-        value={rpe}
-        onChangeText={setRpe}
-        editable={!disabled}
-      />
-      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
-      <Action
-        title="Record set"
-        disabled={disabled || exercise.durationSeconds > 0}
-        onPress={() => {
-          void submit(onSave);
-        }}
-      />
-      <Action
-        title="Keep draft on this device"
-        variant="secondary"
-        disabled={disabled}
-        onPress={() => {
-          void submit(onKeep);
-        }}
-      />
-    </View>
-  );
-}
+import { ManualSession, resolveSet } from "../../workout/manual-session";
+import { RestTimer } from "../../workout/rest-timer";
+import { SetEditor } from "../../workout/set-editor";
 
 function Session({
   sessionId,
@@ -122,6 +21,7 @@ function Session({
   accountSignal: AbortSignal;
 }) {
   const clients = useClients();
+  const cache = useQueryClient();
   const { sessionKey } = useAuth();
   const [controller] = useState(
     () =>
@@ -138,6 +38,8 @@ function Session({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(0);
+  const [editing, setEditing] = useState<WorkoutSetDetail>();
+  const [restUntil, setRestUntil] = useState<number>();
   const session = useQuery({
     queryKey: [sessionKey, "workout", sessionId],
     staleTime: 0,
@@ -208,9 +110,12 @@ function Session({
         { sessionId },
         { signal: accountSignal },
       );
-      if (["COMPLETED", "ABORTED", "ANOMALOUS"].includes(detail.status))
+      if (["COMPLETED", "ABORTED", "ANOMALOUS"].includes(detail.status)) {
+        void cache.invalidateQueries({ queryKey: [sessionKey, "active-workout"] });
+        void cache.invalidateQueries({ queryKey: [sessionKey, "workout-history"] });
+        void cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
         router.replace({ pathname: "/summary/[sessionId]", params: { sessionId } });
-      else
+      } else
         throw new Error(
           "The session has not ended on the server. Reload and check your connection.",
         );
@@ -220,9 +125,12 @@ function Session({
   const data = session.data;
   const exercise = data?.draft
     ? data.exercises.find((item) => item.exerciseId === data.draft?.request.exerciseId)
-    : data?.exercises[selected];
+    : editing
+      ? data?.exercises.find((item) => item.exerciseId === editing.exerciseId)
+      : data?.exercises[selected];
   const setNumber =
     data?.draft?.request.setNumber ??
+    editing?.setNumber ??
     Math.max(
       0,
       ...(data?.detail.sets
@@ -230,6 +138,7 @@ function Session({
         .map((set) => set.setNumber) ?? []),
     ) + 1;
   const blocked = data?.draft?.state === "uncertain";
+  const expectedVersion = data?.draft?.expectedVersion ?? editing?.version ?? 0n;
   return (
     <Screen title="Your workout">
       {session.isPending ? <Loading label="Checking your workout and saved draft…" /> : null}
@@ -343,21 +252,41 @@ function Session({
                       title={item.exerciseName || `Exercise ${index + 1}`}
                       variant="secondary"
                       disabled={pending || selected === index}
-                      onPress={() => setSelected(index)}
+                      onPress={() => {
+                        setSelected(index);
+                        setEditing(undefined);
+                      }}
                     />
                   ))
                 : null}
               {exercise && !blocked ? (
                 <SetEditor
-                  key={`${exercise.exerciseId}:${setNumber}`}
+                  key={`${exercise.exerciseId}:${setNumber}:${expectedVersion}`}
                   exercise={exercise}
                   sessionId={sessionId}
                   setNumber={setNumber}
                   draft={data.draft}
+                  saved={
+                    editing ??
+                    (expectedVersion > 0n
+                      ? data.detail.sets.find(
+                          (set) =>
+                            set.exerciseId === exercise.exerciseId && set.setNumber === setNumber,
+                        )
+                      : undefined)
+                  }
                   disabled={pending || session.isError || session.isFetching}
                   onSave={(request) =>
                     perform(async () => {
-                      const resolution = await controller.save(request);
+                      const resolution =
+                        expectedVersion > 0n
+                          ? await controller.update(request, expectedVersion)
+                          : await controller.save(request);
+                      if (resolution === "confirmed") {
+                        setEditing(undefined);
+                        if (expectedVersion === 0n && exercise.restSetSec > 0)
+                          setRestUntil(Date.now() + exercise.restSetSec * 1000);
+                      }
                       setMessage(
                         resolution === "confirmed"
                           ? "Set confirmed. Rest before your next set."
@@ -369,12 +298,61 @@ function Session({
                     perform(async () => {
                       await workoutDrafts.write(
                         userId,
-                        { request, expectedVersion: 0n, state: "draft" },
+                        { request, expectedVersion, state: "draft" },
                         accountSignal,
                       );
                       setMessage("Draft kept on this device. It has not been sent to the server.");
                     })
                   }
+                />
+              ) : null}
+              {editing && !data.draft ? (
+                <Action
+                  title="Cancel set edit"
+                  variant="secondary"
+                  disabled={pending}
+                  onPress={() => setEditing(undefined)}
+                />
+              ) : null}
+              {data.draft?.state === "draft" ? (
+                <Action
+                  title="Discard local draft"
+                  variant="secondary"
+                  disabled={pending}
+                  onPress={() =>
+                    Alert.alert(
+                      "Discard this draft?",
+                      "Only the local unsent draft will be removed. Saved server sets are kept.",
+                      [
+                        { text: "Keep draft", style: "cancel" },
+                        {
+                          text: "Discard draft",
+                          style: "destructive",
+                          onPress: () => {
+                            void perform(async () => {
+                              await workoutDrafts.remove(userId, data.draft!, accountSignal);
+                              setEditing(undefined);
+                            });
+                          },
+                        },
+                      ],
+                    )
+                  }
+                />
+              ) : null}
+              {restUntil !== undefined ? (
+                <RestTimer
+                  key={restUntil}
+                  deadline={restUntil}
+                  onDismiss={() => setRestUntil(undefined)}
+                />
+              ) : null}
+              {exercise && exercise.restExerciseSec > 0 ? (
+                <Action
+                  title={`Rest before next exercise (${exercise.restExerciseSec}s)`}
+                  variant="secondary"
+                  disabled={pending}
+                  onPress={() => setRestUntil(Date.now() + exercise.restExerciseSec * 1000)}
                 />
               ) : null}
               {pending ? <Loading label="Checking server confirmation…" /> : null}
@@ -431,6 +409,25 @@ function Session({
                 {set.actualReps} reps · {set.weight} kg ·{" "}
                 {set.rpe > 0 ? `RPE ${set.rpe}` : "Unrated"}
               </Body>
+              {data.detail.status === "IN_PROGRESS" &&
+              !data.draft &&
+              set.version > 0n &&
+              set.formScore === undefined &&
+              set.reps.length === 0 &&
+              data.exercises.some(
+                (item) => item.exerciseId === set.exerciseId && item.durationSeconds === 0,
+              ) ? (
+                <Action
+                  title={`Edit set ${set.setNumber}`}
+                  variant="secondary"
+                  disabled={pending || session.isFetching || session.isError}
+                  onPress={() => {
+                    setEditing(set);
+                    setMessage("");
+                    setError("");
+                  }}
+                />
+              ) : null}
             </View>
           ))}
         </>
