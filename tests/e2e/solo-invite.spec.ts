@@ -178,6 +178,11 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
       timeout: 20_000,
     });
     await expect(receiver.getByTestId("duel-versus-hud")).toHaveCount(0);
+    const checkIn = receiver.getByTestId("duel-check-in");
+    await expect(checkIn.getByText("Solo Guest", { exact: true })).toBeVisible();
+    await expect(checkIn.getByText("Solo Host", { exact: true })).toBeVisible();
+    const preview = receiver.getByTestId("duel-camera-preview");
+    await expect(preview).toHaveCSS("opacity", "0");
     await testInfo.attach("receiver-waiting-in-arena", {
       path: await capture(receiver, testInfo.outputPath("arena-waiting-mobile.png")),
       contentType: "image/png",
@@ -191,6 +196,11 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
     await expect(page).toHaveURL(receiver.url());
     await expect(page.getByTestId("duel-versus-hud")).toBeVisible({ timeout: 20_000 });
     await expect(receiver.getByTestId("duel-versus-hud")).toBeVisible({ timeout: 20_000 });
+    await expect(checkIn).toHaveCount(0);
+    await expect(preview).toHaveCSS("opacity", "1");
+    await expect
+      .poll(() => preview.locator("video").evaluate((video: HTMLVideoElement) => !!video.srcObject))
+      .toBe(true);
   } finally {
     await receiverContext.close();
   }

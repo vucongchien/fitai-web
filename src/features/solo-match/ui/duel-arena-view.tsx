@@ -24,7 +24,6 @@ import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-over
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { Button } from "@/shared/ui/button";
 import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
 
 export interface DuelArenaViewProps {
@@ -168,13 +167,14 @@ export function DuelArenaView({
   return (
     <div
       className="live-screen live-screen--duel"
-      data-camera-active={!isSpectating && !checkInExpired}
+      data-camera-active={!isSpectating && !waiting}
       data-spectating={isSpectating}
+      data-waiting={waiting}
     >
       {/* Universal Session Header with Form Guide action button */}
       <SessionHeader
-        actions={headerActions}
-        onBack={() => setConfirmAction("forfeit")}
+        actions={waiting ? [] : headerActions}
+        onBack={() => (waiting ? router.push("/challenge") : setConfirmAction("forfeit"))}
         title={match.exerciseName}
       />
 
@@ -195,6 +195,20 @@ export function DuelArenaView({
             opponentXp={opponent?.xp ?? 0}
           />
         </div>
+      ) : null}
+
+      {waitingNoticeState && !isSpectating ? (
+        <DuelWaitingNotice
+          player={myDisplayName}
+          opponent={opponentDisplayName}
+          seconds={checkInSeconds}
+          state={
+            !checkInExpired && (camera.state === "denied" || camera.state === "unavailable")
+              ? "camera"
+              : waitingNoticeState
+          }
+          onRetry={retryCamera}
+        />
       ) : null}
 
       {/* Row 3: Central Media Stage (Spectating Mode OR Clean Camera Feed with Stencil) */}
@@ -262,7 +276,16 @@ export function DuelArenaView({
           </div>
         </section>
       ) : (
-        <div className="live-screen__media relative w-full h-full rounded-[var(--radius-hero)] overflow-hidden bg-black shadow-lg">
+        <div
+          aria-hidden={waiting || undefined}
+          inert={waiting}
+          data-testid="duel-camera-preview"
+          className={
+            waiting
+              ? "pointer-events-none absolute size-px overflow-hidden opacity-0"
+              : "live-screen__media relative w-full h-full rounded-[var(--radius-hero)] overflow-hidden bg-black shadow-lg"
+          }
+        >
           <CameraStage
             activeErrors={liveState.detectedErrors}
             alert={liveState.detectedErrors.length > 0}
@@ -273,7 +296,7 @@ export function DuelArenaView({
             videoRef={camera.videoRef}
           >
             {/* Stance Silhouette Guidance: Helps user step into frame and align posture before/during set */}
-            {!isAligned ? (
+            {!waiting && !isAligned ? (
               <PoseStencilOverlay
                 exerciseId={match.exerciseId || "push_up"}
                 onAlignedLock={() => setIsAligned(true)}
@@ -311,22 +334,6 @@ export function DuelArenaView({
               </>
             ) : null}
           </CameraStage>
-          {waitingNoticeState && (camera.state === "ready" || checkInExpired) ? (
-            <DuelWaitingNotice
-              opponent={opponentDisplayName}
-              initials={opponentDisplayName.slice(0, 2).toUpperCase()}
-              seconds={checkInSeconds}
-              state={waitingNoticeState}
-              onRetry={retryCamera}
-            />
-          ) : null}
-          {!checkInExpired && (camera.state === "denied" || camera.state === "unavailable") ? (
-            <div className="absolute inset-x-3 bottom-3 z-20 flex justify-center">
-              <Button variant="secondary" onClick={retryCamera}>
-                Try camera again
-              </Button>
-            </div>
-          ) : null}
         </div>
       )}
 
@@ -342,14 +349,14 @@ export function DuelArenaView({
               View Match Report
             </Link>
           </div>
-        ) : waiting ? (
+        ) : waiting && !checkInExpired ? (
           <Link
             href="/challenge"
             className="col-span-3 mx-auto inline-flex min-h-12 items-center px-4 text-sm font-semibold"
           >
             Back to Solo Challenge
           </Link>
-        ) : (
+        ) : !waiting ? (
           <>
             {/* Left: Forfeit secondary action with pepper-grey border */}
             <button
@@ -385,7 +392,7 @@ export function DuelArenaView({
               <span>Submit</span>
             </button>
           </>
-        )}
+        ) : null}
       </footer>
 
       {/* Slide-over Exercise Form Instructions Sheet */}
