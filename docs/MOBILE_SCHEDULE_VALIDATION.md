@@ -23,7 +23,7 @@ Bản sửa backend start được kiểm tra riêng tại `E:/LEARN/a/scratch/f
 
 ## Phần còn thiếu
 
-- HTTPS/H2 trên VPS và nghiệm thu bắt đầu/sửa set đồng thời giữa web/mobile thật.
+- HTTPS/H2 đã có trên VPS và public native/Connect GetJWKS pass; login/refresh, bidi và bắt đầu/sửa set đồng thời giữa web/mobile thật chưa nghiệm thu. Gateway/Core mới chưa rollout; xem `gym-companion/infra/gateway/tls/OPERATIONS.md`.
 - Backend local đã nối validator quyền sở hữu/pending qua Coaching, khóa start theo người dùng và kiểm tra execution đã kết thúc. Cần rollout bản sửa và nghiệm thu thực tế trước khi đóng gate này. Bằng chứng và giới hạn atomicity ở `gym-companion/internal/workout_execution/tests/WORKOUT_START_TESTS.md`; chưa triển khai trên VPS.
 - Chưa có ghi thời lượng cho timed exercise. Không gán giây vào trường repetitions để giả lập hỗ trợ.
 - Chưa có camera AI, âm thanh khi nghỉ và phục hồi đồng hồ qua lần đóng app. Đồng hồ nghỉ là reminder dùng thời gian thiết bị, không phải số đo inference.
