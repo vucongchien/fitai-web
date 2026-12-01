@@ -27,6 +27,13 @@ function Routes() {
         <Stack.Screen name="nutrition-preferences" options={{ title: "Food preferences" }} />
         <Stack.Screen name="progress" options={{ title: "Progress" }} />
         <Stack.Screen name="profile" options={{ title: "Profile" }} />
+        <Stack.Screen name="achievements" options={{ title: "Achievements" }} />
+        <Stack.Screen name="leaderboard" options={{ title: "Leaderboard" }} />
+        <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
+        <Stack.Screen
+          name="notification-settings"
+          options={{ title: "Notification preferences" }}
+        />
         <Stack.Screen name="exercises" options={{ title: "Choose an exercise" }} />
         <Stack.Screen name="workout/[exerciseId]" options={{ title: "Workout" }} />
         <Stack.Screen name="session/[sessionId]" options={{ title: "Live workout" }} />

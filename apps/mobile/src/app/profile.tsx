@@ -52,6 +52,16 @@ export default function ProfileScreen() {
         onPress={() => router.push("/progress")}
       />
       <Action
+        title="Achievements & FitCoins"
+        variant="secondary"
+        onPress={() => router.push("/achievements")}
+      />
+      <Action
+        title="Notification preferences"
+        variant="secondary"
+        onPress={() => router.push("/notification-settings")}
+      />
+      <Action
         title="Food preferences"
         variant="secondary"
         onPress={() => router.push("/nutrition-preferences")}

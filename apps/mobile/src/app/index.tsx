@@ -73,6 +73,11 @@ export default function EntryScreen() {
         <Action title="Nutrition" variant="secondary" onPress={() => router.push("/nutrition")} />
         <Action title="Progress" variant="secondary" onPress={() => router.push("/progress")} />
         <Action title="Profile" variant="secondary" onPress={() => router.push("/profile")} />
+        <Action
+          title="Notifications"
+          variant="secondary"
+          onPress={() => router.push("/notifications")}
+        />
         {error ? <ErrorMessage>{error}</ErrorMessage> : null}
         <Action
           title={loggingOut === auth.generation ? "Signing out…" : "Sign out"}

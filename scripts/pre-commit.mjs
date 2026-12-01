@@ -234,7 +234,7 @@ function runTest(changedFiles) {
     }
   } catch {}
 
-  const res = spawnSync("pnpm", ["exec", "vitest", ...testArgs], {
+  const res = spawnSync("pnpm", ["exec", "vitest", ...testArgs, "--maxWorkers=2"], {
     shell: true,
     cwd: CWD,
     encoding: "utf-8",
@@ -306,7 +306,12 @@ function runTest(changedFiles) {
       )
       .slice(0, 25)
       .join("\n");
-    printFailAndExit("test", fallbackLines || "Vitest exited with non-zero status.");
+    printFailAndExit(
+      "test",
+      fallbackLines ||
+        res.error?.message ||
+        `Vitest exited with status ${res.status}, signal ${res.signal}.`,
+    );
   }
 
   printPass("test", Date.now() - start);

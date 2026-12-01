@@ -49,6 +49,8 @@ jobs:
 
   mobile:
     uses: ./.github/workflows/mobile.yml
+    secrets:
+      CONTRACTS_READ_TOKEN: ${{ secrets.CONTRACTS_READ_TOKEN }}
     permissions:
       contents: read
       pull-requests: read
@@ -166,7 +168,7 @@ jobs:
   deploy-production:
     name: Deploy to Vercel Production
     needs: [ci-status]
-    if: (github.ref == 'refs/heads/main' && github.event_name == 'push') || github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

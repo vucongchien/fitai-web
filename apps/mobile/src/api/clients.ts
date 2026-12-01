@@ -3,7 +3,9 @@ import { CoachingService } from "@fitai/contracts/contracts/core/coaching/v1/ser
 import { NutritionService } from "@fitai/contracts/contracts/core/nutrition/v1/service/nutrition_service_pb";
 import { WorkoutExecutionService } from "@fitai/contracts/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { AuthService } from "@fitai/contracts/contracts/generic/auth/v1/service/auth_service_pb";
+import { NotificationService } from "@fitai/contracts/contracts/generic/notification/v1/service/notification_service_pb";
 import { ExerciseService } from "@fitai/contracts/contracts/supporting/exercise/v1/service/exercise_service_pb";
+import { GamificationService } from "@fitai/contracts/contracts/supporting/gamification/v1/service/gamification_service_pb";
 import { ProfileService } from "@fitai/contracts/contracts/supporting/profile/v1/service/profile_service_pb";
 
 import { createNativeGrpcTransport } from "./grpc-transport";
@@ -47,7 +49,9 @@ export function createMobileClients(
     auth: createClient(AuthService, transport),
     coaching: createClient(CoachingService, transport),
     exercises: createClient(ExerciseService, transport),
+    gamification: createClient(GamificationService, transport),
     nutrition: createClient(NutritionService, transport),
+    notifications: createClient(NotificationService, transport),
     profile: createClient(ProfileService, transport),
     workouts: createClient(WorkoutExecutionService, transport),
   };
