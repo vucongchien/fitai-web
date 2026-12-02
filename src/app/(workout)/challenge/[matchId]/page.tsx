@@ -2,28 +2,24 @@ import { Suspense } from "react";
 
 import { getSoloMatchSessionData } from "@/features/solo-match/server/get-challenge-page-data";
 import { DuelArenaView } from "@/features/solo-match/ui/duel-arena-view";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("liveArena");
+export const metadata = { title: "1v1 Live Arena — Solo Challenge | FITAI" };
 
 async function DuelArenaContent({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
   const data = await getSoloMatchSessionData(matchId);
 
   return (
-    <ScopedI18nProvider namespaces={["common", "challenge", "live"]}>
-      <DuelArenaView
-        blockedReason={data.blockedReason}
-        currentUserId={data.currentUserId}
-        match={data.match}
-        onnxPoseUrl={data.onnxPoseUrl}
-        onnxReidUrl={data.onnxReidUrl}
-        planId={data.planId}
-        recommendedCameraAngle={data.recommendedCameraAngle}
-      />
-    </ScopedI18nProvider>
+    <DuelArenaView
+      blockedReason={data.blockedReason}
+      currentUserId={data.currentUserId}
+      match={data.match}
+      onnxPoseUrl={data.onnxPoseUrl}
+      onnxReidUrl={data.onnxReidUrl}
+      planId={data.planId}
+      recommendedCameraAngle={data.recommendedCameraAngle}
+    />
   );
 }
 

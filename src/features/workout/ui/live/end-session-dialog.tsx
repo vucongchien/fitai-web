@@ -1,7 +1,6 @@
 "use client";
 
 import { AlertCircle, Flag, HeartPulse } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AbortReason } from "@/features/workout/model/live-session.types";
@@ -9,10 +8,10 @@ import { Button } from "@/shared/ui/button";
 
 export type EndDialogVariant = "menu" | "reason" | "overload" | "empty" | "complete";
 
-const REASON_KEYS: { id: AbortReason; key: "pain" | "outOfTime" | "uncomfortable" }[] = [
-  { id: "pain", key: "pain" },
-  { id: "out-of-time", key: "outOfTime" },
-  { id: "uncomfortable", key: "uncomfortable" },
+const REASONS: { id: AbortReason; label: string; blurb: string }[] = [
+  { blurb: "Something hurts — stop now.", id: "pain", label: "Pain or discomfort" },
+  { blurb: "No time left today.", id: "out-of-time", label: "Out of time" },
+  { blurb: "Not feeling it — that is fine.", id: "uncomfortable", label: "Doesn't feel right" },
 ];
 
 export function EndSessionDialog(props: {
@@ -41,23 +40,25 @@ function EndSessionDialogContent({
   onFinish: (confirmOverload: boolean) => void;
   onAbort: (reason: AbortReason) => void;
 }) {
-  const t = useTranslations("live");
   const [view, setView] = useState<EndDialogVariant>(variant);
   const [reason, setReason] = useState<AbortReason | null>(null);
 
   if (view === "overload") {
     return (
-      <Dialog label={t("live.endDialog.overloadAria")}>
+      <Dialog label="Confirm this session">
         <div className="end-dialog__mark end-dialog__mark--warn" aria-hidden="true">
           <AlertCircle size={24} />
         </div>
-        <h2>{t("live.endDialog.overloadTitle")}</h2>
-        <p>{t("live.endDialog.overloadBody", { percent: Math.round(loadRatio * 100) })}</p>
+        <h2>That was a much bigger session than usual</h2>
+        <p>
+          Today is about {Math.round(loadRatio * 100)}% of your recent average. We can save it, and
+          we will add a rest day for this muscle group afterwards.
+        </p>
         <Button onClick={() => onFinish(true)} size="large">
-          {t("live.endDialog.overloadSave")}
+          Save it and add a rest day
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          {t("live.endDialog.keepTraining")}
+          Keep training
         </button>
       </Dialog>
     );
@@ -65,17 +66,17 @@ function EndSessionDialogContent({
 
   if (view === "empty") {
     return (
-      <Dialog label={t("live.endDialog.emptyAria")}>
+      <Dialog label="Cancel this workout?">
         <div className="end-dialog__mark" aria-hidden="true">
           <Flag size={24} />
         </div>
-        <h2>{t("live.endDialog.emptyTitle")}</h2>
-        <p>{t("live.endDialog.emptyBody")}</p>
+        <h2>Nothing logged yet</h2>
+        <p>There is no set to save. Do you want to cancel this workout instead?</p>
         <Button onClick={() => onAbort("out-of-time")} size="large" variant="danger">
-          {t("live.endDialog.cancelWorkout")}
+          Cancel the workout
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          {t("live.endDialog.backToSession")}
+          Back to the session
         </button>
       </Dialog>
     );
@@ -83,15 +84,15 @@ function EndSessionDialogContent({
 
   if (view === "reason") {
     return (
-      <Dialog label={t("live.endDialog.reasonAria")}>
+      <Dialog label="Stop the session">
         <div className="end-dialog__mark end-dialog__mark--warn" aria-hidden="true">
           <HeartPulse size={24} />
         </div>
-        <h2>{t("live.endDialog.reasonTitle")}</h2>
-        <p>{t("live.endDialog.reasonBody")}</p>
+        <h2>Let&rsquo;s stop here</h2>
+        <p>What is going on? It changes what the coach does next — nothing more.</p>
 
         <div className="end-dialog__reasons">
-          {REASON_KEYS.map((entry) => (
+          {REASONS.map((entry) => (
             <button
               aria-pressed={reason === entry.id}
               data-active={reason === entry.id || undefined}
@@ -99,17 +100,22 @@ function EndSessionDialogContent({
               onClick={() => setReason(entry.id)}
               type="button"
             >
-              <strong>{t(`live.endDialog.reasons.${entry.key}.label`)}</strong>
-              <span>{t(`live.endDialog.reasons.${entry.key}.blurb`)}</span>
+              <strong>{entry.label}</strong>
+              <span>{entry.blurb}</span>
             </button>
           ))}
         </div>
 
         {reason === "pain" ? (
-          <p className="end-dialog__note">{t("live.endDialog.painNote")}</p>
+          <p className="end-dialog__note">
+            Do not push through new or sharp pain. Today stays out of your completed load and the
+            next plan review will avoid this area.
+          </p>
         ) : null}
         {reason !== null && reason !== "pain" ? (
-          <p className="end-dialog__note">{t("live.endDialog.restNote")}</p>
+          <p className="end-dialog__note">
+            Rest today and try again tomorrow. Some easy stretching is plenty.
+          </p>
         ) : null}
 
         <Button
@@ -118,34 +124,40 @@ function EndSessionDialogContent({
           size="large"
           variant="danger"
         >
-          {t("live.endDialog.endSession")}
+          End the session
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          {t("live.endDialog.backToSession")}
+          Back to the session
         </button>
       </Dialog>
     );
   }
 
+  // The confirmation behind the Back button, whenever any set is logged. It used
+  // To be a celebration screen — thumbs-up, calorie estimate, "Next Challenge" —
+  // Which said the same thing as the summary, less accurately. Now it just asks
+  // The question Back raises, and offers the three honest answers: save it, stop
+  // Early without saving, or carry on.
   return (
-    <Dialog label={t("live.endDialog.finishAria")}>
+    <Dialog label="Finish this session?">
       <div className="end-dialog__mark" aria-hidden="true">
         <Flag size={24} />
       </div>
-      <h2>{t("live.endDialog.finishTitle")}</h2>
+      <h2>Finish here?</h2>
       <p>
-        {totalSets === 1
-          ? t("live.endDialog.finishBodySingular")
-          : t("live.endDialog.finishBodyPlural", { count: totalSets })}
+        {totalSets === 1 ? "1 set is" : `${totalSets} sets are`} logged. We&rsquo;ll save the
+        session and show you the summary.
       </p>
       <Button onClick={() => onFinish(false)} size="large">
-        {t("live.endDialog.finishAndSave")}
+        Finish and save
       </Button>
       <button className="text-action" onClick={onClose} type="button">
-        {t("live.endDialog.keepTraining")}
+        Keep training
       </button>
+      {/* Stopping early is a different outcome from finishing — it must not be
+          reachable only by finishing first. */}
       <button className="end-dialog__quiet" onClick={() => setView("reason")} type="button">
-        {t("live.endDialog.stopWithoutSaving")}
+        Stop without saving
       </button>
     </Dialog>
   );
@@ -169,6 +181,8 @@ function Dialog({
       onClick={onClose}
       style={{ cursor: onClose ? "pointer" : "default" }}
     >
+      {/* The grab handle went with the bottom-sheet position: a centred dialog
+          cannot be dragged anywhere, so a drag affordance was a lie. */}
       <div
         className="end-dialog"
         onClick={(e) => e.stopPropagation()}

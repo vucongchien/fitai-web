@@ -69,22 +69,6 @@
   --shadow-float: 0 14px 38px rgb(16 18 20 / 9%);
 }
 
-:root:lang(vi),
-[data-locale="vi"] {
-  --font-display: var(--font-vi-display), "Be Vietnam Pro", system-ui, sans-serif;
-  --font-body: var(--font-vi-body), "Inter", system-ui, sans-serif;
-  --font-data: var(--font-vi-data), "JetBrains Mono", Consolas, monospace;
-  font-family: var(--font-body);
-}
-
-:root:lang(en),
-[data-locale="en"] {
-  --font-display: var(--font-anybody), "Arial Narrow", sans-serif;
-  --font-body: var(--font-atkinson), Arial, sans-serif;
-  --font-data: var(--font-atkinson-mono), "SFMono-Regular", Consolas, monospace;
-  font-family: var(--font-body);
-}
-
 @theme inline {
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);

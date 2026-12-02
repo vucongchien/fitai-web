@@ -1,7 +1,6 @@
 "use client";
 
 import { Award, Flame, Shield, Target, Trophy, Zap } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 
 import { PageHeader } from "@/shared/ui/page-header";
@@ -14,11 +13,7 @@ interface ProfileBadgesViewProps {
   totalAvailable: number;
 }
 
-function renderBadgeVisual(
-  badge: BadgeItemVM,
-  index: number,
-  formatLevel: (level: number) => string,
-) {
+function renderBadgeVisual(badge: BadgeItemVM, index: number) {
   if (badge.iconUrl) {
     return (
       <div className="relative h-16 w-16 min-w-16 shrink-0 rounded-2xl overflow-hidden shadow-xs border border-neutral-100 flex items-center justify-center bg-neutral-50">
@@ -39,12 +34,12 @@ function renderBadgeVisual(
 
   let bg = "bg-emerald-500";
   let icon = <Target className="h-7 w-7 text-white mt-0.5" />;
-  let levelNum = 1;
+  let level = "LEVEL 1";
 
   if (code.includes("STREAK") || cat.includes("STREAK") || index === 0) {
     bg = "bg-red-500";
     icon = <Flame className="h-7 w-7 text-amber-300 fill-amber-300 mt-0.5" />;
-    levelNum = 5;
+    level = "LEVEL 5";
   } else if (
     code.includes("XP") ||
     code.includes("LEVEL") ||
@@ -53,7 +48,7 @@ function renderBadgeVisual(
   ) {
     bg = "bg-emerald-500";
     icon = <Zap className="h-7 w-7 text-white mt-0.5 fill-white" />;
-    levelNum = 7;
+    level = "LEVEL 7";
   } else if (
     code.includes("LEAGUE") ||
     code.includes("LEADERBOARD") ||
@@ -62,11 +57,11 @@ function renderBadgeVisual(
   ) {
     bg = "bg-purple-500";
     icon = <Shield className="h-7 w-7 text-amber-300 fill-amber-300 mt-0.5" />;
-    levelNum = 7;
+    level = "LEVEL 7";
   } else if (code.includes("WORKOUT") || cat.includes("WORKOUT")) {
     bg = "bg-emerald-500";
     icon = <Trophy className="h-7 w-7 text-amber-200 fill-amber-200 mt-0.5" />;
-    levelNum = 4;
+    level = "LEVEL 4";
   }
 
   return (
@@ -74,9 +69,7 @@ function renderBadgeVisual(
       className={`relative h-16 w-16 min-w-16 shrink-0 rounded-2xl ${bg} flex flex-col items-center justify-between p-2 shadow-xs`}
     >
       {icon}
-      <span className="text-[10px] font-black text-white uppercase tracking-wider">
-        {formatLevel(levelNum)}
-      </span>
+      <span className="text-[10px] font-black text-white uppercase tracking-wider">{level}</span>
     </div>
   );
 }
@@ -86,13 +79,10 @@ export function ProfileBadgesView({
   totalUnlocked,
   totalAvailable,
 }: ProfileBadgesViewProps) {
-  const t = useTranslations("profile.achievements");
-  const formatLevel = (level: number) => t("level", { level });
-
   return (
     <div className="min-h-screen bg-white pb-20">
       <PageHeader
-        title={t("title")}
+        title="Achievements"
         fallbackHref="/profile"
         right={
           totalUnlocked > 0 ? (
@@ -108,18 +98,19 @@ export function ProfileBadgesView({
       <main className="max-w-[560px] mx-auto px-4 pt-4 space-y-4">
         <div className="flex items-center justify-between px-1">
           <h2 className="text-[18px] font-extrabold text-neutral-900 tracking-tight">
-            {t("allTitle")}
+            All Achievements
           </h2>
           <span className="text-[13px] font-semibold text-neutral-400">
-            {t("unlockedCount", { unlocked: totalUnlocked, total: totalAvailable })}
+            {totalUnlocked} of {totalAvailable} unlocked
           </span>
         </div>
         {badges.length === 0 ? (
           <div className="rounded-2xl border border-neutral-200/90 bg-white p-8 text-center shadow-2xs">
             <Award className="mx-auto h-12 w-12 text-neutral-300 mb-3" />
-            <h3 className="text-[16px] font-bold text-neutral-800">{t("emptyTitle")}</h3>
+            <h3 className="text-[16px] font-bold text-neutral-800">No achievements yet</h3>
             <p className="text-[13px] text-neutral-400 mt-1 max-w-[320px] mx-auto">
-              {t("emptyPageSubtitle")}
+              Achievements and badges will be automatically recorded as you complete workouts and
+              keep your streak alive.
             </p>
           </div>
         ) : (
@@ -131,7 +122,7 @@ export function ProfileBadgesView({
 
               return (
                 <div key={badge.badgeCode} className="flex items-center gap-4 p-4">
-                  {renderBadgeVisual(badge, idx, formatLevel)}
+                  {renderBadgeVisual(badge, idx)}
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">

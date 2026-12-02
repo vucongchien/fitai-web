@@ -1,7 +1,6 @@
 "use client";
 
 import { Camera, ImageOff, MoveHorizontal, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -13,7 +12,6 @@ interface PhotoComparisonSliderProps {
 }
 
 export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoComparisonSliderProps) {
-  const t = useTranslations("profile.progress.photos");
   const [sliderPercent, setSliderPercent] = useState(50);
   const [beforeIndex, setBeforeIndex] = useState(0);
   const [afterIndex, setAfterIndex] = useState(() => Math.max(0, photos.length - 1));
@@ -48,16 +46,18 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
 
   return (
     <section
-      aria-label={t("sectionAria")}
+      aria-label="Progress photo comparison"
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-4"
     >
       <div className="flex items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-            {t("title")}
+            Transformation Gallery
           </h2>
           <p className="text-xs text-neutral-500">
-            {photos.length >= 2 ? t("subtitleSlider") : t("subtitleSingle")}
+            {photos.length >= 2
+              ? "Drag the slider to compare your Before & After check-ins"
+              : "Visual check-ins help you spot changes the scale misses"}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
           className="inline-flex items-center gap-1 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:bg-neutral-50 cursor-pointer"
         >
           <Plus size={14} />
-          {t("addPhoto")}
+          Add Photo
         </button>
       </div>
 
@@ -76,15 +76,18 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
           <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)]">
             <Camera size={20} />
           </div>
-          <p className="text-sm font-semibold text-[var(--color-text)]">{t("emptyTitle")}</p>
-          <p className="text-xs text-neutral-500 max-w-xs mx-auto">{t("emptyBody")}</p>
+          <p className="text-sm font-semibold text-[var(--color-text)]">No progress photos yet</p>
+          <p className="text-xs text-neutral-500 max-w-xs mx-auto">
+            Attach a photo URL when logging a check-in to unlock the interactive Before &amp; After
+            comparison slider.
+          </p>
           <button
             type="button"
             onClick={onOpenLogModal}
             className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--color-action-hover)] cursor-pointer"
           >
             <Camera size={14} />
-            {t("addFirstPhoto")}
+            Add First Progress Photo
           </button>
         </div>
       ) : photos.length === 1 ? (
@@ -93,12 +96,12 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
             {failedUrls[photos[0].progressPhotoUrl] ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-neutral-400">
                 <ImageOff size={24} />
-                <span className="text-xs font-medium">{t("photoUnavailable")}</span>
+                <span className="text-xs font-medium">Photo unavailable</span>
               </div>
             ) : (
               <Image
                 src={photos[0].progressPhotoUrl}
-                alt={t("progressPhotoAlt", { date: photos[0].dateLabel })}
+                alt={`Progress photo from ${photos[0].dateLabel}`}
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 100vw, 600px"
@@ -108,10 +111,12 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
             )}
             <div className="absolute bottom-3 left-3 rounded-lg bg-neutral-900/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-xs">
               {photos[0].dateLabel} ·{" "}
-              {photos[0].weightKg > 0 ? `${photos[0].weightKg} kg` : t("checkInFallback")}
+              {photos[0].weightKg > 0 ? `${photos[0].weightKg} kg` : "Check-in"}
             </div>
           </div>
-          <p className="text-xs text-neutral-500 text-center">{t("addOneMorePrompt")}</p>
+          <p className="text-xs text-neutral-500 text-center">
+            Add one more check-in photo to unlock the interactive Before &amp; After slider.
+          </p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -121,12 +126,12 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
             {failedUrls[afterPhoto.progressPhotoUrl] ? (
               <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-neutral-800 text-neutral-400">
                 <ImageOff size={24} />
-                <span className="text-xs font-medium">{t("afterUnavailable")}</span>
+                <span className="text-xs font-medium">After photo unavailable</span>
               </div>
             ) : (
               <Image
                 src={afterPhoto.progressPhotoUrl}
-                alt={t("afterAlt", { date: afterPhoto.dateLabel })}
+                alt={`After photo from ${afterPhoto.dateLabel}`}
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 100vw, 600px"
@@ -143,12 +148,12 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
               {failedUrls[beforePhoto.progressPhotoUrl] ? (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 bg-neutral-800 text-neutral-400">
                   <ImageOff size={24} />
-                  <span className="text-xs font-medium">{t("beforeUnavailable")}</span>
+                  <span className="text-xs font-medium">Before photo unavailable</span>
                 </div>
               ) : (
                 <Image
                   src={beforePhoto.progressPhotoUrl}
-                  alt={t("beforeAlt", { date: beforePhoto.dateLabel })}
+                  alt={`Before photo from ${beforePhoto.dateLabel}`}
                   fill
                   unoptimized
                   sizes="(max-width: 640px) 100vw, 600px"
@@ -176,17 +181,17 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
               max={100}
               value={sliderPercent}
               onChange={(e) => setSliderPercent(Number(e.target.value))}
-              aria-label={t("sliderAria")}
+              aria-label="Before and after comparison slider"
               className="absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0"
             />
 
             {/* Before / After Badges */}
             <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-neutral-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-              {t("before")} · {beforePhoto.dateLabel}
+              Before · {beforePhoto.dateLabel}
               {beforePhoto.weightKg > 0 ? ` (${beforePhoto.weightKg} kg)` : ""}
             </div>
             <div className="pointer-events-none absolute top-3 right-3 rounded-lg bg-[var(--color-action)]/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-              {t("after")} · {afterPhoto.dateLabel}
+              After · {afterPhoto.dateLabel}
               {afterPhoto.weightKg > 0 ? ` (${afterPhoto.weightKg} kg)` : ""}
             </div>
           </div>
@@ -194,7 +199,7 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
           {/* Slot Picker & Thumbnail Strip */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div className="flex items-center gap-1.5">
-              <span className="text-neutral-500">{t("assignThumbnail")}</span>
+              <span className="text-neutral-500">Assign thumbnail to:</span>
               <button
                 type="button"
                 onClick={() => setSelectingSlot("before")}
@@ -204,7 +209,7 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                 }`}
               >
-                {t("before")}
+                Before
               </button>
               <button
                 type="button"
@@ -215,12 +220,10 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
                     : "bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
                 }`}
               >
-                {t("after")}
+                After
               </button>
             </div>
-            <span className="text-[11px] text-neutral-400">
-              {t("photoCount", { count: photos.length })}
-            </span>
+            <span className="text-[11px] text-neutral-400">{photos.length} photos</span>
           </div>
 
           <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
@@ -232,7 +235,7 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
                   key={photo.id || photo.loggedAt}
                   type="button"
                   onClick={() => handleSelectThumbnail(idx)}
-                  aria-label={t("selectPhotoAria", { date: photo.dateLabel })}
+                  aria-label={`Select photo from ${photo.dateLabel}`}
                   className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border-2 transition-all cursor-pointer ${
                     isAfter
                       ? "border-[var(--color-action)]"
@@ -258,11 +261,11 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
                   )}
                   <span className="absolute inset-x-0 bottom-0 bg-black/65 py-0.5 text-[9px] font-semibold text-white text-center">
                     {isBefore && isAfter
-                      ? t("beforeAfter")
+                      ? "Before / After"
                       : isBefore
-                        ? t("before")
+                        ? "Before"
                         : isAfter
-                          ? t("after")
+                          ? "After"
                           : photo.dateLabel}
                   </span>
                 </button>

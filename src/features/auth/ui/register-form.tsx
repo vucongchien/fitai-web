@@ -1,7 +1,6 @@
 "use client";
 
 import { Pencil } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 import { maskIdentifier } from "@/features/auth/model/auth-validation";
 import { useRegisterFlow } from "@/features/auth/model/use-register-flow";
@@ -15,7 +14,6 @@ interface RegisterFormProps {
 }
 
 export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps) {
-  const t = useTranslations("auth");
   const {
     subStep,
     isOtpSent,
@@ -42,9 +40,9 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
         <div className="auth-otp-screen">
           <div className="auth-otp-header">
             <h2 id="sign-in-title">
-              {identifier.includes("@") ? t("otp.checkEmail") : t("otp.checkPhone")}
+              {identifier.includes("@") ? "Check your email" : "Check your phone"}
             </h2>
-            <p className="auth-step-instruction">{t("otp.instruction")}</p>
+            <p className="auth-step-instruction">Enter the 6-digit code sent to</p>
             <div className="auth-recipient-center">
               <div className="auth-recipient-row">
                 {mailTargetUrl ? (
@@ -53,7 +51,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                     href={mailTargetUrl}
                     rel="noopener noreferrer"
                     target="_blank"
-                    title={t("common.openInbox")}
+                    title="Open inbox in new tab"
                   >
                     <span>{maskIdentifier(identifier)}</span>
                   </a>
@@ -63,11 +61,11 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                   </span>
                 )}
                 <button
-                  aria-label={t("common.changeIdentifier")}
+                  aria-label="Change phone or email"
                   className="auth-inline-change-btn"
                   disabled={isPending}
                   onClick={resetToIdentifier}
-                  title={t("common.changeIdentifier")}
+                  title="Change phone or email"
                   type="button"
                 >
                   <Pencil aria-hidden="true" size={13} />
@@ -86,7 +84,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
 
           <div className="auth-otp-footer">
             <button className="auth-switch-link" onClick={resetToIdentifier} type="button">
-              {t("register.backToIdentifier")}
+              ← Back to phone / email
             </button>
           </div>
         </div>
@@ -95,7 +93,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
           {subStep === "VERIFY_IDENTIFIER" && (
             <div className="auth-step-register-verify">
               <div className="login-form-header">
-                <h2 id="sign-in-title">{t("register.title")}</h2>
+                <h2 id="sign-in-title">Create your account</h2>
               </div>
 
               {errorMessage && (
@@ -106,7 +104,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
 
               <div className="auth-field">
                 <label className="auth-label" htmlFor="register-identifier">
-                  {t("common.emailOrPhone")}
+                  Email or phone
                 </label>
                 <input
                   id="register-identifier"
@@ -122,13 +120,13 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                       handleSendOtp();
                     }
                   }}
-                  placeholder={t("common.emailOrPhonePlaceholder")}
+                  placeholder="name@example.com or 09..."
                   type="text"
                   value={identifier}
                 />
                 {identifier && !isIdentifierValid && (
                   <p className="auth-field-hint auth-field-hint--error">
-                    {t("common.invalidIdentifier")}
+                    Please enter a valid email or 10-digit phone number.
                   </p>
                 )}
 
@@ -140,13 +138,13 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                   size="large"
                   type="button"
                 >
-                  {t("common.sendVerificationCode")}
+                  Send verification code
                 </Button>
 
                 <div className="auth-switch-footer">
-                  <span>{t("register.alreadyHaveAccount")}</span>
+                  <span>Already have an account?</span>
                   <button className="auth-switch-link" onClick={onSwitchToLogin} type="button">
-                    {t("register.loginLink")}
+                    Log in
                   </button>
                 </div>
               </div>
@@ -156,7 +154,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
           {subStep === "PROFILE_DETAILS" && (
             <>
               <div className="login-form-header">
-                <h2 id="sign-in-title">{t("register.completeProfileTitle")}</h2>
+                <h2 id="sign-in-title">Complete your profile</h2>
               </div>
               <RegisterProfileSubform isPending={isPending} onSubmit={handleProfileSubmit} />
             </>

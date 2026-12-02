@@ -1,10 +1,12 @@
 "use client";
 
 import { Flame, Sparkles } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
-import { COMBO_TIMEOUT_MS } from "@/features/solo-match/domain/combo-tracker";
+import {
+  COMBO_TIMEOUT_MS,
+  getComboMilestoneLabel,
+} from "@/features/solo-match/domain/combo-tracker";
 import { triggerKamehaCheer } from "@/features/solo-match/ui/kameha-clash-fx";
 
 export interface DuelComboOverlayProps {
@@ -13,32 +15,18 @@ export interface DuelComboOverlayProps {
   lastRepConfirmedAtMs?: number;
 }
 
-function resolveMilestoneText(
-  streak: number,
-  t: ReturnType<typeof useTranslations<"challenge">>,
-): string | null {
-  if (streak === 3) return t("arena.milestone3");
-  if (streak === 5) return t("arena.milestone5");
-  if (streak === 10) return t("arena.milestone10");
-  if (streak === 15) return t("arena.milestone15");
-  if (streak === 20) return t("arena.milestone20");
-  if (streak >= 30 && streak % 10 === 0) return t("arena.milestoneLegendary", { count: streak });
-  return null;
-}
-
 function resolveCheerText(
   comboStreak: number,
   milestoneLabel: string | null,
-  t: ReturnType<typeof useTranslations<"challenge">>,
 ): { col: string; text: string } {
   if (milestoneLabel) {
     return { col: "#ffdf00", text: milestoneLabel.toUpperCase() };
   }
   if (comboStreak % 3 === 0) {
-    return { col: "#fb923c", text: t("arena.cheerCombo") };
+    return { col: "#fb923c", text: "COMBO!" };
   }
   if (comboStreak % 2 === 0) {
-    return { col: "#38bdf8", text: t("arena.cheerNice") };
+    return { col: "#38bdf8", text: "NICE!" };
   }
   return { col: "#facc15", text: `${comboStreak}x!` };
 }
@@ -48,8 +36,7 @@ export function DuelComboOverlay({
   lastMilestone = null,
   lastRepConfirmedAtMs = 0,
 }: DuelComboOverlayProps) {
-  const t = useTranslations("challenge");
-  const milestoneLabel = lastMilestone ? resolveMilestoneText(lastMilestone, t) : null;
+  const milestoneLabel = lastMilestone ? getComboMilestoneLabel(lastMilestone) : null;
   const badgeRef = useRef<HTMLDivElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const prevRef = useRef({ comboStreak, lastMilestone, lastRepConfirmedAtMs });
@@ -68,7 +55,7 @@ export function DuelComboOverlay({
       return () => {};
     }
 
-    const { col, text } = resolveCheerText(comboStreak, isNewMilestone ? milestoneLabel : null, t);
+    const { col, text } = resolveCheerText(comboStreak, isNewMilestone ? milestoneLabel : null);
 
     if (isNewMilestone && milestoneLabel) {
       if (bannerRef.current) {
@@ -93,7 +80,7 @@ export function DuelComboOverlay({
     }
 
     return () => {};
-  }, [comboStreak, lastMilestone, lastRepConfirmedAtMs, milestoneLabel, t]);
+  }, [comboStreak, lastMilestone, lastRepConfirmedAtMs, milestoneLabel]);
 
   useSyncExternalStore(
     subscribeCheer,
@@ -116,7 +103,7 @@ export function DuelComboOverlay({
           <div className="flex items-center gap-1.5">
             <Flame aria-hidden="true" className="text-amber-400 shrink-0" size={14} />
             <span className="text-xs sm:text-sm font-black tracking-tight tabular-nums">
-              {t("arena.comboBadge", { count: comboStreak })}
+              {comboStreak}x COMBO
             </span>
           </div>
           <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/15">

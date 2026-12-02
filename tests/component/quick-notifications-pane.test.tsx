@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import { useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -12,8 +11,6 @@ import {
   QuickNotificationsPane,
 } from "@/shared/ui/side-panel/quick-notifications-pane";
 import { sidePanelStore } from "@/shared/ui/side-panel/side-panel-context";
-
-import viCommon from "../../messages/vi/common.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),
@@ -64,11 +61,7 @@ describe("QuickNotificationsPane", () => {
 
     await notificationListStore.refresh();
 
-    render(
-      <NextIntlClientProvider locale="vi" messages={{ common: viCommon }}>
-        <QuickNotificationsPane />
-      </NextIntlClientProvider>,
-    );
+    render(<QuickNotificationsPane />);
 
     const navItemButton = screen.getByText("Nhắc nhở bữa ăn").closest("button");
     expect(navItemButton).toBeTruthy();

@@ -10,7 +10,6 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
@@ -20,7 +19,6 @@ import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
-import { LOCALE_METADATA, type AppLocale } from "@/shared/i18n/config";
 import { buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { toast } from "@/shared/ui/toast";
@@ -56,9 +54,6 @@ export function WorkoutSummaryView({
   /** Whether sharing still earns today's FitCoins. */
   shareRewardAvailable?: boolean;
 }) {
-  const t = useTranslations("live");
-  const locale = useLocale() as AppLocale;
-  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "en-US";
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isShared, setIsShared] = useState(false);
 
@@ -83,7 +78,7 @@ export function WorkoutSummaryView({
         <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300 p-6 sm:p-8">
           <main className="summary-main !w-full !max-w-none !m-0 !p-0">
             <div className="completion-mark bg-[var(--color-surface-subtle)] animate-pulse" />
-            <p className="utility-label">{t("summary.loading")}</p>
+            <p className="utility-label">Loading session summary...</p>
           </main>
         </div>
       </PageTransition>
@@ -99,14 +94,14 @@ export function WorkoutSummaryView({
               <AlertCircle aria-hidden="true" size={30} />
             </div>
 
-            <h1>{t("summary.unavailableTitle")}</h1>
+            <h1>Session Summary Unavailable</h1>
             <p className="text-sm text-[var(--color-text-muted)] mb-6">
-              {t("summary.unavailableBody")}
+              This session data could not be loaded.
             </p>
 
             <div className="summary-actions">
               <Link className={buttonVariants({ size: "large", variant: "primary" })} href="/home">
-                {t("summary.returnHome")}
+                Return Home
               </Link>
             </div>
           </main>
@@ -115,14 +110,14 @@ export function WorkoutSummaryView({
     );
   }
 
-  const formattedVolume = new Intl.NumberFormat(bcp47).format(report.totalVolumeKg);
-  const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg, t);
+  const formattedVolume = new Intl.NumberFormat("en-US").format(report.totalVolumeKg);
+  const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg);
 
   return (
     <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">
       <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300 p-6 sm:p-8">
         <main className="summary-main !w-full !max-w-none !m-0 !p-0">
-          <Link aria-label={t("summary.backToHome")} className="summary-back" href="/home">
+          <Link aria-label="Back to home" className="summary-back" href="/home">
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
 
@@ -130,9 +125,9 @@ export function WorkoutSummaryView({
             <Check aria-hidden="true" size={30} />
           </div>
 
-          <p className="utility-label">{t("summary.niceWork")}</p>
+          <p className="utility-label">Nice work</p>
 
-          <h1>{t("summary.completeTitle")}</h1>
+          <h1>Session complete.</h1>
 
           {/* Calculate fatigue percentage on a 100% scale */}
           {(() => {
@@ -142,36 +137,26 @@ export function WorkoutSummaryView({
                 : Math.min(100, Math.max(30, Math.round((report.totalSets / 10) * 75)));
 
             const { color, label } = getFatigueLevel(fatiguePct);
-            const fatigueKey = label.toLowerCase();
-            const localizedFatigue = t.has(`live.fatigue.${fatigueKey}`)
-              ? t(`live.fatigue.${fatigueKey}`)
-              : label;
 
             return (
               <>
                 <dl className="summary-stats summary-stats--pair" style={{ marginBottom: "20px" }}>
                   <div>
-                    <dt>{t("summary.stats.time")}</dt>
+                    <dt>Time</dt>
+                    <dd className="data-value">{report.durationMin} min</dd>
+                  </div>
+                  <div>
+                    <dt>Volume</dt>
                     <dd className="data-value">
-                      {t("summary.stats.timeValue", { minutes: report.durationMin })}
+                      {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
                     </dd>
                   </div>
                   <div>
-                    <dt>{t("summary.stats.volume")}</dt>
-                    <dd className="data-value">
-                      {report.totalVolumeKg > 0
-                        ? t("summary.stats.volumeValue", { volume: formattedVolume })
-                        : t("summary.stats.bodyweight")}
-                    </dd>
+                    <dt>Completed Sets</dt>
+                    <dd className="data-value">{`${report.totalSets} sets`}</dd>
                   </div>
                   <div>
-                    <dt>{t("summary.stats.completedSets")}</dt>
-                    <dd className="data-value">
-                      {t("summary.stats.setsValue", { count: report.totalSets })}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("summary.stats.fatigueLevel")}</dt>
+                    <dt>Fatigue Level</dt>
                     <dd className="data-value" style={{ color }}>
                       {fatiguePct}%
                     </dd>
@@ -198,10 +183,8 @@ export function WorkoutSummaryView({
                       marginBottom: "8px",
                     }}
                   >
-                    <span style={{ color: "var(--color-text)" }}>
-                      {t("summary.stats.exertionIndex")}
-                    </span>
-                    <span style={{ color, fontWeight: 700 }}>{localizedFatigue}</span>
+                    <span style={{ color: "var(--color-text)" }}>Physical Exertion Index</span>
+                    <span style={{ color, fontWeight: 700 }}>{label}</span>
                   </div>
                   <div
                     style={{
@@ -244,11 +227,7 @@ export function WorkoutSummaryView({
             <section className="summary-highlight">
               <Trophy aria-hidden="true" size={23} />
               <div>
-                <h2>
-                  {report.personalRecords.length === 1
-                    ? t("summary.records.singular")
-                    : t("summary.records.plural")}
-                </h2>
+                <h2>{report.personalRecords.length === 1 ? "New record" : "New records"}</h2>
                 <p>
                   {report.personalRecords
                     .map((pr) => `${pr.name} — ${pr.oneRepMaxKg} kg`)
@@ -272,12 +251,12 @@ export function WorkoutSummaryView({
               {isShared ? (
                 <>
                   <Check size={18} className="text-emerald-600" />
-                  {t("summary.actions.shared")}
+                  Shared to Community
                 </>
               ) : (
                 <>
                   <Share2 size={18} />
-                  {t("summary.actions.share")}
+                  Share to Community
                   {shareRewardAvailable ? <CoinRewardChip amount={SHARE_COIN_REWARD} /> : null}
                 </>
               )}
@@ -290,7 +269,7 @@ export function WorkoutSummaryView({
               })}
               href="/home"
             >
-              {t("summary.actions.done")}
+              Done
             </Link>
           </div>
 
@@ -303,8 +282,8 @@ export function WorkoutSummaryView({
               setIsShared(true);
               toast.success(
                 shareRewardAvailable
-                  ? t("summary.toasts.sharedWithReward", { amount: SHARE_COIN_REWARD })
-                  : t("summary.toasts.shared"),
+                  ? `Shared to Community · +${SHARE_COIN_REWARD} FitCoins`
+                  : "Shared to Community",
               );
             }}
           />
@@ -317,7 +296,6 @@ export function WorkoutSummaryView({
 function volumeComparison(
   volumeKg: number,
   recentAvgKg: number,
-  t: ReturnType<typeof useTranslations<"live">>,
 ): { direction: "up" | "down" | "level"; text: string } | null {
   if (recentAvgKg <= 0 || volumeKg <= 0) {
     return null;
@@ -326,13 +304,13 @@ function volumeComparison(
   const deltaPct = Math.round((volumeKg / recentAvgKg - 1) * 100);
 
   if (Math.abs(deltaPct) <= 5) {
-    return { direction: "level", text: t("summary.comparison.level") };
+    return { direction: "level", text: "Right in line with your recent average." };
   }
   if (deltaPct > 0) {
-    return { direction: "up", text: t("summary.comparison.up", { percent: deltaPct }) };
+    return { direction: "up", text: `${deltaPct}% more volume than your recent average.` };
   }
   return {
     direction: "down",
-    text: t("summary.comparison.down", { percent: Math.abs(deltaPct) }),
+    text: `${Math.abs(deltaPct)}% less volume than your recent average.`,
   };
 }

@@ -4,11 +4,9 @@ import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamif
 import { getHomePageData } from "@/features/home/server/get-home-page-data";
 import { HomeView } from "@/features/home/ui/home-view";
 import { TodayHeader } from "@/features/home/ui/today-header";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("home");
+export const metadata = { title: "Home — Today" };
 
 async function HomeContent() {
   const data = await getHomePageData();
@@ -46,9 +44,7 @@ export default function HomePage() {
       <TodayHeader />
 
       <Suspense fallback={HOME_FALLBACK}>
-        <ScopedI18nProvider namespaces={["common", "home", "challenge", "workout"]}>
-          <HomeContent />
-        </ScopedI18nProvider>
+        <HomeContent />
       </Suspense>
     </PageTransition>
   );

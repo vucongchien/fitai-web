@@ -4,13 +4,11 @@ import { Suspense } from "react";
 
 import { getSessionPlanPageData } from "@/features/roadmap/server/get-session-plan-page-data";
 import { SessionPlanView } from "@/features/roadmap/ui/session-plan-view";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { HeaderActions } from "@/shared/ui/header-actions";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("sessionPrepare");
+export const metadata = { title: "Prepare for your session" };
 
 /** Hoisted so the array identity is stable across renders. */
 const NAV_BACK = ["nav-back"];
@@ -22,11 +20,7 @@ async function PrepContent({
 }) {
   const { sessionPlanId } = await paramsPromise;
   const data = await getSessionPlanPageData(sessionPlanId);
-  return (
-    <ScopedI18nProvider namespaces={["common", "workout"]}>
-      <SessionPlanView data={data} />
-    </ScopedI18nProvider>
-  );
+  return <SessionPlanView data={data} />;
 }
 
 function PrepSkeleton() {

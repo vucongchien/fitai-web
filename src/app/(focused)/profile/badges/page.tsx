@@ -4,11 +4,9 @@ import { Suspense } from "react";
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("badges");
+export const metadata = { title: "Achievements | FITAI" };
 
 async function BadgesContent() {
   const userId = await getAuthenticatedUserId();
@@ -48,9 +46,7 @@ export default function ProfileBadgesPage() {
   return (
     <PageTransition>
       <Suspense fallback={<BadgesSkeleton />}>
-        <ScopedI18nProvider namespaces={["common", "profile"]}>
-          <BadgesContent />
-        </ScopedI18nProvider>
+        <BadgesContent />
       </Suspense>
     </PageTransition>
   );

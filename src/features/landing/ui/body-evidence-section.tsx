@@ -2,7 +2,6 @@
 
 import { FRONT_MUSCLES } from "body-muscles";
 import { MoveHorizontal } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -25,10 +24,7 @@ for (const entry of Object.values(LANDING_MUSCLE_LOAD)) {
   }
 }
 
-const MUSCLE_LABEL_KEYS = new Set(["shoulders", "chest", "arms", "abs", "quads", "calves"]);
-
 export function BodyEvidenceSection() {
-  const t = useTranslations("landing");
   const [selectedCallout, setSelectedCallout] = useState<string | null>(null);
   const [hoveredCallout, setHoveredCallout] = useState<string | null>(null);
   const [sliderPercent, setSliderPercent] = useState(50);
@@ -43,9 +39,9 @@ export function BodyEvidenceSection() {
     <section aria-labelledby="body-evidence-heading" className="fl-section" id="body-evidence">
       <div className="fl-container fl-stack-lg">
         <div className="fl-section-head">
-          <span className="fl-kicker">{t("bodyEvidence.kicker")}</span>
+          <span className="fl-kicker">PROGRESS TRACKING</span>
           <h2 className="fl-h2" id="body-evidence-heading">
-            {t("bodyEvidence.heading")}
+            Track every muscle and milestone.
           </h2>
         </div>
 
@@ -55,7 +51,7 @@ export function BodyEvidenceSection() {
               viewBox="0 0 86 93"
               className="w-full max-w-[320px] h-80 select-none"
               role="img"
-              aria-label={t("bodyEvidence.anatomyAriaLabel")}
+              aria-label="Interactive human body muscle anatomy"
             >
               <g>
                 {FRONT_MUSCLES.map((m) => {
@@ -107,18 +103,13 @@ export function BodyEvidenceSection() {
                 const isSelected = activeCalloutId === c.id;
                 const [ax, ay] = c.anchor;
                 const py = c.pillY;
-                const muscleLabel = MUSCLE_LABEL_KEYS.has(c.id)
-                  ? t(`bodyEvidence.muscles.${c.id}`)
-                  : c.label;
 
                 return (
                   <g
                     key={c.id}
                     role="button"
                     tabIndex={0}
-                    aria-label={t("bodyEvidence.highlightMuscleAriaLabel", {
-                      muscle: muscleLabel,
-                    })}
+                    aria-label={`Highlight ${c.label}`}
                     className="cursor-pointer outline-none"
                     onMouseEnter={() => setHoveredCallout(c.id)}
                     onMouseLeave={() => setHoveredCallout(null)}
@@ -156,7 +147,7 @@ export function BodyEvidenceSection() {
                       fontWeight={isSelected ? 700 : 600}
                       fill={isSelected ? "#ffffff" : "#1e293b"}
                     >
-                      {muscleLabel}
+                      {c.label}
                     </text>
                   </g>
                 );
@@ -165,20 +156,22 @@ export function BodyEvidenceSection() {
           </div>
 
           <section
-            aria-label={t("bodyEvidence.galleryAriaLabel")}
+            aria-label="Progress photo comparison"
             className="w-full max-w-[440px] justify-self-center md:justify-self-start rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-3"
           >
             <div>
               <h3 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-                {t("bodyEvidence.galleryTitle")}
+                Transformation Gallery
               </h3>
-              <p className="text-xs text-neutral-500">{t("bodyEvidence.gallerySubtitle")}</p>
+              <p className="text-xs text-neutral-500">
+                Drag the slider to compare Before &amp; After check-ins
+              </p>
             </div>
 
             <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-neutral-900 border border-neutral-200 select-none">
               <Image
                 src="/images/landing/after-checkin.jpg"
-                alt={t("bodyEvidence.afterPhotoAlt")}
+                alt="After photo from Week 8"
                 fill
                 unoptimized
                 sizes="(max-width: 640px) 100vw, 440px"
@@ -191,7 +184,7 @@ export function BodyEvidenceSection() {
               >
                 <Image
                   src="/images/landing/before-checkin.jpg"
-                  alt={t("bodyEvidence.beforePhotoAlt")}
+                  alt="Before photo from Week 1"
                   fill
                   unoptimized
                   sizes="(max-width: 640px) 100vw, 440px"
@@ -215,15 +208,15 @@ export function BodyEvidenceSection() {
                 max={100}
                 value={sliderPercent}
                 onChange={(e) => setSliderPercent(Number(e.target.value))}
-                aria-label={t("bodyEvidence.sliderAriaLabel")}
+                aria-label="Before and after comparison slider"
                 className="absolute inset-0 z-10 h-full w-full cursor-ew-resize opacity-0"
               />
 
               <div className="pointer-events-none absolute top-3 left-3 rounded-lg bg-neutral-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                {t("bodyEvidence.beforeBadge")}
+                Before · Week 1 (74.5 kg)
               </div>
               <div className="pointer-events-none absolute top-3 right-3 rounded-lg bg-[var(--color-action)]/90 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
-                {t("bodyEvidence.afterBadge")}
+                After · Week 8 (70 kg)
               </div>
             </div>
           </section>

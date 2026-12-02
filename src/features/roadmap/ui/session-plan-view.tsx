@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-sync";
@@ -30,7 +29,6 @@ const featureIconMap = {
 } as const;
 
 export function SessionPlanView({ data }: SessionPlanViewProps) {
-  const t = useTranslations("workout.sessionPlan");
   const { context } = useAIAdjustmentSync();
   const isAdjusting = Boolean(context?.isAdjusting && context.status === "in_progress");
   return (
@@ -39,18 +37,18 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
         <section className="workout-prep-hero">
           <TripleLane active="move" morph />
           <p className="utility-label">
-            {data.day ? `${data.day} · ${data.date}` : t("plannedSession")}
+            {data.day ? `${data.day} · ${data.date}` : "Planned session"}
           </p>
           <h1>{data.title}</h1>
           <p>{data.sessionDescription}</p>
           <div className="session-facts">
             <span>
               <Clock3 aria-hidden="true" size={17} />
-              {t("durationMin", { duration: data.duration })}
+              {data.duration} min
             </span>
             <span>
               <Gauge aria-hidden="true" size={17} />
-              {t("targetRpe", { rpe: data.targetRpe })}
+              Target {data.targetRpe} RPE
             </span>
           </div>
         </section>
@@ -58,8 +56,8 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
         <div className="flex flex-col gap-6">
           <section className="exercise-list">
             <div className="content-section__header">
-              <h2>{t("todaysExercises")}</h2>
-              <p>{t("movementsCount", { count: data.exercises.length })}</p>
+              <h2>Today&rsquo;s exercises</h2>
+              <p>{data.exercises.length} movements</p>
             </div>
             <ol>
               {data.exercises.map((exercise, index) => (
@@ -68,7 +66,7 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
                   <div>
                     <strong>{exercise.name}</strong>
                     <span>
-                      {exercise.prescription} · {t("restSuffix", { rest: exercise.rest })}
+                      {exercise.prescription} · {exercise.rest} rest
                     </span>
                   </div>
                 </li>
@@ -102,7 +100,7 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
 
             {data.preSessionChecks.length > 0 && (
               <section className="prep-checks">
-                <h2>{t("beforeYouBegin")}</h2>
+                <h2>Before you begin</h2>
                 {data.preSessionChecks.map((check, i) => (
                   <p key={i}>
                     <CheckCircle2 aria-hidden="true" size={17} /> {check}
@@ -121,7 +119,7 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-action)] opacity-75" />
               <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[var(--color-action)]" />
             </span>
-            <span>{t("recalibrating")}</span>
+            <span>AI Coach is recalibrating this session for your safety...</span>
           </div>
         ) : (
           <Link
@@ -129,7 +127,7 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
             href={data.startWorkoutHref}
             transitionTypes={NAV_FORWARD}
           >
-            {t("beginSession")}
+            Begin session
             <ArrowRight aria-hidden="true" size={18} />
           </Link>
         )}

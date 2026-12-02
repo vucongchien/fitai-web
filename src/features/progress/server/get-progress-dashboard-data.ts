@@ -12,7 +12,6 @@ import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { getRequestLocale } from "@/shared/i18n/server";
 import {
   injurySeverityLabel,
   jointRegionLabel,
@@ -30,10 +29,7 @@ import {
 import type { ProgressDashboardData } from "../model/types";
 
 export async function getProgressDashboardData(): Promise<ProgressDashboardData> {
-  const [{ accessToken, userId, userName }, locale] = await Promise.all([
-    getAuthenticatedSession(),
-    getRequestLocale(),
-  ]);
+  const { accessToken, userId, userName } = await getAuthenticatedSession();
   if (!accessToken) {
     redirect("/login");
   }
@@ -59,7 +55,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     totalWorkouts: 0,
     totalVolumeKg: 0,
     adherencePercentage: 0,
-    heatmapWeeks: buildConsistencyHeatmap([], new Date(), 12, locale),
+    heatmapWeeks: buildConsistencyHeatmap([], new Date(), 12),
     preferredMuscleGroups: [],
     activeInjuries: [],
   };
@@ -111,7 +107,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     const roadmap = roadmapRes.status === "fulfilled" ? roadmapRes.value.roadmap : undefined;
 
     const profileHeightCm = profileProto?.heightCm ?? 0;
-    const entries = mapPeriodicMetricsToEntries(rawMetrics, profileHeightCm, locale);
+    const entries = mapPeriodicMetricsToEntries(rawMetrics, profileHeightCm);
     const latestEntry = entries.at(-1);
 
     const currentWeightKg =
@@ -143,7 +139,6 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
       sessionPlans as any,
       historySessions as any,
       todayStr,
-      locale,
     );
 
     const weeklyTarget =
@@ -175,7 +170,6 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     const nutrition = aggregateNutritionProgress(
       deduplicateMealRows(rawMeals),
       targetDailyCalories,
-      locale,
     );
 
     return {
@@ -196,10 +190,8 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
       totalWorkouts,
       totalVolumeKg,
       adherencePercentage: workoutStats.adherence.percentage || weeklyPercentage,
-      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, new Date(), 12, locale),
-      preferredMuscleGroups: (profileProto?.preferredMuscleGroups ?? []).map((m) =>
-        muscleGroupLabel(m),
-      ),
+      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, new Date(), 12),
+      preferredMuscleGroups: (profileProto?.preferredMuscleGroups ?? []).map(muscleGroupLabel),
       activeInjuries,
       gender: profileProto?.gender ?? "",
       catalogMuscles: MUSCLE_GROUP_OPTIONS.map((m) => ({ id: m.code, name: m.label })),

@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Bell, Loader2, Sparkles, Trophy } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -16,7 +15,6 @@ import {
   listNotificationsAction,
   markNotificationAsReadAction,
 } from "@/features/notification/server/notification-actions";
-import type { AppLocale } from "@/shared/i18n/config";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { HeaderActions } from "@/shared/ui/header-actions";
@@ -42,8 +40,6 @@ export function NotificationsView({
   initialTotalCount = initialNotifications.length,
   pageSize = 20,
 }: NotificationsViewProps) {
-  const t = useTranslations("social");
-  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [totalCount, setTotalCount] = useState<number>(initialTotalCount);
@@ -94,14 +90,12 @@ export function NotificationsView({
     setLoadMoreError(null);
     try {
       const result = await listNotificationsAction(pageSize, notifications.length);
-      const mapped = result.notifications.map((item) =>
-        mapNotificationDtoToViewModel(item, locale),
-      );
+      const mapped = result.notifications.map(mapNotificationDtoToViewModel);
       setNotifications((prev) => mergeUniqueNotifications(prev, mapped));
       setTotalCount(result.totalCount);
     } catch (error) {
       console.error("[NotificationsView] failed to load more notifications:", error);
-      setLoadMoreError(t("notifications.loadMoreError"));
+      setLoadMoreError("Không thể tải thêm thông báo. Vui lòng thử lại.");
     } finally {
       setIsLoadingMore(false);
     }
@@ -125,7 +119,7 @@ export function NotificationsView({
       <div className="focused-page">
         <header className="focused-header">
           <Link
-            aria-label={t("notifications.back")}
+            aria-label="Back"
             className="focused-header__back"
             href="/home"
             transitionTypes={NAV_BACK}
@@ -141,7 +135,7 @@ export function NotificationsView({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <h1 className="page-hero__title" style={{ margin: 0 }}>
-                  {t("notifications.title")}
+                  Notifications
                 </h1>
                 {unreadCount > 0 && (
                   <span
@@ -154,7 +148,7 @@ export function NotificationsView({
                       borderRadius: "12px",
                     }}
                   >
-                    {t("notifications.unreadBadge", { count: unreadCount })}
+                    {unreadCount} mới
                   </span>
                 )}
               </div>
@@ -172,19 +166,19 @@ export function NotificationsView({
                     textDecoration: "underline",
                   }}
                 >
-                  {t("notifications.markAllRead")}
+                  Đọc tất cả
                 </button>
               )}
             </div>
-            <p className="page-hero__lede">{t("notifications.lede")}</p>
+            <p className="page-hero__lede">Coach messages, milestones, and plan updates.</p>
           </header>
 
           {notifications.length === 0 ? (
             <div className="py-8">
               <EmptyState
                 icon={Bell}
-                title={t("notifications.emptyTitle")}
-                description={t("notifications.emptyDescription")}
+                title="No notifications yet"
+                description="You will see coach messages, personal records, and plan updates here."
               />
             </div>
           ) : (
@@ -232,7 +226,7 @@ export function NotificationsView({
                       className="inline-flex items-center gap-2 rounded-xl !border !border-solid !border-neutral-200 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 cursor-pointer"
                     >
                       {isLoadingMore && <Loader2 className="animate-spin" size={16} />}
-                      {isLoadingMore ? t("notifications.loading") : t("notifications.loadMore")}
+                      {isLoadingMore ? "Đang tải..." : "Tải thêm thông báo"}
                     </button>
                   )}
                 </div>

@@ -3,7 +3,6 @@ import { Suspense } from "react";
 
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
 import { ExerciseDetail } from "@/features/exercise/ui/exercise-detail";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 
 export async function generateMetadata({ params }: { params: Promise<{ exerciseId: string }> }) {
   const { exerciseId } = await params;
@@ -18,11 +17,7 @@ async function ExerciseDetailContent({ exerciseId }: { exerciseId: string }) {
     notFound();
   }
 
-  return (
-    <ScopedI18nProvider namespaces={["common", "workout"]}>
-      <ExerciseDetail exercise={exercise} />
-    </ScopedI18nProvider>
-  );
+  return <ExerciseDetail exercise={exercise} />;
 }
 
 function ExerciseDetailSkeleton() {

@@ -1,7 +1,6 @@
 "use client";
 
 import { CheckCircle2, ShieldAlert, Sparkles, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 import type { AIAdjustmentContext } from "@/features/roadmap/model/ai-adjustment-store";
 import { Button } from "@/shared/ui/button";
@@ -13,8 +12,6 @@ interface AIChangesModalProps {
 }
 
 export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps) {
-  const t = useTranslations("workout");
-
   if (!isOpen || !context) {
     return null;
   }
@@ -22,13 +19,13 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
   const getTitle = () => {
     switch (context.reason) {
       case "injury_reported":
-        return t("aiAdjustment.modal.titleInjuryReported");
+        return "Injury Protection Protocol Applied";
       case "injury_recovered":
-        return t("aiAdjustment.modal.titleInjuryRecovered");
+        return "Post-Injury Recovery Mode Activated";
       case "profile_updated":
-        return t("aiAdjustment.modal.titleProfileUpdated");
+        return "Roadmap Recalibrated for New Goals";
       default:
-        return t("aiAdjustment.modal.titleDefault");
+        return "AI Roadmap Recalibration Summary";
     }
   };
 
@@ -42,7 +39,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
         <button
           type="button"
           onClick={onClose}
-          aria-label={t("aiAdjustment.modal.closeAria")}
+          aria-label="Close modal"
           className="absolute top-4 right-4 p-1.5 rounded-[var(--radius-input)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
         >
           <X className="h-5 w-5" />
@@ -57,7 +54,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
               {getTitle()}
             </h3>
             <p className="text-xs text-[var(--color-text-muted)]">
-              {t("aiAdjustment.modal.subtitle")}
+              Automated coaching adaptation details
             </p>
           </div>
         </div>
@@ -67,14 +64,13 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
             <div className="p-3.5 rounded-[var(--radius-input)] bg-[var(--color-danger-soft)] border border-[color-mix(in_srgb,var(--color-danger)_20%,transparent)] flex items-center gap-3">
               <ShieldAlert className="h-5 w-5 text-[var(--color-danger)] shrink-0" />
               <div className="text-xs">
-                <span className="font-bold text-[var(--color-text)]">
-                  {t("aiAdjustment.modal.targetAreaLabel")}{" "}
-                </span>
+                <span className="font-bold text-[var(--color-text)]">Target Area: </span>
                 <span className="text-[var(--color-danger)] font-semibold">
                   {context.muscleGroup}
                 </span>
                 <p className="text-[var(--color-text-muted)] mt-0.5">
-                  {t("aiAdjustment.modal.targetAreaDescription")}
+                  Direct overload exercises targeting this muscle group are actively excluded or
+                  protected.
                 </p>
               </div>
             </div>
@@ -85,10 +81,11 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
               <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
-                  {t("aiAdjustment.modal.ruleSafetyTitle")}
+                  Medical Safety Rule (BR-AC-09):
                 </strong>
                 <p className="text-[var(--color-text-muted)] mt-0.5">
-                  {t("aiAdjustment.modal.ruleSafetyDescription")}
+                  Upcoming session plans have been revised to eliminate joint strain and prevent
+                  aggravation.
                 </p>
               </div>
             </div>
@@ -97,10 +94,11 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
               <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
-                  {t("aiAdjustment.modal.ruleHistoryTitle")}
+                  History Preservation (Rule D3):
                 </strong>
                 <p className="text-[var(--color-text-muted)] mt-0.5">
-                  {t("aiAdjustment.modal.ruleHistoryDescription")}
+                  100% of your completed workout sessions in the past remain untouched and
+                  preserved.
                 </p>
               </div>
             </div>
@@ -109,10 +107,11 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
               <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
-                  {t("aiAdjustment.modal.ruleVolumeTitle")}
+                  Dynamic Volume & RPE Re-indexing:
                 </strong>
                 <p className="text-[var(--color-text-muted)] mt-0.5">
-                  {t("aiAdjustment.modal.ruleVolumeDescription")}
+                  Effort targets (RPE) across the remaining weeks have been recalculated for optimal
+                  recovery.
                 </p>
               </div>
             </div>
@@ -121,7 +120,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
 
         <div className="flex justify-end pt-2">
           <Button type="button" onClick={onClose} className="w-full sm:w-auto" variant="primary">
-            {t("aiAdjustment.modal.closeButton")}
+            Understood & Close
           </Button>
         </div>
       </div>

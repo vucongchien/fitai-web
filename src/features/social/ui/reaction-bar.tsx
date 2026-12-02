@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart, MessageCircle, Send } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
@@ -37,7 +36,6 @@ export function ReactionBar({
   onCommentClick,
   onReactionChange,
 }: Props) {
-  const t = useTranslations("social");
   const [current, setCurrent] = useState<ReactionType>(initialReaction);
   const [count, setCount] = useState(initialCount ?? 0);
   const [syncedProps, setSyncedProps] = useState({
@@ -113,7 +111,7 @@ export function ReactionBar({
       {/* 1. Like / Heart */}
       <button
         type="button"
-        aria-label={isLiked ? t("reactions.unlike") : t("reactions.like")}
+        aria-label={isLiked ? "Unlike" : "Like"}
         disabled={pending}
         onClick={handleToggleLike}
         className="group flex items-center gap-1.5 p-2 rounded-full hover:bg-neutral-50 active:scale-80 transition-all duration-150"
@@ -143,7 +141,7 @@ export function ReactionBar({
       {/* 2. Comment */}
       <button
         type="button"
-        aria-label={t("reactions.comments")}
+        aria-label="Comments"
         onClick={() => {
           hapticFeedback.repSuccess();
           onCommentClick?.();
@@ -165,7 +163,7 @@ export function ReactionBar({
       {/* 3. Share / Send */}
       <button
         type="button"
-        aria-label={t("reactions.share")}
+        aria-label="Share"
         onClick={handleShare}
         className="group relative flex items-center gap-1.5 p-2 rounded-full hover:bg-neutral-50 active:scale-80 transition-all duration-150"
       >
@@ -176,7 +174,7 @@ export function ReactionBar({
         />
         {copied && (
           <span className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md bg-neutral-900 px-2 py-0.5 text-[10px] font-medium text-white shadow-md">
-            {t("reactions.linkCopied")}
+            Link copied!
           </span>
         )}
       </button>

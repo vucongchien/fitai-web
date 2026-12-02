@@ -6,7 +6,6 @@ import type { GetNotificationSettingsResponse } from "@/shared/api/gen/contracts
 import { NotificationService } from "@/shared/api/gen/contracts/generic/notification/v1/service/notification_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { getRequestLocale } from "@/shared/i18n/server";
 
 export type NotificationSettings = Pick<
   GetNotificationSettingsResponse,
@@ -130,8 +129,7 @@ export async function updateNotificationSettingsAction(
   }
 
   try {
-    const locale = await getRequestLocale();
-    const transport = createServerTransport(accessToken, locale);
+    const transport = createServerTransport(accessToken);
     const client = createClient(NotificationService, transport);
 
     const response = await client.updateNotificationSettings({
@@ -140,7 +138,6 @@ export async function updateNotificationSettingsAction(
       enableSms: input.enableSms,
       quietHoursStart: input.quietHoursStart,
       quietHoursEnd: input.quietHoursEnd,
-      preferredLocale: locale,
     });
 
     return {

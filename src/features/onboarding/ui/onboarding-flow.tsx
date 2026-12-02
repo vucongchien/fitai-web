@@ -2,7 +2,6 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Scale, ShieldAlert } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -134,10 +133,28 @@ export function stepsToShow(resume: boolean, missing: readonly string[]) {
   return ONBOARDING_STEPS.filter((s) => s.covers.some((code) => missing.includes(code)));
 }
 
-const GOAL_VALUES = ["build-muscle", "fat-loss", "strength", "endurance"] as const;
-const EXPERIENCE_VALUES = ["beginner", "intermediate", "advanced"] as const;
-const GENDER_VALUES = ["female", "male"] as const;
-const COACH_STYLE_VALUES = ["motivational", "strict", "scientific"] as const;
+const goalOptions = [
+  [
+    "build-muscle",
+    "Build Muscle",
+    "Focus on hypertrophy, muscle growth, and progressive overload.",
+  ],
+  ["fat-loss", "Lose Fat", "Focus on calorie burn, metabolic density, and lean body composition."],
+  [
+    "strength",
+    "Strength",
+    "Focus on maximal power output, neuromuscular adaptation, and heavier compound lifts.",
+  ],
+  [
+    "endurance",
+    "Endurance",
+    "Focus on stamina, cardiovascular longevity, and high-density work capacity.",
+  ],
+] as const;
+
+const GOAL_LABELS: Record<string, string> = Object.fromEntries(
+  goalOptions.map(([v, label]) => [v, label]),
+);
 
 function ChoiceButton({
   active,
@@ -181,7 +198,6 @@ export function OnboardingFlow({
   returnTo = "/home",
   userId = "",
 }: OnboardingFlowProps) {
-  const t = useTranslations("onboarding");
   const router = useRouter();
   const visibleSteps = useMemo(() => stepsToShow(resume, missing), [resume, missing]);
   const [position, setPosition] = useState(0);
@@ -281,7 +297,7 @@ export function OnboardingFlow({
       timeZone: browserTimeZone(),
     });
     if (!result.ok) {
-      toast.error(t("errors.saveFailed"));
+      toast.error("We couldn't save your answers. Check your connection and try again.");
       return null;
     }
     return result;
@@ -349,7 +365,7 @@ export function OnboardingFlow({
     return (
       <div
         aria-busy="true"
-        aria-label={t("page.loading")}
+        aria-label="Loading your answers"
         className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
       />
     );
@@ -359,19 +375,21 @@ export function OnboardingFlow({
     <div className="onboarding-flow" onInput={() => saveDraft(userId, getValues())}>
       <header className="onboarding-progress">
         <div className="onboarding-progress__meta">
-          <span>{t("progress.stepOf", { current: position + 1, total: steps.length })}</span>
-          <strong>{t(`steps.${current.id}.title`)}</strong>
+          <span>
+            Step {position + 1} of {steps.length}
+          </span>
+          <strong>{current.title}</strong>
           <button
             className="text-action"
             disabled={isSubmitting}
             onClick={finishLater}
             type="button"
           >
-            {t("progress.finishLater")}
+            Finish later
           </button>
         </div>
         <div
-          aria-label={t("progress.stepsComplete", { current: position + 1, total: steps.length })}
+          aria-label={`${position + 1} of ${steps.length} steps complete`}
           className="onboarding-progress__rail"
         >
           <span style={{ transform: `scaleX(${(position + 1) / steps.length})` }} />
@@ -382,16 +400,18 @@ export function OnboardingFlow({
         {/* STEP 1: GOALS (Multi-select) */}
         {stepID === "goals" ? (
           <section aria-labelledby="goal-heading">
-            <h1 id="goal-heading">{t("steps.goals.heading")}</h1>
-            <p>{t("steps.goals.subtitle")}</p>
+            <h1 id="goal-heading">What are your primary goals?</h1>
+            <p>
+              Select one or more goals. Your AI coach will optimize training volume accordingly.
+            </p>
             <div className="choice-grid">
-              {GOAL_VALUES.map((value) => {
+              {goalOptions.map(([value, label, description]) => {
                 const isSelected = (goals || []).includes(value);
                 return (
                   <ChoiceButton active={isSelected} key={value} onClick={() => toggleGoal(value)}>
                     <span>
-                      <strong>{t(`steps.goals.options.${value}.label`)}</strong>
-                      <small>{t(`steps.goals.options.${value}.description`)}</small>
+                      <strong>{label}</strong>
+                      <small>{description}</small>
                     </span>
                   </ChoiceButton>
                 );
@@ -409,22 +429,28 @@ export function OnboardingFlow({
         {stepID === "training" || stepID === "body" ? (
           <section aria-labelledby="baseline-heading">
             <h1 id="baseline-heading">
-              {stepID === "training" ? t("steps.training.heading") : t("steps.body.heading")}
+              {stepID === "training"
+                ? "Your current weight and experience."
+                : "A few details for your daily menu."}
             </h1>
-            <p>{stepID === "training" ? t("steps.training.subtitle") : t("steps.body.subtitle")}</p>
+            <p>
+              {stepID === "training"
+                ? "Your coach uses these to choose safe starting loads."
+                : "Calories are computed from these. Leave anything blank to add it later."}
+            </p>
 
             <div className="field-grid">
               {stepID === "body" ? (
                 <>
                   {/* Height */}
                   <label className="form-field">
-                    <span>{t("steps.body.heightLabel")}</span>
+                    <span>Height</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="numeric"
                         type="number"
                         onInvalid={(e) => e.preventDefault()}
-                        placeholder={t("steps.body.heightPlaceholder")}
+                        placeholder="e.g. 170"
                         {...register("heightCm", { setValueAs: emptyAsUnset })}
                       />
                       <span>cm</span>
@@ -437,14 +463,14 @@ export function OnboardingFlow({
               {stepID === "training" ? (
                 /* Current Weight */
                 <label className="form-field">
-                  <span>{t("steps.training.weightLabel")}</span>
+                  <span>Current Weight</span>
                   <span className="input-with-unit">
                     <input
                       inputMode="decimal"
                       step="0.1"
                       type="number"
                       onInvalid={(e) => e.preventDefault()}
-                      placeholder={t("steps.training.weightPlaceholder")}
+                      placeholder="e.g. 65"
                       {...register("weightKg", { setValueAs: emptyAsUnset })}
                     />
                     <span>kg</span>
@@ -457,14 +483,14 @@ export function OnboardingFlow({
                 <>
                   {/* Target Weight */}
                   <label className="form-field">
-                    <span>{t("steps.body.targetWeightLabel")}</span>
+                    <span>Target Weight</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="decimal"
                         step="0.1"
                         type="number"
                         onInvalid={(e) => e.preventDefault()}
-                        placeholder={t("steps.body.targetWeightPlaceholder")}
+                        placeholder="e.g. 62"
                         {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
                       />
                       <span>kg</span>
@@ -476,13 +502,13 @@ export function OnboardingFlow({
 
                   {/* Body Fat (%) */}
                   <label className="form-field">
-                    <span>{t("steps.body.bodyFatLabel")}</span>
+                    <span>Body Fat (%)</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="decimal"
                         step="0.1"
                         type="number"
-                        placeholder={t("steps.body.bodyFatPlaceholder")}
+                        placeholder="e.g. 18.5"
                         onInvalid={(e) => e.preventDefault()}
                         {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
                       />
@@ -495,7 +521,7 @@ export function OnboardingFlow({
 
                   {/* Date of Birth */}
                   <label className="form-field sm:col-span-2">
-                    <span>{t("steps.body.dobLabel")}</span>
+                    <span>Date of Birth (Ages 14-90)</span>
                     <input
                       type="date"
                       className="w-full h-11 px-3.5 text-sm rounded-xl border border-neutral-200 bg-white"
@@ -516,7 +542,7 @@ export function OnboardingFlow({
                 <div className="flex items-center gap-2">
                   <Scale className="h-4 w-4 text-[var(--color-action)]" />
                   <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-                    {t("steps.body.bmiLabel")}
+                    Calculated Body Mass Index (BMI)
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -533,9 +559,13 @@ export function OnboardingFlow({
             {/* Experience Level */}
             {stepID === "training" ? (
               <fieldset className="form-fieldset mt-4">
-                <legend>{t("steps.training.experienceLegend")}</legend>
+                <legend>Experience Level</legend>
                 <div className="segmented-options">
-                  {EXPERIENCE_VALUES.map((value) => (
+                  {[
+                    ["beginner", "Beginner"],
+                    ["intermediate", "Intermediate"],
+                    ["advanced", "Advanced"],
+                  ].map(([value, label]) => (
                     <ChoiceButton
                       active={experienceLevel === value}
                       key={value}
@@ -545,7 +575,7 @@ export function OnboardingFlow({
                         })
                       }
                     >
-                      <span>{t(`steps.training.experience.${value}`)}</span>
+                      <span>{label}</span>
                     </ChoiceButton>
                   ))}
                 </div>
@@ -555,9 +585,12 @@ export function OnboardingFlow({
             {/* Gender */}
             {stepID === "body" ? (
               <fieldset className="form-fieldset mt-4">
-                <legend>{t("steps.body.genderLegend")}</legend>
+                <legend>Gender</legend>
                 <div className="segmented-options">
-                  {GENDER_VALUES.map((value) => (
+                  {[
+                    ["female", "Female"],
+                    ["male", "Male"],
+                  ].map(([value, label]) => (
                     <ChoiceButton
                       active={gender === value}
                       key={value}
@@ -567,7 +600,7 @@ export function OnboardingFlow({
                         })
                       }
                     >
-                      <span>{t(`steps.body.gender.${value}`)}</span>
+                      <span>{label}</span>
                     </ChoiceButton>
                   ))}
                 </div>
@@ -588,8 +621,8 @@ export function OnboardingFlow({
         {stepID === "week" ? (
           <section aria-labelledby="week-heading" className="space-y-4">
             <div>
-              <h1 id="week-heading">{t("steps.week.heading")}</h1>
-              <p>{t("steps.week.subtitle")}</p>
+              <h1 id="week-heading">Shape your weekly schedule.</h1>
+              <p>Select your workout hours. Unselected days remain rest days.</p>
             </div>
 
             <WorkoutSchedulePicker
@@ -608,11 +641,11 @@ export function OnboardingFlow({
         {/* STEP 4: TRAINING SETUP (Equipment & Muscle Focus) */}
         {stepID === "setup" ? (
           <section aria-labelledby="setup-heading">
-            <h1 id="setup-heading">{t("steps.setup.heading")}</h1>
-            <p>{t("steps.setup.subtitle")}</p>
+            <h1 id="setup-heading">Build around what you have.</h1>
+            <p>The plan will only prescribe exercises matching your equipment setup.</p>
 
             <fieldset className="form-fieldset">
-              <legend>{t("steps.setup.equipmentLegend")}</legend>
+              <legend>Available equipment</legend>
               <div className="chip-options">
                 {EQUIPMENT_OPTIONS.map((eq) => (
                   <ChoiceButton
@@ -632,7 +665,7 @@ export function OnboardingFlow({
             </fieldset>
 
             <fieldset className="form-fieldset mt-6">
-              <legend>{t("steps.setup.focusLegend")}</legend>
+              <legend>Focus areas (Optional)</legend>
               <div className="chip-options">
                 {MUSCLE_GROUP_OPTIONS.map((m) => (
                   <ChoiceButton
@@ -654,15 +687,17 @@ export function OnboardingFlow({
             <span aria-hidden="true" className="safety-symbol">
               <ShieldAlert size={25} />
             </span>
-            <h1 id="safety-heading">{t("steps.safety.heading")}</h1>
-            <p>{t("steps.safety.subtitle")}</p>
+            <h1 id="safety-heading">Is anything limiting movement now?</h1>
+            <p>FITAI adjusts exercise choices. It does not diagnose or replace medical advice.</p>
             <div className="choice-grid">
-              {(
+              {[
+                ["none", "No current limitation", "Continue with planned starting range."],
                 [
-                  ["none", t("steps.safety.noneLabel"), t("steps.safety.noneDescription")],
-                  ["active", t("steps.safety.activeLabel"), t("steps.safety.activeDescription")],
-                ] as const
-              ).map(([value, label, description]) => (
+                  "active",
+                  "Report pain or injury",
+                  "Pick the painful area so AI Coach adjusts prescribed exercises.",
+                ],
+              ].map(([value, label, description]) => (
                 <ChoiceButton
                   active={injuryStatus === value}
                   key={value}
@@ -699,12 +734,12 @@ export function OnboardingFlow({
                   regionError={errors.injuryRegion?.message}
                 />
                 <label className="block text-xs font-semibold text-[var(--color-danger)]">
-                  {t("steps.safety.notesLabel")}
+                  Notes for AI Coach
                 </label>
                 <input
                   value={injuryNotes || ""}
                   onChange={(e) => setValue("injuryNotes", e.target.value)}
-                  placeholder={t("steps.safety.notesPlaceholder")}
+                  placeholder="e.g. Avoid heavy overhead presses..."
                   className="w-full h-10 px-3 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
                 />
               </div>
@@ -715,10 +750,18 @@ export function OnboardingFlow({
         {/* STEP 6: COACH STYLE & REVIEW SUMMARY */}
         {stepID === "coach" ? (
           <section aria-labelledby="review-heading">
-            <h1 id="review-heading">{t("steps.coach.heading")}</h1>
-            <p>{t("steps.coach.subtitle")}</p>
+            <h1 id="review-heading">Choose your AI Coach tone.</h1>
+            <p>This changes guidance tone, not the safety rules or training logic.</p>
             <div className="choice-grid">
-              {COACH_STYLE_VALUES.map((value) => (
+              {[
+                [
+                  "motivational",
+                  "Motivational",
+                  "Encouraging prompts with positive reinforcement.",
+                ],
+                ["strict", "Strict", "Concise, direct prompts focused on immediate action."],
+                ["scientific", "Scientific", "Data-focused explanations with joint mechanics."],
+              ].map(([value, label, description]) => (
                 <ChoiceButton
                   active={coachStyle === value}
                   key={value}
@@ -729,8 +772,8 @@ export function OnboardingFlow({
                   }
                 >
                   <span>
-                    <strong>{t(`steps.coach.styles.${value}.label`)}</strong>
-                    <small>{t(`steps.coach.styles.${value}.description`)}</small>
+                    <strong>{label}</strong>
+                    <small>{description}</small>
                   </span>
                 </ChoiceButton>
               ))}
@@ -738,66 +781,49 @@ export function OnboardingFlow({
 
             <dl className="review-list mt-6">
               <div>
-                <dt>{t("review.primaryGoals")}</dt>
-                <dd>
-                  {(goals || []).map((g) => t(`steps.goals.options.${g}.label`)).join(" & ") ||
-                    t("review.notSet")}
-                </dd>
+                <dt>Primary Goals</dt>
+                <dd>{(goals || []).map((g) => GOAL_LABELS[g] ?? g).join(" & ") || "Not set"}</dd>
               </div>
               <div>
-                <dt>{t("review.dateOfBirth")}</dt>
-                <dd>{dateOfBirth || t("review.notSet")}</dd>
+                <dt>Date of Birth</dt>
+                <dd>{dateOfBirth || "Not set"}</dd>
               </div>
               <div>
-                <dt>{t("review.bodyFatTarget")}</dt>
+                <dt>Body Fat / Target</dt>
                 <dd>
-                  {bodyFatPercent ? `${bodyFatPercent}%` : t("review.notSet")} (
-                  {t("review.targetValue", {
-                    value: targetWeightKg ? `${targetWeightKg} kg` : t("review.notSet"),
-                  })}
-                  )
+                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"} (Target:{" "}
+                  {targetWeightKg ? `${targetWeightKg} kg` : "Not set"})
                 </dd>
               </div>
               {bmiInfo && (
                 <div>
-                  <dt>{t("review.bmi")}</dt>
+                  <dt>BMI</dt>
                   <dd>
                     {bmiInfo.bmi} ({bmiInfo.category})
                   </dd>
                 </div>
               )}
               <div>
-                <dt>{t("review.experience")}</dt>
-                <dd>
-                  {experienceLevel
-                    ? t(`steps.training.experience.${experienceLevel}`)
-                    : t("review.notSet")}
-                </dd>
+                <dt>Experience</dt>
+                <dd className="capitalize">{experienceLevel || "Not set"}</dd>
               </div>
               <div>
-                <dt>{t("review.workoutSchedule")}</dt>
+                <dt>Workout Schedule</dt>
                 <dd>
                   {(() => {
                     const stats = calculateWeeklyScheduleStats(
                       preferredWorkoutTimes as Record<string, string[]>,
                     );
                     if (stats.activeDaysCount === 0) {
-                      return t("review.noSchedule");
+                      return "No schedule selected";
                     }
-                    return t("review.scheduleSummary", {
-                      days: stats.activeDaysCount,
-                      sessions: stats.totalSlotsCount,
-                      minutes: stats.avgDurationMinutes,
-                    });
+                    return `${stats.activeDaysCount} days / week (${stats.totalSlotsCount} sessions) • ~${stats.avgDurationMinutes}m avg`;
                   })()}
                 </dd>
               </div>
               <div>
-                <dt>{t("review.equipment")}</dt>
-                <dd>
-                  {(equipment || []).map((eq) => equipmentLabel(eq)).join(", ") ||
-                    t("review.notSet")}
-                </dd>
+                <dt>Equipment</dt>
+                <dd>{(equipment || []).map(equipmentLabel).join(", ") || "Not set"}</dd>
               </div>
             </dl>
           </section>
@@ -812,7 +838,7 @@ export function OnboardingFlow({
 
       <footer className="onboarding-actions">
         <Button
-          aria-label={t("actions.previousStep")}
+          aria-label="Go to previous step"
           disabled={position === 0 || isSubmitting}
           onClick={goBack}
           size="icon"
@@ -824,11 +850,11 @@ export function OnboardingFlow({
         <Button onClick={continueFlow} disabled={isSubmitting} size="large" type="button">
           {isLast
             ? isSubmitting
-              ? t("actions.saving")
-              : t("actions.finish")
+              ? "Saving..."
+              : "Finish"
             : isSubmitting
-              ? t("actions.saving")
-              : t("actions.continue")}
+              ? "Saving..."
+              : "Continue"}
           <ArrowRight aria-hidden="true" size={18} />
         </Button>
       </footer>

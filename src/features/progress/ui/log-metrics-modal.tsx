@@ -1,7 +1,6 @@
 "use client";
 
 import { Camera, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { type FormEvent, useCallback, useState } from "react";
@@ -34,7 +33,6 @@ function LogMetricsModalContent({
   defaultBodyFatPercent,
   defaultHeightCm,
 }: LogMetricsModalProps) {
-  const t = useTranslations("profile.progress.logModal");
   const router = useRouter();
   const { showToast } = useToast();
 
@@ -76,7 +74,7 @@ function LogMetricsModalContent({
 
     const weightKg = Number(weightInput);
     if (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 350) {
-      setErrorMsg(t("errWeight"));
+      setErrorMsg("Please enter a valid weight between 20 and 350 kg.");
       return;
     }
 
@@ -85,7 +83,7 @@ function LogMetricsModalContent({
       bodyFatInput.trim() !== "" &&
       (!Number.isFinite(bodyFatPercent) || bodyFatPercent < 3 || bodyFatPercent > 65)
     ) {
-      setErrorMsg(t("errBodyFat"));
+      setErrorMsg("Body fat % should be between 3% and 65% (or leave blank).");
       return;
     }
 
@@ -94,12 +92,12 @@ function LogMetricsModalContent({
       heightInput.trim() !== "" &&
       (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250)
     ) {
-      setErrorMsg(t("errHeight"));
+      setErrorMsg("Height should be between 100 and 250 cm.");
       return;
     }
 
     if (trimmedPhoto && !isSafePhotoUrl(trimmedPhoto)) {
-      setErrorMsg(t("errPhotoUrl"));
+      setErrorMsg("Photo URL must start with https:// or http://.");
       return;
     }
 
@@ -113,18 +111,18 @@ function LogMetricsModalContent({
       });
 
       if (!res.success) {
-        setErrorMsg(res.message || t("errSaveFallback"));
-        showToast({ message: res.message || t("errSaveToast"), type: "error" });
+        setErrorMsg(res.message || "Could not save check-in. Please try again.");
+        showToast({ message: res.message || "Failed to save check-in", type: "error" });
         return;
       }
 
-      showToast({ message: t("successToast"), type: "success" });
+      showToast({ message: "Body check-in logged!", type: "success" });
       setPhotoUrlInput("");
       onClose();
       router.refresh();
     } catch {
-      setErrorMsg(t("errUnexpected"));
-      showToast({ message: t("errUnexpected"), type: "error" });
+      setErrorMsg("Unexpected error while saving check-in.");
+      showToast({ message: "Unexpected error while saving check-in.", type: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -147,14 +145,16 @@ function LogMetricsModalContent({
         <div className="flex items-center justify-between">
           <div>
             <h2 id="log-metrics-title" className="font-display text-lg font-bold text-neutral-900">
-              {t("title")}
+              Log Body Check-in
             </h2>
-            <p className="text-xs text-neutral-500">{t("subtitle")}</p>
+            <p className="text-xs text-neutral-500">
+              Record today&apos;s weight, body fat, or progress photo
+            </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t("closeAria")}
+            aria-label="Close modal"
             className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
           >
             <X size={18} />
@@ -164,7 +164,7 @@ function LogMetricsModalContent({
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-neutral-700">{t("weightLabel")}</span>
+              <span className="text-xs font-semibold text-neutral-700">Weight (kg) *</span>
               <input
                 type="number"
                 step="0.1"
@@ -173,15 +173,14 @@ function LogMetricsModalContent({
                 required
                 value={weightInput}
                 onChange={(e) => setWeightInput(e.target.value)}
-                placeholder={t("weightPlaceholder")}
+                placeholder="e.g. 72.5"
                 className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
             </label>
 
             <label className="block">
               <span className="text-xs font-semibold text-neutral-700">
-                {t("bodyFatLabel")}{" "}
-                <span className="font-normal text-neutral-400">{t("optional")}</span>
+                Body Fat (%) <span className="font-normal text-neutral-400">(optional)</span>
               </span>
               <input
                 type="number"
@@ -190,14 +189,14 @@ function LogMetricsModalContent({
                 max="65"
                 value={bodyFatInput}
                 onChange={(e) => setBodyFatInput(e.target.value)}
-                placeholder={t("bodyFatPlaceholder")}
+                placeholder="Skip if unknown"
                 className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
             </label>
           </div>
 
           <label className="block">
-            <span className="text-xs font-semibold text-neutral-700">{t("heightLabel")}</span>
+            <span className="text-xs font-semibold text-neutral-700">Height (cm)</span>
             <input
               type="number"
               step="0.5"
@@ -205,7 +204,7 @@ function LogMetricsModalContent({
               max="250"
               value={heightInput}
               onChange={(e) => setHeightInput(e.target.value)}
-              placeholder={t("heightPlaceholder")}
+              placeholder="e.g. 175"
               className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
             />
           </label>
@@ -213,7 +212,7 @@ function LogMetricsModalContent({
           <label className="block">
             <span className="text-xs font-semibold text-neutral-700 flex items-center gap-1">
               <Camera size={13} />
-              {t("photoUrlLabel")}
+              Progress Photo URL (optional)
             </span>
             <input
               type="url"
@@ -228,7 +227,7 @@ function LogMetricsModalContent({
             <div className="relative h-28 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
               <Image
                 src={trimmedPhoto}
-                alt={t("previewAlt")}
+                alt="Check-in preview"
                 fill
                 unoptimized
                 sizes="400px"
@@ -252,14 +251,14 @@ function LogMetricsModalContent({
               onClick={onClose}
               className="flex-1 rounded-xl border border-neutral-300 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 cursor-pointer"
             >
-              {t("cancel")}
+              Cancel
             </button>
             <button
               type="submit"
               disabled={isSubmitting}
               className="flex-1 rounded-xl bg-[var(--color-action)] py-2.5 text-sm font-bold text-white hover:bg-[var(--color-action-hover)] disabled:opacity-60 cursor-pointer"
             >
-              {isSubmitting ? t("saving") : t("save")}
+              {isSubmitting ? "Saving..." : "Save Check-in"}
             </button>
           </div>
         </form>

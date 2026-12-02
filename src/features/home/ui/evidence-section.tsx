@@ -1,7 +1,4 @@
-"use client";
-
 import { Dumbbell, Flame, ShieldCheck, Zap } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 import type { EvidenceItem } from "@/features/home/model/home-page.types";
 
@@ -17,8 +14,6 @@ const iconMap = {
 } as const;
 
 export function EvidenceSection({ items }: EvidenceSectionProps) {
-  const t = useTranslations("home.evidence");
-
   if (items.length === 0) {
     return null;
   }
@@ -26,7 +21,7 @@ export function EvidenceSection({ items }: EvidenceSectionProps) {
   return (
     <section className="content-section evidence-list">
       <div className="content-section__header">
-        <h2>{t("title")}</h2>
+        <h2>Recent evidence</h2>
       </div>
       {items.map((item) => {
         const Icon = iconMap[item.icon] ?? Dumbbell;

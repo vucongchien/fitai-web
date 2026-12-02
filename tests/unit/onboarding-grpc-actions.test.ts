@@ -65,7 +65,6 @@ describe("saveOnboardingStepAction", () => {
       weightKg: 72,
       experienceLevel: "BEGINNER",
       timezone: "Asia/Ho_Chi_Minh",
-      preferredLocale: "vi",
       finishOnboarding: false,
     });
     expect(result).toEqual({
@@ -81,11 +80,7 @@ describe("saveOnboardingStepAction", () => {
 
     await saveOnboardingStepAction(onboardingDefaults, [], { finish: true, timeZone: "UTC" });
 
-    expect(mockSaveHealthProfile).toHaveBeenCalledWith({
-      timezone: "UTC",
-      preferredLocale: "vi",
-      finishOnboarding: true,
-    });
+    expect(mockSaveHealthProfile).toHaveBeenCalledWith({ timezone: "UTC", finishOnboarding: true });
   });
 
   it("reports a failed save", async () => {

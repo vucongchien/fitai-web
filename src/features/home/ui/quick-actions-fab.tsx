@@ -1,7 +1,6 @@
 "use client";
 
 import { Dumbbell, Plus, Scale, Utensils } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
@@ -19,7 +18,6 @@ const iconMap = {
 } as const;
 
 export function QuickActionsFab({ actions }: QuickActionsFabProps) {
-  const t = useTranslations("home.quickActions");
   const menuId = "quick-actions-menu";
   const [isOpen, setIsOpen] = useState(false);
 
@@ -33,7 +31,7 @@ export function QuickActionsFab({ actions }: QuickActionsFabProps) {
 
       {/* Floating Speed Dial Options Menu */}
       <div
-        aria-label={t("menuAria")}
+        aria-label="Quick action options"
         className={`home-fab-menu ${isOpen ? "home-fab-menu--open" : ""}`}
         id={menuId}
         role="menu"
@@ -63,7 +61,7 @@ export function QuickActionsFab({ actions }: QuickActionsFabProps) {
       <button
         aria-controls={menuId}
         aria-expanded={isOpen}
-        aria-label={isOpen ? t("closeAria") : t("openAria")}
+        aria-label={isOpen ? "Close quick actions" : "Open quick actions"}
         className={`home-fab-trigger ${isOpen ? "home-fab-trigger--active" : ""}`}
         onClick={toggleMenu}
         type="button"

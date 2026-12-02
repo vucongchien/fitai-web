@@ -1,5 +1,4 @@
 import { createClient } from "@connectrpc/connect";
-import { createTranslator } from "next-intl";
 import { Suspense } from "react";
 
 import { formValuesFromProfile } from "@/features/onboarding/domain/onboarding-mapper";
@@ -9,14 +8,10 @@ import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
-import { LanguageTogglePill } from "@/shared/i18n/language-toggle-pill";
-import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("onboarding");
+export const metadata = { title: "Set up your plan" };
 
 /** Only same-site paths: "from" never sends the athlete to another origin. */
 function safeReturnPath(from: string | string[] | undefined): string {
@@ -52,53 +47,27 @@ async function OnboardingContent({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [locale, params, { userId, values, missing }] = await Promise.all([
-    getRequestLocale(),
-    searchParams,
-    loadStoredProfile(),
-  ]);
-  const messages = await loadNamespaceMessages(locale, ["onboarding"]);
-  const t = createTranslator({ locale, messages, namespace: "onboarding" });
-
+  const params = await searchParams;
+  const { userId, values, missing } = await loadStoredProfile();
   return (
-    <PageTransition className="setup-page">
-      <header className="setup-header">
-        <BrandMark href="/login" />
-        <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-[0.76rem] font-bold tracking-[0.06em] text-[var(--color-text-muted)]">
-            {t("page.tagline")}
-          </span>
-          <LanguageTogglePill />
-        </div>
-      </header>
-      <main className="setup-main">
-        <OnboardingFlow
-          // A fresh instance per server render: Next may reveal the one it kept from a past visit.
-          key={crypto.randomUUID()}
-          initialValues={values}
-          missing={missing}
-          resume={params.resume === "1"}
-          returnTo={safeReturnPath(params.from)}
-          userId={userId}
-        />
-      </main>
-    </PageTransition>
+    <OnboardingFlow
+      // A fresh instance per server render: Next may reveal the one it kept from a past visit.
+      key={crypto.randomUUID()}
+      initialValues={values}
+      missing={missing}
+      resume={params.resume === "1"}
+      returnTo={safeReturnPath(params.from)}
+      userId={userId}
+    />
   );
 }
 
 const ONBOARDING_FALLBACK = (
-  <PageTransition className="setup-page">
-    <header className="setup-header">
-      <BrandMark href="/login" />
-    </header>
-    <main className="setup-main">
-      <div
-        aria-busy="true"
-        aria-label="Loading your answers"
-        className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
-      />
-    </main>
-  </PageTransition>
+  <div
+    aria-busy="true"
+    aria-label="Loading your answers"
+    className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
+  />
 );
 
 export default function OnboardingPage({
@@ -107,10 +76,16 @@ export default function OnboardingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <Suspense fallback={ONBOARDING_FALLBACK}>
-      <ScopedI18nProvider namespaces={["common", "onboarding"]}>
-        <OnboardingContent searchParams={searchParams} />
-      </ScopedI18nProvider>
-    </Suspense>
+    <PageTransition className="setup-page">
+      <header className="setup-header">
+        <BrandMark href="/login" />
+        <span>Your inputs stay editable</span>
+      </header>
+      <main className="setup-main">
+        <Suspense fallback={ONBOARDING_FALLBACK}>
+          <OnboardingContent searchParams={searchParams} />
+        </Suspense>
+      </main>
+    </PageTransition>
   );
 }

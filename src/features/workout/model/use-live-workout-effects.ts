@@ -1,10 +1,9 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { localeToSpeechLang, mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
+import { mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
 import { resolveDialogueAssetUrl } from "@/features/workout/domain/motion-asset-url";
 import type {
   CoachingStyle,
@@ -18,7 +17,6 @@ import type { useCameraStream } from "@/features/workout/model/use-camera-stream
 import type { LiveSessionController } from "@/features/workout/model/use-live-session";
 import type { useMotionEngine } from "@/features/workout/model/use-motion-engine";
 import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-session-sync";
-import type { AppLocale } from "@/shared/i18n/config";
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {
@@ -131,72 +129,6 @@ const FALLBACK_VIETNAMESE_DIALOGUES: Record<
   },
 };
 
-const FALLBACK_ENGLISH_DIALOGUES: Record<
-  string,
-  Record<"warning" | "danger", Record<CoachingStyle, string>>
-> = {
-  depth: {
-    danger: {
-      gentle: "Try going a bit deeper so your muscles stay fully engaged.",
-      normal: "Range of motion is too shallow — this rep did not count.",
-      strict: "Go deeper! Do not cut the rep short!",
-    },
-    warning: {
-      gentle: "Lower just a little bit more for great depth.",
-      normal: "Not quite deep enough — lower a bit more.",
-      strict: "Go deeper! Hit full standard depth!",
-    },
-  },
-  elbow_angle: {
-    danger: {
-      gentle: "Pause briefly and reset your elbows to a comfortable angle.",
-      normal: "Excessive strain on your elbow joints — pause and check hand placement.",
-      strict: "Stop and fix your arm position right now to protect your elbows!",
-    },
-    warning: {
-      gentle: "Adjust your arms slightly for a steadier, more comfortable angle.",
-      normal: "Elbow angle is off — adjust your arm position.",
-      strict: "Fix your elbow angle now! Stack your joints properly!",
-    },
-  },
-  err_incorrect_depth: {
-    danger: {
-      gentle: "Try going a bit deeper so your muscles stay fully engaged.",
-      normal: "Range of motion is too shallow — this rep did not count.",
-      strict: "Go deeper! Do not cut the rep short!",
-    },
-    warning: {
-      gentle: "Lower just a little bit more for great depth.",
-      normal: "Not quite deep enough — lower a bit more.",
-      strict: "Go deeper! Hit full standard depth!",
-    },
-  },
-  knee_angle: {
-    danger: {
-      gentle: "Keep your knees tracking over your toes to protect your joints.",
-      normal: "Knees are pushing too far past your toes or flaring out.",
-      strict: "Fix your stance now! Take the pressure off your knees!",
-    },
-    warning: {
-      gentle: "Sit your hips slightly lower to engage your legs better.",
-      normal: "Knees have not reached full depth — lower your hips a bit more.",
-      strict: "Go lower! Bring your hips down to knee level!",
-    },
-  },
-  signed_hip_y_diff: {
-    danger: {
-      gentle: "Drop your knees for a quick rest — your hips are sagging onto your lower back.",
-      normal: "Hips are sagging or piking too much — keep your body in a straight line.",
-      strict: "Protect your lower back! Align your hips immediately!",
-    },
-    warning: {
-      gentle: "Hips are slipping slightly — brace your core to keep them level.",
-      normal: "Hips are slightly too low or high — squeeze your glutes and core.",
-      strict: "Brace your core now! Do not let your hips drop!",
-    },
-  },
-};
-
 export function normalizeErrorCodeToMetricKey(code: string, metric?: string): string {
   if (metric && metric.trim().length > 0) {
     return metric.trim().toLowerCase();
@@ -215,7 +147,6 @@ export function resolveVoiceFeedbackCueText(
   style: CoachingStyle,
   fallbackMessage: string,
   metric?: string,
-  locale: AppLocale = "vi",
 ): string {
   const normalizedMetric = normalizeErrorCodeToMetricKey(code, metric);
   const candidates = Array.from(
@@ -249,11 +180,8 @@ export function resolveVoiceFeedbackCueText(
     }
   }
 
-  const fallbackTable =
-    locale === "en" ? FALLBACK_ENGLISH_DIALOGUES : FALLBACK_VIETNAMESE_DIALOGUES;
-
   for (const key of candidates) {
-    const entry = fallbackTable[key.toLowerCase()];
+    const entry = FALLBACK_VIETNAMESE_DIALOGUES[key.toLowerCase()];
     if (entry) {
       const text = entry[severityKey]?.[style] ?? entry[severityKey]?.normal;
       if (text) {
@@ -262,7 +190,7 @@ export function resolveVoiceFeedbackCueText(
     }
   }
 
-  return mapCueToSpokenText(fallbackMessage || code, locale);
+  return mapCueToSpokenText(fallbackMessage || code, "vi");
 }
 
 export function useLiveWorkoutEffects({
@@ -280,9 +208,6 @@ export function useLiveWorkoutEffects({
   motion: ReturnType<typeof useMotionEngine>;
   cameraOn?: boolean;
 }) {
-  const locale = useLocale() as AppLocale;
-  const t = useTranslations("live");
-  const speechLang = localeToSpeechLang(locale);
   const online = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, getOnlineServerSnapshot);
 
   const elapsedSecRef = useRef(session.elapsedSec);
@@ -367,47 +292,36 @@ export function useLiveWorkoutEffects({
         if (cue) {
           audio.playCue(cue, cooldownSec);
           if (cue.text) {
-            audio.speakText(cue.text, speechLang);
+            audio.speakText(cue.text);
           }
           return;
         }
       }
       if (code === "set-start") {
-        const exName = exercise?.name || t("live.speech.exerciseFallback");
-        const target = exercise?.durationSeconds
-          ? t("live.speech.targetSeconds", { seconds: exercise.durationSeconds })
-          : t("live.speech.targetReps", { reps: exercise?.targetReps ?? 10 });
+        const exName = exercise?.name || "exercise";
+        const repsOrTime = exercise?.durationSeconds
+          ? `${exercise.durationSeconds} seconds`
+          : `${exercise?.targetReps ?? 10} reps`;
         const setNum = step?.setNumber ?? 1;
-        audio.speakText(
-          t("live.speech.setStart", { exerciseName: exName, setNum, target }),
-          speechLang,
-        );
+        audio.speakText(`Start set ${setNum} of ${exName}, target ${repsOrTime}`);
       } else if (code === "set-end") {
         const setNum = step?.setNumber ?? 1;
-        audio.speakText(t("live.speech.setEnd", { setNum }), speechLang);
+        audio.speakText(`Completed set ${setNum}! Take a rest.`);
       } else if (code.startsWith("rule-") || code.length > 0) {
         const msg = code.replace("rule-", "").replace(/-/g, " ");
-        audio.speakText(msg, speechLang);
+        audio.speakText(msg);
       }
     },
-    [audio, exercise, session.status, spec, speechLang, step, t],
+    [audio, exercise, session.status, spec, step],
   );
 
   const getCueTextForError = useCallback(
     (code: string, severity: CueSeverity, fallbackMessage: string, metric?: string): string => {
       const style = resolveCoachingStyle();
       const feedbacks = voiceFeedbacks ?? spec?.voiceFeedbacks;
-      return resolveVoiceFeedbackCueText(
-        feedbacks,
-        code,
-        severity,
-        style,
-        fallbackMessage,
-        metric,
-        locale,
-      );
+      return resolveVoiceFeedbackCueText(feedbacks, code, severity, style, fallbackMessage, metric);
     },
-    [locale, spec?.voiceFeedbacks, voiceFeedbacks],
+    [spec?.voiceFeedbacks, voiceFeedbacks],
   );
 
   const { abortSession, clearSyncTimer, finishSession, finishSet, finishing, recordFormError } =
@@ -465,7 +379,7 @@ export function useLiveWorkoutEffects({
             if (myRunId !== cameraSyncRunIdRef.current) return;
             if (!started && !cam.isCustomVideo) {
               setManualForSet(true);
-              toast.info(t("live.toasts.cameraUnavailable"));
+              toast.info("Camera is unavailable — this set is logged by hand.");
               return;
             }
             setManualForSet(false);
@@ -473,7 +387,7 @@ export function useLiveWorkoutEffects({
             if (myRunId !== cameraSyncRunIdRef.current) return;
             if (kind === "manual") {
               setManualForSet(true);
-              toast.info(t("live.toasts.aiModelUnavailable"));
+              toast.info("AI pose model unavailable — camera preview active with manual logging.");
               return;
             }
             if (session.status === "working") {
@@ -584,7 +498,6 @@ export function useLiveWorkoutEffects({
       session.setTotal,
       session.status,
       spec,
-      t,
       wantCameraStream,
     ],
   );

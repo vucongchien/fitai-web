@@ -1,7 +1,6 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 
 import { parseVideoSource } from "@/features/workout/domain/video-source-parser";
@@ -18,7 +17,6 @@ export function DemoVideoOverlay({
   name: string;
   onClose: () => void;
 }) {
-  const t = useTranslations("live");
   const parsed = parseVideoSource(videoUrl);
 
   const closeBtnRef = useCallback(
@@ -40,7 +38,7 @@ export function DemoVideoOverlay({
 
   return (
     <div
-      aria-label={t("live.demoVideo.dialogAria", { name })}
+      aria-label={`${name} demo`}
       aria-modal="true"
       className="demo-video cursor-pointer"
       role="dialog"
@@ -53,7 +51,7 @@ export function DemoVideoOverlay({
             allowFullScreen
             className="demo-video__player w-full h-full border-0 aspect-video"
             src={parsed.embedUrl}
-            title={t("live.demoVideo.iframeTitle", { name })}
+            title={`${name} Demo Video`}
           />
         ) : (
           <video
@@ -69,7 +67,7 @@ export function DemoVideoOverlay({
         )}
 
         <button
-          aria-label={t("live.demoVideo.closeAria")}
+          aria-label="Close video"
           className="demo-video__close"
           onClick={onClose}
           ref={closeBtnRef}

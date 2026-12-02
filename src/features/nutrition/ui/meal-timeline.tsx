@@ -1,37 +1,25 @@
 import { Check, ChevronRight, Clock, Plus } from "lucide-react";
-import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import Link from "next/link";
 
-import type { MealSlot, MealSlotGroup } from "@/shared/api/bff/aggregate/nutrition-daily";
-import type { AppLocale } from "@/shared/i18n/config";
+import type { MealSlotGroup } from "@/shared/api/bff/aggregate/nutrition-daily";
 
 interface MealTimelineProps {
   slots: MealSlotGroup[];
-  locale: AppLocale;
-  messages: AbstractIntlMessages;
 }
 
-type TranslatorFn = (key: string, values?: Record<string, string | number>) => string;
+const SLOT_VI_NAMES: Record<string, string> = {
+  breakfast: "Breakfast",
+  dinner: "Dinner",
+  lunch: "Lunch",
+  snack: "Snack",
+};
 
-function getSlotDisplayName(slot: MealSlot, fallback: string, t: TranslatorFn) {
-  if (slot === "breakfast" || slot === "lunch" || slot === "dinner" || slot === "snack") {
-    return t(`slots.${slot}`);
-  }
-  return fallback;
-}
-
-export function MealTimeline({ slots, locale, messages }: MealTimelineProps) {
-  const t = createTranslator({
-    locale,
-    messages: messages as AbstractIntlMessages,
-    namespace: "nutrition",
-  }) as TranslatorFn;
-
+export function MealTimeline({ slots }: MealTimelineProps) {
   return (
     <ol className="meal-timeline">
       {slots.map((slot) => {
         const logged = slot.meals.length > 0;
-        const displayName = getSlotDisplayName(slot.slot, slot.label, t);
+        const displayName = SLOT_VI_NAMES[slot.slot] || slot.label;
         const scheduledTime = slot.scheduledTime || slot.plannedMeal?.scheduledTime;
         const ingredients = slot.plannedMeal?.ingredients || [];
 
@@ -63,11 +51,10 @@ export function MealTimeline({ slots, locale, messages }: MealTimelineProps) {
                     {slot.plannedMeal.calories} kcal
                   </span>
                 ) : (
-                  <span className="meal-timeline__pending">{t("timeline.notLogged")}</span>
+                  <span className="meal-timeline__pending">Not logged</span>
                 )}
                 <Link className="meal-timeline__action" href={`/nutrition/${slot.slot}`}>
-                  {logged ? t("timeline.viewDetails") : t("timeline.logMeal")}{" "}
-                  <ChevronRight size={14} />
+                  {logged ? "View details" : "Log meal"} <ChevronRight size={14} />
                 </Link>
               </div>
             </div>
@@ -76,13 +63,11 @@ export function MealTimeline({ slots, locale, messages }: MealTimelineProps) {
               <ul className="meal-timeline__meals">
                 {slot.meals.map((meal) => (
                   <li key={meal.id}>
-                    <span className="data-value whitespace-nowrap">{meal.time || "—"}</span>
-                    <span className="meal-timeline__name font-semibold min-w-0 break-words">
-                      {meal.name}
+                    <span>
+                      {meal.time ? <span className="data-value mr-2">{meal.time}</span> : null}
+                      <span className="meal-timeline__name font-semibold">{meal.name}</span>
                     </span>
-                    <span className="data-value font-semibold whitespace-nowrap">
-                      {meal.calories} kcal
-                    </span>
+                    <span className="data-value font-semibold">{meal.calories} kcal</span>
                   </li>
                 ))}
               </ul>
@@ -110,7 +95,7 @@ export function MealTimeline({ slots, locale, messages }: MealTimelineProps) {
               </div>
             ) : (
               <div className="meal-timeline__empty-note">
-                {t("timeline.emptySlot", { slot: displayName.toLowerCase() })}
+                No meals logged yet for {displayName.toLowerCase()}.
               </div>
             )}
           </li>

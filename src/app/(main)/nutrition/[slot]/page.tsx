@@ -1,4 +1,3 @@
-import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -6,9 +5,6 @@ import { getMealDetailData } from "@/features/nutrition/server/get-meal-detail-d
 import { MealDetailView } from "@/features/nutrition/ui/meal-detail-view";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { MEAL_SLOT_LABELS } from "@/shared/api/bff/aggregate/nutrition-daily";
-import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 /** Map slug to corresponding wire slot. */
@@ -42,14 +38,8 @@ async function MealContent({ paramsPromise }: { paramsPromise: Promise<{ slot: s
     notFound();
   }
 
-  const [data, locale] = await Promise.all([getMealDetailData(resolved), getRequestLocale()]);
-  const messages = await loadNamespaceMessages(locale, ["nutrition"]);
-
-  return (
-    <ScopedI18nProvider namespaces={["common", "nutrition"]}>
-      <MealDetailView data={data} locale={locale} messages={messages} />
-    </ScopedI18nProvider>
-  );
+  const data = await getMealDetailData(resolved);
+  return <MealDetailView data={data} />;
 }
 
 function MealSkeleton() {
@@ -62,19 +52,13 @@ function MealSkeleton() {
 }
 
 async function MealHeading({ paramsPromise }: { paramsPromise: Promise<{ slot: string }> }) {
-  const [{ slot }, locale] = await Promise.all([paramsPromise, getRequestLocale()]);
-  const messages = await loadNamespaceMessages(locale, ["nutrition"]);
-  const t = createTranslator({
-    locale,
-    messages: messages as AbstractIntlMessages,
-    namespace: "nutrition",
-  });
+  const { slot } = await paramsPromise;
   const resolved = SLOT_BY_SLUG[slot];
   if (!resolved) {
-    return <h1>{t("meal")}</h1>;
+    return <h1>Meal</h1>;
   }
 
-  return <h1>{t(`slots.${resolved}`)}</h1>;
+  return <h1>{MEAL_SLOT_LABELS[resolved]}</h1>;
 }
 
 const HEADING_FALLBACK = <h1>Meal</h1>;

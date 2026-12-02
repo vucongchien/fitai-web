@@ -1,7 +1,6 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { useOtpCountdown } from "@/features/auth/model/use-otp-countdown";
@@ -24,7 +23,6 @@ export function OtpInputGroup({
   onResend,
   errorMessage,
 }: OtpInputGroupProps) {
-  const t = useTranslations("auth");
   const [digits, setDigits] = useState<string[]>(() => Array(length).fill(""));
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const { remainingSeconds, canResend, restart } = useOtpCountdown(expiresInSeconds);
@@ -98,7 +96,7 @@ export function OtpInputGroup({
             ref={(el) => {
               inputsRef.current[index] = el;
             }}
-            aria-label={t("otp.digitLabel", { index: index + 1 })}
+            aria-label={`OTP digit ${index + 1}`}
             autoComplete="one-time-code"
             className={`otp-box ${errorMessage ? "otp-box--error" : ""}`}
             disabled={disabled}
@@ -118,7 +116,7 @@ export function OtpInputGroup({
       <div className="otp-footer">
         {canResend ? (
           <div className="otp-resend-action">
-            <span className="otp-resend-tip">{t("otp.didNotReceive")}</span>
+            <span className="otp-resend-tip">Didn&apos;t receive code?</span>
             <Button
               className="otp-resend-btn"
               disabled={disabled}
@@ -129,15 +127,12 @@ export function OtpInputGroup({
               variant="quiet"
             >
               <RotateCcw aria-hidden="true" size={13} />
-              <span>{t("otp.resendCode")}</span>
+              <span>Resend code</span>
             </Button>
           </div>
         ) : (
           <span className="otp-countdown-text">
-            {t.rich("otp.resendCountdown", {
-              seconds: remainingSeconds,
-              strong: (chunks) => <strong>{chunks}</strong>,
-            })}
+            Didn&apos;t receive code? Resend in <strong>{remainingSeconds}s</strong>
           </span>
         )}
       </div>

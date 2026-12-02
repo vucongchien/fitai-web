@@ -1,19 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import profileMessages from "../../../messages/en/profile.json";
-
-function IntlWrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={{ profile: profileMessages }}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-
-const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 const { mockRefresh, mockShowToast, mockLogBodyMetrics } = vi.hoisted(() => ({
   mockRefresh: vi.fn(),
@@ -39,7 +25,7 @@ describe("LogMetricsModal", () => {
   });
 
   it("validates weight and body fat before calling server action", async () => {
-    renderWithIntl(
+    render(
       <LogMetricsModal
         isOpen
         onClose={vi.fn()}
@@ -63,7 +49,7 @@ describe("LogMetricsModal", () => {
     const onClose = vi.fn();
     mockLogBodyMetrics.mockResolvedValue({ success: true, logId: "log-1" });
 
-    renderWithIntl(
+    render(
       <LogMetricsModal
         isOpen
         onClose={onClose}
@@ -98,7 +84,7 @@ describe("LogMetricsModal", () => {
 
   it("syncs updated default values when reopened and closes on Escape", () => {
     const onClose = vi.fn();
-    const { rerender } = renderWithIntl(
+    const { rerender } = render(
       <LogMetricsModal
         isOpen={false}
         onClose={onClose}

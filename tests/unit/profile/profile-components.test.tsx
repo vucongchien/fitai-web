@@ -1,8 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 
-import enCommon from "../../../messages/en/common.json";
-import enSettings from "../../../messages/en/settings.json";
 import { ProfileSettingsView } from "../../../src/features/profile/components/profile-settings-view";
 import { mapRawDataToProfileViewModel } from "../../../src/features/profile/model/profile.mapper";
 import {
@@ -14,7 +11,6 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({
     push: vi.fn(),
     back: vi.fn(),
-    refresh: vi.fn(),
   }),
 }));
 
@@ -43,15 +39,8 @@ describe("profile UI Components - ProfileSettingsView", () => {
     statsProto: { totalWorkouts: 48, activeStreakDays: 12, totalCaloriesKcal: 12_500 },
   });
 
-  const renderProfileSettings = () =>
-    render(
-      <NextIntlClientProvider locale="en" messages={{ common: enCommon, settings: enSettings }}>
-        <ProfileSettingsView profile={mockProfileData} />
-      </NextIntlClientProvider>,
-    );
-
   it("renders profile settings page with exact Duolingo layout sections", () => {
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     expect(screen.getByText("Settings")).toBeInTheDocument();
 
@@ -70,7 +59,6 @@ describe("profile UI Components - ProfileSettingsView", () => {
 
     // Group 2: Preferences & Membership
     expect(screen.getByText("Preferences & Membership")).toBeInTheDocument();
-    expect(screen.getByText("Display Language")).toBeInTheDocument();
     expect(screen.getByText("Membership Plan")).toBeInTheDocument();
 
     // Notification Channels
@@ -85,7 +73,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens modal when clicking a settings item", () => {
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Body Metrics");
     fireEvent.click(item);
@@ -94,7 +82,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Training Goals modal when clicking Training Goals item", () => {
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Training Goals");
     fireEvent.click(item);
@@ -104,7 +92,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Support Feedback modal when clicking Send Feedback & Help", () => {
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Send Feedback & Help");
     fireEvent.click(item);
@@ -117,7 +105,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     global.fetch = fetchMock;
 
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     const logoutBtn = screen.getByText("LOG OUT");
     fireEvent.click(logoutBtn);
@@ -130,7 +118,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Name & Avatar modal and updates display name via updateIdentityServerAction", async () => {
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     fireEvent.click(screen.getByText("Name & Avatar"));
     const input = screen.getByLabelText("Display Name");
@@ -157,7 +145,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
     URL.createObjectURL = vi.fn(() => "blob:mock-avatar");
     URL.revokeObjectURL = vi.fn();
 
-    renderProfileSettings();
+    render(<ProfileSettingsView profile={mockProfileData} />);
 
     fireEvent.click(screen.getByText("Name & Avatar"));
 

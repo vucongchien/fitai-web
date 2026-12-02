@@ -1,29 +1,10 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import { StrictMode, type ReactElement, type ReactNode } from "react";
+import { StrictMode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
 import { DuelArenaView } from "@/features/solo-match/ui/duel-arena-view";
-
-import enChallenge from "../../messages/en/challenge.json";
-import enCommon from "../../messages/en/common.json";
-import enLive from "../../messages/en/live.json";
-
-const EN_MESSAGES = { challenge: enChallenge, common: enCommon, live: enLive };
-
-function IntlWrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-
-function renderWithIntl(ui: ReactElement) {
-  return render(ui, { wrapper: IntlWrapper });
-}
 
 const pushMock = vi.fn();
 
@@ -131,7 +112,7 @@ describe(DuelArenaView, () => {
       submitScore: submitScoreMock,
     });
 
-    renderWithIntl(
+    render(
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
@@ -216,7 +197,7 @@ describe(DuelArenaView, () => {
       submitScore: vi.fn(),
     });
 
-    renderWithIntl(
+    render(
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
@@ -266,7 +247,7 @@ describe(DuelArenaView, () => {
       submitScore: vi.fn(),
     });
 
-    renderWithIntl(
+    render(
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
@@ -325,7 +306,7 @@ describe(DuelArenaView, () => {
         submitScore: vi.fn(),
       });
 
-      renderWithIntl(
+      render(
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
@@ -390,7 +371,7 @@ describe(DuelArenaView, () => {
       submitScore: vi.fn(),
     });
 
-    const { rerender } = renderWithIntl(
+    const { rerender } = render(
       <DuelArenaView
         currentUserId="user-me"
         match={durationMatch}
@@ -477,7 +458,7 @@ describe(DuelArenaView, () => {
       submitScore: vi.fn(),
     });
 
-    renderWithIntl(
+    render(
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
@@ -536,7 +517,7 @@ describe(DuelArenaView, () => {
       submitScore: vi.fn(),
     });
 
-    const { rerender } = renderWithIntl(
+    const { rerender } = render(
       <DuelArenaView
         currentUserId="user-me"
         match={buildLiveMatch()}
@@ -622,7 +603,7 @@ describe(DuelArenaView, () => {
         submitScore: vi.fn(),
       });
 
-      const { rerender } = renderWithIntl(
+      const { rerender } = render(
         <DuelArenaView
           currentUserId="user-me"
           match={buildLiveMatch()}
@@ -738,7 +719,7 @@ describe(DuelArenaView, () => {
         submitScore: vi.fn(),
       });
 
-      const { rerender } = renderWithIntl(
+      const { rerender } = render(
         <StrictMode>
           <DuelArenaView
             currentUserId="user-me"

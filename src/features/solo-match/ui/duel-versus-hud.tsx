@@ -7,7 +7,6 @@ import { computeTugOfWarSplit } from "@/features/solo-match/domain/match-state";
 import type { SoloChallengeType } from "@/features/solo-match/model/solo-match.types";
 import type { SoloStreamStatusLabel } from "@/features/solo-match/model/use-solo-duel";
 import { useKamehaTugClash } from "@/features/solo-match/ui/kameha-clash-fx";
-import { LOCALE_METADATA, type AppLocale } from "@/shared/i18n/config";
 
 const TIE_ACTIVE_PULSE_MS = 1200;
 
@@ -120,26 +119,11 @@ const OPPONENT_BAR_CLASSES: Record<TugBarSideState, string> = {
   trailing: "bg-rose-500 bg-linear-to-l from-rose-600 to-rose-400 brightness-75 saturate-75",
 };
 
-export interface DuelVersusHudLabels {
-  debugAngle?: (angle: number) => string;
-  debugLaneSync?: string;
-  doneTag?: string;
-  opponentDisconnectedBanner?: (opponent: string) => string;
-  reconnectingBanner?: string;
-  rivalFallback?: string;
-  tied?: string;
-  tugOfWarAria?: (myShare: number, opponentShare: number) => string;
-  vsTag?: string;
-  youFallback?: string;
-}
-
 export interface DuelVersusHudProps {
   challengeType: SoloChallengeType;
   connectionPhase: string;
   currentAngle?: number;
   isDebug?: boolean;
-  labels?: DuelVersusHudLabels;
-  locale?: AppLocale;
   myDisplayName: string;
   myStatus: SoloStreamStatusLabel;
   myValue: number;
@@ -150,9 +134,9 @@ export interface DuelVersusHudProps {
   opponentXp?: number;
 }
 
-function formatXp(value: number, locale: AppLocale): string {
+function formatXp(value: number): string {
   const safe = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
-  return safe.toLocaleString(LOCALE_METADATA[locale].bcp47);
+  return safe.toLocaleString("en-US");
 }
 
 export function DuelVersusHud({
@@ -160,8 +144,6 @@ export function DuelVersusHud({
   connectionPhase,
   currentAngle = 0,
   isDebug = false,
-  labels,
-  locale = "en",
   myDisplayName,
   myStatus: _myStatus,
   myValue,
@@ -195,14 +177,7 @@ export function DuelVersusHud({
   const isOpponentCompleted = opponentStatus === "COMPLETED";
 
   const clashKey = `${myValue}-${opponentValue}`;
-  const tiedLabel = labels?.tied ?? "TIED";
-  const leadLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : tiedLabel;
-  const youFallback = labels?.youFallback ?? "You";
-  const rivalFallback = labels?.rivalFallback ?? "Rival";
-  const resolvedOpponentName = opponentDisplayName || rivalFallback;
-  const tugOfWarAria = labels?.tugOfWarAria
-    ? labels.tugOfWarAria(myShare, opponentShare)
-    : `Tug of war score split: ${myShare}% vs ${opponentShare}%`;
+  const leadLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "TIED";
   const leadBadgeClass =
     leader === "me"
       ? "bg-[var(--color-action-soft)] text-[var(--color-action)] border-[var(--color-action)]/25"
@@ -219,7 +194,7 @@ export function DuelVersusHud({
         {/* Left: You (Relay Blue) */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span className="text-[11px] sm:text-xs font-bold tracking-wider text-[var(--color-action)] uppercase truncate">
-            {myDisplayName || youFallback}
+            {myDisplayName || "You"}
           </span>
           <span
             className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-amber-700 tabular-nums shrink-0"
@@ -229,14 +204,14 @@ export function DuelVersusHud({
               aria-hidden="true"
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-500 fill-amber-500 shrink-0"
             />
-            {formatXp(myXp, locale)}
+            {formatXp(myXp)}
           </span>
         </div>
 
         {/* Center: Sleek Horizontal VS + Lead Delta Pill */}
         <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 pl-2 pr-1 py-0.5 shrink-0">
           <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-neutral-400 uppercase">
-            {labels?.vsTag ?? "VS"}
+            VS
           </span>
           <span
             className={`inline-flex items-center justify-center rounded-full border px-1.5 py-0.5 text-[10px] sm:text-[11px] font-extrabold leading-none tracking-tight tabular-nums ${leadBadgeClass}`}
@@ -254,7 +229,7 @@ export function DuelVersusHud({
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping shrink-0" />
           ) : isOpponentCompleted ? (
             <span className="text-[8px] sm:text-[9px] font-bold text-neutral-400 uppercase shrink-0">
-              {labels?.doneTag ?? "[Done]"}
+              [Done]
             </span>
           ) : null}
           <span
@@ -265,17 +240,17 @@ export function DuelVersusHud({
               aria-hidden="true"
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-500 fill-amber-500 shrink-0"
             />
-            {formatXp(opponentXp, locale)}
+            {formatXp(opponentXp)}
           </span>
           <span className="truncate text-[11px] sm:text-xs font-bold tracking-wider text-rose-600 uppercase">
-            {resolvedOpponentName}
+            {opponentDisplayName || "Rival"}
           </span>
         </div>
       </div>
 
       {/* Full-Width Tug-of-War Clash Bar (------/----) */}
       <div
-        aria-label={tugOfWarAria}
+        aria-label={`Tug of war score split: ${myShare}% vs ${opponentShare}%`}
         className="relative mt-2 h-6 sm:h-7 w-full overflow-hidden rounded-full bg-neutral-100 ring-1 ring-neutral-200/80"
         data-leader={leader}
         data-my-share={myShare}
@@ -368,26 +343,20 @@ export function DuelVersusHud({
           data-testid="arena-reconnecting-badge"
         >
           <WifiOff aria-hidden="true" size={12} />
-          <span>{labels?.reconnectingBanner ?? "Reconnecting to lane · 45s grace active"}</span>
+          <span>Reconnecting to lane · 45s grace active</span>
         </div>
       ) : isOpponentDisconnected ? (
         <div className="mt-1 flex items-center justify-center gap-1.5 py-0.5 text-[11px] font-semibold text-amber-600 border-t border-neutral-100">
           <WifiOff aria-hidden="true" size={12} />
-          <span>
-            {labels?.opponentDisconnectedBanner
-              ? labels.opponentDisconnectedBanner(resolvedOpponentName)
-              : `${resolvedOpponentName} disconnected · 45s grace`}
-          </span>
+          <span>{opponentDisplayName || "Rival"} disconnected · 45s grace</span>
         </div>
       ) : null}
 
       {/* Optional debug info only when requested via ?debug=1 */}
       {isDebug ? (
         <div className="mt-1 flex items-center justify-between text-[10px] text-neutral-400 pt-1 border-t border-neutral-100 tabular-nums">
-          <span>
-            {labels?.debugAngle ? labels.debugAngle(currentAngle) : `Angle: ${currentAngle}°`}
-          </span>
-          <span>{labels?.debugLaneSync ?? "Lane: Sync"}</span>
+          <span>Angle: {currentAngle}°</span>
+          <span>Lane: Sync</span>
         </div>
       ) : null}
     </div>

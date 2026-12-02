@@ -1,28 +1,22 @@
 import { Check, ChefHat, Clock, Flame, Salad, Sparkles, Utensils } from "lucide-react";
-import { createTranslator, type AbstractIntlMessages } from "next-intl";
 
 import type { MealChoice, MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
 import { LogMealButton } from "@/features/nutrition/ui/log-meal-button";
 import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
 import { PantryRecalibrateCard } from "@/features/nutrition/ui/pantry-recalibrate-card";
 import type { MealIngredient } from "@/shared/api/bff/aggregate/nutrition-daily";
-import type { AppLocale } from "@/shared/i18n/config";
 
 interface MealDetailViewProps {
   data: MealDetailPageData;
-  locale: AppLocale;
-  messages: AbstractIntlMessages;
 }
 
-type NutritionTranslator = (key: string, values?: Record<string, string | number>) => string;
+const PRICE_LABEL = {
+  high: "Higher cost",
+  low: "Budget",
+  medium: "Mid cost",
+} as const;
 
-function IngredientsList({
-  ingredients,
-  t,
-}: {
-  ingredients: MealIngredient[];
-  t: NutritionTranslator;
-}) {
+function IngredientsList({ ingredients }: { ingredients: MealIngredient[] }) {
   if (!ingredients || ingredients.length === 0) {
     return null;
   }
@@ -40,7 +34,7 @@ function IngredientsList({
           gap: "0.35rem",
         }}
       >
-        <Salad size={13} aria-hidden="true" /> {t("detail.ingredientsTitle")}
+        <Salad size={13} aria-hidden="true" /> Ingredients & Portions
       </div>
       <ul
         style={{
@@ -71,7 +65,7 @@ function IngredientsList({
               {ing.grams}g
             </span>
             {ing.isSupplementary ? (
-              <span style={{ fontSize: "0.65rem", opacity: 0.6 }}>{t("detail.optional")}</span>
+              <span style={{ fontSize: "0.65rem", opacity: 0.6 }}>(optional)</span>
             ) : null}
           </li>
         ))}
@@ -80,21 +74,19 @@ function IngredientsList({
   );
 }
 
-function RecipeSteps({ id, steps, t }: { id: string; steps: string[]; t: NutritionTranslator }) {
+function RecipeSteps({ id, steps }: { id: string; steps: string[] }) {
   const hasSteps = steps && steps.length > 0;
 
   return (
     <details className="meal-recipe" open={hasSteps}>
       <summary className="meal-recipe__summary">
         <span className="meal-recipe__summary-title">
-          <ChefHat size={14} aria-hidden="true" /> {t("detail.howToCook")}
+          <ChefHat size={14} aria-hidden="true" /> How to cook it
         </span>
         {hasSteps ? (
-          <span className="meal-recipe__count">
-            {t("detail.stepsCount", { count: steps.length })}
-          </span>
+          <span className="meal-recipe__count">{steps.length} steps</span>
         ) : (
-          <span className="meal-recipe__count">{t("detail.quickPrep")}</span>
+          <span className="meal-recipe__count">Quick prep</span>
         )}
       </summary>
 
@@ -111,15 +103,21 @@ function RecipeSteps({ id, steps, t }: { id: string; steps: string[]; t: Nutriti
         <ol className="meal-recipe__steps">
           <li>
             <span className="meal-recipe__step-num">1</span>
-            <span className="meal-recipe__step-text">{t("detail.fallbackStep1")}</span>
+            <span className="meal-recipe__step-text">
+              Prepare ingredients and portion to your target serving size.
+            </span>
           </li>
           <li>
             <span className="meal-recipe__step-num">2</span>
-            <span className="meal-recipe__step-text">{t("detail.fallbackStep2")}</span>
+            <span className="meal-recipe__step-text">
+              Cook or assemble to your preferred method.
+            </span>
           </li>
           <li>
             <span className="meal-recipe__step-num">3</span>
-            <span className="meal-recipe__step-text">{t("detail.fallbackStep3")}</span>
+            <span className="meal-recipe__step-text">
+              Serve fresh and log any macro adjustments if needed.
+            </span>
           </li>
         </ol>
       )}
@@ -127,37 +125,31 @@ function RecipeSteps({ id, steps, t }: { id: string; steps: string[]; t: Nutriti
   );
 }
 
-function MacroLine({ choice, t }: { choice: MealChoice; t: NutritionTranslator }) {
+function MacroLine({ choice }: { choice: MealChoice }) {
   return (
     <dl className="meal-macros">
       <div className="meal-macro meal-macro--calories">
-        <dt>{t("macros.calories")}</dt>
+        <dt>Calories</dt>
         <dd className="data-value">{choice.calories.toLocaleString()} kcal</dd>
       </div>
       <div className="meal-macro meal-macro--protein">
-        <dt>{t("macros.protein")}</dt>
+        <dt>Protein</dt>
         <dd className="data-value">{choice.protein} g</dd>
       </div>
       <div className="meal-macro meal-macro--carbs">
-        <dt>{t("macros.carbs")}</dt>
+        <dt>Carbs</dt>
         <dd className="data-value">{choice.carbs} g</dd>
       </div>
       <div className="meal-macro meal-macro--fat">
-        <dt>{t("macros.fat")}</dt>
+        <dt>Fat</dt>
         <dd className="data-value">{choice.fat} g</dd>
       </div>
     </dl>
   );
 }
 
-export function MealDetailView({ data, locale, messages }: MealDetailViewProps) {
-  const t = createTranslator({
-    locale,
-    messages: messages as AbstractIntlMessages,
-    namespace: "nutrition",
-  }) as NutritionTranslator;
+export function MealDetailView({ data }: MealDetailViewProps) {
   const logged = data.loggedMeals.length > 0;
-  const localizedSlotLabel = t(`slots.${data.slot}`);
 
   return (
     <>
@@ -168,11 +160,11 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
               <span aria-hidden="true" className="meal-logged__mark">
                 <Check size={14} />
               </span>
-              <span className="utility-label">{t("detail.loggedToday")}</span>
+              <span className="utility-label">LOGGED TODAY</span>
             </div>
             {data.loggedMeals.length > 1 ? (
               <span className="meal-logged__total-badge data-value">
-                <Flame size={13} /> {t("detail.totalKcal", { calories: data.loggedCalories })}
+                <Flame size={13} /> {data.loggedCalories} kcal total
               </span>
             ) : null}
           </div>
@@ -188,9 +180,9 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
                   <span className="meal-logged__calories">{meal.calories} kcal</span>
                 </div>
                 {meal.ingredients && meal.ingredients.length > 0 ? (
-                  <IngredientsList ingredients={meal.ingredients} t={t} />
+                  <IngredientsList ingredients={meal.ingredients} />
                 ) : null}
-                <RecipeSteps id={meal.id} steps={meal.recipeSteps} t={t} />
+                <RecipeSteps id={meal.id} steps={meal.recipeSteps} />
               </li>
             ))}
           </ul>
@@ -199,9 +191,8 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
         <div className="meal-empty-card">
           <Utensils size={24} className="meal-empty-card__icon" />
           <p className="meal-empty">
-            {t("detail.emptyBefore")}
-            <strong>{localizedSlotLabel.toLowerCase()}</strong>
-            {t("detail.emptyAfter")}
+            Nothing logged for <strong>{data.slotLabel.toLowerCase()}</strong> yet. Choose from
+            today&rsquo;s chef suggestions below or add a custom meal.
           </p>
         </div>
       )}
@@ -211,14 +202,11 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
         <section className="content-section">
           <div className="content-section__header">
             <h2 className="section-title--culinary">
-              <Sparkles size={18} />{" "}
-              {logged ? t("detail.otherOptions") : t("detail.chefSuggestions")}
+              <Sparkles size={18} /> {logged ? "Other options today" : "Chef Suggestions"}
             </h2>
             <p>
               <span className="data-value">{data.choices.length}</span>{" "}
-              {data.choices.length === 1
-                ? t("detail.suggestionSingular")
-                : t("detail.suggestionPlural")}
+              {data.choices.length === 1 ? "suggestion" : "suggestions"}
             </p>
           </div>
 
@@ -238,7 +226,7 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
                           color: "var(--color-text-muted)",
                         }}
                       >
-                        <Clock size={12} /> {t("detail.scheduled", { time: choice.scheduledTime })}
+                        <Clock size={12} /> Scheduled: {choice.scheduledTime}
                       </span>
                     ) : null}
                   </div>
@@ -250,7 +238,7 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
                     ) : null}
                     {choice.priceTier ? (
                       <span className="meal-choice__tier" data-tier={choice.priceTier}>
-                        {t(`detail.priceTier.${choice.priceTier}`)}
+                        {PRICE_LABEL[choice.priceTier]}
                       </span>
                     ) : null}
                   </div>
@@ -260,11 +248,11 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
                   <p className="meal-choice__description">{choice.description}</p>
                 ) : null}
 
-                <MacroLine choice={choice} t={t} />
+                <MacroLine choice={choice} />
 
-                <IngredientsList ingredients={choice.ingredients} t={t} />
+                <IngredientsList ingredients={choice.ingredients} />
 
-                <RecipeSteps id={choice.id} steps={choice.recipeSteps} t={t} />
+                <RecipeSteps id={choice.id} steps={choice.recipeSteps} />
 
                 <LogMealButton
                   calories={choice.calories}
@@ -284,10 +272,10 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
 
       <section className="content-section">
         <div className="content-section__header">
-          <h2>{t("detail.customMealTitle")}</h2>
-          <p>{t("detail.customMealSubtitle")}</p>
+          <h2>Log custom meal</h2>
+          <p>For a meal that is not on today&rsquo;s menu</p>
         </div>
-        <LogMealForm slot={data.slot} slotLabel={localizedSlotLabel} />
+        <LogMealForm slot={data.slot} slotLabel={data.slotLabel} />
       </section>
     </>
   );

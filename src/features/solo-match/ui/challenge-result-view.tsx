@@ -11,7 +11,6 @@ import {
   Swords,
   Trophy,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import {
@@ -31,14 +30,71 @@ interface OutcomePresentation {
   badgeLabel: string;
   badgeTone: "victory" | "neutral" | "warning";
   headline: string;
-  isDraw: boolean;
   isVictory: boolean;
   subheadline: string;
 }
 
-export function ChallengeResultView({ currentUserId, match }: ChallengeResultViewProps) {
-  const t = useTranslations("challenge");
+function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomePresentation {
+  const { me, opponent } = resolveParticipants(match, currentUserId);
+  const opponentName = opponent?.displayName || "Rival";
 
+  if (match.status === "CANCELLED") {
+    return {
+      badgeLabel: "Match Cancelled",
+      badgeTone: "warning",
+      headline: "Match Cancelled",
+      isVictory: false,
+      subheadline: "The 60-second check-in window expired before both athletes entered the arena.",
+    };
+  }
+
+  if (match.isDraw || me?.result === "DRAW") {
+    return {
+      badgeLabel: "Draw",
+      badgeTone: "neutral",
+      headline: "Draw Match",
+      isVictory: false,
+      subheadline: `You and ${opponentName} finished with identical verified output.`,
+    };
+  }
+
+  const isWin =
+    me?.result === "WIN" ||
+    (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId === me?.userId);
+
+  if (isWin) {
+    const oppForfeited = opponent?.result === "FORFEITED" || match.status === "FORFEITED";
+    return {
+      badgeLabel: "Victory",
+      badgeTone: "victory",
+      headline: "Victory!",
+      isVictory: true,
+      subheadline: oppForfeited
+        ? `${opponentName} forfeited or disconnected. Your verified reps took the win.`
+        : `You outpaced ${opponentName} under strict AI referee scoring.`,
+    };
+  }
+
+  if (me?.result === "FORFEITED" || match.status === "FORFEITED") {
+    return {
+      badgeLabel: "Forfeited",
+      badgeTone: "neutral",
+      headline: "Match Forfeited",
+      isVictory: false,
+      subheadline: "This duel concluded early due to a manual forfeit or disconnection.",
+    };
+  }
+
+  return {
+    badgeLabel: "Completed",
+    badgeTone: "neutral",
+    headline: "Match Complete",
+    isVictory: false,
+    subheadline: `${opponentName} took the win this round. Keep training full ROM and run it back!`,
+  };
+}
+
+export function ChallengeResultView({ currentUserId, match }: ChallengeResultViewProps) {
   if (!match) {
     return (
       <div className="w-full px-5 sm:px-6 py-12 text-center">
@@ -47,10 +103,10 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
             <AlertCircle aria-hidden="true" size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            {t("result.unavailableTitle")}
+            Match Record Unavailable
           </h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-            {t("result.unavailableDescription")}
+            The record for this challenge could not be found or has expired.
           </p>
           <div className="mt-6 flex justify-center">
             <Link
@@ -58,7 +114,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
               href="/challenge"
               transitionTypes={NAV_BACK}
             >
-              {t("result.returnToLobby")}
+              Return to Solo Challenge
             </Link>
           </div>
         </div>
@@ -67,70 +123,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
   }
 
   const { me, opponent } = resolveParticipants(match, currentUserId);
-  const opponentDisplayName = opponent?.displayName || t("result.rival");
-
-  const outcome: OutcomePresentation = (() => {
-    if (match.status === "CANCELLED") {
-      return {
-        badgeLabel: t("result.cancelledBadge"),
-        badgeTone: "warning",
-        headline: t("result.cancelledHeadline"),
-        isDraw: false,
-        isVictory: false,
-        subheadline: t("result.cancelledSubheadline"),
-      };
-    }
-
-    if (match.isDraw || me?.result === "DRAW") {
-      return {
-        badgeLabel: t("result.drawBadge"),
-        badgeTone: "neutral",
-        headline: t("result.drawHeadline"),
-        isDraw: true,
-        isVictory: false,
-        subheadline: t("result.drawSubheadline", { opponent: opponentDisplayName }),
-      };
-    }
-
-    const isWin =
-      me?.result === "WIN" ||
-      (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId === me?.userId);
-
-    if (isWin) {
-      const oppForfeited = opponent?.result === "FORFEITED" || match.status === "FORFEITED";
-      return {
-        badgeLabel: t("result.victoryBadge"),
-        badgeTone: "victory",
-        headline: t("result.victoryHeadline"),
-        isDraw: false,
-        isVictory: true,
-        subheadline: oppForfeited
-          ? t("result.victoryForfeitSubheadline", { opponent: opponentDisplayName })
-          : t("result.victorySubheadline", { opponent: opponentDisplayName }),
-      };
-    }
-
-    if (me?.result === "FORFEITED" || match.status === "FORFEITED") {
-      return {
-        badgeLabel: t("result.forfeitedBadge"),
-        badgeTone: "neutral",
-        headline: t("result.forfeitedHeadline"),
-        isDraw: false,
-        isVictory: false,
-        subheadline: t("result.forfeitedSubheadline"),
-      };
-    }
-
-    return {
-      badgeLabel: t("result.completedBadge"),
-      badgeTone: "neutral",
-      headline: t("result.completedHeadline"),
-      isDraw: false,
-      isVictory: false,
-      subheadline: t("result.completedSubheadline", { opponent: opponentDisplayName }),
-    };
-  })();
-
+  const outcome = deriveOutcome(match, currentUserId);
   const isCancelled = match.status === "CANCELLED";
 
   const myValue = me?.scoreValue ?? 0;
@@ -139,16 +132,17 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
   const myForm = me?.formScore !== undefined ? Math.round(me.formScore) : null;
   const oppForm = opponent?.formScore !== undefined ? Math.round(opponent.formScore) : null;
 
-  const myDisplayName = me?.displayName || t("result.you");
+  const myDisplayName = me?.displayName || "You";
+  const opponentDisplayName = opponent?.displayName || "Rival";
 
   return (
     <div className="w-full">
       {/* Harmonized page-heading exactly matching /nutrition/lunch */}
       <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
         <div>
-          <h1>{t("result.summaryTitle")}</h1>
+          <h1>Match Summary</h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            {t("result.arenaSubtitle", { exercise: match.exerciseName })}
+            {match.exerciseName} · 1v1 Arena
           </p>
         </div>
 
@@ -164,7 +158,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
         >
           {outcome.isVictory ? (
             <Trophy aria-hidden="true" size={13} />
-          ) : outcome.isDraw ? (
+          ) : outcome.badgeLabel === "Draw" ? (
             <Scale aria-hidden="true" size={13} />
           ) : outcome.badgeTone === "warning" ? (
             <Clock aria-hidden="true" size={13} />
@@ -185,7 +179,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
             </div>
 
             <h2 className="mt-4 text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--color-text)]">
-              {t("result.cancelledHeadline")}
+              Match Cancelled
             </h2>
             <p className="mt-2 max-w-sm text-sm text-[var(--color-text-muted)] leading-relaxed">
               {outcome.subheadline}
@@ -194,14 +188,16 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
             {/* Cancelled Context Notice Card */}
             <div className="mt-6 w-full rounded-2xl border border-neutral-200/90 bg-neutral-50/70 p-5 text-left">
               <div className="flex items-center justify-between pb-3 border-b border-neutral-200/80 text-xs font-bold text-neutral-600">
-                <span>{t("result.challengeLabel", { exercise: match.exerciseName })}</span>
+                <span>{match.exerciseName} Challenge</span>
                 <span className="text-amber-600 uppercase text-[10px] tracking-wider font-extrabold">
-                  {t("result.unranked")}
+                  Unranked
                 </span>
               </div>
               <div className="mt-3 flex items-center gap-3 text-xs text-[var(--color-text-muted)]">
                 <ShieldAlert size={16} className="text-neutral-400 shrink-0" />
-                <span>{t("result.cancelledNotice")}</span>
+                <span>
+                  No repetitions were recorded. Your rating and stats remain completely unaffected.
+                </span>
               </div>
             </div>
 
@@ -222,7 +218,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                 transitionTypes={NAV_FORWARD}
               >
                 <Swords aria-hidden="true" size={17} />
-                <span>{t("result.findAnotherMatch")}</span>
+                <span>Find Another Match</span>
               </Link>
             </div>
           </div>
@@ -240,7 +236,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
               >
                 {outcome.isVictory ? (
                   <Trophy aria-hidden="true" size={30} />
-                ) : outcome.isDraw ? (
+                ) : outcome.badgeLabel === "Draw" ? (
                   <Scale aria-hidden="true" size={28} />
                 ) : (
                   <Shield aria-hidden="true" size={28} />
@@ -257,18 +253,14 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
 
             {/* Unified Head-to-Head Duel Card */}
             <section
-              aria-label={t("result.headToHeadAria")}
+              aria-label="Head to Head Results"
               className="mt-7 rounded-2xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-xs"
             >
               {/* Subheading: Exercise title */}
               <div className="flex items-center justify-between border-b border-neutral-100 pb-3 text-xs font-bold">
-                <span className="text-[var(--color-text)]">
-                  {t("result.duelLabel", { exercise: match.exerciseName })}
-                </span>
+                <span className="text-[var(--color-text)]">{match.exerciseName} Duel</span>
                 <span className="text-neutral-400 font-bold uppercase text-[11px] tracking-wider">
-                  {match.challengeType === "DURATION"
-                    ? t("result.isometricHold")
-                    : t("result.verifiedReps")}
+                  {match.challengeType === "DURATION" ? "Isometric Hold" : "Verified Reps"}
                 </span>
               </div>
 
@@ -282,7 +274,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                     </span>
                     {outcome.isVictory ? (
                       <span className="rounded-full bg-[var(--color-action)] px-1.5 py-0.2 text-[9px] font-extrabold text-white shrink-0">
-                        {t("result.winTag")}
+                        WIN
                       </span>
                     ) : null}
                   </div>
@@ -295,9 +287,9 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                   </div>
 
                   <div className="mt-2 text-xs font-semibold text-neutral-600">
-                    {t("result.formLabel")}{" "}
+                    Form:{" "}
                     <span className="font-extrabold text-[var(--color-action)] tabular-nums">
-                      {myForm !== null ? `${myForm}%` : t("result.verified")}
+                      {myForm !== null ? `${myForm}%` : "Verified"}
                     </span>
                   </div>
                 </div>
@@ -305,7 +297,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                 {/* Center: Subtle VS Pill */}
                 <div className="flex items-center justify-center">
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-neutral-100 text-[10px] font-extrabold text-neutral-400">
-                    {t("result.vsTag")}
+                    VS
                   </span>
                 </div>
 
@@ -314,7 +306,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                   <div className="flex items-center gap-1.5">
                     {!outcome.isVictory && opponent?.result === "WIN" ? (
                       <span className="rounded-full bg-neutral-700 px-1.5 py-0.2 text-[9px] font-extrabold text-white shrink-0">
-                        {t("result.winTag")}
+                        WIN
                       </span>
                     ) : null}
                     <span className="text-xs font-extrabold tracking-wider text-neutral-500 uppercase truncate max-w-[120px] sm:max-w-[160px]">
@@ -330,9 +322,9 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                   </div>
 
                   <div className="mt-2 text-xs font-semibold text-neutral-600">
-                    {t("result.formLabel")}{" "}
+                    Form:{" "}
                     <span className="font-extrabold text-neutral-700 tabular-nums">
-                      {oppForm !== null ? `${oppForm}%` : t("result.verified")}
+                      {oppForm !== null ? `${oppForm}%` : "Verified"}
                     </span>
                   </div>
                 </div>
@@ -341,14 +333,9 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
               {/* Symmetrical Relative Ratio Bar */}
               <div className="mt-6 pt-4 border-t border-neutral-100">
                 <div className="flex items-center justify-between text-[11px] font-bold text-[var(--color-text-muted)] mb-1.5">
-                  <span className="text-[var(--color-action)]">
-                    {t("result.yourShare", { percent: myPercent })}
-                  </span>
+                  <span className="text-[var(--color-action)]">Your Share ({myPercent}%)</span>
                   <span className="text-neutral-500">
-                    {t("result.opponentShare", {
-                      opponent: opponentDisplayName,
-                      percent: opponentPercent,
-                    })}
+                    {opponentDisplayName} ({opponentPercent}%)
                   </span>
                 </div>
 
@@ -374,7 +361,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                 transitionTypes={NAV_FORWARD}
               >
                 <RotateCcw aria-hidden="true" size={17} />
-                <span>{t("result.playAgain")}</span>
+                <span>Play Again</span>
               </Link>
 
               <Link
@@ -383,7 +370,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
                 transitionTypes={NAV_FORWARD}
               >
                 <Share2 aria-hidden="true" size={16} />
-                <span>{t("result.share")}</span>
+                <span>Share</span>
               </Link>
             </div>
           </>

@@ -1,24 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { LeaderboardDataVM } from "@/features/leaderboard/model/leaderboard.types";
 import { LeaderboardMyStanding } from "@/features/leaderboard/ui/leaderboard-my-standing";
 import { LeaderboardPodium } from "@/features/leaderboard/ui/leaderboard-podium";
 import { LeaderboardView } from "@/features/leaderboard/ui/leaderboard-view";
-
-import profileMessages from "../../../messages/en/profile.json";
-
-function IntlWrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={{ profile: profileMessages }}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-
-const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 const mockLeaderboardData: LeaderboardDataVM = {
   topEntries: [
@@ -132,7 +118,7 @@ const mockLeaderboardData: LeaderboardDataVM = {
 describe("Leaderboard UI", () => {
   describe("LeaderboardView", () => {
     it("renders page header, podium, and ranked list rows with links", () => {
-      renderWithIntl(<LeaderboardView initialData={mockLeaderboardData} />);
+      render(<LeaderboardView initialData={mockLeaderboardData} />);
 
       // Header
       expect(screen.getByText("LEADERBOARD")).toBeDefined();
@@ -167,7 +153,7 @@ describe("Leaderboard UI", () => {
     });
 
     it("toggles between All-time and Weekly League tabs with zero layout shift banner", () => {
-      renderWithIntl(<LeaderboardView initialData={mockLeaderboardData} />);
+      render(<LeaderboardView initialData={mockLeaderboardData} />);
 
       // All-time banner is present by default
       expect(screen.getByText(/GLOBAL HALL OF FAME • ALL-TIME/i)).toBeDefined();
@@ -191,7 +177,7 @@ describe("Leaderboard UI", () => {
         totalParticipants: 0,
       };
 
-      renderWithIntl(<LeaderboardView initialData={emptyData} />);
+      render(<LeaderboardView initialData={emptyData} />);
 
       expect(screen.getByText("Be the First on the Board!")).toBeDefined();
       expect(screen.getByText("Start Workout")).toBeDefined();
@@ -230,7 +216,7 @@ describe("Leaderboard UI", () => {
         },
       ];
 
-      renderWithIntl(<LeaderboardPodium podium={tiedPodium} />);
+      render(<LeaderboardPodium podium={tiedPodium} />);
 
       // Both tied rank 1 athletes are rendered!
       expect(screen.getByText("Athlete A")).toBeDefined();
@@ -245,14 +231,14 @@ describe("Leaderboard UI", () => {
 
   describe("LeaderboardMyStanding", () => {
     it("renders unranked message when standing is null", () => {
-      renderWithIntl(<LeaderboardMyStanding standing={null} />);
+      render(<LeaderboardMyStanding standing={null} />);
 
       expect(screen.getByText("Unranked yet")).toBeDefined();
       expect(screen.getByText("Train Now")).toBeDefined();
     });
 
     it("renders current user standing with rank and XP and desktop sidebar offsets", () => {
-      const { container } = renderWithIntl(
+      const { container } = render(
         <LeaderboardMyStanding
           standing={{
             rank: 12,
@@ -279,7 +265,7 @@ describe("Leaderboard UI", () => {
     });
 
     it("hides sticky card when hidden is true", () => {
-      const { container } = renderWithIntl(
+      const { container } = render(
         <LeaderboardMyStanding
           standing={{
             rank: 12,

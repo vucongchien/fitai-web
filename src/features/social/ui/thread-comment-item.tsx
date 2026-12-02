@@ -1,7 +1,6 @@
 "use client";
 
 import { Heart, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -31,17 +30,14 @@ type Props = {
   onDelete?: (commentId: string) => void;
 };
 
-function useFormatTimeAgo() {
-  const t = useTranslations("social");
-  return (iso: string): string => {
-    const diff = Date.now() - new Date(iso).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return t("feed.timeJustNow");
-    if (mins < 60) return t("feed.timeMinutes", { count: mins });
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return t("feed.timeHours", { count: hrs });
-    return t("feed.timeDays", { count: Math.floor(hrs / 24) });
-  };
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h`;
+  return `${Math.floor(hrs / 24)}d`;
 }
 
 export function ThreadCommentItem({
@@ -51,8 +47,6 @@ export function ThreadCommentItem({
   onReply,
   onDelete,
 }: Props) {
-  const t = useTranslations("social");
-  const formatTimeAgo = useFormatTimeAgo();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -88,7 +82,7 @@ export function ThreadCommentItem({
         {/* Avatar */}
         <Link
           href={`/community/users/${comment.userId}`}
-          aria-label={t("feed.profileAria", { name: comment.authorName })}
+          aria-label={`${comment.authorName}'s profile`}
           className="flex-shrink-0 self-start active:scale-95 transition-transform"
         >
           <div className="relative h-9 w-9 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
@@ -114,20 +108,16 @@ export function ThreadCommentItem({
                 {comment.authorName}
               </Link>
               {isPostAuthor && (
-                <span className="text-[11px] font-medium text-neutral-400">
-                  {t("thread.authorBadge")}
-                </span>
+                <span className="text-[11px] font-medium text-neutral-400">· Author</span>
               )}
-              <span className="text-[11px] text-neutral-400">
-                {formatTimeAgo(comment.createdAt)}
-              </span>
+              <span className="text-[11px] text-neutral-400">{timeAgo(comment.createdAt)}</span>
             </div>
 
             {/* Actions dropdown / Delete */}
             <div className="relative">
               <button
                 type="button"
-                aria-label={t("thread.commentOptions")}
+                aria-label="Comment options"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
               >
@@ -145,7 +135,7 @@ export function ThreadCommentItem({
                     className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
                   >
                     <Trash2 size={13} />
-                    <span>{t("thread.delete")}</span>
+                    <span>Delete</span>
                   </button>
                 </div>
               )}
@@ -161,7 +151,7 @@ export function ThreadCommentItem({
           <div className="mt-2 -ml-2 flex items-center gap-4 text-neutral-800">
             <button
               type="button"
-              aria-label={t("thread.likeReply")}
+              aria-label="Like reply"
               onClick={handleLike}
               className="flex items-center gap-1 p-1.5 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer"
             >
@@ -181,7 +171,7 @@ export function ThreadCommentItem({
 
             <button
               type="button"
-              aria-label={t("thread.replyToComment")}
+              aria-label="Reply to comment"
               onClick={() => onReply(comment)}
               className="flex items-center gap-1 p-1.5 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer text-neutral-700 hover:text-neutral-900"
             >
@@ -193,7 +183,7 @@ export function ThreadCommentItem({
 
             <button
               type="button"
-              aria-label={t("thread.shareReply")}
+              aria-label="Share reply"
               className="p-1.5 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer text-neutral-700 hover:text-neutral-900"
             >
               <Send size={15} strokeWidth={1.8} className="-rotate-12" />
@@ -236,8 +226,6 @@ function ThreadReplyItem({
   onDelete?: (commentId: string) => void;
   depth?: number;
 }) {
-  const t = useTranslations("social");
-  const formatTimeAgo = useFormatTimeAgo();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -278,7 +266,7 @@ function ThreadReplyItem({
         {/* Child Avatar */}
         <Link
           href={`/community/users/${reply.userId}`}
-          aria-label={t("feed.profileAria", { name: reply.authorName })}
+          aria-label={`${reply.authorName}'s profile`}
           className="flex-shrink-0 self-start active:scale-95 transition-transform"
         >
           <div className="relative h-8 w-8 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
@@ -304,17 +292,15 @@ function ThreadReplyItem({
                 {reply.authorName}
               </Link>
               {isPostAuthor && (
-                <span className="text-[11px] font-medium text-neutral-400">
-                  {t("thread.authorBadge")}
-                </span>
+                <span className="text-[11px] font-medium text-neutral-400">· Author</span>
               )}
-              <span className="text-[11px] text-neutral-400">{formatTimeAgo(reply.createdAt)}</span>
+              <span className="text-[11px] text-neutral-400">{timeAgo(reply.createdAt)}</span>
             </div>
 
             <div className="relative">
               <button
                 type="button"
-                aria-label={t("thread.replyOptions")}
+                aria-label="Reply options"
                 onClick={() => setMenuOpen(!menuOpen)}
                 className="flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
               >
@@ -332,7 +318,7 @@ function ThreadReplyItem({
                     className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
                   >
                     <Trash2 size={12} />
-                    <span>{t("thread.delete")}</span>
+                    <span>Delete</span>
                   </button>
                 </div>
               )}
@@ -347,7 +333,7 @@ function ThreadReplyItem({
           <div className="mt-1.5 -ml-2 flex items-center gap-3 text-neutral-800">
             <button
               type="button"
-              aria-label={t("thread.likeReply")}
+              aria-label="Like reply"
               onClick={handleLike}
               className="flex items-center gap-1 p-1 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer"
             >
@@ -367,7 +353,7 @@ function ThreadReplyItem({
 
             <button
               type="button"
-              aria-label={t("thread.replyToComment")}
+              aria-label="Reply to comment"
               onClick={() => onReply(reply)}
               className="flex items-center gap-1 p-1 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer text-neutral-700 hover:text-neutral-900"
             >
@@ -379,7 +365,7 @@ function ThreadReplyItem({
 
             <button
               type="button"
-              aria-label={t("thread.shareReply")}
+              aria-label="Share reply"
               className="p-1 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer text-neutral-700 hover:text-neutral-900"
             >
               <Send size={14} strokeWidth={1.8} className="-rotate-12" />

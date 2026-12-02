@@ -1,7 +1,6 @@
 "use client";
 
 import { Camera } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { useCallback, useSyncExternalStore } from "react";
@@ -41,7 +40,6 @@ export function ExerciseMedia({
   cameraActive?: boolean;
   onWatchVideo?: () => void;
 }) {
-  const t = useTranslations("live");
   const reducedMotion = useReducedMotion();
   const showCameraButton = Boolean(onOpenCamera) && exercise.hasAiSupported;
   const parsedVideo = parseVideoSource(exercise.videoUrl);
@@ -97,7 +95,7 @@ export function ExerciseMedia({
       {showCameraButton ? (
         <div className="live-media__controls">
           <button
-            aria-label={t("live.active.openAiCamera")}
+            aria-label="Open AI camera"
             aria-pressed={cameraActive}
             className="live-media__control live-media__camera"
             onClick={onOpenCamera}
