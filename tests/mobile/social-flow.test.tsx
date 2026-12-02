@@ -12,6 +12,10 @@ import {
 } from "../../src/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
 
 const mocks = vi.hoisted(() => ({
+  readDraft: vi.fn(),
+  writeDraft: vi.fn(),
+  removeDraft: vi.fn(),
+  rejectDraft: vi.fn(),
   create: vi.fn(),
   post: vi.fn(),
   comments: vi.fn(),
@@ -20,6 +24,15 @@ const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   signal: new AbortController().signal,
 }));
+vi.mock("../../apps/mobile/src/forms/drafts", () => ({
+  formDrafts: {
+    read: mocks.readDraft,
+    write: mocks.writeDraft,
+    remove: mocks.removeDraft,
+    reject: mocks.rejectDraft,
+  },
+}));
+vi.mock("../../apps/mobile/src/forms/draft-notice", () => ({ DraftNotice: () => null }));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ userId: "athlete", sessionKey: "athlete:1", accountSignal: mocks.signal }),
   useClients: () => ({
@@ -137,6 +150,9 @@ import PostScreen from "../../apps/mobile/src/app/post/[postId]";
 
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.writeDraft.mockResolvedValue(undefined);
+  mocks.removeDraft.mockResolvedValue(undefined);
+  mocks.rejectDraft.mockResolvedValue(undefined);
   mocks.signal = new AbortController().signal;
   mocks.post.mockResolvedValue(
     create(GetFeedItemResponseSchema, {
@@ -165,10 +181,12 @@ describe("mobile social writes", () => {
     const pending = Promise.withResolvers<{ item: { id: string; userId: string } }>();
     mocks.create.mockReturnValue(pending.promise);
     const page = show(<ComposeScreen />);
+    await waitFor(() => expect(screen.getByLabelText("What's on your mind?")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("What's on your mind?"), {
       target: { value: "Keep going" },
     });
     fireEvent.click(screen.getByText("Publish post"));
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
     const signal = mocks.create.mock.calls[0][1].signal;
     page.unmount();
     expect(signal.aborted).toBe(true);
@@ -179,12 +197,13 @@ describe("mobile social writes", () => {
     const result = Promise.withResolvers();
     mocks.create.mockReturnValue(result.promise);
     show(<ComposeScreen />);
+    await waitFor(() => expect(screen.getByLabelText("What's on your mind?")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("What's on your mind?"), {
       target: { value: "  Training update  " },
     });
     fireEvent.click(screen.getByText("Publish post"));
     fireEvent.click(screen.getByText("Publishing…"));
-    expect(mocks.create).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
     expect(mocks.replace).not.toHaveBeenCalled();
     await act(async () =>
       result.resolve(create(CreatePostResponseSchema, { item: { id: "post", userId: "athlete" } })),
@@ -204,6 +223,7 @@ describe("mobile social writes", () => {
     async (item) => {
       mocks.create.mockResolvedValue(create(CreatePostResponseSchema, { item }));
       show(<ComposeScreen />);
+      await waitFor(() => expect(screen.getByLabelText("What's on your mind?")).not.toBeDisabled());
       fireEvent.change(screen.getByLabelText("What's on your mind?"), {
         target: { value: "Keep this draft" },
       });
@@ -217,10 +237,11 @@ describe("mobile social writes", () => {
   it("does not replay a lost create response", async () => {
     mocks.create.mockRejectedValue(new ConnectError("offline", Code.Unavailable));
     show(<ComposeScreen />);
+    await waitFor(() => expect(screen.getByLabelText("What's on your mind?")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("What's on your mind?"), { target: { value: "Keep" } });
     fireEvent.click(screen.getByText("Publish post"));
     await screen.findByText(/response was lost/);
-    expect(mocks.create).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
     expect(mocks.replace).not.toHaveBeenCalled();
   });
   it("ignores a late acknowledgment after account cancellation", async () => {
@@ -229,8 +250,10 @@ describe("mobile social writes", () => {
     const result = Promise.withResolvers();
     mocks.create.mockReturnValue(result.promise);
     show(<ComposeScreen />);
+    await waitFor(() => expect(screen.getByLabelText("What's on your mind?")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("What's on your mind?"), { target: { value: "Keep" } });
     fireEvent.click(screen.getByText("Publish post"));
+    await waitFor(() => expect(mocks.create).toHaveBeenCalledTimes(1));
     controller.abort();
     expect(mocks.create.mock.calls[0][1].signal.aborted).toBe(true);
     await act(async () =>

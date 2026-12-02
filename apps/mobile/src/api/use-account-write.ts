@@ -66,5 +66,10 @@ export function useAccountWrite() {
     }
   }
 
-  return { run, pending, uncertain, error, locked: pending || uncertain };
+  function resetAfterReview() {
+    if (busy.current) return;
+    setUncertain(false);
+    setError("");
+  }
+  return { run, pending, uncertain, error, locked: pending || uncertain, resetAfterReview };
 }

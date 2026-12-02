@@ -39,3 +39,5 @@ Run: `pnpm exec vitest run tests/mobile`.
 - Timed sets: keep seconds separate from repetitions, reject mixed units, use the distinct timed versioned RPC, preserve drafts on older servers and verify duration on read-back.
 
 - Arena/camera: account ownership, normalized invite codes, allowlisted pending links, latest-frame backpressure, terminal-control priority, calibration gaps and confirmed AI telemetry. Native inference quality and actual provider delivery require separate device/service acceptance.
+
+- Form drafts: reopen SQLite with unsent/uncertain values, prevent mutation replay after restart, retain invalid numeric input verbatim, scope by account, preserve a different draft during stale cleanup and reject writes after logout cancellation.

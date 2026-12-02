@@ -26,6 +26,7 @@ jobs:
               - 'contracts.lock.json'
               - 'apps/mobile/**'
               - 'src/shared/api/gen/**'
+              - 'src/shared/motion/**'
               - 'tests/mobile/**'
               - 'scripts/audit-mobile.mjs'
               - 'scripts/check-mobile-release.py'

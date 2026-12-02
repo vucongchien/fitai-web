@@ -1,6 +1,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { MatchStreamEventType } from "@fitai/contracts/contracts/core/solo_match/v1/message/match_message_pb";
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { Share, Text, View } from "react-native";
@@ -10,15 +10,15 @@ import { managedStream } from "../api/stream";
 import { useAccountWrite } from "../api/use-account-write";
 import { inviteCode, ownedMatch } from "../arena/model";
 import { useAuth, useClients } from "../auth/provider";
-import { preparePose } from "../camera/capture";
+import { CameraPreflight } from "../camera/preflight";
 import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../ui/primitives";
 
 export default function ArenaScreen() {
   const clients = useClients();
+  const cache = useQueryClient();
   const { sessionKey, userId, accountSignal } = useAuth();
   const write = useAccountWrite();
   const [prepared, setPrepared] = useState(false);
-  const [preparing, setPreparing] = useState(false);
   const [code, setCode] = useState("");
   const [created, setCreated] = useState("");
   const [notice, setNotice] = useState("");
@@ -30,13 +30,17 @@ export default function ArenaScreen() {
     useCallback(() => {
       const controller = new AbortController();
       scope.current = controller;
+      setStreaming(false);
+      setPrepared(false);
+      void cache.invalidateQueries({ queryKey: [sessionKey, "active-match"] });
+      void cache.invalidateQueries({ queryKey: [sessionKey, "match-history"] });
       return () => {
         controller.abort();
         scope.current = undefined;
         stream.current?.abort();
         stream.current = undefined;
       };
-    }, []),
+    }, [cache, sessionKey]),
   );
   const active = useQuery({
     queryKey: [sessionKey, "active-match"],
@@ -62,21 +66,9 @@ export default function ArenaScreen() {
   function open(matchId: string) {
     router.push({ pathname: "/match/[matchId]", params: { matchId } });
   }
-  async function preflight() {
-    if (preparing || !scope.current) return;
-    const current = scope.current;
-    setPreparing(true);
-    setError("");
-    try {
-      await preparePose();
-      if (!current.signal.aborted && !accountSignal?.aborted) setPrepared(true);
-    } catch (cause) {
-      if (!current.signal.aborted)
-        setError(cause instanceof Error ? cause.message : "Camera is unavailable.");
-    } finally {
-      if (!current.signal.aborted) setPreparing(false);
-    }
-  }
+  const stopWaiting = useCallback(() => {
+    stream.current?.abort();
+  }, []);
   async function watch(kind: "queue" | "invite", value?: string) {
     if (stream.current || !scope.current || !prepared || !accountSignal) return;
     const lifetime = scope.current;
@@ -161,17 +153,7 @@ export default function ArenaScreen() {
       ) : null}
       {error || write.error ? <ErrorMessage>{error || write.error}</ErrorMessage> : null}
       {notice ? <Body>{notice}</Body> : null}
-      {!prepared ? (
-        <Action
-          title={preparing ? "Preparing camera and downloading model…" : "Prepare camera for Arena"}
-          disabled={preparing}
-          onPress={() => {
-            void preflight();
-          }}
-        />
-      ) : (
-        <Body>Camera permission and model ready.</Body>
-      )}
+      <CameraPreflight onReady={setPrepared} onStop={stopWaiting} />
       {streaming ? (
         <Action
           title="Stop waiting"

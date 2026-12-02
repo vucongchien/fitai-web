@@ -3,8 +3,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 
-import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
+import { DraftNotice } from "../forms/draft-notice";
+import { usePersistentForm } from "../forms/use-persistent-form";
 import { postInput } from "../social/model";
 import { Choice, Choices } from "../ui/choice";
 import { Action, Body, ErrorMessage, Field, Screen } from "../ui/primitives";
@@ -13,10 +14,9 @@ export default function ComposeScreen() {
   const clients = useClients();
   const { sessionKey, userId } = useAuth();
   const cache = useQueryClient();
-  const write = useAccountWrite();
-  const [caption, setCaption] = useState("");
-  const [visibility, setVisibility] = useState("PUBLIC");
-  const [media, setMedia] = useState("");
+  const form = usePersistentForm("post", { caption: "", visibility: "PUBLIC", media: "" });
+  const write = form.write;
+  const { caption, visibility, media } = form.value;
   const [showMedia, setShowMedia] = useState(false);
   const [error, setError] = useState("");
   function publish() {
@@ -41,11 +41,12 @@ export default function ComposeScreen() {
   }
   return (
     <Screen>
+      <DraftNotice loading={form.loading} uncertain={write.uncertain} onDiscard={form.discard} />
       <Field
         label="What's on your mind?"
         multiline
         value={caption}
-        onChangeText={setCaption}
+        onChangeText={(caption) => form.change({ caption })}
         editable={!write.locked}
       />
       <Action
@@ -61,7 +62,7 @@ export default function ComposeScreen() {
           autoCapitalize="none"
           autoCorrect={false}
           value={media}
-          onChangeText={setMedia}
+          onChangeText={(media) => form.change({ media })}
           editable={!write.locked}
         />
       ) : null}
@@ -77,7 +78,7 @@ export default function ComposeScreen() {
             role="radio"
             selected={visibility === option.value}
             onPress={() => {
-              if (!write.locked) setVisibility(option.value);
+              if (!write.locked) form.change({ visibility: option.value });
             }}
           />
         ))}

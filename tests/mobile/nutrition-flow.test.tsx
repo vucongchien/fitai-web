@@ -9,12 +9,25 @@ import { LogMealResponseSchema } from "../../src/shared/api/gen/contracts/core/n
 import { LogPeriodicMetricsResponseSchema } from "../../src/shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
 
 const mocks = vi.hoisted(() => ({
+  readDraft: vi.fn(),
+  writeDraft: vi.fn(),
+  removeDraft: vi.fn(),
+  rejectDraft: vi.fn(),
   log: vi.fn(),
   metrics: vi.fn(),
   push: vi.fn(),
   review: vi.fn(),
   signal: new AbortController().signal,
 }));
+vi.mock("../../apps/mobile/src/forms/drafts", () => ({
+  formDrafts: {
+    read: mocks.readDraft,
+    write: mocks.writeDraft,
+    remove: mocks.removeDraft,
+    reject: mocks.rejectDraft,
+  },
+}));
+vi.mock("../../apps/mobile/src/forms/draft-notice", () => ({ DraftNotice: () => null }));
 vi.mock("../../apps/mobile/src/profile/image-upload", () => ({ ImageUpload: () => null }));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ sessionKey: "account:1", userId: "account", accountSignal: mocks.signal }),
@@ -84,12 +97,16 @@ function mount(child: ReactNode) {
   render(<QueryClientProvider client={cache}>{child}</QueryClientProvider>);
   return invalidate;
 }
-function fillMeal() {
+async function fillMeal() {
+  await waitFor(() => expect(screen.getByLabelText("Meal name")).not.toBeDisabled());
   fireEvent.change(screen.getByLabelText("Meal name"), { target: { value: "Chicken bowl" } });
   fireEvent.change(screen.getByLabelText("Calories (kcal)"), { target: { value: "450" } });
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.writeDraft.mockResolvedValue(undefined);
+  mocks.removeDraft.mockResolvedValue(undefined);
+  mocks.rejectDraft.mockResolvedValue(undefined);
   mocks.signal = new AbortController().signal;
 });
 afterEach(cleanup);
@@ -100,7 +117,7 @@ describe("mobile non-idempotent entries", () => {
       create(LogMealResponseSchema, { success: true, mealLogId: "meal-1" }),
     );
     const invalidate = mount(<LogMeal />);
-    fillMeal();
+    await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByText(/Meal saved/);
     expect(mocks.log).toHaveBeenCalledTimes(1);
@@ -114,7 +131,7 @@ describe("mobile non-idempotent entries", () => {
   it("locks an ambiguous meal write and opens history without replaying it", async () => {
     mocks.log.mockRejectedValue(new ConnectError("lost reply", Code.DeadlineExceeded));
     mount(<LogMeal />);
-    fillMeal();
+    await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByRole("alert");
     expect(screen.getByText("Save meal")).toBeDisabled();
@@ -125,7 +142,7 @@ describe("mobile non-idempotent entries", () => {
   it("does not invent success when the server omits the meal ID", async () => {
     mocks.log.mockResolvedValue(create(LogMealResponseSchema, { success: true }));
     mount(<LogMeal />);
-    fillMeal();
+    await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByRole("alert");
     expect(screen.queryByText(/Meal saved/)).not.toBeInTheDocument();
@@ -134,7 +151,7 @@ describe("mobile non-idempotent entries", () => {
   it("allows correction after a definite rejection", async () => {
     mocks.log.mockRejectedValue(new ConnectError("invalid portion", Code.InvalidArgument));
     mount(<LogMeal />);
-    fillMeal();
+    await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByText("invalid portion");
     expect(screen.getByText("Save meal")).not.toBeDisabled();
@@ -146,7 +163,7 @@ describe("mobile non-idempotent entries", () => {
     const reply = Promise.withResolvers<ReturnType<typeof create<typeof LogMealResponseSchema>>>();
     mocks.log.mockReturnValue(reply.promise);
     const invalidate = mount(<LogMeal />);
-    fillMeal();
+    await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     fireEvent.click(screen.getByText("Saving meal…"));
     controller.abort();
@@ -162,9 +179,11 @@ describe("mobile non-idempotent entries", () => {
       create(LogPeriodicMetricsResponseSchema, { logId: "metric-1", userId: "other" }),
     );
     mount(<MetricsForm onReview={mocks.review} />);
+    await waitFor(() => expect(screen.getByLabelText("Weight (kg)")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "301" } });
     fireEvent.click(screen.getByText("Save measurement"));
     expect(mocks.metrics).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.getByLabelText("Weight (kg)")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "73.5" } });
     fireEvent.click(screen.getByText("Save measurement"));
     await waitFor(() => expect(screen.getByText("Save measurement")).toBeDisabled());
@@ -183,10 +202,31 @@ describe("mobile non-idempotent entries", () => {
       }),
     );
     const invalidate = mount(<MetricsForm onReview={mocks.review} />);
+    await waitFor(() => expect(screen.getByLabelText("Weight (kg)")).not.toBeDisabled());
     fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "73.5" } });
     fireEvent.click(screen.getByText("Save measurement"));
     await screen.findByText(/Measurement saved/);
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["account:1", "metrics"] });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: ["account:1", "profile"] });
   });
+});
+
+it("restores an uncertain meal after remount and never resends it", async () => {
+  mocks.readDraft.mockResolvedValue({
+    values: {
+      name: "Earlier meal",
+      slot: "LUNCH",
+      calories: "450",
+      protein: "0",
+      carbs: "0",
+      fat: "0",
+    },
+    state: "uncertain",
+  });
+  mount(<LogMeal />);
+  await waitFor(() => expect(screen.getByLabelText("Meal name")).toHaveValue("Earlier meal"));
+  expect(screen.getByText("Save meal")).toBeDisabled();
+  expect(screen.getByText("Check meal history")).toBeEnabled();
+  fireEvent.click(screen.getByText("Save meal"));
+  expect(mocks.log).not.toHaveBeenCalled();
 });
