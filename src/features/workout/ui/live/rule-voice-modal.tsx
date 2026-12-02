@@ -1,12 +1,10 @@
 "use client";
 
 import { FileCheck, Play, Sliders, Volume2, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
-import { localeToSpeechLang, speakText } from "@/features/workout/domain/audio-cues";
+import { speakText } from "@/features/workout/domain/audio-cues";
 import type { CoachCue, FormRule, MotionSpec } from "@/features/workout/model/live-session.types";
-import type { AppLocale } from "@/shared/i18n/config";
 import { toast } from "@/shared/ui/toast";
 
 export function RuleVoiceModal({
@@ -20,9 +18,6 @@ export function RuleVoiceModal({
   spec: MotionSpec | null;
   onUpdateSpec?: (newSpec: MotionSpec) => void;
 }) {
-  const t = useTranslations("live");
-  const locale = useLocale() as AppLocale;
-  const speechLang = localeToSpeechLang(locale);
   const [ttsRate, setTtsRate] = useState(1.0);
   const [ttsPitch, setTtsPitch] = useState(1.0);
   const [rules, setRules] = useState<FormRule[]>(spec?.rules ?? []);
@@ -30,11 +25,11 @@ export function RuleVoiceModal({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const handleTestTts = useCallback(() => {
-    speakText(t("live.ruleVoice.testTtsSample"), speechLang, {
+    speakText("FitAI pose verification and rep counting system is ready!", "en-US", {
       pitch: ttsPitch,
       rate: ttsRate,
     });
-  }, [speechLang, t, ttsPitch, ttsRate]);
+  }, [ttsPitch, ttsRate]);
 
   const handleFileUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -63,19 +58,19 @@ export function RuleVoiceModal({
             };
             onUpdateSpec(updated);
           }
-          toast.success(t("live.ruleVoice.loadedSuccess"));
-          speakText(t("live.ruleVoice.updatedTtsSample"), speechLang, {
+          toast.success("Rule and Voice configuration loaded successfully!");
+          speakText("Updated with new pose evaluation rules!", "en-US", {
             pitch: ttsPitch,
             rate: ttsRate,
           });
         } catch (err) {
-          toast.error(t("live.ruleVoice.invalidJson"));
+          toast.error("Invalid JSON file. Please check the format!");
           console.warn("[RuleVoiceModal] Invalid JSON file:", err);
         }
       };
       reader.readAsText(file);
     },
-    [onUpdateSpec, spec, speechLang, t, ttsPitch, ttsRate],
+    [onUpdateSpec, spec, ttsPitch, ttsRate],
   );
 
   if (!isOpen) {
@@ -89,10 +84,10 @@ export function RuleVoiceModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
           <div className="flex items-center gap-2 font-semibold text-base text-[var(--color-text)]">
             <Sliders size={18} className="text-[var(--color-action)]" />
-            <span>{t("live.ruleVoice.title")}</span>
+            <span>Configure Rule & TTS Voice</span>
           </div>
           <button
-            aria-label={t("live.ruleVoice.closeAria")}
+            aria-label="Close modal"
             className="p-1 rounded-full transition-colors cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
             onClick={onClose}
             type="button"
@@ -108,7 +103,7 @@ export function RuleVoiceModal({
             <div className="flex items-center justify-between">
               <span className="font-semibold flex items-center gap-1.5 text-[var(--color-action-ink)]">
                 <FileCheck size={16} />
-                <span>{t("live.ruleVoice.loadRuleTitle")}</span>
+                <span>Load Rule File (Rule JSON)</span>
               </span>
               <input
                 accept=".json"
@@ -122,11 +117,12 @@ export function RuleVoiceModal({
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                {t("live.ruleVoice.uploadJson")}
+                Upload .JSON
               </button>
             </div>
             <p className="text-xs leading-relaxed text-[var(--color-text-muted)]">
-              {t("live.ruleVoice.loadRuleDesc")}
+              Upload a JSON rule file to redefine joint thresholds (`thresholdDeg`), pose check
+              types, and cue alerts.
             </p>
           </div>
 
@@ -134,13 +130,13 @@ export function RuleVoiceModal({
           <div className="space-y-4">
             <h4 className="font-semibold flex items-center gap-1.5 text-[var(--color-text)]">
               <Volume2 size={16} className="text-[var(--color-action)]" />
-              <span>{t("live.ruleVoice.ttsSettingsTitle")}</span>
+              <span>TTS Voice Settings (Text-To-Speech)</span>
             </h4>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-medium flex justify-between text-[var(--color-text-muted)]">
-                  <span>{t("live.ruleVoice.speechRate")}</span>
+                  <span>Speech Rate</span>
                   <span className="font-semibold text-[var(--color-text)] font-mono">
                     {ttsRate}x
                   </span>
@@ -158,7 +154,7 @@ export function RuleVoiceModal({
 
               <div className="space-y-1.5">
                 <label className="text-xs font-medium flex justify-between text-[var(--color-text-muted)]">
-                  <span>{t("live.ruleVoice.pitch")}</span>
+                  <span>Pitch</span>
                   <span className="font-semibold text-[var(--color-text)] font-mono">
                     {ttsPitch}
                   </span>
@@ -181,18 +177,18 @@ export function RuleVoiceModal({
               type="button"
             >
               <Play size={14} className="text-[var(--color-action)] fill-[var(--color-action)]" />
-              <span>{t("live.ruleVoice.testTts")}</span>
+              <span>Test TTS Voice</span>
             </button>
           </div>
 
           {/* Section 3: Active Rules & Cues List */}
           <div className="space-y-3">
             <h4 className="font-semibold text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
-              {t("live.ruleVoice.activeRulesHeading", { cues: cues.length, rules: rules.length })}
+              Active Rules ({rules.length}) & Cues ({cues.length})
             </h4>
             {rules.length === 0 ? (
               <div className="p-3 text-center text-xs rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]">
-                {t("live.ruleVoice.noCustomRules")}
+                No custom rules configured. Using default AI model rules.
               </div>
             ) : (
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
@@ -221,7 +217,7 @@ export function RuleVoiceModal({
             onClick={onClose}
             type="button"
           >
-            {t("live.ruleVoice.closeApply")}
+            Close & Apply
           </button>
         </div>
       </div>

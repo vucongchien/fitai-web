@@ -1,5 +1,4 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
@@ -18,8 +17,6 @@ import {
   sidePanelStore,
   useSidePanel,
 } from "@/shared/ui/side-panel/side-panel-context";
-
-import enCommon from "../../messages/en/common.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -78,13 +75,11 @@ vi.mock<typeof import("next/link")>(import("next/link"), () => ({
 function PanelTestConsumer() {
   const { openPanel } = useSidePanel();
   return (
-    <NextIntlClientProvider locale="en" messages={{ common: enCommon }}>
-      <div>
-        <button onClick={() => openPanel("search")}>Trigger Search</button>
-        <button onClick={() => openPanel("notifications")}>Trigger Notif</button>
-        <SideInspectorPanel />
-      </div>
-    </NextIntlClientProvider>
+    <div>
+      <button onClick={() => openPanel("search")}>Trigger Search</button>
+      <button onClick={() => openPanel("notifications")}>Trigger Notif</button>
+      <SideInspectorPanel />
+    </div>
   );
 }
 
@@ -97,11 +92,9 @@ describe("SideInspectorPanel", () => {
 
   it("renders nothing when panel is closed", () => {
     const { container } = render(
-      <NextIntlClientProvider locale="en" messages={{ common: enCommon }}>
-        <SidePanelProvider>
-          <SideInspectorPanel />
-        </SidePanelProvider>
-      </NextIntlClientProvider>,
+      <SidePanelProvider>
+        <SideInspectorPanel />
+      </SidePanelProvider>,
     );
 
     expect(container.firstChild).toBeNull();

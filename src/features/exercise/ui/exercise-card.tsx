@@ -6,27 +6,17 @@ import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
-export interface ExerciseCardLabels {
-  fallbackMeta?: string;
-  openAria?: (name: string) => string;
-  aiTrackingAria?: string;
-  restSeconds?: (seconds: number) => string;
-}
-
 interface ExerciseCardProps {
   exercise: ExerciseSummary;
-  labels?: ExerciseCardLabels;
 }
 
-export function ExerciseCard({ exercise, labels }: ExerciseCardProps) {
-  const metaText = exerciseMetaLine(exercise) || labels?.fallbackMeta || "Movement";
+export function ExerciseCard({ exercise }: ExerciseCardProps) {
+  const metaText = exerciseMetaLine(exercise) || "Movement";
   const thumbnail = exercise.images[0];
-  const openAria = labels?.openAria ? labels.openAria(exercise.name) : `Open ${exercise.name}`;
-  const aiTrackingAria = labels?.aiTrackingAria ?? "AI form tracking";
 
   return (
     <Link
-      aria-label={openAria}
+      aria-label={`Open ${exercise.name}`}
       className="ex-card"
       href={`/search/exercises/${exercise.id}`}
       transitionTypes={NAV_FORWARD}
@@ -47,7 +37,7 @@ export function ExerciseCard({ exercise, labels }: ExerciseCardProps) {
         )}
 
         {exercise.hasAiSupported ? (
-          <span className="ex-card__ai" aria-label={aiTrackingAria}>
+          <span className="ex-card__ai" aria-label="AI form tracking">
             <Camera size={11} strokeWidth={2} />
             AI
           </span>
@@ -62,9 +52,7 @@ export function ExerciseCard({ exercise, labels }: ExerciseCardProps) {
           {exercise.defaultRestSeconds ? (
             <span className="chip chip--subtle">
               <Clock size={10} />
-              {labels?.restSeconds
-                ? labels.restSeconds(exercise.defaultRestSeconds)
-                : `${exercise.defaultRestSeconds}s rest`}
+              {exercise.defaultRestSeconds}s rest
             </span>
           ) : null}
         </div>

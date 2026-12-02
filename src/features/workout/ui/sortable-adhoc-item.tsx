@@ -3,7 +3,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Pencil, Trash2 } from "lucide-react";
-import { useTranslations } from "next-intl";
 import React from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -16,7 +15,6 @@ interface SortableAdhocItemProps {
 }
 
 export function SortableAdhocItem({ exercise, index, onEdit, onDelete }: SortableAdhocItemProps) {
-  const t = useTranslations("live");
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: exercise.id,
   });
@@ -39,7 +37,7 @@ export function SortableAdhocItem({ exercise, index, onEdit, onDelete }: Sortabl
     >
       <div className="adhoc-row-inner">
         <span
-          aria-label={t("adhoc.builder.holdToReorder")}
+          aria-label="Hold handle to reorder"
           className="drag-grip-handle"
           {...attributes}
           {...listeners}
@@ -53,14 +51,13 @@ export function SortableAdhocItem({ exercise, index, onEdit, onDelete }: Sortabl
           <strong>{exercise.name}</strong>
           <span>
             {exercise.prescription || `${exercise.sets} × ${exercise.reps}`}
-            {hasWeight ? ` · ${exercise.weightKg}kg` : ""} ·{" "}
-            {t("adhoc.builder.restSuffix", { rest: exercise.rest })}
+            {hasWeight ? ` · ${exercise.weightKg}kg` : ""} · {exercise.rest} rest
           </span>
         </div>
 
         <div className="adhoc-row-actions">
           <button
-            aria-label={t("adhoc.builder.editAria", { name: exercise.name })}
+            aria-label={`Edit ${exercise.name}`}
             className="adhoc-action-btn"
             onClick={onEdit}
             type="button"
@@ -69,7 +66,7 @@ export function SortableAdhocItem({ exercise, index, onEdit, onDelete }: Sortabl
           </button>
 
           <button
-            aria-label={t("adhoc.builder.deleteAria", { name: exercise.name })}
+            aria-label={`Delete ${exercise.name}`}
             className="adhoc-action-btn adhoc-action-btn--danger"
             onClick={onDelete}
             type="button"

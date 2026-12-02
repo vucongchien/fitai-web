@@ -1,6 +1,5 @@
 "use client";
 import { HeartPulse } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import type { PainReport } from "@/features/workout/domain/pain-report";
@@ -24,10 +23,6 @@ export function PainReportDialog({
   /** Keep training — nothing is recorded. */
   onDismiss: () => void;
 }) {
-  const t = useTranslations("live");
-  const tCommon = useTranslations("common");
-  const translateTaxonomy = (code: string, fallback: string) =>
-    tCommon.has(`taxonomy.${code}`) ? tCommon(`taxonomy.${code}`) : fallback;
   const [note, setNote] = useState("");
   const [region, setRegion] = useState<JointRegion>(JointRegion.UNSPECIFIED);
   const [side, setSide] = useState<BodySide>(BodySide.BOTH);
@@ -71,12 +66,15 @@ export function PainReportDialog({
         </div>
 
         <h2 className="pain-dialog__title" id={`${noteId}-title`}>
-          {t("live.painDialog.title")}
+          Stop the workout?
         </h2>
-        <p className="pain-dialog__body">{t("live.painDialog.body")}</p>
+        <p className="pain-dialog__body">
+          Never push through new or sharp pain. We&rsquo;ll end today here and keep it out of your
+          completed load.
+        </p>
 
         <fieldset className="pain-dialog__field">
-          <legend>{t("live.painDialog.regionLegend")}</legend>
+          <legend>Where does it hurt? (optional)</legend>
           <div className="pain-dialog__chips">
             {JOINT_REGION_OPTIONS.map((option) => {
               const active = region === option.value;
@@ -89,7 +87,7 @@ export function PainReportDialog({
                   onClick={() => toggleRegion(option.value)}
                   type="button"
                 >
-                  {translateTaxonomy(option.code, option.label)}
+                  {option.label}
                 </button>
               );
             })}
@@ -98,7 +96,7 @@ export function PainReportDialog({
 
         {region !== JointRegion.UNSPECIFIED ? (
           <fieldset className="pain-dialog__field">
-            <legend>{t("live.painDialog.sideLegend")}</legend>
+            <legend>Side</legend>
             <div className="pain-dialog__chips">
               {BODY_SIDE_OPTIONS.map((option) => {
                 const active = side === option.value;
@@ -111,7 +109,7 @@ export function PainReportDialog({
                     onClick={() => setSide(option.value)}
                     type="button"
                   >
-                    {translateTaxonomy(option.code, option.label)}
+                    {option.label}
                   </button>
                 );
               })}
@@ -120,12 +118,12 @@ export function PainReportDialog({
         ) : null}
 
         <div className="pain-dialog__field">
-          <label htmlFor={noteId}>{t("live.painDialog.noteLabel")}</label>
+          <label htmlFor={noteId}>What hurts? (optional)</label>
           <textarea
             id={noteId}
             maxLength={NOTE_MAX}
             onChange={(event) => setNote(event.target.value)}
-            placeholder={t("live.painDialog.notePlaceholder")}
+            placeholder="e.g. sharp pain in left knee"
             rows={3}
             value={note}
           />
@@ -137,10 +135,10 @@ export function PainReportDialog({
             size="large"
             variant="danger"
           >
-            {t("live.painDialog.confirmStop")}
+            Yes, stop now
           </Button>
           <button className="text-action" onClick={onDismiss} type="button">
-            {t("live.painDialog.keepTraining")}
+            No, keep training
           </button>
         </div>
       </div>

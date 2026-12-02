@@ -1,7 +1,6 @@
 "use client";
 
 import { Bell, MoreHorizontal, Settings, TrendingUp } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -57,7 +56,6 @@ function InstagramIcon({ size = 20, className = "" }: { size?: number; className
 type TabKey = "overview" | "threads" | "replies" | "media";
 
 export function PublicProfileView({ profile, currentUserId, gamification }: Props) {
-  const t = useTranslations("social");
   const { summary } = profile;
   const isOwnProfile = profile.userId === currentUserId;
   const [followerCount, setFollowerCount] = useState(summary.followerCount);
@@ -92,9 +90,9 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success(t("profile.linkCopied"));
+        toast.success("Profile link copied to clipboard");
       } catch {
-        toast.error(t("profile.copyFailed"));
+        toast.error("Could not copy profile link");
       }
     }
   }
@@ -124,15 +122,14 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
 
         <div className="mt-4 flex items-center justify-between text-neutral-500">
           <span className="text-[14px] text-neutral-400 font-normal">
-            {formatFollowers(followerCount)}{" "}
-            {followerCount === 1 ? t("profile.followerSingular") : t("profile.followerPlural")}
+            {formatFollowers(followerCount)} {followerCount === 1 ? "follower" : "followers"}
           </span>
 
           <div className="flex items-center gap-3">
             {isOwnProfile ? (
               <Link
                 href="/settings"
-                aria-label={t("profile.accountSettings")}
+                aria-label="Account Settings"
                 className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 active:scale-90 transition-all cursor-pointer"
               >
                 <Settings size={20} />
@@ -141,21 +138,21 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
               <>
                 <button
                   type="button"
-                  aria-label={t("profile.instagramProfile")}
+                  aria-label="Instagram profile"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <InstagramIcon size={19} />
                 </button>
                 <button
                   type="button"
-                  aria-label={t("profile.notifications")}
+                  aria-label="Notifications"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <Bell size={19} />
                 </button>
                 <button
                   type="button"
-                  aria-label={t("profile.moreOptions")}
+                  aria-label="More options"
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <MoreHorizontal size={19} />
@@ -165,45 +162,45 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
           </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="mt-4 flex items-center gap-3">
           {!isOwnProfile ? (
             <>
               <FollowButton
                 targetUserId={profile.userId}
                 initialIsFollowing={summary.isFollowing}
-                className="flex-1 min-w-0"
+                className="flex-1"
                 onFollowChange={(next) =>
                   setFollowerCount((c) => (next ? c + 1 : Math.max(0, c - 1)))
                 }
               />
               <button
                 type="button"
-                className="flex-1 min-w-0 h-9 px-3 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center whitespace-nowrap truncate"
+                className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                {t("profile.message")}
+                Message
               </button>
             </>
           ) : (
             <>
               <Link
                 href="/progress"
-                className="flex-1 min-w-0 h-9 px-2.5 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center gap-1.5 whitespace-nowrap"
+                className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center gap-1.5"
               >
-                <TrendingUp size={15} className="shrink-0 text-[var(--color-action)]" />
-                <span className="truncate">{t("profile.progress")}</span>
+                <TrendingUp size={15} className="text-[var(--color-action)]" />
+                Progress
               </Link>
               <Link
                 href="/settings"
-                className="flex-1 min-w-0 h-9 px-2.5 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center whitespace-nowrap"
+                className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                <span className="truncate">{t("profile.editProfile")}</span>
+                Edit Profile
               </Link>
               <button
                 type="button"
                 onClick={handleShareProfile}
-                className="flex-1 min-w-0 h-9 px-2.5 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center whitespace-nowrap"
+                className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                <span className="truncate">{t("profile.shareProfile")}</span>
+                Share Profile
               </button>
             </>
           )}
@@ -211,13 +208,13 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
       </div>
 
       {/* Profile Tab Navigation Bar */}
-      <div className="flex overflow-x-auto border-b border-neutral-200 bg-white" role="tablist">
+      <div className="flex border-b border-neutral-200 bg-white" role="tablist">
         {(
           [
-            { key: "overview", label: t("profile.tabs.overview") },
-            { key: "threads", label: t("profile.tabs.threads") },
-            { key: "replies", label: t("profile.tabs.replies") },
-            { key: "media", label: t("profile.tabs.media") },
+            { key: "overview", label: "Overview" },
+            { key: "threads", label: "Posts" },
+            { key: "replies", label: "Replies" },
+            { key: "media", label: "Media" },
           ] as const
         ).map((tab) => (
           <TabButton

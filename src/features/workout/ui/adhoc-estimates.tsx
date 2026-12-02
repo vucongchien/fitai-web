@@ -1,7 +1,4 @@
-"use client";
-
 import { Clock3, Gauge } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 interface AdhocEstimatesProps {
   estimatedDuration: number;
@@ -14,20 +11,16 @@ export function AdhocEstimates({
   exerciseCount,
   targetRpe,
 }: AdhocEstimatesProps) {
-  const t = useTranslations("live");
-
   if (exerciseCount === 0) {
     return (
       <div className="session-facts adhoc-estimates-bottom">
         <span>
-          <Clock3 aria-hidden="true" size={17} />
-          {t("adhoc.estimates.zeroDuration")}
+          <Clock3 aria-hidden="true" size={17} />0 min estimated
         </span>
         <span>
-          <Gauge aria-hidden="true" size={17} />
-          {t("adhoc.estimates.zeroMovements")}
+          <Gauge aria-hidden="true" size={17} />0 movements
         </span>
-        <span>{t("adhoc.estimates.emptyRpe")}</span>
+        <span>Target -- RPE</span>
       </div>
     );
   }
@@ -35,16 +28,13 @@ export function AdhocEstimates({
   return (
     <div className="session-facts adhoc-estimates-bottom">
       <span>
-        <Clock3 aria-hidden="true" size={17} />
-        {t("adhoc.estimates.duration", { minutes: estimatedDuration })}
+        <Clock3 aria-hidden="true" size={17} />~{estimatedDuration} min estimated
       </span>
       <span>
         <Gauge aria-hidden="true" size={17} />
-        {exerciseCount === 1
-          ? t("adhoc.estimates.movementSingular", { count: exerciseCount })
-          : t("adhoc.estimates.movementPlural", { count: exerciseCount })}
+        {exerciseCount} {exerciseCount === 1 ? "movement" : "movements"}
       </span>
-      <span>{t("adhoc.estimates.targetRpe", { rpe: targetRpe })}</span>
+      <span>Target {targetRpe} RPE</span>
     </div>
   );
 }

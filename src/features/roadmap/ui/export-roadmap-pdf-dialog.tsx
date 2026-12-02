@@ -1,7 +1,6 @@
 "use client";
 
 import { FileText, Globe, LayoutGrid, Printer, SlidersHorizontal, X } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -21,8 +20,6 @@ interface ExportRoadmapPdfDialogProps {
 }
 
 export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdfDialogProps) {
-  const t = useTranslations("workout");
-  const locale = useLocale();
   const allWeeks =
     data.allWeeks && data.allWeeks.length > 0
       ? data.allWeeks
@@ -39,7 +36,7 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
 
   const [options, setOptions] = useState<RoadmapPrintOptions>(() => ({
     ...DEFAULT_ROADMAP_PRINT_OPTIONS,
-    language: locale === "en" ? "en" : "vi",
+    language: "vi",
     selectedWeeks: availableWeeks,
   }));
 
@@ -97,15 +94,17 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
             </div>
             <div>
               <h3 id="export-pdf-title" className="text-base font-bold text-[var(--color-text)]">
-                {t("exportPdf.title")}
+                Tùy chỉnh xuất PDF Roadmap
               </h3>
-              <p className="text-xs text-[var(--color-text-muted)]">{t("exportPdf.subtitle")}</p>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Chọn phạm vi, chi tiết bài tập, ngôn ngữ và bố cục in
+              </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t("exportPdf.closeAria")}
+            aria-label="Đóng"
             className="rounded-lg p-1.5 text-[var(--color-text-muted)] transition-colors hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] cursor-pointer"
           >
             <X aria-hidden="true" size={18} />
@@ -116,14 +115,14 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
           <div>
             <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
               <LayoutGrid aria-hidden="true" size={13} />
-              {t("exportPdf.scopeHeading")}
+              Phạm vi in
             </p>
             <div className="grid grid-cols-3 gap-1.5 rounded-xl bg-[var(--color-surface-subtle)] p-1">
               {(
                 [
-                  { id: "all", label: t("exportPdf.scopeAll", { count: availableWeeks.length }) },
-                  { id: "current", label: t("exportPdf.scopeCurrent", { week: data.activeWeek }) },
-                  { id: "custom", label: t("exportPdf.scopeCustom") },
+                  { id: "all", label: `Cả ${availableWeeks.length} tuần` },
+                  { id: "current", label: `Tuần ${data.activeWeek}` },
+                  { id: "custom", label: "Chọn tuần" },
                 ] as const
               ).map((item) => (
                 <button
@@ -156,7 +155,7 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
                           : "border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                       }`}
                     >
-                      {t("exportPdf.weekButton", { week: weekNum })}
+                      Tuần {weekNum}
                     </button>
                   );
                 })}
@@ -168,7 +167,7 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 <Globe aria-hidden="true" size={13} />
-                {t("exportPdf.languageHeading")}
+                Ngôn ngữ nhãn
               </p>
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--color-surface-subtle)] p-1">
                 {(
@@ -198,13 +197,13 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
             <div>
               <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
                 <SlidersHorizontal aria-hidden="true" size={13} />
-                {t("exportPdf.layoutHeading")}
+                Bố cục trang
               </p>
               <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--color-surface-subtle)] p-1">
                 {(
                   [
-                    { id: "detailed", label: t("exportPdf.layoutDetailed") },
-                    { id: "compact", label: t("exportPdf.layoutCompact") },
+                    { id: "detailed", label: "Chi tiết" },
+                    { id: "compact", label: "Gọn" },
                   ] as const
                 ).map((lay) => (
                   <button
@@ -228,16 +227,16 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
 
           <div>
             <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-              {t("exportPdf.contentHeading")}
+              Nội dung hiển thị
             </p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {(
                 [
-                  { key: "includeExercises", label: t("exportPdf.includeExercises") },
-                  { key: "includeNotes", label: t("exportPdf.includeNotes") },
-                  { key: "includeReasoning", label: t("exportPdf.includeReasoning") },
-                  { key: "includeRestDays", label: t("exportPdf.includeRestDays") },
-                  { key: "includeCheckboxes", label: t("exportPdf.includeCheckboxes") },
+                  { key: "includeExercises", label: "Chi tiết bài tập (Sets × Reps)" },
+                  { key: "includeNotes", label: "Ghi chú cách tập / kỹ thuật" },
+                  { key: "includeReasoning", label: "Ghi chú lý do của AI" },
+                  { key: "includeRestDays", label: "Bao gồm ngày nghỉ" },
+                  { key: "includeCheckboxes", label: "Ô tick hoàn thành (☐)" },
                 ] as const
               ).map((item) => {
                 const disabled = item.key === "includeNotes" && !options.includeExercises;
@@ -271,12 +270,9 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)]/50 px-5 py-3.5">
           <span className="text-xs font-medium text-[var(--color-text-muted)]">
-            {t("exportPdf.willPrintPrefix")}{" "}
+            Sẽ in:{" "}
             <strong className="text-[var(--color-text)]">
-              {t("exportPdf.willPrintSummary", {
-                weeks: selectedWeekObjects.length,
-                sessions: totalSessions,
-              })}
+              {selectedWeekObjects.length} tuần · {totalSessions} buổi
             </strong>
           </span>
           <div className="flex items-center gap-2">
@@ -285,7 +281,7 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
               onClick={onClose}
               className="ui-button ui-button--secondary ui-button--medium"
             >
-              <span className="ui-button__label">{t("exportPdf.cancel")}</span>
+              <span className="ui-button__label">Hủy</span>
             </button>
             <button
               type="button"
@@ -294,7 +290,7 @@ export function ExportRoadmapPdfDialog({ data, open, onClose }: ExportRoadmapPdf
             >
               <span className="ui-button__label">
                 <Printer aria-hidden="true" size={16} />
-                {t("exportPdf.printButton")}
+                In / Lưu PDF
               </span>
             </button>
           </div>

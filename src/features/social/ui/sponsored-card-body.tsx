@@ -1,13 +1,27 @@
 "use client";
 
 import { ArrowUpRight, Check, Copy } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 
 import type { SponsoredVM } from "../model/social.types";
 
 const DAY_MS = 86_400_000;
+
+/** "Ends in 5 days", "Ends today", or "Offer ended". */
+function endsLabel(sponsored: SponsoredVM): string | null {
+  if (!sponsored.running) {
+    return "Offer ended";
+  }
+  if (!sponsored.endsAt) {
+    return null;
+  }
+  const days = Math.ceil((new Date(sponsored.endsAt).getTime() - Date.now()) / DAY_MS);
+  if (days <= 1) {
+    return "Ends today";
+  }
+  return `Ends in ${days} days`;
+}
 
 /** The ad itself: cover, title, description, call to action and promo code. */
 export function SponsoredCardBody({
@@ -17,22 +31,8 @@ export function SponsoredCardBody({
   sponsored: SponsoredVM;
   onOpen?: () => void;
 }) {
-  const t = useTranslations("social");
   const [copied, setCopied] = useState(false);
-
-  const ends = (() => {
-    if (!sponsored.running) {
-      return t("sponsored.offerEnded");
-    }
-    if (!sponsored.endsAt) {
-      return null;
-    }
-    const days = Math.ceil((new Date(sponsored.endsAt).getTime() - Date.now()) / DAY_MS);
-    if (days <= 1) {
-      return t("sponsored.endsToday");
-    }
-    return t("sponsored.endsInDays", { days });
-  })();
+  const ends = endsLabel(sponsored);
 
   const copyCode = async () => {
     try {
@@ -46,7 +46,7 @@ export function SponsoredCardBody({
   return (
     <div className="sponsored-card">
       <button
-        aria-label={t("sponsored.openAria", { title: sponsored.title })}
+        aria-label={`Open ${sponsored.title}`}
         className="sponsored-card__cover"
         onClick={onOpen}
         type="button"
@@ -77,20 +77,18 @@ export function SponsoredCardBody({
           </a>
           {sponsored.promoCode ? (
             <button
-              aria-label={t("sponsored.copyCodeAria", { code: sponsored.promoCode })}
+              aria-label={`Copy code ${sponsored.promoCode}`}
               className="sponsored-card__code"
               onClick={copyCode}
               type="button"
             >
-              <span>{t("sponsored.codeLabel", { code: sponsored.promoCode })}</span>
+              <span>Code: {sponsored.promoCode}</span>
               {copied ? (
                 <Check aria-hidden="true" size={14} />
               ) : (
                 <Copy aria-hidden="true" size={14} />
               )}
-              {copied ? (
-                <span className="sponsored-card__copied">{t("sponsored.copied")}</span>
-              ) : null}
+              {copied ? <span className="sponsored-card__copied">Copied</span> : null}
             </button>
           ) : null}
         </div>

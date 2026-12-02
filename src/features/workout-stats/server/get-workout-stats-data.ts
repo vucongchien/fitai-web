@@ -8,15 +8,11 @@ import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/ser
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { getRequestLocale } from "@/shared/i18n/server";
 
 import { adaptWorkoutStatsData } from "../model/workout-stats.mapper";
 
 export async function getWorkoutStatsData(): Promise<WorkoutStatsData> {
-  const [{ accessToken }, locale] = await Promise.all([
-    getAuthenticatedSession(),
-    getRequestLocale(),
-  ]);
+  const { accessToken } = await getAuthenticatedSession();
   const today = toDayKey(new Date());
   const todayStr = today || new Date().toISOString().split("T")[0];
 
@@ -54,7 +50,7 @@ export async function getWorkoutStatsData(): Promise<WorkoutStatsData> {
 
       const sessionPlans = roadmap ? flattenSessionPlans(roadmap as any) : [];
 
-      return adaptWorkoutStatsData(sessionPlans as any, history as any, todayStr, locale);
+      return adaptWorkoutStatsData(sessionPlans as any, history as any, todayStr);
     } catch (error) {
       console.warn("[getWorkoutStatsData] gRPC call failed:", error);
       return {

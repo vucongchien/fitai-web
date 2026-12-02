@@ -1,22 +1,8 @@
 import { render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
 import type { TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
-
-import homeMessages from "../../messages/en/home.json";
-
-function IntlWrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={{ home: homeMessages }}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-
-const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 const mockTodayItems: TodayTimelineItem[] = [
   {
@@ -68,7 +54,7 @@ const mockTodayItems: TodayTimelineItem[] = [
 
 describe("todayTimeline Component", () => {
   it("renders all 5 items including 4 meals and 1 workout session", () => {
-    const { container } = renderWithIntl(<TodayTimeline items={mockTodayItems} />);
+    const { container } = render(<TodayTimeline items={mockTodayItems} />);
 
     const items = container.querySelectorAll("li.week-route__item");
     expect(items).toHaveLength(5);
@@ -81,7 +67,7 @@ describe("todayTimeline Component", () => {
   });
 
   it("displays correct event times in Mono font format", () => {
-    renderWithIntl(<TodayTimeline items={mockTodayItems} />);
+    render(<TodayTimeline items={mockTodayItems} />);
 
     expect(screen.getAllByText("07:30").length).toBeGreaterThan(0);
     expect(screen.getAllByText("10:00").length).toBeGreaterThan(0);
@@ -91,7 +77,7 @@ describe("todayTimeline Component", () => {
   });
 
   it("does NOT render status text labels like 'Completed' or 'Planned' in sub-labels", () => {
-    renderWithIntl(<TodayTimeline items={mockTodayItems} />);
+    render(<TodayTimeline items={mockTodayItems} />);
 
     expect(screen.queryByText(/^Completed$/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/^Planned$/i)).not.toBeInTheDocument();
@@ -100,7 +86,7 @@ describe("todayTimeline Component", () => {
   });
 
   it("renders accessible navigation links for items with href", () => {
-    const { container } = renderWithIntl(<TodayTimeline items={mockTodayItems} />);
+    const { container } = render(<TodayTimeline items={mockTodayItems} />);
 
     const links = container.querySelectorAll("a.week-route__row");
     expect(links).toHaveLength(5);

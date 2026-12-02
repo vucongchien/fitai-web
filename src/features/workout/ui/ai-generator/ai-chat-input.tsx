@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowUp, Check, ChevronDown } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -25,7 +24,11 @@ interface AiChatInputProps {
   onSend: () => void;
 }
 
-const EQUIPMENT_IDS = ["any", "dumbbells", "bodyweight"] as const;
+const EQUIPMENT_MODES = [
+  { id: "any", label: "Full Gym" },
+  { id: "dumbbells", label: "Dumbbells" },
+  { id: "bodyweight", label: "Bodyweight" },
+] as const;
 
 export function AiChatInput({
   selectedPresetId,
@@ -40,14 +43,10 @@ export function AiChatInput({
   onDurationChange,
   onSend,
 }: AiChatInputProps) {
-  const t = useTranslations("live");
   const [openMenu, setOpenMenu] = useState<"duration" | "equipment" | null>(null);
 
-  const equipmentLabel = (id: string) => {
-    const key = `aiGenerator.equipment.${id}`;
-    return t.has(key) ? t(key) : t("aiGenerator.equipment.any");
-  };
-  const activeEquipmentLabel = equipmentLabel(selectedEquipment);
+  const activeEquipmentLabel =
+    EQUIPMENT_MODES.find((m) => m.id === selectedEquipment)?.label ?? "Full Gym";
 
   return (
     <div className="space-y-2">
@@ -69,9 +68,7 @@ export function AiChatInput({
                 onClick={() => onSelectPreset(preset)}
                 type="button"
               >
-                {t.has(`aiGenerator.presets.${preset.id}.title`)
-                  ? t(`aiGenerator.presets.${preset.id}.title`)
-                  : preset.title}
+                {preset.title}
               </button>
             );
           })}
@@ -91,7 +88,7 @@ export function AiChatInput({
               onSend();
             }
           }}
-          placeholder={t("aiGenerator.placeholder")}
+          placeholder="Ask AI Coach to build or adjust your workout..."
           rows={2}
           value={promptText}
         />
@@ -106,7 +103,7 @@ export function AiChatInput({
               onClick={() => setOpenMenu((cur) => (cur === "duration" ? null : "duration"))}
               type="button"
             >
-              <span>{t("aiGenerator.durationOption", { minutes: durationMinutes })}</span>
+              <span>{durationMinutes} min</span>
               <ChevronDown
                 size={12}
                 className="text-[var(--color-text-muted)]"
@@ -138,7 +135,7 @@ export function AiChatInput({
                       role="option"
                       type="button"
                     >
-                      <span>{t("aiGenerator.durationOption", { minutes: mins })}</span>
+                      <span>{mins} min</span>
                       {isActive && <Check size={12} aria-hidden="true" />}
                     </button>
                   );
@@ -169,8 +166,8 @@ export function AiChatInput({
                 className="absolute bottom-full right-0 z-20 mb-1.5 w-36 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-1 shadow-lg"
                 role="listbox"
               >
-                {EQUIPMENT_IDS.map((modeId) => {
-                  const isActive = selectedEquipment === modeId;
+                {EQUIPMENT_MODES.map((mode) => {
+                  const isActive = selectedEquipment === mode.id;
                   return (
                     <button
                       aria-selected={isActive}
@@ -180,15 +177,15 @@ export function AiChatInput({
                           ? "bg-[var(--color-action-soft)] text-[var(--color-action)]"
                           : "text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]",
                       )}
-                      key={modeId}
+                      key={mode.id}
                       onClick={() => {
-                        onEquipmentChange(modeId);
+                        onEquipmentChange(mode.id);
                         setOpenMenu(null);
                       }}
                       role="option"
                       type="button"
                     >
-                      <span>{equipmentLabel(modeId)}</span>
+                      <span>{mode.label}</span>
                       {isActive && <Check size={12} aria-hidden="true" />}
                     </button>
                   );
@@ -198,11 +195,11 @@ export function AiChatInput({
           </div>
 
           <button
-            aria-label={t("aiGenerator.sendAria")}
+            aria-label="Send prompt"
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-action)] text-white transition-all hover:bg-[var(--color-action-hover)] active:scale-95 disabled:opacity-45 cursor-pointer"
             disabled={isLoading}
             onClick={onSend}
-            title={t("aiGenerator.sendTitle")}
+            title="Send (Enter)"
             type="button"
           >
             <ArrowUp size={15} strokeWidth={2.5} aria-hidden="true" />

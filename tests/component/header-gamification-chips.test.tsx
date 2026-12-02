@@ -1,23 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
 
-import homeMessages from "../../messages/en/home.json";
-
-function renderWithIntl(ui: ReactElement) {
-  return render(
-    <NextIntlClientProvider locale="en" messages={{ home: homeMessages }}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
-}
-
 describe("HeaderGamificationChips", () => {
   it("renders inline when usePortal is false", () => {
-    renderWithIntl(
+    render(
       <HeaderGamificationChips streakDays={7} isActiveToday={true} coins={150} usePortal={false} />,
     );
 
@@ -32,7 +20,7 @@ describe("HeaderGamificationChips", () => {
     target.id = "today-header-badges";
     document.body.appendChild(target);
 
-    renderWithIntl(
+    render(
       <HeaderGamificationChips
         streakDays={12}
         isActiveToday={false}

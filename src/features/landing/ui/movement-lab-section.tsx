@@ -1,6 +1,5 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -19,11 +18,11 @@ const GRID_PATH =
 
 function PoseFigureSvg({
   frame,
-  ariaLabel,
+  exerciseName,
   isWarning,
 }: {
   frame: ExercisePhaseFrame;
-  ariaLabel: string;
+  exerciseName: string;
   isWarning: boolean;
 }) {
   const joints = isWarning ? frame.jointsWarning : frame.jointsClean;
@@ -32,7 +31,7 @@ function PoseFigureSvg({
 
   return (
     <svg
-      aria-label={ariaLabel}
+      aria-label={`${exerciseName} biomechanical pose`}
       className="h-auto w-full max-w-[340px] select-none"
       role="img"
       viewBox="0 0 320 212"
@@ -96,7 +95,6 @@ function PoseFigureSvg({
 }
 
 export function MovementLabSection() {
-  const t = useTranslations("landing");
   const [exerciseId, setExerciseId] = useState<ExerciseRuleId>("squat");
   const [isWarning, setIsWarning] = useState(false);
 
@@ -107,25 +105,18 @@ export function MovementLabSection() {
   }
 
   const frame = exercise.phases.ACTIVE;
-  const exerciseName = t(`movementLab.exercises.${exercise.id}.name`);
-  const cue = isWarning
-    ? t(`movementLab.exercises.${exercise.id}.warningCue`)
-    : t(`movementLab.exercises.${exercise.id}.cleanCue`);
+  const cue = isWarning ? frame.warningCue : frame.cleanCue;
 
   return (
     <section aria-labelledby="movement-lab-heading" className="fl-section" id="movement-lab">
       <div className="fl-container fl-compact-row">
         <div className="fl-section-head">
-          <span className="fl-kicker">{t("movementLab.kicker")}</span>
+          <span className="fl-kicker">FORM ASSESSMENT</span>
           <h2 className="fl-h2" id="movement-lab-heading">
-            {t("movementLab.heading")}
+            Real-time joint tracking, or manual logging.
           </h2>
           <div className="fl-pill-row">
-            <div
-              aria-label={t("movementLab.exerciseGroupAriaLabel")}
-              className="fl-seg-group"
-              role="group"
-            >
+            <div aria-label="Exercise" className="fl-seg-group" role="group">
               {BIOMECHANICAL_EXERCISES.map((ex) => (
                 <button
                   aria-pressed={exerciseId === ex.id}
@@ -137,22 +128,18 @@ export function MovementLabSection() {
                   onClick={() => setExerciseId(ex.id)}
                   type="button"
                 >
-                  {t(`movementLab.exercises.${ex.id}.name`)}
+                  {ex.name}
                 </button>
               ))}
             </div>
-            <div
-              aria-label={t("movementLab.formStateGroupAriaLabel")}
-              className="fl-seg-group"
-              role="group"
-            >
+            <div aria-label="Form state" className="fl-seg-group" role="group">
               <button
                 aria-pressed={!isWarning}
                 className={cn("fl-seg-btn min-h-11", !isWarning && "fl-seg-btn--active")}
                 onClick={() => setIsWarning(false)}
                 type="button"
               >
-                {t("movementLab.states.clean")}
+                Clean
               </button>
               <button
                 aria-pressed={isWarning}
@@ -160,7 +147,7 @@ export function MovementLabSection() {
                 onClick={() => setIsWarning(true)}
                 type="button"
               >
-                {t("movementLab.states.alert")}
+                Alert
               </button>
             </div>
           </div>
@@ -168,11 +155,7 @@ export function MovementLabSection() {
         </div>
 
         <div className="fl-stage-card fl-stage-card--compact">
-          <PoseFigureSvg
-            ariaLabel={t("movementLab.poseAriaLabel", { exerciseName })}
-            frame={frame}
-            isWarning={isWarning}
-          />
+          <PoseFigureSvg exerciseName={exercise.name} frame={frame} isWarning={isWarning} />
         </div>
       </div>
     </section>

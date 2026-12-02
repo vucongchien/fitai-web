@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeftRight, CameraOff, RefreshCw, Upload, Video, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
@@ -37,7 +36,6 @@ export function CameraStage({
   onOpenRuleModal?: () => void;
   children?: ReactNode;
 }) {
-  const t = useTranslations("live");
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
     height: 0,
     width: 0,
@@ -159,7 +157,7 @@ export function CameraStage({
               type="file"
             />
             <button
-              aria-label={t("live.camera.uploadAria")}
+              aria-label="Upload video for tracking"
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--color-surface)]/90 hover:bg-[var(--color-surface)] text-[var(--color-text)] shadow-lg text-xs font-semibold backdrop-blur-md active:scale-95 transition-all border border-[var(--color-border)] cursor-pointer"
               onClick={() => {
                 if (fileInputRef.current) {
@@ -167,13 +165,11 @@ export function CameraStage({
                   fileInputRef.current.click();
                 }
               }}
-              title={t("live.camera.uploadTitle")}
+              title="Upload video file from your device for AI tracking & rep counting"
               type="button"
             >
               <Upload aria-hidden="true" className="text-[var(--color-recovery)]" size={15} />
-              <span>
-                {isCustomVideo ? t("live.camera.changeVideo") : t("live.camera.uploadVideo")}
-              </span>
+              <span>{isCustomVideo ? "Change Video" : "Upload Video"}</span>
             </button>
           </>
         ) : null}
@@ -181,13 +177,13 @@ export function CameraStage({
         {isCustomVideo ? (
           <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/80 backdrop-blur-md text-white text-xs font-semibold shadow-lg border border-white/20">
             <Video className="text-[var(--color-recovery)]" size={14} />
-            <span>{t("live.camera.trackingFromVideo")}</span>
+            <span>Tracking from Video</span>
             {onClearCustomVideo ? (
               <button
-                aria-label={t("live.camera.removeVideoAria")}
+                aria-label="Remove custom video"
                 className="ml-1 p-0.5 rounded-full hover:bg-white/20 transition-colors"
                 onClick={onClearCustomVideo}
-                title={t("live.camera.removeVideoTitle")}
+                title="Cancel video and return to webcam"
                 type="button"
               >
                 <X size={14} />
@@ -202,10 +198,10 @@ export function CameraStage({
           <CameraOff aria-hidden="true" className="text-[var(--color-text-muted)] mb-2" size={26} />
           <p className="text-xs font-medium text-[var(--color-text-muted)]">
             {state === "requesting"
-              ? t("live.camera.waiting")
+              ? "Waiting for camera…"
               : state === "denied"
-                ? t("live.camera.denied")
-                : t("live.camera.noCamera")}
+                ? "Camera access denied."
+                : "No camera detected."}
           </p>
         </div>
       )}
@@ -214,11 +210,7 @@ export function CameraStage({
       <div className="absolute bottom-3 right-3 z-40 flex items-center gap-2">
         {!isCustomVideo && state === "ready" ? (
           <button
-            aria-label={
-              activeMirrored
-                ? t("live.camera.disableMirrorAria")
-                : t("live.camera.enableMirrorAria")
-            }
+            aria-label={activeMirrored ? "Tắt lật gương camera" : "Bật lật gương camera"}
             aria-pressed={activeMirrored}
             className={`camera-stage__mirror p-2.5 rounded-full shadow-md backdrop-blur-md active:scale-95 transition-all ${
               activeMirrored
@@ -227,7 +219,7 @@ export function CameraStage({
             }`}
             onClick={() => setIsMirrored((prev) => !prev)}
             title={
-              activeMirrored ? t("live.camera.mirrorOnTitle") : t("live.camera.mirrorOffTitle")
+              activeMirrored ? "Đang bật lật gương (Bấm để tắt)" : "Đang tắt lật gương (Bấm để bật)"
             }
             type="button"
           >
@@ -237,10 +229,10 @@ export function CameraStage({
 
         {onFlip && !isCustomVideo && state === "ready" ? (
           <button
-            aria-label={t("live.camera.switchCameraAria")}
+            aria-label="Switch camera"
             className="camera-stage__flip p-2.5 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-md hover:bg-[var(--color-surface-subtle)] active:scale-95 transition-all"
             onClick={onFlip}
-            title={t("live.camera.switchCameraTitle")}
+            title="Đổi camera trước / sau"
             type="button"
           >
             <RefreshCw aria-hidden="true" size={16} />

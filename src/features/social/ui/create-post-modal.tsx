@@ -1,7 +1,6 @@
 "use client";
 
 import { Globe, ImagePlus, Loader2, Users, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState, useTransition } from "react";
 
@@ -23,10 +22,8 @@ export function CreatePostModal({
   onClose,
   onPostCreated,
   userAvatarUrl = "",
-  userName,
+  userName = "You",
 }: CreatePostModalProps) {
-  const t = useTranslations("social");
-  const resolvedUserName = userName ?? t("feed.you");
   const [caption, setCaption] = useState("");
   const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
@@ -45,7 +42,7 @@ export function CreatePostModal({
       setMediaUrlInput("");
       setShowMediaInput(false);
     } catch {
-      setErrorMsg(t("createPost.invalidUrlError"));
+      setErrorMsg("Please enter a valid image URL");
     }
   };
 
@@ -55,7 +52,7 @@ export function CreatePostModal({
 
   const handleCreatePost = () => {
     if (!caption.trim() && mediaUrls.length === 0) {
-      setErrorMsg(t("createPost.emptyPostError"));
+      setErrorMsg("Please write something or attach an image.");
       return;
     }
 
@@ -73,7 +70,7 @@ export function CreatePostModal({
         setMediaUrls([]);
         onClose();
       } else {
-        setErrorMsg(res.message || t("createPost.publishFailedError"));
+        setErrorMsg(res.message || "Failed to publish post.");
       }
     });
   };
@@ -93,12 +90,12 @@ export function CreatePostModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-neutral-100">
           <h2 id="create-post-title" className="text-base font-bold text-neutral-900">
-            {t("createPost.title")}
+            Create Post
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label={t("createPost.close")}
+            aria-label="Close"
             className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
           >
             <X size={18} />
@@ -111,20 +108,20 @@ export function CreatePostModal({
             {userAvatarUrl ? (
               <Image
                 src={userAvatarUrl}
-                alt={resolvedUserName}
+                alt={userName}
                 fill
                 sizes="40px"
                 className="object-cover"
               />
             ) : (
               <span className="text-sm font-semibold text-neutral-600">
-                {resolvedUserName.charAt(0).toUpperCase()}
+                {userName.charAt(0).toUpperCase()}
               </span>
             )}
           </div>
           <div>
             <span className="text-sm font-semibold text-neutral-900 block leading-tight">
-              {resolvedUserName}
+              {userName}
             </span>
             <div className="mt-1 flex items-center gap-1.5">
               <button
@@ -137,12 +134,12 @@ export function CreatePostModal({
                 {visibility === "PUBLIC" ? (
                   <>
                     <Globe size={11} />
-                    <span>{t("createPost.public")}</span>
+                    <span>Public</span>
                   </>
                 ) : (
                   <>
                     <Users size={11} />
-                    <span>{t("createPost.followersOnly")}</span>
+                    <span>Followers only</span>
                   </>
                 )}
               </button>
@@ -160,7 +157,7 @@ export function CreatePostModal({
               setCaption(e.target.value);
               if (errorMsg) setErrorMsg(null);
             }}
-            placeholder={t("createPost.placeholder")}
+            placeholder="Share your training journey, questions, or achievements..."
             maxLength={1000}
             className="w-full resize-none border-0 p-1 text-[15px] text-neutral-900 placeholder:text-neutral-400 focus:outline-hidden focus:ring-0"
           />
@@ -176,7 +173,7 @@ export function CreatePostModal({
               >
                 <Image
                   src={url}
-                  alt={t("createPost.attachmentAlt", { index: idx + 1 })}
+                  alt={`Attachment ${idx + 1}`}
                   fill
                   sizes="200px"
                   className="object-cover"
@@ -198,7 +195,7 @@ export function CreatePostModal({
           <div className="mt-3 flex items-center gap-2">
             <input
               type="url"
-              placeholder={t("createPost.mediaUrlPlaceholder")}
+              placeholder="Paste image URL (https://...)"
               value={mediaUrlInput}
               onChange={(e) => setMediaUrlInput(e.target.value)}
               className="flex-1 rounded-xl border border-neutral-300 px-3 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-hidden"
@@ -210,7 +207,7 @@ export function CreatePostModal({
               }}
             />
             <Button size="medium" variant="secondary" onClick={handleAddMedia}>
-              {t("createPost.add")}
+              Add
             </Button>
           </div>
         )}
@@ -227,11 +224,11 @@ export function CreatePostModal({
             <button
               type="button"
               onClick={() => setShowMediaInput((prev) => !prev)}
-              aria-label={t("createPost.addImageAria")}
+              aria-label="Add image"
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
             >
               <ImagePlus size={16} className="text-neutral-500" />
-              <span>{t("createPost.image")}</span>
+              <span>Image</span>
             </button>
           </div>
 
@@ -248,10 +245,10 @@ export function CreatePostModal({
               {isPending ? (
                 <>
                   <Loader2 size={15} className="animate-spin mr-1.5" />
-                  {t("createPost.posting")}
+                  Posting...
                 </>
               ) : (
-                t("createPost.post")
+                "Post"
               )}
             </Button>
           </div>

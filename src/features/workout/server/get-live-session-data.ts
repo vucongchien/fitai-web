@@ -194,7 +194,7 @@ function adaptLiveSessionPlan({
     sessionPlanId: planId,
     title:
       (sessionRes.targetMuscleGroups as string[] | undefined)
-        ?.map((code) => muscleGroupCodeLabel(code))
+        ?.map(muscleGroupCodeLabel)
         .join(", ") || "Workout Session",
     targetRpe: mainExercises?.[0]?.targetRpe || 7,
     estimatedDurationMin: 0,

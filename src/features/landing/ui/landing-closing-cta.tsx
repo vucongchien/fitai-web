@@ -1,38 +1,29 @@
 import { ArrowRight } from "lucide-react";
-import { createTranslator, type AbstractIntlMessages } from "next-intl";
 import Link from "next/link";
 
-import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
-import { getRequestLocale } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
-export async function LandingClosingCta() {
-  const locale = await getRequestLocale();
-  const messages = await loadNamespaceMessages(locale, ["landing"]);
-  const t = createTranslator({
-    locale,
-    messages: messages as AbstractIntlMessages,
-    namespace: "landing",
-  });
-
+export function LandingClosingCta() {
   return (
     <footer className="fl-footer">
       <div className="fl-container fl-closing-inner">
         <div className="fl-closing-copy">
-          <h2 className="fl-h2">{t("closingCta.heading")}</h2>
+          <h2 className="fl-h2">Understand your body. Own every rep.</h2>
           <div className="fl-hero-actions">
             <Link className="fl-btn fl-btn-primary" href="/login">
-              {t("closingCta.startPlan")} <ArrowRight size={16} aria-hidden="true" />
+              Start your 4-week plan <ArrowRight size={16} aria-hidden="true" />
             </Link>
             <Link className="fl-btn fl-btn-secondary" href="/home">
-              {t("closingCta.openToday")}
+              Open Today view
             </Link>
           </div>
         </div>
 
         <div className="fl-footer-meta">
           <BrandMark />
-          <p className="fl-disclaimer">{t("footer.disclaimer")}</p>
+          <p className="fl-disclaimer">
+            FitAI provides AI-assisted training guidance, not medical diagnosis.
+          </p>
         </div>
       </div>
     </footer>

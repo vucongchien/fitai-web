@@ -8,8 +8,6 @@ import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
 import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
-import { syncLocaleOnLogin } from "@/shared/i18n/actions";
-import { LOCALE_COOKIE_NAME } from "@/shared/i18n/config";
 
 const VALID_PROVIDERS = new Set(["google", "facebook"]);
 
@@ -64,10 +62,7 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
     console.info(`[oauth/callback] login ok userId=${result.userId}`);
 
-    const [dest, hydratedLocale] = await Promise.all([
-      resolvePostLoginRoute(result.accessToken, result.userId),
-      syncLocaleOnLogin(result.accessToken),
-    ]);
+    const dest = await resolvePostLoginRoute(result.accessToken, result.userId);
     const response = isPopup
       ? buildPopupHtml(dest, origin)
       : NextResponse.redirect(new URL(dest, origin));
@@ -87,15 +82,6 @@ export async function GET(request: Request, context: { params: Promise<{ provide
       result.userId,
       createAuthCookieOptions({ maxAge: 60 * 60 * 24 * 30 }),
     );
-    if (hydratedLocale) {
-      response.cookies.set(LOCALE_COOKIE_NAME, hydratedLocale, {
-        httpOnly: false,
-        maxAge: 60 * 60 * 24 * 365,
-        path: "/",
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-      });
-    }
     response.cookies.delete("fitai_oauth_state");
     response.cookies.delete("fitai_oauth_popup");
 

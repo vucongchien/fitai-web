@@ -1,7 +1,6 @@
 "use client";
 
 import { Loader2, Send, X } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 
@@ -70,7 +69,6 @@ export function ThreadView({
   currentUserAvatar,
   currentUserName,
 }: Props) {
-  const t = useTranslations("social");
   const [addedComments, setAddedComments] = useState<CommentVM[]>([]);
   const [deletedIds, setDeletedIds] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<"top" | "newest">("top");
@@ -237,13 +235,13 @@ export function ThreadView({
         {replyingTo && (
           <div className="mb-2 flex items-center justify-between text-xs text-neutral-500 bg-neutral-50 px-3 py-1.5 rounded-lg border border-neutral-200/60">
             <span>
-              {t("thread.replyingTo")}{" "}
+              Replying to{" "}
               <strong className="text-neutral-900 font-semibold">@{replyingTo.authorName}</strong>
             </span>
             <button
               type="button"
               onClick={handleCancelReply}
-              aria-label={t("thread.cancelReply")}
+              aria-label="Cancel reply"
               className="text-neutral-400 hover:text-neutral-700 cursor-pointer"
             >
               <X size={14} />
@@ -255,7 +253,7 @@ export function ThreadView({
           <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
             <Image
               src={myAvatar}
-              alt={t("thread.youAlt")}
+              alt="You"
               fill
               sizes="32px"
               className="object-cover"
@@ -271,9 +269,7 @@ export function ThreadView({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
-                replyingTo
-                  ? t("thread.replyToMention", { name: replyingTo.authorName })
-                  : t("thread.replyToAuthor", { name: post.authorName })
+                replyingTo ? `Reply to @${replyingTo.authorName}…` : `Reply to ${post.authorName}…`
               }
               disabled={submitting}
               style={{ outline: "none" }}
@@ -284,7 +280,7 @@ export function ThreadView({
           <button
             type="submit"
             disabled={!inputText.trim() || submitting}
-            aria-label={t("thread.sendReply")}
+            aria-label="Send reply"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-900 text-white disabled:opacity-30 disabled:cursor-not-allowed hover:bg-neutral-800 active:scale-90 transition-all cursor-pointer flex-shrink-0"
           >
             <Send size={15} />
@@ -297,23 +293,25 @@ export function ThreadView({
         {isLoadingComments ? (
           <div className="flex items-center justify-center gap-2 py-10 text-neutral-400">
             <Loader2 className="animate-spin" size={18} />
-            <span className="text-sm">{t("thread.loadingReplies")}</span>
+            <span className="text-sm">Loading replies…</span>
           </div>
         ) : commentsError ? (
           <div className="py-10 text-center">
-            <p className="text-sm text-neutral-500">{t("thread.loadRepliesError")}</p>
+            <p className="text-sm text-neutral-500">Could not load replies.</p>
             {onRetryComments && (
               <button
                 type="button"
                 onClick={onRetryComments}
                 className="mt-2 text-xs font-semibold text-neutral-900 underline cursor-pointer"
               >
-                {t("thread.tryAgain")}
+                Try again
               </button>
             )}
           </div>
         ) : threadComments.length === 0 ? (
-          <p className="text-center text-sm text-neutral-400 py-10">{t("thread.noReplies")}</p>
+          <p className="text-center text-sm text-neutral-400 py-10">
+            No replies yet. Be the first to start the conversation!
+          </p>
         ) : (
           threadComments.map((rootComment) => (
             <ThreadCommentItem
@@ -328,18 +326,18 @@ export function ThreadView({
         )}
       </div>
 
-      {/* 4. Mobile Sticky Bottom Chat Bar */}
+      {/* 4. Mobile Sticky Bottom Chat Bar (Requirement: sticky bên dưới đáy cho mobile) */}
       <div className="block sm:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-neutral-200/90 px-3 py-2 pb-safe shadow-[0_-4px_16px_rgba(0,0,0,0.06)]">
         {replyingTo && (
           <div className="mb-1.5 flex items-center justify-between text-xs text-neutral-500 px-1">
             <span>
-              {t("thread.replyingTo")}{" "}
+              Đang trả lời{" "}
               <strong className="text-neutral-900 font-semibold">@{replyingTo.authorName}</strong>
             </span>
             <button
               type="button"
               onClick={handleCancelReply}
-              aria-label={t("thread.cancelReply")}
+              aria-label="Cancel reply"
               className="text-neutral-400 hover:text-neutral-700 p-0.5 cursor-pointer"
             >
               <X size={14} />
@@ -351,7 +349,7 @@ export function ThreadView({
           <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
             <Image
               src={myAvatar}
-              alt={t("thread.youAlt")}
+              alt="You"
               fill
               sizes="32px"
               className="object-cover"
@@ -367,9 +365,7 @@ export function ThreadView({
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               placeholder={
-                replyingTo
-                  ? t("thread.replyToMention", { name: replyingTo.authorName })
-                  : t("thread.replyToAuthor", { name: post.authorName })
+                replyingTo ? `Trả lời @${replyingTo.authorName}…` : `Trả lời ${post.authorName}…`
               }
               disabled={submitting}
               style={{ outline: "none" }}
@@ -380,7 +376,7 @@ export function ThreadView({
           <button
             type="submit"
             disabled={!inputText.trim() || submitting}
-            aria-label={t("thread.sendReply")}
+            aria-label="Gửi bình luận"
             className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-white disabled:opacity-30 disabled:cursor-not-allowed active:scale-90 transition-all cursor-pointer flex-shrink-0"
           >
             <Send size={14} />

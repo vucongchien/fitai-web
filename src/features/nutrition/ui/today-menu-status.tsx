@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight, Loader2, Sparkles, UtensilsCrossed } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -21,7 +20,6 @@ export function TodayMenuStatus({
   state: TodayMenuState;
   missingFields: string[];
 }) {
-  const t = useTranslations("nutrition");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -33,19 +31,19 @@ export function TodayMenuStatus({
     return (
       <StatusNotice
         icon={<Sparkles aria-hidden="true" size={18} />}
-        title={t("menuStatus.incompleteTitle")}
+        title="Complete your profile"
         actions={
           <Link
             className="coach-status-card__cta"
             href={completeProfileHref("/nutrition")}
             transitionTypes={NAV_FORWARD}
           >
-            <span>{t("menuStatus.incompleteCta")}</span>
+            <span>Complete profile</span>
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
         }
       >
-        <p>{t("menuStatus.incompleteBody", { fields: formatMissingFields(missingFields) })}</p>
+        <p>Add {formatMissingFields(missingFields)} to get your training plan and daily menu.</p>
       </StatusNotice>
     );
   }
@@ -55,9 +53,9 @@ export function TodayMenuStatus({
       <StatusNotice
         icon={<Loader2 aria-hidden="true" className="coach-status-card__spinner" size={18} />}
         live
-        title={t("menuStatus.preparingTitle")}
+        title="Preparing your menu…"
       >
-        <p>{t("menuStatus.preparingBody")}</p>
+        <p>It usually takes under a minute.</p>
       </StatusNotice>
     );
   }
@@ -75,7 +73,7 @@ export function TodayMenuStatus({
   return (
     <StatusNotice
       icon={<UtensilsCrossed aria-hidden="true" size={18} />}
-      title={t("menuStatus.emptyTitle")}
+      title="No menu for today yet."
       actions={
         <button
           className="coach-status-card__cta"
@@ -83,11 +81,11 @@ export function TodayMenuStatus({
           onClick={build}
           type="button"
         >
-          {t("menuStatus.emptyCta")}
+          Create today&rsquo;s menu
         </button>
       }
     >
-      <p>{t("menuStatus.emptyBody")}</p>
+      <p>Build it now from your profile.</p>
     </StatusNotice>
   );
 }

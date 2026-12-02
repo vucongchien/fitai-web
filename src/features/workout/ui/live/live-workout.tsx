@@ -1,13 +1,11 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   cancelAllSpeech,
-  formatSpokenRepCount,
-  formatSpokenSecond,
-  localeToSpeechLang,
+  formatVietnameseRepCount,
+  formatVietnameseSecond,
   playSyntheticCueTone,
 } from "@/features/workout/domain/audio-cues";
 import { totalExerciseCount } from "@/features/workout/domain/session-flow";
@@ -23,7 +21,6 @@ import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { LiveWorkoutModals } from "@/features/workout/ui/live/live-workout-modals";
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
-import type { AppLocale } from "@/shared/i18n/config";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 import { useFullscreenScope } from "@/shared/lib/use-fullscreen-scope";
 import { useWakeLock } from "@/shared/lib/use-wake-lock";
@@ -32,9 +29,6 @@ import { toast } from "@/shared/ui/toast";
 const ADD_SECONDS = 10;
 
 export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
-  const t = useTranslations("live");
-  const locale = useLocale() as AppLocale;
-  const speechLang = localeToSpeechLang(locale);
   const { toggleFullscreen } = useFullscreenScope();
   const session = useLiveSession(plan);
   const audio = useAudioCoach(plan.playlists);
@@ -60,8 +54,8 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       workoutEffects.setManualForSet(true);
       toast.info(
         reason === "low-light"
-          ? t("live.toasts.lowLightFallback")
-          : t("live.toasts.cameraStoppedFallback"),
+          ? "Not enough light to track — switching to manual logging."
+          : "Camera tracking stopped — switching to manual logging.",
       );
     },
     onFormError: (error) => {
@@ -81,7 +75,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         error.metric,
       );
       const gapSec = error.severity === 2 ? 1.5 : 3.0;
-      audio.speakText(cueText, speechLang, { cooldownGapSec: gapSec, priority: "error" });
+      audio.speakText(cueText, undefined, { cooldownGapSec: gapSec, priority: "error" });
     },
     onRep: (rep) => {
       if (rep.counted && session.status === "working") {
@@ -89,13 +83,9 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         if (listening && !confirmSetOpen) {
           const isTimed = isTimedExercise(workoutEffects.exercise, workoutEffects.spec);
           if (isTimed) {
-            audio.speakText(formatSpokenSecond(rep.count, locale), speechLang, {
-              priority: "normal",
-            });
+            audio.speakText(formatVietnameseSecond(rep.count), undefined, { priority: "normal" });
           } else {
-            audio.speakText(formatSpokenRepCount(rep.count, locale), speechLang, {
-              priority: "normal",
-            });
+            audio.speakText(formatVietnameseRepCount(rep.count), undefined, { priority: "normal" });
           }
         }
       }
@@ -113,36 +103,30 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       if (nextState) {
         if (exercise) {
           const textToRead = [
-            t("live.instructions.speechIntro", { name: exercise.name }),
+            `Exercise ${exercise.name}.`,
             exercise.instructions.length > 0
-              ? t("live.instructions.speechInstructions", {
-                  steps: exercise.instructions.join(" "),
-                })
+              ? `Instructions: ${exercise.instructions.join(" ")}`
               : "",
-            exercise.breathingCue
-              ? t("live.instructions.speechBreathing", { cue: exercise.breathingCue })
-              : "",
-            exercise.formCues.length > 0
-              ? t("live.instructions.speechFormCues", { cues: exercise.formCues.join(", ") })
-              : "",
+            exercise.breathingCue ? `Breathing cue: ${exercise.breathingCue}` : "",
+            exercise.formCues.length > 0 ? `Form cues: ${exercise.formCues.join(", ")}` : "",
           ]
             .filter(Boolean)
             .join(" ");
-          audio.speakText(textToRead, speechLang);
+          audio.speakText(textToRead);
         }
       } else {
         cancelAllSpeech();
       }
       return nextState;
     });
-  }, [audio, exercise, speechLang, t]);
+  }, [audio, exercise]);
 
   const sessionStatus = session.status;
   const cameraActive = (cameraBranch || Boolean(workoutEffects.spec)) && cameraOn;
 
   const durationWarning =
     session.duration === "long" || session.duration === "very-long"
-      ? t("live.toasts.durationWarning")
+      ? "This session has run long. Want to wrap it up?"
       : null;
   const { protectionNote } = plan;
 
@@ -228,14 +212,14 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
 
       if (!online && !notifiedRef.current.offlineShown) {
         notifiedRef.current.offlineShown = true;
-        toast.info(t("live.toasts.offlineMode"));
+        toast.info("Offline Mode: You're offline. Sets are saved locally.");
       } else if (online) {
         notifiedRef.current.offlineShown = false;
       }
 
       if (durationWarning && notifiedRef.current.durationWarningShown !== durationWarning) {
         notifiedRef.current.durationWarningShown = durationWarning;
-        toast.info(t("live.toasts.sessionDurationPrefix", { message: durationWarning }));
+        toast.info(`Session Duration: ${durationWarning}`);
       }
 
       if (protectionNote && !notifiedRef.current.protectionNoteShown) {
@@ -253,7 +237,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         cleanupEffects?.();
       };
     },
-    [cameraActive, durationWarning, online, protectionNote, sessionStatus, t],
+    [cameraActive, durationWarning, online, protectionNote, sessionStatus],
   );
 
   // Clean up media and engine resources safely on unmount without trigger ref loops
@@ -294,7 +278,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     // the wrap-up screen needs it too or the last set never completes.
     return (
       <main className="live-screen live-screen--empty" ref={stageRef}>
-        <h1>{t("live.wrappingUp")}</h1>
+        <h1>Wrapping up…</h1>
       </main>
     );
   }
@@ -320,7 +304,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
           <div
             className="absolute inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-xs pointer-events-auto cursor-pointer select-none"
             onClick={beginSetImmediately}
-            title={t("live.countdownSkipTitle")}
+            title="Bấm vào bất kỳ đâu để bắt đầu ngay"
           >
             <div className="text-8xl md:text-9xl font-black text-[var(--color-recovery)] drop-shadow-md animate-scale-up">
               {prepCountdown}

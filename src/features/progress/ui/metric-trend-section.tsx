@@ -1,10 +1,8 @@
 "use client";
 
 import { Camera, ChevronDown, ChevronUp, Plus } from "lucide-react";
-import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 import { TrendLineChart, type TrendPoint } from "@/shared/ui/charts/trend-line-chart";
 
 import { summarizeMetricTrend } from "../model/progress-aggregator";
@@ -25,9 +23,6 @@ export function MetricTrendSection({
   nutrition,
   onOpenLogModal,
 }: MetricTrendSectionProps) {
-  const t = useTranslations("profile.progress.trend");
-  const locale = useLocale() as AppLocale;
-  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "en-US";
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("weightKg");
   const [showAllRows, setShowAllRows] = useState(false);
 
@@ -40,19 +35,8 @@ export function MetricTrendSection({
 
   const summaryLine = isCalories
     ? nutrition && nutrition.loggedDays > 0
-      ? targetValue > 0
-        ? t("caloriesSummaryGoal", {
-            avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
-            days: nutrition.loggedDays,
-            dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
-            goal: targetValue.toLocaleString(bcp47),
-          })
-        : t("caloriesSummaryNoGoal", {
-            avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
-            days: nutrition.loggedDays,
-            dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
-          })
-      : t("noMealsLast14Days")
+      ? `Avg ${nutrition.avgDailyCalories.toLocaleString("en-US")} kcal/day across ${nutrition.loggedDays} logged ${nutrition.loggedDays === 1 ? "day" : "days"}${targetValue > 0 ? ` (Goal: ${targetValue.toLocaleString("en-US")} kcal)` : ""}.`
+      : "No meals logged in the last 14 days."
     : summarizeMetricTrend(entries, selectedMetric, targetValue);
 
   const rawChartPoints: TrendPoint[] = isCalories
@@ -80,13 +64,13 @@ export function MetricTrendSection({
 
   return (
     <section
-      aria-label={t("sectionAria")}
+      aria-label="Metric trend and check-in history"
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-4"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-            {t("title")}
+            Metric Trend
           </h2>
           <p
             className="text-xs sm:text-[13px] text-neutral-600 mt-0.5 truncate"
@@ -111,7 +95,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            {t("tabWeight")}
+            Weight (kg)
           </button>
           <button
             type="button"
@@ -124,7 +108,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            {t("tabBodyFat")}
+            Body Fat (%)
           </button>
           <button
             type="button"
@@ -137,7 +121,7 @@ export function MetricTrendSection({
                 : "text-neutral-500 hover:text-neutral-800"
             }`}
           >
-            {t("tabCalories")}
+            Calories
           </button>
         </div>
       </div>
@@ -147,19 +131,22 @@ export function MetricTrendSection({
         <TrendLineChart
           ariaLabel={
             isCalories
-              ? t("chartAriaCalories")
+              ? "Daily calorie intake trend over time"
               : selectedMetric === "weightKg"
-                ? t("chartAriaWeight")
-                : t("chartAriaBodyFat")
+                ? "Weight trend over time in kilograms"
+                : "Body fat percentage trend over time"
           }
-          emptyMessage={isCalories ? t("emptyCalories") : t("emptyMetric")}
+          emptyMessage={
+            isCalories
+              ? "No meals logged yet for this period."
+              : "No check-ins logged yet for this metric."
+          }
           height={190}
-          locale={locale}
           points={chartPoints}
           reference={
             targetValue > 0
               ? {
-                  label: t("goalLabel"),
+                  label: "Goal",
                   value: targetValue,
                 }
               : undefined
@@ -173,7 +160,7 @@ export function MetricTrendSection({
       <div className="pt-2 border-t border-neutral-100">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-            {t("historyTitle")}
+            Check-in History
           </h3>
           <button
             type="button"
@@ -181,13 +168,16 @@ export function MetricTrendSection({
             className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-action)] hover:underline cursor-pointer"
           >
             <Plus size={13} />
-            {t("logCheckIn")}
+            Log check-in
           </button>
         </div>
 
         {newestFirst.length === 0 ? (
           <div className="rounded-xl bg-neutral-50 border border-dashed border-neutral-200 p-4 text-center">
-            <p className="text-xs text-neutral-600">{t("emptyHistory")}</p>
+            <p className="text-xs text-neutral-600">
+              No body check-ins recorded yet. Log your first weight or body fat check-in to start
+              your history.
+            </p>
           </div>
         ) : (
           <>
@@ -195,11 +185,11 @@ export function MetricTrendSection({
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
                   <tr className="border-b border-neutral-200 text-neutral-500">
-                    <th className="py-2 pr-3 font-semibold">{t("colDate")}</th>
-                    <th className="py-2 px-2 font-semibold text-right">{t("colWeight")}</th>
-                    <th className="py-2 px-2 font-semibold text-right">{t("colBodyFat")}</th>
-                    <th className="py-2 px-2 font-semibold text-right">{t("colBmi")}</th>
-                    <th className="py-2 pl-2 font-semibold text-right">{t("colPhoto")}</th>
+                    <th className="py-2 pr-3 font-semibold">Date</th>
+                    <th className="py-2 px-2 font-semibold text-right">Weight</th>
+                    <th className="py-2 px-2 font-semibold text-right">Body Fat</th>
+                    <th className="py-2 px-2 font-semibold text-right">BMI</th>
+                    <th className="py-2 pl-2 font-semibold text-right">Photo</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -220,10 +210,10 @@ export function MetricTrendSection({
                       <td className="py-2.5 pl-2 text-right">
                         {row.progressPhotoUrl ? (
                           <span
-                            title={t("photoAttachedTitle")}
+                            title="Progress photo attached"
                             className="inline-flex items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] p-1"
                           >
-                            <Camera size={12} aria-label={t("hasPhotoAria")} />
+                            <Camera size={12} aria-label="Has photo" />
                           </span>
                         ) : (
                           <span className="text-neutral-300">—</span>
@@ -243,11 +233,11 @@ export function MetricTrendSection({
               >
                 {showAllRows ? (
                   <>
-                    {t("showLess")} <ChevronUp size={14} />
+                    Show less <ChevronUp size={14} />
                   </>
                 ) : (
                   <>
-                    {t("showAll", { count: newestFirst.length })} <ChevronDown size={14} />
+                    Show all ({newestFirst.length}) <ChevronDown size={14} />
                   </>
                 )}
               </button>

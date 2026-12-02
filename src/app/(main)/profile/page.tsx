@@ -8,11 +8,9 @@ import { getPublicProfile } from "@/features/social/server/get-public-profile";
 import { ProfileTabbedSkeleton } from "@/features/social/ui/profile-tabbed-skeleton";
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("profile");
+export const metadata = { title: "Profile | FITAI" };
 
 async function ProfileSection() {
   const userId = await getAuthenticatedUserId();
@@ -51,9 +49,7 @@ export default function ProfilePage() {
   return (
     <PageTransition className="w-full">
       <Suspense fallback={<ProfileTabbedSkeleton />}>
-        <ScopedI18nProvider namespaces={["common", "profile", "social"]}>
-          <ProfileSection />
-        </ScopedI18nProvider>
+        <ProfileSection />
       </Suspense>
     </PageTransition>
   );

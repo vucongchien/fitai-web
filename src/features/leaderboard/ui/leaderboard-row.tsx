@@ -1,7 +1,4 @@
-"use client";
-
 import { ArrowUp } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -16,7 +13,6 @@ interface LeaderboardRowProps {
 }
 
 export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: LeaderboardRowProps) {
-  const t = useTranslations("profile.leaderboard");
   const avatarSrc =
     entry.avatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(entry.displayName)}&background=random`;
@@ -72,18 +68,18 @@ export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: Lead
           </span>
           {entry.isCurrentUser && (
             <span className="px-1.5 py-0.2 bg-action text-white text-[9px] font-bold tracking-wider rounded-full shrink-0">
-              {t("you")}
+              YOU
             </span>
           )}
         </div>
         <div className="flex items-center gap-2 mt-0.5">
           <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
-            {t("levelShort", { level: entry.level })}
+            Lv.{entry.level}
           </span>
           {isPromotionZone && (
             <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-full leading-none">
               <ArrowUp className="size-2.5 text-emerald-600" />
-              {t("promotion")}
+              Promotion
             </span>
           )}
         </div>
@@ -118,7 +114,7 @@ export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: Lead
       {href ? (
         <Link
           href={href}
-          aria-label={t("viewProfileAria", { name: entry.displayName, rank: entry.rank })}
+          aria-label={`View profile of ${entry.displayName}, rank ${entry.rank}`}
           className={cn(
             containerClasses,
             "w-full block focus:outline-none focus-visible:ring-2 focus-visible:ring-action",
@@ -128,11 +124,7 @@ export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: Lead
         </Link>
       ) : (
         <div
-          aria-label={t("rankEntryAria", {
-            rank: entry.rank,
-            name: entry.displayName,
-            xp: entry.xp.toLocaleString(),
-          })}
+          aria-label={`Rank ${entry.rank}: ${entry.displayName}, ${entry.xp.toLocaleString()} XP`}
           className={containerClasses}
         >
           {innerContent}

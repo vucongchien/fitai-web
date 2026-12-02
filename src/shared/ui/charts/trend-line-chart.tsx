@@ -6,7 +6,6 @@ import { scalePoint } from "@tanstack/charts-scales/point";
 import { Chart } from "@tanstack/react-charts";
 import { useMemo } from "react";
 
-import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 import { ChartEmpty } from "@/shared/ui/charts/chart-empty";
 
 export interface TrendPoint {
@@ -20,7 +19,6 @@ interface TrendLineChartProps {
   ariaLabel: string;
   emptyMessage?: string;
   height?: number;
-  locale?: AppLocale;
   points: readonly TrendPoint[];
   /** Horizontal target line, drawn behind the series. */
   reference?: { label: string; value: number };
@@ -28,11 +26,14 @@ interface TrendLineChartProps {
   yLabel?: string;
 }
 
+/**
+ * Wraps `@tanstack/react-charts` so the pre-1.0 API stays in one place.
+ * A breaking upgrade lands here, not in the screens.
+ */
 export function TrendLineChart({
   ariaLabel,
   emptyMessage = "No data logged yet.",
   height = 200,
-  locale = "en",
   points,
   reference,
   tone = "action",
@@ -98,9 +99,7 @@ export function TrendLineChart({
           <span className="chart-legend__series">Logged</span>
           <span className="chart-legend__reference">
             {reference.label} ·{" "}
-            <span className="data-value">
-              {reference.value.toLocaleString(LOCALE_METADATA[locale].bcp47)}
-            </span>
+            <span className="data-value">{reference.value.toLocaleString("en-US")}</span>
           </span>
         </figcaption>
       ) : null}

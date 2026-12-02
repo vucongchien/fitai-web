@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -10,10 +9,22 @@ import { FitAiMascotSvg } from "@/shared/ui/fitai-mascot-svg";
 
 type GoalKey = "lose_fat" | "build_muscle" | "get_stronger";
 
-const GOAL_KEYS: readonly GoalKey[] = ["lose_fat", "build_muscle", "get_stronger"];
+const GOAL_DATA: Record<GoalKey, { label: string; mascotLine: string }> = {
+  lose_fat: {
+    label: "Lose Fat",
+    mascotLine: "Let me generate your 4-week fat-loss plan & 1,850 kcal high-protein meals!",
+  },
+  build_muscle: {
+    label: "Build Muscle",
+    mascotLine: "Let me generate your 4-week hypertrophy plan & 2,350 kcal muscle-building meals!",
+  },
+  get_stronger: {
+    label: "Get Stronger",
+    mascotLine: "Let me generate your 4-week strength plan & 2,600 kcal recovery meals!",
+  },
+};
 
 export function TrialConsultSection() {
-  const t = useTranslations("landing");
   const [goal, setGoal] = useState<GoalKey>("build_muscle");
 
   return (
@@ -28,21 +39,17 @@ export function TrialConsultSection() {
             <FitAiMascotSvg className="h-28 w-28" />
             <div className="space-y-2 max-w-xl">
               <h1 className="fl-h2" id="trial-consult-heading">
-                {t("trialConsult.heading")}
+                Ready for your 4-week plan?
               </h1>
               <div className="fl-speech-bubble" aria-live="polite">
-                {t(`trialConsult.goals.${goal}.mascotLine`)}
+                {GOAL_DATA[goal].mascotLine}
               </div>
             </div>
           </div>
 
           <div className="grid gap-3">
-            <div
-              className="fl-seg-group"
-              role="group"
-              aria-label={t("trialConsult.goalGroupAriaLabel")}
-            >
-              {GOAL_KEYS.map((key) => (
+            <div className="fl-seg-group" role="group" aria-label="Consultation goal">
+              {(Object.keys(GOAL_DATA) as GoalKey[]).map((key) => (
                 <button
                   aria-pressed={goal === key}
                   className={cn(
@@ -53,23 +60,17 @@ export function TrialConsultSection() {
                   onClick={() => setGoal(key)}
                   type="button"
                 >
-                  {t(`trialConsult.goals.${key}.label`)}
+                  {GOAL_DATA[key].label}
                 </button>
               ))}
             </div>
 
-            <div className="fl-hero-actions sm:flex-nowrap">
-              <Link
-                className="fl-btn fl-btn-primary fl-duo-btn flex-1 whitespace-nowrap"
-                href="/login"
-              >
-                {t("trialConsult.ctaStart")} <ArrowRight size={16} aria-hidden="true" />
+            <div className="fl-hero-actions">
+              <Link className="fl-btn fl-btn-primary fl-duo-btn" href="/login">
+                Start 4-week trial <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link
-                className="fl-btn fl-btn-secondary fl-duo-btn flex-1 whitespace-nowrap"
-                href="/home"
-              >
-                {t("trialConsult.ctaPreview")}
+              <Link className="fl-btn fl-btn-secondary fl-duo-btn" href="/home">
+                Preview Today
               </Link>
             </div>
           </div>

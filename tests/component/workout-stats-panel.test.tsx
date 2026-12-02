@@ -1,22 +1,11 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactElement } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import enWorkout from "@/../messages/en/workout.json";
 import {
   WorkoutStatsPanel,
   WorkoutMetricHero,
   TrainingVolumeSection,
 } from "@/features/workout-stats/ui/workout-stats-panel";
-
-function renderWithIntl(ui: ReactElement) {
-  return render(
-    <NextIntlClientProvider locale="en" messages={{ workout: enWorkout }}>
-      {ui}
-    </NextIntlClientProvider>,
-  );
-}
 
 afterEach(cleanup);
 
@@ -33,7 +22,7 @@ describe(WorkoutStatsPanel, () => {
   };
 
   it("renders with action tone (blue) and Dumbbell icon for workout stats", () => {
-    const { container } = renderWithIntl(<WorkoutStatsPanel data={mockData} />);
+    const { container } = render(<WorkoutStatsPanel data={mockData} />);
 
     const ring = container.querySelector(".progress-ring");
     expect(ring).toHaveClass("progress-ring--action");
@@ -45,7 +34,7 @@ describe(WorkoutStatsPanel, () => {
   });
 
   it("renders children between WorkoutMetricHero and TrainingVolumeSection", () => {
-    const { container } = renderWithIntl(
+    const { container } = render(
       <WorkoutStatsPanel data={mockData}>
         <div data-testid="week-1-content">Week 1 Sessions</div>
       </WorkoutStatsPanel>,
@@ -77,7 +66,7 @@ describe(WorkoutStatsPanel, () => {
       error: { type: "CONNECTION_ERROR" as const, message: "gRPC error" },
     };
 
-    renderWithIntl(
+    render(
       <WorkoutStatsPanel data={errorData}>
         <div data-testid="week-1-fallback">Week 1 Fallback Content</div>
       </WorkoutStatsPanel>,
@@ -88,12 +77,10 @@ describe(WorkoutStatsPanel, () => {
   });
 
   it("renders standalone WorkoutMetricHero and TrainingVolumeSection cleanly", () => {
-    const { container: heroContainer } = renderWithIntl(<WorkoutMetricHero data={mockData} />);
+    const { container: heroContainer } = render(<WorkoutMetricHero data={mockData} />);
     expect(heroContainer.querySelector(".progress-ring")).not.toBeNull();
 
-    const { container: volumeContainer } = renderWithIntl(
-      <TrainingVolumeSection data={mockData} />,
-    );
+    const { container: volumeContainer } = render(<TrainingVolumeSection data={mockData} />);
     expect(volumeContainer.querySelector(".content-section")).not.toBeNull();
   });
 });

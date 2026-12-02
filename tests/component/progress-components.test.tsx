@@ -1,23 +1,9 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BodyMetricEntry } from "@/features/progress/model/types";
 import { LogMetricsModal } from "@/features/progress/ui/log-metrics-modal";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
-
-import profileMessages from "../../messages/en/profile.json";
-
-function IntlWrapper({ children }: { children: ReactNode }) {
-  return (
-    <NextIntlClientProvider locale="en" messages={{ profile: profileMessages }}>
-      {children}
-    </NextIntlClientProvider>
-  );
-}
-
-const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 const mockRefresh = vi.fn();
 const mockShowToast = vi.fn();
@@ -61,7 +47,7 @@ describe("LogMetricsModal", () => {
   });
 
   it("renders nothing when isOpen is false", () => {
-    renderWithIntl(
+    render(
       <LogMetricsModal
         isOpen={false}
         onClose={vi.fn()}
@@ -76,7 +62,7 @@ describe("LogMetricsModal", () => {
 
   it("closes on Escape key without focusing an input and resets error/input state on reopen", () => {
     const onClose = vi.fn();
-    const { rerender } = renderWithIntl(
+    const { rerender } = render(
       <LogMetricsModal
         isOpen={true}
         onClose={onClose}
@@ -129,7 +115,7 @@ describe("LogMetricsModal", () => {
     );
     const onClose = vi.fn();
 
-    renderWithIntl(
+    render(
       <LogMetricsModal
         isOpen={true}
         onClose={onClose}
@@ -159,7 +145,7 @@ describe("LogMetricsModal", () => {
 
 describe("PhotoComparisonSlider", () => {
   it("renders empty state when photos is empty", () => {
-    renderWithIntl(<PhotoComparisonSlider photos={[]} onOpenLogModal={vi.fn()} />);
+    render(<PhotoComparisonSlider photos={[]} onOpenLogModal={vi.fn()} />);
 
     expect(screen.getByText("No progress photos yet")).toBeInTheDocument();
   });
@@ -184,7 +170,7 @@ describe("PhotoComparisonSlider", () => {
       progressPhotoUrl: "https://example.com/3.jpg",
     });
 
-    const { rerender } = renderWithIntl(
+    const { rerender } = render(
       <PhotoComparisonSlider photos={[photo1, photo2]} onOpenLogModal={vi.fn()} />,
     );
 

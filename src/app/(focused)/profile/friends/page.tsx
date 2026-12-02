@@ -4,11 +4,9 @@ import { Suspense } from "react";
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
-import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const generateMetadata = () => getLocalizedMetadata("friends");
+export const metadata = { title: "Friends | FITAI" };
 
 async function FriendsContent() {
   const userId = await getAuthenticatedUserId();
@@ -48,9 +46,7 @@ export default function ProfileFriendsPage() {
   return (
     <PageTransition>
       <Suspense fallback={<FriendsSkeleton />}>
-        <ScopedI18nProvider namespaces={["common", "profile"]}>
-          <FriendsContent />
-        </ScopedI18nProvider>
+        <FriendsContent />
       </Suspense>
     </PageTransition>
   );

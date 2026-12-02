@@ -1,7 +1,6 @@
 "use client";
 
 import { CheckCircle, Eye, EyeOff, Pencil } from "lucide-react";
-import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { useForgotPasswordFlow } from "@/features/auth/model/use-forgot-password-flow";
@@ -14,7 +13,6 @@ interface ForgotPasswordFormProps {
 }
 
 export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
-  const t = useTranslations("auth");
   const {
     step,
     identifier,
@@ -48,9 +46,9 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
       <div className="auth-otp-screen">
         <div className="auth-otp-header">
           <h2 id="sign-in-title">
-            {identifierType === "email" ? t("otp.checkEmail") : t("otp.checkPhone")}
+            {identifierType === "email" ? "Check your email" : "Check your phone"}
           </h2>
-          <p className="auth-step-instruction">{t("otp.instruction")}</p>
+          <p className="auth-step-instruction">Enter the 6-digit code sent to</p>
           <div className="auth-recipient-center">
             <div className="auth-recipient-row">
               {mailTargetUrl ? (
@@ -59,7 +57,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
                   href={mailTargetUrl}
                   rel="noopener noreferrer"
                   target="_blank"
-                  title={t("common.openInbox")}
+                  title="Open inbox in new tab"
                 >
                   <span>{maskedIdentifier}</span>
                 </a>
@@ -69,11 +67,11 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
                 </span>
               )}
               <button
-                aria-label={t("common.changeIdentifier")}
+                aria-label="Change phone or email"
                 className="auth-inline-change-btn"
                 disabled={isPending}
                 onClick={goToIdentifierStep}
-                title={t("common.changeIdentifier")}
+                title="Change phone or email"
                 type="button"
               >
                 <Pencil aria-hidden="true" size={13} />
@@ -92,7 +90,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
 
         <div className="auth-otp-footer">
           <button className="auth-switch-link" onClick={() => onBackToLogin()} type="button">
-            {t("common.backToLogin")}
+            ← Back to login
           </button>
         </div>
       </div>
@@ -116,7 +114,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
   return (
     <div className="auth-step-register-verify">
       <div className="login-form-header">
-        <h2 id="sign-in-title">{t("forgotPassword.title")}</h2>
+        <h2 id="sign-in-title">Reset password</h2>
       </div>
 
       {errorMessage && (
@@ -127,7 +125,7 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="forgot-identifier">
-          {t("common.emailOrPhone")}
+          Email or phone
         </label>
         <input
           autoComplete="username"
@@ -143,12 +141,14 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
               handleSendOtp();
             }
           }}
-          placeholder={t("common.emailOrPhonePlaceholder")}
+          placeholder="name@example.com or 09..."
           type="text"
           value={identifier}
         />
         {identifier && !isIdentifierValid && (
-          <p className="auth-field-hint auth-field-hint--error">{t("common.invalidIdentifier")}</p>
+          <p className="auth-field-hint auth-field-hint--error">
+            Please enter a valid email or 10-digit phone number.
+          </p>
         )}
 
         <Button
@@ -159,12 +159,12 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
           size="large"
           type="button"
         >
-          {t("common.sendVerificationCode")}
+          Send verification code
         </Button>
 
         <div className="auth-switch-footer">
           <button className="auth-switch-link" onClick={() => onBackToLogin()} type="button">
-            {t("common.backToLogin")}
+            ← Back to login
           </button>
         </div>
       </div>
@@ -189,7 +189,6 @@ function NewPasswordStep({
   onSubmit: (newPassword: string, confirmPassword: string) => Promise<void>;
   setErrorMessage: (msg: string | null) => void;
 }) {
-  const t = useTranslations("auth");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNew, setShowNew] = useState(false);
@@ -206,10 +205,12 @@ function NewPasswordStep({
   return (
     <div className="auth-step-register-verify">
       <div className="login-form-header">
-        <h2 id="sign-in-title">{t("forgotPassword.setNewTitle")}</h2>
+        <h2 id="sign-in-title">Set new password</h2>
       </div>
 
-      <p className="auth-step-instruction">{t("forgotPassword.setNewInstruction")}</p>
+      <p className="auth-step-instruction">
+        Create a new password for your account. Must be at least 8 characters.
+      </p>
 
       {errorMessage && (
         <div className="auth-alert auth-alert--error" role="alert">
@@ -221,7 +222,7 @@ function NewPasswordStep({
               style={{ marginTop: "0.5rem", display: "block" }}
               type="button"
             >
-              {t("forgotPassword.startOver")}
+              Start over →
             </button>
           )}
         </div>
@@ -230,7 +231,7 @@ function NewPasswordStep({
       <form className="auth-form-body" onSubmit={handleSubmit}>
         <div className="auth-field">
           <label className="auth-label" htmlFor="new-password">
-            {t("forgotPassword.newPassword")}
+            New password
           </label>
           <div className="auth-input-wrapper">
             <input
@@ -253,7 +254,7 @@ function NewPasswordStep({
               value={newPassword}
             />
             <button
-              aria-label={showNew ? t("common.hidePassword") : t("common.showPassword")}
+              aria-label={showNew ? "Hide password" : "Show password"}
               className="auth-input-adornment"
               onClick={() => setShowNew(!showNew)}
               type="button"
@@ -263,14 +264,14 @@ function NewPasswordStep({
           </div>
           {newPassword && newPassword.length < 8 && (
             <p className="auth-field-hint auth-field-hint--error">
-              {t("forgotPassword.passwordMinLength")}
+              Password must be at least 8 characters.
             </p>
           )}
         </div>
 
         <div className="auth-field">
           <label className="auth-label" htmlFor="confirm-password">
-            {t("forgotPassword.confirmPassword")}
+            Confirm password
           </label>
           <div className="auth-input-wrapper">
             <input
@@ -288,7 +289,7 @@ function NewPasswordStep({
               value={confirmPassword}
             />
             <button
-              aria-label={showConfirm ? t("common.hidePassword") : t("common.showPassword")}
+              aria-label={showConfirm ? "Hide password" : "Show password"}
               className="auth-input-adornment"
               onClick={() => setShowConfirm(!showConfirm)}
               type="button"
@@ -297,9 +298,7 @@ function NewPasswordStep({
             </button>
           </div>
           {confirmPassword && newPassword !== confirmPassword && (
-            <p className="auth-field-hint auth-field-hint--error">
-              {t("forgotPassword.passwordsMismatch")}
-            </p>
+            <p className="auth-field-hint auth-field-hint--error">Passwords do not match.</p>
           )}
         </div>
 
@@ -311,13 +310,13 @@ function NewPasswordStep({
             size="large"
             type="submit"
           >
-            {t("forgotPassword.submit")}
+            Reset password
           </Button>
         </div>
 
         <div className="auth-switch-footer">
           <button className="auth-switch-link" onClick={onBackToLogin} type="button">
-            {t("common.backToLogin")}
+            ← Back to login
           </button>
         </div>
       </form>
@@ -326,7 +325,6 @@ function NewPasswordStep({
 }
 
 function SuccessScreen({ onBackToLogin }: { onBackToLogin: () => void }) {
-  const t = useTranslations("auth");
   const { remainingSeconds } = useOtpCountdown(3);
   const redirectTriggeredRef = useRef(false);
 
@@ -342,16 +340,13 @@ function SuccessScreen({ onBackToLogin }: { onBackToLogin: () => void }) {
       <div className="auth-success-icon">
         <CheckCircle size={48} strokeWidth={1.5} />
       </div>
-      <h2 id="sign-in-title">{t("forgotPassword.successTitle")}</h2>
-      <p className="auth-step-instruction">{t("forgotPassword.successInstruction")}</p>
+      <h2 id="sign-in-title">Password reset successful</h2>
+      <p className="auth-step-instruction">You can now sign in with your new password.</p>
       <p className="auth-success-countdown">
-        {t.rich("forgotPassword.redirectCountdown", {
-          seconds: remainingSeconds,
-          strong: (chunks) => <strong>{chunks}</strong>,
-        })}
+        Redirecting to login in <strong>{remainingSeconds}s</strong>...
       </p>
       <button className="auth-switch-link" onClick={onBackToLogin} type="button">
-        {t("forgotPassword.backToLoginNow")}
+        Back to login now
       </button>
     </div>
   );

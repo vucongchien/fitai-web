@@ -1,7 +1,6 @@
 "use client";
 
 import { BadgeCheck, MoreHorizontal } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -26,22 +25,21 @@ interface Props {
   currentUserAvatarUrl?: string;
 }
 
+function timeAgo(iso: string): string {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h`;
+  return `${Math.floor(hrs / 24)}d`;
+}
+
 export function FeedCard({ item, currentUserId, currentUserName, currentUserAvatarUrl }: Props) {
-  const t = useTranslations("social");
   const router = useRouter();
   const preloadedRef = useRef(false);
   const cachedItem = useCachedFeedItem(item.id);
   const effectiveItem = cachedItem ?? item;
-
-  function formatTimeAgo(iso: string): string {
-    const diff = Date.now() - new Date(iso).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return t("feed.timeJustNow");
-    if (mins < 60) return t("feed.timeMinutes", { count: mins });
-    const hrs = Math.floor(mins / 60);
-    if (hrs < 24) return t("feed.timeHours", { count: hrs });
-    return t("feed.timeDays", { count: Math.floor(hrs / 24) });
-  }
 
   const avatarSrc =
     effectiveItem.authorAvatarUrl ||
@@ -82,7 +80,7 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
       <div className="relative flex-shrink-0 self-start">
         <Link
           href={`/community/users/${item.userId}`}
-          aria-label={t("feed.profileAria", { name: item.authorName })}
+          aria-label={`${item.authorName}'s profile`}
           className="block active:scale-95 transition-transform"
         >
           <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
@@ -120,23 +118,23 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
             {sponsored ? (
               <>
                 <BadgeCheck
-                  aria-label={t("feed.verifiedPartner")}
+                  aria-label="Verified partner"
                   className="sponsored-post__badge"
                   role="img"
                   size={15}
                 />
-                <span className="sponsored-post__label">{t("feed.sponsored")}</span>
+                <span className="sponsored-post__label">Sponsored</span>
               </>
             ) : (
               <span className="text-xs text-neutral-400 font-normal select-none">
-                {formatTimeAgo(item.createdAt)}
+                {timeAgo(item.createdAt)}
               </span>
             )}
           </div>
 
           <button
             type="button"
-            aria-label={t("feed.moreOptions")}
+            aria-label="More options"
             className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all -mr-1 cursor-pointer"
           >
             <MoreHorizontal size={16} />

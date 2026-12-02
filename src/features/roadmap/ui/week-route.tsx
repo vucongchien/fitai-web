@@ -1,7 +1,4 @@
-"use client";
-
 import { Check, ChevronRight, Moon, Play, SkipForward } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { SessionSummary } from "@/features/roadmap/model/roadmap-page.types";
@@ -12,6 +9,15 @@ interface WeekRouteProps {
   morphNextSession?: boolean;
   sessions: SessionSummary[];
 }
+
+const statusLabel = {
+  complete: "Completed",
+  next: "Next session",
+  planned: "Planned",
+  rest: "Recovery",
+  skipped: "Skipped",
+  stopped: "Stopped",
+} as const;
 
 function StatusIcon({ status }: { status: SessionSummary["status"] }) {
   if (status === "complete") {
@@ -30,17 +36,6 @@ function StatusIcon({ status }: { status: SessionSummary["status"] }) {
 }
 
 export function WeekRoute({ sessions }: WeekRouteProps) {
-  const t = useTranslations("workout");
-
-  const statusLabel = {
-    complete: t("weekRoute.status.complete"),
-    next: t("weekRoute.status.next"),
-    planned: t("weekRoute.status.planned"),
-    rest: t("weekRoute.status.rest"),
-    skipped: t("weekRoute.status.skipped"),
-    stopped: t("weekRoute.status.stopped"),
-  } as const;
-
   return (
     <ol className="week-route">
       {sessions.map((session) => {
@@ -58,7 +53,7 @@ export function WeekRoute({ sessions }: WeekRouteProps) {
                 {session.title}
                 {session.isRecovery && (
                   <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
-                    {t("weekRoute.recoveryBadge")}
+                    Recovery
                   </span>
                 )}
               </strong>
@@ -86,7 +81,7 @@ export function WeekRoute({ sessions }: WeekRouteProps) {
               <div className="week-route__row">{content}</div>
             ) : (
               <Link
-                aria-label={t("weekRoute.viewSessionAria", { title: session.title })}
+                aria-label={`View ${session.title}`}
                 className="week-route__row"
                 href={`/roadmap/${session.id}`}
                 transitionTypes={NAV_FORWARD}

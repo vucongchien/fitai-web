@@ -1,18 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
-
-import enAuth from "../../messages/en/auth.json";
-
-function renderAuthPanel() {
-  return render(
-    <NextIntlClientProvider locale="en" messages={{ auth: enAuth }}>
-      <AuthPanel />
-    </NextIntlClientProvider>,
-  );
-}
 
 // Mock router and actions
 vi.mock("next/navigation", () => ({
@@ -40,13 +29,13 @@ describe("AuthPanel component", () => {
   });
 
   it("renders with 'Log in' title initially", () => {
-    renderAuthPanel();
+    render(<AuthPanel />);
     const title = screen.getByRole("heading", { level: 2 });
     expect(title).toHaveTextContent("Log in");
   });
 
   it("switches title to 'Create your account' when clicking register switch link", () => {
-    renderAuthPanel();
+    render(<AuthPanel />);
     const registerLink = screen.getByRole("button", { name: /Create your account/i });
     fireEvent.click(registerLink);
 
@@ -55,7 +44,7 @@ describe("AuthPanel component", () => {
   });
 
   it("switches title back to 'Log in' when switching back from register", () => {
-    renderAuthPanel();
+    render(<AuthPanel />);
     // Switch to register
     fireEvent.click(screen.getByRole("button", { name: /Create your account/i }));
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Create your account");
@@ -72,7 +61,7 @@ describe("AuthPanel component", () => {
       data: { otpToken: "dummy-token", expiresInSeconds: 60 },
     });
 
-    renderAuthPanel();
+    render(<AuthPanel />);
     fireEvent.click(screen.getByRole("button", { name: /Create your account/i }));
 
     const input = screen.getByLabelText(/Email or phone/i);
@@ -96,7 +85,7 @@ describe("AuthPanel component", () => {
       data: { otpToken: "dummy-token", expiresInSeconds: 60 },
     });
 
-    renderAuthPanel();
+    render(<AuthPanel />);
     fireEvent.click(screen.getByRole("button", { name: /Create your account/i }));
 
     const input = screen.getByLabelText(/Email or phone/i);
@@ -121,7 +110,7 @@ describe("AuthPanel component", () => {
   });
 
   it("switches to 'Reset password' when clicking 'Forgot password?'", () => {
-    renderAuthPanel();
+    render(<AuthPanel />);
     const forgotLink = screen.getByRole("button", { name: /Forgot password\?/i });
     fireEvent.click(forgotLink);
 
@@ -129,7 +118,7 @@ describe("AuthPanel component", () => {
   });
 
   it("switches back to 'Log in' from forgot password when clicking 'Back to login'", () => {
-    renderAuthPanel();
+    render(<AuthPanel />);
     fireEvent.click(screen.getByRole("button", { name: /Forgot password\?/i }));
     expect(screen.getByRole("heading", { level: 2, name: /Reset password/i })).toBeInTheDocument();
 
@@ -144,7 +133,7 @@ describe("AuthPanel component", () => {
       data: { otpToken: "reset-dummy-token", expiresInSeconds: 60 },
     });
 
-    renderAuthPanel();
+    render(<AuthPanel />);
     fireEvent.click(screen.getByRole("button", { name: /Forgot password\?/i }));
 
     const input = screen.getByLabelText(/Email or phone/i);

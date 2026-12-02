@@ -1,7 +1,6 @@
 "use client";
 
 import { User } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -13,7 +12,6 @@ import { PageHeader } from "@/shared/ui/page-header";
 import type { ProfileViewModel } from "../model/profile.types";
 import { ChangePasswordModal } from "./change-password-modal";
 import { EditIdentityModal } from "./edit-identity-modal";
-import { LanguageSwitcherRow } from "./language-switcher-row";
 import type { ModalType } from "./profile-details-modal";
 import { ProfileDetailsModal } from "./profile-details-modal";
 import { SettingsRow } from "./settings-row";
@@ -24,25 +22,10 @@ interface ProfileSettingsViewProps {
   onSaveProfile?: (updated: Partial<ProfileViewModel>) => void;
 }
 
-interface BodySummaryLabels {
-  weightNotSet: string;
-  heightNotSet: string;
-}
-
-const DEFAULT_BODY_SUMMARY_LABELS: BodySummaryLabels = {
-  weightNotSet: "Weight not set",
-  heightNotSet: "Height not set",
-};
-
-/** "72 kg • 180 cm • BMI 22.2"; unset measurements read fallback labels and hide the BMI. */
-export function bodySummary(
-  weightKg: number,
-  heightCm: number,
-  bmi: number,
-  labels: BodySummaryLabels = DEFAULT_BODY_SUMMARY_LABELS,
-): string {
-  const weight = weightKg > 0 ? `${weightKg} kg` : labels.weightNotSet;
-  const height = heightCm > 0 ? `${heightCm} cm` : labels.heightNotSet;
+/** "72 kg • 180 cm • BMI 22.2"; unset measurements read "Not set" and hide the BMI. */
+export function bodySummary(weightKg: number, heightCm: number, bmi: number): string {
+  const weight = weightKg > 0 ? `${weightKg} kg` : "Weight not set";
+  const height = heightCm > 0 ? `${heightCm} cm` : "Height not set";
   return weightKg > 0 && heightCm > 0 && bmi > 0
     ? `${weight} • ${height} • BMI ${bmi}`
     : `${weight} • ${height}`;
@@ -53,8 +36,6 @@ export function ProfileSettingsView({
   initialNotificationSettings = null,
   onSaveProfile,
 }: ProfileSettingsViewProps) {
-  const t = useTranslations("settings");
-  const tTaxonomy = useTranslations("common.taxonomy");
   const [profile, setProfile] = useState<ProfileViewModel>(initialProfile);
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false);
@@ -103,25 +84,25 @@ export function ProfileSettingsView({
 
   return (
     <div className="min-h-screen bg-white pb-20">
-      <PageHeader title={t("title")} fallbackHref="/profile" />
+      <PageHeader title="Settings" fallbackHref="/profile" />
 
       {/* Main Settings Container */}
       <main className="max-w-[560px] mx-auto px-4 pt-4 space-y-6">
         {/* Group 0: Public Profile */}
         <section className="space-y-2">
           <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-            {t("sections.publicProfile")}
+            Public Profile
           </h2>
           <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
             <SettingsRow
-              label={t("rows.nameAvatar.label")}
-              value={profile.user.name || t("rows.nameAvatar.placeholder")}
+              label="Name & Avatar"
+              value={profile.user.name || "Set display name & avatar"}
               icon={
                 profile.user.avatarUrl ? (
                   <span className="relative block h-9 w-9 overflow-hidden rounded-full">
                     <Image
                       src={profile.user.avatarUrl}
-                      alt={profile.user.name || t("rows.nameAvatar.avatarAlt")}
+                      alt={profile.user.name || "User avatar"}
                       fill
                       sizes="36px"
                       unoptimized
@@ -140,49 +121,41 @@ export function ProfileSettingsView({
         {/* Group 1: Training & Health Profile */}
         <section className="space-y-2">
           <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-            {t("sections.trainingHealth")}
+            Training & Health Profile
           </h2>
           <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
             <SettingsRow
-              label={t("rows.personalInfo.label")}
-              value={`${profile.user.gender || t("rows.personalInfo.notSpecified")} • ${t("rows.personalInfo.coachSuffix", { style: profile.settings.coachStyle || "Scientific" })}`}
+              label="Personal Info"
+              value={`${profile.user.gender || "Not specified"} • ${profile.settings.coachStyle || "Scientific"} Coach`}
               onClick={() => setActiveModal("PERSONAL_INFO")}
             />
             <SettingsRow
-              label={t("rows.bodyMetrics.label")}
+              label="Body Metrics"
               value={bodySummary(
                 profile.highlights.currentWeightKg,
                 profile.healthMetrics.heightCm,
                 profile.healthMetrics.bmi,
-                {
-                  weightNotSet: t("rows.bodyMetrics.weightNotSet"),
-                  heightNotSet: t("rows.bodyMetrics.heightNotSet"),
-                },
               )}
               onClick={() => setActiveModal("BODY_METRICS")}
             />
             <SettingsRow
-              label={t("rows.trainingGoals.label")}
-              value={`${profile.healthMetrics.goals.join(", ") || t("rows.trainingGoals.defaultGoal")} • ${profile.user.experienceLevel}`}
+              label="Training Goals"
+              value={`${profile.healthMetrics.goals.join(", ") || "General Fitness"} • ${profile.user.experienceLevel}`}
               onClick={() => setActiveModal("GOALS")}
             />
             <SettingsRow
-              label={t("rows.equipment.label")}
+              label="Available Equipment"
               value={
-                profile.settings.availableEquipment
-                  .map((eq) =>
-                    equipmentLabel(eq, (code) => (tTaxonomy.has(code) ? tTaxonomy(code) : code)),
-                  )
-                  .join(", ") || t("rows.equipment.notSet")
+                profile.settings.availableEquipment.map(equipmentLabel).join(", ") || "Not set"
               }
               onClick={() => setActiveModal("EQUIPMENT")}
             />
             <SettingsRow
-              label={t("rows.injury.label")}
+              label="Injury Management"
               value={
                 activeInjuriesCount > 0
-                  ? t("rows.injury.activeCount", { count: activeInjuriesCount })
-                  : t("rows.injury.allClear")
+                  ? `${activeInjuriesCount} active injuries reported`
+                  : "All clear (No active injuries)"
               }
               onClick={() => setActiveModal("INJURY_HISTORY")}
             />
@@ -192,13 +165,12 @@ export function ProfileSettingsView({
         {/* Group 2: Preferences & Membership */}
         <section className="space-y-2">
           <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-            {t("sections.preferencesMembership")}
+            Preferences & Membership
           </h2>
           <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
-            <LanguageSwitcherRow />
             <SettingsRow
-              label={t("rows.membership.label")}
-              value={t("rows.membership.value")}
+              label="Membership Plan"
+              value="Choose or upgrade your plan"
               href="/pricing"
             />
           </div>
@@ -209,12 +181,12 @@ export function ProfileSettingsView({
         {/* Group 3: Account & Security */}
         <section className="space-y-2">
           <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-            {t("sections.accountSecurity")}
+            Account & Security
           </h2>
           <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
             <SettingsRow
-              label={t("rows.changePassword.label")}
-              value={t("rows.changePassword.value")}
+              label="Change Password"
+              value="Update your account password"
               onClick={() => setIsPasswordModalOpen(true)}
             />
           </div>
@@ -222,13 +194,11 @@ export function ProfileSettingsView({
 
         {/* Group 4: Support & Feedback */}
         <section className="space-y-2">
-          <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-            {t("sections.support")}
-          </h2>
+          <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">Support</h2>
           <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden">
             <SettingsRow
-              label={t("rows.feedback.label")}
-              value={t("rows.feedback.value")}
+              label="Send Feedback & Help"
+              value="Report bugs or suggest improvements"
               onClick={() => setActiveModal("FEEDBACK")}
             />
           </div>
@@ -242,7 +212,7 @@ export function ProfileSettingsView({
             disabled={isLoggingOut}
             className="w-full h-12 rounded-2xl !border-2 !border-solid !border-neutral-200 bg-neutral-100/60 text-[15px] font-bold text-sky-500 hover:bg-neutral-100 hover:text-sky-600 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center uppercase tracking-wider disabled:opacity-50"
           >
-            {isLoggingOut ? t("logout.pending") : t("logout.idle")}
+            {isLoggingOut ? "Logging out..." : "LOG OUT"}
           </button>
         </div>
       </main>

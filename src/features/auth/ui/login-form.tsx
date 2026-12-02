@@ -1,7 +1,6 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
-import { useTranslations } from "next-intl";
 
 import { useLoginFlow } from "@/features/auth/model/use-login-flow";
 import { FacebookMark, GoogleMark } from "@/features/auth/ui/provider-marks";
@@ -19,7 +18,6 @@ export function LoginForm({
   onForgotPassword,
   onSwitchToRegister,
 }: LoginFormProps) {
-  const t = useTranslations("auth");
   const {
     identifier,
     setIdentifier,
@@ -40,7 +38,7 @@ export function LoginForm({
   return (
     <div className="login-form-container">
       <div className="login-form-header">
-        <h2 id="sign-in-title">{t("login.title")}</h2>
+        <h2 id="sign-in-title">Log in</h2>
       </div>
 
       {errorMessage ? (
@@ -60,7 +58,7 @@ export function LoginForm({
           <span aria-hidden="true" className="auth-provider-icon">
             <GoogleMark />
           </span>
-          <span>{t("common.continueWithGoogle")}</span>
+          <span>Continue with Google</span>
         </button>
 
         <button
@@ -73,20 +71,20 @@ export function LoginForm({
           <span aria-hidden="true" className="auth-provider-icon">
             <FacebookMark />
           </span>
-          <span>{t("common.continueWithFacebook")}</span>
+          <span>Continue with Facebook</span>
         </button>
       </div>
 
       <div className="auth-divider">
         <span className="auth-divider__line" />
-        <span className="auth-divider__text">{t("common.or")}</span>
+        <span className="auth-divider__text">OR</span>
         <span className="auth-divider__line" />
       </div>
 
       <form className="auth-form-body" onSubmit={handlePasswordSubmit}>
         <div className="auth-field">
           <label className="auth-label" htmlFor="login-identifier">
-            {t("common.emailOrPhone")}
+            Email or phone
           </label>
           <input
             autoComplete="username"
@@ -98,7 +96,7 @@ export function LoginForm({
               setIdentifier(e.target.value);
               setErrorMessage(null);
             }}
-            placeholder={t("common.emailOrPhonePlaceholder")}
+            placeholder="name@example.com or 09..."
             type="text"
             value={identifier}
           />
@@ -107,10 +105,10 @@ export function LoginForm({
         <div className="auth-field">
           <div className="auth-label-row">
             <label className="auth-label" htmlFor="login-password">
-              {t("common.password")}
+              Password
             </label>
             <button className="auth-forgot-link" onClick={onForgotPassword} type="button">
-              {t("login.forgotPassword")}
+              Forgot password?
             </button>
           </div>
           <div className="auth-input-wrapper">
@@ -129,7 +127,7 @@ export function LoginForm({
               value={password}
             />
             <button
-              aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
+              aria-label={showPassword ? "Hide password" : "Show password"}
               className="auth-input-adornment"
               onClick={() => setShowPassword(!showPassword)}
               type="button"
@@ -145,33 +143,33 @@ export function LoginForm({
             disabled={isPending}
             type="submit"
           >
-            {isPending ? t("login.submitting") : t("login.submit")}
+            {isPending ? "Logging in..." : "Log in"}
           </button>
         </div>
 
         <div className="auth-switch-footer">
-          <span>{t("login.noAccount")}</span>
+          <span>Don&apos;t have an account?</span>
           <button className="auth-switch-link" onClick={onSwitchToRegister} type="button">
-            {t("login.createAccountLink")}
+            Create your account
           </button>
         </div>
 
         {isDev && (
           <div className="auth-dev-strip">
-            <span className="auth-dev-label">{t("dev.bypassLabel")}</span>
+            <span className="auth-dev-label">DEV BYPASS:</span>
             <button
               className="auth-dev-chip"
               onClick={() => window.location.assign("/api/auth/dev-login?target=new")}
               type="button"
             >
-              {t("dev.newUserOnboarding")}
+              ⚡ New User (/onboarding)
             </button>
             <button
               className="auth-dev-chip"
               onClick={() => window.location.assign("/api/auth/dev-login?target=existing")}
               type="button"
             >
-              {t("dev.existingUserHome")}
+              ⚡ Existing User (/home)
             </button>
           </div>
         )}

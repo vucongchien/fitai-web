@@ -1,7 +1,6 @@
 "use client";
 
 import { ArrowLeft, Search } from "lucide-react";
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,20 +11,19 @@ import { NAV_BACK } from "@/shared/ui/transition-types";
 
 export function AppHeader() {
   const pathname = usePathname();
-  const t = useTranslations("common.header");
 
   let backDestination: { href: string; label: string } | null = null;
 
   if (pathname?.startsWith("/nutrition/") && pathname !== "/nutrition") {
-    backDestination = { href: "/nutrition", label: t("nutrition") };
+    backDestination = { href: "/nutrition", label: "Nutrition" };
   } else if (pathname?.startsWith("/challenge/") && pathname !== "/challenge") {
-    backDestination = { href: "/challenge", label: t("soloChallenge") };
+    backDestination = { href: "/challenge", label: "Solo Challenge" };
   } else if (
     (pathname?.startsWith("/roadmap/") && pathname !== "/roadmap") ||
     pathname === "/schedule" ||
     pathname?.startsWith("/schedule/")
   ) {
-    backDestination = { href: "/roadmap", label: t("roadmap") };
+    backDestination = { href: "/roadmap", label: "Roadmap" };
   }
 
   return (
@@ -35,7 +33,7 @@ export function AppHeader() {
     >
       {backDestination ? (
         <Link
-          aria-label={t("backTo", { destination: backDestination.label })}
+          aria-label={`Back to ${backDestination.label}`}
           className="app-header__back"
           href={backDestination.href}
           transitionTypes={NAV_BACK}
@@ -53,7 +51,7 @@ export function AppHeader() {
           pathname === "/community" ? (
             <Link
               href="/community?search=posts"
-              aria-label={t("searchPosts")}
+              aria-label="Search posts"
               className="header-actions__button"
             >
               <Search aria-hidden="true" size={18} strokeWidth={2} />
