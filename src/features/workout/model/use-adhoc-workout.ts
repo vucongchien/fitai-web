@@ -4,6 +4,7 @@ import type { DragEndEvent } from "@dnd-kit/core";
 import { KeyboardSensor, PointerSensor, TouchSensor, useSensor, useSensors } from "@dnd-kit/core";
 import { arrayMove, sortableKeyboardCoordinates } from "@dnd-kit/sortable";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useState, useSyncExternalStore, useTransition } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -22,6 +23,7 @@ interface UseAdhocWorkoutOptions {
 export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const t = useTranslations("live");
   const { showToast } = useToast();
 
   const mounted = useSyncExternalStore(
@@ -41,7 +43,7 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
     if (hasUrlParam) {
       const matched: ExerciseResult = {
         id: targetExerciseId || `ex-${Date.now()}`,
-        name: targetName || "Selected Movement",
+        name: targetName || t("adhoc.toasts.selectedMovementFallback"),
         equipment: Equipment.UNSPECIFIED,
         isWeighted: true,
         prescription: targetPrescription || "3 × 10",
@@ -109,12 +111,11 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
 
         const itemToDelete = prev[index]!;
 
-        // Gọi Global Toast System để hiển thị Toast & nút Undo
         showToast({
-          message: `Removed "${itemToDelete.name}"`,
+          message: t("adhoc.toasts.removed", { name: itemToDelete.name }),
           type: "info",
           action: {
-            label: "Undo",
+            label: t("adhoc.toasts.undo"),
             onClick: () => {
               setExerciseList((currentList) => {
                 const restored = [...currentList];
@@ -128,7 +129,7 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
         return prev.filter((item) => item.id !== id);
       });
     },
-    [showToast],
+    [setExerciseList, showToast, t],
   );
 
   const handleAddExercise = useCallback((exercise: ExerciseResult) => {
@@ -151,18 +152,18 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
       showToast({
         message:
           mode === "replace"
-            ? `Applied AI workout (${newExercises.length} movements)`
-            : `Added ${newExercises.length} AI movements`,
+            ? t("adhoc.toasts.appliedReplace", { count: newExercises.length })
+            : t("adhoc.toasts.appliedAppend", { count: newExercises.length }),
         type: "success",
         action: {
-          label: "Undo",
+          label: t("adhoc.toasts.undo"),
           onClick: () => {
             setExerciseList(previousList);
           },
         },
       });
     },
-    [exerciseList, showToast],
+    [exerciseList, setExerciseList, showToast, t],
   );
 
   const handleSaveEdit = useCallback(
@@ -193,7 +194,7 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
   const handleBeginSession = useCallback(() => {
     if (exerciseList.length === 0) {
       showToast({
-        message: "Please select at least 1 exercise before starting the workout session.",
+        message: t("adhoc.toasts.selectAtLeastOne"),
         type: "error",
       });
       return;
@@ -210,10 +211,10 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
         }
         router.push(`/workouts/live/${result.sessionId}`);
       } catch {
-        showToast({ message: "Failed to start session. Please try again.", type: "error" });
+        showToast({ message: t("adhoc.toasts.startFailed"), type: "error" });
       }
     });
-  }, [exerciseList, router, showToast]);
+  }, [exerciseList, router, showToast, t]);
 
   return {
     mounted,

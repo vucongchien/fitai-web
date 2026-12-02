@@ -1,9 +1,10 @@
 "use client";
 
 import { Camera, ChevronDown, ChevronUp, Plus } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 import { TrendLineChart, type TrendPoint } from "@/shared/ui/charts/trend-line-chart";
 
 import { summarizeMetricTrend } from "../model/progress-aggregator";
@@ -25,6 +26,8 @@ export function MetricTrendSection({
   onOpenLogModal,
 }: MetricTrendSectionProps) {
   const t = useTranslations("profile.progress.trend");
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "en-US";
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>("weightKg");
   const [showAllRows, setShowAllRows] = useState(false);
 
@@ -39,13 +42,13 @@ export function MetricTrendSection({
     ? nutrition && nutrition.loggedDays > 0
       ? targetValue > 0
         ? t("caloriesSummaryGoal", {
-            avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
+            avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
             days: nutrition.loggedDays,
             dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
-            goal: targetValue.toLocaleString("en-US"),
+            goal: targetValue.toLocaleString(bcp47),
           })
         : t("caloriesSummaryNoGoal", {
-            avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
+            avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
             days: nutrition.loggedDays,
             dayUnit: nutrition.loggedDays === 1 ? t("daySingular") : t("dayPlural"),
           })
@@ -151,6 +154,7 @@ export function MetricTrendSection({
           }
           emptyMessage={isCalories ? t("emptyCalories") : t("emptyMetric")}
           height={190}
+          locale={locale}
           points={chartPoints}
           reference={
             targetValue > 0

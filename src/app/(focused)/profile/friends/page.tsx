@@ -5,9 +5,10 @@ import { getUserGamificationOverview } from "@/features/gamification/server/get-
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Friends | FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("friends");
 
 async function FriendsContent() {
   const userId = await getAuthenticatedUserId();

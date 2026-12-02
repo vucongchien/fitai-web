@@ -7,6 +7,7 @@ import { formatWorkoutTimesToProto } from "@/features/onboarding/domain/workout-
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import { getRequestLocale } from "@/shared/i18n/server";
 
 import type { InjuryDraft } from "../model/injury";
 import { toInjuryInput } from "../model/injury";
@@ -28,8 +29,8 @@ export async function updateProfileServerAction(
   timeZone = "",
 ): Promise<{ success: boolean; message: string }> {
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     // 1. Fetch current profile state để merge an toàn
@@ -92,6 +93,7 @@ export async function updateProfileServerAction(
       targetBodyFatPercent,
       bodyFatPercent,
       timezone: timeZone,
+      preferredLocale: locale,
     });
 
     if (res.success) {
@@ -113,8 +115,8 @@ export async function logBodyMetricsServerAction(metrics: {
   progressPhotoUrl?: string;
 }): Promise<{ success: boolean; logId?: string; message?: string }> {
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     const res = await client.logPeriodicMetrics({
@@ -147,8 +149,8 @@ export async function reportInjuryServerAction(
     return { success: false, message: "Choose the painful area first." };
   }
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     const res = await client.reportInjury(input);
@@ -192,8 +194,8 @@ export async function createProfileImageUploadServerAction(input: {
   }
 
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     const res = await client.createProfileImageUpload({ fileName, contentType });
@@ -233,8 +235,8 @@ export async function updateIdentityServerAction(input: {
   }
 
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     const res = await client.updateIdentity({
@@ -266,8 +268,8 @@ export async function recoverInjuryServerAction(
   injuryId: string,
 ): Promise<{ success: boolean; message?: string }> {
   try {
-    const accessToken = await getAccessToken();
-    const transport = createServerTransport(accessToken);
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const transport = createServerTransport(accessToken, locale);
     const client = createClient(ProfileService, transport);
 
     const res = await client.recoverInjury({ injuryId });

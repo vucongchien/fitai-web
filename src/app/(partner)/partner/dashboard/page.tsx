@@ -9,16 +9,16 @@ import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
-export const metadata: Metadata = {
-  title: "FITAI Partner Dashboard",
-  description: "Brand Partner workspace on the FITAI platform.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await getLocalizedMetadata("partnerDashboard");
+  return {
+    ...base,
+    robots: { index: false, follow: false },
+  };
+}
 
 function PartnerDashboardSkeleton() {
   return (

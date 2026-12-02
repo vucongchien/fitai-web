@@ -5,11 +5,11 @@ import { getSchedulePageData } from "@/features/roadmap/server/get-schedule-page
 import { ScheduleView } from "@/features/roadmap/ui/schedule-view";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { LaneSkeleton } from "@/shared/ui/lane-skeleton";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Four-week schedule" };
+export const generateMetadata = () => getLocalizedMetadata("schedule");
 
 async function ScheduleHeader() {
   const locale = await getRequestLocale();

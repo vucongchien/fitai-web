@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, Maximize2, TriangleAlert, Volume2, VolumeX } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
@@ -13,18 +14,7 @@ import { ExerciseMetaRow } from "@/features/workout/ui/live/exercise-meta-row";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 
-/** "30 sec" for a hold, "10 reps" (plus load when weighted) for a rep-based set. */
-function targetLabel(exercise: LiveExercise, spec?: MotionSpec | null): string {
-  const isTimed = isTimedExercise(exercise, spec);
-
-  if (isTimed) {
-    const sec = exercise.durationSeconds > 0 ? exercise.durationSeconds : 30;
-    return `${sec} sec`;
-  }
-  const reps = `${exercise.targetReps} reps`;
-  const weighted = exercise.isWeighted && exercise.targetWeightKg > 0;
-  return weighted ? `${reps} · ${exercise.targetWeightKg} kg` : reps;
-}
+import { LOCALE_METADATA, type AppLocale } from "@/shared/i18n/config";
 
 export function ActiveExerciseScreen({
   cameraActive,
@@ -78,18 +68,22 @@ export function ActiveExerciseScreen({
   onAddTime: () => void;
   cameraSlot?: ReactNode;
 }) {
+  const t = useTranslations("live");
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "en-US";
+
   const actions: HeaderAction[] = [
     {
       icon: <TriangleAlert aria-hidden="true" size={18} />,
       key: "pain",
-      label: "Report pain",
+      label: t("live.header.reportPain"),
       onClick: onReportPain,
       tone: "alert",
     },
     {
       icon: <BookOpen aria-hidden="true" size={18} />,
       key: "guide",
-      label: "Exercise guide",
+      label: t("live.header.exerciseGuide"),
       onClick: onOpenGuide,
     },
     {
@@ -100,13 +94,13 @@ export function ActiveExerciseScreen({
         <VolumeX aria-hidden="true" size={18} />
       ),
       key: "voice",
-      label: "Voice guide",
+      label: t("live.header.voiceGuide"),
       onClick: onToggleVoice,
     },
     {
       icon: <Maximize2 aria-hidden="true" size={18} />,
       key: "fullscreen",
-      label: "Fullscreen",
+      label: t("live.header.fullscreen"),
       onClick: onToggleFullscreen,
     },
   ];
@@ -124,7 +118,9 @@ export function ActiveExerciseScreen({
       : formatCountdown(Math.max(0, secondsLeft))
     : `${repCount ?? 0} / ${exercise.targetReps}`;
 
-  const ringLabel = timed ? "Time remaining in this set" : "Reps completed in this set";
+  const ringLabel = timed
+    ? t("live.active.ringTimeRemaining")
+    : t("live.active.ringRepsCompleted");
   const progress = timed
     ? repCount && repCount > 0
       ? Math.min(1, repCount / setTotal)
@@ -136,7 +132,18 @@ export function ActiveExerciseScreen({
       : null;
 
   const volumeLabel =
-    totalVolumeKg > 0 ? `Volume: ${totalVolumeKg.toLocaleString()} kg` : undefined;
+    totalVolumeKg > 0
+      ? t("live.header.volume", { volume: new Intl.NumberFormat(bcp47).format(totalVolumeKg) })
+      : undefined;
+
+  const targetText = timed
+    ? t("live.active.targetSeconds", { seconds: durationTarget })
+    : exercise.isWeighted && exercise.targetWeightKg > 0
+      ? t("live.active.targetRepsWeighted", {
+          reps: exercise.targetReps,
+          weight: exercise.targetWeightKg,
+        })
+      : t("live.active.targetReps", { reps: exercise.targetReps });
 
   return (
     <div className="live-screen" data-camera-active={cameraActive}>
@@ -160,7 +167,7 @@ export function ActiveExerciseScreen({
         currentSet={currentSet}
         name={exercise.name}
         recommendedAngle={recommendedAngle}
-        target={targetLabel(exercise, spec)}
+        target={targetText}
         totalSets={totalSets}
       />
 

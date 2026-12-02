@@ -8,10 +8,10 @@ import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Workout" };
+export const generateMetadata = () => getLocalizedMetadata("roadmap");
 
 async function WorkoutStatsContent({ children }: { children?: React.ReactNode }) {
   const data = await getWorkoutStatsData();

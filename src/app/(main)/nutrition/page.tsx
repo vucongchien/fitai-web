@@ -5,10 +5,10 @@ import { getNutritionPageData } from "@/features/nutrition/server/get-nutrition-
 import { NutritionView } from "@/features/nutrition/ui/nutrition-view";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Nutrition" };
+export const generateMetadata = () => getLocalizedMetadata("nutrition");
 
 async function NutritionHeader() {
   const locale = await getRequestLocale();

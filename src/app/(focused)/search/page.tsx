@@ -5,8 +5,9 @@ import { exerciseSearchRepository } from "@/features/exercise/api/search-reposit
 import { parseFilterParams } from "@/features/exercise/domain/exercise";
 import { SearchExperience } from "@/features/exercise/ui/search-experience";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 
-export const metadata = { title: "Search" };
+export const generateMetadata = () => getLocalizedMetadata("search");
 export const instant = false;
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;

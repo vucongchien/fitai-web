@@ -54,6 +54,7 @@ export function ProfileSettingsView({
   onSaveProfile,
 }: ProfileSettingsViewProps) {
   const t = useTranslations("settings");
+  const tTaxonomy = useTranslations("common.taxonomy");
   const [profile, setProfile] = useState<ProfileViewModel>(initialProfile);
   const [activeModal, setActiveModal] = useState<ModalType>(null);
   const [isIdentityModalOpen, setIsIdentityModalOpen] = useState(false);
@@ -168,8 +169,11 @@ export function ProfileSettingsView({
             <SettingsRow
               label={t("rows.equipment.label")}
               value={
-                profile.settings.availableEquipment.map(equipmentLabel).join(", ") ||
-                t("rows.equipment.notSet")
+                profile.settings.availableEquipment
+                  .map((eq) =>
+                    equipmentLabel(eq, (code) => (tTaxonomy.has(code) ? tTaxonomy(code) : code)),
+                  )
+                  .join(", ") || t("rows.equipment.notSet")
               }
               onClick={() => setActiveModal("EQUIPMENT")}
             />

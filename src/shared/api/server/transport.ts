@@ -23,9 +23,12 @@ export function createServerTransport(accessToken?: string, locale?: AppLocale) 
   };
 
   const localeInterceptor: Interceptor = (next) => async (request) => {
+    const resolvedLocale = locale ?? (await getRequestLocale());
     if (!request.header.has("accept-language")) {
-      const resolvedLocale = locale ?? (await getRequestLocale());
       request.header.set("accept-language", LOCALE_METADATA[resolvedLocale].bcp47);
+    }
+    if (!request.header.has("x-locale")) {
+      request.header.set("x-locale", resolvedLocale);
     }
     return next(request);
   };

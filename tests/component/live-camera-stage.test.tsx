@@ -1,8 +1,24 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { createRef } from "react";
+import { cleanup, fireEvent, render as rtlRender, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { createRef, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import commonMessages from "../../messages/en/common.json";
+import liveMessages from "../../messages/en/live.json";
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ common: commonMessages, live: liveMessages }}
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 afterEach(() => {
   cleanup();
@@ -43,7 +59,7 @@ describe(CameraStage, () => {
     const video = container.querySelector("video");
     expect(video?.style.transform).toBe("none");
 
-    const mirrorBtn = screen.getByRole("button", { name: /bật lật gương camera/i });
+    const mirrorBtn = screen.getByRole("button", { name: /enable camera mirror/i });
     expect(mirrorBtn).toBeInTheDocument();
 
     // Click to enable mirror
@@ -52,7 +68,7 @@ describe(CameraStage, () => {
     expect(video?.getAttribute("data-mirrored")).toBe("true");
 
     // Click to disable mirror
-    const disableBtn = screen.getByRole("button", { name: /tắt lật gương camera/i });
+    const disableBtn = screen.getByRole("button", { name: /disable camera mirror/i });
     fireEvent.click(disableBtn);
     expect(video?.style.transform).toBe("none");
     expect(video?.getAttribute("data-mirrored")).toBeNull();
@@ -73,7 +89,7 @@ describe(CameraStage, () => {
 
     const video = container.querySelector("video");
     expect(video?.style.transform).toBe("none");
-    expect(screen.queryByRole("button", { name: /lật gương camera/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /camera mirror/i })).not.toBeInTheDocument();
     expect(screen.getByText("Tracking from Video")).toBeInTheDocument();
   });
 

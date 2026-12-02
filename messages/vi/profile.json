@@ -97,7 +97,12 @@
       "leanFatSummary": "Cơ nạc {lean} kg · Mỡ {fat} kg",
       "leanMassTitle": "Khối lượng cơ nạc: {mass} kg ({pct}%)",
       "fatMassTitle": "Khối lượng mỡ: {mass} kg ({pct}%)",
-      "compositionPrompt": "Nhập cân nặng & tỷ lệ mỡ (%) để xem phân tích khối lượng cơ nạc và mỡ."
+      "compositionPrompt": "Nhập cân nặng & tỷ lệ mỡ (%) để xem phân tích khối lượng cơ nạc và mỡ.",
+      "bmiNotSet": "Chưa đặt",
+      "bmiUnderweight": "Thiếu cân",
+      "bmiHealthy": "Bình thường",
+      "bmiOverweight": "Thừa cân",
+      "bmiHigh": "Cao"
     },
     "trend": {
       "sectionAria": "Xu hướng chỉ số và lịch sử ghi nhận",

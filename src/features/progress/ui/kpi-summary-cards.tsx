@@ -2,7 +2,9 @@
 
 import { Activity, Flame, Scale, TrendingDown, TrendingUp, Utensils } from "lucide-react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 
 import { formatVolumeKg } from "../model/progress-aggregator";
 import type { BodyMetricEntry, ProgressNutritionSummary } from "../model/types";
@@ -43,6 +45,8 @@ export function KpiSummaryCards({
   nutrition,
 }: KpiSummaryCardsProps) {
   const t = useTranslations("profile.progress.kpi");
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "en-US";
   const weightDelta = computeDelta(entries, "weightKg");
   const bfDelta = computeDelta(entries, "bodyFatPercent");
 
@@ -147,7 +151,7 @@ export function KpiSummaryCards({
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
-            {totalVolumeKg > 0 ? formatVolumeKg(totalVolumeKg) : "0 kg"}
+            {totalVolumeKg > 0 ? formatVolumeKg(totalVolumeKg, locale) : "0 kg"}
           </strong>
         </div>
         <p className="mt-1.5 text-[11px] text-neutral-500">{t("cumulativeWeight")}</p>
@@ -177,11 +181,11 @@ export function KpiSummaryCards({
             {nutrition && nutrition.loggedDays > 0
               ? nutrition.targetDailyCalories > 0
                 ? t("avgCaloriesGoal", {
-                    avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
-                    goal: nutrition.targetDailyCalories.toLocaleString("en-US"),
+                    avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
+                    goal: nutrition.targetDailyCalories.toLocaleString(bcp47),
                   })
                 : t("avgCaloriesDay", {
-                    avg: nutrition.avgDailyCalories.toLocaleString("en-US"),
+                    avg: nutrition.avgDailyCalories.toLocaleString(bcp47),
                   })
               : t("logMealsPrompt")}
           </p>

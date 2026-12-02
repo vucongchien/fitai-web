@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import { ThreadDetailShell } from "@/features/social/ui/thread-detail-shell";
 import { ThreadPageSkeleton } from "@/features/social/ui/thread-skeleton";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const instant = false;
-export const metadata = { title: "Thread — FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("thread");
 
 const THREAD_FALLBACK = <ThreadPageSkeleton />;
 

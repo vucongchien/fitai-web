@@ -1,10 +1,11 @@
 "use client";
 
 import { Check, Dumbbell, Timer, Weight } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 
 import { formatVolume } from "@/features/workout-stats/model/workout-stats.mapper";
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
+import type { AppLocale } from "@/shared/i18n/config";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
 import { VolumeBarChart } from "@/shared/ui/charts/volume-bar-chart";
 
@@ -15,6 +16,7 @@ interface WorkoutStatsPanelProps {
 
 export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
   const t = useTranslations("workout");
+  const locale = useLocale() as AppLocale;
 
   if (data.error) {
     return null;
@@ -41,7 +43,7 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
               ? "—"
               : t("stats.minutesShort", { minutes: data.minutesToday }),
         },
-        { Icon: Weight, label: t("stats.volume"), value: formatVolume(data.volumeKg) },
+        { Icon: Weight, label: t("stats.volume"), value: formatVolume(data.volumeKg, locale) },
       ]}
       tone="action"
       unit={

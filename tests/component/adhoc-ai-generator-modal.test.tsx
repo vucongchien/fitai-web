@@ -1,7 +1,24 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import commonMessages from "../../messages/en/common.json";
+import liveMessages from "../../messages/en/live.json";
 import { AdhocAiGeneratorModal } from "@/features/workout/ui/adhoc-ai-generator-modal";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ common: commonMessages, live: liveMessages }}
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 const mockGetAiRecommendation = vi.fn();
 

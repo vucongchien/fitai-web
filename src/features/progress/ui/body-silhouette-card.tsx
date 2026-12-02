@@ -396,7 +396,7 @@ export function BodySilhouetteCard({
                           : "bg-[var(--color-action-soft)] text-[var(--color-action-ink)]"
                     }`}
                   >
-                    {bmiInfo.label}
+                    {t(bmiInfo.key)}
                   </span>
                 )}
               </div>

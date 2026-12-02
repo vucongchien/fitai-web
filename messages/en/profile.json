@@ -97,7 +97,12 @@
       "leanFatSummary": "Lean {lean} kg · Fat {fat} kg",
       "leanMassTitle": "Lean mass: {mass} kg ({pct}%)",
       "fatMassTitle": "Fat mass: {mass} kg ({pct}%)",
-      "compositionPrompt": "Log weight & body fat % to see your lean vs. fat mass breakdown."
+      "compositionPrompt": "Log weight & body fat % to see your lean vs. fat mass breakdown.",
+      "bmiNotSet": "Not set",
+      "bmiUnderweight": "Underweight",
+      "bmiHealthy": "Healthy",
+      "bmiOverweight": "Overweight",
+      "bmiHigh": "High"
     },
     "trend": {
       "sectionAria": "Metric trend and check-in history",

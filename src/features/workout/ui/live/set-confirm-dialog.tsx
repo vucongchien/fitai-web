@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Clock, Dumbbell, Minus, Plus, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
@@ -51,6 +52,7 @@ function SetConfirmDialogContent({
   onConfirm: (data: SetConfirmData) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("live");
   const timed = exercise.durationSeconds > 0;
 
   const initialReps = aiCountedReps > 0 ? aiCountedReps : exercise.targetReps || 10;
@@ -94,7 +96,7 @@ function SetConfirmDialogContent({
 
   return (
     <div
-      aria-label="Confirm completed set"
+      aria-label={t("live.setConfirm.dialogAria")}
       aria-modal="true"
       className={`fixed inset-0 z-[9999] flex items-center justify-center bg-black/65 backdrop-blur-xs p-4 cursor-pointer ${isClosing ? "opacity-0 transition-opacity duration-200" : ""}`}
       role="dialog"
@@ -108,7 +110,7 @@ function SetConfirmDialogContent({
         <div className="flex justify-between items-center mb-4">
           <div>
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--color-action)]">
-              Companion · Set {currentSet}/{totalSets}
+              {t("live.setConfirm.eyebrow", { current: currentSet, total: totalSets })}
             </span>
             <h2 className="text-xl font-bold mt-1 text-[var(--color-text)]">{exercise.name}</h2>
           </div>
@@ -116,7 +118,7 @@ function SetConfirmDialogContent({
             onClick={() => triggerClose()}
             type="button"
             className="p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
-            aria-label="Close dialog"
+            aria-label={t("live.setConfirm.closeAria")}
           >
             <X size={20} />
           </button>
@@ -126,7 +128,7 @@ function SetConfirmDialogContent({
         {aiCountedReps > 0 && !timed && (
           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] text-xs font-semibold mb-4">
             <Sparkles size={14} />
-            AI counted: {aiCountedReps} reps
+            {t("live.setConfirm.aiCounted", { count: aiCountedReps })}
           </div>
         )}
 
@@ -138,7 +140,7 @@ function SetConfirmDialogContent({
               <div className="flex items-center gap-2 mb-3">
                 <Dumbbell size={18} className="text-[var(--color-action)]" />
                 <span className="font-semibold text-sm text-[var(--color-text)]">
-                  Actual Completed Reps
+                  {t("live.setConfirm.actualReps")}
                 </span>
               </div>
               <div className="flex items-center justify-center gap-4">
@@ -146,7 +148,7 @@ function SetConfirmDialogContent({
                   type="button"
                   onClick={() => setReps((r) => Math.max(1, r - 1))}
                   className="w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center text-lg font-bold cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Decrease reps"
+                  aria-label={t("live.setConfirm.decreaseReps")}
                 >
                   <Minus size={18} />
                 </button>
@@ -160,7 +162,7 @@ function SetConfirmDialogContent({
                   type="button"
                   onClick={() => setReps((r) => r + 1)}
                   className="w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center text-lg font-bold cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Increase reps"
+                  aria-label={t("live.setConfirm.increaseReps")}
                 >
                   <Plus size={18} />
                 </button>
@@ -185,7 +187,7 @@ function SetConfirmDialogContent({
               <div className="flex items-center gap-2 mb-3">
                 <Clock size={18} className="text-[var(--color-recovery)]" />
                 <span className="font-semibold text-sm text-[var(--color-text)]">
-                  Actual Duration (seconds)
+                  {t("live.setConfirm.actualDuration")}
                 </span>
               </div>
               <div className="flex items-center justify-center gap-4">
@@ -193,7 +195,7 @@ function SetConfirmDialogContent({
                   type="button"
                   onClick={() => setSeconds((s) => Math.max(1, s - 5))}
                   className="w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Decrease seconds"
+                  aria-label={t("live.setConfirm.decreaseSeconds")}
                 >
                   <Minus size={18} />
                 </button>
@@ -207,7 +209,7 @@ function SetConfirmDialogContent({
                   type="button"
                   onClick={() => setSeconds((s) => s + 5)}
                   className="w-11 h-11 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Increase seconds"
+                  aria-label={t("live.setConfirm.increaseSeconds")}
                 >
                   <Plus size={18} />
                 </button>
@@ -233,13 +235,15 @@ function SetConfirmDialogContent({
         {!timed && (
           <div className="bg-[var(--color-surface-subtle)] rounded-[var(--radius-card)] p-4 mb-4 border border-[var(--color-border)]">
             <div className="flex justify-between items-center">
-              <span className="font-semibold text-sm text-[var(--color-text)]">Weight (kg)</span>
+              <span className="font-semibold text-sm text-[var(--color-text)]">
+                {t("live.setConfirm.weightKg")}
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() => setWeightKg((w) => Math.max(0, parseFloat((w - 0.5).toFixed(1))))}
                   className="w-8 h-8 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center font-bold cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Decrease weight"
+                  aria-label={t("live.setConfirm.decreaseWeight")}
                 >
                   -
                 </button>
@@ -254,7 +258,7 @@ function SetConfirmDialogContent({
                   type="button"
                   onClick={() => setWeightKg((w) => parseFloat((w + 0.5).toFixed(1)))}
                   className="w-8 h-8 rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] flex items-center justify-center font-bold cursor-pointer hover:bg-[var(--color-surface-subtle)]"
-                  aria-label="Increase weight"
+                  aria-label={t("live.setConfirm.increaseWeight")}
                 >
                   +
                 </button>
@@ -267,14 +271,18 @@ function SetConfirmDialogContent({
         {ratesEffort &&
           (() => {
             const { color, label } = getFatigueLevel(fatiguePercent);
+            const fatigueKey = label.toLowerCase();
+            const localizedFatigue = t.has(`live.fatigue.${fatigueKey}`)
+              ? t(`live.fatigue.${fatigueKey}`)
+              : label;
             return (
               <div className="bg-[var(--color-surface-subtle)] rounded-[var(--radius-card)] p-4 mb-5 border border-[var(--color-border)]">
                 <div className="flex justify-between items-center mb-2.5">
                   <span className="font-semibold text-sm text-[var(--color-text)]">
-                    Perceived Exertion
+                    {t("live.setConfirm.perceivedExertion")}
                   </span>
                   <span className="font-extrabold text-sm font-mono" style={{ color }}>
-                    {fatiguePercent}% ({label})
+                    {fatiguePercent}% ({localizedFatigue})
                   </span>
                 </div>
 
@@ -292,10 +300,10 @@ function SetConfirmDialogContent({
                 {/* Quick Presets */}
                 <div className="flex justify-between gap-1.5">
                   {[
-                    { label: "Light (40%)", val: 40 },
-                    { label: "Moderate (60%)", val: 60 },
-                    { label: "High (80%)", val: 80 },
-                    { label: "Max (100%)", val: 100 },
+                    { label: t("live.setConfirm.presetLight"), val: 40 },
+                    { label: t("live.setConfirm.presetModerate"), val: 60 },
+                    { label: t("live.setConfirm.presetHigh"), val: 80 },
+                    { label: t("live.setConfirm.presetMax"), val: 100 },
                   ].map((p) => {
                     const isActive = fatiguePercent === p.val;
                     return (
@@ -325,7 +333,7 @@ function SetConfirmDialogContent({
             onClick={() => triggerClose()}
             className="flex-1 h-12 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] font-semibold text-sm cursor-pointer hover:bg-[var(--color-surface-subtle)]"
           >
-            Retry Set
+            {t("live.setConfirm.retrySet")}
           </button>
           <Button
             onClick={handleConfirm}
@@ -333,7 +341,7 @@ function SetConfirmDialogContent({
             className="flex-2 h-12 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] font-bold text-sm flex items-center justify-center gap-2"
           >
             <Check size={18} />
-            Confirm & Save Set
+            {t("live.setConfirm.confirmSave")}
           </Button>
         </div>
       </div>

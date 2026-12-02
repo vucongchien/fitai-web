@@ -130,7 +130,7 @@ describe("auth-actions", () => {
         refreshToken: "refresh_token_xyz",
         userId: "usr_1",
       });
-      mockGetProfile.mockResolvedValueOnce({
+      mockGetProfile.mockResolvedValue({
         completionRate: 40,
         onboardingFinishedAt: "2026-11-29T08:00:00Z",
       });

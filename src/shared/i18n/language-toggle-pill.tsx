@@ -1,9 +1,10 @@
 "use client";
 
+import { QueryClientContext } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
-import { useTransition } from "react";
+import { use, useTransition } from "react";
 
 import { setLocaleAction } from "@/shared/i18n/actions";
 import { LOCALE_METADATA, SUPPORTED_LOCALES, type AppLocale } from "@/shared/i18n/config";
@@ -16,6 +17,7 @@ interface LanguageTogglePillProps {
 /** Compact VI | EN toggle for public entry pages (Landing, Login, Onboarding). */
 export function LanguageTogglePill({ className }: LanguageTogglePillProps) {
   const router = useRouter();
+  const queryClient = use(QueryClientContext);
   const currentLocale = useLocale() as AppLocale;
   const [isPending, startTransition] = useTransition();
 
@@ -31,6 +33,7 @@ export function LanguageTogglePill({ className }: LanguageTogglePillProps) {
           return;
         }
         document.documentElement.lang = result.locale;
+        await queryClient?.invalidateQueries();
         router.refresh();
       } catch (error) {
         console.error("[LanguageTogglePill] failed to switch locale:", error);

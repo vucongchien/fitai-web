@@ -1,6 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { useRouter } from "next/navigation";
+import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import viCommon from "../../messages/vi/common.json";
 
 import {
   listNotificationsAction,
@@ -61,7 +64,11 @@ describe("QuickNotificationsPane", () => {
 
     await notificationListStore.refresh();
 
-    render(<QuickNotificationsPane />);
+    render(
+      <NextIntlClientProvider locale="vi" messages={{ common: viCommon }}>
+        <QuickNotificationsPane />
+      </NextIntlClientProvider>,
+    );
 
     const navItemButton = screen.getByText("Nhắc nhở bữa ăn").closest("button");
     expect(navItemButton).toBeTruthy();

@@ -9,11 +9,11 @@ import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { BackButton } from "@/shared/ui/back-button";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Profile — FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("userProfile");
 
 async function ProfileHeader() {
   const locale = await getRequestLocale();

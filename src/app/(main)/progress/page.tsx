@@ -4,9 +4,10 @@ import { getProgressDashboardData } from "@/features/progress/server/get-progres
 import { ProgressDashboardSkeleton } from "@/features/progress/ui/progress-dashboard-skeleton";
 import { ProgressDashboardView } from "@/features/progress/ui/progress-dashboard-view";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Progress | FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("progress");
 
 async function ProgressSection() {
   const data = await getProgressDashboardData();

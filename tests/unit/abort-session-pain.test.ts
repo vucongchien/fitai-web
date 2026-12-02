@@ -1,4 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import { createElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LiveSessionPlan } from "@/features/workout/model/live-session.types";
@@ -6,6 +8,8 @@ import {
   BodySide,
   JointRegion,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import enLive from "../../messages/en/live.json";
 
 const mocks = vi.hoisted(() => ({
   abortWorkoutSession: vi.fn(),
@@ -50,7 +54,9 @@ function renderSync() {
     session: { step: null, loggedSets: [], actions: { clearDraft: vi.fn() } },
     spec: null,
   } as unknown as Parameters<typeof useWorkoutSessionSync>[0];
-  return renderHook(() => useWorkoutSessionSync(deps)).result;
+  const wrapper = ({ children }: { children: ReactNode }) =>
+    createElement(NextIntlClientProvider, { locale: "en", messages: { live: enLive } }, children);
+  return renderHook(() => useWorkoutSessionSync(deps), { wrapper }).result;
 }
 
 afterEach(() => {

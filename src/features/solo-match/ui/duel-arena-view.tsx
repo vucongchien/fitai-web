@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Flag, HelpCircle, ShieldAlert, Swords } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
@@ -16,6 +17,7 @@ import { DuelComboOverlay } from "@/features/solo-match/ui/duel-combo-overlay";
 import { DuelParticleCanvas } from "@/features/solo-match/ui/duel-particle-canvas";
 import { DuelRepGauge } from "@/features/solo-match/ui/duel-rep-gauge";
 import { DuelVersusHud } from "@/features/solo-match/ui/duel-versus-hud";
+import type { DuelVersusHudLabels } from "@/features/solo-match/ui/duel-versus-hud";
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
@@ -23,6 +25,7 @@ import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-over
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import type { AppLocale } from "@/shared/i18n/config";
 import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
 
 export interface DuelArenaViewProps {
@@ -45,6 +48,8 @@ export function DuelArenaView({
   planId,
   recommendedCameraAngle,
 }: DuelArenaViewProps) {
+  const t = useTranslations("challenge");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const [confirmAction, setConfirmAction] = useState<"submit" | "forfeit" | null>(null);
   const [isAligned, setIsAligned] = useState(false);
@@ -72,11 +77,28 @@ export function DuelArenaView({
       {
         icon: <HelpCircle aria-hidden="true" size={19} />,
         key: "guide",
-        label: "Exercise Guide",
+        label: t("arena.exerciseGuide"),
         onClick: () => setGuideOpen(true),
       },
     ],
-    [],
+    [t],
+  );
+
+  const hudLabels: DuelVersusHudLabels = useMemo(
+    () => ({
+      debugAngle: (angle) => t("arena.debugAngle", { angle }),
+      debugLaneSync: t("arena.debugLaneSync"),
+      doneTag: t("arena.doneTag"),
+      opponentDisconnectedBanner: (opponent) => t("arena.opponentDisconnectedBanner", { opponent }),
+      reconnectingBanner: t("arena.reconnectingBanner"),
+      rivalFallback: t("arena.rival"),
+      tied: t("arena.tied"),
+      tugOfWarAria: (myShare, opponentShare) =>
+        t("arena.tugOfWarAria", { myShare, opponentShare }),
+      vsTag: t("arena.vsTag"),
+      youFallback: t("arena.you"),
+    }),
+    [t],
   );
 
   if (match && blockedReason) {
@@ -87,7 +109,7 @@ export function DuelArenaView({
             <ShieldAlert aria-hidden="true" size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            Cannot Start This Challenge
+            {t("arena.blockedTitle")}
           </h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">{blockedReason}</p>
           <div className="mt-6 flex justify-center">
@@ -97,7 +119,7 @@ export function DuelArenaView({
               transitionTypes={NAV_BACK}
             >
               <Swords aria-hidden="true" size={17} />
-              Return to Solo Lobby
+              {t("arena.returnToLobby")}
             </Link>
           </div>
         </div>
@@ -113,10 +135,10 @@ export function DuelArenaView({
             <AlertCircle aria-hidden="true" size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            Arena Session Not Found
+            {t("arena.notFoundTitle")}
           </h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-            This solo challenge could not be loaded or is no longer active.
+            {t("arena.notFoundDescription")}
           </p>
           <div className="mt-6 flex justify-center">
             <Link
@@ -125,7 +147,7 @@ export function DuelArenaView({
               transitionTypes={NAV_BACK}
             >
               <Swords aria-hidden="true" size={17} />
-              Return to Solo Lobby
+              {t("arena.returnToLobby")}
             </Link>
           </div>
         </div>
@@ -134,8 +156,8 @@ export function DuelArenaView({
   }
 
   const { me, opponent } = resolveParticipants(match, currentUserId);
-  const myDisplayName = me?.displayName || "You";
-  const opponentDisplayName = opponent?.displayName || "Challenger";
+  const myDisplayName = me?.displayName || t("arena.you");
+  const opponentDisplayName = opponent?.displayName || t("arena.challenger");
   const isSpectating = liveState.myStatus === "SPECTATING" || liveState.myStatus === "COMPLETED";
 
   const totalCeiling =
@@ -165,6 +187,8 @@ export function DuelArenaView({
             challengeType={match.challengeType}
             connectionPhase={liveState.connectionPhase}
             currentAngle={liveState.currentAngle}
+            labels={hudLabels}
+            locale={locale}
             myDisplayName={myDisplayName}
             myStatus={liveState.myStatus}
             myValue={liveState.myValue}
@@ -187,18 +211,21 @@ export function DuelArenaView({
           {/* Subtle Live Radar Indicator */}
           <div className="inline-flex items-center gap-2 rounded-full bg-[var(--color-action-soft)] px-3.5 py-1 text-xs font-bold text-[var(--color-action)]">
             <span className="h-2 w-2 rounded-full bg-[var(--color-action)] animate-pulse" />
-            <span>Live Duel In Progress</span>
+            <span>{t("arena.liveDuelInProgress")}</span>
           </div>
 
           <h2 className="mt-3.5 text-xl sm:text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
-            Your Score Is Locked In ({formatChallengeScore(liveState.myValue, match.challengeType)})
+            {t("arena.scoreLockedTitle", {
+              score: formatChallengeScore(liveState.myValue, match.challengeType),
+            })}
           </h2>
           <p className="mt-1 text-xs sm:text-sm text-[var(--color-text-muted)] max-w-sm leading-relaxed">
-            Camera paused. Spectating{" "}
-            <strong className="text-[var(--color-text)] font-semibold">
-              {opponentDisplayName}
-            </strong>{" "}
-            until their set concludes.
+            {t.rich("arena.spectatingSubtitle", {
+              opponent: opponentDisplayName,
+              rival: (chunks) => (
+                <strong className="text-[var(--color-text)] font-semibold">{chunks}</strong>
+              ),
+            })}
           </p>
 
           {/* Symmetrical Two-Player Duel Tracker (Single-line names, NO '(YOU)' tag) */}
@@ -214,14 +241,14 @@ export function DuelArenaView({
                 </div>
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white border border-neutral-200 px-2 py-0.5 text-[10px] font-bold text-neutral-600">
                   <CheckCircle2 size={11} className="text-emerald-500" />
-                  Locked
+                  {t("arena.locked")}
                 </span>
               </div>
 
               {/* Center: Subtle VS Pill */}
               <div className="flex items-center justify-center">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white border border-neutral-200 text-[10px] font-extrabold text-neutral-400">
-                  VS
+                  {t("arena.vsTag")}
                 </span>
               </div>
 
@@ -235,7 +262,9 @@ export function DuelArenaView({
                 </div>
                 <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-white border border-neutral-200 px-2 py-0.5 text-[10px] font-bold text-[var(--color-action)]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-action)] animate-pulse" />
-                  {liveState.opponentStatus === "COMPLETED" ? "Submitted" : "Active"}
+                  {liveState.opponentStatus === "COMPLETED"
+                    ? t("arena.submitted")
+                    : t("arena.active")}
                 </span>
               </div>
             </div>
@@ -299,28 +328,28 @@ export function DuelArenaView({
               href={`/challenge/${match.matchId}/result`}
               transitionTypes={NAV_FORWARD}
             >
-              View Match Report
+              {t("arena.viewMatchReport")}
             </Link>
           </div>
         ) : (
           <>
             {/* Left: Forfeit secondary action with pepper-grey border */}
             <button
-              aria-label="Forfeit match"
+              aria-label={t("arena.forfeitAria")}
               className="flex h-12 min-w-0 sm:min-w-[4.5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-neutral-300 bg-white/95 px-3 sm:px-4 text-xs font-bold text-neutral-600 shadow-xs transition-all hover:bg-neutral-50 hover:text-neutral-900 active:scale-95 cursor-pointer justify-self-start whitespace-nowrap"
               data-testid="open-forfeit-modal-button"
               onClick={() => setConfirmAction("forfeit")}
               type="button"
             >
               <Flag aria-hidden="true" size={15} />
-              <span>Forfeit</span>
+              <span>{t("arena.forfeit")}</span>
             </button>
 
             {/* Center: CountdownRing for Ceiling Timer (Ticking second-by-second) */}
             <div data-testid="duel-ceiling-timer">
               <CountdownRing
                 display={formatSecondsClock(liveState.remainingCeilingSeconds)}
-                label="Match ceiling countdown"
+                label={t("arena.ceilingCountdownAria")}
                 progress={ceilingProgress}
                 tone="action"
               />
@@ -328,14 +357,14 @@ export function DuelArenaView({
 
             {/* Right: Submit Score primary action (Vibrant Relay Blue) */}
             <button
-              aria-label="Submit Score"
+              aria-label={t("arena.submitAria")}
               className="flex h-12 min-w-0 sm:min-w-[5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] px-3 sm:px-5 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer justify-self-end whitespace-nowrap"
               data-testid="open-submit-modal-button"
               onClick={() => setConfirmAction("submit")}
               type="button"
             >
               <CheckCircle2 aria-hidden="true" size={17} />
-              <span>Submit</span>
+              <span>{t("arena.submit")}</span>
             </button>
           </>
         )}
@@ -345,25 +374,21 @@ export function DuelArenaView({
       {guideOpen ? (
         <InstructionsSheet
           exercise={{
-            commonMistakes: [
-              "Rushing repetitions without locking out",
-              "Cutting range of motion short",
-            ],
+            commonMistakes: [t("arena.guideMistake1"), t("arena.guideMistake2")],
             durationSeconds: match.ceilingSeconds || 300,
             equipment: Equipment.BODY_ONLY,
             exerciseId: match.exerciseId,
-            formCues: ["Maintain strict cadence", "Full range of motion on every repetition"],
+            formCues: [t("arena.guideCue1"), t("arena.guideCue2")],
             hasAiSupported: true,
             instructions: [
-              "Stand clearly in frame with your full body visible.",
-              `Perform ${match.exerciseName} with proper form and steady cadence.`,
-              "The AI referee evaluates joint angles and counts valid repetitions automatically.",
+              t("arena.guideStep1"),
+              t("arena.guideStep2", { exercise: match.exerciseName }),
+              t("arena.guideStep3"),
             ],
             images: [],
             isWeighted: false,
             name: match.exerciseName,
-            notes:
-              "Solo ranked challenge mode. Form score and repetition count are monitored at 20 FPS.",
+            notes: t("arena.guideNotes"),
             phase: "main",
             restExerciseSec: 0,
             restSetSec: 0,
@@ -394,20 +419,24 @@ export function DuelArenaView({
               </div>
               <div>
                 <h2 className="text-lg font-bold text-[var(--color-text)]">
-                  {confirmAction === "submit" ? "Lock In Your Score?" : "Forfeit This Duel?"}
+                  {confirmAction === "submit"
+                    ? t("arena.confirmSubmitTitle")
+                    : t("arena.confirmForfeitTitle")}
                 </h2>
                 <p className="text-xs font-medium text-[var(--color-text-muted)]">
                   {confirmAction === "submit"
-                    ? `Current Verified Score: ${formatChallengeScore(liveState.myValue, match.challengeType)}`
-                    : "This action ends your run immediately."}
+                    ? t("arena.confirmSubmitSubtitle", {
+                        score: formatChallengeScore(liveState.myValue, match.challengeType),
+                      })
+                    : t("arena.confirmForfeitSubtitle")}
                 </p>
               </div>
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-[var(--color-text-muted)]">
               {confirmAction === "submit"
-                ? "Once submitted, your score is locked in. You will switch to Spectating Mode to watch your opponent finish."
-                : "Forfeiting records an immediate loss for this duel and awards Victory to your rival."}
+                ? t("arena.confirmSubmitBody")
+                : t("arena.confirmForfeitBody")}
             </p>
 
             <div className="mt-6 flex gap-2.5">
@@ -416,7 +445,7 @@ export function DuelArenaView({
                 onClick={() => setConfirmAction(null)}
                 type="button"
               >
-                Keep Competing
+                {t("arena.keepCompeting")}
               </button>
 
               <button
@@ -437,7 +466,9 @@ export function DuelArenaView({
                 }}
                 type="button"
               >
-                {confirmAction === "submit" ? "Confirm & Spectate" : "Confirm Forfeit"}
+                {confirmAction === "submit"
+                  ? t("arena.confirmSubmitAction")
+                  : t("arena.confirmForfeitAction")}
               </button>
             </div>
           </div>
@@ -457,9 +488,11 @@ export function DuelArenaView({
               <Swords aria-hidden="true" size={32} />
             </div>
 
-            <h2 className="mt-4 text-2xl font-black tracking-tight text-white">Match Complete!</h2>
+            <h2 className="mt-4 text-2xl font-black tracking-tight text-white">
+              {t("arena.settlementTitle")}
+            </h2>
             <p className="mt-1.5 text-xs sm:text-sm text-neutral-300">
-              Calculating official verdict and locking rankings...
+              {t("arena.settlementSubtitle")}
             </p>
 
             {/* Symmetrical Duel Score Preview */}
@@ -475,14 +508,14 @@ export function DuelArenaView({
                   </div>
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-neutral-300">
                     <CheckCircle2 size={11} className="text-emerald-400" />
-                    Locked
+                    {t("arena.locked")}
                   </span>
                 </div>
 
                 {/* Center VS */}
                 <div className="flex items-center justify-center">
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-extrabold text-neutral-400">
-                    VS
+                    {t("arena.vsTag")}
                   </span>
                 </div>
 
@@ -496,7 +529,7 @@ export function DuelArenaView({
                   </div>
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-neutral-300">
                     <CheckCircle2 size={11} className="text-emerald-400" />
-                    Locked
+                    {t("arena.locked")}
                   </span>
                 </div>
               </div>
@@ -505,7 +538,7 @@ export function DuelArenaView({
             {/* Spinner indicator */}
             <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-neutral-400">
               <span className="h-2 w-2 rounded-full bg-[var(--color-action)] animate-ping" />
-              <span>Finalizing match report...</span>
+              <span>{t("arena.settlementFinalizing")}</span>
             </div>
           </div>
         </div>

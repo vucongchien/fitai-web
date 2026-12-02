@@ -78,6 +78,7 @@ export function NutritionView({ data, locale, messages }: NutritionViewProps) {
         <TrendLineChart
           ariaLabel={t("trend.ariaLabel")}
           emptyMessage={t("trend.emptyMessage")}
+          locale={locale}
           points={data.calorieSeries.map((day) => ({
             label: day.key.slice(5),
             value: day.calories,

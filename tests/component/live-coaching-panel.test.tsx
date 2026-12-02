@@ -1,8 +1,25 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent, render as rtlRender } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import commonMessages from "../../messages/en/common.json";
+import liveMessages from "../../messages/en/live.json";
 import type { LiveExercise } from "@/features/workout/domain/session-flow";
 import { CoachingPanel } from "@/features/workout/ui/live/coaching-panel";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ common: commonMessages, live: liveMessages }}
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 function makeExercise(): LiveExercise {
   return {

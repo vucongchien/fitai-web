@@ -5,9 +5,10 @@ import { getNotificationSettingsAction } from "@/features/notification/server/no
 import { ProfileSettingsView } from "@/features/profile/components/profile-settings-view";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Settings | FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("settings");
 
 async function SettingsContent() {
   const [profileData, notificationSettings] = await Promise.all([

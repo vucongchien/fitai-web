@@ -173,5 +173,16 @@
     "videoTitle": "Video minh họa {name}",
     "videoUnsupported": "Trình duyệt của bạn không hỗ trợ phát video HTML5.",
     "startWorkoutCta": "Bắt đầu tập với bài tập này"
+  },
+  "sessionPlan": {
+    "plannedSession": "Buổi tập theo lộ trình",
+    "durationMin": "{duration} phút",
+    "targetRpe": "Mục tiêu {rpe} RPE",
+    "todaysExercises": "Bài tập hôm nay",
+    "movementsCount": "{count} bài tập",
+    "restSuffix": "Nghỉ {rest}",
+    "beforeYouBegin": "Trước khi bắt đầu",
+    "recalibrating": "AI Coach đang điều chỉnh buổi tập để đảm bảo an toàn cho bạn...",
+    "beginSession": "Bắt đầu buổi tập"
   }
 }

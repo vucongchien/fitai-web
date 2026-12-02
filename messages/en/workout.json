@@ -173,5 +173,16 @@
     "videoTitle": "{name} video demonstration",
     "videoUnsupported": "Your browser does not support HTML5 video playback.",
     "startWorkoutCta": "Start Workout With This Exercise"
+  },
+  "sessionPlan": {
+    "plannedSession": "Planned session",
+    "durationMin": "{duration} min",
+    "targetRpe": "Target {rpe} RPE",
+    "todaysExercises": "Today's exercises",
+    "movementsCount": "{count} movements",
+    "restSuffix": "{rest} rest",
+    "beforeYouBegin": "Before you begin",
+    "recalibrating": "AI Coach is recalibrating this session for your safety...",
+    "beginSession": "Begin session"
   }
 }

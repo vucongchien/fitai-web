@@ -7,19 +7,18 @@ import { AuthPanel } from "@/features/auth/ui/auth-panel";
 import { LanguageTogglePill } from "@/shared/i18n/language-toggle-pill";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { TripleLane } from "@/shared/ui/triple-lane";
 
-export const metadata: Metadata = {
-  title: "Sign in",
-  description:
-    "Sign in to FITAI with Google or Facebook to start onboarding and get your four-week adaptive workout roadmap.",
-  alternates: {
-    canonical: "/login",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const base = await getLocalizedMetadata("login");
+  return {
+    ...base,
+    alternates: { canonical: "/login" },
+  };
+}
 
 const LOGIN_FALLBACK = (
   <PageTransition className="login-page">

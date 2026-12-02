@@ -14,6 +14,7 @@ export const I18N_NAMESPACES = [
   "landing",
   "auth",
   "onboarding",
+  "live",
 ] as const;
 
 export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
@@ -36,6 +37,7 @@ const namespaceLoaders: Record<
     landing: () => import("../../../messages/vi/landing.json"),
     auth: () => import("../../../messages/vi/auth.json"),
     onboarding: () => import("../../../messages/vi/onboarding.json"),
+    live: () => import("../../../messages/vi/live.json"),
   },
   en: {
     common: () => import("../../../messages/en/common.json"),
@@ -49,6 +51,7 @@ const namespaceLoaders: Record<
     landing: () => import("../../../messages/en/landing.json"),
     auth: () => import("../../../messages/en/auth.json"),
     onboarding: () => import("../../../messages/en/onboarding.json"),
+    live: () => import("../../../messages/en/live.json"),
   },
 };
 

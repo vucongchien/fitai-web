@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 const HOURS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, "0"));
@@ -121,6 +122,7 @@ export function TimeSelectPill({
   disabled,
   onChange,
 }: TimeSelectPillProps) {
+  const tActions = useTranslations("common.actions");
   const [open, setOpen] = useState(false);
 
   const [parsedHour, parsedMinute] = value ? value.split(":") : ["", ""];
@@ -227,7 +229,7 @@ export function TimeSelectPill({
                 }}
                 className="px-2 py-1 text-[12px] font-semibold text-neutral-400 hover:text-neutral-700 cursor-pointer"
               >
-                Clear
+                {tActions("clear")}
               </button>
               <button
                 type="button"
@@ -239,7 +241,7 @@ export function TimeSelectPill({
                 }}
                 className="rounded-lg bg-sky-500 px-3 py-1 text-[12px] font-bold text-white hover:bg-sky-600 cursor-pointer"
               >
-                Done
+                {tActions("done")}
               </button>
             </div>
           </div>

@@ -73,6 +73,7 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
     request.headers.get("accept-language"),
   );
   requestHeaders.set("accept-language", LOCALE_METADATA[resolvedLocale].bcp47);
+  requestHeaders.set("x-locale", resolvedLocale);
   requestHeaders.set("x-fitai-request-id", crypto.randomUUID());
 
   try {

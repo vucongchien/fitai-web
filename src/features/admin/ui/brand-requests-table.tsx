@@ -14,6 +14,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { useLocale } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -23,9 +24,12 @@ import {
   type AdminBrandRequestItem,
   type AdminBrandRequestStatus,
 } from "@/features/admin/api/admin-brand-service";
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 import { Button } from "@/shared/ui/button";
 
 export function BrandRequestsTable() {
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "vi-VN";
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<AdminBrandRequestStatus>("all");
   const [page, setPage] = useState(1);
@@ -172,7 +176,7 @@ export function BrandRequestsTable() {
                           <Clock className="size-3 text-[var(--color-text-dim)]" />
                           <span>
                             Submitted:{" "}
-                            {new Date(req.createdAt).toLocaleDateString("vi-VN", {
+                            {new Date(req.createdAt).toLocaleDateString(bcp47, {
                               year: "numeric",
                               month: "short",
                               day: "numeric",

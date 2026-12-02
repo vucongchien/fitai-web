@@ -8,7 +8,7 @@ import type enWorkout from "@/../messages/en/workout.json";
 import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getRequestLocale, getTaxonomyTranslator } from "@/shared/i18n/server";
 import {
   categoryLabel,
   equipmentLabel,
@@ -49,7 +49,10 @@ function formatYouTubeEmbedUrl(url: string): string | null {
 
 export async function ExerciseDetail({ exercise }: ExerciseDetailProps) {
   const locale = await getRequestLocale();
-  const messages = await loadNamespaceMessages(locale, ["workout"]);
+  const [messages, tTaxonomy] = await Promise.all([
+    loadNamespaceMessages(locale, ["workout"]),
+    getTaxonomyTranslator(locale),
+  ]);
   const t = createTranslator({
     locale,
     messages: messages as { workout: typeof enWorkout },
@@ -57,12 +60,14 @@ export async function ExerciseDetail({ exercise }: ExerciseDetailProps) {
   });
 
   const frames = exercise.images.slice(0, MAX_FRAMES);
-  const secondaryMuscles = exercise.secondaryMuscles.map(muscleGroupLabel).filter(Boolean);
+  const secondaryMuscles = exercise.secondaryMuscles
+    .map((m) => muscleGroupLabel(m, tTaxonomy))
+    .filter(Boolean);
   const instructionSteps = exercise.instructions.map((step) => step.trim()).filter(Boolean);
   const videoMediaUrl = exercise.videoUrl;
   const youtubeEmbed = videoMediaUrl ? formatYouTubeEmbedUrl(videoMediaUrl) : null;
-  const force = forceLabel(exercise.force);
-  const mechanic = mechanicLabel(exercise.mechanic);
+  const force = forceLabel(exercise.force, tTaxonomy);
+  const mechanic = mechanicLabel(exercise.mechanic, tTaxonomy);
   const startAdhocUrl = `/workouts/adhoc?exerciseId=${encodeURIComponent(exercise.id)}&name=${encodeURIComponent(exercise.name)}&prescription=3%20%C3%97%2010%20reps`;
 
   return (

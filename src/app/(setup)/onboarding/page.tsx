@@ -12,11 +12,11 @@ import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
 import { LanguageTogglePill } from "@/shared/i18n/language-toggle-pill";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
-import { getRequestLocale } from "@/shared/i18n/server";
+import { getLocalizedMetadata, getRequestLocale } from "@/shared/i18n/server";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Set up your plan" };
+export const generateMetadata = () => getLocalizedMetadata("onboarding");
 
 /** Only same-site paths: "from" never sends the athlete to another origin. */
 function safeReturnPath(from: string | string[] | undefined): string {

@@ -797,7 +797,10 @@ export function OnboardingFlow({
               </div>
               <div>
                 <dt>{t("review.equipment")}</dt>
-                <dd>{(equipment || []).map(equipmentLabel).join(", ") || t("review.notSet")}</dd>
+                <dd>
+                  {(equipment || []).map((eq) => equipmentLabel(eq)).join(", ") ||
+                    t("review.notSet")}
+                </dd>
               </div>
             </dl>
           </section>

@@ -1,9 +1,10 @@
 "use client";
 
+import { QueryClientContext } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { use, useState, useTransition } from "react";
 
 import { setLocaleAction } from "@/shared/i18n/actions";
 import { LOCALE_METADATA, SUPPORTED_LOCALES, type AppLocale } from "@/shared/i18n/config";
@@ -11,6 +12,7 @@ import { cn } from "@/shared/lib/cn";
 
 export function LanguageSwitcherRow() {
   const router = useRouter();
+  const queryClient = use(QueryClientContext);
   const currentLocale = useLocale() as AppLocale;
   const t = useTranslations("settings.rows.language");
   const [isPending, startTransition] = useTransition();
@@ -30,6 +32,7 @@ export function LanguageSwitcherRow() {
           return;
         }
         document.documentElement.lang = result.locale;
+        await queryClient?.invalidateQueries();
         router.refresh();
       } catch (error) {
         console.error("[LanguageSwitcherRow] failed to switch locale:", error);

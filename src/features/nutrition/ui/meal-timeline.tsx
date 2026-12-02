@@ -76,11 +76,13 @@ export function MealTimeline({ slots, locale, messages }: MealTimelineProps) {
               <ul className="meal-timeline__meals">
                 {slot.meals.map((meal) => (
                   <li key={meal.id}>
-                    <span>
-                      {meal.time ? <span className="data-value mr-2">{meal.time}</span> : null}
-                      <span className="meal-timeline__name font-semibold">{meal.name}</span>
+                    <span className="data-value whitespace-nowrap">{meal.time || "—"}</span>
+                    <span className="meal-timeline__name font-semibold min-w-0 break-words">
+                      {meal.name}
                     </span>
-                    <span className="data-value font-semibold">{meal.calories} kcal</span>
+                    <span className="data-value font-semibold whitespace-nowrap">
+                      {meal.calories} kcal
+                    </span>
                   </li>
                 ))}
               </ul>

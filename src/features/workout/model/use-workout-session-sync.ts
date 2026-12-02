@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 import { startAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";
@@ -65,6 +66,7 @@ export function useWorkoutSessionSync({
   spec: MotionSpec | null;
 }) {
   const router = useRouter();
+  const t = useTranslations("live");
   const [finishing, setFinishing] = useState(false);
   const { step } = session;
 
@@ -226,7 +228,7 @@ export function useWorkoutSessionSync({
         void syncWorkoutLogs(plan.sessionId, toSync);
       }
 
-      toast.success("Set completed!");
+      toast.success(t("live.toasts.setCompleted"));
     },
     [
       audio,
@@ -239,6 +241,7 @@ export function useWorkoutSessionSync({
       session.actions,
       spec,
       step,
+      t,
     ],
   );
 
@@ -309,7 +312,7 @@ export function useWorkoutSessionSync({
       } catch {
         isFinishingSessionRef.current = false;
         setFinishing(false);
-        toast.error("Could not save session report. Please try again.");
+        toast.error(t("live.toasts.saveReportFailed"));
       }
     },
     [
@@ -321,6 +324,7 @@ export function useWorkoutSessionSync({
       router,
       session.actions,
       session.loggedSets,
+      t,
     ],
   );
 
@@ -347,10 +351,10 @@ export function useWorkoutSessionSync({
         }
       } catch {
         setFinishing(false);
-        toast.error("Could not end the session. Please try again.");
+        toast.error(t("live.toasts.endSessionFailed"));
       }
     },
-    [audio, camera, motion, plan.sessionId, router, session.actions],
+    [audio, camera, motion, plan.sessionId, router, session.actions, t],
   );
 
   return {

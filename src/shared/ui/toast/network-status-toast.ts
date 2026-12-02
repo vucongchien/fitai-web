@@ -3,7 +3,21 @@ import { dingToast } from "./ding-engine";
 const NETWORK_TOAST_ID = "network-status";
 const OFFLINE_DEBOUNCE_MS = 500;
 
-export function bindNetworkToast(): () => void {
+export interface NetworkToastMessages {
+  offlineTitle: string;
+  offlineDescription: string;
+  onlineTitle: string;
+}
+
+const DEFAULT_NETWORK_MESSAGES: NetworkToastMessages = {
+  offlineTitle: "No internet connection",
+  offlineDescription: "Check your Wi-Fi or mobile data.",
+  onlineTitle: "Back online",
+};
+
+export function bindNetworkToast(
+  messages: NetworkToastMessages = DEFAULT_NETWORK_MESSAGES,
+): () => void {
   if (typeof window === "undefined") {
     return () => {};
   }
@@ -13,9 +27,9 @@ export function bindNetworkToast(): () => void {
 
   const showOffline = () => {
     wasOffline = true;
-    dingToast.warning("Mất kết nối mạng", {
+    dingToast.warning(messages.offlineTitle, {
       id: NETWORK_TOAST_ID,
-      description: "Kiểm tra Wi-Fi hoặc dữ liệu di động.",
+      description: messages.offlineDescription,
       duration: 0,
     });
   };
@@ -40,11 +54,11 @@ export function bindNetworkToast(): () => void {
     if (stillVisible) {
       dingToast.update(NETWORK_TOAST_ID, {
         type: "success",
-        title: "Đã kết nối lại mạng",
+        title: messages.onlineTitle,
         description: "",
       });
     } else {
-      dingToast.success("Đã kết nối lại mạng");
+      dingToast.success(messages.onlineTitle);
     }
   };
 

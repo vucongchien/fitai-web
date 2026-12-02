@@ -1,9 +1,26 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render as rtlRender, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import commonMessages from "../../../messages/en/common.json";
+import liveMessages from "../../../messages/en/live.json";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider
+      locale="en"
+      messages={{ common: commonMessages, live: liveMessages }}
+    >
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 vi.mock("@/features/workout/server/workout-actions", () => ({
   shareWorkoutSessionAction: vi.fn(),
