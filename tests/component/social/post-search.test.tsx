@@ -2,11 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../../messages/en/common.json";
-import enSocial from "../../../messages/en/social.json";
-
 import { searchPostsAction } from "@/features/social/server/social-actions";
 import { PostSearch } from "@/features/social/ui/post-search";
+
+import enCommon from "../../../messages/en/common.json";
+import enSocial from "../../../messages/en/social.json";
 
 const EN_MESSAGES = { common: enCommon, social: enSocial };
 

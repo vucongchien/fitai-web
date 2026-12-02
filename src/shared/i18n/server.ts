@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { cookies, headers } from "next/headers";
 import { createTranslator } from "next-intl";
+import { cookies, headers } from "next/headers";
 
 import type { TaxonomyTranslator } from "@/shared/lib/taxonomy";
 

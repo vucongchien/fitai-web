@@ -1,8 +1,8 @@
 "use client";
 
 import { Camera } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { useCallback, useSyncExternalStore } from "react";
 

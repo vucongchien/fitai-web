@@ -1,22 +1,27 @@
-import { cleanup, fireEvent, render as rtlRender, screen, waitFor, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render as rtlRender,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import commonMessages from "../../../messages/en/common.json";
-import liveMessages from "../../../messages/en/live.json";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 import { toast } from "@/shared/ui/toast";
 
+import commonMessages from "../../../messages/en/common.json";
+import liveMessages from "../../../messages/en/live.json";
+
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

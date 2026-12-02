@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState } from "react";
 
 import { cn } from "@/shared/lib/cn";
@@ -59,10 +59,16 @@ export function TrialConsultSection() {
             </div>
 
             <div className="fl-hero-actions sm:flex-nowrap">
-              <Link className="fl-btn fl-btn-primary fl-duo-btn flex-1 whitespace-nowrap" href="/login">
+              <Link
+                className="fl-btn fl-btn-primary fl-duo-btn flex-1 whitespace-nowrap"
+                href="/login"
+              >
                 {t("trialConsult.ctaStart")} <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link className="fl-btn fl-btn-secondary fl-duo-btn flex-1 whitespace-nowrap" href="/home">
+              <Link
+                className="fl-btn fl-btn-secondary fl-duo-btn flex-1 whitespace-nowrap"
+                href="/home"
+              >
                 {t("trialConsult.ctaPreview")}
               </Link>
             </div>

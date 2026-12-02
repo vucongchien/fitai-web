@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { createTranslator } from "next-intl";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
@@ -56,7 +56,9 @@ async function PartnerLoginContent({ searchParams }: PartnerLoginProps) {
             {t("partnerLogin.subtitle")}
           </p>
           <section aria-label={t("partnerLogin.accountAria")}>
-            <AuthPanel destination={next === "apply" ? "/partner#register" : "/partner/dashboard"} />
+            <AuthPanel
+              destination={next === "apply" ? "/partner#register" : "/partner/dashboard"}
+            />
           </section>
         </div>
         <p className="mt-5 text-center text-sm text-[var(--color-text-muted)]">

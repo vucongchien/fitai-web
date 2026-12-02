@@ -3,9 +3,6 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import enChallenge from "../../messages/en/challenge.json";
-import enCommon from "../../messages/en/common.json";
-
 import {
   cancelMatchQueueClient,
   fetchActiveMatchClient,
@@ -17,6 +14,9 @@ import type {
 } from "@/features/solo-match/model/solo-match.types";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
+
+import enChallenge from "../../messages/en/challenge.json";
+import enCommon from "../../messages/en/common.json";
 
 const EN_MESSAGES = { challenge: enChallenge, common: enCommon };
 

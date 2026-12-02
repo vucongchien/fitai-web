@@ -43,8 +43,7 @@ export function ExerciseMetaRow({
           <span className="live-meta__sets-current">{currentSet}</span>
           <span className="live-meta__sets-total">
             {" / "}
-            {totalSets}{" "}
-            {totalSets === 1 ? t("live.meta.setSingular") : t("live.meta.setPlural")}
+            {totalSets} {totalSets === 1 ? t("live.meta.setSingular") : t("live.meta.setPlural")}
           </span>
         </p>
       </div>

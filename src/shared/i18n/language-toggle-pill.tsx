@@ -2,8 +2,8 @@
 
 import { QueryClientContext } from "@tanstack/react-query";
 import { Globe } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useLocale } from "next-intl";
+import { useRouter } from "next/navigation";
 import { use, useTransition } from "react";
 
 import { setLocaleAction } from "@/shared/i18n/actions";
@@ -63,9 +63,7 @@ export function LanguageTogglePill({ className }: LanguageTogglePillProps) {
             onClick={() => handleSelect(code)}
             className={cn(
               "rounded-full px-2.5 py-1 text-[11px] font-bold leading-none uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-60",
-              isActive
-                ? "bg-neutral-900 text-white"
-                : "text-neutral-500 hover:text-neutral-900",
+              isActive ? "bg-neutral-900 text-white" : "text-neutral-500 hover:text-neutral-900",
             )}
           >
             {code}

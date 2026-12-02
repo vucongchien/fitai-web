@@ -1,8 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { Suspense } from "react";
 
 import { isNavDestinationActive, NAV_DESTINATIONS } from "@/shared/config/navigation";

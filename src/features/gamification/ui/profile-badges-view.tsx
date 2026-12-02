@@ -1,8 +1,8 @@
 "use client";
 
 import { Award, Flame, Shield, Target, Trophy, Zap } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 
 import { PageHeader } from "@/shared/ui/page-header";
 

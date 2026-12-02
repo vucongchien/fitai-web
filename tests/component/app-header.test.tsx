@@ -1,10 +1,11 @@
 import { render, screen } from "@testing-library/react";
-import { usePathname } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
+import { usePathname } from "next/navigation";
 import { describe, expect, it } from "vitest";
 
-import enCommon from "../../messages/en/common.json";
 import { AppHeader } from "@/shared/ui/app-header";
+
+import enCommon from "../../messages/en/common.json";
 
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
   usePathname: vi.fn(),

@@ -3,13 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import { StrictMode, type ReactElement, type ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import enChallenge from "../../messages/en/challenge.json";
-import enCommon from "../../messages/en/common.json";
-import enLive from "../../messages/en/live.json";
-
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
 import { DuelArenaView } from "@/features/solo-match/ui/duel-arena-view";
+
+import enChallenge from "../../messages/en/challenge.json";
+import enCommon from "../../messages/en/common.json";
+import enLive from "../../messages/en/live.json";
 
 const EN_MESSAGES = { challenge: enChallenge, common: enCommon, live: enLive };
 

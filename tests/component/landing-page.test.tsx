@@ -2,10 +2,6 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../messages/en/common.json";
-import enLanding from "../../messages/en/landing.json";
-import enSocial from "../../messages/en/social.json";
-
 import { LandingKnowledgeFooter } from "@/features/lab/ui/landing-knowledge-footer";
 import { AdaptiveRoadmapSection } from "@/features/landing/ui/adaptive-roadmap-section";
 import { BodyEvidenceSection } from "@/features/landing/ui/body-evidence-section";
@@ -13,6 +9,10 @@ import { CommunitySoloSection } from "@/features/landing/ui/community-solo-secti
 import { LandingHeader } from "@/features/landing/ui/landing-header";
 import { MovementLabSection } from "@/features/landing/ui/movement-lab-section";
 import { TrialConsultSection } from "@/features/landing/ui/trial-consult-section";
+
+import enCommon from "../../messages/en/common.json";
+import enLanding from "../../messages/en/landing.json";
+import enSocial from "../../messages/en/social.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), refresh: vi.fn(), prefetch: vi.fn() }),

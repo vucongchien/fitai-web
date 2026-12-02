@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowRight, Camera, Clock, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import type { FeaturedExerciseItem } from "@/features/home/model/home-page.types";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";

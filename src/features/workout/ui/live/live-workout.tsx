@@ -10,7 +10,6 @@ import {
   localeToSpeechLang,
   playSyntheticCueTone,
 } from "@/features/workout/domain/audio-cues";
-import type { AppLocale } from "@/shared/i18n/config";
 import { totalExerciseCount } from "@/features/workout/domain/session-flow";
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
 import type { LiveSessionPlan } from "@/features/workout/model/live-session.types";
@@ -24,6 +23,7 @@ import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { LiveWorkoutModals } from "@/features/workout/ui/live/live-workout-modals";
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
+import type { AppLocale } from "@/shared/i18n/config";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 import { useFullscreenScope } from "@/shared/lib/use-fullscreen-scope";
 import { useWakeLock } from "@/shared/lib/use-wake-lock";

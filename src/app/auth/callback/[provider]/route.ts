@@ -6,10 +6,10 @@ import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
-import { syncLocaleOnLogin } from "@/shared/i18n/actions";
-import { LOCALE_COOKIE_NAME } from "@/shared/i18n/config";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
 import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
+import { syncLocaleOnLogin } from "@/shared/i18n/actions";
+import { LOCALE_COOKIE_NAME } from "@/shared/i18n/config";
 
 const VALID_PROVIDERS = new Set(["google", "facebook"]);
 

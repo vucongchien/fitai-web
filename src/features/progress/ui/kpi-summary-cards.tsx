@@ -1,8 +1,8 @@
 "use client";
 
 import { Activity, Flame, Scale, TrendingDown, TrendingUp, Utensils } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 
@@ -55,7 +55,9 @@ export function KpiSummaryCards({
       {/* Weight Card */}
       <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500 truncate">{t("currentWeight")}</span>
+          <span className="text-xs font-semibold text-neutral-500 truncate">
+            {t("currentWeight")}
+          </span>
           <Scale aria-hidden="true" className="shrink-0 text-[var(--color-action)]" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
@@ -123,7 +125,9 @@ export function KpiSummaryCards({
       {/* Active Streak Card */}
       <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500 truncate">{t("activeStreak")}</span>
+          <span className="text-xs font-semibold text-neutral-500 truncate">
+            {t("activeStreak")}
+          </span>
           <Flame aria-hidden="true" className="shrink-0 text-[var(--color-effort)]" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
@@ -144,7 +148,9 @@ export function KpiSummaryCards({
       {/* Volume & Adherence Card */}
       <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500 truncate">{t("totalVolume")}</span>
+          <span className="text-xs font-semibold text-neutral-500 truncate">
+            {t("totalVolume")}
+          </span>
           <span className="shrink-0 whitespace-nowrap rounded-full bg-[var(--color-recovery-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-recovery-ink)]">
             {t("planAdherence", { percentage: adherencePercentage })}
           </span>

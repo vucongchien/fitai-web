@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Scale, ShieldAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -411,9 +411,7 @@ export function OnboardingFlow({
             <h1 id="baseline-heading">
               {stepID === "training" ? t("steps.training.heading") : t("steps.body.heading")}
             </h1>
-            <p>
-              {stepID === "training" ? t("steps.training.subtitle") : t("steps.body.subtitle")}
-            </p>
+            <p>{stepID === "training" ? t("steps.training.subtitle") : t("steps.body.subtitle")}</p>
 
             <div className="field-grid">
               {stepID === "body" ? (
@@ -742,9 +740,8 @@ export function OnboardingFlow({
               <div>
                 <dt>{t("review.primaryGoals")}</dt>
                 <dd>
-                  {(goals || [])
-                    .map((g) => t(`steps.goals.options.${g}.label`))
-                    .join(" & ") || t("review.notSet")}
+                  {(goals || []).map((g) => t(`steps.goals.options.${g}.label`)).join(" & ") ||
+                    t("review.notSet")}
                 </dd>
               </div>
               <div>

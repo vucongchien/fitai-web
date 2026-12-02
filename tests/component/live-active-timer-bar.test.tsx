@@ -3,16 +3,14 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { ActiveTimerBar } from "@/features/workout/ui/live/active-timer-bar";
+
 import commonMessages from "../../messages/en/common.json";
 import liveMessages from "../../messages/en/live.json";
-import { ActiveTimerBar } from "@/features/workout/ui/live/active-timer-bar";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

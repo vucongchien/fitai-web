@@ -2,12 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../../messages/en/common.json";
-import enSocial from "../../../messages/en/social.json";
-
 import type { PublicProfileVM } from "@/features/social/model/social.types";
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { toast } from "@/shared/ui/toast";
+
+import enCommon from "../../../messages/en/common.json";
+import enSocial from "../../../messages/en/social.json";
 
 const EN_MESSAGES = { common: enCommon, social: enSocial };
 

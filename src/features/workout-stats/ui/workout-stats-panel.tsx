@@ -39,17 +39,13 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
           Icon: Timer,
           label: t("stats.trainedToday"),
           value:
-            data.minutesToday === 0
-              ? "—"
-              : t("stats.minutesShort", { minutes: data.minutesToday }),
+            data.minutesToday === 0 ? "—" : t("stats.minutesShort", { minutes: data.minutesToday }),
         },
         { Icon: Weight, label: t("stats.volume"), value: formatVolume(data.volumeKg, locale) },
       ]}
       tone="action"
       unit={
-        adherence.scheduled === 1
-          ? t("stats.sessionUnitSingular")
-          : t("stats.sessionUnitPlural")
+        adherence.scheduled === 1 ? t("stats.sessionUnitSingular") : t("stats.sessionUnitPlural")
       }
       value={adherence.completed}
       valueText={String(adherence.scheduled)}

@@ -2,8 +2,8 @@
 
 import { QueryClientContext } from "@tanstack/react-query";
 import { Languages } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { use, useState, useTransition } from "react";
 
 import { setLocaleAction } from "@/shared/i18n/actions";

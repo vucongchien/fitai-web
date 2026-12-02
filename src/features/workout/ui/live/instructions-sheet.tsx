@@ -9,8 +9,8 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
 import { useCallback, useState } from "react";
 
 import { localeToSpeechLang } from "@/features/workout/domain/audio-cues";
@@ -49,13 +49,17 @@ export function InstructionsSheet({
     const steps = instructionSteps(exercise.instructions);
     const formattedSteps =
       steps.length > 0
-        ? steps.map((s, idx) => t("live.instructions.speechStep", { number: idx + 1, text: s })).join(". ")
+        ? steps
+            .map((s, idx) => t("live.instructions.speechStep", { number: idx + 1, text: s }))
+            .join(". ")
         : "";
 
     const textToRead = [
       t("live.instructions.speechIntro", { name: exercise.name }),
       formattedSteps ? t("live.instructions.speechInstructions", { steps: formattedSteps }) : "",
-      exercise.breathingCue ? t("live.instructions.speechBreathing", { cue: exercise.breathingCue }) : "",
+      exercise.breathingCue
+        ? t("live.instructions.speechBreathing", { cue: exercise.breathingCue })
+        : "",
       exercise.formCues.length > 0
         ? t("live.instructions.speechFormCues", { cues: exercise.formCues.join(", ") })
         : "",

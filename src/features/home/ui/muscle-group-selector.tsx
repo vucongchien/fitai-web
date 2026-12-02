@@ -1,8 +1,8 @@
 "use client";
 
 import { Activity, BicepsFlexed, Dumbbell, Flame, Target } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import type { MuscleGroupCategoryItem } from "@/features/home/model/home-page.types";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";

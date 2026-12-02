@@ -23,7 +23,10 @@ async function SummaryContent({
 
   return (
     <ScopedI18nProvider namespaces={["common", "live"]}>
-      <WorkoutSummaryView sessionId={sessionId.trim()} shareRewardAvailable={shareRewardAvailable} />
+      <WorkoutSummaryView
+        sessionId={sessionId.trim()}
+        shareRewardAvailable={shareRewardAvailable}
+      />
     </ScopedI18nProvider>
   );
 }

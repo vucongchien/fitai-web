@@ -2,8 +2,8 @@
 
 import { FRONT_MUSCLES } from "body-muscles";
 import { MoveHorizontal } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState } from "react";
 
 import { LANDING_MUSCLE_LOAD } from "@/features/landing/model/landing-data";

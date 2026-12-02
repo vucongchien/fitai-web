@@ -1,8 +1,8 @@
 "use client";
 
 import { Bell, Search } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 

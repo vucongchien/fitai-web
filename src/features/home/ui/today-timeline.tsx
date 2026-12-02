@@ -1,8 +1,8 @@
 "use client";
 
 import { Apple, Check, ChevronRight, Dumbbell, Sparkles, Soup } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import type { TodayItemCategory, TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { cn } from "@/shared/lib/cn";

@@ -2,8 +2,9 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import enAuth from "../../messages/en/auth.json";
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
+
+import enAuth from "../../messages/en/auth.json";
 
 function renderAuthPanel() {
   return render(

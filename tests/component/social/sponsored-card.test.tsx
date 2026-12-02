@@ -3,14 +3,14 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../../messages/en/common.json";
-import enSocial from "../../../messages/en/social.json";
-
 import { mapFeedItem } from "@/features/social/model/social.mapper";
 import type { FeedItemVM, SponsoredVM } from "@/features/social/model/social.types";
 import { FeedCard } from "@/features/social/ui/feed-card";
 import { SponsoredCardBody } from "@/features/social/ui/sponsored-card-body";
 import { FeedItemType } from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
+
+import enCommon from "../../../messages/en/common.json";
+import enSocial from "../../../messages/en/social.json";
 
 const EN_MESSAGES = { common: enCommon, social: enSocial };
 

@@ -2,11 +2,10 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it } from "vitest";
 
-import enNutrition from "../../messages/en/nutrition.json";
-
 import { MealTimeline } from "@/features/nutrition/ui/meal-timeline";
 import { groupMealsBySlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 
+import enNutrition from "../../messages/en/nutrition.json";
 import { getMockMealRows, MOCK_TODAY } from "../mocks/nutrition-fixtures";
 
 const EN_MESSAGES = { nutrition: enNutrition };

@@ -3,16 +3,14 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import { AdhocAiGeneratorModal } from "@/features/workout/ui/adhoc-ai-generator-modal";
+
 import commonMessages from "../../messages/en/common.json";
 import liveMessages from "../../messages/en/live.json";
-import { AdhocAiGeneratorModal } from "@/features/workout/ui/adhoc-ai-generator-modal";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

@@ -408,11 +408,7 @@ export function speakText(
     // Detect language or auto-correct when English was passed for obvious Vietnamese text
     const detected = detectLanguage(text);
     const normalizedPreferred =
-      preferredLang === "vi"
-        ? "vi-VN"
-        : preferredLang === "en"
-          ? "en-US"
-          : preferredLang;
+      preferredLang === "vi" ? "vi-VN" : preferredLang === "en" ? "en-US" : preferredLang;
     let targetLang =
       normalizedPreferred && normalizedPreferred !== "auto" ? normalizedPreferred : detected;
     if (targetLang.toLowerCase().startsWith("en") && detected === "vi-VN") {

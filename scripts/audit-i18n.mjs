@@ -105,7 +105,9 @@ function collectTransitiveNamespaces(entryFile, maxDepth = 5) {
       }
     }
 
-    for (const match of source.matchAll(/(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g)) {
+    for (const match of source.matchAll(
+      /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g,
+    )) {
       if (/^import\s+type\b|^export\s+type\b/.test(match[0])) {
         continue;
       }
@@ -160,7 +162,9 @@ function auditLocales() {
 
     for (const file of targetFiles) {
       if (!baseFileSet.has(file)) {
-        errors.push(`Extra JSON file in messages/${locale}/${file} (missing in messages/${BASE_LOCALE}/)`);
+        errors.push(
+          `Extra JSON file in messages/${locale}/${file} (missing in messages/${BASE_LOCALE}/)`,
+        );
       }
     }
 
@@ -227,9 +231,7 @@ function auditLocales() {
         const hint = hasProvider
           ? `missing "${ns}" in ScopedI18nProvider`
           : `missing ScopedI18nProvider for "${ns}"`;
-        errors.push(
-          `Route ${path.relative(ROOT_DIR, pageFile)}: ${hint} (required by ${origin})`,
-        );
+        errors.push(`Route ${path.relative(ROOT_DIR, pageFile)}: ${hint} (required by ${origin})`);
       }
     }
   }

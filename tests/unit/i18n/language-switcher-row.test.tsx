@@ -2,8 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import viSettings from "../../../messages/vi/settings.json";
 import { LanguageSwitcherRow } from "@/features/profile/components/language-switcher-row";
+
+import viSettings from "../../../messages/vi/settings.json";
 
 const mockRefresh = vi.fn();
 const mockSetLocaleAction = vi.fn();

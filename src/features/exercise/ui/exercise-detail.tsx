@@ -1,10 +1,9 @@
 import { ArrowLeft, ArrowRight, Camera, Dumbbell, Play, Video } from "lucide-react";
+import { createTranslator } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { createTranslator } from "next-intl";
 
 import type enWorkout from "@/../messages/en/workout.json";
-
 import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";

@@ -1,9 +1,9 @@
 "use client";
 
 import { Activity, ArrowRight, CalendarRange, Gauge, Printer, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { CoachStatusCard } from "@/features/home/ui/coach-status-card";

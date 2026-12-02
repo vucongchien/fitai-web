@@ -88,7 +88,9 @@ export function SponsoredCardBody({
               ) : (
                 <Copy aria-hidden="true" size={14} />
               )}
-              {copied ? <span className="sponsored-card__copied">{t("sponsored.copied")}</span> : null}
+              {copied ? (
+                <span className="sponsored-card__copied">{t("sponsored.copied")}</span>
+              ) : null}
             </button>
           ) : null}
         </div>

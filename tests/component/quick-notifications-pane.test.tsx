@@ -1,9 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { useRouter } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
+import { useRouter } from "next/navigation";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-
-import viCommon from "../../messages/vi/common.json";
 
 import {
   listNotificationsAction,
@@ -14,6 +12,8 @@ import {
   QuickNotificationsPane,
 } from "@/shared/ui/side-panel/quick-notifications-pane";
 import { sidePanelStore } from "@/shared/ui/side-panel/side-panel-context";
+
+import viCommon from "../../messages/vi/common.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: vi.fn(),

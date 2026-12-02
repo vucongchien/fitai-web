@@ -2,11 +2,12 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import enOnboarding from "../../messages/en/onboarding.json";
 import { onboardingDefaults } from "@/features/onboarding/domain/onboarding-schema";
 import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import type { OnboardingFlowProps } from "@/features/onboarding/ui/onboarding-flow";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import enOnboarding from "../../messages/en/onboarding.json";
 
 function renderOnboardingFlow(props: OnboardingFlowProps) {
   return render(

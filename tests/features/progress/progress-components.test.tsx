@@ -3,12 +3,13 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import profileMessages from "../../../messages/en/profile.json";
 import type { BodyMetricEntry } from "@/features/progress/model/types";
 import { BodySilhouetteCard } from "@/features/progress/ui/body-silhouette-card";
 import { ConsistencyHeatmap } from "@/features/progress/ui/consistency-heatmap";
 import { MetricTrendSection } from "@/features/progress/ui/metric-trend-section";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
+
+import profileMessages from "../../../messages/en/profile.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
@@ -96,7 +97,9 @@ describe("Progress UI components", () => {
 
   it("renders empty, single, and interactive Before/After states in PhotoComparisonSlider", () => {
     const onOpen = vi.fn();
-    const { rerender } = renderWithIntl(<PhotoComparisonSlider photos={[]} onOpenLogModal={onOpen} />);
+    const { rerender } = renderWithIntl(
+      <PhotoComparisonSlider photos={[]} onOpenLogModal={onOpen} />,
+    );
     expect(screen.getByText("No progress photos yet")).toBeInTheDocument();
 
     rerender(<PhotoComparisonSlider photos={[SAMPLE_ENTRIES[0]]} onOpenLogModal={onOpen} />);

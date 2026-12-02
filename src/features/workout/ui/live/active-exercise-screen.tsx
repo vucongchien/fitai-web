@@ -13,7 +13,6 @@ import { ExerciseMedia } from "@/features/workout/ui/live/exercise-media";
 import { ExerciseMetaRow } from "@/features/workout/ui/live/exercise-meta-row";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
-
 import { LOCALE_METADATA, type AppLocale } from "@/shared/i18n/config";
 
 export function ActiveExerciseScreen({
@@ -118,9 +117,7 @@ export function ActiveExerciseScreen({
       : formatCountdown(Math.max(0, secondsLeft))
     : `${repCount ?? 0} / ${exercise.targetReps}`;
 
-  const ringLabel = timed
-    ? t("live.active.ringTimeRemaining")
-    : t("live.active.ringRepsCompleted");
+  const ringLabel = timed ? t("live.active.ringTimeRemaining") : t("live.active.ringRepsCompleted");
   const progress = timed
     ? repCount && repCount > 0
       ? Math.min(1, repCount / setTotal)

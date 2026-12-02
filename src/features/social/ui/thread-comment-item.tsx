@@ -308,9 +308,7 @@ function ThreadReplyItem({
                   {t("thread.authorBadge")}
                 </span>
               )}
-              <span className="text-[11px] text-neutral-400">
-                {formatTimeAgo(reply.createdAt)}
-              </span>
+              <span className="text-[11px] text-neutral-400">{formatTimeAgo(reply.createdAt)}</span>
             </div>
 
             <div className="relative">

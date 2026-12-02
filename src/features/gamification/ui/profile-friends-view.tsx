@@ -1,9 +1,9 @@
 "use client";
 
 import { ChevronRight, Search, UserPlus, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { PageHeader } from "@/shared/ui/page-header";

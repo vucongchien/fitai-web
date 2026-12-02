@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useMessages, useTranslations } from "next-intl";
+import Image from "next/image";
 import { useCallback, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 

@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { localeToSpeechLang, mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
-import type { AppLocale } from "@/shared/i18n/config";
 import { resolveDialogueAssetUrl } from "@/features/workout/domain/motion-asset-url";
 import type {
   CoachingStyle,
@@ -19,6 +18,7 @@ import type { useCameraStream } from "@/features/workout/model/use-camera-stream
 import type { LiveSessionController } from "@/features/workout/model/use-live-session";
 import type { useMotionEngine } from "@/features/workout/model/use-motion-engine";
 import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-session-sync";
+import type { AppLocale } from "@/shared/i18n/config";
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {

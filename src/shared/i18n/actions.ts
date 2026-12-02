@@ -10,9 +10,7 @@ import { getAccessToken } from "@/shared/auth/session";
 
 import { isAppLocale, LOCALE_COOKIE_NAME, type AppLocale } from "./config";
 
-export type SetLocaleResult =
-  | { ok: true; locale: AppLocale }
-  | { ok: false; error: string };
+export type SetLocaleResult = { ok: true; locale: AppLocale } | { ok: false; error: string };
 
 const LOCALE_COOKIE_OPTIONS = {
   httpOnly: false,

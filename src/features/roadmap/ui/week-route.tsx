@@ -1,8 +1,8 @@
 "use client";
 
 import { Check, ChevronRight, Moon, Play, SkipForward } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import type { SessionSummary } from "@/features/roadmap/model/roadmap-page.types";
 import { cn } from "@/shared/lib/cn";

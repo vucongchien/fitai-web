@@ -4,14 +4,14 @@ import { useRouter } from "next/navigation";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../messages/en/common.json";
-import enSocial from "../../messages/en/social.json";
-
 import { cacheFeedItem, invalidateCachedThread } from "@/features/social/lib/post-cache";
 import type { CommentVM, FeedItemVM } from "@/features/social/model/social.types";
 import * as socialActions from "@/features/social/server/social-actions";
 import { FeedCard } from "@/features/social/ui/feed-card";
 import { ThreadView } from "@/features/social/ui/thread-view";
+
+import enCommon from "../../messages/en/common.json";
+import enSocial from "../../messages/en/social.json";
 
 const EN_MESSAGES = { common: enCommon, social: enSocial };
 

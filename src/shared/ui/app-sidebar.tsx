@@ -1,9 +1,9 @@
 "use client";
 
 import { Bell, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { Suspense, useSyncExternalStore } from "react";
 
 import { isNavDestinationActive, SIDEBAR_NAV_DESTINATIONS } from "@/shared/config/navigation";

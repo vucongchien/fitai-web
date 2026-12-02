@@ -3,8 +3,9 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 
-import homeMessages from "../../messages/en/home.json";
 import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
+
+import homeMessages from "../../messages/en/home.json";
 
 function renderWithIntl(ui: ReactElement) {
   return render(

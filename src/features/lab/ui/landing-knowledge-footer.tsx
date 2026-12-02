@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
+import Link from "next/link";
 
 import { KNOWLEDGE_GUIDES } from "@/features/lab/model/guides-data";
 import { LAB_EXERCISES_META } from "@/features/lab/model/lab-catalog";

@@ -21,10 +21,7 @@ export type I18nNamespace = (typeof I18N_NAMESPACES)[number];
 
 type NamespaceModule = { default: Record<string, unknown> };
 
-const namespaceLoaders: Record<
-  AppLocale,
-  Record<I18nNamespace, () => Promise<NamespaceModule>>
-> = {
+const namespaceLoaders: Record<AppLocale, Record<I18nNamespace, () => Promise<NamespaceModule>>> = {
   vi: {
     common: () => import("../../../messages/vi/common.json"),
     settings: () => import("../../../messages/vi/settings.json"),

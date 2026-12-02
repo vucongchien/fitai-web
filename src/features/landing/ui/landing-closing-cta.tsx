@@ -1,6 +1,6 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { createTranslator, type AbstractIntlMessages } from "next-intl";
+import Link from "next/link";
 
 import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
 import { getRequestLocale } from "@/shared/i18n/server";

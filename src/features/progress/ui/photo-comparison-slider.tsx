@@ -1,8 +1,8 @@
 "use client";
 
 import { Camera, ImageOff, MoveHorizontal, Plus } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState } from "react";
 
 import type { BodyMetricEntry } from "../model/types";

@@ -2,10 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 
+import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
+
 import enCommon from "../../messages/en/common.json";
 import enNutrition from "../../messages/en/nutrition.json";
-
-import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
 
 const EN_MESSAGES = { common: enCommon, nutrition: enNutrition };
 

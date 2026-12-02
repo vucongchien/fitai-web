@@ -2,7 +2,6 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import enCommon from "../../messages/en/common.json";
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
 import {
   Equipment,
@@ -19,6 +18,8 @@ import {
   sidePanelStore,
   useSidePanel,
 } from "@/shared/ui/side-panel/side-panel-context";
+
+import enCommon from "../../messages/en/common.json";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({

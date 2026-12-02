@@ -3,11 +3,12 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
-import profileMessages from "../../../messages/en/profile.json";
 import type { LeaderboardDataVM } from "@/features/leaderboard/model/leaderboard.types";
 import { LeaderboardMyStanding } from "@/features/leaderboard/ui/leaderboard-my-standing";
 import { LeaderboardPodium } from "@/features/leaderboard/ui/leaderboard-podium";
 import { LeaderboardView } from "@/features/leaderboard/ui/leaderboard-view";
+
+import profileMessages from "../../../messages/en/profile.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (

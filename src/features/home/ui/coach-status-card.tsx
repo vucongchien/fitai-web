@@ -1,8 +1,8 @@
 "use client";
 
 import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
 

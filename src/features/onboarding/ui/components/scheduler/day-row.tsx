@@ -100,7 +100,9 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
             "w-8 h-4.5 rounded-full transition-colors relative cursor-pointer p-0.5 shrink-0 focus:outline-none focus:ring-1 focus:ring-[var(--color-action)]",
             state.enabled ? "bg-[var(--color-action)]" : "bg-[var(--color-border)]",
           )}
-          aria-label={text("toggleAvailability", `Toggle availability for ${label}`, { day: label })}
+          aria-label={text("toggleAvailability", `Toggle availability for ${label}`, {
+            day: label,
+          })}
         >
           <div
             className={cn(

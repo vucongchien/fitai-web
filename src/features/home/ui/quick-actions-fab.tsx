@@ -1,8 +1,8 @@
 "use client";
 
 import { Dumbbell, Plus, Scale, Utensils } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import type { QuickAction } from "@/features/home/model/home-page.types";

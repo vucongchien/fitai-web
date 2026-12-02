@@ -2,10 +2,11 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import enSocial from "../../../messages/en/social.json";
 import { checkCoverFile, parseSponsoredForm } from "@/features/partner/model/sponsored-form";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import type { FeedItemVM } from "@/features/social/model/social.types";
+
+import enSocial from "../../../messages/en/social.json";
 
 const create = vi.fn();
 const end = vi.fn();

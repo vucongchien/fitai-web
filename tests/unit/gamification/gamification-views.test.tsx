@@ -3,11 +3,12 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import commonMessages from "../../../messages/en/common.json";
-import profileMessages from "../../../messages/en/profile.json";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
+
+import commonMessages from "../../../messages/en/common.json";
+import profileMessages from "../../../messages/en/profile.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (

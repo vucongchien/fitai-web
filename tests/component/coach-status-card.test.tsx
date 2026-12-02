@@ -3,10 +3,11 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import homeMessages from "../../messages/en/home.json";
 import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
+
+import homeMessages from "../../messages/en/home.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (

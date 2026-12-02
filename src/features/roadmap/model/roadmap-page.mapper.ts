@@ -317,7 +317,13 @@ export function adaptRoadmapPageData(
           date: dateStr,
           title:
             muscles.join(", ") ||
-            (isRest ? (isVi ? "Ngày phục hồi" : "Recovery Day") : isVi ? "Buổi tập" : "Workout Session"),
+            (isRest
+              ? isVi
+                ? "Ngày phục hồi"
+                : "Recovery Day"
+              : isVi
+                ? "Buổi tập"
+                : "Workout Session"),
           time: sp.slotTime || "18:30",
           duration,
           targetRpe: activeWeekPlan.targetRpe || 7,
@@ -435,7 +441,13 @@ function mapScheduleWeeks(
             date: dateStr,
             title:
               muscles.join(", ") ||
-              (isRest ? (isVi ? "Ngày phục hồi" : "Recovery Day") : isVi ? "Buổi tập" : "Workout Session"),
+              (isRest
+                ? isVi
+                  ? "Ngày phục hồi"
+                  : "Recovery Day"
+                : isVi
+                  ? "Buổi tập"
+                  : "Workout Session"),
             time: sp.slotTime || "18:30",
             duration,
             targetRpe: wp.targetRpe || 7,
@@ -543,7 +555,9 @@ export function adaptSessionPlanPageData(
         rest: isVi ? `${ex.restSetSec || 60} giây` : `${ex.restSetSec || 60} sec`,
         notes:
           ex.notes ||
-          (isVi ? "Duy trì biên độ chuyển động có kiểm soát." : "Maintain controlled range of motion."),
+          (isVi
+            ? "Duy trì biên độ chuyển động có kiểm soát."
+            : "Maintain controlled range of motion."),
       }))
     : [];
 

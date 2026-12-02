@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { describe, expect, it } from "vitest";
 
-import enCommon from "../../messages/en/common.json";
-import enNutrition from "../../messages/en/nutrition.json";
-
 import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
 import { MealDetailView } from "@/features/nutrition/ui/meal-detail-view";
+
+import enCommon from "../../messages/en/common.json";
+import enNutrition from "../../messages/en/nutrition.json";
 
 const EN_MESSAGES = { common: enCommon, nutrition: enNutrition };
 

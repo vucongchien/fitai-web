@@ -1,8 +1,8 @@
 "use client";
 
 import { Bell, CheckCheck, Loader2, Sparkles, Trophy } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useSyncExternalStore, useTransition } from "react";
 
 import {
@@ -185,7 +185,9 @@ export function QuickNotificationsPane() {
       {/* Subheader with Mark all as read */}
       <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between">
         <span className="text-xs font-medium text-neutral-500">
-          {unreadCount > 0 ? t("sidePanel.unreadCount", { count: unreadCount }) : t("sidePanel.noUnread")}
+          {unreadCount > 0
+            ? t("sidePanel.unreadCount", { count: unreadCount })
+            : t("sidePanel.noUnread")}
         </span>
         {unreadCount > 0 && (
           <button

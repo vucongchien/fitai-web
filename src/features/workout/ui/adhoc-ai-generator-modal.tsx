@@ -115,9 +115,7 @@ function AdhocAiGeneratorModalContent({
 
   const handlePromptChange = (value: string) => {
     setPromptText(value);
-    const match = WORKOUT_PRESETS.find(
-      (p) => p.prompt === value || getPresetPrompt(p) === value,
-    );
+    const match = WORKOUT_PRESETS.find((p) => p.prompt === value || getPresetPrompt(p) === value);
     setSelectedPresetId(match ? match.id : null);
   };
 
@@ -393,7 +391,9 @@ function AdhocAiGeneratorModalContent({
                           type="button"
                         >
                           <Plus size={13} aria-hidden="true" />
-                          <span>{t("aiGenerator.addCount", { count: selectedIndices.length })}</span>
+                          <span>
+                            {t("aiGenerator.addCount", { count: selectedIndices.length })}
+                          </span>
                         </button>
                       )}
                     </div>

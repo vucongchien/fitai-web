@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState } from "react";
 
 import { startAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";

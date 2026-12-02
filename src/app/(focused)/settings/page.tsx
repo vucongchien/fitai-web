@@ -21,7 +21,10 @@ async function SettingsContent() {
   ]);
   return (
     <ScopedI18nProvider namespaces={["common", "settings"]}>
-      <ProfileSettingsView profile={profileData} initialNotificationSettings={notificationSettings} />
+      <ProfileSettingsView
+        profile={profileData}
+        initialNotificationSettings={notificationSettings}
+      />
     </ScopedI18nProvider>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { Camera, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { type FormEvent, useCallback, useState } from "react";
 
 import { logBodyMetricsServerAction } from "@/features/profile/server/profile-actions";

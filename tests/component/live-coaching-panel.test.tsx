@@ -3,17 +3,15 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import commonMessages from "../../messages/en/common.json";
-import liveMessages from "../../messages/en/live.json";
 import type { LiveExercise } from "@/features/workout/domain/session-flow";
 import { CoachingPanel } from "@/features/workout/ui/live/coaching-panel";
 
+import commonMessages from "../../messages/en/common.json";
+import liveMessages from "../../messages/en/live.json";
+
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

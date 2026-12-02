@@ -1,8 +1,8 @@
 "use client";
 
 import { Award, Globe, Trophy, Users, Zap } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useCallback, useState } from "react";
 
 import { cn } from "@/shared/lib/cn";

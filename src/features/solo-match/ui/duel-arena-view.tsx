@@ -93,8 +93,7 @@ export function DuelArenaView({
       reconnectingBanner: t("arena.reconnectingBanner"),
       rivalFallback: t("arena.rival"),
       tied: t("arena.tied"),
-      tugOfWarAria: (myShare, opponentShare) =>
-        t("arena.tugOfWarAria", { myShare, opponentShare }),
+      tugOfWarAria: (myShare, opponentShare) => t("arena.tugOfWarAria", { myShare, opponentShare }),
       vsTag: t("arena.vsTag"),
       youFallback: t("arena.you"),
     }),

@@ -171,7 +171,9 @@ export function CameraStage({
               type="button"
             >
               <Upload aria-hidden="true" className="text-[var(--color-recovery)]" size={15} />
-              <span>{isCustomVideo ? t("live.camera.changeVideo") : t("live.camera.uploadVideo")}</span>
+              <span>
+                {isCustomVideo ? t("live.camera.changeVideo") : t("live.camera.uploadVideo")}
+              </span>
             </button>
           </>
         ) : null}
@@ -213,7 +215,9 @@ export function CameraStage({
         {!isCustomVideo && state === "ready" ? (
           <button
             aria-label={
-              activeMirrored ? t("live.camera.disableMirrorAria") : t("live.camera.enableMirrorAria")
+              activeMirrored
+                ? t("live.camera.disableMirrorAria")
+                : t("live.camera.enableMirrorAria")
             }
             aria-pressed={activeMirrored}
             className={`camera-stage__mirror p-2.5 rounded-full shadow-md backdrop-blur-md active:scale-95 transition-all ${

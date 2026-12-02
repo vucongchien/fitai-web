@@ -3,18 +3,16 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import commonMessages from "../../../messages/en/common.json";
-import liveMessages from "../../../messages/en/live.json";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
 
+import commonMessages from "../../../messages/en/common.json";
+import liveMessages from "../../../messages/en/live.json";
+
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

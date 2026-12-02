@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { CheckInCard } from "@/features/check-in/ui/check-in-card";
 import type { HomePageData } from "@/features/home/model/home-page.types";

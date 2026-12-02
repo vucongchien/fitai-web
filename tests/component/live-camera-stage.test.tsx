@@ -3,16 +3,14 @@ import { NextIntlClientProvider } from "next-intl";
 import { createRef, type ReactElement, type ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CameraStage } from "@/features/workout/ui/live/camera-stage";
+
 import commonMessages from "../../messages/en/common.json";
 import liveMessages from "../../messages/en/live.json";
-import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (
-    <NextIntlClientProvider
-      locale="en"
-      messages={{ common: commonMessages, live: liveMessages }}
-    >
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
       {children}
     </NextIntlClientProvider>
   );

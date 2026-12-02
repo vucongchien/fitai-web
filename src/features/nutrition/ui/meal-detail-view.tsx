@@ -80,15 +80,7 @@ function IngredientsList({
   );
 }
 
-function RecipeSteps({
-  id,
-  steps,
-  t,
-}: {
-  id: string;
-  steps: string[];
-  t: NutritionTranslator;
-}) {
+function RecipeSteps({ id, steps, t }: { id: string; steps: string[]; t: NutritionTranslator }) {
   const hasSteps = steps && steps.length > 0;
 
   return (
@@ -98,7 +90,9 @@ function RecipeSteps({
           <ChefHat size={14} aria-hidden="true" /> {t("detail.howToCook")}
         </span>
         {hasSteps ? (
-          <span className="meal-recipe__count">{t("detail.stepsCount", { count: steps.length })}</span>
+          <span className="meal-recipe__count">
+            {t("detail.stepsCount", { count: steps.length })}
+          </span>
         ) : (
           <span className="meal-recipe__count">{t("detail.quickPrep")}</span>
         )}
@@ -217,7 +211,8 @@ export function MealDetailView({ data, locale, messages }: MealDetailViewProps) 
         <section className="content-section">
           <div className="content-section__header">
             <h2 className="section-title--culinary">
-              <Sparkles size={18} /> {logged ? t("detail.otherOptions") : t("detail.chefSuggestions")}
+              <Sparkles size={18} />{" "}
+              {logged ? t("detail.otherOptions") : t("detail.chefSuggestions")}
             </h2>
             <p>
               <span className="data-value">{data.choices.length}</span>{" "}

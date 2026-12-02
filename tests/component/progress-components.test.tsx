@@ -3,10 +3,11 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import profileMessages from "../../messages/en/profile.json";
 import type { BodyMetricEntry } from "@/features/progress/model/types";
 import { LogMetricsModal } from "@/features/progress/ui/log-metrics-modal";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
+
+import profileMessages from "../../messages/en/profile.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (

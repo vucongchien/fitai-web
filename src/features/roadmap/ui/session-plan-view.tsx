@@ -10,8 +10,8 @@ import {
   ShieldCheck,
   Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-sync";
 import type { SessionPlanPageData } from "@/features/roadmap/model/roadmap-page.types";

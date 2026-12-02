@@ -14,8 +14,9 @@ import { NextIntlClientProvider } from "next-intl";
 import { it, afterEach, describe, expect, beforeEach } from "vitest";
 import type { Mock } from "vitest";
 
-import enAuth from "../../messages/en/auth.json";
 import { LoginActions } from "@/features/auth/ui/login-actions";
+
+import enAuth from "../../messages/en/auth.json";
 
 function renderLoginActions() {
   return render(

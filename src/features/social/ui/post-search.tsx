@@ -80,7 +80,9 @@ export function PostSearch({
           <X size={20} />
         </button>
       </form>
-      {loading && <output className="block p-4 text-center text-sm">{t("search.searching")}</output>}
+      {loading && (
+        <output className="block p-4 text-center text-sm">{t("search.searching")}</output>
+      )}
       {error && (
         <p role="alert" className="p-4 text-center text-sm text-red-600">
           {error}

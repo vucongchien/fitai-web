@@ -3,9 +3,10 @@ import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 
-import homeMessages from "../../messages/en/home.json";
 import type { TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
+
+import homeMessages from "../../messages/en/home.json";
 
 function IntlWrapper({ children }: { children: ReactNode }) {
   return (

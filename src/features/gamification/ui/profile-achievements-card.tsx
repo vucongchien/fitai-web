@@ -1,9 +1,9 @@
 "use client";
 
 import { Award, ChevronRight, Flame, Shield, Target, Trophy, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import type { BadgeItemVM } from "../model/gamification.types";
 
