@@ -6,16 +6,8 @@
     "metric": "lateral_body_line_angle",
     "compute": {
       "op": "ANGLE_3P",
-      "joints": [
-        5,
-        11,
-        15
-      ],
-      "mirror_joints": [
-        6,
-        12,
-        16
-      ],
+      "joints": [5, 11, 15],
+      "mirror_joints": [6, 12, 16],
       "side_mode": "best_conf",
       "unit": "deg",
       "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], P[15]-P[11]) / (norm(P[5]-P[11]) * norm(P[15]-P[11]) + 1e-6), -1, 1)))"
@@ -39,25 +31,13 @@
       "error_code": "ERR_PREREQ_BODY_INCLINED",
       "compute": {
         "op": "BODY_INCLINE",
-        "joints": [
-          15,
-          5
-        ],
-        "mirror_joints": [
-          16,
-          6
-        ],
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
         "side_mode": "midpoint",
         "unit": "deg",
         "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
-        "fallback_joints": [
-          13,
-          5
-        ],
-        "fallback_mirror_joints": [
-          14,
-          6
-        ]
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
       },
       "compare": {
         "lte": 45.0
@@ -69,22 +49,12 @@
       "metric": "lateral_hip_sag",
       "error_code": "ERR_LATERAL_HIP_SAG",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "front",
       "compute": {
         "op": "LINE_DEVIATION",
-        "joints": [
-          5,
-          11,
-          15
-        ],
-        "mirror_joints": [
-          6,
-          12,
-          16
-        ],
+        "joints": [5, 11, 15],
+        "mirror_joints": [6, 12, 16],
         "direction": "down",
         "side_mode": "best_conf",
         "unit": "deg",
@@ -114,20 +84,12 @@
       "metric": "torso_twist_deviation",
       "error_code": "ERR_TORSO_TWIST_DEVIATION",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "front",
       "compute": {
         "op": "VECTOR_PAIR_ANGLE",
-        "joints_a": [
-          6,
-          5
-        ],
-        "joints_b": [
-          12,
-          11
-        ],
+        "joints_a": [6, 5],
+        "joints_b": [12, 11],
         "side_mode": "bilateral",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[5]-P[6], P[11]-P[12]) / (norm(P[5]-P[6]) * norm(P[11]-P[12]) + 1e-6), -1, 1)))"

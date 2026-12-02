@@ -169,7 +169,7 @@ export function useSoloDuel({
   // Connect Referee Stream & Camera + Pose Worker
   const subscribeSession = useCallback(() => {
     if (!match || match.status === "COMPLETED" || match.status === "CANCELLED") {
-      return () => { };
+      return () => {};
     }
 
     let cancelled = false;
@@ -523,7 +523,7 @@ export function useSoloDuel({
   const isCeilingTicking = !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
   const subscribeCeilingTimer = useCallback(() => {
     if (!isCeilingTicking) {
-      return () => { };
+      return () => {};
     }
     const timer = setInterval(() => {
       setLiveState((prev) => {

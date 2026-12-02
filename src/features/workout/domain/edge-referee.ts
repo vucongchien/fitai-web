@@ -577,10 +577,9 @@ export class EdgeRefereeSession {
     const th = this.rule.phaseDetection.thresholds;
     const isRest = matchesThresholdCondition(th.rest, angle);
     const isActive = matchesThresholdCondition(th.active, angle) && !isRest && prereqsPassed;
-    const isTransition =
-      hasThresholdCondition(th.transition)
-        ? matchesThresholdCondition(th.transition, angle) && !isRest && !isActive
-        : !isRest && !isActive;
+    const isTransition = hasThresholdCondition(th.transition)
+      ? matchesThresholdCondition(th.transition, angle) && !isRest && !isActive
+      : !isRest && !isActive;
 
     const recordPeak = () => {
       if (rom >= this.currentRepPeakRom) {
@@ -701,8 +700,7 @@ export class EdgeRefereeSession {
                 : "Incomplete range of motion — go deeper!";
             repError = {
               code: "ERR_INCORRECT_DEPTH",
-              message:
-                resolved.comment !== "ERR_INCORRECT_DEPTH" ? resolved.comment : fallbackMsg,
+              message: resolved.comment !== "ERR_INCORRECT_DEPTH" ? resolved.comment : fallbackMsg,
               metric: "depth",
               severity: 1,
               source: "referee-error",

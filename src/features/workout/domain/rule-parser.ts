@@ -191,7 +191,11 @@ export function resolveDisplayName(
 }
 
 function isLocaleEntry(val: unknown): val is VoiceStyleLocaleEntry {
-  return typeof val === "object" && val !== null && typeof (val as VoiceStyleLocaleEntry).text === "string";
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    typeof (val as VoiceStyleLocaleEntry).text === "string"
+  );
 }
 
 export function extractLocalizedStyleEntry(
@@ -309,7 +313,11 @@ function parsePhases(raw: unknown, defaultPhases: string[]): string[] {
   }
   if (Array.isArray(raw) && raw.length > 0) {
     return raw
-      .map((ph) => String(ph ?? "").trim().toLowerCase())
+      .map((ph) =>
+        String(ph ?? "")
+          .trim()
+          .toLowerCase(),
+      )
       .filter(Boolean);
   }
   return defaultPhases;
@@ -325,9 +333,7 @@ export function parseMotionRule(
   const exerciseSlug =
     (typeof rawRule.exercise === "string" && rawRule.exercise.trim()) || exerciseId;
   const dialogue: ExerciseDialogueFile | null =
-    rawDialogue && typeof rawDialogue === "object"
-      ? (rawDialogue as ExerciseDialogueFile)
-      : null;
+    rawDialogue && typeof rawDialogue === "object" ? (rawDialogue as ExerciseDialogueFile) : null;
 
   const displayName =
     resolveLocalizedText(dialogue?.display_name, lang) ||

@@ -39,7 +39,11 @@ import type {
   InferenceRequest,
   InferenceResponse,
 } from "@/features/workout/model/inference-protocol";
-import type { AppLocale, CoachingStyle, MotionSpec } from "@/features/workout/model/live-session.types";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+} from "@/features/workout/model/live-session.types";
 
 type OrtModule = typeof import("onnxruntime-web");
 type OrtSession = Awaited<ReturnType<OrtModule["InferenceSession"]["create"]>>;

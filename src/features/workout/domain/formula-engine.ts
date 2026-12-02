@@ -234,7 +234,10 @@ function tokenize(source: string): Token[] {
       continue;
     }
 
-    if ((ch >= "0" && ch <= "9") || (ch === "." && i + 1 < len && source[i + 1]! >= "0" && source[i + 1]! <= "9")) {
+    if (
+      (ch >= "0" && ch <= "9") ||
+      (ch === "." && i + 1 < len && source[i + 1]! >= "0" && source[i + 1]! <= "9")
+    ) {
       let start = i;
       while (i < len && ((source[i]! >= "0" && source[i]! <= "9") || source[i] === ".")) {
         i += 1;
@@ -712,12 +715,7 @@ function runOnce(
   indexMap?: ReadonlyMap<number, number>,
   midpointMap?: ReadonlyMap<number, number>,
 ): { value: number | null; minConf: number } {
-  const pView = new KeypointView(
-    kpts,
-    confThres,
-    indexMap ?? new Map(),
-    midpointMap ?? new Map(),
-  );
+  const pView = new KeypointView(kpts, confThres, indexMap ?? new Map(), midpointMap ?? new Map());
   const env: EvalEnv = {
     P: pView,
     baseline_y: new BaselineView(context.baselinesY ?? {}),
@@ -773,7 +771,11 @@ export function evaluateFormula(
   const evalWithMaps = (extraMap?: Map<number, number>): number | null => {
     if (sideMode === "midpoint" && mirrorMap.size > 0) {
       const midMap = new Map(mirrorMap);
-      if (extraMap && Array.isArray(compute.fallback_mirror_joints) && Array.isArray(compute.joints)) {
+      if (
+        extraMap &&
+        Array.isArray(compute.fallback_mirror_joints) &&
+        Array.isArray(compute.joints)
+      ) {
         for (const [orig, fb] of extraMap.entries()) {
           const idxPos = compute.joints.indexOf(orig);
           const fbMirrorVal = idxPos >= 0 ? compute.fallback_mirror_joints[idxPos] : undefined;

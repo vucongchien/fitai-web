@@ -9,7 +9,11 @@ import type {
 } from "@/features/workout/domain/motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
 import type { InferenceRequest } from "@/features/workout/model/inference-protocol";
-import type { AppLocale, CoachingStyle, MotionSpec } from "@/features/workout/model/live-session.types";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+} from "@/features/workout/model/live-session.types";
 
 const WASM_PATHS = "/ort/";
 const TELEMETRY_TIMEOUT_MS = 2000;

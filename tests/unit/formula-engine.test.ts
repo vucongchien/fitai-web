@@ -11,7 +11,9 @@ import {
 } from "@/features/workout/domain/formula-engine";
 import { CANONICAL_EXERCISE_SLUGS } from "@/features/workout/domain/motion-asset-url";
 
-function makeStandingKeypoints(overrides: Record<number, Partial<KeypointLike>> = {}): KeypointLike[] {
+function makeStandingKeypoints(
+  overrides: Record<number, Partial<KeypointLike>> = {},
+): KeypointLike[] {
   const base: KeypointLike[] = [
     { index: 0, visibility: 0.95, x: 320, y: 80 }, // nose
     { index: 1, visibility: 0.95, x: 315, y: 75 },
@@ -174,7 +176,18 @@ describe("FormulaEngine (100% Formula-Driven AST Interpreter)", () => {
 
   it("compiles and evaluates every formula in all 12 v2 rule JSON files without errors", () => {
     const kpts = makeStandingKeypoints();
-    const baselinesY = { 5: 160, 6: 160, 9: 310, 10: 310, 11: 300, 12: 300, 13: 420, 14: 420, 15: 540, 16: 540 };
+    const baselinesY = {
+      5: 160,
+      6: 160,
+      9: 310,
+      10: 310,
+      11: 300,
+      12: 300,
+      13: 420,
+      14: 420,
+      15: 540,
+      16: 540,
+    };
 
     for (const slug of CANONICAL_EXERCISE_SLUGS) {
       const rulePath = path.resolve(process.cwd(), `public/models/rules/${slug}_rule.json`);

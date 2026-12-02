@@ -6,16 +6,8 @@
     "metric": "arm_abduction_angle",
     "compute": {
       "op": "ANGLE_3P",
-      "joints": [
-        9,
-        5,
-        11
-      ],
-      "mirror_joints": [
-        10,
-        6,
-        12
-      ],
+      "joints": [9, 5, 11],
+      "mirror_joints": [10, 6, 12],
       "side_mode": "avg",
       "unit": "deg",
       "formula": "(angle3p(P[9], P[5], P[11]) + angle3p(P[10], P[6], P[12])) / 2"
@@ -38,25 +30,13 @@
       "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
       "compute": {
         "op": "BODY_INCLINE",
-        "joints": [
-          15,
-          5
-        ],
-        "mirror_joints": [
-          16,
-          6
-        ],
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
         "side_mode": "midpoint",
         "unit": "deg",
         "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
-        "fallback_joints": [
-          13,
-          5
-        ],
-        "fallback_mirror_joints": [
-          14,
-          6
-        ]
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
       },
       "compare": {
         "gte": 50.0
@@ -68,22 +48,12 @@
       "metric": "arm_overhead_reach",
       "error_code": "ERR_ARM_OVERHEAD_REACH",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "front",
       "compute": {
         "op": "ANGLE_3P",
-        "joints": [
-          9,
-          5,
-          11
-        ],
-        "mirror_joints": [
-          10,
-          6,
-          12
-        ],
+        "joints": [9, 5, 11],
+        "mirror_joints": [10, 6, 12],
         "side_mode": "avg",
         "unit": "deg",
         "formula": "(angle3p(P[9], P[5], P[11]) + angle3p(P[10], P[6], P[12])) / 2"
@@ -112,21 +82,13 @@
       "metric": "leg_spread_ratio",
       "error_code": "ERR_LEG_SPREAD_RATIO",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "front",
       "compute": {
         "op": "DISTANCE_RATIO",
-        "joints": [
-          15,
-          16
-        ],
+        "joints": [15, 16],
         "axis": "euclidean",
-        "ref_joints": [
-          5,
-          6
-        ],
+        "ref_joints": [5, 6],
         "ref_axis": "euclidean",
         "unit": "ratio",
         "formula": "norm(P[15] - P[16]) / (norm(P[5] - P[6]) + 1e-6)"

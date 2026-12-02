@@ -250,7 +250,10 @@ function buildSpec(meta: LabExerciseMeta, lang: AppLocale = "en"): LabExerciseSp
   };
 }
 
-function loadLabExerciseBySlug(slug: string, lang: AppLocale = "en"): Promise<LabExerciseSpec | null> {
+function loadLabExerciseBySlug(
+  slug: string,
+  lang: AppLocale = "en",
+): Promise<LabExerciseSpec | null> {
   const meta = LAB_EXERCISES_META.find((item) => item.slug === slug);
   return Promise.resolve(meta ? buildSpec(meta, lang) : null);
 }

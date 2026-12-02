@@ -72,7 +72,10 @@ export class SoloRefereeClient {
       await this.openTransportAndInit(options);
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));
-      console.warn("[SoloRefereeClient] Initial connection failed, scheduling reconnect:", error.message);
+      console.warn(
+        "[SoloRefereeClient] Initial connection failed, scheduling reconnect:",
+        error.message,
+      );
       options.onError?.(error);
       if (!this.closed && !this.matchEnded) {
         this.handleUnexpectedDisconnect();
@@ -147,7 +150,9 @@ export class SoloRefereeClient {
 
     if (isWebTransportAvailable && config.soloUrl) {
       try {
-        console.info(`[SoloRefereeClient] Connecting WebTransport (UDP/HTTP3) -> ${config.soloUrl}`);
+        console.info(
+          `[SoloRefereeClient] Connecting WebTransport (UDP/HTTP3) -> ${config.soloUrl}`,
+        );
         await this.connectWebTransport(config, options);
         this.transportKind = "webtransport";
         connected = true;
@@ -169,7 +174,9 @@ export class SoloRefereeClient {
     }
 
     await this.sendConfig();
-    console.info(`[SoloRefereeClient] Connected via ${this.transportKind} for match=${options.matchId}`);
+    console.info(
+      `[SoloRefereeClient] Connected via ${this.transportKind} for match=${options.matchId}`,
+    );
     options.onConnected?.(this.transportKind === "webtransport" ? "webtransport" : "websocket");
   }
 
@@ -245,7 +252,10 @@ export class SoloRefereeClient {
                 this.handleIncomingResponse(resp, options);
               } catch (decodeErr) {
                 const err = decodeErr instanceof Error ? decodeErr : new Error(String(decodeErr));
-                console.warn("[SoloRefereeClient] Failed to decode WebTransport frame:", err.message);
+                console.warn(
+                  "[SoloRefereeClient] Failed to decode WebTransport frame:",
+                  err.message,
+                );
                 options.onError?.(err);
               }
               msgBytes = decoder.nextMessage();

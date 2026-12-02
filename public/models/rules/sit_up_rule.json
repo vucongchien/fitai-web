@@ -6,14 +6,8 @@
     "metric": "trunk_incline_angle",
     "compute": {
       "op": "BODY_INCLINE",
-      "joints": [
-        11,
-        5
-      ],
-      "mirror_joints": [
-        12,
-        6
-      ],
+      "joints": [11, 5],
+      "mirror_joints": [12, 6],
       "side_mode": "best_conf",
       "unit": "deg",
       "formula": "rad2deg(asin(clamp(abs(P[5].y - P[11].y) / (norm(P[5] - P[11]) + 1e-6), 0, 1)))"
@@ -36,25 +30,13 @@
       "error_code": "ERR_PREREQ_SEATED_OR_LYING",
       "compute": {
         "op": "BODY_INCLINE",
-        "joints": [
-          15,
-          5
-        ],
-        "mirror_joints": [
-          16,
-          6
-        ],
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
         "side_mode": "midpoint",
         "unit": "deg",
         "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
-        "fallback_joints": [
-          13,
-          5
-        ],
-        "fallback_mirror_joints": [
-          14,
-          6
-        ]
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
       },
       "compare": {
         "lte": 75.0
@@ -66,20 +48,12 @@
       "metric": "situp_peak_angle",
       "error_code": "ERR_SITUP_PEAK_ANGLE",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "side",
       "compute": {
         "op": "BODY_INCLINE",
-        "joints": [
-          11,
-          5
-        ],
-        "mirror_joints": [
-          12,
-          6
-        ],
+        "joints": [11, 5],
+        "mirror_joints": [12, 6],
         "side_mode": "best_conf",
         "unit": "deg",
         "formula": "rad2deg(asin(clamp(abs(P[5].y - P[11].y) / (norm(P[5] - P[11]) + 1e-6), 0, 1)))"
@@ -108,23 +82,12 @@
       "metric": "neck_strain_angle",
       "error_code": "ERR_NECK_STRAIN_ANGLE",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "transition",
-        "active"
-      ],
+      "apply_in_phases": ["transition", "active"],
       "apply_for_view": "side",
       "compute": {
         "op": "LINE_DEVIATION",
-        "joints": [
-          3,
-          5,
-          11
-        ],
-        "mirror_joints": [
-          4,
-          6,
-          12
-        ],
+        "joints": [3, 5, 11],
+        "mirror_joints": [4, 6, 12],
         "direction": "both",
         "side_mode": "best_conf",
         "unit": "deg",

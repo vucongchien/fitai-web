@@ -1,7 +1,11 @@
 // Wire protocol between WorkerMotionEngine (main thread) and inference.worker.ts
 
 import type { MotionEngineEvent, SetTelemetry } from "@/features/workout/domain/motion-engine";
-import type { AppLocale, CoachingStyle, MotionSpec } from "@/features/workout/model/live-session.types";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+} from "@/features/workout/model/live-session.types";
 
 export type InferenceMode = "idle" | "calibration" | "set";
 

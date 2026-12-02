@@ -6,16 +6,8 @@
     "metric": "elbow_angle",
     "compute": {
       "op": "ANGLE_3P",
-      "joints": [
-        5,
-        7,
-        9
-      ],
-      "mirror_joints": [
-        6,
-        8,
-        10
-      ],
+      "joints": [5, 7, 9],
+      "mirror_joints": [6, 8, 10],
       "side_mode": "best_conf",
       "unit": "deg",
       "formula": "rad2deg(acos(clamp(dot(P[5]-P[7], P[9]-P[7]) / (norm(P[5]-P[7]) * norm(P[9]-P[7]) + 1e-6), -1, 1)))"
@@ -40,14 +32,8 @@
       "joint": 11,
       "mirror_joint": 12,
       "direction": "down",
-      "ref_joints": [
-        5,
-        11
-      ],
-      "ref_mirror_joints": [
-        6,
-        12
-      ],
+      "ref_joints": [5, 11],
+      "ref_mirror_joints": [6, 12],
       "unit": "ratio",
       "formula": "max(0, (P[11].y - baseline_y[11]) / (norm(P[5] - P[11]) + 1e-6))"
     },
@@ -60,16 +46,8 @@
       "error_code": "ERR_PREREQ_NOT_STANDING",
       "compute": {
         "op": "ANGLE_3P",
-        "joints": [
-          5,
-          11,
-          13
-        ],
-        "mirror_joints": [
-          6,
-          12,
-          14
-        ],
+        "joints": [5, 11, 13],
+        "mirror_joints": [6, 12, 14],
         "side_mode": "best_conf",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], P[13]-P[11]) / (norm(P[5]-P[11]) * norm(P[13]-P[11]) + 1e-6), -1, 1)))"
@@ -82,23 +60,11 @@
       "error_code": "ERR_PREREQ_ARMS_NOT_IN_FRONT",
       "compute": {
         "op": "HORIZONTAL_OFFSET_RATIO",
-        "joints": [
-          5,
-          7
-        ],
-        "mirror_joints": [
-          6,
-          8
-        ],
+        "joints": [5, 7],
+        "mirror_joints": [6, 8],
         "signed_by_facing": true,
-        "ref_joints": [
-          5,
-          11
-        ],
-        "ref_mirror_joints": [
-          6,
-          12
-        ],
+        "ref_joints": [5, 11],
+        "ref_mirror_joints": [6, 12],
         "unit": "ratio",
         "formula": "((P[7].x - P[5].x) * facing_dir) / (norm(P[5] - P[11]) + 1e-6)"
       },
@@ -108,22 +74,14 @@
     },
     {
       "error_code": "ERR_PREREQ_BODY_MUST_DESCEND",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "compute": {
         "op": "VERTICAL_DISPLACEMENT",
         "joint": 11,
         "mirror_joint": 12,
         "direction": "down",
-        "ref_joints": [
-          5,
-          11
-        ],
-        "ref_mirror_joints": [
-          6,
-          12
-        ],
+        "ref_joints": [5, 11],
+        "ref_mirror_joints": [6, 12],
         "unit": "ratio",
         "formula": "max(0, (P[11].y - baseline_y[11]) / (norm(P[5] - P[11]) + 1e-6))"
       },
@@ -137,24 +95,12 @@
       "metric": "standing_cheat_posture",
       "error_code": "ERR_STANDING_CHEAT_POSTURE",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "rest",
-        "transition",
-        "active"
-      ],
+      "apply_in_phases": ["rest", "transition", "active"],
       "apply_for_view": "any",
       "compute": {
         "op": "ANGLE_3P",
-        "joints": [
-          5,
-          11,
-          13
-        ],
-        "mirror_joints": [
-          6,
-          12,
-          14
-        ],
+        "joints": [5, 11, 13],
+        "mirror_joints": [6, 12, 14],
         "side_mode": "best_conf",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], P[13]-P[11]) / (norm(P[5]-P[11]) * norm(P[13]-P[11]) + 1e-6), -1, 1)))"
@@ -183,23 +129,15 @@
       "metric": "vertical_body_drop",
       "error_code": "ERR_VERTICAL_BODY_DROP",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "any",
       "compute": {
         "op": "VERTICAL_DISPLACEMENT",
         "joint": 11,
         "mirror_joint": 12,
         "direction": "down",
-        "ref_joints": [
-          5,
-          11
-        ],
-        "ref_mirror_joints": [
-          6,
-          12
-        ],
+        "ref_joints": [5, 11],
+        "ref_mirror_joints": [6, 12],
         "unit": "ratio",
         "formula": "max(0, (P[11].y - baseline_y[11]) / (norm(P[5] - P[11]) + 1e-6))"
       },
@@ -227,22 +165,12 @@
       "metric": "excessive_elbow_depth",
       "error_code": "ERR_EXCESSIVE_ELBOW_DEPTH",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "any",
       "compute": {
         "op": "ANGLE_3P",
-        "joints": [
-          5,
-          7,
-          9
-        ],
-        "mirror_joints": [
-          6,
-          8,
-          10
-        ],
+        "joints": [5, 7, 9],
+        "mirror_joints": [6, 8, 10],
         "side_mode": "best_conf",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[5]-P[7], P[9]-P[7]) / (norm(P[5]-P[7]) * norm(P[9]-P[7]) + 1e-6), -1, 1)))"
@@ -271,33 +199,18 @@
       "metric": "hip_distance_from_bench",
       "error_code": "ERR_HIP_DISTANCE_FROM_BENCH",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "transition",
-        "active"
-      ],
+      "apply_in_phases": ["transition", "active"],
       "apply_for_view": "side",
       "compute": {
         "op": "DISTANCE_RATIO",
-        "joints": [
-          11,
-          9
-        ],
+        "joints": [11, 9],
         "axis": "x",
-        "ref_joints": [
-          5,
-          11
-        ],
+        "ref_joints": [5, 11],
         "ref_axis": "euclidean",
         "unit": "ratio",
         "formula": "abs(P[11].x - P[9].x) / (norm(P[5] - P[11]) + 1e-6)",
-        "mirror_joints": [
-          12,
-          10
-        ],
-        "ref_mirror_joints": [
-          6,
-          12
-        ]
+        "mirror_joints": [12, 10],
+        "ref_mirror_joints": [6, 12]
       },
       "ranges": [
         {
@@ -323,22 +236,12 @@
       "metric": "leg_straightness",
       "error_code": "ERR_LEG_STRAIGHTNESS",
       "evaluation_type": "lower_bound",
-      "apply_in_phases": [
-        "active"
-      ],
+      "apply_in_phases": ["active"],
       "apply_for_view": "any",
       "compute": {
         "op": "ANGLE_3P",
-        "joints": [
-          11,
-          13,
-          15
-        ],
-        "mirror_joints": [
-          12,
-          14,
-          16
-        ],
+        "joints": [11, 13, 15],
+        "mirror_joints": [12, 14, 16],
         "side_mode": "best_conf",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[11]-P[13], P[15]-P[13]) / (norm(P[11]-P[13]) * norm(P[15]-P[13]) + 1e-6), -1, 1)))"

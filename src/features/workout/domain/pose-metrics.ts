@@ -363,7 +363,6 @@ export function calibrationDistance(pose: Pose, frameHeight: number): Calibratio
 /** Mean luma of a downsampled frame, 0-255. */
 export const MIN_FRAME_BRIGHTNESS = 45;
 
-
 export function calibrationLighting(meanBrightness: number): CalibrationLighting {
   return meanBrightness < MIN_FRAME_BRIGHTNESS ? "low" : "ok";
 }

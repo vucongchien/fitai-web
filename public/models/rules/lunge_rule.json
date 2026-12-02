@@ -6,16 +6,8 @@
     "metric": "lead_knee_angle",
     "compute": {
       "op": "ANGLE_3P",
-      "joints": [
-        11,
-        13,
-        15
-      ],
-      "mirror_joints": [
-        12,
-        14,
-        16
-      ],
+      "joints": [11, 13, 15],
+      "mirror_joints": [12, 14, 16],
       "side_mode": "min",
       "unit": "deg",
       "formula": "min(angle3p(P[11], P[13], P[15]), angle3p(P[12], P[14], P[16]))"
@@ -38,25 +30,13 @@
       "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
       "compute": {
         "op": "BODY_INCLINE",
-        "joints": [
-          15,
-          5
-        ],
-        "mirror_joints": [
-          16,
-          6
-        ],
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
         "side_mode": "midpoint",
         "unit": "deg",
         "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
-        "fallback_joints": [
-          13,
-          5
-        ],
-        "fallback_mirror_joints": [
-          14,
-          6
-        ]
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
       },
       "compare": {
         "gte": 45.0
@@ -68,30 +48,15 @@
       "metric": "knee_over_toe_ratio",
       "error_code": "ERR_KNEE_OVER_TOE_RATIO",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "transition",
-        "active"
-      ],
+      "apply_in_phases": ["transition", "active"],
       "apply_for_view": "side",
       "compute": {
         "op": "HORIZONTAL_OFFSET_RATIO",
-        "joints": [
-          15,
-          13
-        ],
-        "mirror_joints": [
-          16,
-          14
-        ],
+        "joints": [15, 13],
+        "mirror_joints": [16, 14],
         "signed_by_facing": false,
-        "ref_joints": [
-          11,
-          13
-        ],
-        "ref_mirror_joints": [
-          12,
-          14
-        ],
+        "ref_joints": [11, 13],
+        "ref_mirror_joints": [12, 14],
         "unit": "ratio",
         "formula": "abs(P[13].x - P[15].x) / (norm(P[11] - P[13]) + 1e-6)"
       },
@@ -119,25 +84,13 @@
       "metric": "torso_lean_angle",
       "error_code": "ERR_TORSO_LEAN_ANGLE",
       "evaluation_type": "upper_bound",
-      "apply_in_phases": [
-        "transition",
-        "active"
-      ],
+      "apply_in_phases": ["transition", "active"],
       "apply_for_view": "side",
       "compute": {
         "op": "VECTOR_ANGLE_AXIS",
-        "joints": [
-          11,
-          5
-        ],
-        "mirror_joints": [
-          12,
-          6
-        ],
-        "axis_vector": [
-          0,
-          -1
-        ],
+        "joints": [11, 5],
+        "mirror_joints": [12, 6],
+        "axis_vector": [0, -1],
         "side_mode": "midpoint",
         "unit": "deg",
         "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], [0, -1]) / (norm(P[5]-P[11]) + 1e-6), -1, 1)))"

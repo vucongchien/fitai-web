@@ -13,7 +13,11 @@ import {
   matchesThresholdCondition,
   resolveDialogue,
 } from "@/features/workout/domain/rule-parser";
-import type { AppLocale, CoachingStyle, CueSeverity } from "@/features/workout/model/live-session.types";
+import type {
+  AppLocale,
+  CoachingStyle,
+  CueSeverity,
+} from "@/features/workout/model/live-session.types";
 
 export interface SkeletonPoint {
   index: number;
@@ -124,7 +128,8 @@ export function inferCameraView(
     const midShY = (sL.y + sR.y) * 0.5;
     const midHipX = (hL.x + hR.x) * 0.5;
     const midHipY = (hL.y + hR.y) * 0.5;
-    const isNormalized = Math.max(Math.abs(sL.x), Math.abs(sL.y), Math.abs(hL.x), Math.abs(hL.y)) <= 2.0;
+    const isNormalized =
+      Math.max(Math.abs(sL.x), Math.abs(sL.y), Math.abs(hL.x), Math.abs(hL.y)) <= 2.0;
     const minTorso = isNormalized ? 1e-4 : 15.0;
     const calculatedTorso = Math.max(minTorso, Math.hypot(midShX - midHipX, midShY - midHipY));
     const effectiveTorso = torsoLen > 1e-6 ? torsoLen : calculatedTorso;
@@ -197,7 +202,10 @@ export function evaluateMotionRule(
   if (!rule) {
     return {
       activePhaseName: "",
-      audioCue: lang === "vi" ? "Bài tập chưa có quy tắc chấm form!" : "No form rule configured for this exercise.",
+      audioCue:
+        lang === "vi"
+          ? "Bài tập chưa có quy tắc chấm form!"
+          : "No form rule configured for this exercise.",
       calculatedAngle: 0,
       detectedErrors: ["ERR_RULE_NOT_CONFIGURED"],
       detectedView: "side",

@@ -26,7 +26,7 @@ import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-sess
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {
-  if (typeof window === "undefined") return () => { };
+  if (typeof window === "undefined") return () => {};
   window.addEventListener("online", callback);
   window.addEventListener("offline", callback);
   return () => {
@@ -113,7 +113,10 @@ export function resolveVoiceFeedbackCue(
       const fb = feedbacks[key];
       const block = fb?.severities?.[severityKey];
       if (block?.styles) {
-        const entry = extractLocalizedStyleEntry(block.styles[style] ?? block.styles.normal, locale);
+        const entry = extractLocalizedStyleEntry(
+          block.styles[style] ?? block.styles.normal,
+          locale,
+        );
         if (entry.text || entry.url) {
           return {
             text: entry.text || mapCueToSpokenText(fallbackMessage || code, locale),
@@ -156,15 +159,8 @@ export function resolveVoiceFeedbackCueText(
   metric?: string,
   locale: AppLocale = "vi",
 ): string {
-  return resolveVoiceFeedbackCue(
-    feedbacks,
-    code,
-    severity,
-    style,
-    fallbackMessage,
-    metric,
-    locale,
-  ).text;
+  return resolveVoiceFeedbackCue(feedbacks, code, severity, style, fallbackMessage, metric, locale)
+    .text;
 }
 
 export function useLiveWorkoutEffects({
