@@ -1,6 +1,8 @@
+import { Check } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, fonts } from "./primitives";
+import { SectionHeading } from "./primitives";
+import { colors, fonts, radius, space } from "./theme";
 
 export function Choice({
   label,
@@ -25,7 +27,15 @@ export function Choice({
       ]}
     >
       <Text style={choiceStyles.label}>{label}</Text>
-      {selected ? <Text style={choiceStyles.status}>Selected</Text> : null}
+      <View
+        style={[
+          choiceStyles.mark,
+          role === "radio" && choiceStyles.radio,
+          selected && choiceStyles.checked,
+        ]}
+      >
+        {selected ? <Check size={14} color={colors.surface} strokeWidth={2.5} /> : null}
+      </View>
     </Pressable>
   );
 }
@@ -33,36 +43,36 @@ export function Choice({
 export function Choices({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <View style={choiceStyles.group}>
-      <Text accessibilityRole="header" style={choiceStyles.heading}>
-        {title}
-      </Text>
+      <SectionHeading title={title} />
       {children}
     </View>
   );
 }
 
 const choiceStyles = StyleSheet.create({
-  group: { gap: 8 },
-  heading: {
-    fontSize: 18,
-    fontFamily: fonts.body,
-    fontWeight: "600",
-    color: colors.ink,
-    marginBottom: 4,
-  },
+  group: { gap: space.sm },
   option: {
     minHeight: 52,
-    padding: 14,
-    borderRadius: 10,
+    padding: space.compact,
+    borderRadius: radius.input,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     flexDirection: "row",
-    flexWrap: "wrap",
     alignItems: "center",
-    gap: 8,
+    gap: space.compact,
   },
   selected: { borderColor: colors.blue, backgroundColor: colors.blueSoft },
-  label: { flexGrow: 1, flexShrink: 1, color: colors.ink, fontFamily: fonts.body, fontSize: 16 },
-  status: { color: colors.blue, fontFamily: fonts.body, fontSize: 14, fontWeight: "600" },
+  label: { flex: 1, color: colors.ink, fontFamily: fonts.body, fontSize: 16, lineHeight: 22 },
+  mark: {
+    width: 20,
+    height: 20,
+    borderWidth: 1,
+    borderRadius: 4,
+    borderColor: colors.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  radio: { borderRadius: radius.round },
+  checked: { backgroundColor: colors.blue, borderColor: colors.blue },
 });

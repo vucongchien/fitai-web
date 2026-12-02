@@ -17,18 +17,25 @@ function Routes() {
         headerTintColor: colors.ink,
         headerStyle: { backgroundColor: colors.surface },
         headerShadowVisible: false,
-        headerTitleStyle: { fontFamily: fonts.display, fontSize: 20, fontWeight: "700" },
+        headerTitleAlign: "center",
+        headerTitleStyle: { fontFamily: fonts.body, fontSize: 17, fontWeight: "600" },
+        contentStyle: { backgroundColor: colors.paper },
       }}
     >
       <Stack.Protected guard={status !== "signed-in"}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="oauth-return" options={{ title: "Sign in" }} />
         <Stack.Screen name="register" options={{ title: "Create account" }} />
         <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
       </Stack.Protected>
       <Stack.Protected guard={status === "signed-in"}>
         <Stack.Screen
           name="(tabs)"
-          options={{ headerTitle: () => <Brand />, headerRight: () => <HeaderActions /> }}
+          options={{
+            headerTitleAlign: "left",
+            headerTitle: () => <Brand />,
+            headerRight: () => <HeaderActions />,
+          }}
         />
         <Stack.Screen name="arena" options={{ title: "Arena" }} />
         <Stack.Screen name="match/[matchId]" options={{ title: "Arena match" }} />
@@ -41,8 +48,10 @@ function Routes() {
         <Stack.Screen name="schedule" options={{ title: "Your schedule" }} />
         <Stack.Screen name="plan/[planId]" options={{ title: "Planned session" }} />
         <Stack.Screen name="nutrition-history" options={{ title: "Meal history" }} />
+        <Stack.Screen name="meal/[slot]" options={{ title: "Nutrition" }} />
         <Stack.Screen name="nutrition-preferences" options={{ title: "Food preferences" }} />
         <Stack.Screen name="progress" options={{ title: "Progress" }} />
+        <Stack.Screen name="personal-records" options={{ title: "Personal records" }} />
         <Stack.Screen name="achievements" options={{ title: "Achievements" }} />
         <Stack.Screen name="leaderboard" options={{ title: "Leaderboard" }} />
         <Stack.Screen name="community-compose" options={{ title: "New post" }} />

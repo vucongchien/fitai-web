@@ -19,7 +19,7 @@ import { scheduledToday } from "../../home/model";
 import { useCurrentMinute } from "../../home/use-current-minute";
 import { CoachStatus } from "../../profile/coach-status";
 import { profileQuery } from "../../profile/queries";
-import { NavigationRow } from "../../ui/navigation";
+import { ArenaEntry, NavigationRow } from "../../ui/navigation";
 import {
   Action,
   Body,
@@ -47,6 +47,7 @@ export default function TodayScreen() {
     <Screen title="Today">
       <ActiveWorkout />
       <CoachStatus />
+      <ArenaEntry />
       <View style={home.section}>
         <View style={home.sectionHeader}>
           <Text accessibilityRole="header" style={styles.rowTitle}>
@@ -133,7 +134,7 @@ export default function TodayScreen() {
           onPress={() => router.push("/roadmap")}
           style={home.textAction}
         >
-          <Text style={home.link}>Open training roadmap</Text>
+          <Text style={home.link}>Open 4-week roadmap</Text>
           <ArrowRight size={17} color={colors.blue} />
         </Pressable>
       </View>
@@ -165,7 +166,7 @@ export default function TodayScreen() {
 }
 
 const home = StyleSheet.create({
-  section: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 16, gap: 12 },
+  section: { borderTopWidth: 1, borderTopColor: colors.divider, paddingTop: 20, gap: 12 },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   calendar: { minHeight: 48, minWidth: 48, alignItems: "center", justifyContent: "center" },
   timelineRow: { flexDirection: "row", alignItems: "center", minHeight: 88, gap: 10 },
@@ -179,7 +180,7 @@ const home = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  complete: { backgroundColor: "#E9F8EF" },
+  complete: { backgroundColor: colors.greenSoft },
   time: {
     fontFamily: fonts.body,
     fontSize: 13,

@@ -1,9 +1,15 @@
-import { randomUUID } from "node:crypto";
-
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const app = process.env.SOLO_INVITE_BASE_URL;
 const gateway = process.env.SOLO_INVITE_GATEWAY_URL;
+const host = {
+  identifier: process.env.SOLO_INVITE_HOST_IDENTIFIER ?? "",
+  password: process.env.SOLO_INVITE_HOST_PASSWORD ?? "",
+};
+const guest = {
+  identifier: process.env.SOLO_INVITE_GUEST_IDENTIFIER ?? "",
+  password: process.env.SOLO_INVITE_GUEST_PASSWORD ?? "",
+};
 
 test.use({
   launchOptions: {
@@ -11,32 +17,14 @@ test.use({
   },
 });
 
-async function registerAthlete(request: APIRequestContext, fullName: string) {
-  const identifier = `solo-${randomUUID()}@example.com`;
-  const password = `Aa1!${randomUUID()}`;
-  const response = await request.post(
-    `${gateway}/contracts.generic.auth.v1.service.AuthService/Register`,
-    {
-      data: { identifier, password, fullName },
-      headers: { "Connect-Protocol-Version": "1" },
-    },
-  );
-  expect(response.ok(), `register test athlete returned ${response.status()}`).toBe(true);
-  return { identifier, password };
-}
-
-async function logIn(page: Page, credentials: Awaited<ReturnType<typeof registerAthlete>>) {
+async function logIn(page: Page, credentials: typeof host) {
   await page.locator('input[name="identifier"]').fill(credentials.identifier);
   await page.locator('input[name="password"]').fill(credentials.password);
   await page.getByRole("button", { name: "Log in", exact: true }).click();
   await expect(page).not.toHaveURL(/\/login(?:\?|$)/);
 }
 
-async function linkFollowing(
-  request: APIRequestContext,
-  hostPage: Page,
-  guest: Awaited<ReturnType<typeof registerAthlete>>,
-) {
+async function linkFollowing(request: APIRequestContext, hostPage: Page, guest: typeof host) {
   const login = await request.post(
     `${gateway}/contracts.generic.auth.v1.service.AuthService/Login`,
     {
@@ -86,8 +74,10 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
 }, testInfo) => {
   test.skip(!app || !gateway, "requires isolated Solo Invite frontend and gateway URLs");
   test.skip(testInfo.project.name !== "chromium", "this test supplies its own mobile receiver");
-  const host = await registerAthlete(request, "Solo Host");
-  const guest = await registerAthlete(request, "Solo Guest");
+  test.skip(
+    !host.identifier || !host.password || !guest.identifier || !guest.password,
+    "requires two verified test accounts, including a guest named Solo Guest",
+  );
   const receiverContext = await browser.newContext({
     permissions: ["camera"],
     viewport: { height: 844, width: 390 },

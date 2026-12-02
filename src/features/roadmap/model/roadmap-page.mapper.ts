@@ -1,18 +1,17 @@
-import { describeInjury } from "@/features/profile/model/injury";
 import type {
   Roadmap,
   SessionPlan,
   WeekPlan,
-} from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+} from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import {
   RoadmapPhase,
   SessionKind,
   SessionPlanSource,
   SessionPlanStatus,
-} from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
-import type { GetInjuryHistoryResponse } from "@/shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
-import { muscleGroupCodeLabel, parseMuscleGroupCode } from "@/shared/lib/taxonomy";
-
+} from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import type { GetInjuryHistoryResponse } from "../../../shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
+import { muscleGroupCodeLabel, parseMuscleGroupCode } from "../../../shared/lib/taxonomy";
+import { describeInjury } from "../../profile/model/injury";
 import type {
   ContextItem,
   PrintExerciseItem,
@@ -165,7 +164,9 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
       name: ex.exerciseName,
       sets: ex.targetSets,
       reps: ex.targetReps,
-      restSec: ex.restSetSec || 60,
+      durationSeconds: ex.durationSeconds,
+      weightKg: ex.targetWeight,
+      restSec: ex.restSetSec,
       notes: ex.notes?.trim() || undefined,
     }));
 

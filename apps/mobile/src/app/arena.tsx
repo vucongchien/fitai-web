@@ -8,7 +8,7 @@ import { Share, Text, View } from "react-native";
 import { optionalResult } from "../api/read-result";
 import { managedStream } from "../api/stream";
 import { useAccountWrite } from "../api/use-account-write";
-import { inviteCode, ownedMatch } from "../arena/model";
+import { inviteCode, ownedMatch, shareInviteUrl } from "../arena/model";
 import { useAuth, useClients } from "../auth/provider";
 import { CameraPreflight } from "../camera/preflight";
 import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../ui/primitives";
@@ -131,8 +131,10 @@ export default function ArenaScreen() {
     }
   }
   return (
-    <Screen title="Arena">
-      <Body>Challenge a friend or find an opponent. Scores are confirmed by the server.</Body>
+    <Screen
+      title="Solo Challenge"
+      description="Challenge a friend or find an opponent. Scores are confirmed by the server."
+    >
       {active.isPending ? (
         <Loading label="Checking your active match…" />
       ) : active.isError ? (
@@ -208,16 +210,19 @@ export default function ArenaScreen() {
         </>
       )}
       {created ? (
-        <View style={styles.section}>
+        <View style={styles.panel}>
           <Text selectable style={styles.rowTitle}>
             Invite code: {created}
           </Text>
           <Action
-            title="Share invite code"
+            title="Share invite"
             variant="secondary"
             onPress={() => {
+              const url = shareInviteUrl(created, process.env.EXPO_PUBLIC_ASSET_URL);
               void Share.share({
-                message: `Join my FITAI Arena match. Open Arena and enter this code: ${created}`,
+                message: ["Join my FITAI Arena match.", url, `Arena invite code: ${created}`]
+                  .filter(Boolean)
+                  .join("\n"),
               });
             }}
           />

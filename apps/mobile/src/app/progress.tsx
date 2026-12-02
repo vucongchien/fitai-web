@@ -8,31 +8,63 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useAuth, useClients } from "../auth/provider";
 import { MetricsForm } from "../profile/metrics-form";
+import { loadedWorkoutStats } from "../profile/progress-model";
+import {
+  CalorieTrend,
+  MuscleFocus,
+  PhotoComparison,
+  TrainingOverview,
+} from "../profile/progress-overview";
+import { ProgressTrend } from "../profile/progress-trend";
+import { SocialTabs } from "../social/tabs";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../ui/primitives";
+
+const historyPageSize = 100;
 
 export default function ProgressScreen() {
   const clients = useClients();
-  const { sessionKey } = useAuth();
+  const { sessionKey, userId } = useAuth();
   const [section, setSection] = useState<"workouts" | "metrics" | "new">("workouts");
   const metrics = useQuery({
     queryKey: [sessionKey, "metrics"],
-    queryFn: ({ signal }) => clients.profile.getBodyMetricsHistory({}, { signal }),
+    queryFn: async ({ signal }) => {
+      const response = await clients.profile.getBodyMetricsHistory({}, { signal });
+      if (response.userId !== userId) throw new Error("Measurements belong to another account.");
+      return response;
+    },
     enabled: section !== "workouts",
   });
   const history = useInfiniteQuery({
     queryKey: [sessionKey, "workout-history"],
     initialPageParam: 0,
     queryFn: ({ signal, pageParam }) =>
-      clients.workouts.getWorkoutHistory({ limit: 20, offset: pageParam }, { signal }),
-    getNextPageParam: (last, pages) =>
-      last.sessions.length === 20 ? pages.length * 20 : undefined,
+      clients.workouts.getWorkoutHistory({ limit: historyPageSize, offset: pageParam }, { signal }),
+    getNextPageParam: (last, _pages, offset) =>
+      last.sessions.length === historyPageSize ? offset + last.sessions.length : undefined,
     enabled: section === "workouts",
   });
+  const sessions = history.data?.pages.flatMap((page) => page.sessions) ?? [];
+  const workoutStats = history.data ? loadedWorkoutStats(sessions) : undefined;
   const tabs = (
     <>
-      <Action title="Workout history" variant="secondary" onPress={() => setSection("workouts")} />
-      <Action title="Body measurements" variant="secondary" onPress={() => setSection("metrics")} />
-      <Action title="Log a measurement" onPress={() => setSection("new")} />
+      <SocialTabs<"workouts" | "metrics">
+        value={section === "new" ? "metrics" : section}
+        options={[
+          { value: "workouts", label: "Workout history" },
+          { value: "metrics", label: "Body measurements" },
+        ]}
+        onChange={setSection}
+      />
+      <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 16 }}>
+        <Action
+          title="Personal records"
+          variant="quiet"
+          onPress={() => router.push("/personal-records")}
+        />
+        {section !== "new" ? (
+          <Action title="Log a measurement" variant="quiet" onPress={() => setSection("new")} />
+        ) : null}
+      </View>
     </>
   );
   if (section === "new")
@@ -54,11 +86,10 @@ export default function ProgressScreen() {
         <FlatList
           key="metrics"
           contentContainerStyle={styles.content}
-          data={
-            metrics.data?.metrics.toSorted(
-              (a, b) => Date.parse(b.loggedAt) - Date.parse(a.loggedAt),
-            ) ?? []
-          }
+          keyboardShouldPersistTaps="handled"
+          data={[...(metrics.data?.metrics ?? [])].sort(
+            (a, b) => Date.parse(b.loggedAt) - Date.parse(a.loggedAt),
+          )}
           keyExtractor={(item) => item.id}
           onRefresh={() => {
             void metrics.refetch();
@@ -70,6 +101,12 @@ export default function ProgressScreen() {
                 Body measurements
               </Text>
               {tabs}
+              {metrics.data?.metrics.length ? (
+                <ProgressTrend metrics={metrics.data.metrics} />
+              ) : null}
+              <CalorieTrend />
+              <MuscleFocus />
+              {metrics.isSuccess ? <PhotoComparison metrics={metrics.data.metrics} /> : null}
               {metrics.isPending ? (
                 <Loading label="Loading measurements…" />
               ) : metrics.isError ? (
@@ -111,14 +148,7 @@ export default function ProgressScreen() {
       <FlatList
         key="workouts"
         contentContainerStyle={styles.content}
-        data={Array.from(
-          new Map(
-            (history.data?.pages.flatMap((page) => page.sessions) ?? []).map((item) => [
-              item.sessionId,
-              item,
-            ]),
-          ).values(),
-        )}
+        data={Array.from(new Map(sessions.map((item) => [item.sessionId, item])).values())}
         keyExtractor={(item) => item.sessionId}
         onRefresh={() => {
           void history.refetch();
@@ -127,9 +157,19 @@ export default function ProgressScreen() {
         ListHeaderComponent={
           <View style={styles.section}>
             <Text style={styles.title} accessibilityRole="header">
-              Keep showing up.
+              Progress
             </Text>
             {tabs}
+            <TrainingOverview
+              sessions={history.isSuccess ? sessions : undefined}
+              partial={history.hasNextPage}
+            />
+            {workoutStats && workoutStats.count > 0 ? (
+              <Body>
+                {workoutStats.count} loaded workouts · {workoutStats.activeDays} training days (UTC)
+                · {workoutStats.sets} sets · {Math.round(workoutStats.volume)} kg volume
+              </Body>
+            ) : null}
             {history.isPending ? (
               <Loading label="Loading workouts…" />
             ) : history.isError ? (

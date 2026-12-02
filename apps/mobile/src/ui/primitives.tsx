@@ -1,4 +1,5 @@
 import type { PropsWithChildren, ReactNode } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -13,26 +14,38 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-export const colors = {
-  paper: "#FFFFFF",
-  surface: "#FFFFFF",
-  ink: "#101214",
-  muted: "#50565C",
-  border: "#C9CDD1",
-  blue: "#4B57F2",
-  blueSoft: "#EEF0FF",
-  coral: "#FF5A47",
-  green: "#14834C",
-  danger: "#C92F42",
-} as const;
+import { colors, fonts, radius, space } from "./theme";
 
-export const fonts = { display: "FitaiDisplay", body: "FitaiBody" } as const;
+export { colors, fonts } from "./theme";
+
+export function PageHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <View style={styles.heading}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {title}
+      </Text>
+      {description ? <Body>{description}</Body> : null}
+    </View>
+  );
+}
+
+export function SectionHeading({ title, description }: { title: string; description?: string }) {
+  return (
+    <View style={styles.heading}>
+      <Text accessibilityRole="header" style={styles.rowTitle}>
+        {title}
+      </Text>
+      {description ? <Body>{description}</Body> : null}
+    </View>
+  );
+}
 
 export function Screen({
   title,
+  description,
   children,
   beforeTitle,
-}: PropsWithChildren<{ title?: string; beforeTitle?: ReactNode }>) {
+}: PropsWithChildren<{ title?: string; description?: string; beforeTitle?: ReactNode }>) {
   return (
     <SafeAreaView style={styles.safe} edges={["left", "right", "bottom"]}>
       <KeyboardAvoidingView
@@ -45,11 +58,7 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {beforeTitle}
-          {title ? (
-            <Text accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
-          ) : null}
+          {title ? <PageHeading title={title} description={description} /> : null}
           {children}
         </ScrollView>
       </KeyboardAvoidingView>
@@ -63,7 +72,7 @@ export function Body({ children }: PropsWithChildren) {
 
 export function ErrorMessage({ children }: PropsWithChildren) {
   return (
-    <Text accessibilityRole="alert" style={styles.error}>
+    <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={styles.error}>
       {children}
     </Text>
   );
@@ -87,23 +96,34 @@ export function Action({
   title: string;
   onPress: () => void;
   disabled?: boolean;
-  variant?: "primary" | "secondary" | "danger";
+  variant?: "primary" | "secondary" | "quiet" | "danger";
 }) {
+  const filled = variant === "primary" || variant === "danger";
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={title}
       accessibilityState={{ disabled }}
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
+        filled && styles.filledButton,
         variant === "secondary" && styles.secondaryButton,
+        variant === "quiet" && styles.quietButton,
         variant === "danger" && styles.dangerButton,
         pressed && styles.pressed,
-        disabled && (variant === "secondary" ? styles.disabledSecondary : styles.disabled),
+        disabled && styles.disabled,
       ]}
     >
-      <Text style={[styles.buttonText, variant === "secondary" && styles.secondaryButtonText]}>
+      <Text
+        style={[
+          styles.buttonText,
+          filled && styles.filledButtonText,
+          variant === "quiet" && styles.quietButtonText,
+          disabled && styles.disabledButtonText,
+        ]}
+      >
         {title}
       </Text>
     </Pressable>
@@ -113,8 +133,12 @@ export function Action({
 export function Field({
   label,
   trailing,
+  onFocus,
+  onBlur,
+  style,
   ...props
 }: TextInputProps & { label: string; trailing?: ReactNode }) {
+  const [focused, setFocused] = useState(false);
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
@@ -122,13 +146,27 @@ export function Field({
         <TextInput
           {...props}
           accessibilityLabel={label}
+          accessibilityState={{ ...props.accessibilityState, disabled: props.editable === false }}
           placeholderTextColor={colors.muted}
           selectionColor={colors.blue}
-          style={[styles.input, trailing ? { paddingRight: 60 } : undefined]}
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          style={[
+            styles.input,
+            props.multiline && styles.multiline,
+            trailing ? { paddingEnd: 60 } : undefined,
+            style,
+            focused && styles.focusedInput,
+            props.editable === false && styles.disabledInput,
+          ]}
         />
-        {trailing ? (
-          <View style={{ position: "absolute", right: 2, top: 2 }}>{trailing}</View>
-        ) : null}
+        {trailing ? <View style={styles.inputAccessory}>{trailing}</View> : null}
       </View>
     </View>
   );
@@ -137,65 +175,112 @@ export function Field({
 export const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.paper },
   content: {
-    padding: 20,
-    gap: 20,
-    paddingBottom: 36,
+    paddingHorizontal: space.gutter,
+    paddingTop: space.md,
+    gap: space.lg,
+    paddingBottom: space.xl,
     width: "100%",
     maxWidth: 640,
     alignSelf: "center",
   },
-  section: { gap: 20 },
+  section: { gap: space.md },
+  heading: { gap: space.sm },
   title: {
     color: colors.ink,
     fontFamily: fonts.display,
-    fontSize: 30,
+    fontSize: 35,
     fontWeight: "700",
-    letterSpacing: -0.8,
-    lineHeight: 36,
+    letterSpacing: -1.1,
+    lineHeight: 39,
   },
-  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 15, lineHeight: 22 },
-  error: { color: colors.danger, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
-  loading: { flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 16 },
+  body: { color: colors.muted, fontFamily: fonts.body, fontSize: 16, lineHeight: 24 },
+  error: {
+    color: colors.danger,
+    backgroundColor: colors.dangerSoft,
+    borderRadius: radius.input,
+    padding: space.compact,
+    fontFamily: fonts.body,
+    fontSize: 15,
+    lineHeight: 22,
+  },
+  loading: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.compact,
+    minHeight: 52,
+    paddingVertical: space.sm,
+  },
   button: {
-    backgroundColor: colors.blue,
     minHeight: 48,
-    borderRadius: 12,
+    borderRadius: radius.input,
+    flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
-    padding: 12,
+    gap: space.sm,
+    paddingVertical: space.compact,
+    paddingHorizontal: space.md,
   },
-  pressed: { opacity: 0.85 },
-  disabled: { backgroundColor: colors.muted },
-  disabledSecondary: { backgroundColor: "#C9CDD1" },
-  secondaryButton: { backgroundColor: "#F3F4F6", borderWidth: 1, borderColor: colors.border },
-  secondaryButtonText: { color: colors.ink },
+  filledButton: { minHeight: 56, backgroundColor: colors.blue },
+  pressed: { opacity: 0.78 },
+  disabled: { backgroundColor: colors.subtle, borderColor: colors.divider },
+  disabledButtonText: { color: colors.muted },
+  secondaryButton: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+  quietButton: { alignSelf: "flex-start", paddingHorizontal: space.xs },
+  quietButtonText: { color: colors.blue },
   dangerButton: { backgroundColor: colors.danger },
   buttonText: {
-    color: colors.surface,
+    color: colors.ink,
     fontFamily: fonts.body,
     fontSize: 16,
     fontWeight: "600",
     textAlign: "center",
+    flexShrink: 1,
   },
-  field: { gap: 8 },
-  label: { color: colors.ink, fontFamily: fonts.body, fontSize: 16, fontWeight: "600" },
+  filledButtonText: { color: colors.surface },
+  field: { gap: space.sm },
+  label: {
+    color: colors.ink,
+    fontFamily: fonts.body,
+    fontSize: 14,
+    lineHeight: 20,
+    fontWeight: "600",
+  },
   input: {
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surface,
     color: colors.ink,
     minHeight: 52,
-    borderRadius: 10,
-    paddingHorizontal: 14,
+    borderRadius: radius.input,
+    paddingHorizontal: space.compact,
+    paddingVertical: space.compact,
     fontSize: 16,
     fontFamily: fonts.body,
   },
-  row: { borderBottomWidth: 1, borderBottomColor: colors.border, paddingVertical: 18, gap: 8 },
+  focusedInput: { borderColor: colors.blue, outlineColor: colors.blue, outlineWidth: 1 },
+  disabledInput: { backgroundColor: colors.subtle, color: colors.muted },
+  multiline: { minHeight: 96, textAlignVertical: "top" },
+  inputAccessory: { position: "absolute", end: 2, top: 2 },
+  row: {
+    borderBottomWidth: 1,
+    borderBottomColor: colors.divider,
+    paddingVertical: space.md,
+    gap: space.sm,
+  },
+  panel: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.surface,
+    borderColor: colors.divider,
+    borderWidth: 1,
+    padding: space.md,
+    gap: space.md,
+  },
   rowTitle: {
     color: colors.ink,
-    fontFamily: fonts.body,
-    fontWeight: "600",
-    fontSize: 18,
+    fontFamily: fonts.display,
+    fontWeight: "700",
+    fontSize: 20,
     lineHeight: 24,
+    letterSpacing: -0.4,
   },
 });

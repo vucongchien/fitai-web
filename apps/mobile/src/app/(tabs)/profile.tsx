@@ -8,6 +8,7 @@ import {
   TrendingUp,
   Trophy,
   UserRound,
+  UsersRound,
 } from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -16,7 +17,17 @@ import { useAuth, useClients } from "../../auth/provider";
 import { IdentityForm } from "../../profile/identity-form";
 import { profileQuery } from "../../profile/queries";
 import { NavigationRow } from "../../ui/navigation";
-import { Action, Body, colors, ErrorMessage, fonts, Loading, Screen } from "../../ui/primitives";
+import {
+  Action,
+  Body,
+  colors,
+  ErrorMessage,
+  fonts,
+  Loading,
+  Screen,
+  SectionHeading,
+  styles,
+} from "../../ui/primitives";
 
 export default function ProfileScreen() {
   const clients = useClients();
@@ -88,7 +99,8 @@ export default function ProfileScreen() {
       ) : (
         <Body>Set up your health profile to personalize your coach.</Body>
       )}
-      <View>
+      <View style={styles.field}>
+        <SectionHeading title="Training & progress" />
         <NavigationRow
           title="Health profile"
           description="Goals, availability and training preferences"
@@ -101,7 +113,12 @@ export default function ProfileScreen() {
           icon={TrendingUp}
           href="/progress"
         />
+        <NavigationRow title="Personal records" icon={Trophy} href="/personal-records" />
         <NavigationRow title="Achievements & FitCoins" icon={Trophy} href="/achievements" />
+        <NavigationRow title="Friends" icon={UsersRound} href="/friends" />
+      </View>
+      <View style={styles.field}>
+        <SectionHeading title="Settings" />
         <NavigationRow title="Notification preferences" icon={Bell} href="/notification-settings" />
         <NavigationRow title="Injury history" icon={HeartPulse} href="/injuries" />
         <NavigationRow title="Change password" icon={ShieldCheck} href="/change-password" />
@@ -130,7 +147,7 @@ export default function ProfileScreen() {
 }
 
 const profileStyles = StyleSheet.create({
-  identity: { flexDirection: "row", gap: 16, alignItems: "center" },
+  identity: { flexDirection: "row", gap: 16, alignItems: "center", paddingVertical: 8 },
   avatar: {
     width: 64,
     height: 64,

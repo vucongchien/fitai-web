@@ -11,6 +11,9 @@ if (variant === "e2e") {
     throw new Error("The e2e variant requires emulator HTTPS and a local fixture CA.");
 }
 const suffix = variant === "production" ? "" : `.${variant}`;
+const webOrigin = process.env.EXPO_PUBLIC_ASSET_URL
+  ? new URL(process.env.EXPO_PUBLIC_ASSET_URL)
+  : undefined;
 const googleServicesFile = process.env.FITAI_GOOGLE_SERVICES_FILE;
 const { readFileSync } = require("node:fs") as {
   readFileSync(path: string, encoding: string): string;
@@ -49,11 +52,25 @@ const config: ExpoConfig = {
   android: {
     package: `com.fitai.mobile${suffix}`,
     googleServicesFile,
-    permissions: ["android.permission.CAMERA"],
+    permissions: ["android.permission.CAMERA", "android.permission.VIBRATE"],
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     allowBackup: false,
+    intentFilters:
+      variant === "production" && webOrigin?.protocol === "https:" && !webOrigin.port
+        ? [
+            {
+              action: "VIEW",
+              autoVerify: true,
+              category: ["BROWSABLE", "DEFAULT"],
+              data: [
+                { scheme: "https", host: webOrigin.hostname, pathPrefix: "/challenge/invite/" },
+              ],
+            },
+          ]
+        : undefined,
   },
   plugins: [
+    "expo-sharing",
     variant === "e2e" && !process.env.FITAI_E2E_UI
       ? ["expo-router", { root: "./src/native-check" }]
       : "expo-router",
@@ -78,6 +95,7 @@ const config: ExpoConfig = {
       },
     ],
     "expo-secure-store",
+    "expo-web-browser",
     "expo-sqlite",
     ["expo-notifications", { color: "#4B57F2", defaultChannel: "default" }],
     ["expo-image-picker", { microphonePermission: false }],

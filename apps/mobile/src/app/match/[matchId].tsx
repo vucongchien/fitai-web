@@ -3,6 +3,7 @@ import { useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 
 import { LiveMatch } from "../../arena/live-match";
+import { MatchResult } from "../../arena/match-result";
 import { ongoingMatch, ownedMatch } from "../../arena/model";
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
@@ -13,8 +14,14 @@ export default function MatchScreen() {
   const clients = useClients();
   const query = useQuery({
     queryKey: [sessionKey, "match", matchId],
-    queryFn: async ({ signal }) =>
-      ownedMatch((await clients.arena.getMatch({ matchId }, { signal })).match, userId),
+    queryFn: async ({ signal }) => {
+      const match = ownedMatch(
+        (await clients.arena.getMatch({ matchId }, { signal })).match,
+        userId,
+      );
+      if (match.matchId !== matchId) throw new Error("The server returned a different match.");
+      return match;
+    },
     staleTime: 0,
     refetchInterval: (state) => (state.state.data && ongoingMatch(state.state.data) ? 5000 : false),
   });
@@ -39,19 +46,21 @@ export default function MatchScreen() {
             {query.data.status} ·{" "}
             {query.data.challengeType === "DURATION" ? "Timed challenge" : "Repetition challenge"}
           </Body>
-          {query.data.participants.map((participant) => (
-            <View key={participant.user?.userId} style={styles.row}>
-              <Text style={styles.rowTitle}>
-                {participant.user?.displayName || "Athlete"}
-                {participant.user?.userId === userId ? " (you)" : ""}
-              </Text>
-              <Body>
-                {participant.scoreValue}{" "}
-                {query.data.challengeType === "DURATION" ? "seconds" : "reps"} ·{" "}
-                {participant.result}
-              </Body>
-            </View>
-          ))}
+          {ongoingMatch(query.data)
+            ? query.data.participants.map((participant) => (
+                <View key={participant.user?.userId} style={styles.row}>
+                  <Text style={styles.rowTitle}>
+                    {participant.user?.displayName || "Athlete"}
+                    {participant.user?.userId === userId ? " (you)" : ""}
+                  </Text>
+                  <Body>
+                    {participant.scoreValue}{" "}
+                    {query.data.challengeType === "DURATION" ? "seconds" : "reps"} ·{" "}
+                    {participant.result}
+                  </Body>
+                </View>
+              ))
+            : null}
           {ongoingMatch(query.data) ? (
             <LiveMatch
               key={`${sessionKey}:${matchId}`}
@@ -61,15 +70,7 @@ export default function MatchScreen() {
               }}
             />
           ) : (
-            <Body>
-              {query.data.isDraw
-                ? "Draw"
-                : query.data.winnerId === userId
-                  ? "You won!"
-                  : query.data.winnerId
-                    ? "Match finished. Keep training!"
-                    : "Match closed."}
-            </Body>
+            <MatchResult match={query.data} userId={userId} />
           )}
         </>
       ) : null}

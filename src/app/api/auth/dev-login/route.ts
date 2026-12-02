@@ -1,7 +1,6 @@
 import { createClient } from "@connectrpc/connect";
 import { NextResponse } from "next/server";
 
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
@@ -50,39 +49,14 @@ export async function GET(request: Request) {
     refreshToken = loginRes.refreshToken;
     userId = loginRes.userId;
   } catch {
-    try {
-      await client.register({
-        identifier: account.identifier,
-        password: account.password,
-        fullName:
-          target === "existing"
-            ? "Dev Existing User"
-            : target === "user2"
-              ? "Dev User 2"
-              : "Dev New User",
-        gender: Gender.MALE,
-        dateOfBirth: "2000-01-01",
-      });
-      const loginAfterReg = await client.login({
-        identifier: account.identifier,
-        password: account.password,
-      });
-      accessToken = loginAfterReg.accessToken;
-      refreshToken = loginAfterReg.refreshToken;
-      userId = loginAfterReg.userId;
-    } catch (regError: any) {
-      console.error(
-        "[dev-login] Failed to authenticate with backend:",
-        regError?.message || regError,
-      );
-      return NextResponse.json(
-        {
-          error: "DEV_LOGIN_FAILED",
-          message: "Failed to authenticate dev user with backend",
-        },
-        { status: 502 },
-      );
-    }
+    return NextResponse.json(
+      {
+        error: "DEV_LOGIN_FAILED",
+        message:
+          "Create and verify the dev account through registration before using this shortcut.",
+      },
+      { status: 502 },
+    );
   }
 
   if (!accessToken || !userId) {

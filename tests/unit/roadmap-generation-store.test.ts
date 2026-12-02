@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import { finishedOutcome, generationStore } from "@/features/roadmap/model/generation-store";
 import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
+import { announceOutcome } from "@/features/roadmap/ui/generation-watcher";
+import { noteRoadmapGeneration } from "@/shared/push/foreground-push-listener";
 
 const gen = (status: RoadmapGenerationView["status"], id = "gen-1"): RoadmapGenerationView => ({
   id,
@@ -46,9 +48,7 @@ describe("finishedOutcome", () => {
 describe("push and polling share one announcement", () => {
   beforeEach(() => generationStore.reset());
 
-  it("a push after the watcher announced the outcome shows no second toast", async () => {
-    const { noteRoadmapGeneration } = await import("@/shared/push/foreground-push-listener");
-    const { announceOutcome } = await import("@/features/roadmap/ui/generation-watcher");
+  it("a push after the watcher announced the outcome shows no second toast", () => {
     generationStore.set(gen("running"));
 
     let refreshed = 0;
@@ -62,8 +62,7 @@ describe("push and polling share one announcement", () => {
     ).toBe(false);
   });
 
-  it("a push first marks the generation finished and is shown", async () => {
-    const { noteRoadmapGeneration } = await import("@/shared/push/foreground-push-listener");
+  it("a push first marks the generation finished and is shown", () => {
     generationStore.set(gen("running"));
     expect(
       noteRoadmapGeneration({

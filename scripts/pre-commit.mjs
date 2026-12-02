@@ -371,6 +371,12 @@ function runMobileChecks(changedFiles) {
           "scripts/check-mobile-release.py",
           "scripts/check-android-artifact.py",
           "scripts/run-mobile-native-check.py",
+          "src/features/profile/model/injury.ts",
+          "src/features/profile/model/profile.types.ts",
+          "src/features/roadmap/model/print-plan-html.ts",
+          "src/features/roadmap/model/roadmap-generation.ts",
+          "src/features/roadmap/model/roadmap-page.mapper.ts",
+          "src/features/roadmap/model/roadmap-page.types.ts",
         ].includes(file) ||
         ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(file),
     );

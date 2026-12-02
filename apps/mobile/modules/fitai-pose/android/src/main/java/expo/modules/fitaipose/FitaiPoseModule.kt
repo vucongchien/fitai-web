@@ -63,8 +63,10 @@ class FitaiPoseModule : Module() {
     }
 
     View(PoseCameraView::class) {
-      Events("onPose", "onCameraError")
+      Events("onPose", "onCameraError", "onVideoEnded")
       Prop("modelPath") { view: PoseCameraView, path: String -> view.setModel(path) }
+      Prop("frontCamera") { view: PoseCameraView, enabled: Boolean -> view.setFrontCamera(enabled) }
+      Prop("videoUri") { view: PoseCameraView, uri: String? -> view.setVideoUri(uri) }
       Prop("active") { view: PoseCameraView, active: Boolean -> view.setActive(active) }
       OnViewDestroys { view: PoseCameraView -> view.dispose() }
     }

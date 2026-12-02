@@ -37,6 +37,19 @@ function SignInForm() {
     }
   }
 
+  async function providerLogin(provider: "google" | "facebook") {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await auth.signInWithProvider(provider);
+    } catch {
+      setError("Could not finish provider sign-in. Please try again.");
+    } finally {
+      setPending(false);
+    }
+  }
+
   if (auth.status === "loading")
     return (
       <Screen title="Welcome back">
@@ -67,6 +80,26 @@ function SignInForm() {
       }
     >
       <Body>Your training plan, daily menu and progress, together.</Body>
+      {process.env.EXPO_PUBLIC_ENABLE_OAUTH === "1" ? (
+        <>
+          <Action
+            title="Continue with Google"
+            variant="secondary"
+            disabled={pending}
+            onPress={() => {
+              void providerLogin("google");
+            }}
+          />
+          <Action
+            title="Continue with Facebook"
+            variant="secondary"
+            disabled={pending}
+            onPress={() => {
+              void providerLogin("facebook");
+            }}
+          />
+        </>
+      ) : null}
       <Field
         label="Email or phone"
         placeholder="name@example.com or 09..."

@@ -1,9 +1,16 @@
 import { router, usePathname, type Href } from "expo-router";
-import { Bell, ChevronRight, Search, type LucideIcon } from "lucide-react-native";
+import {
+  ArrowRight,
+  Bell,
+  ChevronRight,
+  Search,
+  Swords,
+  type LucideIcon,
+} from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
 
-import { colors, fonts } from "./primitives";
+import { colors, fonts, radius, space } from "./theme";
 
 export function Mascot({ size = 40 }: { size?: number }) {
   return (
@@ -46,7 +53,7 @@ export function Mascot({ size = 40 }: { size?: number }) {
 export function Brand() {
   return (
     <View style={nav.brand} accessibilityLabel="FITAI">
-      <Mascot />
+      <Mascot size={34} />
       <Text style={nav.wordmark}>
         FIT<Text style={nav.ai}>AI</Text>
       </Text>
@@ -82,13 +89,16 @@ export function IconButton({
 export function HeaderActions() {
   const pathname = usePathname();
   const community = pathname === "/community";
+  const showSearch = community || pathname === "/";
   return (
     <View style={nav.headerActions}>
-      <IconButton
-        label={community ? "Search community" : "Search exercises"}
-        icon={Search}
-        onPress={() => router.push(community ? "/community-search" : "/exercises")}
-      />
+      {showSearch ? (
+        <IconButton
+          label={community ? "Search community" : "Search exercises"}
+          icon={Search}
+          onPress={() => router.push(community ? "/community-search" : "/exercises")}
+        />
+      ) : null}
       <IconButton label="Notifications" icon={Bell} onPress={() => router.push("/notifications")} />
     </View>
   );
@@ -99,27 +109,46 @@ export function NavigationRow({
   description,
   icon: Icon,
   href,
+  appearance = "row",
 }: {
   title: string;
   description?: string;
   icon: LucideIcon;
   href: Href;
+  appearance?: "row" | "card";
 }) {
+  const card = appearance === "card";
   return (
     <Pressable
       accessibilityRole="button"
       onPress={() => router.push(href)}
-      style={({ pressed }) => [nav.row, pressed && nav.pressed]}
+      style={({ pressed }) => [nav.row, card && nav.card, pressed && nav.pressed]}
     >
-      <View style={nav.rowIcon}>
-        <Icon size={20} strokeWidth={1.8} color={colors.ink} />
+      <View style={[nav.rowIcon, card && nav.cardIcon]}>
+        <Icon size={20} strokeWidth={1.8} color={card ? colors.blue : colors.ink} />
       </View>
       <View style={nav.rowCopy}>
         <Text style={nav.rowTitle}>{title}</Text>
         {description ? <Text style={nav.description}>{description}</Text> : null}
       </View>
-      <ChevronRight size={18} color={colors.muted} />
+      {card ? (
+        <ArrowRight size={18} color={colors.ink} />
+      ) : (
+        <ChevronRight size={18} color={colors.muted} />
+      )}
     </Pressable>
+  );
+}
+
+export function ArenaEntry() {
+  return (
+    <NavigationRow
+      title="Solo Challenge Arena"
+      description="Find an opponent or challenge a friend."
+      icon={Swords}
+      href="/arena"
+      appearance="card"
+    />
   );
 }
 
@@ -133,33 +162,52 @@ const nav = StyleSheet.create({
     letterSpacing: -0.8,
   },
   ai: { color: colors.blue },
-  headerActions: { flexDirection: "row", gap: 8 },
+  headerActions: { flexDirection: "row", gap: space.xs },
   iconButton: {
     minHeight: 48,
     minWidth: 48,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: 24,
+    borderRadius: radius.round,
   },
   pressed: { backgroundColor: colors.blueSoft },
   row: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    paddingVertical: 14,
+    gap: space.compact,
+    paddingVertical: space.compact,
     minHeight: 64,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.divider,
     borderBottomWidth: 1,
+  },
+  card: {
+    borderWidth: 1,
+    borderColor: colors.divider,
+    borderRadius: radius.hero,
+    padding: space.md,
+    backgroundColor: colors.surface,
   },
   rowIcon: {
     width: 40,
     height: 40,
-    borderRadius: 12,
-    backgroundColor: "#F5F6F8",
+    borderRadius: radius.input,
+    backgroundColor: colors.subtle,
     alignItems: "center",
     justifyContent: "center",
   },
-  rowCopy: { flex: 1, gap: 3 },
-  rowTitle: { fontFamily: fonts.body, fontSize: 16, fontWeight: "600", color: colors.ink },
+  cardIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.surface,
+    backgroundColor: colors.blueSoft,
+  },
+  rowCopy: { flex: 1, minWidth: 0, gap: space.xs },
+  rowTitle: {
+    fontFamily: fonts.body,
+    fontSize: 16,
+    lineHeight: 21,
+    fontWeight: "600",
+    color: colors.ink,
+  },
   description: { fontFamily: fonts.body, fontSize: 14, lineHeight: 20, color: colors.muted },
 });

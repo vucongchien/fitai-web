@@ -21,7 +21,7 @@ export function PendingInvite() {
       const valid = inviteCode(saved);
       await SecureStore.deleteItemAsync(key);
       if (!controller.signal.aborted)
-        router.push({ pathname: "/invite/[code]", params: { code: valid } });
+        router.navigate({ pathname: "/invite/[code]", params: { code: valid } });
     }
     void restore().catch(() => undefined);
     return () => controller.abort();

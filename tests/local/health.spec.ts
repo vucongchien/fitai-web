@@ -9,6 +9,7 @@ import {
   InjurySeverity,
 } from "../../src/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 import { ProfileService } from "../../src/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
+import { registerLocal } from "./verified-account";
 
 it("persists injury report and recovery for a disposable local account", async () => {
   const origin = process.env.FITAI_LOCAL_RPC_URL ?? "http://127.0.0.1:18000";
@@ -17,7 +18,7 @@ it("persists injury report and recovery for a disposable local account", async (
   const auth = createClient(AuthService, createConnectTransport({ baseUrl: origin }));
   const identifier = `mobile-health-${crypto.randomUUID()}@example.invalid`;
   const password = `${crypto.randomUUID()}-Local!`;
-  await auth.register({ identifier, password, fullName: "Disposable mobile health test" });
+  await registerLocal(auth, identifier, password, "Disposable mobile health test");
   const login = await auth.login({ identifier, password });
   const profile = createClient(
     ProfileService,

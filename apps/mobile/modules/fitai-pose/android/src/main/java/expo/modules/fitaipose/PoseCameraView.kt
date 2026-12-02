@@ -1,7 +1,10 @@
 package expo.modules.fitaipose
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
 import android.os.SystemClock
+import android.view.Gravity
 import android.util.Size
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
@@ -25,8 +28,10 @@ import kotlin.math.max
 import kotlin.math.min
 
 class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
+  override val shouldUseAndroidLayout = true
   private val onPose by EventDispatcher()
   private val onCameraError by EventDispatcher()
+  private val onVideoEnded by EventDispatcher()
   private val preview = PreviewView(context)
   private val executor = Executors.newSingleThreadExecutor()
   private val environment = OrtEnvironment.getEnvironment()
@@ -35,12 +40,16 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   private var previewUseCase: Preview? = null
   private var analyzer: ImageAnalysis? = null
   private var requestedPath = ""
+  private var videoUri: String? = null
+  private var video: PoseVideoSource? = null
+  private var frontCamera = false
   private var lockedBox: FloatArray? = null
   private var lastInferenceMs = 0L
   @Volatile private var active = false
   @Volatile private var generation = 0
   private var disposed = false
   private val input = FloatArray(3 * 640 * 640)
+  private val videoPixels = IntArray(480 * 480)
 
   init {
     preview.scaleType = PreviewView.ScaleType.FIT_CENTER
@@ -77,17 +86,35 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   fun setActive(value: Boolean) {
     if (disposed) return
     active = value
-    if (isAttachedToWindow && value) bindCamera() else unbindCamera()
+    if (isAttachedToWindow && value) bindSource() else unbindSource()
+  }
+
+  fun setFrontCamera(value: Boolean) {
+    if (frontCamera == value) return
+    frontCamera = value
+    if (active && isAttachedToWindow && videoUri == null) {
+      unbindSource()
+      bindSource()
+    }
+  }
+
+  fun setVideoUri(uri: String?) {
+    if (videoUri == uri) return
+    videoUri = uri
+    if (active && isAttachedToWindow) {
+      unbindSource()
+      bindSource()
+    }
   }
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     if (requestedPath.isNotEmpty() && session == null) setModel(requestedPath)
-    if (active) bindCamera()
+    if (active) bindSource()
   }
 
   override fun onDetachedFromWindow() {
-    unbindCamera()
+    unbindSource()
     super.onDetachedFromWindow()
   }
 
@@ -96,7 +123,7 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     disposed = true
     active = false
     generation += 1
-    unbindCamera()
+    unbindSource()
     executor.execute {
       session?.close()
       session = null
@@ -104,11 +131,61 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     executor.shutdown()
   }
 
+  private fun bindSource() {
+    val source = videoUri
+    if (source == null) {
+      preview.visibility = VISIBLE
+      bindCamera()
+      return
+    }
+    if (video != null) return
+    try {
+      val uri = Uri.parse(source)
+      require(uri.scheme == "file" || uri.scheme == "content") { "Choose a video on this device." }
+      preview.visibility = GONE
+      video = PoseVideoSource(context, uri, { frame, time, done ->
+        executor.execute {
+          try {
+            if (active) {
+              val start = SystemClock.elapsedRealtimeNanos()
+              packBitmap(frame)
+              infer(frame.width, frame.height, start, time)
+            }
+          } catch (error: Exception) {
+            active = false
+            post { unbindSource() }
+            reportError(error)
+          } finally {
+            done()
+          }
+        }
+      }, { onVideoEnded(emptyMap<String, Any>()) }, { error ->
+        unbindSource()
+        reportError(error)
+      }).also { sourceView ->
+        addView(sourceView.view, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT).apply {
+          gravity = Gravity.CENTER
+        })
+      }
+    } catch (error: Exception) {
+      reportError(error)
+    }
+  }
+
+  private fun unbindSource() {
+    unbindCamera()
+    video?.let { source ->
+      source.close()
+      removeView(source.view)
+    }
+    video = null
+  }
+
   private fun bindCamera() {
     if (analyzer != null) return
     val future = ProcessCameraProvider.getInstance(context)
     future.addListener({
-      if (!active || !isAttachedToWindow || analyzer != null) return@addListener
+      if (!active || !isAttachedToWindow || analyzer != null || videoUri != null) return@addListener
       try {
         val owner = appContext.currentActivity as? LifecycleOwner ?: error("Camera lifecycle is unavailable")
         provider = future.get()
@@ -122,7 +199,8 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
         analysis.setAnalyzer(executor) { image -> analyze(image) }
         previewUseCase = cameraPreview
         analyzer = analysis
-        provider!!.bindToLifecycle(owner, CameraSelector.DEFAULT_BACK_CAMERA, cameraPreview, analysis)
+        val selector = if (frontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+        provider!!.bindToLifecycle(owner, selector, cameraPreview, analysis)
       } catch (error: Exception) {
         unbindCamera()
         reportError(error)
@@ -141,13 +219,28 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
 
   private fun analyze(image: ImageProxy) {
     try {
-      val current = session ?: return
+      if (session == null) return
       if (!active) return
       val now = SystemClock.elapsedRealtime()
       if (now - lastInferenceMs < 66) return
       lastInferenceMs = now
       val start = SystemClock.elapsedRealtimeNanos()
       packFrame(image)
+      val rotation = image.imageInfo.rotationDegrees
+      val width = if (rotation == 90 || rotation == 270) image.height else image.width
+      val height = if (rotation == 90 || rotation == 270) image.width else image.height
+      infer(width, height, start)
+    } catch (error: Exception) {
+      active = false
+      post { unbindCamera() }
+      reportError(error)
+    } finally {
+      image.close()
+    }
+  }
+
+  private fun infer(width: Int, height: Int, start: Long, videoTime: Double? = null) {
+      val current = session ?: return
       OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), longArrayOf(1, 3, 640, 640)).use { tensor ->
         current.run(mapOf(current.inputNames.first() to tensor)).use { output ->
           val result = output[0] as OnnxTensor
@@ -168,9 +261,6 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
             }
           }
           if (best >= 0) lockedBox = floatArrayOf(data.get(best), data.get(anchors + best), data.get(2 * anchors + best), data.get(3 * anchors + best))
-          val rotation = image.imageInfo.rotationDegrees
-          val width = if (rotation == 90 || rotation == 270) image.height else image.width
-          val height = if (rotation == 90 || rotation == 270) image.width else image.height
           val scale = min(640.0 / width, 640.0 / height)
           val offsetX = (640 - width * scale) / 2
           val offsetY = (640 - height * scale) / 2
@@ -186,19 +276,37 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
           val finished = SystemClock.elapsedRealtimeNanos()
           onPose(mapOf(
             "keypoints" to points,
-            "timestampMs" to finished / 1_000_000.0,
+            "timestampMs" to (videoTime ?: finished / 1_000_000.0),
             "latencyMs" to (finished - start) / 1_000_000.0,
             "width" to width,
             "height" to height
           ))
         }
       }
-    } catch (error: Exception) {
-      active = false
-      post { unbindCamera() }
-      reportError(error)
-    } finally {
-      image.close()
+  }
+
+  private fun packBitmap(bitmap: Bitmap) {
+    val width = bitmap.width
+    val height = bitmap.height
+    val scale = min(640.0 / width, 640.0 / height)
+    val offsetX = (640 - width * scale) / 2
+    val offsetY = (640 - height * scale) / 2
+    val pixels = 640 * 640
+    bitmap.getPixels(videoPixels, 0, width, 0, 0, width, height)
+    input.fill(114f / 255f)
+    for (y in 0 until 640) {
+      val sy = (y - offsetY) / scale
+      if (sy < 0 || sy >= height) continue
+      val row = sy.toInt() * width
+      for (x in 0 until 640) {
+        val sx = (x - offsetX) / scale
+        if (sx < 0 || sx >= width) continue
+        val color = videoPixels[row + sx.toInt()]
+        val target = y * 640 + x
+        input[target] = ((color shr 16) and 255) / 255f
+        input[pixels + target] = ((color shr 8) and 255) / 255f
+        input[2 * pixels + target] = (color and 255) / 255f
+      }
     }
   }
 

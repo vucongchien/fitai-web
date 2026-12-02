@@ -6,6 +6,7 @@ import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import { mobileOAuthReturn } from "@/shared/auth/mobile-oauth-return";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
 import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
 import { INVITE_REDIRECT_COOKIE, safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
@@ -29,7 +30,24 @@ async function resolvePostLoginRoute(accessToken: string, userId: string): Promi
 
 export async function GET(request: Request, context: { params: Promise<{ provider: string }> }) {
   const { provider } = await context.params;
-  const { origin } = new URL(request.url);
+  const callback = new URL(request.url);
+  const { origin } = callback;
+  if (callback.searchParams.get("state")?.startsWith("m1.")) {
+    try {
+      if (!VALID_PROVIDERS.has(provider)) throw new Error("Invalid provider");
+      const target = mobileOAuthReturn(provider, callback.searchParams);
+      if (!target) throw new Error("Invalid callback");
+      const response = NextResponse.redirect(target);
+      response.headers.set("Cache-Control", "no-store");
+      response.headers.set("Referrer-Policy", "no-referrer");
+      return response;
+    } catch {
+      return new NextResponse("Invalid mobile sign-in callback", {
+        status: 400,
+        headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" },
+      });
+    }
+  }
   const cookieStore = await cookies();
   const storedState = cookieStore.get("fitai_oauth_state")?.value;
   const isPopup = cookieStore.get("fitai_oauth_popup")?.value === "1";

@@ -8,7 +8,7 @@ function assertActive(signal: AbortSignal) {
   if (signal.aborted) throw new ConnectError("Session changed", Code.Canceled);
 }
 
-type DraftValue = string | Uint8Array | null;
+type DraftValue = string | number | Uint8Array | null;
 export interface DraftDatabase {
   execAsync(source: string): Promise<void>;
   getFirstAsync<T>(source: string, ...params: DraftValue[]): Promise<T | null>;
@@ -34,6 +34,12 @@ export class SqliteDraftStore implements DraftStore {
             payload BLOB NOT NULL,
             state TEXT NOT NULL CHECK(state IN ('draft', 'uncertain')),
             expected_version TEXT,
+            PRIMARY KEY (user_id, session_id)
+          );
+          CREATE TABLE IF NOT EXISTS workout_rest (
+            user_id TEXT NOT NULL,
+            session_id TEXT NOT NULL,
+            deadline INTEGER NOT NULL,
             PRIMARY KEY (user_id, session_id)
           );
         `);
@@ -130,8 +136,43 @@ export class SqliteDraftStore implements DraftStore {
     });
   }
 
+  readRest(userId: string, sessionId: string, signal: AbortSignal) {
+    return this.serial(async (db) => {
+      assertActive(signal);
+      const row = await db.getFirstAsync<{ deadline: number }>(
+        "SELECT deadline FROM workout_rest WHERE user_id = ? AND session_id = ?",
+        userId,
+        sessionId,
+      );
+      assertActive(signal);
+      return row?.deadline;
+    });
+  }
+
+  writeRest(userId: string, sessionId: string, deadline: number | undefined, signal: AbortSignal) {
+    return this.serial(async (db) => {
+      assertActive(signal);
+      if (deadline === undefined) {
+        await db.runAsync(
+          "DELETE FROM workout_rest WHERE user_id = ? AND session_id = ?",
+          userId,
+          sessionId,
+        );
+      } else {
+        await db.runAsync(
+          "INSERT INTO workout_rest (user_id, session_id, deadline) VALUES (?, ?, ?) ON CONFLICT (user_id, session_id) DO UPDATE SET deadline = excluded.deadline",
+          userId,
+          sessionId,
+          deadline,
+        );
+      }
+      assertActive(signal);
+    });
+  }
+
   clearUser = (userId: string) =>
     this.serial(async (db) => {
+      await db.runAsync("DELETE FROM workout_rest WHERE user_id = ?", userId);
       await db.runAsync("DELETE FROM set_drafts WHERE user_id = ?", userId);
     });
 }

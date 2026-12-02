@@ -5,6 +5,7 @@ import { expect, it } from "vitest";
 import { AuthService } from "../../src/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { ReactionType } from "../../src/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
 import { SocialService } from "../../src/shared/api/gen/contracts/supporting/social/v1/service/social_service_pb";
+import { registerLocal } from "./verified-account";
 
 const origin = process.env.FITAI_LOCAL_RPC_URL ?? "http://127.0.0.1:18000";
 if (new URL(origin).hostname !== "127.0.0.1" || new URL(origin).port !== "18000")
@@ -26,7 +27,7 @@ async function account() {
   const auth = createClient(AuthService, transport());
   const identifier = `mobile-social-${crypto.randomUUID()}@example.invalid`;
   const password = `${crypto.randomUUID()}-Local!`;
-  await auth.register({ identifier, password, fullName: "Local mobile social test" });
+  await registerLocal(auth, identifier, password, "Local mobile social test");
   const login = await auth.login({ identifier, password });
   return {
     userId: login.userId,

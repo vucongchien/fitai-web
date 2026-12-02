@@ -1,10 +1,9 @@
-import { execFileSync } from "node:child_process";
-
 import { createClient, Code, ConnectError } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 import { expect, it } from "vitest";
 
 import { AuthService } from "../../src/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
+import { localCode } from "./verified-account";
 
 const origin = process.env.FITAI_LOCAL_RPC_URL ?? "http://127.0.0.1:18000";
 if (origin !== "http://127.0.0.1:18000")
@@ -25,30 +24,6 @@ const auth = (token?: string) =>
     }),
   );
 
-function localCode(identifier: string) {
-  if (!/^mobile-account-[a-f0-9-]+@example\.invalid$/.test(identifier))
-    throw new Error("OTP inspection is restricted to this test's disposable account.");
-  const query = `SELECT COALESCE(payload->'data'->'data'->>'code', payload->'data'->>'code') FROM auth.outbox WHERE aggregate_type = 'OTP' AND aggregate_id = '${identifier}' ORDER BY created_at DESC LIMIT 1;`;
-  const code = execFileSync(
-    "docker",
-    [
-      "exec",
-      "fitai-postgres-test",
-      "psql",
-      "-U",
-      "postgres",
-      "-d",
-      "fitai_mobile_local_20261202",
-      "-tAc",
-      query,
-    ],
-    { encoding: "utf8", timeout: 10000 },
-  ).trim();
-  if (!/^\d{6}$/.test(code))
-    throw new Error("Disposable local OTP was not present in the local outbox.");
-  return code;
-}
-
 it("registers after OTP and persists password change/reset through the local gateway", async () => {
   const client = auth();
   const identifier = `mobile-account-${crypto.randomUUID()}@example.invalid`;
@@ -57,16 +32,44 @@ it("registers after OTP and persists password change/reset through the local gat
   const resetPassword = `${crypto.randomUUID()}-Reset!`;
   const verification = await client.sendOTP({ identifier, purpose: "register" });
   expect(verification.success && Boolean(verification.otpToken)).toBe(true);
-  const verified = await client.verifyOTP({
-    otpToken: verification.otpToken,
-    code: localCode(identifier),
-  });
+  const codeToVerify = localCode(identifier);
+  const verifyRequest = { otpToken: verification.otpToken, code: codeToVerify };
+  const verificationAttempts = await Promise.allSettled([
+    client.verifyOTP(verifyRequest),
+    client.verifyOTP(verifyRequest),
+  ]);
+  const successfulVerifications = verificationAttempts.flatMap((result) =>
+    result.status === "fulfilled" ? [result.value] : [],
+  );
+  expect(successfulVerifications).toHaveLength(1);
+  const [verified] = successfulVerifications;
   expect(verified.valid).toBe(true);
-  await client.register({
+  expect(verified.registrationProof).toBeTruthy();
+  expect(verified.registrationProof).not.toBe(verification.otpToken);
+  const registration = {
     identifier,
     fullName: "Disposable mobile account",
     password: initialPassword,
-  });
+  };
+  await expect(client.register(registration)).rejects.toBeDefined();
+  await expect(
+    client.registerVerified({
+      registration: { ...registration, otpProof: verification.otpToken },
+    }),
+  ).rejects.toBeDefined();
+  const registrationRequest = {
+    registration: { ...registration, otpProof: verified.registrationProof },
+  };
+  const registrationAttempts = await Promise.allSettled([
+    client.registerVerified(registrationRequest),
+    client.registerVerified(registrationRequest),
+  ]);
+  expect(registrationAttempts.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+  await expect(
+    client.registerVerified({
+      registration: { ...registration, otpProof: verified.registrationProof },
+    }),
+  ).rejects.toBeDefined();
   const login = await client.login({ identifier, password: initialPassword });
   expect(Boolean(login.accessToken && login.refreshToken && login.userId)).toBe(true);
   expect(

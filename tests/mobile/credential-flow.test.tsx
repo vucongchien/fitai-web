@@ -9,7 +9,7 @@ import { PasswordForm } from "../../apps/mobile/src/auth/password-form";
 import {
   SendOTPResponseSchema,
   VerifyOTPResponseSchema,
-  RegisterResponseSchema,
+  RegisterVerifiedResponseSchema,
   ResetPasswordResponseSchema,
   ChangePasswordResponseSchema,
 } from "../../src/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
@@ -30,7 +30,7 @@ vi.mock("../../apps/mobile/src/auth/provider", () => ({
     auth: {
       sendOTP: mocks.sendOTP,
       verifyOTP: mocks.verifyOTP,
-      register: mocks.register,
+      registerVerified: mocks.register,
       resetPassword: mocks.resetPassword,
       changePassword: mocks.changePassword,
     },
@@ -96,9 +96,13 @@ beforeEach(() => {
     }),
   );
   mocks.verifyOTP.mockResolvedValue(
-    create(VerifyOTPResponseSchema, { valid: true, resetToken: "reset-proof" }),
+    create(VerifyOTPResponseSchema, {
+      valid: true,
+      resetToken: "reset-proof",
+      registrationProof: "registration-proof",
+    }),
   );
-  mocks.register.mockResolvedValue(create(RegisterResponseSchema, { message: "Created" }));
+  mocks.register.mockResolvedValue(create(RegisterVerifiedResponseSchema, { message: "Created" }));
   mocks.resetPassword.mockResolvedValue(create(ResetPasswordResponseSchema, { success: true }));
   mocks.changePassword.mockResolvedValue(create(ChangePasswordResponseSchema, { success: true }));
 });
@@ -151,9 +155,12 @@ describe("mobile registration and recovery", () => {
     expect(await screen.findByText("Account created")).toBeInTheDocument();
     expect(mocks.verifyOTP.mock.calls[0][0]).toEqual({ otpToken: "otp-session", code: "012345" });
     expect(mocks.register.mock.calls[0][0]).toEqual({
-      identifier: "person@example.com",
-      fullName: "Athlete",
-      password: "new-password1",
+      registration: {
+        identifier: "person@example.com",
+        fullName: "Athlete",
+        password: "new-password1",
+        otpProof: "registration-proof",
+      },
     });
     expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
   });
@@ -165,6 +172,15 @@ describe("mobile registration and recovery", () => {
     await screen.findByRole("alert");
     expect(screen.queryByLabelText("Full name")).not.toBeInTheDocument();
     expect(screen.getByText("Verify code")).toBeDisabled();
+    expect(mocks.register).not.toHaveBeenCalled();
+  });
+  it("does not advance without a registration proof even if verification is valid", async () => {
+    mocks.verifyOTP.mockResolvedValue(create(VerifyOTPResponseSchema, { valid: true }));
+    await sent("register");
+    input("Verification code", "012345");
+    fireEvent.click(screen.getByText("Verify code"));
+    await screen.findByRole("alert");
+    expect(screen.queryByLabelText("Full name")).not.toBeInTheDocument();
     expect(mocks.register).not.toHaveBeenCalled();
   });
   it("rejects invalid input before sending OTP", () => {

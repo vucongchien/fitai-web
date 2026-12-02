@@ -12,11 +12,57 @@ export function ownedMatch(match: SoloMatchView | undefined, userId: string | un
 export function ongoingMatch(match: SoloMatchView) {
   return ["PENDING_READY", "IN_PROGRESS"].includes(match.status);
 }
+
+export function matchResult(match: SoloMatchView, userId: string | undefined) {
+  const me = match.participants.find((participant) => participant.user?.userId === userId);
+  const opponent = match.participants.find(
+    (participant) => participant.user && participant.user.userId !== userId,
+  );
+  const myScore = Math.max(0, me?.scoreValue || 0);
+  const otherScore = Math.max(0, opponent?.scoreValue || 0);
+  const achieved = myScore + otherScore;
+  const myShare = achieved > 0 ? Math.round((myScore / achieved) * 100) : 0;
+  const won = !!userId && (match.winnerId === userId || me?.result === "WIN");
+  const title =
+    match.status === "CANCELLED"
+      ? "Match cancelled"
+      : match.isDraw || me?.result === "DRAW"
+        ? "Draw"
+        : won
+          ? "Victory!"
+          : me?.result === "FORFEITED" || match.status === "FORFEITED"
+            ? "Match forfeited"
+            : "Match complete";
+  return {
+    title,
+    players: [
+      { name: me?.user?.displayName || "You", score: myScore, percent: myShare },
+      {
+        name: opponent?.user?.displayName || "Opponent",
+        score: otherScore,
+        percent: achieved > 0 ? 100 - myShare : 0,
+      },
+    ],
+    unit: match.challengeType === "DURATION" ? "seconds" : "reps",
+  };
+}
 export function inviteCode(input: string) {
   const code = input.trim().toUpperCase();
   if (!/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/.test(code))
     throw new Error("Enter a valid invite code.");
   return code;
+}
+
+export function shareInviteUrl(input: string, webOrigin: string | undefined) {
+  const code = inviteCode(input);
+  if (!webOrigin) return;
+  try {
+    const url = new URL(webOrigin);
+    if (url.protocol === "https:" && !url.username && !url.password)
+      return new URL(`/challenge/invite/${code}`, url.origin).href;
+  } catch {
+    return;
+  }
 }
 
 export function pendingInviteCode(input: string | null, assetOrigin: string | undefined) {

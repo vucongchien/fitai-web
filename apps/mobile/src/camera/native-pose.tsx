@@ -26,7 +26,10 @@ export const poseRuntime = requireNativeModule<PoseModule>("FitaiPose");
 export const PoseCamera = requireNativeViewManager<{
   modelPath: string;
   active: boolean;
+  frontCamera?: boolean;
+  videoUri?: string;
   onPose: (event: NativeSyntheticEvent<PoseFrame>) => void;
   onCameraError: (event: NativeSyntheticEvent<{ message: string }>) => void;
+  onVideoEnded?: () => void;
   style?: StyleProp<ViewStyle>;
 }>("FitaiPose");

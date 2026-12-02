@@ -3,7 +3,13 @@ import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 
 import { LatestStream } from "../../apps/mobile/src/api/latest-stream";
-import { inviteCode, ownedMatch, pendingInviteCode } from "../../apps/mobile/src/arena/model";
+import {
+  inviteCode,
+  matchResult,
+  ownedMatch,
+  pendingInviteCode,
+  shareInviteUrl,
+} from "../../apps/mobile/src/arena/model";
 import { FrameGate } from "../../apps/mobile/src/camera/frame-gate";
 import { SoloMatchViewSchema } from "../../src/shared/api/gen/contracts/core/solo_match/v1/message/match_message_pb";
 
@@ -24,6 +30,28 @@ it("keeps only the newest frame and gives terminal control priority", async () =
   const pending = next.next();
   waiting.close();
   expect((await pending).done).toBe(true);
+});
+
+it("compares verified Arena scores and distinguishes a forfeit from a draw", () => {
+  const match = create(SoloMatchViewSchema, {
+    status: "FORFEITED",
+    challengeType: "DURATION",
+    winnerId: "athlete",
+    participants: [
+      { user: { userId: "other", displayName: "Rival" }, scoreValue: 15, result: "FORFEITED" },
+      { user: { userId: "athlete" }, scoreValue: 30, result: "WIN" },
+    ],
+  });
+  expect(matchResult(match, "athlete")).toEqual({
+    title: "Victory!",
+    players: [
+      { name: "You", score: 30, percent: 67 },
+      { name: "Rival", score: 15, percent: 33 },
+    ],
+    unit: "seconds",
+  });
+  expect(matchResult(match, "other").title).toBe("Match forfeited");
+  expect(matchResult({ ...match, status: "COMPLETED", isDraw: true }, "other").title).toBe("Draw");
 });
 it("requires stable visible COCO joints and recalibrates after a gap", () => {
   const gate = new FrameGate();
@@ -48,6 +76,10 @@ describe("Arena ownership and invite routes", () => {
     expect(inviteCode(" k7q2m9xa ")).toBe("K7Q2M9XA");
     expect(() => inviteCode("../../admin")).toThrow();
     expect(pendingInviteCode("fitai://invite/K7Q2M9XA", undefined)).toBe("K7Q2M9XA");
+    expect(shareInviteUrl("k7q2m9xa", "https://fitai.example")).toBe(
+      "https://fitai.example/challenge/invite/K7Q2M9XA",
+    );
+    expect(shareInviteUrl("K7Q2M9XA", "http://fitai.example")).toBeUndefined();
     expect(
       pendingInviteCode("https://fitai.example/challenge/invite/K7Q2M9XA", "https://fitai.example"),
     ).toBe("K7Q2M9XA");

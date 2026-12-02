@@ -1,22 +1,43 @@
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useState, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SetDraft } from "../../apps/mobile/src/workout/manual-session";
-import { GetSessionPlanResponseSchema } from "../../src/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import {
+  CreateAdhocSessionPlanResponseSchema,
+  GetSessionPlanResponseSchema,
+  SuggestAdHocSessionResponseSchema,
+} from "../../src/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import {
   GetWorkoutSessionDetailResponseSchema,
   LogWorkoutSetVersionedResponseSchema,
   WorkoutSetDetailSchema,
 } from "../../src/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import {
+  BodySide,
+  InjurySeverity,
+  JointRegion,
+} from "../../src/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import {
+  GetInjuryHistoryResponseSchema,
+  ReportInjuryResponseSchema,
+} from "../../src/shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
 
 const mocks = vi.hoisted(() => ({
   detail: vi.fn(),
   plan: vi.fn(),
   write: vi.fn(),
+  complete: vi.fn(),
+  abort: vi.fn(),
+  reportInjury: vi.fn(),
+  history: vi.fn(),
+  suggest: vi.fn(),
+  savePlan: vi.fn(),
+  readRest: vi.fn(),
+  writeRest: vi.fn(),
   readDraft: vi.fn(),
   keepDraft: vi.fn(),
   removeDraft: vi.fn(),
@@ -27,12 +48,35 @@ const mocks = vi.hoisted(() => ({
   onAppState: undefined as undefined | ((state: string) => void),
 }));
 vi.mock("../../apps/mobile/src/workout/tracked-set", () => ({ TrackedSet: () => null }));
+vi.mock("../../apps/mobile/src/workout/camera-checkpoints", () => ({
+  cameraCheckpoints: {
+    remove: vi.fn(async () => {}),
+    clearSession: vi.fn(async () => {}),
+    latestForSession: vi.fn(async () => undefined),
+  },
+}));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ userId: "athlete", sessionKey: "athlete:1", accountSignal: mocks.signal }),
   useClients: () => ({
-    workouts: { getWorkoutSessionDetail: mocks.detail, logWorkoutSetVersioned: mocks.write },
-    coaching: { getSessionPlan: mocks.plan },
+    workouts: {
+      getWorkoutSessionDetail: mocks.detail,
+      logWorkoutSetVersioned: mocks.write,
+      completeWorkoutSession: mocks.complete,
+      abortWorkoutSession: mocks.abort,
+    },
+    coaching: {
+      getSessionPlan: mocks.plan,
+      suggestAdHocSession: mocks.suggest,
+      createAdhocSessionPlan: mocks.savePlan,
+    },
+    profile: { reportInjury: mocks.reportInjury, getInjuryHistory: mocks.history },
   }),
+}));
+vi.mock("../../apps/mobile/src/ui/choice", () => ({
+  Choice: ({ label, onPress }: { label: string; onPress(): void }) => (
+    <button onClick={onPress}>{label}</button>
+  ),
+  Choices: ({ children }: { children: ReactNode }) => <div>{children}</div>,
 }));
 vi.mock("../../apps/mobile/src/workout/drafts", () => ({
   workoutDrafts: {
@@ -40,6 +84,8 @@ vi.mock("../../apps/mobile/src/workout/drafts", () => ({
     write: mocks.keepDraft,
     remove: mocks.removeDraft,
     markRejected: mocks.rejectDraft,
+    readRest: mocks.readRest,
+    writeRest: mocks.writeRest,
   },
 }));
 vi.mock("expo-router", () => ({
@@ -49,6 +95,7 @@ vi.mock("expo-router", () => ({
 vi.mock("react-native", async (original) => ({
   ...(await original<typeof import("react-native")>()),
   Alert: { alert: mocks.alert },
+  Modal: ({ children }: { children: ReactNode }) => <div role="dialog">{children}</div>,
   AppState: {
     addEventListener: (_event: string, listener: (state: string) => void) => {
       mocks.onAppState = listener;
@@ -102,8 +149,10 @@ vi.mock("../../apps/mobile/src/ui/primitives", () => ({
   styles: { row: {}, rowTitle: {}, body: {}, field: {} },
 }));
 
+import CoachWorkout from "../../apps/mobile/src/app/adhoc-ai";
 import SessionScreen from "../../apps/mobile/src/app/session/[sessionId]";
 import { RestTimer, remainingRest } from "../../apps/mobile/src/workout/rest-timer";
+import { TimedSetField } from "../../apps/mobile/src/workout/timed-set-field";
 
 const state: {
   draft?: SetDraft;
@@ -164,6 +213,8 @@ beforeEach(() => {
     }),
   );
   mocks.readDraft.mockImplementation(async () => state.draft);
+  mocks.readRest.mockResolvedValue(undefined);
+  mocks.writeRest.mockResolvedValue(undefined);
   mocks.keepDraft.mockImplementation(async (_userId: string, draft: SetDraft) => {
     state.draft = draft;
   });
@@ -171,9 +222,12 @@ beforeEach(() => {
     state.draft = undefined;
   });
   mocks.write.mockImplementation(async ({ set, expectedVersion }) => {
+    const previous = state.detail.sets.find(
+      (item) => item.setNumber === set.setNumber && item.exerciseId === set.exerciseId,
+    );
     const saved = create(WorkoutSetDetailSchema, {
       ...set,
-      id: "set-1",
+      id: previous?.id ?? `set-${set.exerciseId}-${set.setNumber}`,
       version: expectedVersion + 1n,
     });
     state.detail = create(GetWorkoutSessionDetailResponseSchema, {
@@ -186,7 +240,7 @@ beforeEach(() => {
       ],
     });
     return create(LogWorkoutSetVersionedResponseSchema, {
-      setLogId: "set-1",
+      setLogId: saved.id,
       version: saved.version,
     });
   });
@@ -197,6 +251,187 @@ afterEach(() => {
 });
 
 describe("mobile manual workout UI with synthetic contract data", () => {
+  it("cancels a pain report or stops the workout with its reason and clears the saved rest", async () => {
+    mocks.abort.mockImplementation(async () => {
+      state.detail = create(GetWorkoutSessionDetailResponseSchema, {
+        ...state.detail,
+        status: "ABORTED",
+      });
+    });
+    mount(<SessionScreen />);
+    fireEvent.click(await screen.findByText("Report pain"));
+    fireEvent.click(screen.getByText("Cancel"));
+    expect(mocks.abort).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText("Report pain"));
+    fireEvent.click(screen.getByText("Report pain and stop"));
+    await screen.findByText("View session result");
+    expect(mocks.abort).toHaveBeenCalledExactlyOnceWith(
+      { sessionId: "session-1", reason: "pain" },
+      { signal: mocks.signal },
+    );
+    expect(mocks.writeRest).toHaveBeenCalledWith("athlete", "session-1", undefined, mocks.signal);
+    expect(mocks.replace).toHaveBeenCalledWith({
+      pathname: "/summary/[sessionId]",
+      params: { sessionId: "session-1", pain: "none" },
+    });
+    expect(mocks.reportInjury).not.toHaveBeenCalled();
+  });
+
+  it("saves the chosen injury only after stopping and confirms it in the account history", async () => {
+    mocks.abort.mockImplementation(async () => {
+      state.detail = create(GetWorkoutSessionDetailResponseSchema, {
+        ...state.detail,
+        status: "ABORTED",
+      });
+    });
+    mocks.reportInjury.mockResolvedValue(
+      create(ReportInjuryResponseSchema, {
+        success: true,
+        injuryId: "injury-1",
+      }),
+    );
+    mocks.history.mockResolvedValue(
+      create(GetInjuryHistoryResponseSchema, {
+        userId: "athlete",
+        injuries: [{ injuryId: "injury-1" }],
+      }),
+    );
+    mount(<SessionScreen />);
+    fireEvent.click(await screen.findByText("Report pain"));
+    fireEvent.click(screen.getByText("Knee"));
+    fireEvent.click(screen.getByText("Left"));
+    fireEvent.change(screen.getByLabelText("Injury notes (optional)"), {
+      target: { value: "  Pain during squats  " },
+    });
+    fireEvent.click(screen.getByText("Stop and save injury"));
+    await screen.findByText("View session result");
+    expect(mocks.reportInjury).toHaveBeenCalledExactlyOnceWith(
+      {
+        region: JointRegion.KNEE,
+        side: BodySide.LEFT,
+        severity: InjurySeverity.MODERATE,
+        notes: "Pain during squats",
+      },
+      expect.objectContaining({ signal: mocks.signal }),
+    );
+    expect(mocks.abort.mock.invocationCallOrder[0]).toBeLessThan(
+      mocks.reportInjury.mock.invocationCallOrder[0]!,
+    );
+    expect(mocks.replace).toHaveBeenCalledWith({
+      pathname: "/summary/[sessionId]",
+      params: { sessionId: "session-1", pain: "saved" },
+    });
+  });
+
+  it("keeps the pain report open when stopping is unconfirmed", async () => {
+    mocks.abort.mockRejectedValue(new ConnectError("disconnected", Code.Unavailable));
+    mount(<SessionScreen />);
+    fireEvent.click(await screen.findByText("Report pain"));
+    fireEvent.click(screen.getByText("Report pain and stop"));
+    expect(await screen.findByText(/session has not ended/)).toBeInTheDocument();
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(mocks.replace).not.toHaveBeenCalled();
+    expect(mocks.reportInjury).not.toHaveBeenCalled();
+  });
+
+  it("restores a live rest deadline and saves the extension without resetting elapsed time", async () => {
+    const deadline = Date.now() + 42_000;
+    mocks.readRest.mockResolvedValue(deadline);
+    mount(<SessionScreen />);
+    fireEvent.click(await screen.findByText("Add 10 seconds"));
+    expect(screen.getByText(/0:5[12] rest remaining/)).toBeInTheDocument();
+    expect(mocks.writeRest).toHaveBeenCalledWith(
+      "athlete",
+      "session-1",
+      deadline + 10_000,
+      mocks.signal,
+    );
+    fireEvent.click(screen.getByText("Skip rest"));
+    expect(screen.queryByText("Skip rest")).not.toBeInTheDocument();
+    expect(mocks.writeRest).toHaveBeenLastCalledWith(
+      "athlete",
+      "session-1",
+      undefined,
+      mocks.signal,
+    );
+  });
+
+  it("does not revive a rest that ended while the app was closed", async () => {
+    mocks.readRest.mockResolvedValue(Date.now() - 1000);
+    mount(<SessionScreen />);
+    await screen.findByText("Squat · Set 2");
+    await waitFor(() => expect(mocks.readRest).toHaveBeenCalled());
+    expect(screen.queryByText("Add 10 seconds")).not.toBeInTheDocument();
+    expect(screen.queryByText(/rest remaining/)).not.toBeInTheDocument();
+  });
+
+  it("suggests the next phase and starts the prescribed rest after confirming the final set", async () => {
+    mocks.plan.mockResolvedValue(
+      create(GetSessionPlanResponseSchema, {
+        sessionPlan: {
+          sessionPlanId: "plan-1",
+          prescription: {
+            warmUps: [
+              {
+                exerciseId: "squat",
+                exerciseName: "Squat",
+                targetSets: 2,
+                targetReps: 8,
+                restExerciseSec: 45,
+              },
+            ],
+            mainExercises: [
+              { exerciseId: "push-up", exerciseName: "Push-up", targetSets: 2, targetReps: 10 },
+            ],
+          },
+        },
+      }),
+    );
+    mount(<SessionScreen />);
+    await screen.findByText("Squat · Set 2");
+    fireEvent.click(screen.getByText("Record set"));
+    await screen.findByText("Push-up · Set 1");
+    expect(screen.getByText(/0:4[45] rest remaining/)).toBeInTheDocument();
+    expect(mocks.write).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        set: expect.objectContaining({ exerciseId: "squat", setNumber: 2 }),
+      }),
+      expect.anything(),
+    );
+  });
+  it("requires a new explicit action after a server overload warning", async () => {
+    mocks.complete.mockRejectedValueOnce(
+      new ConnectError(
+        "training load exceeds 250% of recent average; user confirmation required",
+        Code.FailedPrecondition,
+      ),
+    );
+    mocks.complete.mockImplementationOnce(async () => {
+      state.detail = create(GetWorkoutSessionDetailResponseSchema, {
+        ...state.detail,
+        status: "COMPLETED",
+      });
+    });
+    mount(<SessionScreen />);
+    fireEvent.click(await screen.findByText("Finish workout"));
+    await act(async () => {
+      const choices = mocks.alert.mock.calls.at(-1)?.[2] as { onPress?: () => void }[];
+      choices[1].onPress?.();
+    });
+    const confirm = await screen.findByText("Confirm and finish workout");
+    expect(mocks.complete).toHaveBeenCalledExactlyOnceWith(
+      { sessionId: "session-1", confirmOverload: undefined },
+      expect.anything(),
+    );
+    expect(mocks.replace).not.toHaveBeenCalled();
+    fireEvent.click(confirm);
+    await screen.findByText("View session result");
+    expect(mocks.complete).toHaveBeenLastCalledWith(
+      { sessionId: "session-1", confirmOverload: true },
+      expect.anything(),
+    );
+    expect(mocks.replace).toHaveBeenCalledOnce();
+  });
   it("seeds edits from the saved set and writes its captured version", async () => {
     mount(<SessionScreen />);
     fireEvent.click(await screen.findByText("Edit set 1"));
@@ -267,23 +502,120 @@ describe("mobile manual workout UI with synthetic contract data", () => {
   });
 });
 
+it("extends the timed set target while preserving measured time and stops at that target", () => {
+  vi.useFakeTimers({ toFake: ["setInterval", "clearInterval", "performance"] });
+  function TimedSet() {
+    const [value, setValue] = useState("0");
+    const [running, setRunning] = useState(false);
+    return (
+      <>
+        <TimedSetField
+          targetSeconds={3}
+          value={value}
+          onChange={setValue}
+          onRunning={setRunning}
+          disabled={false}
+        />
+        <button disabled={running}>Save duration</button>
+      </>
+    );
+  }
+  mount(<TimedSet />);
+  fireEvent.click(screen.getByText("Start / resume timer"));
+  act(() => {
+    vi.advanceTimersByTime(2000);
+  });
+  expect(screen.getByText(/0:01 remaining/)).toBeInTheDocument();
+  fireEvent.click(screen.getByText("Add 10 seconds to this set"));
+  expect(screen.getByText(/0:11 remaining/)).toBeInTheDocument();
+  expect(screen.getByLabelText("Actual duration (seconds)")).toHaveValue("2");
+  act(() => {
+    vi.advanceTimersByTime(12_000);
+  });
+  expect(screen.getByText("Target time reached.")).toBeInTheDocument();
+  expect(screen.getByLabelText("Actual duration (seconds)")).toHaveValue("13");
+  expect(screen.getByText("Save duration")).toBeEnabled();
+});
+
 describe("rest reminder", () => {
   it("uses a deadline when the app resumes instead of counting delayed timer ticks", () => {
     vi.useFakeTimers();
     vi.setSystemTime(10_000);
-    const dismiss = vi.fn();
-    mount(<RestTimer deadline={70_000} onDismiss={dismiss} />);
+    const change = vi.fn();
+    mount(<RestTimer deadline={70_000} onChange={change} />);
     expect(screen.getByText("1:00 rest remaining")).toBeInTheDocument();
     act(() => {
       vi.setSystemTime(75_000);
       mocks.onAppState!("active");
     });
     expect(screen.getByText("Rest finished. Continue when you feel ready.")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Add 10 seconds"));
+    expect(change).toHaveBeenCalledWith(85_000);
     fireEvent.click(screen.getByText("Continue training"));
-    expect(dismiss).toHaveBeenCalledTimes(1);
+    expect(change).toHaveBeenLastCalledWith(undefined);
   });
   it("rounds up partial seconds and never returns negative rest", () => {
     expect(remainingRest(10_100, 10_000)).toBe(1);
     expect(remainingRest(9_000, 10_000)).toBe(0);
+  });
+});
+
+describe("mobile AI workout review", () => {
+  it("validates edits and saves the reordered prescription by phase", async () => {
+    const prescription = {
+      warmUps: [{ exerciseId: "hold", targetSets: 1, durationSeconds: 45 }],
+      mainExercises: [
+        { exerciseId: "squat", exerciseName: "Squat", targetSets: 3, targetReps: 8, targetRpe: 6 },
+        { exerciseId: "press", exerciseName: "Press", targetSets: 3, targetReps: 10 },
+      ],
+    };
+    mocks.suggest.mockResolvedValue(create(SuggestAdHocSessionResponseSchema, { prescription }));
+    mocks.savePlan.mockResolvedValue(
+      create(CreateAdhocSessionPlanResponseSchema, {
+        sessionPlan: { sessionPlanId: "new-plan", userId: "athlete", prescription },
+      }),
+    );
+    mount(<CoachWorkout />);
+    fireEvent.change(screen.getByLabelText("What would you like to train?"), {
+      target: { value: "Strength" },
+    });
+    fireEvent.click(screen.getByText("Suggest a workout"));
+    fireEvent.click(await screen.findByText("Edit Squat"));
+    fireEvent.change(screen.getByLabelText("Sets"), { target: { value: "11" } });
+    fireEvent.click(screen.getByText("Save & review this workout"));
+    expect(await screen.findByText(/Sets must be between 1 and 10/)).toBeInTheDocument();
+    expect(mocks.savePlan).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Sets"), { target: { value: "4" } });
+    fireEvent.change(screen.getByLabelText("Weight (kg)"), { target: { value: "22,5" } });
+    fireEvent.change(screen.getByLabelText("Rest before next exercise (seconds)"), {
+      target: { value: "90" },
+    });
+    fireEvent.click(screen.getByText("Move Squat down"));
+    fireEvent.click(screen.getByText("Save & review this workout"));
+    expect(mocks.savePlan).toHaveBeenCalledExactlyOnceWith(
+      {
+        prescription: expect.objectContaining({
+          warmUps: [expect.objectContaining({ exerciseId: "hold", durationSeconds: 45 })],
+          mainExercises: [
+            expect.objectContaining({ exerciseId: "press", targetReps: 10 }),
+            expect.objectContaining({
+              exerciseId: "squat",
+              targetSets: 4,
+              targetReps: 8,
+              targetRpe: 6,
+              targetWeight: 22.5,
+              restExerciseSec: 90,
+            }),
+          ],
+        }),
+      },
+      expect.anything(),
+    );
+    await waitFor(() =>
+      expect(mocks.replace).toHaveBeenCalledWith({
+        pathname: "/plan/[planId]",
+        params: { planId: "new-plan" },
+      }),
+    );
   });
 });

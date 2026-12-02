@@ -2,7 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { Pencil, UserRound } from "lucide-react-native";
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useAuth, useClients } from "../../auth/provider";
 import { uniqueItems } from "../../social/model";
@@ -12,6 +12,7 @@ import { SocialTabs } from "../../social/tabs";
 import { ListScreen } from "../../ui/list-screen";
 import { IconButton } from "../../ui/navigation";
 import { Action, Body, colors, ErrorMessage, fonts, Loading } from "../../ui/primitives";
+import { radius, space } from "../../ui/theme";
 
 export default function CommunityScreen() {
   const clients = useClients();
@@ -59,17 +60,15 @@ export default function CommunityScreen() {
           { value: "following", label: "Following" },
         ]}
       />
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
+      <View style={composer.frame}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Share an update"
-          style={{ flex: 1, minHeight: 48, flexDirection: "row", alignItems: "center", gap: 12 }}
+          style={({ pressed }) => [composer.entry, pressed && composer.pressed]}
           onPress={() => router.push("/community-compose")}
         >
           <Pencil size={20} color={colors.muted} strokeWidth={1.8} />
-          <Text style={{ color: colors.muted, fontFamily: fonts.body, fontSize: 16 }}>
-            What's new?
-          </Text>
+          <Text style={composer.label}>What's new?</Text>
         </Pressable>
         <IconButton
           label="Your posts & connections"
@@ -94,3 +93,25 @@ export default function CommunityScreen() {
     </ListScreen>
   );
 }
+
+const composer = StyleSheet.create({
+  frame: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: colors.divider,
+    borderRadius: radius.surface,
+    padding: space.xs,
+  },
+  entry: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space.compact,
+    paddingHorizontal: space.compact,
+    borderRadius: radius.input,
+  },
+  label: { flexShrink: 1, color: colors.muted, fontFamily: fonts.body, fontSize: 16 },
+  pressed: { backgroundColor: colors.blueSoft },
+});

@@ -96,3 +96,80 @@ Hợp đồng mobile đang pin backend commit `991195ad29a7eccb898f5f0bb6ba3edf1
 - `gym-companion`: checkpoint `991195a` đã publish; `make SHELL=/bin/bash test-module MODULE=workout_execution` 508 pass, `make SHELL=/bin/bash test-all` 3108 pass (lượt cuối đã xóa cache kết quả test), `make lint` pass đủ 19 linters; Buf lint/breaking pass. Đã so khớp toàn bộ Go source thay đổi với snapshot được kiểm tra. Không rollout VPS trong đợt local này.
 
 Toàn bộ mục tiêu chưa hoàn tất. Các phần còn lại gồm: Google/Facebook login mobile (đã tìm thấy credential server, nhưng chưa có flow native được nghiệm thu), ràng buộc bằng chứng OTP/atomic verify phía backend, biểu đồ tiến độ tương đương web, snapshot AI giữa set khi app bị kill, nghiệm thu camera/Arena/upload S3 thật, cấu hình signing/EAS và CI release có provenance, rollout backend/gateway và nghiệm thu qua VPS. Không đánh dấu các phần này là hoàn thành chỉ vì đã có route hoặc API.
+
+## Đợt core tiếp theo — 02/12/2026
+
+Theo yêu cầu mới, tạm bỏ qua Google/Facebook login và OTP. Các thay đổi auth đang dở đã được cất riêng trong local stash của từng repo, kèm patch ngoài Git tại `scratch/fitai-mobile-core/deferred-auth`; chúng chưa được kiểm tra và không nằm trong đợt core này. Đăng nhập hiện có vẫn giữ hành vi cũ; việc dọn camera checkpoint khi logout là phần cách ly dữ liệu buổi tập.
+
+- Camera có checkpoint SQLite theo tài khoản, buổi tập, bài và set. App lưu sau mỗi rep hoặc giây giữ và ưu tiên bài có checkpoint gần nhất khi mở lại buổi tập. Người tập có thể xem kết quả đã lưu hoặc hiệu chuẩn để tiếp tục. Rep dở và thời gian app đóng không được tính. App kiểm tra luật, số đo và điểm form trước khi phục hồi. Checkpoint hết hạn sau 24 giờ. Mục “Kept on this device” chỉ cập nhật sau khi SQLite xác nhận ghi.
+- Chuyển kết quả camera thành set/nháp vẫn dùng pipeline ghi theo version hiện có. Chỉ dọn checkpoint sau khi có kết quả lưu/nháp bền vững, hoặc người dùng xác nhận bỏ; dọn dữ liệu khi kết thúc buổi tập và logout. Các trường nhập tay bị khóa khi đang giữ kết quả camera để tránh thay đổi số rep mà giữ nhầm telemetry.
+- Tiến độ thêm đồ thị cân nặng/body fat theo 30/90 ngày hoặc toàn bộ lịch sử, biến thiên đúng đơn vị và xử lý thiếu số đo. Không thêm thư viện chart. Thống kê workout ghi rõ chỉ gồm các bản đã tải; chart giới hạn 120 điểm gần nhất trong phạm vi chọn.
+- Khi server yêu cầu xác nhận khối lượng tập vượt ngưỡng, app hiện cảnh báo và đợi thao tác “Confirm and finish workout”. Điều hướng sang tổng kết vẫn dựa vào trạng thái buổi tập đọc lại từ server.
+- Backend Arena ghi giây vào duration cho bài DURATION và rep cho bài REPS, cả khi hoàn thành và hủy. Trận không có vận động không tạo một set giả. Không đổi schema hay thêm migration cho thay đổi này.
+
+- `fitai-web` đã qua `pnpm precommit` và `pnpm proto:check`. APK local `scratch/fitai-mobile-core/fitai-core-local.apk` được tạo bằng `gradlew.bat :app:assembleRelease -PreactNativeArchitectures=x86_64`. APK có 35.620.037 byte và 30 thư viện đạt kiểm tra alignment 16 KB bằng `scripts/check-android-artifact.py`. Bản này dùng cho emulator với backend local.
+- `gym-companion` đã qua `make SHELL=/bin/bash test-all` trong snapshot Docker riêng với 3.114 test pass, bao gồm ghi đúng đơn vị khi hoàn thành hoặc hủy Arena. `make lint` pass.
+
+Các thay đổi đợt này nằm trong staged diff để review. Camera và phục hồi sau khi app bị đóng cần nghiệm thu trên máy thật. Signing production và rollout VPS vẫn đang chờ.
+
+## Tập luyện, bữa ăn và kỷ lục cá nhân
+
+- Buổi tập gợi ý set chưa ghi đầu tiên qua khởi động, bài chính và thả lỏng. Số set dựa trên dữ liệu server, kể cả khi một bài xuất hiện ở nhiều phần. Sau khi xác nhận set cuối của một bài, app chuyển gợi ý sang bài còn thiếu và dùng thời gian nghỉ giữa bài theo kế hoạch. Người dùng vẫn có thể chọn thứ tự tập. Tổng kết đọc riêng kết quả và tên bài để lỗi tải kế hoạch không chặn kết quả.
+- Dinh dưỡng có màn riêng cho sáng, trưa, tối và bữa phụ. Có lựa chọn trong thực đơn, hướng dẫn nấu, ghi món theo gợi ý hoặc nhập tay, và tối đa 12 bản ghi gần nhất của bữa đó trong bảy ngày UTC. Lịch sử đầy đủ vẫn mở được từ màn bữa ăn. Nháp ghi món dùng cơ chế lưu và đối chiếu đang có.
+- Tiến độ và Hồ sơ mở danh sách kỷ lục từ `GetPersonalRecords`, có mức tạ, số rep, 1RM ước tính và ngày lập kỷ lục khi backend cung cấp.
+- `fitai-web` qua `pnpm precommit`, gồm test nghiệp vụ, type-check web/mobile, xuất bundle Android và build web production. Đợt này chưa cài các màn mới lên thiết bị, chưa tạo APK mới. Phần đăng nhập tiếp tục được hoãn theo yêu cầu.
+
+## Bổ sung các chức năng còn lại
+
+- Danh mục bài tập dùng bộ lọc server và phân trang. Buổi tập tự tạo hỗ trợ đổi thứ tự và chỉnh set, reps/giây, tạ và thời gian nghỉ giữa set. Android đọc hướng dẫn và phản hồi camera bằng giọng nói, kèm rung và báo hết giờ nghỉ khi app đang mở.
+- Tiến độ thêm mục tiêu tập trong bảy ngày, lịch tập 12 tuần, calories 14 ngày, bản đồ nhóm cơ ưu tiên và so sánh ảnh trước–sau. Lịch dựa trên các trang lịch sử đã tải. Calories chỉ tính ngày có ghi món. Các mốc lịch dùng UTC.
+- `GetMealSchedule` đọc giờ ăn theo tài khoản, kể cả khi chưa có thực đơn ngày. Mobile hiển thị dữ liệu đã lưu, chỉ gửi các ô được chỉnh và cho đọc lại server khi chưa rõ kết quả lưu.
+- Arena chia sẻ mã kèm link HTTPS khi có host web. Bản Android production có cấu hình App Links và endpoint web trả thông tin xác minh chữ ký khi được cấu hình.
+- Google/Facebook dùng trình duyệt hệ thống, state ràng buộc với phiên đăng nhập và mã verifier, và bật theo cấu hình. OTP đăng ký chỉ cấp proof sau khi xác thực mã, lưu hash và tiêu thụ một lần trong transaction tạo tài khoản. Cần migration auth `10-auth-otp-verification.sql` trước khi bật luồng mới. Giữ luồng đăng nhập mật khẩu.
+- Workflow Android production dùng EAS, kiểm tra chữ ký upload và tạo provenance cho AAB. Cần cấu hình EAS, chứng chỉ upload, chứng chỉ ứng dụng cho App Links và xác nhận trên Android thật. Cách cấu hình ở `apps/mobile/README.md`.
+
+### Kiểm chứng local
+
+- `fitai-web` đã qua `pnpm precommit` và `pnpm --filter @fitai/mobile exec expo install --check`. Sau khi buộc route App Links đọc biến môi trường lúc chạy, `pnpm exec oxlint --quiet src/app/.well-known/assetlinks.json/route.ts` và `pnpm exec next build` đều qua. Request HTTP vào bản build local nhận đúng package và fingerprint thử. YAML và cú pháp Bash của workflow Android production đã được kiểm tra local.
+- `gym-companion` đã qua `go test -tags unit ./internal/auth/... ./internal/nutrition/... ./internal/gateway/middleware ./internal/shared/seeder` và `go test -tags e2e -p 1 ./internal/auth/tests/e2e` trên PostgreSQL local riêng. `buf lint proto` và `buf breaking proto --against E:/LEARN/a/scratch/fitai-mobile-contract-baseline.bin` qua. Lint toàn repo hết thời gian trên Windows. Lint phạm vi thay đổi đã qua bằng `golangci-lint run --build-tags 'unit,integration,e2e' --timeout=4m ./internal/auth/... ./internal/nutrition/... ./internal/shared/seeder ./internal/workout_execution/application/command`.
+- Các tệp TypeScript sinh lại khớp với schema backend local. `pnpm proto:check` yêu cầu commit và pin revision backend mới vì proto đang ở staged diff. Chưa cập nhật `contracts.lock.json` sang revision chưa được publish.
+- APK preview được build bằng JDK 21 và `gradlew.bat :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --max-workers=4 --console=plain`. File `scratch/fitai-mobile-core/fitai-mobile-preview-arm64.apk` có 33.414.018 byte. `check-android-artifact.py` xác nhận 30 thư viện đạt alignment 16 KB, `check-mobile-release.py --variant preview` xác nhận package và artifact isolation, `apksigner verify` xác nhận chữ ký preview.
+- APK preview trỏ tới gateway đã cấu hình và dùng đăng nhập mật khẩu. Google/Facebook và FCM cần cấu hình phù hợp để bật. VPS còn chờ rollout và migration. Chưa có thiết bị Android kết nối ADB, EAS project hay khóa ký production trên máy để xác nhận App Links, camera, Arena, S3 và ký AAB.
+
+### Nghiệm thu gateway và Android local
+
+- `gym-companion` hủy context trước khi chờ Coaching dừng trên đường thoát của tiến trình AI. Container local thiếu `EMAIL_PROVIDER` thoát với mã 1 và báo đúng cấu hình thiếu. Với `EMAIL_PROVIDER=mock` và `SMS_PROVIDER=mock`, AI hoạt động và đăng ký route qua gateway. `go test ./cmd/ai` biên dịch thành công và `golangci-lint run --build-tags 'unit,integration,e2e' --timeout=3m ./cmd/ai` qua.
+- `fitai-web` qua `pnpm exec vitest run --config vitest.local.config.mts --maxWorkers=1` với 4/4 bài trên gateway và PostgreSQL local. Xác nhận cùng lúc hai lần verify OTP chỉ một lần thành công, cùng proof đăng ký chỉ tạo được một tài khoản, và chỉnh một giờ ăn giữ nguyên lịch của tài khoản thứ hai. Hồ sơ chấn thương và Community cũng qua. `pnpm exec tsc --noEmit --pretty false` và lint ba tệp test thay đổi đều qua.
+- Android API 35 chạy APK `scratch/fitai-mobile-final-local/fitai-mobile-e2e-local-x86_64.apk` được tạo bằng `gradlew.bat :app:assembleRelease -PreactNativeArchitectures=x86_64 --max-workers=3 --console=plain`. Package `com.fitai.mobile.e2e`, chữ ký local và alignment 16 KB của 30 thư viện đã được xác nhận. APK có 35.818.088 byte, dùng CA dành riêng cho TLS local.
+- Trên emulator, app đăng nhập và lưu giờ ăn qua gRPC native, đóng mở lại rồi đọc đúng giá trị đã lưu. Màn danh mục bài tập mở được bộ lọc nhóm cơ. Chi tiết artifact và log ở `scratch/fitai-mobile-final-local`.
+- Đã sinh lại TypeScript và so khớp các hợp đồng Auth/Nutrition với proto backend hiện tại. `pnpm proto:check` vẫn yêu cầu commit backend mới để CI pin đúng SHA. Hai repo đang để staged diff. Kiểm tra Android thật, cấu hình phát hành và rollout VPS vẫn còn chờ.
+
+### Báo đau, sửa đề xuất AI và đồng hồ nghỉ
+
+- Màn tập có nút báo đau. App gửi lý do `pain` qua API dừng buổi và chờ trạng thái từ server. API lưu loại lý do dừng. Người tập thêm vùng đau và ghi chú chấn thương trong Hồ sơ.
+- Đề xuất AI cho phép đổi thứ tự trong từng pha, bỏ bài và chỉnh số set, reps hoặc giây, tạ và thời gian nghỉ trước khi lưu. App giữ các giá trị gốc ở những ô để trống và hiển thị kế hoạch được server xác nhận để kiểm tra trước khi tập.
+- Đồng hồ nghỉ lưu mốc kết thúc theo tài khoản và buổi tập. Khi mở lại app, thời gian đã trôi qua được trừ khỏi giờ nghỉ. Nút cộng 10 giây hoạt động như trên web. Khi bỏ qua giờ nghỉ hoặc kết thúc buổi từ màn tập, app xóa mốc đã lưu.
+
+### Đối chiếu Android với web client
+
+| Nhóm                  | Luồng có trong Android                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tài khoản và hồ sơ    | Mật khẩu, đăng ký, OTP, khôi phục, Google/Facebook khi có cấu hình, onboarding, ảnh, mục tiêu, thiết bị tập và lịch sử chấn thương                                                          |
+| Huấn luyện            | Roadmap, lịch, cập nhật lịch, check-in, tìm và xem bài tập, tự tạo buổi và chỉnh đề xuất AI. Xuất PDF chọn tuần, bố cục, nội dung và ngôn ngữ như web                                       |
+| Buổi tập              | Số rep và giây, đếm ngược set và nghỉ, cộng 10 giây, sửa set theo version, khôi phục nháp, camera trước/sau, lật gương và phân tích video trên máy                                          |
+| Kết thúc buổi         | Lý do dừng, chọn vùng đau và lưu chấn thương sau khi server xác nhận dừng, xác nhận quá tải, tổng kết thời lượng, so với các buổi trước, kỷ lục đã được server ghi và chia sẻ lên Community |
+| Dinh dưỡng và tiến độ | Thực đơn, pantry, dị ứng, giờ ăn, ghi và xem lịch sử bữa ăn, mục tiêu cân nặng/body fat/calories, đo cơ thể, ảnh so sánh và lịch sử tập                                                     |
+| Cộng đồng và Arena    | Feed, người dùng, kết nối, bài, bình luận, phản ứng, xếp hạng, huy hiệu, mời, ghép trận, kết quả đối đầu, chơi lại và thông báo                                                             |
+
+PDF dùng chung dữ liệu và trang in với web. File được tạo trên thiết bị và mở trình chia sẻ hoặc in Android. Phân tích clip dùng cùng model và luật như camera trực tiếp trong buổi tập cá nhân. Arena giữ đầu vào camera trực tiếp.
+
+So sánh khối lượng dùng tối đa mười buổi hoàn thành trước buổi được xem. Thẻ kỷ lục dùng bản ghi đang được server lưu khi ngày đạt và dữ liệu set khớp buổi, nên ứng dụng không dựng lại kỷ lục cũ đã bị một lần mới hơn thay thế.
+
+Nghiệm thu production còn phụ thuộc người dùng thử trên điện thoại, gateway HTTPS sau rollout, Firebase/OAuth/S3 của môi trường đích và khóa ký Android. Các trang public, admin và partner nằm ngoài phạm vi. Mục gửi feedback trên web hiện chỉ xác nhận ở giao diện, chưa có thao tác lưu backend để đối chiếu.
+
+### Kết quả kiểm tra bản đồng bộ
+
+- `pnpm precommit` qua toàn bộ pipeline, gồm build web production và xuất bundle Android. Sau sửa tương thích Hermes, `pnpm typecheck:mobile`, `pnpm exec oxlint --quiet apps/mobile/src tests/mobile scripts/pre-commit.mjs` và `pnpm exec vitest run --maxWorkers=2 tests/mobile/home.test.ts tests/mobile/nutrition.test.ts tests/mobile/progress-model.test.ts` đều qua. Lượt Vitest sau sửa có 22 bài pass.
+- `gradlew.bat :app:assembleRelease -PreactNativeArchitectures=x86_64 --max-workers=2 --console=plain` tạo APK local 35.938.844 byte. `scripts/check-android-artifact.py` xác nhận alignment 16 KB của 30 thư viện. `apksigner verify --verbose` xác nhận chữ ký local. Giữ cấu hình thu gọn R8 và các lớp ONNX Runtime được gọi từ JNI.
+- APK release trên Android API 35 mở Today với kế hoạch thật trong PostgreSQL local, tạo PDF và mở trình chia sẻ Android. Set Plank tăng mục tiêu từ 30 lên 40 giây, ghi thực tế 8 giây và chuyển sang set thứ hai. Clip thử phát đến hết và app quay lại màn tập. Chưa đo độ chính xác đếm động tác với người thật.
+- Báo đau trong cùng buổi được xác nhận trên app và PostgreSQL. Buổi và kế hoạch thành `ABORTED`, lý do `pain`, set 8 giây vẫn còn và hồ sơ có đúng một bản ghi đầu gối trái với ghi chú thử.

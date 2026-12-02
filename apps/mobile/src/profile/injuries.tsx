@@ -13,6 +13,7 @@ import { useAuth, useClients } from "../auth/provider";
 import { Choice, Choices } from "../ui/choice";
 import { ListScreen } from "../ui/list-screen";
 import { Action, Body, ErrorMessage, Field, Loading, styles } from "../ui/primitives";
+import { readInjuryHistory, reportInjury } from "./injury-report";
 
 const label = (name: string) =>
   name
@@ -29,15 +30,7 @@ export function Injuries({ onReloaded }: { onReloaded(): void }) {
   const { userId, sessionKey, accountSignal } = useAuth();
   const cache = useQueryClient();
   const key = [sessionKey, "injury-history"];
-  async function read(signal?: AbortSignal) {
-    const response = await clients.profile.getInjuryHistory({}, { signal });
-    if (response.userId !== userId)
-      throw new ConnectError(
-        "Injury history could not be confirmed for this account.",
-        Code.Unknown,
-      );
-    return response;
-  }
+  const read = (signal?: AbortSignal) => readInjuryHistory(clients.profile, userId, signal);
   const history = useQuery({ queryKey: key, queryFn: ({ signal }) => read(signal), staleTime: 0 });
   const write = useAccountWrite();
   const [reporting, setReporting] = useState(false);
@@ -62,25 +55,16 @@ export function Injuries({ onReloaded }: { onReloaded(): void }) {
     }
     setError("");
     setMessage("");
-    void write.run(async (signal) => {
-      const response = await clients.profile.reportInjury(
-        { region, side, severity, notes: notes.trim() },
-        { signal },
-      );
-      if (!response.success || !response.injuryId)
-        throw new ConnectError("Injury report could not be confirmed.", Code.Unknown);
-      const confirmed = await read(signal);
-      if (
-        !confirmed.injuries.some(
-          (injury) => injury.injuryId === response.injuryId && !injury.isRecovered,
-        )
-      )
-        throw new ConnectError(
-          "The report is not visible yet. Reload history before reporting it again.",
-          Code.Unknown,
-        );
-      return confirmed;
-    }, saved);
+    void write.run(
+      (signal) =>
+        reportInjury(
+          clients.profile,
+          userId,
+          { region, side, severity, notes: notes.trim() },
+          signal,
+        ),
+      saved,
+    );
   }
   function recover(injuryId: string) {
     Alert.alert(

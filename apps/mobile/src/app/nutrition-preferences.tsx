@@ -7,7 +7,7 @@ import { Text } from "react-native";
 import { optionalResult } from "../api/read-result";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
-import { mealTypes, titleCase } from "../nutrition/model";
+import { mealTypes, titleCase, type MealType } from "../nutrition/model";
 import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../ui/primitives";
 
 function AllergiesForm({ data }: { data: GetUserAllergiesResponse }) {
@@ -58,14 +58,26 @@ function AllergiesForm({ data }: { data: GetUserAllergiesResponse }) {
 
 function MealTimes() {
   const clients = useClients();
+  const { sessionKey, accountSignal } = useAuth();
+  const cache = useQueryClient();
   const write = useAccountWrite();
-  const [times, setTimes] = useState({ BREAKFAST: "", LUNCH: "", DINNER: "", SNACK: "" });
+  const [times, setTimes] = useState<Partial<Record<MealType, string>>>({});
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+  const scheduleKey = [sessionKey, "nutrition", "meal-schedule"];
+  const schedule = useQuery({
+    queryKey: scheduleKey,
+    queryFn: ({ signal }) => clients.nutrition.getMealSchedule({}, { signal }),
+    retry: (count, cause) => ConnectError.from(cause).code !== Code.Unimplemented && count < 1,
+  });
+  const confirmedTimes = new Map(
+    schedule.data?.schedules.map((item) => [item.mealType, item.scheduledTime]),
+  );
+  const legacy = schedule.isError && ConnectError.from(schedule.error).code === Code.Unimplemented;
   function save() {
     const schedules = mealTypes
-      .filter((type) => times[type].trim())
-      .map((type) => ({ mealType: type, scheduledTime: times[type].trim() }));
+      .filter((type) => times[type]?.trim())
+      .map((type) => ({ mealType: type, scheduledTime: times[type]!.trim() }));
     if (
       !schedules.length ||
       schedules.some((item) => !/^([01]\d|2[0-3]):[0-5]\d$/.test(item.scheduledTime))
@@ -91,27 +103,50 @@ function MealTimes() {
           throw new ConnectError("Meal times were not confirmed.", Code.Unknown);
         return response;
       },
-      (response) =>
+      (response) => {
+        cache.setQueryData(scheduleKey, { schedules: response.schedules });
+        setTimes({});
         setSaved(
           response.schedules
             .map((item) => `${titleCase(item.mealType)} ${item.scheduledTime}`)
             .join(" · "),
-        ),
+        );
+      },
     );
   }
   return (
     <>
       <Text accessibilityRole="header" style={styles.rowTitle}>
-        Set new meal times
+        Meal times
       </Text>
-      <Body>Enter only the times you want to change. Blank fields keep their saved time.</Body>
+      {schedule.isPending ? (
+        <Loading label="Loading meal times…" />
+      ) : schedule.isError ? (
+        <>
+          <ErrorMessage>
+            {legacy
+              ? "This server cannot display saved meal times yet."
+              : "Could not load saved meal times."}
+          </ErrorMessage>
+          {!legacy ? (
+            <Action
+              title="Retry meal times"
+              variant="secondary"
+              onPress={() => {
+                void schedule.refetch();
+              }}
+            />
+          ) : null}
+        </>
+      ) : null}
+      <Body>Blank fields keep their saved time.</Body>
       {mealTypes.map((type) => (
         <Field
           key={type}
           label={`${titleCase(type)} (HH:mm)`}
-          value={times[type]}
+          value={times[type] ?? confirmedTimes.get(type) ?? ""}
           onChangeText={(value) => setTimes({ ...times, [type]: value })}
-          editable={!write.locked}
+          editable={!write.locked && !schedule.isPending}
           maxLength={5}
         />
       ))}
@@ -119,9 +154,26 @@ function MealTimes() {
       {error || write.error ? <ErrorMessage>{error || write.error}</ErrorMessage> : null}
       <Action
         title={write.pending ? "Saving times…" : "Save meal times"}
-        disabled={write.locked}
+        disabled={
+          write.locked || schedule.isPending || !Object.values(times).some((value) => value.trim())
+        }
         onPress={save}
       />
+      {write.uncertain && !legacy ? (
+        <Action
+          title="Use latest meal times from server"
+          variant="secondary"
+          disabled={schedule.isFetching}
+          onPress={() => {
+            void schedule.refetch().then((result) => {
+              if (result.isSuccess && !accountSignal?.aborted) {
+                setTimes({});
+                write.resetAfterReview();
+              }
+            });
+          }}
+        />
+      ) : null}
     </>
   );
 }

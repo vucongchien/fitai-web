@@ -8,8 +8,11 @@ export default function TabLayout() {
       backgroundColor={colors.surface}
       tintColor={colors.blue}
       indicatorColor={colors.blueSoft}
-      iconColor={{ default: colors.muted, selected: colors.blue }}
-      labelStyle={{ fontFamily: fonts.body, fontSize: 12, color: colors.muted }}
+      iconColor={{ default: colors.muted, selected: colors.ink }}
+      labelStyle={{
+        default: { fontFamily: fonts.body, fontSize: 11, color: colors.muted },
+        selected: { fontFamily: fonts.body, fontSize: 11, fontWeight: "600", color: colors.ink },
+      }}
       labelVisibilityMode="labeled"
       backBehavior="initialRoute"
     >

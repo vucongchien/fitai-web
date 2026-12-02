@@ -207,7 +207,20 @@ export class AuthSession {
     return promise;
   };
 
-  signIn = async (identifier: string, password: string) => {
+  signIn = (identifier: string, password: string) =>
+    this.signInExternal((signal) =>
+      this.options.api.login({ identifier: identifier.trim(), password }, { signal }),
+    );
+
+  signInExternal = async (
+    exchange: (signal: AbortSignal) => Promise<Tokens>,
+    expectedGeneration?: number,
+  ) => {
+    if (
+      expectedGeneration !== undefined &&
+      (expectedGeneration !== this.snapshot.generation || this.snapshot.status !== "signed-out")
+    )
+      throw new ConnectError("Session changed", Code.Canceled);
     if (this.snapshot.userId) this.cleanupUsers.add(this.snapshot.userId);
     const generation = this.advance();
     const signal = this.controller.signal;
@@ -225,10 +238,7 @@ export class AuthSession {
       throw error;
     }
     try {
-      const result = await this.options.api.login(
-        { identifier: identifier.trim(), password },
-        { signal },
-      );
+      const result = await exchange(signal);
       await this.accept(generation, result);
     } catch (error) {
       if (generation === this.snapshot.generation) this.publish({ status: "signed-out" });

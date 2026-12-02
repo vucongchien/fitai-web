@@ -120,6 +120,26 @@ describe("durable mobile SQLite drafts", () => {
     expect(await store.read("athlete-b", "session-1", signal)).toBeDefined();
   });
 
+  it("reopens the latest rest deadline, scopes it by account and session, and clears it", async () => {
+    const directory = mkdtempSync(path.join(tmpdir(), "fitai-drafts-"));
+    directories.push(directory);
+    const file = path.join(directory, "drafts.db");
+    const store = new SqliteDraftStore(async () => connection(file).database);
+    const { signal } = new AbortController();
+    await store.writeRest("athlete-a", "session-1", 120_000, signal);
+    await store.writeRest("athlete-a", "session-1", 130_000, signal);
+    await store.writeRest("athlete-b", "session-1", 200_000, signal);
+    const reopened = new SqliteDraftStore(async () => connection(file).database);
+    expect(await reopened.readRest("athlete-a", "session-1", signal)).toBe(130_000);
+    expect(await reopened.readRest("athlete-a", "session-2", signal)).toBeUndefined();
+    await reopened.writeRest("athlete-a", "session-1", undefined, signal);
+    expect(await reopened.readRest("athlete-a", "session-1", signal)).toBeUndefined();
+    await reopened.writeRest("athlete-a", "session-2", 230_000, signal);
+    await reopened.clearUser("athlete-a");
+    expect(await reopened.readRest("athlete-a", "session-2", signal)).toBeUndefined();
+    expect(await reopened.readRest("athlete-b", "session-1", signal)).toBe(200_000);
+  });
+
   it("migrates old drafts without inventing an observed server version", async () => {
     const { sqlite, database } = connection();
     sqlite.exec(

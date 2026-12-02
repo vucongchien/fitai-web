@@ -30,6 +30,12 @@ EAS profiles: `development` includes the dev client, `preview` produces a compre
 
 Configure `EXPO_PUBLIC_RPC_URL`, `EXPO_PUBLIC_ASSET_URL` and `EXPO_PUBLIC_EAS_PROJECT_ID` in the appropriate EAS environment before building. Every `EXPO_PUBLIC_*` value is embedded in the client. Backend DB/JWT/provider secrets stay on the server. Provider registrations must include the package ID and signing certificate of each distributed variant.
 
+The manual Android production workflow builds on `main` in the `mobile-production` environment. Configure its `EXPO_TOKEN` secret and its `EXPO_PUBLIC_EAS_PROJECT_ID` and `ANDROID_UPLOAD_CERT_SHA256` variables. EAS must already have the linked project, the production signing credential and production environment variables. The workflow verifies the uploader's certificate and records the AAB digest and GitHub provenance. Store submission is a separate operation.
+
+The production app uses the HTTPS host in `EXPO_PUBLIC_ASSET_URL` for Arena App Links under `/challenge/invite/`. On the deployed web host, set `FITAI_ANDROID_APP_LINKS_SHA256` to the colon-separated SHA-256 fingerprint of the Android app signing certificate. Use the Play app signing certificate for Play installs. Supply comma-separated fingerprints when both Play and directly signed installs should open links. Check the public `/.well-known/assetlinks.json` response and verify an invite on the signed Android build.
+
+Set `EXPO_PUBLIC_ENABLE_OAUTH=1` once the server's mobile OAuth RPCs and the web provider callbacks are deployed and configured. For new registrations, apply `10-auth-otp-verification.sql` and release matching web, mobile and auth code together. The server issues a distinct single-use registration proof after OTP verification. Dev login shortcuts and browser E2E flows require verified accounts prepared in the test environment.
+
 Local Gradle release builds use the generated template's debug signing key. CI APKs are compilation artifacts, not production-signed releases. The first production signing key must be retained for future updates; reuse a previous app's keystore only when updating that same application.
 
 The source archive is controlled by the repository-root `.easignore`. Models and web ONNX/WASM assets are excluded. After any native build, inspect its artifact:

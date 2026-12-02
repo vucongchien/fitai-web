@@ -17,7 +17,7 @@ export function scheduledToday(roadmap: Roadmap | undefined, timezone: string, n
           }),
         ),
       )
-      .toSorted((left, right) => left.slotTime.localeCompare(right.slotTime)) ?? []
+      .sort((left, right) => left.slotTime.localeCompare(right.slotTime)) ?? []
   );
 }
 

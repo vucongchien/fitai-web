@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { router, useLocalSearchParams } from "expo-router";
-import { useRef, useState } from "react";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useCallback, useRef, useState } from "react";
 
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen } from "../../ui/primitives";
@@ -13,6 +13,17 @@ export default function ExerciseScreen() {
   const busy = useRef(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
+  const speech = useRef<AbortController | undefined>(undefined);
+  useFocusEffect(
+    useCallback(() => {
+      const controller = new AbortController();
+      speech.current = controller;
+      return () => {
+        controller.abort();
+        void import("expo-speech").then(({ stop }) => stop()).catch(() => undefined);
+      };
+    }, []),
+  );
   const exercise = useQuery({
     queryKey: [sessionKey, "exercise", exerciseId],
     queryFn: ({ signal }) => clients.exercises.getExercise({ id: exerciseId }, { signal }),
@@ -90,7 +101,25 @@ export default function ExerciseScreen() {
           {info.instructions.map((instruction, index) => (
             <Body key={`${index}:${instruction}`}>{instruction}</Body>
           ))}
-          <Body>Record your repetitions and weight after each set.</Body>
+          {info.instructions.length ? (
+            <Action
+              title="Read instructions aloud"
+              variant="secondary"
+              onPress={() => {
+                const lifetime = speech.current?.signal;
+                void import("expo-speech")
+                  .then(async ({ maxSpeechInputLength, speak, stop }) => {
+                    await stop();
+                    if (!lifetime || lifetime.aborted || accountSignal?.aborted) return;
+                    info.instructions.forEach((instruction) =>
+                      speak(instruction.slice(0, maxSpeechInputLength)),
+                    );
+                  })
+                  .catch(() => setError("Voice instructions are unavailable on this device."));
+              }}
+            />
+          ) : null}
+          <Body>Record your result and weight after each set.</Body>
         </>
       ) : !exercise.isPending && !exercise.isError ? (
         <Body>This exercise is unavailable.</Body>

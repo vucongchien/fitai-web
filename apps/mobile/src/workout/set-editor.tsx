@@ -4,7 +4,7 @@ import {
   LogWorkoutSetRequestSchema,
   type WorkoutSetDetail,
 } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 import { Action, Body, ErrorMessage, Field, styles } from "../ui/primitives";
@@ -19,6 +19,7 @@ export function SetEditor({
   draft,
   saved,
   disabled,
+  pauseTracking,
   onSave,
   onKeep,
 }: {
@@ -28,6 +29,7 @@ export function SetEditor({
   draft?: SetDraft;
   saved?: WorkoutSetDetail;
   disabled: boolean;
+  pauseTracking?: boolean;
   onSave: (request: ReturnType<typeof manualSet>) => Promise<void>;
   onKeep: (request: ReturnType<typeof manualSet>) => Promise<void>;
 }) {
@@ -41,6 +43,7 @@ export function SetEditor({
     String(draft?.request.actualDurationSeconds ?? saved?.actualDurationSeconds ?? 0),
   );
   const [timing, setTiming] = useState(false);
+  const [cameraMode, setCameraMode] = useState(false);
   const [reps, setReps] = useState(
     String(draft?.request.actualReps ?? saved?.actualReps ?? exercise.targetReps),
   );
@@ -50,7 +53,15 @@ export function SetEditor({
   const [rpe, setRpe] = useState(String(draft?.request.rpe ?? saved?.rpe ?? 0));
   const [error, setError] = useState("");
 
+  const restoreCamera = useCallback((request: ReturnType<typeof manualSet>) => {
+    setWeight(String(request.weight));
+    setRpe(String(request.rpe));
+    setReps(String(request.actualReps));
+    setSeconds(String(request.actualDurationSeconds));
+  }, []);
+
   function buildRequest(actual = Number(timed ? seconds : reps)) {
+    if (!weight.trim() || !rpe.trim()) throw new Error("Enter weight and effort first.");
     const request = manualSet({
       sessionId,
       exerciseId: exercise.exerciseId,
@@ -89,8 +100,8 @@ export function SetEditor({
   }
 
   return (
-    <View style={styles.field}>
-      <Text style={styles.rowTitle}>
+    <View style={styles.panel}>
+      <Text accessibilityRole="header" style={styles.rowTitle}>
         {saved ? "Edit " : ""}
         {exercise.exerciseName || "Exercise"} · Set {setNumber}
       </Text>
@@ -109,9 +120,10 @@ export function SetEditor({
       {timed ? (
         <TimedSetField
           value={seconds}
+          targetSeconds={targetDuration}
           onChange={setSeconds}
           onRunning={setTiming}
-          disabled={disabled || cameraDraft}
+          disabled={disabled || cameraDraft || cameraMode}
         />
       ) : (
         <Field
@@ -119,7 +131,7 @@ export function SetEditor({
           keyboardType="number-pad"
           value={reps}
           onChangeText={setReps}
-          editable={!disabled && !cameraDraft}
+          editable={!disabled && !cameraDraft && !cameraMode}
         />
       )}
       <Field
@@ -127,17 +139,20 @@ export function SetEditor({
         keyboardType="decimal-pad"
         value={weight}
         onChangeText={setWeight}
-        editable={!disabled}
+        editable={!disabled && !cameraMode}
       />
       <Field
         label="Effort (0 = unrated, 1–10 = RPE)"
         keyboardType="decimal-pad"
         value={rpe}
         onChangeText={setRpe}
-        editable={!disabled}
+        editable={!disabled && !cameraMode}
       />
-      {!saved && !draft ? (
+      {!saved && !draft && !pauseTracking ? (
         <TrackedSet
+          checkpointKey={{ sessionId, exerciseId: exercise.exerciseId, setNumber }}
+          onModeChange={setCameraMode}
+          onRestore={restoreCamera}
           exerciseId={exercise.exerciseId}
           exerciseName={exercise.exerciseName}
           timed={timed}
@@ -150,7 +165,7 @@ export function SetEditor({
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       <Action
         title={saved ? "Save set changes" : "Record set"}
-        disabled={disabled || timing}
+        disabled={disabled || timing || cameraMode}
         onPress={() => {
           void submit(onSave);
         }}
@@ -158,7 +173,7 @@ export function SetEditor({
       <Action
         title="Keep draft on this device"
         variant="secondary"
-        disabled={disabled || timing}
+        disabled={disabled || timing || cameraMode}
         onPress={() => {
           void submit(onKeep);
         }}

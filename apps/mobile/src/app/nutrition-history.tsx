@@ -29,6 +29,7 @@ export default function NutritionHistoryScreen() {
       <FlatList
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
         data={history.data?.meals ?? []}
         keyExtractor={(item) => item.mealLogId}
         onRefresh={() => {

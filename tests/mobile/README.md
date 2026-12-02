@@ -21,7 +21,10 @@ Run: `pnpm exec vitest run tests/mobile`.
 - Achievements/leaderboard: lossless int64 XP/coins, locked/unlocked badges, independent load failures instead of fabricated zeroes, and personal standing outside the top list. DOM adapters cover behavior; the local gRPC fixture provides synthetic data for native UI checks, not real rewards or production business evidence.
 - CI gates: execute the workflow's actual status script for required/skipped/failed runtime jobs and missing change outputs; evaluate the constrained production branch condition against main, feature dispatch and PR contexts. Run with the artifact tests using `python -m unittest discover -s tests/mobile -p 'test_*.py'`.
 - Manual set edits: captured versions, concurrent edits, AI-data preservation, durable unknown edit intents and different-version tap isolation.
-- Workout UI: edit values come from stored sets; explicit draft discard retains server data; version conflicts preserve inputs; uncertain edits expose reconciliation; rest reminders recompute deadlines on foreground.
+- Workout UI covers set edits, draft reconciliation, stopping with a pain report, and retaining the report for retry when the workout is still active. The rest timer recomputes remaining time on foreground, restores the SQLite deadline, adds 10 seconds and clears the timer after skipping or ending.
+- AI workout review validates edited numbers before the save, then sends the exercise order and edited prescription while preserving phases, measurement types and RPE.
+- Workout parity covers selecting the joint and side, recording an injury after the server verifies the workout stopped, and extending the timed-set target without changing measured seconds. Result tests cover elapsed time, comparison to earlier workouts and matching a server record to the completed set.
+- Arena results cover score shares and draw or forfeit outcomes. The portable roadmap renderer covers timed exercises, weights and Vietnamese PDF labels. Progress tests cover a goal outside the measured range.
 - Schedule/check-in UI: only server-permitted move/removal options, unknown-answer lock, deferred-regeneration copy, begin double taps and resume-other-workout routing. These fixtures do not replace native/VPS acceptance.
 
 - Onboarding: server-first seeding, narrow step requests, optional numbers, invalid measurements, real calendar/age boundaries, weekly-slot limits/overlap, and read-back confirmation including active injury details.
@@ -43,3 +46,9 @@ Run: `pnpm exec vitest run tests/mobile`.
 - Form drafts: reopen SQLite with unsent/uncertain values, prevent mutation replay after restart, retain invalid numeric input verbatim, scope by account, preserve a different draft during stale cleanup and reject writes after logout cancellation.
 
 - Native push lifecycle: durable ownership before enrollment, unregister compatibility probe, SDK rotation without token-fetch loops, account cancellation, explicit re-enable, partial cleanup markers, automatic session cleanup and stale logout rejection. Real FCM delivery is validated separately on the owned emulator.
+
+- Core recovery/progress: typed referee snapshots, changed-rule/corrupt-counter rejection, reset of incomplete rep phases, no app-downtime counting, SQLite checkpoint reopen, account/session isolation and logout ordering. Measurement trends ignore invalid/missing values, retain date spacing, handle flat/single data and bound the plotted points; loaded-workout totals never claim full-history coverage. Native camera quality and physical process-kill recovery remain separate acceptance.
+
+- Workout prescription: repeated exercises receive distinct set numbers across phases, duplicate records are counted once, and missing sets precede extras. The workout screen advances its suggestion and starts the exercise rest after confirmed read-back. Nutrition slot history validates route slots, filters entries, removes duplicates and orders records by timestamp.
+
+- Custom prescriptions retain order and use reps or seconds according to the catalog. Activity totals and calorie charts filter UTC windows and deduplicate IDs. Arena shares only HTTPS origins and validates the retained invite path. The actual Android App Links association requires the signed production APK and web deployment.

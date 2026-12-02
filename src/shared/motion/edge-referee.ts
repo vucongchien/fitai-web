@@ -1,5 +1,6 @@
 // Edge biomechanical referee with persistence filter and 3-phase state machine
 
+import { readEdgeCheckpoint, type EdgeCheckpoint } from "./edge-checkpoint";
 import { type EvaluatedViolation, type SkeletonPoint, evaluateMotionRule } from "./rule-evaluator";
 import {
   type ExerciseMotionRule,
@@ -136,6 +137,87 @@ export class EdgeRefereeSession {
       return 100;
     }
     return Math.round(this.scoreSum / this.scoreCount);
+  }
+
+  checkpoint(): EdgeCheckpoint {
+    return readEdgeCheckpoint(
+      {
+        version: 1,
+        ruleKey: JSON.stringify(this.rule),
+        value: this.confirmedValue,
+        elapsedMs: this.elapsedDurationMs,
+        holdMs: this.accumulatedDurationMs,
+        scoreSum: this.scoreSum,
+        scoreCount: this.scoreCount,
+        frameIndex: this.frameIndex,
+        errorCount: this.totalErrorEvents,
+        completed: this.isCompleted,
+        reason: this.completionReason,
+        reps: this.rule.challengeType === "DURATION" ? [] : this.recordedReps,
+      },
+      JSON.stringify(this.rule),
+      this.rule.challengeType === "DURATION",
+      this.rule.timeCeilingMs,
+    );
+  }
+
+  restoreCheckpoint(value: unknown) {
+    const checkpoint = readEdgeCheckpoint(
+      value,
+      JSON.stringify(this.rule),
+      this.rule.challengeType === "DURATION",
+      this.rule.timeCeilingMs,
+    );
+    this.confirmedValue = checkpoint.value;
+    this.elapsedDurationMs = checkpoint.elapsedMs;
+    this.accumulatedDurationMs = checkpoint.holdMs;
+    this.scoreSum = checkpoint.scoreSum;
+    this.scoreCount = checkpoint.scoreCount;
+    this.frameIndex = checkpoint.frameIndex;
+    this.totalErrorEvents = checkpoint.errorCount;
+    this.recordedReps = checkpoint.reps;
+    this.isCompleted = checkpoint.completed;
+    this.completionReason = checkpoint.reason;
+    this.resetCaptureSegment();
+  }
+
+  resetCaptureSegment() {
+    this.lastTimestampMs = null;
+    this.currentAngle = 0;
+    this.personDetected = false;
+    this.lastDepthWarningMs = -10_000;
+    this.repPhase = "REST";
+    this.hasTransitionedIn = false;
+    this.hasReachedActive = false;
+    this.hasTransitionedOut = false;
+    this.phaseFrames = 0;
+    this.phaseDurationMs = 0;
+    this.consecutiveViolationDurationMs = 0;
+    this.currentRepPeakRom = 0;
+    this.currentRepPeakAngles = {};
+    this.pendingRepErrors.clear();
+    this.errorStreakFrames.clear();
+    this.errorStreakDurationMs.clear();
+    this.prevConfirmedErrors.clear();
+  }
+
+  recoveryFrame(): EdgeFrameUpdate {
+    return {
+      ...resolvePhaseRomBounds(this.rule),
+      frameIndex: this.frameIndex,
+      repCount: this.confirmedValue,
+      holdDurationSeconds: this.rule.challengeType === "DURATION" ? this.confirmedValue : 0,
+      currentAngle: 0,
+      rom: 0,
+      repPhase: "REST",
+      formScore: this.getAverageFormScore(),
+      isValidForm: false,
+      personDetected: false,
+      detectedErrors: [],
+      audioCue: "Calibrate before continuing.",
+      repCompleted: null,
+      newFormErrors: [],
+    };
   }
 
   processKeypoints(

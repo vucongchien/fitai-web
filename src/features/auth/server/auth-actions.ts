@@ -100,13 +100,13 @@ export async function sendOtpAction(
 export async function verifyOtpAction(
   otpToken: string,
   code: string,
-): Promise<AuthActionResult<{ valid: boolean; resetToken?: string }>> {
+): Promise<AuthActionResult<{ valid: boolean; resetToken?: string; registrationProof?: string }>> {
   if (!otpToken || !code || code.length !== 6) {
     return { success: false, error: "Verification code must be 6 digits." };
   }
 
   if (!process.env.FITAI_RPC_URL) {
-    return { success: true, data: { valid: true } };
+    return { success: true, data: { valid: true, registrationProof: "local-mock-proof" } };
   }
 
   try {
@@ -123,6 +123,7 @@ export async function verifyOtpAction(
       data: {
         valid: true,
         resetToken: response.resetToken,
+        ...(response.registrationProof ? { registrationProof: response.registrationProof } : {}),
       },
     };
   } catch (error) {
@@ -244,6 +245,7 @@ export async function adminLoginAction(
 }
 
 export async function registerAction(payload: {
+  otpProof: string;
   identifier: string;
   password: string;
   fullName: string;
@@ -251,7 +253,7 @@ export async function registerAction(payload: {
   destination?: string;
 }): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(payload.identifier);
-  if (!identifier || !payload.password || !payload.fullName) {
+  if (!identifier || !payload.password || !payload.fullName || !payload.otpProof) {
     return { success: false, error: "Please fill in all required fields." };
   }
 
@@ -265,11 +267,14 @@ export async function registerAction(payload: {
 
   try {
     const client = createClient(AuthService, createServerTransport());
-    await client.register({
-      identifier,
-      password: payload.password,
-      // Gender and date of birth are asked in onboarding.
-      fullName: payload.fullName,
+    await client.registerVerified({
+      registration: {
+        identifier,
+        otpProof: payload.otpProof,
+        password: payload.password,
+        // Gender and date of birth are asked in onboarding.
+        fullName: payload.fullName,
+      },
     });
 
     const loginRes = await client.login({ identifier, password: payload.password });

@@ -24,7 +24,7 @@ export function DailySummary({
         accessibilityLabel={`${consumed} kcal consumed${target > 0 ? ` against a ${target} kcal target` : "; no calorie target set"}`}
       >
         <Svg width={120} height={120} viewBox="0 0 120 120" accessible={false}>
-          <Circle cx="60" cy="60" r="50" fill="none" stroke="#E9F1EC" strokeWidth="8" />
+          <Circle cx="60" cy="60" r="50" fill="none" stroke={colors.greenSoft} strokeWidth="8" />
           {fraction > 0 ? (
             <Circle
               cx="60"
@@ -94,12 +94,12 @@ export function DailySummary({
 }
 
 const sheet = StyleSheet.create({
-  hero: { alignItems: "center", gap: 8, paddingTop: 8, paddingBottom: 4 },
+  hero: { alignItems: "center", gap: 6, paddingTop: 2, paddingBottom: 8 },
   ring: { width: 120, height: 120, marginBottom: 8 },
   ringIcon: { position: "absolute", inset: 0, alignItems: "center", justifyContent: "center" },
   value: {
     fontFamily: fonts.display,
-    fontSize: 42,
+    fontSize: 46,
     lineHeight: 50,
     fontWeight: "700",
     letterSpacing: -1,
@@ -118,10 +118,9 @@ const sheet = StyleSheet.create({
     flexWrap: "wrap",
     width: "100%",
     borderTopWidth: 1,
-    borderBottomWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.divider,
     marginTop: 16,
-    paddingVertical: 16,
+    paddingTop: 16,
     gap: 12,
     justifyContent: "space-around",
   },

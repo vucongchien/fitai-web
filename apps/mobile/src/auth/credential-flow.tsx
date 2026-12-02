@@ -23,7 +23,7 @@ export function CredentialFlow({ mode, onRestart }: { mode: Mode; onRestart(): v
   const [identifier, setIdentifier] = useState("");
   const [verification, setVerification] = useState<ReturnType<typeof otpSession>>();
   const [code, setCode] = useState("");
-  const [resetToken, setResetToken] = useState("");
+  const [proof, setProof] = useState("");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -69,7 +69,10 @@ export function CredentialFlow({ mode, onRestart }: { mode: Mode; onRestart(): v
             { otpToken: verification.token, code: value },
             { signal },
           );
-          if (!response.valid || (mode === "reset" && !response.resetToken))
+          if (
+            !response.valid ||
+            !(mode === "reset" ? response.resetToken : response.registrationProof)
+          )
             throw new ConnectError(
               "Verification could not be confirmed. Request a new code before trying again.",
               Code.Unknown,
@@ -77,7 +80,7 @@ export function CredentialFlow({ mode, onRestart }: { mode: Mode; onRestart(): v
           return response;
         },
         (response) => {
-          setResetToken(response.resetToken);
+          setProof(mode === "reset" ? response.resetToken : response.registrationProof);
           setCode("");
           setStep("password");
         },
@@ -95,17 +98,20 @@ export function CredentialFlow({ mode, onRestart }: { mode: Mode; onRestart(): v
         mode === "register"
           ? registration({ identifier: verification.identifier, fullName, password, confirmation })
           : undefined;
-      if (mode === "reset" && !resetToken) throw new Error("Start again to verify your account.");
+      if (!proof) throw new Error("Start again to verify your account.");
       setError("");
       void write.run(
         async (signal) => {
           if (request) {
-            const response = await clients.auth.register(request, { signal });
+            const response = await clients.auth.registerVerified(
+              { registration: { ...request, otpProof: proof } },
+              { signal },
+            );
             if (!response.message.trim())
               throw new ConnectError("Account creation could not be confirmed.", Code.Unknown);
           } else {
             const response = await clients.auth.resetPassword(
-              { resetToken, newPassword, confirmPassword: confirmation },
+              { resetToken: proof, newPassword, confirmPassword: confirmation },
               { signal },
             );
             if (!response.success)
@@ -115,7 +121,7 @@ export function CredentialFlow({ mode, onRestart }: { mode: Mode; onRestart(): v
         () => {
           setPassword("");
           setConfirmation("");
-          setResetToken("");
+          setProof("");
           setVerification(undefined);
           setStep("complete");
         },

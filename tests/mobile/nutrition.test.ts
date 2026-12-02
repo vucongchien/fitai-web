@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { describe, expect, it, vi } from "vitest";
 
@@ -8,11 +9,32 @@ import { outcomeUnknown } from "../../apps/mobile/src/api/use-account-write";
 import {
   dateRange,
   mealRequest,
+  mealsForSlot,
+  mealType,
   recentDays,
   titleCase,
 } from "../../apps/mobile/src/nutrition/model";
+import { MealLogItemSchema } from "../../src/shared/api/gen/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
 describe("mobile nutrition input", () => {
+  it("validates the route slot and shows only the newest unique matching history entries", () => {
+    const meal = (mealLogId: string, type: string, day: string) =>
+      create(MealLogItemSchema, { mealLogId, mealType: type, loggedAt: `${day}T12:00:00Z` });
+    expect(mealType("lunch")).toBe("LUNCH");
+    expect(mealType(["lunch", "dinner"])).toBeUndefined();
+    expect(mealType("weekly")).toBeUndefined();
+    expect(
+      mealsForSlot(
+        [
+          meal("a", "LUNCH", "2026-12-01"),
+          meal("b", "DINNER", "2026-12-02"),
+          meal("c", "lunch", "2026-12-02"),
+          meal("a", "LUNCH", "2026-12-01"),
+        ],
+        "LUNCH",
+      ).map((entry) => entry.mealLogId),
+    ).toEqual(["c", "a"]);
+  });
   it("capitalizes both enum names and field labels", () => {
     expect(titleCase("BREAKFAST")).toBe("Breakfast");
     expect(titleCase("protein")).toBe("Protein");

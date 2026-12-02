@@ -1,5 +1,5 @@
-import type { RoadmapGeneration } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
-import { RoadmapGenerationStatus } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import type { RoadmapGeneration } from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import { RoadmapGenerationStatus } from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 
 export type RoadmapGenerationStatusView =
   | "queued"

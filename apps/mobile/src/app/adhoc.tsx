@@ -1,4 +1,7 @@
-import { type ExerciseInfo } from "@fitai/contracts/contracts/supporting/exercise/v1/message/exercise_messages_pb";
+import {
+  ExerciseMeasurementType,
+  type ExerciseInfo,
+} from "@fitai/contracts/contracts/supporting/exercise/v1/message/exercise_messages_pb";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -9,7 +12,14 @@ import { useAuth, useClients } from "../auth/provider";
 import { Choice } from "../ui/choice";
 import { ListScreen } from "../ui/list-screen";
 import { Action, Body, ErrorMessage, Field, Loading } from "../ui/primitives";
-import { adhocRequest, confirmedAdhocPlan } from "../workout/adhoc-model";
+import {
+  adhocPrescription,
+  confirmedAdhocPlan,
+  moveExercise,
+  prescriptionFields,
+  type AdhocValues,
+} from "../workout/adhoc-model";
+import { PrescriptionFields } from "../workout/prescription-fields";
 
 export default function AdhocScreen() {
   const clients = useClients();
@@ -18,6 +28,8 @@ export default function AdhocScreen() {
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<ExerciseInfo[]>([]);
+  const [values, setValues] = useState<Record<string, AdhocValues>>({});
+  const [editing, setEditing] = useState<string>();
   const [error, setError] = useState("");
   const catalog = useInfiniteQuery({
     queryKey: [sessionKey, "adhoc-exercises", search],
@@ -38,7 +50,7 @@ export default function AdhocScreen() {
   });
   function create() {
     try {
-      const request = adhocRequest(selected);
+      const request = adhocPrescription(selected, values);
       setError("");
       void write.run(
         async (signal) =>
@@ -113,8 +125,47 @@ export default function AdhocScreen() {
       />
       <Action title="Search" variant="secondary" onPress={() => setSearch(input.trim())} />
       <Body>{selected.length} exercises selected</Body>
-      {selected.map((exercise) => (
+      {selected.map((exercise, index) => (
         <View key={exercise.id}>
+          <Body>
+            {index + 1}. {exercise.name}
+          </Body>
+          <Action
+            title={`Move ${exercise.name} up`}
+            variant="secondary"
+            disabled={write.locked || index === 0}
+            onPress={() => setSelected((current) => moveExercise(current, index, -1))}
+          />
+          <Action
+            title={`Move ${exercise.name} down`}
+            variant="secondary"
+            disabled={write.locked || index === selected.length - 1}
+            onPress={() => setSelected((current) => moveExercise(current, index, 1))}
+          />
+          <Action
+            title={editing === exercise.id ? "Done editing" : `Edit ${exercise.name}`}
+            variant="secondary"
+            disabled={write.locked}
+            onPress={() => setEditing(editing === exercise.id ? undefined : exercise.id)}
+          />
+          {editing === exercise.id ? (
+            <>
+              <Body>Leave any field blank to use the workout defaults.</Body>
+              <PrescriptionFields
+                fields={prescriptionFields(
+                  exercise.measurementType === ExerciseMeasurementType.DURATION,
+                )}
+                disabled={write.locked}
+                value={(field) => values[exercise.id]?.[field] ?? ""}
+                onChange={(field, value) =>
+                  setValues((current) => ({
+                    ...current,
+                    [exercise.id]: { ...current[exercise.id], [field]: value },
+                  }))
+                }
+              />
+            </>
+          ) : null}
           <Action
             title={`Remove ${exercise.name}`}
             variant="secondary"

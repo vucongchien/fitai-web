@@ -13,8 +13,11 @@ import { createMobileClients, createPublicAuthClient, type MobileClients } from 
 import { clearArenaPlan } from "../arena/plan-store";
 import { formDrafts } from "../forms/drafts";
 import { nativePushConfigured, pushSession } from "../notifications/native-push";
+import { cameraCheckpoints } from "../workout/camera-checkpoints";
 import { workoutDrafts } from "../workout/drafts";
 import { AuthSession, type AuthSnapshot } from "./auth-session";
+import { createNativeOAuth, oauthAttempts } from "./native-oauth";
+import type { OAuthProvider } from "./oauth-flow";
 import { secureTokenStore } from "./session";
 
 type AuthContextValue = AuthSnapshot & {
@@ -22,12 +25,15 @@ type AuthContextValue = AuthSnapshot & {
   sessionKey?: string;
   accountSignal?: AbortSignal;
   signIn(identifier: string, password: string): Promise<void>;
+  signInWithProvider(provider: OAuthProvider): Promise<void>;
+  finishProviderLogin(url: string): Promise<void>;
   logOut(): Promise<void>;
   retry(): Promise<void>;
 };
 type Configuration = {
   clients?: MobileClients;
   session?: AuthSession;
+  oauth?: ReturnType<typeof createNativeOAuth>;
   getSnapshot(): AuthSnapshot;
   subscribe(listener: () => void): () => void;
 };
@@ -43,14 +49,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [configuration] = useState<Configuration>(() => {
     try {
       const url = process.env.EXPO_PUBLIC_RPC_URL ?? "";
+      const publicApi = createPublicAuthClient(url);
       const session = new AuthSession({
-        api: createPublicAuthClient(url),
+        api: publicApi,
         store: secureTokenStore,
         clearLocalData: async (userId) => {
           await Promise.all([
             workoutDrafts.clearUser(userId),
+            cameraCheckpoints.clearUser(userId),
             clearArenaPlan(userId),
             formDrafts.clearUser(userId),
+            oauthAttempts.remove(),
             ...(nativePushConfigured ? [pushSession.clearUser(userId)] : []),
           ]);
         },
@@ -61,6 +70,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       });
       return {
         session,
+        oauth:
+          process.env.EXPO_PUBLIC_ENABLE_OAUTH === "1"
+            ? createNativeOAuth(publicApi, session)
+            : undefined,
         clients: createMobileClients(url, session.getAccessToken, session.getSignal),
         getSnapshot: session.getSnapshot,
         subscribe: session.subscribe,
@@ -100,6 +113,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
         sessionKey: snapshot.userId ? `${snapshot.userId}:${snapshot.generation}` : undefined,
         accountSignal: session?.getSignal(),
         signIn: session?.signIn ?? unavailable,
+        signInWithProvider: configuration.oauth?.start ?? unavailable,
+        finishProviderLogin: configuration.oauth?.complete ?? unavailable,
         logOut: async () => {
           if (nativePushConfigured && snapshot.userId && session && configuration.clients)
             await pushSession.disable(

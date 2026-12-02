@@ -1,8 +1,27 @@
 import { create } from "@bufbuild/protobuf";
-import { LogMealRequestSchema } from "@fitai/contracts/contracts/core/nutrition/v1/message/nutrition_messages_pb";
+import {
+  LogMealRequestSchema,
+  type DailyMeals,
+  type MealLogItem,
+} from "@fitai/contracts/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
 export const mealTypes = ["BREAKFAST", "LUNCH", "DINNER", "SNACK"] as const;
 export type MealType = (typeof mealTypes)[number];
+export function mealType(value: unknown) {
+  if (typeof value !== "string") return;
+  return mealTypes.find((slot) => slot === value.trim().toUpperCase());
+}
+
+export function mealOptions(meals: DailyMeals | undefined, slot: MealType) {
+  return meals?.[slot.toLowerCase() as Lowercase<MealType>] ?? [];
+}
+
+export function mealsForSlot(meals: MealLogItem[], slot: MealType) {
+  const matching = meals.filter((meal) => meal.mealLogId && mealType(meal.mealType) === slot);
+  return [...new Map(matching.map((meal) => [meal.mealLogId, meal])).values()].sort(
+    (a, b) => (Date.parse(b.loggedAt) || 0) - (Date.parse(a.loggedAt) || 0),
+  );
+}
 export const titleCase = (value: string) =>
   value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
 
@@ -21,9 +40,11 @@ export function mealRequest(
 ) {
   if (!name.trim() || name.trim().length > 200)
     throw new Error("Enter a meal name (1–200 characters).");
+  const slot = mealType(type);
+  if (!slot) throw new Error("Choose a valid meal.");
   return create(LogMealRequestSchema, {
     mealName: name.trim(),
-    mealType: type,
+    mealType: slot,
     calories: numeric(numbers.calories, "Calories", 1, 10_000),
     protein: numeric(numbers.protein, "Protein", 0, 1_000),
     carbs: numeric(numbers.carbs, "Carbs", 0, 1_000),

@@ -12,7 +12,7 @@ export function summarizeFrames(latencies: readonly number[], durationMs: number
   if (latencies.some((value) => !Number.isFinite(value) || value < 0)) {
     throw new Error("Frame latency must be a finite non-negative number.");
   }
-  const sorted = latencies.toSorted((left, right) => left - right);
+  const sorted = [...latencies].sort((left, right) => left - right);
   const p95LatencyMs = sorted[Math.ceil(sorted.length * 0.95) - 1]!;
   const fps = (latencies.length * 1000) / durationMs;
   return { frames: latencies.length, durationMs, fps, p95LatencyMs };
