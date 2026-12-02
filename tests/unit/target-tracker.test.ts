@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateIoU, decodeYoloPoseMulti } from "@/features/workout/domain/onnx-decode";
-import { inferCameraView, SkeletonPoint } from "@/shared/motion/rule-evaluator";
 import {
   cosineSimilarity,
   IoUTracker,
   normalizeL2,
   UserTargetTracker,
 } from "@/features/workout/domain/target-tracker";
+import { inferCameraView, SkeletonPoint } from "@/shared/motion/rule-evaluator";
 
 describe("IoUTracker", () => {
   it("maintains track ID for overlapping boxes across frames", () => {

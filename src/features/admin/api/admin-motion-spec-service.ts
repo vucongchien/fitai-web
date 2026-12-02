@@ -12,10 +12,6 @@ import type {
   DialogueEngineConfig,
   PresignedUploadUrlResponse,
 } from "@/features/admin/domain/admin-motion-spec-types";
-import {
-  resolveDialogueAssetUrl,
-  resolveRulesAssetUrl,
-} from "@/shared/motion/asset-url";
 import { MotionAssetType as MotionAssetTypeEnum } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import {
   AdminWorkoutExecutionService,
@@ -23,6 +19,7 @@ import {
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { resolveDialogueAssetUrl, resolveRulesAssetUrl } from "@/shared/motion/asset-url";
 
 export interface MotionSpecStats {
   totalExercises: number;

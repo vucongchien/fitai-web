@@ -3,14 +3,14 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
+import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
 import {
   resolveCanonicalExerciseSlug,
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
 } from "@/shared/motion/asset-url";
+import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
 import { parseMotionRule } from "@/shared/motion/rule-parser";
-import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
 
 describe("Edge-First Personal Workout Session Lifecycle", () => {
   it("completes full edge session: rule load -> neutral frame -> flexed contraction -> rep count -> telemetry", () => {

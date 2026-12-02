@@ -1,8 +1,5 @@
-import {
-  matchesThresholdCondition,
-  resolveCriterionSeverity,
-} from "@/shared/motion/rule-parser";
 import type { FormRule, RomRange } from "@/features/workout/model/live-session.types";
+import { matchesThresholdCondition, resolveCriterionSeverity } from "@/shared/motion/rule-parser";
 
 /** COCO-17 order, the layout mmpose / RTMPose models output (FR-CC-01). */
 export const KEYPOINT_NAMES = [

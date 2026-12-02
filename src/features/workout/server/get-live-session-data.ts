@@ -2,11 +2,6 @@ import { createClient } from "@connectrpc/connect";
 import { notFound, redirect } from "next/navigation";
 
 import { isWeightedEquipment } from "@/features/exercise/domain/exercise";
-import {
-  isTimedExerciseSlug,
-  resolveDialogueAssetUrl,
-  resolveRulesAssetUrl,
-} from "@/shared/motion/asset-url";
 import { estimatedDurationMin } from "@/features/workout/domain/session-flow";
 import { activeSessionConflictHref } from "@/features/workout/model/active-session-conflict";
 import type {
@@ -22,6 +17,11 @@ import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
 import { muscleGroupCodeLabel } from "@/shared/lib/taxonomy";
+import {
+  isTimedExerciseSlug,
+  resolveDialogueAssetUrl,
+  resolveRulesAssetUrl,
+} from "@/shared/motion/asset-url";
 
 const STATIC_PLAYLISTS: Playlist[] = [
   {
