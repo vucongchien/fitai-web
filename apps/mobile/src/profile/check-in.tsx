@@ -7,6 +7,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
+import { mobileKeys } from "../api/query-keys";
 import { optionalResult } from "../api/read-result";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
@@ -30,8 +31,8 @@ function Answer({ checkIn }: { checkIn: CheckIn }) {
       () => {
         setSaved(true);
         void cache.invalidateQueries({ queryKey: [sessionKey, "check-in"] });
-        void cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
-        void cache.invalidateQueries({ queryKey: [sessionKey, "profile"] });
+        void cache.invalidateQueries({ queryKey: mobileKeys.activeRoadmap(sessionKey) });
+        void cache.invalidateQueries({ queryKey: mobileKeys.profile(sessionKey) });
         void cache.invalidateQueries({ queryKey: [sessionKey, "session-plan"] });
       },
     );

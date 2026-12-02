@@ -80,4 +80,3 @@ export type WorkoutSessionShared = Message<"contracts.core.workout_execution.v1.
  */
 export const WorkoutSessionSharedSchema: GenMessage<WorkoutSessionShared> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_workout_session_shared, 0);
-

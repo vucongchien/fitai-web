@@ -89,4 +89,3 @@ export type ProfileCompleted = Message<"contracts.supporting.profile.v1.event.Pr
  */
 export const ProfileCompletedSchema: GenMessage<ProfileCompleted> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_profile_completed, 1);
-

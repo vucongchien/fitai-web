@@ -16,7 +16,7 @@ import {
   type EditableAiExercise,
 } from "@/features/workout/ui/ai-generator/ai-result-preview";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { equipmentCode } from "@/shared/lib/taxonomy";
+import { equipmentCode } from "@/shared/exercise/taxonomy";
 import { FitAiMascotSvg } from "@/shared/ui/fitai-mascot-svg";
 import { toast } from "@/shared/ui/toast";
 

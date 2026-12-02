@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 
 import { finishedOutcome, generationStore } from "@/features/roadmap/model/generation-store";
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
 import { announceOutcome } from "@/features/roadmap/ui/generation-watcher";
 import { noteRoadmapGeneration } from "@/shared/push/foreground-push-listener";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 const gen = (status: RoadmapGenerationView["status"], id = "gen-1"): RoadmapGenerationView => ({
   id,

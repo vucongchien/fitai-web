@@ -1326,4 +1326,3 @@ export enum BrandRequestStatus {
  */
 export const BrandRequestStatusSchema: GenEnum<BrandRequestStatus> = /*@__PURE__*/
   enumDesc(file_contracts_generic_auth_v1_message_auth_messages, 1);
-

@@ -6,7 +6,8 @@
     "noUnusedParameters": true,
     "paths": {
       "@fitai/contracts/*": ["../../src/shared/api/gen/*"],
-      "@fitai/motion/*": ["../../src/shared/motion/*"]
+      "@fitai/motion/*": ["../../src/shared/motion/*"],
+      "@fitai/shared/*": ["../../src/shared/*"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx"],

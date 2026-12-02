@@ -171,6 +171,21 @@ describe("mobile auth session", () => {
     await session.getAccessToken();
     expect(api.refreshToken).toHaveBeenCalledTimes(1);
   });
+  it("uses the rotated refresh token even if SecureStore refuses every write", async () => {
+    const { session, store, api } = setup();
+    await session.signIn("athlete@example.com", "password");
+    vi.mocked(store.write).mockRejectedValue(new Error("storage unavailable"));
+    session.requireFreshToken();
+    await expect(session.getAccessToken()).resolves.toBeTruthy();
+    expect(store.write).toHaveBeenCalledTimes(4);
+    session.requireFreshToken();
+    await expect(session.getAccessToken()).resolves.toBeTruthy();
+    expect(api.refreshToken).toHaveBeenLastCalledWith(
+      { refreshToken: "rotated-refresh" },
+      expect.anything(),
+    );
+  });
+
   it("restores and rotates a saved session", async () => {
     const { session, saved, api } = setup();
     await session.restore();

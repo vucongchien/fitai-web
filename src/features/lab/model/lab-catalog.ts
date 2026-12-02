@@ -95,28 +95,28 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     ],
   },
   {
-    slug: "deadlift",
-    fileId: "deadlift",
+    slug: "glute-bridge",
+    fileId: "glute_bridge",
     category: "Lower Body",
     cameraView: "Side profile",
-    primaryMuscles: ["Hamstrings", "Glutes", "Erector Spinae"],
+    primaryMuscles: ["Glutes", "Hamstrings", "Core"],
     answerSummary:
-      "FITAI tracks Barbell Deadlift reps via hip hinge extension and flexion (hip_angle) from a side view, flagging excessive knee flexion (squatting the deadlift) and horizontal bar drift away from midfoot.",
+      "FITAI tracks Glute Bridge reps via hip extension angle from a side view, flagging insufficient hip lift and lower-back hyperextension at the top of each rep.",
     faqs: [
       {
-        question: "What primary joint angle drives Deadlift rep counting?",
+        question: "What primary joint angle drives Glute Bridge rep counting?",
         answer:
-          "Deadlift uses hip_angle across the shoulder-hip-knee landmarks to distinguish standing lockout, hinge transition, and bottom pull position.",
+          "Glute Bridge uses the shoulder-hip-knee angle to track floor rest, hip drive transition, and full bridge lockout.",
       },
       {
-        question: "How does FITAI distinguish a Deadlift from a Squatting pull?",
+        question: "How does FITAI guard against lower-back hyperextension?",
         answer:
-          "The excessive_knee_flexion rule monitors whether the knees bend too deeply relative to hip hinge depth during transition and active pull phases.",
+          "The line-deviation rule monitors whether the hips rise excessively above the shoulder-knee alignment line at the peak of the movement.",
       },
       {
-        question: "Why does FITAI monitor horizontal bar drift?",
+        question: "Why does FITAI track vertical hip travel on Glute Bridge?",
         answer:
-          "Keeping the bar path close to the ankle-midfoot vertical line minimizes lower-back moment arm and keeps hinge mechanics consistent.",
+          "Required vertical travel confirms genuine hip lift from the floor baseline before a rep is counted.",
       },
     ],
   },
@@ -127,7 +127,7 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     cameraView: "Side profile",
     primaryMuscles: ["Quadriceps", "Glutes", "Adductors"],
     answerSummary:
-      "FITAI evaluates Lunge repetitions through front knee_angle flexion and checks side-profile torso_lean and knee_over_toe travel to protect the knee joint and maintain upright balance.",
+      "FITAI evaluates Lunge repetitions through front knee_angle flexion and checks side-profile torso lean and knee alignment to protect the knee joint and maintain upright balance.",
     faqs: [
       {
         question: "What angles does FITAI check on a Lunge?",
@@ -147,54 +147,54 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     ],
   },
   {
-    slug: "bench-press",
-    fileId: "bench_press",
+    slug: "chair-dips",
+    fileId: "chair_dips",
     category: "Upper Push",
-    cameraView: "Front & side profile",
-    primaryMuscles: ["Pectorals", "Anterior Deltoids", "Triceps"],
+    cameraView: "Side profile",
+    primaryMuscles: ["Triceps Brachii", "Anterior Deltoids", "Lower Chest"],
     answerSummary:
-      "FITAI counts Barbell Bench Press reps via elbow_angle extension and flexion while monitoring wrist symmetry from the front and excessive elbow flare from the side.",
+      "FITAI evaluates Chair Dips depth via elbow angle flexion from a side profile while guarding shoulder stress through hip-to-wrist distance and torso posture checks.",
     faqs: [
       {
-        question: "Why does FITAI check elbow flare during Bench Press?",
+        question: "Why does hip-to-wrist distance matter on Chair Dips?",
         answer:
-          "Excessive 90-degree shoulder abduction increases anterior shoulder stress; the side-view elbow_flare rule encourages a controlled tuck.",
+          "Letting the hips drift too far forward from the hands places excessive anterior shear on the shoulder capsule.",
       },
       {
-        question: "How is bar tilt detected on Bench Press?",
+        question: "How does FITAI verify full dip range of motion?",
         answer:
-          "Front-view wrist_symmetry compares left and right wrist heights normalized by torso dimensions to flag uneven pressing.",
+          "Elbow flexion angle tracks descent from lockout into the active zone alongside vertical hip travel from the starting baseline.",
       },
       {
-        question: "Is manual logging supported for heavy barbell sets?",
+        question: "Can Chair Dips be swapped automatically on shoulder soreness?",
         answer:
-          "Yes, you can log barbell weight, reps, and RPE manually anytime without camera tracking.",
+          "Yes. Flagging shoulder discomfort triggers Injury Guard to replace aggravating pressing movements.",
       },
     ],
   },
   {
-    slug: "bicep-curl",
-    fileId: "bicep_curl",
-    category: "Upper Pull",
-    cameraView: "Side profile",
-    primaryMuscles: ["Biceps Brachii", "Brachialis", "Forearms"],
+    slug: "jumping-jacks",
+    fileId: "jumping_jacks",
+    category: "Lower Body",
+    cameraView: "Front profile",
+    primaryMuscles: ["Deltoids", "Calves", "Hip Abductors"],
     answerSummary:
-      "FITAI evaluates Bicep Curl repetitions using elbow_angle flexion while checking side-profile elbow_sway and spine_sway_angle to prevent momentum cheating.",
+      "FITAI evaluates Jumping Jacks repetitions using bilateral shoulder abduction from a front camera while checking foot-stance spread and full overhead arm reach.",
     faqs: [
       {
-        question: "How does FITAI detect momentum cheating in Bicep Curls?",
+        question: "How does FITAI count Jumping Jacks reps?",
         answer:
-          "Two rules run together: elbow_sway tracks whether the upper arm drifts forward or backward, and spine_sway_angle flags leaning back to swing the weight.",
+          "Average left and right shoulder abduction angle tracks arms-at-sides rest through full overhead active extension and back.",
       },
       {
-        question: "Which camera placement is recommended for Bicep Curls?",
+        question: "Which camera placement is recommended for Jumping Jacks?",
         answer:
-          "A side profile view lets the 17-keypoint detector accurately measure shoulder-elbow-wrist angle and torso lean.",
+          "A front profile view lets the 17-keypoint detector measure both arms and ankle spread simultaneously.",
       },
       {
-        question: "Does FITAI support dumbbell curls without camera tracking?",
+        question: "Does FITAI check whether both feet jump wide enough?",
         answer:
-          "Yes, manual mode records completed sets and feeds directly into your 4-week progression model.",
+          "Yes, the stance-width ratio compares ankle separation to shoulder width during the active phase.",
       },
     ],
   },
@@ -205,12 +205,12 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     cameraView: "Front profile",
     primaryMuscles: ["Lateral Deltoids", "Upper Trapezius"],
     answerSummary:
-      "FITAI measures Lateral Raise reps via shoulder_abduction_angle from a front camera view, checking for bent-elbow shortening (bent_elbow_cheat) and left-right wrist symmetry.",
+      "FITAI measures Lateral Raise reps via shoulder abduction angle from a front camera view, checking elbow bend, arm symmetry, and torso sway.",
     faqs: [
       {
         question: "What joint angle defines a Lateral Raise rep in FITAI?",
         answer:
-          "FITAI measures shoulder_abduction_angle between the torso line (hip-shoulder) and upper arm (shoulder-elbow).",
+          "FITAI measures shoulder abduction angle between the torso line (hip-shoulder) and upper arm (shoulder-wrist).",
       },
       {
         question: "Why does FITAI flag overly bent elbows on Lateral Raises?",
@@ -225,54 +225,54 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     ],
   },
   {
-    slug: "pull-up",
-    fileId: "pull_up",
-    category: "Upper Pull",
-    cameraView: "Front or side profile",
-    primaryMuscles: ["Latissimus Dorsi", "Biceps", "Mid-Back"],
+    slug: "leg-raise",
+    fileId: "leg_raise",
+    category: "Core",
+    cameraView: "Side profile",
+    primaryMuscles: ["Lower Rectus Abdominis", "Hip Flexors"],
     answerSummary:
-      "FITAI detects Pull-up reps via elbow_angle flexion from dead hang to top pull while checking kipping_swing and spine_sway_angle to keep reps strict and controlled.",
+      "FITAI tracks Lying Leg Raise reps via leg elevation incline from a side view while checking knee straightness and hip control throughout the movement.",
     faqs: [
       {
-        question: "How does FITAI detect strict vs kipping Pull-ups?",
+        question: "What primary metric drives Lying Leg Raise rep counting?",
         answer:
-          "The kipping_swing and spine_sway_angle rules evaluate horizontal lower-body and torso swing during ascent and descent.",
+          "Leg elevation angle relative to horizontal tracks lying rest, transition lift, and peak active raise.",
       },
       {
-        question: "Which angle triggers rep completion on a Pull-up?",
+        question: "Why does FITAI monitor knee angle during Leg Raises?",
         answer:
-          "Elbow flexion angle transitions from extended rest hang through active top pull and back to full extension.",
+          "Bending the knees excessively reduces core lever arm and shifts effort away from the lower abdominals.",
       },
       {
-        question: "Can assisted or band Pull-ups be logged manually?",
+        question: "Which camera angle works best for Lying Leg Raises?",
         answer:
-          "Yes, FITAI supports full manual rep and RPE logging when training with bands or machines.",
+          "Place the camera in a side profile view so shoulder, hip, knee, and ankle landmarks stay visible across the full floor sweep.",
       },
     ],
   },
   {
-    slug: "shoulder-press",
-    fileId: "shoulder_press",
-    category: "Upper Push",
-    cameraView: "Front & side profile",
-    primaryMuscles: ["Anterior Deltoids", "Triceps", "Upper Chest"],
+    slug: "side-plank",
+    fileId: "side_plank",
+    category: "Core",
+    cameraView: "Front profile",
+    primaryMuscles: ["Obliques", "Quadratus Lumborum", "Gluteus Medius"],
     answerSummary:
-      "FITAI tracks Overhead Shoulder Press reps through elbow_angle lockout and monitors wrist_symmetry plus spine_sway_angle to prevent excessive lower-back hyperextension.",
+      "FITAI scores Side Plank as a timed hold: timing activates once shoulder-hip-ankle alignment stays straight while guarding against hip sag and torso twist.",
     faqs: [
       {
-        question: "Why does FITAI check spine_sway_angle during Shoulder Press?",
+        question: "When does FITAI start and pause the Side Plank timer?",
         answer:
-          "Leaning backward turns an overhead press into an upper-chest incline and compresses the lumbar spine; FITAI flags excessive backward sway.",
+          "Timing runs only when the body holds a horizontal side-plank posture with straight shoulder-hip-ankle alignment.",
       },
       {
-        question: "What does wrist_symmetry check overhead?",
+        question: "What form faults does FITAI detect during Side Plank?",
         answer:
-          "It compares left and right wrist elevation to alert you if one side presses ahead or stalls.",
+          "The formula engine monitors hip sag below the shoulder-ankle line and shoulder-hip rotational twist.",
       },
       {
-        question: "How does RPE affect next week's pressing load?",
+        question: "How is Side Plank progress logged?",
         answer:
-          "If reported RPE exceeds your target zone, FITAI steps down upcoming volume or load to keep progression sustainable.",
+          "Clean hold seconds accumulate automatically and sync into your workout telemetry at set completion.",
       },
     ],
   },
@@ -283,48 +283,48 @@ const LAB_EXERCISES_META: readonly LabExerciseMeta[] = [
     cameraView: "Side profile",
     primaryMuscles: ["Rectus Abdominis", "Hip Flexors"],
     answerSummary:
-      "FITAI counts Sit-up repetitions using hip_flexion_angle between torso and thigh from a side view while checking ankle_lift so legs stay anchored on the floor.",
+      "FITAI counts Sit-up repetitions using torso incline angle from a side view while checking peak sit-up height and neck alignment.",
     faqs: [
       {
-        question: "What fault does ankle_lift catch during Sit-ups?",
+        question: "What fault does neck alignment catch during Sit-ups?",
         answer:
-          "When feet lift off the ground, hip momentum compensates for core strength; ankle_lift warns when ankle height deviates from floor baseline.",
+          "Pulling the chin forcefully toward the chest strains the cervical spine; FITAI flags excessive ear-shoulder-hip deviation.",
       },
       {
         question: "Which landmarks measure Sit-up range of motion?",
         answer:
-          "Shoulder, hip, and knee keypoints form hip_flexion_angle to track lying start, transition crunch, and top flexion.",
+          "Shoulder and hip keypoints measure torso incline from lying rest through active top flexion.",
       },
       {
         question: "Are timed holds and counted core exercises tracked differently?",
         answer:
-          "Yes. Counted movements like Sit-up use the 3-phase rep state machine, whereas Plank uses an incline-activated timer.",
+          "Yes. Counted movements like Sit-up use the 3-phase rep state machine, whereas Plank uses a timed hold evaluator.",
       },
     ],
   },
   {
-    slug: "triceps-dip",
-    fileId: "triceps_dip",
-    category: "Upper Push",
-    cameraView: "Side profile",
-    primaryMuscles: ["Triceps Brachii", "Anterior Deltoids", "Lower Chest"],
+    slug: "tree-pose",
+    fileId: "tree_pose",
+    category: "Lower Body",
+    cameraView: "Front profile",
+    primaryMuscles: ["Quadriceps", "Gluteus Medius", "Core", "Ankle Stabilizers"],
     answerSummary:
-      "FITAI evaluates Triceps Dip depth via elbow_angle flexion from a side profile while guarding shoulder stress through hips_too_far distance and torso_lean checks.",
+      "FITAI scores Tree Pose as a timed balance hold from a front view, verifying raised-leg knee bend, straight standing leg, and upright torso balance.",
     faqs: [
       {
-        question: "Why does hips_too_far matter on bench or bar Triceps Dips?",
+        question: "How does FITAI verify Tree Pose balance hold?",
         answer:
-          "Letting the hips drift far forward from the hands places excessive anterior shear on the shoulder capsule.",
+          "It checks that one leg bends into Tree Pose while the standing leg stays straight and the torso remains upright.",
       },
       {
-        question: "How does FITAI check Dip depth safely?",
+        question: "Which camera angle is required for Tree Pose?",
         answer:
-          "Elbow angle tracks descent from lockout into the active zone while side-view torso_lean prevents collapsing forward.",
+          "A front profile view is recommended so both legs, hips, and shoulders are visible for balance checks.",
       },
       {
-        question: "Can Triceps Dips be swapped automatically on shoulder soreness?",
+        question: "Does the timer pause if I lose torso alignment?",
         answer:
-          "Yes. Flagging shoulder discomfort triggers Injury Guard to replace aggravating pressing movements.",
+          "Yes, excessive lateral torso lean or dropping the raised leg pauses the hold timer until posture is restored.",
       },
     ],
   },

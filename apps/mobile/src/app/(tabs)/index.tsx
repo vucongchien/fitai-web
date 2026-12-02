@@ -13,6 +13,7 @@ import {
 } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { mobileKeys } from "../../api/query-keys";
 import { optionalResult } from "../../api/read-result";
 import { useAuth, useClients } from "../../auth/provider";
 import { scheduledToday } from "../../home/model";
@@ -38,7 +39,7 @@ export default function TodayScreen() {
   const now = useCurrentMinute();
   const profile = useQuery(profileQuery(clients, sessionKey));
   const plan = useQuery({
-    queryKey: [sessionKey, "active-roadmap", "detail"],
+    queryKey: mobileKeys.roadmapDetail(sessionKey),
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
   });

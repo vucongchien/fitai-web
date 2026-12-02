@@ -1,8 +1,8 @@
 import { Check, ChevronRight, Moon, Play, SkipForward } from "lucide-react";
 import Link from "next/link";
 
-import type { SessionSummary } from "@/features/roadmap/model/roadmap-page.types";
 import { cn } from "@/shared/lib/cn";
+import type { SessionSummary } from "@/shared/roadmap/roadmap-page.types";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface WeekRouteProps {

@@ -83,12 +83,7 @@ export class PushSession {
     return this.serial(async () => {
       const record = await this.store.read();
       if (!record) return;
-      if (record.userId !== userId) {
-        await this.device.unregister();
-        await this.device.clearDisplayed();
-        await this.store.remove();
-        return;
-      }
+      if (record.userId !== userId) return;
       const [remote, native] = await Promise.allSettled([
         api.unregisterDeviceToken({ deviceToken: record.token }, { signal }).then((response) => {
           if (!response.success)
@@ -112,7 +107,6 @@ export class PushSession {
     });
   }
   clearUser(userId: string) {
-    this.paused = true;
     return this.serial(async () => {
       const record = await this.store.read();
       if (!record || record.userId !== userId) return;

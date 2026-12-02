@@ -33,7 +33,7 @@ interface ChallengeLobbyViewProps {
 export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
   const { cancelQueue, resetToIdle, startQueue, state } = useMatchmaking(data.activeMatch);
   const { cameraError, ensureReady, pending } = useDuelCameraGate();
-  const hasOpenInvite = state.errorMessage === "You have an open invite.";
+  const hasOpenInvite = state.phase === "open-invite";
 
   async function handleFindMatch() {
     if (await ensureReady()) void startQueue();
@@ -71,7 +71,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               remainingReadySeconds={state.remainingReadySeconds}
             />
           </div>
-        ) : state.phase === "expired" || state.phase === "error" ? (
+        ) : state.phase === "expired" || state.phase === "error" || hasOpenInvite ? (
           <section
             aria-live="polite"
             className="my-3 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6"

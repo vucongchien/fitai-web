@@ -66,4 +66,3 @@ export type HighPriorityNotificationRequested = Message<"contracts.generic.notif
  */
 export const HighPriorityNotificationRequestedSchema: GenMessage<HighPriorityNotificationRequested> = /*@__PURE__*/
   messageDesc(file_contracts_generic_notification_v1_event_high_priority_notification_requested, 0);
-

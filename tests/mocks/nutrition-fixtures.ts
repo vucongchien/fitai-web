@@ -1,5 +1,5 @@
-import type { DayKey } from "@/shared/api/bff/aggregate/day-key";
 import type { MealLogRow } from "@/shared/api/bff/aggregate/nutrition-daily";
+import type { DayKey } from "@/shared/calendar/day-key";
 
 export const MOCK_TODAY: DayKey = "2026-08-06";
 

@@ -7,20 +7,16 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const app = path.join(root, "apps/mobile");
 const contracts = path.join(root, "src/shared/api/gen");
 const motion = path.join(root, "src/shared/motion");
-const portable = new Set(
-  [
-    "src/shared/lib/taxonomy.ts",
-    "src/shared/api/bff/aggregate/day-key.ts",
-    "src/features/progress/model/body-muscles.ts",
-    "src/features/progress/model/female-muscles.ts",
-    "src/features/profile/model/injury.ts",
-    "src/features/profile/model/profile.types.ts",
-    "src/features/roadmap/model/print-plan-html.ts",
-    "src/features/roadmap/model/roadmap-generation.ts",
-    "src/features/roadmap/model/roadmap-page.mapper.ts",
-    "src/features/roadmap/model/roadmap-page.types.ts",
-  ].map((file) => path.join(root, file)),
-);
+const scope = JSON.parse(fs.readFileSync(path.join(root, "scripts/mobile-scope.json"), "utf8"));
+const isPortable = (file) => {
+  const relative = path.relative(root, file).split(path.sep).join("/");
+  return (
+    relative.startsWith("src/shared/") &&
+    scope.check.some(
+      (pattern) => pattern.startsWith("src/shared/") && path.posix.matchesGlob(relative, pattern),
+    )
+  );
+};
 const require = createRequire(path.join(app, "package.json"));
 const ts = require("typescript");
 const config = ts.readConfigFile(path.join(app, "tsconfig.json"), ts.sys.readFile);
@@ -87,7 +83,7 @@ function visitFile(file) {
             inside(resolved.resolvedFileName, app) ||
             inside(resolved.resolvedFileName, contracts) ||
             inside(resolved.resolvedFileName, motion) ||
-            portable.has(path.normalize(resolved.resolvedFileName))
+            isPortable(resolved.resolvedFileName)
           ) {
             visitFile(resolved.resolvedFileName);
           } else errors.push(`${path.relative(root, file)}: nonportable import ${specifier}`);

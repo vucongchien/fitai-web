@@ -12,7 +12,9 @@ import { formatSecondsClock } from "@/features/solo-match/domain/match-state";
 import { preloadDuelModel } from "@/features/solo-match/model/preload-duel-inference";
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
+import { copyInviteLink } from "@/features/solo-match/ui/copy-invite-link";
 import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation";
+import { invitePath } from "@/shared/auth/solo-invite-redirect";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -64,7 +66,7 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
   );
   const canRetry = Boolean(userId && (confirmedIntent || savedIntent));
   const isOpen = invite !== null && seconds > 0;
-  const destination = `/challenge/invite/${code}`;
+  const destination = invitePath(code);
   const login = `/login?redirect=${encodeURIComponent(destination)}`;
 
   async function handleAccept() {
@@ -82,12 +84,14 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
       }
       const match = await acceptSoloInvite(code);
       if (match.exerciseId) void preloadDuelModel(match.exerciseId).catch(() => undefined);
+      clearAcceptIntent();
       router.push(`/challenge/${match.matchId}`);
     } catch (error) {
       if (ConnectError.from(error).code === Code.Unauthenticated) {
         router.push(login);
         return;
       }
+      if (ConnectError.from(error).code === Code.NotFound) clearAcceptIntent();
       setError(acceptError(error));
     } finally {
       inFlight.current = false;
@@ -95,16 +99,20 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
     }
   }
 
+  function clearAcceptIntent() {
+    setConfirmedIntent(false);
+    try {
+      sessionStorage.removeItem(storageKey);
+    } catch {
+      // The current invitation state remains available.
+    }
+  }
+
   async function copyLink() {
     const url = new URL(destination, window.location.origin).href;
-    try {
-      await navigator.clipboard.writeText(url);
-      setManualCopyUrl("");
-      setCopied(true);
-    } catch {
-      setCopied(false);
-      setManualCopyUrl(url);
-    }
+    const copied = await copyInviteLink(url);
+    setCopied(copied);
+    setManualCopyUrl(copied ? "" : url);
   }
 
   return (

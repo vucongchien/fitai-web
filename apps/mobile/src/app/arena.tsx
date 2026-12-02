@@ -1,17 +1,17 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { MatchStreamEventType } from "@fitai/contracts/contracts/core/solo_match/v1/message/match_message_pb";
 import { useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState } from "react";
-import { Share, Text, View } from "react-native";
+import { Alert, Share, Text, View } from "react-native";
 
 import { optionalResult } from "../api/read-result";
-import { managedStream } from "../api/stream";
 import { useAccountWrite } from "../api/use-account-write";
 import { inviteCode, ownedMatch, shareInviteUrl } from "../arena/model";
+import { watchArena } from "../arena/watch";
 import { useAuth, useClients } from "../auth/provider";
 import { CameraPreflight } from "../camera/preflight";
 import { Action, Body, ErrorMessage, Field, Loading, Screen, styles } from "../ui/primitives";
+import { requireNoActiveWorkout } from "../workout/active-workout-check";
 
 export default function ArenaScreen() {
   const clients = useClients();
@@ -80,41 +80,20 @@ export default function ArenaScreen() {
     setStreaming(true);
     setError("");
     try {
-      if (kind === "queue") {
-        const workout = await clients.workouts.getActiveWorkoutSession(
-          {},
-          { signal: controller.signal },
-        );
-        if (workout.session)
-          throw new Error("Finish your current workout before searching for an opponent.");
-        for await (const event of managedStream(
-          (signal) => clients.arena.joinQueue({}, { signal }),
-          controller.signal,
-        )) {
-          if (controller.signal.aborted) return;
-          setNotice(`${event.message} (${event.elapsedSeconds}s)`);
-          if (event.type === MatchStreamEventType.MATCHED) {
-            open(ownedMatch(event.match, userId).matchId);
-            return;
-          }
-        }
-      } else {
-        for await (const event of managedStream(
-          (signal) => clients.arena.watchInvite({ code: inviteCode(value ?? created) }, { signal }),
-          controller.signal,
-        )) {
-          if (controller.signal.aborted) return;
-          if (event.event.case === "matched") {
-            open(ownedMatch(event.event.value, userId).matchId);
-            return;
-          }
-          if (event.event.case === "closed") {
-            setCreated("");
-            setNotice("This invite is closed.");
-            return;
-          }
-          setNotice("Waiting for your friend to accept…");
-        }
+      const result = await watchArena({
+        clients,
+        target: kind === "queue" ? { kind } : { kind, code: inviteCode(value ?? created) },
+        userId,
+        signal: controller.signal,
+        onNotice: setNotice,
+      });
+      if (controller.signal.aborted) return;
+      if (result.kind === "matched") {
+        setCreated("");
+        open(result.matchId);
+      } else if (result.kind === "closed") {
+        setCreated("");
+        setNotice("This invitation has closed. You can create a new link.");
       }
     } catch (cause) {
       if (!controller.signal.aborted)
@@ -129,6 +108,35 @@ export default function ArenaScreen() {
         void active.refetch();
       }
     }
+  }
+  function createInvite(force = false) {
+    void write.run(
+      async (signal) => {
+        await requireNoActiveWorkout(clients.workouts, "creating an invite", signal);
+        try {
+          return {
+            kind: "created" as const,
+            response: await clients.arena.createInvite({ force }, { signal }),
+          };
+        } catch (cause) {
+          if (!force && ConnectError.from(cause).code === Code.AlreadyExists)
+            return { kind: "replacement" as const };
+          throw cause;
+        }
+      },
+      (result) => {
+        if (result.kind === "replacement") {
+          Alert.alert("Replace the open invitation?", "This closes the previous link.", [
+            { text: "Keep link", style: "cancel" },
+            { text: "Replace link", onPress: () => createInvite(true) },
+          ]);
+          return;
+        }
+        const value = inviteCode(result.response.code);
+        setCreated(value);
+        void watch("invite", value);
+      },
+    );
   }
   return (
     <Screen
@@ -188,24 +196,7 @@ export default function ArenaScreen() {
             disabled={
               !prepared || write.pending || write.uncertain || !!created || !!active.data?.match
             }
-            onPress={() => {
-              void write.run(
-                async (signal) => {
-                  const workout = await clients.workouts.getActiveWorkoutSession({}, { signal });
-                  if (workout.session)
-                    throw new ConnectError(
-                      "Finish your current workout before creating an invite.",
-                      Code.FailedPrecondition,
-                    );
-                  return clients.arena.createInvite({}, { signal });
-                },
-                (response) => {
-                  const value = inviteCode(response.code);
-                  setCreated(value);
-                  void watch("invite", value);
-                },
-              );
-            }}
+            onPress={() => createInvite()}
           />
         </>
       )}

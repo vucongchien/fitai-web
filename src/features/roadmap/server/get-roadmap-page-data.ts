@@ -1,14 +1,13 @@
 import "server-only";
 import { Code, ConnectError, createClient } from "@connectrpc/connect";
 
-import { toRoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
-import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-
-import { adaptRoadmapPageData } from "../model/roadmap-page.mapper";
+import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
+import { adaptRoadmapPageData } from "@/shared/roadmap/roadmap-page.mapper";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 
 const EMPTY_ROADMAP_DATA: RoadmapPageData = {
   activeWeek: 1,

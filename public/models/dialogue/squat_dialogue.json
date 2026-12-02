@@ -1,23 +1,52 @@
 {
+  "schema_version": "2.0",
   "exercise": "squat",
-  "display_name": "Squat",
-  "description": "Kịch bản nhắc lỗi giọng nói cho bài tập Squat",
+  "display_name": {
+    "vi": "Squat không tạ (Bodyweight Squat)",
+    "en": "Bodyweight Squat"
+  },
   "voice_feedbacks": {
-    "torso_lean": {
-      "metric_name": "torso_lean",
-      "description": "Đổ người về phía trước quá mức",
+    "ERR_SQUAT_DEPTH": {
+      "error_code": "ERR_SQUAT_DEPTH",
+      "metric_name": "squat_depth",
+      "description": {
+        "vi": "Squat chưa đủ độ sâu",
+        "en": "Insufficient Squat Depth"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Mở ngực và giữ thẳng lưng hơn khi hạ trọng tâm!",
-              "url": ""
+              "vi": {
+                "text": "Squat hơi nông, đùi chưa song song sàn. Hãy hạ hông sâu thêm một chút.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your squat is slightly high. Lower your hips a bit deeper until thighs are parallel.",
+                "url": ""
+              }
             },
             "strict": {
-              "text": "Thẳng lưng lên! Đừng cúi gập người về phía trước!",
-              "url": ""
+              "vi": {
+                "text": "Xuống sâu thêm nữa! Đùi phải song song mặt sàn!",
+                "url": ""
+              },
+              "en": {
+                "text": "Go deeper! Break parallel—no half squats!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hạ hông sâu thêm một chút nữa để cơ đùi và mông làm việc hiệu quả hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try sitting your hips just a bit lower until your thighs are parallel to the floor.",
+                "url": ""
+              }
             }
           }
         },
@@ -26,24 +55,244 @@
           "status": "Danger",
           "styles": {
             "normal": {
-              "text": "Cảnh báo! Lưng đổ quá sâu về trước, hãy đẩy ngực lên ngay!",
-              "url": ""
+              "vi": {
+                "text": "Squat quá nông, không đạt độ sâu tiêu chuẩn để tính rep. Hãy hạ thấp hông sâu hơn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your squat is way too shallow to count. Drop your hips much lower.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Quá nông, không tính rep! Hạ sâu mông xuống ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too high—rep doesn't count! Drop your hips down!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Mình đang xuống hơi nông quá rồi, bạn hạ chậm và sâu hơn một chút ở nhịp sau nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "That was a little too shallow—try sitting deeper on your next rep.",
+                "url": ""
+              }
             }
           }
         }
       }
     },
-    "knee_over_toe": {
-      "metric_name": "knee_over_toe",
-      "description": "Đầu gối nhô quá xa cổ chân",
+    "ERR_TORSO_FORWARD_LEAN": {
+      "error_code": "ERR_TORSO_FORWARD_LEAN",
+      "metric_name": "torso_forward_lean",
+      "description": {
+        "vi": "Thân trên đổ gập về phía trước quá mức khi Squat",
+        "en": "Excessive Forward Trunk Lean in Squat"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Đẩy hông ra sau nhiều hơn, đừng dồn hết lực về mũi chân!",
-              "url": ""
+              "vi": {
+                "text": "Thân trên bắt đầu hơi đổ về trước. Hãy mở ngực và giữ lưng song song với cẳng chân.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is starting to lean forward. Keep your chest up and torso parallel to your shins.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Ưỡn ngực thẳng lưng lên! Đừng cúi gập người về trước!",
+                "url": ""
+              },
+              "en": {
+                "text": "Chest up! Stop folding forward as you squat!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn mở nhẹ ngực và nhìn thẳng về trước để giữ lưng thẳng đẹp nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Keep your chest proud and eyes forward to maintain a nice upright torso.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân trên đổ gập quá nhiều về phía trước, tăng nguy cơ chấn thương lưng dưới. Hãy nâng ngực lên ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Excessive forward lean detected, risking lower back strain. Lift your chest immediately.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Đổ lưng quá sâu rồi! Kéo ngực dựng thẳng lưng lên ngay kẻo đau thắt lưng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much forward fold! Chest up right now before you strain your lower back!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Lưng đang đổ hơi sâu về trước rồi, bạn nâng nhẹ ngực lên và siết bụng khi xuống nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "You're leaning a bit too far forward—lift your chest and brace your core as you descend.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_KNEE_VALGUS_RATIO": {
+      "error_code": "ERR_KNEE_VALGUS_RATIO",
+      "metric_name": "knee_valgus_ratio",
+      "description": {
+        "vi": "Đầu gối bị chụm sụp vào trong (Knee Valgus)",
+        "en": "Knee Valgus Collapse (Knees Caving In)"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hai đầu gối bắt đầu hơi chụm vào trong. Hãy chủ động đẩy đầu gối mở ra theo hướng mũi chân.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your knees are starting to cave in slightly. Actively push your knees out over your toes.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Mở rộng hai đầu gối ra! Đừng để gối chụm vào trong!",
+                "url": ""
+              },
+              "en": {
+                "text": "Push your knees out! Don't let them cave inward!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đẩy nhẹ hai đầu gối hướng theo mũi chân để khớp gối vững vàng hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Gently press your knees outward in line with your toes for better stability.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hai đầu gối sụp mạnh vào trong, gây áp lực nguy hiểm lên dây chằng gối. Hãy đẩy mở gối ra ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Severe knee valgus collapse detected, stressing your ACL. Push both knees outward immediately.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Gối sụp vào trong quá nguy hiểm! Mở mạnh hai gối ra ngay lập tức!",
+                "url": ""
+              },
+              "en": {
+                "text": "Dangerous knee collapse! Drive your knees out right now to protect your ACL!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Hai đầu gối đang chụm vào trong hơi nhiều, bạn mở rộng gối theo hướng mũi chân ngay nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your knees are caving inward quite a bit—push them out over your toes to stay safe.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_STANDING_UPRIGHT": {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "metric_name": "standing_upright",
+      "description": {
+        "vi": "Tiền điều kiện: Cơ thể phải ở tư thế đứng thẳng",
+        "en": "Prerequisite: Body must be standing upright"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
+                "url": ""
+              },
+              "en": {
+                "text": "This exercise requires standing upright. Please stand up in frame before starting.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stand straight up now! Get into a proper standing stance first!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please stand upright and center yourself in the frame so we can begin.",
+                "url": ""
+              }
             }
           }
         }

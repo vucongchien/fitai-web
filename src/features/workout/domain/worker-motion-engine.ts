@@ -9,18 +9,19 @@ import type {
 } from "@/features/workout/domain/motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
 import type { InferenceRequest } from "@/features/workout/model/inference-protocol";
-import type { MotionSpec } from "@/features/workout/model/live-session.types";
+import {
+  createInferenceWorker,
+  INFERENCE_WASM_PATH,
+  supportsInferenceWorker,
+} from "@/features/workout/model/inference-worker";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+} from "@/features/workout/model/live-session.types";
 
-const WASM_PATHS = "/ort/";
+export { supportsInferenceWorker } from "@/features/workout/model/inference-worker";
 const TELEMETRY_TIMEOUT_MS = 2000;
-
-export function supportsInferenceWorker(): boolean {
-  return (
-    typeof Worker !== "undefined" &&
-    typeof OffscreenCanvas !== "undefined" &&
-    typeof createImageBitmap === "function"
-  );
-}
 
 let sharedWorker: Worker | null = null;
 let sharedWorkerInitKey = "";
@@ -28,10 +29,7 @@ let sharedWorkerInitPromise: Promise<void> | null = null;
 
 function getOrCreateSharedWorker(): Worker {
   if (!sharedWorker) {
-    sharedWorker = new Worker(
-      new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
-      { name: "fitai-inference", type: "module" },
-    );
+    sharedWorker = createInferenceWorker("fitai-inference");
   }
   return sharedWorker;
 }
@@ -42,6 +40,8 @@ export class WorkerMotionEngine implements MotionEngine {
   private worker: Worker | null = null;
   private video: HTMLVideoElement | null = null;
   private spec: MotionSpec | null = null;
+  private lang: AppLocale = "vi";
+  private style: CoachingStyle = "normal";
   private onEvent: MotionEventHandler | null = null;
   private disposed = false;
 
@@ -69,11 +69,13 @@ export class WorkerMotionEngine implements MotionEngine {
 
     this.video = context.video;
     this.spec = effectiveSpec;
+    this.lang = context.lang ?? "vi";
+    this.style = context.style ?? "normal";
     this.disposed = false;
     const worker = getOrCreateSharedWorker();
     this.worker = worker;
 
-    const initKey = `${effectiveSpec.onnxPoseUrl}:${WASM_PATHS}`;
+    const initKey = `${effectiveSpec.onnxPoseUrl}:${INFERENCE_WASM_PATH}`;
     if (sharedWorkerInitKey !== initKey) {
       if (sharedWorkerInitPromise) {
         await sharedWorkerInitPromise.catch(() => {});
@@ -107,7 +109,13 @@ export class WorkerMotionEngine implements MotionEngine {
 
           worker.addEventListener("message", onMessage);
           worker.addEventListener("error", onError);
-          this.send({ spec: effectiveSpec, type: "init", wasmPaths: WASM_PATHS });
+          this.send({
+            lang: this.lang,
+            spec: effectiveSpec,
+            style: this.style,
+            type: "init",
+            wasmPaths: INFERENCE_WASM_PATH,
+          });
         });
         await sharedWorkerInitPromise;
       }
@@ -137,8 +145,26 @@ export class WorkerMotionEngine implements MotionEngine {
       return;
     }
     this.onEvent = onEvent;
-    this.send({ mode: "set", spec: this.spec, type: "mode" });
+    this.send({
+      lang: this.lang,
+      mode: "set",
+      spec: this.spec,
+      style: this.style,
+      type: "mode",
+    });
     this.startLoop();
+  }
+
+  updateConfig(config: { lang?: AppLocale; style?: CoachingStyle }): void {
+    if (config.lang) {
+      this.lang = config.lang;
+    }
+    if (config.style) {
+      this.style = config.style;
+    }
+    if (!this.disposed && this.worker) {
+      this.send({ lang: this.lang, style: this.style, type: "config" });
+    }
   }
 
   async stopSet(): Promise<SetTelemetry> {

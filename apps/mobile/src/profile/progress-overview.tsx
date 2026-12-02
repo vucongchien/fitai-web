@@ -1,6 +1,14 @@
 import { SessionPlanStatus } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
 import type { WorkoutSessionSummary } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import type { PeriodicMetric } from "@fitai/contracts/contracts/supporting/profile/v1/message/profile_messages_pb";
+import { dayKeyFromCalendarDate } from "@fitai/shared/calendar/day-key";
+import { muscleGroupLabel } from "@fitai/shared/exercise/taxonomy";
+import {
+  resolveGoalMuscleIds,
+  resolveZoneForMuscleId,
+  ZONE_COLORS,
+} from "@fitai/shared/progress/body-muscles";
+import { FEMALE_BACK_MUSCLES, FEMALE_FRONT_MUSCLES } from "@fitai/shared/progress/female-muscles";
 import { useQuery } from "@tanstack/react-query";
 import { BACK_MUSCLES, FRONT_MUSCLES, type MuscleId } from "body-muscles";
 import { Image } from "expo-image";
@@ -8,17 +16,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Line, Path, Polyline } from "react-native-svg";
 
-import {
-  resolveGoalMuscleIds,
-  resolveZoneForMuscleId,
-  ZONE_COLORS,
-} from "../../../../src/features/progress/model/body-muscles";
-import {
-  FEMALE_BACK_MUSCLES,
-  FEMALE_FRONT_MUSCLES,
-} from "../../../../src/features/progress/model/female-muscles";
-import { dayKeyFromCalendarDate } from "../../../../src/shared/api/bff/aggregate/day-key";
-import { muscleGroupLabel } from "../../../../src/shared/lib/taxonomy";
+import { mobileKeys } from "../api/query-keys";
 import { optionalResult } from "../api/read-result";
 import { useAuth, useClients } from "../auth/provider";
 import { recentDays } from "../nutrition/model";
@@ -42,7 +40,7 @@ export function TrainingOverview({
   const from = days.at(-7)?.day ?? today;
   const profile = useQuery(profileQuery(clients, sessionKey));
   const roadmap = useQuery({
-    queryKey: [sessionKey, "active-roadmap", "detail"],
+    queryKey: mobileKeys.roadmapDetail(sessionKey),
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
   });

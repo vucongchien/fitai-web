@@ -22,18 +22,18 @@ import {
   JointRegion,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { browserTimeZone } from "@/shared/lib/browser-timezone";
-import { cn } from "@/shared/lib/cn";
 import {
   EQUIPMENT_OPTIONS,
   injurySeverityLabel,
   MUSCLE_GROUP_OPTIONS,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
+import { browserTimeZone } from "@/shared/lib/browser-timezone";
+import { cn } from "@/shared/lib/cn";
+import type { InjuryDraft } from "@/shared/profile/injury";
+import { describeInjury, EMPTY_INJURY_DRAFT } from "@/shared/profile/injury";
+import type { InjuryItem, ProfileViewModel } from "@/shared/profile/profile.types";
 
-import type { InjuryDraft } from "../model/injury";
-import { describeInjury, EMPTY_INJURY_DRAFT } from "../model/injury";
 import { calculateBMI } from "../model/profile.mapper";
-import type { InjuryItem, ProfileViewModel } from "../model/profile.types";
 import {
   recoverInjuryServerAction,
   reportInjuryServerAction,

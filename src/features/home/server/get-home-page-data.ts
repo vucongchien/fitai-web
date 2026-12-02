@@ -23,10 +23,7 @@ import {
   cleanMealDisplayName,
   normalizeTodayMenu,
 } from "@/features/nutrition/model/meal-detail.mapper";
-import type { ProfileViewModel } from "@/features/profile/model/profile.types";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
-import { toRoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
-import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows, toMealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import {
   SessionKind,
@@ -43,7 +40,10 @@ import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/lib/taxonomy";
+import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
+import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 // Home waits at most this long for today's menu: a cache miss makes the backend generate it

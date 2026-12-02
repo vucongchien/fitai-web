@@ -46,7 +46,7 @@ function MealDetail({ type }: { type: MealType }) {
   if (entry?.day === day)
     return (
       <Screen key="entry" title={`Log ${name.toLowerCase()}`}>
-        <LogMeal option={entry.option} type={type} />
+        <LogMeal day={day} option={entry.option} type={type} />
         <Action
           title={`Back to ${name.toLowerCase()}`}
           variant="secondary"

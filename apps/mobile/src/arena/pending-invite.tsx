@@ -1,30 +1,34 @@
-import { useLinkingURL } from "expo-linking";
+import { addEventListener, getLinkingURL } from "expo-linking";
 import { router } from "expo-router";
-import * as SecureStore from "expo-secure-store";
-import { useEffect } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { useAuth } from "../auth/provider";
-import { inviteCode, pendingInviteCode } from "./model";
+import { pendingInviteCode } from "./model";
 
-const key = "fitai.pending-invite.v1";
 export function PendingInvite() {
-  const url = useLinkingURL();
-  const { status } = useAuth();
+  const { status, userId, accountSignal } = useAuth();
+  const [pending, setPending] = useState<{ code: string; owner?: AbortSignal }>();
+  const initialRead = useRef(false);
+  const consumed = useRef<typeof pending>(undefined);
+  const receive = useEffectEvent((url: string | null) => {
+    const code = pendingInviteCode(url, process.env.EXPO_PUBLIC_ASSET_URL);
+    if (code) setPending({ code, owner: status === "signed-in" ? accountSignal : undefined });
+  });
+
   useEffect(() => {
-    const controller = new AbortController();
-    async function restore() {
-      const code = pendingInviteCode(url, process.env.EXPO_PUBLIC_ASSET_URL);
-      if (code) await SecureStore.setItemAsync(key, code);
-      if (status !== "signed-in" || controller.signal.aborted) return;
-      const saved = await SecureStore.getItemAsync(key);
-      if (!saved || controller.signal.aborted) return;
-      const valid = inviteCode(saved);
-      await SecureStore.deleteItemAsync(key);
-      if (!controller.signal.aborted)
-        router.navigate({ pathname: "/invite/[code]", params: { code: valid } });
+    const subscription = addEventListener("url", ({ url }) => receive(url));
+    if (!initialRead.current) {
+      initialRead.current = true;
+      receive(getLinkingURL());
     }
-    void restore().catch(() => undefined);
-    return () => controller.abort();
-  }, [url, status]);
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
+    if (!pending || consumed.current === pending || status !== "signed-in" || !userId) return;
+    consumed.current = pending;
+    if (pending.owner && (pending.owner.aborted || pending.owner !== accountSignal)) return;
+    router.navigate({ pathname: "/invite/[code]", params: { code: pending.code } });
+  }, [accountSignal, pending, status, userId]);
   return null;
 }

@@ -2,13 +2,14 @@ import {
   RoadmapPhase,
   SessionPlanStatus,
 } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
+import { adaptRoadmapPageData } from "@fitai/shared/roadmap/roadmap-page.mapper";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { CalendarRange, ChevronDown, ChevronUp, Dumbbell } from "lucide-react-native";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { adaptRoadmapPageData } from "../../../../../src/features/roadmap/model/roadmap-page.mapper";
+import { mobileKeys } from "../../api/query-keys";
 import { optionalResult } from "../../api/read-result";
 import { useAuth, useClients } from "../../auth/provider";
 import { Prescription } from "../../profile/prescription";
@@ -31,7 +32,7 @@ export default function RoadmapScreen() {
   const { sessionKey } = useAuth();
   const [expanded, setExpanded] = useState<string>();
   const plan = useQuery({
-    queryKey: [sessionKey, "active-roadmap", "detail"],
+    queryKey: mobileKeys.roadmapDetail(sessionKey),
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
   });

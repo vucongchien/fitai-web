@@ -104,6 +104,7 @@ async function fillMeal() {
 }
 beforeEach(() => {
   vi.resetAllMocks();
+  mocks.readDraft.mockResolvedValue(undefined);
   mocks.writeDraft.mockResolvedValue(undefined);
   mocks.removeDraft.mockResolvedValue(undefined);
   mocks.rejectDraft.mockResolvedValue(undefined);
@@ -116,7 +117,7 @@ describe("mobile non-idempotent entries", () => {
     mocks.log.mockResolvedValue(
       create(LogMealResponseSchema, { success: true, mealLogId: "meal-1" }),
     );
-    const invalidate = mount(<LogMeal />);
+    const invalidate = mount(<LogMeal day="2026-12-03" />);
     await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByText(/Meal saved/);
@@ -130,7 +131,7 @@ describe("mobile non-idempotent entries", () => {
   });
   it("locks an ambiguous meal write and opens history without replaying it", async () => {
     mocks.log.mockRejectedValue(new ConnectError("lost reply", Code.DeadlineExceeded));
-    mount(<LogMeal />);
+    mount(<LogMeal day="2026-12-03" />);
     await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByRole("alert");
@@ -141,7 +142,7 @@ describe("mobile non-idempotent entries", () => {
   });
   it("does not invent success when the server omits the meal ID", async () => {
     mocks.log.mockResolvedValue(create(LogMealResponseSchema, { success: true }));
-    mount(<LogMeal />);
+    mount(<LogMeal day="2026-12-03" />);
     await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByRole("alert");
@@ -150,7 +151,7 @@ describe("mobile non-idempotent entries", () => {
   });
   it("allows correction after a definite rejection", async () => {
     mocks.log.mockRejectedValue(new ConnectError("invalid portion", Code.InvalidArgument));
-    mount(<LogMeal />);
+    mount(<LogMeal day="2026-12-03" />);
     await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     await screen.findByText("invalid portion");
@@ -162,7 +163,7 @@ describe("mobile non-idempotent entries", () => {
     mocks.signal = controller.signal;
     const reply = Promise.withResolvers<ReturnType<typeof create<typeof LogMealResponseSchema>>>();
     mocks.log.mockReturnValue(reply.promise);
-    const invalidate = mount(<LogMeal />);
+    const invalidate = mount(<LogMeal day="2026-12-03" />);
     await fillMeal();
     fireEvent.click(screen.getByText("Save meal"));
     fireEvent.click(screen.getByText("Saving meal…"));
@@ -223,7 +224,7 @@ it("restores an uncertain meal after remount and never resends it", async () => 
     },
     state: "uncertain",
   });
-  mount(<LogMeal />);
+  mount(<LogMeal day="2026-12-03" />);
   await waitFor(() => expect(screen.getByLabelText("Meal name")).toHaveValue("Earlier meal"));
   expect(screen.getByText("Save meal")).toBeDisabled();
   expect(screen.getByText("Check meal history")).toBeEnabled();

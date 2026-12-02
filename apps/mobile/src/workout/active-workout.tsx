@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 
+import { mobileKeys } from "../api/query-keys";
 import { useAuth, useClients } from "../auth/provider";
 import { Action, ErrorMessage, Loading } from "../ui/primitives";
 
@@ -8,7 +9,7 @@ export function ActiveWorkout() {
   const clients = useClients();
   const { sessionKey } = useAuth();
   const active = useQuery({
-    queryKey: [sessionKey, "active-workout"],
+    queryKey: mobileKeys.activeWorkout(sessionKey),
     queryFn: ({ signal }) => clients.workouts.getActiveWorkoutSession({}, { signal }),
     staleTime: 0,
   });

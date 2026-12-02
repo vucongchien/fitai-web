@@ -8,6 +8,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert, Text, View } from "react-native";
 
+import { mobileKeys } from "../api/query-keys";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
 import { Choice, Choices } from "../ui/choice";
@@ -42,7 +43,7 @@ export function Injuries({ onReloaded }: { onReloaded(): void }) {
   const [error, setError] = useState("");
   function saved(response: Awaited<ReturnType<typeof read>>) {
     cache.setQueryData(key, response);
-    void cache.invalidateQueries({ queryKey: [sessionKey, "profile"] });
+    void cache.invalidateQueries({ queryKey: mobileKeys.profile(sessionKey) });
     void cache.invalidateQueries({ queryKey: [sessionKey, "generation"] });
     setMessage("Your injury history has been updated.");
     setNotes("");

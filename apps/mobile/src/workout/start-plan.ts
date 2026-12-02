@@ -24,6 +24,7 @@ export async function startPlan(input: {
   userId: string;
   planId: string;
   signal: AbortSignal;
+  allowRetry?: boolean;
 }): Promise<
   | { kind: "ready"; session: GetWorkoutSessionDetailResponse }
   | { kind: "other-running"; session: ActiveWorkoutSession }
@@ -63,7 +64,8 @@ export async function startPlan(input: {
     !plan ||
     plan.sessionPlanId !== planId ||
     plan.userId !== userId ||
-    plan.status !== SessionPlanStatus.PENDING
+    (plan.status !== SessionPlanStatus.PENDING &&
+      !(input.allowRetry && plan.status === SessionPlanStatus.ABORTED))
   )
     throw new ConnectError(
       "This session plan is no longer available to start. Reload your plan.",

@@ -21,7 +21,7 @@ export function useDuelCameraGate() {
         setCameraError(DUEL_CAMERA_HELP[result.reason]);
         return false;
       }
-      await preloadDuelRuntime();
+      void preloadDuelRuntime().catch(() => undefined);
       return true;
     } catch {
       setCameraError("The camera tools couldn’t load. Check your connection and try again.");

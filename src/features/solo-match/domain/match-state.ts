@@ -64,7 +64,11 @@ export function normalizeParticipantResult(raw: string): SoloParticipantResult {
   }
 }
 
-export function mapProtoMatchToSummary(view: SoloMatchView): SoloMatchSummary {
+export function mapProtoMatchToSummary(
+  view: SoloMatchView,
+  serverNowMs?: number,
+): SoloMatchSummary {
+  const readyDeadlineIso = timestampToIso(view.readyDeadline);
   const participants: SoloParticipant[] = (view.participants ?? []).map((p) => ({
     avatarUrl: p.user?.avatarUrl ?? "",
     displayName: p.user?.displayName || "Challenger",
@@ -84,7 +88,11 @@ export function mapProtoMatchToSummary(view: SoloMatchView): SoloMatchSummary {
     isDraw: Boolean(view.isDraw),
     matchId: view.matchId ?? "",
     participants,
-    readyDeadlineIso: timestampToIso(view.readyDeadline),
+    readyDeadlineIso,
+    readyWindowMs:
+      readyDeadlineIso && serverNowMs !== undefined
+        ? Math.max(0, Date.parse(readyDeadlineIso) - serverNowMs)
+        : undefined,
     startedAtIso: timestampToIso(view.startedAt),
     status: normalizeMatchStatus(view.status ?? "PENDING_READY"),
     timeoutAtIso: timestampToIso(view.timeoutAt),
@@ -263,6 +271,7 @@ export type MatchmakingAction =
   | { message?: string; type: "STREAM_CANCELLED" }
   | { message?: string; type: "STREAM_TIMEOUT" }
   | { errorMessage: string; type: "STREAM_ERROR" }
+  | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
   | { type: "RESET_TO_IDLE" };
@@ -438,6 +447,8 @@ export function reduceMatchmakingState(
       };
     }
 
+    case "OPEN_INVITE":
+      return { ...state, phase: "open-invite", errorMessage: "You have an open invite." };
     case "STREAM_ERROR": {
       return {
         ...state,

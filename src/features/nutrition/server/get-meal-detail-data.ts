@@ -4,12 +4,12 @@ import { createClient } from "@connectrpc/connect";
 import { adaptMealDetailPageData } from "@/features/nutrition/model/meal-detail.mapper";
 import type { DailyMenuRows } from "@/features/nutrition/model/meal-detail.mapper";
 import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
-import { dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
 
 const EMPTY_DAILY_MENU: DailyMenuRows = {
   breakfast: [],

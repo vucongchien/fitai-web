@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { Text, View } from "react-native";
 
+import { useAccountWrite } from "../../api/use-account-write";
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
 import { prescribedExercises } from "../../workout/prescription";
@@ -15,11 +16,13 @@ import {
   volumeComparison,
 } from "../../workout/session-result";
 import { ShareWorkout } from "../../workout/share-form";
+import { startPlan } from "../../workout/start-plan";
 
 export default function SummaryScreen() {
   const { sessionId, pain } = useLocalSearchParams<{ sessionId: string; pain?: string }>();
   const { sessionKey, userId } = useAuth();
   const clients = useClients();
+  const retryWrite = useAccountWrite();
   const result = useQuery({
     queryKey: [sessionKey, "workout-result", sessionId],
     queryFn: async ({ signal }) => {
@@ -134,6 +137,37 @@ export default function SummaryScreen() {
                 router.replace({ pathname: "/session/[sessionId]", params: { sessionId } })
               }
             />
+          ) : null}
+          {detail.retryAllowed && planId && userId ? (
+            <>
+              <Action
+                title={retryWrite.pending ? "Starting…" : "Train again"}
+                disabled={retryWrite.locked}
+                onPress={() => {
+                  void retryWrite.run(
+                    async (signal) => {
+                      if (!signal) throw new Error("Sign in to start this workout.");
+                      return startPlan({ clients, userId, planId, signal, allowRetry: true });
+                    },
+                    (started) => {
+                      const id = started.session.sessionId;
+                      router.replace({
+                        pathname: "/session/[sessionId]",
+                        params: { sessionId: id },
+                      });
+                    },
+                  );
+                }}
+              />
+              {retryWrite.error ? <ErrorMessage>{retryWrite.error}</ErrorMessage> : null}
+              {retryWrite.uncertain ? (
+                <Action
+                  title="Check active workout"
+                  variant="secondary"
+                  onPress={() => router.replace("/")}
+                />
+              ) : null}
+            </>
           ) : null}
           <Body>
             {detail.totalSets} sets · {detail.totalVolume.toFixed(1)} kg total volume

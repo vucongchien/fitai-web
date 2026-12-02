@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 
+import { mobileKeys } from "../api/query-keys";
 import { optionalResult } from "../api/read-result";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
@@ -17,7 +18,7 @@ export default function ScheduleScreen() {
   const [reason, setReason] = useState("");
   const [sent, setSent] = useState(false);
   const plan = useQuery({
-    queryKey: [sessionKey, "active-roadmap", "detail"],
+    queryKey: mobileKeys.roadmapDetail(sessionKey),
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
   });
@@ -36,7 +37,7 @@ export default function ScheduleScreen() {
       },
       () => {
         setSent(true);
-        void cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
+        void cache.invalidateQueries({ queryKey: mobileKeys.activeRoadmap(sessionKey) });
         void cache.invalidateQueries({ queryKey: [sessionKey, "session-plan"] });
       },
     );

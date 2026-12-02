@@ -6,6 +6,7 @@ import { Sparkles } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { mobileKeys } from "../api/query-keys";
 import { optionalResult } from "../api/read-result";
 import { useAuth, useClients } from "../auth/provider";
 import { Action, Body, colors, ErrorMessage, Loading, styles } from "../ui/primitives";
@@ -26,14 +27,14 @@ export function CoachStatus() {
         clients.coaching.getRoadmapGeneration({}, { signal }),
       );
       if (!signal.aborted && result?.generation?.status === RoadmapGenerationStatus.SUCCEEDED)
-        await cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
+        await cache.invalidateQueries({ queryKey: mobileKeys.activeRoadmap(sessionKey) });
       return result;
     },
     refetchInterval: (query) => (running(query.state.data?.generation?.status) ? 3_000 : false),
   });
   const current = generation.data?.generation;
   const roadmap = useQuery({
-    queryKey: [sessionKey, "active-roadmap", "detail"],
+    queryKey: mobileKeys.roadmapDetail(sessionKey),
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
     refetchInterval: running(current?.status) ? 3_000 : false,
@@ -44,7 +45,7 @@ export function CoachStatus() {
 
   function refresh() {
     void cache.invalidateQueries({ queryKey: [sessionKey, "generation"] });
-    void cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
+    void cache.invalidateQueries({ queryKey: mobileKeys.activeRoadmap(sessionKey) });
   }
 
   async function changePlan(action: "start" | "cancel") {

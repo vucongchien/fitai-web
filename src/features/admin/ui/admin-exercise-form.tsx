@@ -28,7 +28,7 @@ import type {
   ExerciseMechanic,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import type { EnumOption } from "@/shared/lib/taxonomy";
+import type { EnumOption } from "@/shared/exercise/taxonomy";
 import {
   CATEGORY_OPTIONS,
   EQUIPMENT_OPTIONS,
@@ -36,7 +36,7 @@ import {
   LEVEL_OPTIONS,
   MECHANIC_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 import { toast } from "@/shared/ui/toast";
 
 const FIELD_CLASS =

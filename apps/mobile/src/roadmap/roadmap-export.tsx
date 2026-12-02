@@ -1,12 +1,12 @@
 import type { Roadmap } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
-import { useRef, useState } from "react";
-
 import {
   buildRoadmapPrintHtml,
   DEFAULT_ROADMAP_PRINT_OPTIONS,
   type RoadmapPrintOptions,
-} from "../../../../src/features/roadmap/model/print-plan-html";
-import { adaptRoadmapPageData } from "../../../../src/features/roadmap/model/roadmap-page.mapper";
+} from "@fitai/shared/roadmap/print-plan-html";
+import { adaptRoadmapPageData } from "@fitai/shared/roadmap/roadmap-page.mapper";
+import { useRef, useState } from "react";
+
 import { useAuth } from "../auth/provider";
 import { Choice, Choices } from "../ui/choice";
 import { Action, ErrorMessage } from "../ui/primitives";

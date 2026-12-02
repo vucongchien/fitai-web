@@ -1,18 +1,18 @@
 // Normalizes motion specification asset URLs and canonical exercise slugs
 
 export const CANONICAL_EXERCISE_SLUGS = [
-  "push_up",
-  "squat",
-  "plank",
-  "lunge",
-  "bicep_curl",
-  "shoulder_press",
-  "bench_press",
-  "deadlift",
-  "pull_up",
-  "sit_up",
-  "triceps_dip",
+  "chair_dips",
+  "glute_bridge",
+  "jumping_jacks",
   "lateral_raise",
+  "leg_raise",
+  "lunge",
+  "plank",
+  "push_up",
+  "side_plank",
+  "sit_up",
+  "squat",
+  "tree_pose",
 ] as const;
 
 export type CanonicalExerciseSlug = (typeof CANONICAL_EXERCISE_SLUGS)[number];
@@ -22,44 +22,38 @@ const CANONICAL_SLUG_SET = new Set<string>(CANONICAL_EXERCISE_SLUGS);
 const EXERCISE_NAME_TO_SLUG: Record<string, CanonicalExerciseSlug> = {
   "3/4 sit-up": "sit_up",
   "barbell / bodyweight squat": "squat",
-  "barbell bench press": "bench_press",
-  "barbell deadlift": "deadlift",
   "barbell full squat": "squat",
   "barbell lunge": "lunge",
-  "bench press": "bench_press",
-  "bicep curl": "bicep_curl",
-  "biceps curl": "bicep_curl",
-  "cable shoulder press": "shoulder_press",
-  deadlift: "deadlift",
-  "dumbbell bicep curl": "bicep_curl",
-  "dumbbell biceps curl": "bicep_curl",
+  "bodyweight squat": "squat",
+  "chair dip": "chair_dips",
+  "chair dips": "chair_dips",
   "dumbbell lateral raise": "lateral_raise",
   "dumbbell lunge": "lunge",
-  "dumbbell seated shoulder press": "shoulder_press",
   "forearm plank": "plank",
   "forward lunge": "lunge",
   "front plank": "plank",
   "front plank with twist": "plank",
+  "glute bridge": "glute_bridge",
+  "jumping jack": "jumping_jacks",
+  "jumping jacks": "jumping_jacks",
   "lateral raise": "lateral_raise",
+  "leg raise": "leg_raise",
+  "leg raises": "leg_raise",
   lunge: "lunge",
-  "overhead shoulder press": "shoulder_press",
   plank: "plank",
-  "pull up": "pull_up",
-  "pull-up": "pull_up",
-  pullup: "pull_up",
   "push up": "push_up",
   "push-up": "push_up",
   pushup: "push_up",
-  "romanian deadlift": "deadlift",
-  "shoulder press": "shoulder_press",
+  "side plank": "side_plank",
   "sit up": "sit_up",
   "sit-up": "sit_up",
   situp: "sit_up",
   squat: "squat",
-  "tricep dip": "triceps_dip",
-  "tricep dips": "triceps_dip",
-  "triceps dip": "triceps_dip",
-  "triceps dips": "triceps_dip",
+  "tree pose": "tree_pose",
+  "tricep dip": "chair_dips",
+  "tricep dips": "chair_dips",
+  "triceps dip": "chair_dips",
+  "triceps dips": "chair_dips",
   "weighted front plank": "plank",
   "weighted squat": "squat",
 };
@@ -163,6 +157,11 @@ export function isTimedExerciseSlug(
 ): boolean {
   const slug = resolveCanonicalExerciseSlug(exerciseId, exerciseName, rulesUrl).toLowerCase();
   return (
-    slug === "plank" || slug.includes("plank") || slug.includes("hold") || slug.includes("wall_sit")
+    slug === "plank" ||
+    slug === "side_plank" ||
+    slug === "tree_pose" ||
+    slug.includes("plank") ||
+    slug.includes("hold") ||
+    slug.includes("wall_sit")
   );
 }

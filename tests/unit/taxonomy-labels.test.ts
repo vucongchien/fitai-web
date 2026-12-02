@@ -24,7 +24,7 @@ import {
   parseEquipmentCode,
   parseLevelCode,
   parseMuscleGroupCode,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 
 describe("taxonomy label map", () => {
   it("derives every option from the generated enums and skips UNSPECIFIED", () => {

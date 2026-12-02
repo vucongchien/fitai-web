@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 
+import { mobileKeys } from "../../api/query-keys";
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen } from "../../ui/primitives";
 import { ExerciseMedia } from "../../workout/exercise-media";
@@ -29,7 +30,7 @@ export default function ExerciseScreen() {
     queryFn: ({ signal }) => clients.exercises.getExercise({ id: exerciseId }, { signal }),
   });
   const active = useQuery({
-    queryKey: [sessionKey, "active-workout"],
+    queryKey: mobileKeys.activeWorkout(sessionKey),
     queryFn: ({ signal }) => clients.workouts.getActiveWorkoutSession({}, { signal }),
     staleTime: 0,
   });

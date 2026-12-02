@@ -1,9 +1,9 @@
-import type { InjuryInputInit } from "@/features/profile/model/injury";
-import { toInjuryInput } from "@/features/profile/model/injury";
 import type {
   Equipment,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import type { InjuryInputInit } from "@/shared/profile/injury";
+import { toInjuryInput } from "@/shared/profile/injury";
 
 import type { OnboardingFormValues, OnboardingValues } from "./onboarding-schema";
 import type { PreferredWorkoutTimesMap } from "./workout-times-normalizer";

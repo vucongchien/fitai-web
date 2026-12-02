@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
+import { fetchMatchByIdClient } from "@/features/solo-match/api/solo-match-client";
 import {
   advanceComboState,
   createInitialComboState,
@@ -11,11 +12,25 @@ import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/doma
 import { SoloRefereeClient } from "@/features/solo-match/domain/solo-referee-client";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
+import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
-import { supportsInferenceWorker } from "@/features/workout/domain/worker-motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
-import type { MotionSpec } from "@/features/workout/model/live-session.types";
+import {
+  createInferenceWorker,
+  INFERENCE_WASM_PATH,
+  supportsInferenceWorker,
+} from "@/features/workout/model/inference-worker";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+  VoiceFeedbackMetric,
+} from "@/features/workout/model/live-session.types";
 import { useCameraStream } from "@/features/workout/model/use-camera-stream";
+import {
+  resolveCoachingStyle,
+  resolveVoiceFeedbackCue,
+} from "@/features/workout/model/use-live-workout-effects";
 import {
   ParticipantStreamStatus,
   SoloChallengeType,
@@ -53,7 +68,7 @@ export interface SoloDuelLiveState {
 }
 
 const FRAME_STREAM_INTERVAL_MS = 50;
-const WASM_PATHS = "/ort/";
+const HEARTBEAT_INTERVAL_MS = 1000;
 
 function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel {
   switch (status) {
@@ -73,6 +88,9 @@ function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel
 }
 
 export interface UseSoloDuelOptions {
+  coachingStyle?: CoachingStyle;
+  dialogueEngineUrl?: string;
+  locale?: AppLocale;
   match: SoloMatchSummary | null;
   onMatchEnded?: (matchId: string) => void;
   onnxPoseUrl?: string;
@@ -82,6 +100,9 @@ export interface UseSoloDuelOptions {
 }
 
 export function useSoloDuel({
+  coachingStyle,
+  dialogueEngineUrl,
+  locale = "vi",
   match,
   onMatchEnded,
   onnxPoseUrl,
@@ -96,6 +117,17 @@ export function useSoloDuel({
 
   const onMatchEndedRef = useRef(onMatchEnded);
   onMatchEndedRef.current = onMatchEnded;
+
+  const coachingStyleRef = useRef(coachingStyle);
+  coachingStyleRef.current = coachingStyle;
+
+  const localeRef = useRef<AppLocale>(locale);
+  localeRef.current = locale;
+
+  const dialogueEngineUrlRef = useRef(dialogueEngineUrl);
+  dialogueEngineUrlRef.current = dialogueEngineUrl;
+
+  const cueAudioRef = useRef<HTMLAudioElement | null>(null);
 
   const [pose, setPose] = useState<Pose | null>(null);
   const [liveState, setLiveState] = useState<SoloDuelLiveState>(() => ({
@@ -120,13 +152,21 @@ export function useSoloDuel({
     remainingCeilingSeconds: match?.ceilingSeconds ?? 300,
     repPhase: "idle",
   }));
-  const checkInDeadline =
-    !liveState.hasStarted && match?.status === "PENDING_READY" && match.readyDeadlineIso
+  const [initialCheckInDeadline] = useState(() => {
+    if (match?.status !== "PENDING_READY" || !match.readyDeadlineIso) return 0;
+    return match.readyWindowMs === undefined
       ? Date.parse(match.readyDeadlineIso)
-      : 0;
-  const checkInSeconds = useInviteSeconds(checkInDeadline, match?.checkInSeconds ?? 60);
-  const checkInExpired = checkInDeadline > 0 && checkInSeconds === 0;
-
+      : Date.now() + match.readyWindowMs;
+  });
+  const checkInDeadline = liveState.hasStarted ? 0 : initialCheckInDeadline;
+  const checkInSeconds = useInviteSeconds(
+    checkInDeadline,
+    match?.readyWindowMs === undefined
+      ? (match?.checkInSeconds ?? 0)
+      : Math.ceil(match.readyWindowMs / 1000),
+  );
+  const [expiredMatchId, setExpiredMatchId] = useState<string>();
+  const checkInExpired = !liveState.hasStarted && !!match && expiredMatchId === match.matchId;
   const refereeClientRef = useRef<SoloRefereeClient | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const rafIdRef = useRef<number | null>(null);
@@ -136,6 +176,7 @@ export function useSoloDuel({
   const comboStateRef = useRef<ComboState>(createInitialComboState());
   const lastRepConfirmedAtMsRef = useRef(0);
   const prevAudioCueRef = useRef("");
+  const voiceFeedbacksRef = useRef<Record<string, VoiceFeedbackMetric> | null>(null);
   const matchEndedHandledRef = useRef(false);
   const isSpectatingOrDoneRef = useRef(false);
   const settlementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -164,7 +205,31 @@ export function useSoloDuel({
       return () => {};
     }
 
+    if (!supportsInferenceWorker()) {
+      setLiveState((previous) => ({ ...previous, connectionPhase: "error" }));
+      return () => {};
+    }
+
     let cancelled = false;
+    const checkInRequest = new AbortController();
+    const checkInTimer =
+      match.status === "PENDING_READY" && initialCheckInDeadline > 0
+        ? window.setTimeout(
+            () => {
+              void fetchMatchByIdClient(match.matchId, checkInRequest.signal).then(
+                (current) => {
+                  if (checkInRequest.signal.aborted || !current) return;
+                  if (current.status === "CANCELLED") setExpiredMatchId(match.matchId);
+                  if (current.status === "IN_PROGRESS")
+                    setLiveState((previous) => ({ ...previous, hasStarted: true }));
+                  if (current.status === "COMPLETED") onMatchEndedRef.current?.(match.matchId);
+                },
+                () => undefined,
+              );
+            },
+            Math.max(0, initialCheckInDeadline - Date.now()),
+          )
+        : undefined;
     matchEndedHandledRef.current = false;
     isSpectatingOrDoneRef.current = false;
     prevMyValueRef.current = 0;
@@ -173,6 +238,7 @@ export function useSoloDuel({
 
     const client = new SoloRefereeClient();
     refereeClientRef.current = client;
+    voiceFeedbacksRef.current = null;
 
     const handleRefereeResponse = (resp: StreamSoloMatchTrackingResponse) => {
       if (cancelled) {
@@ -194,9 +260,45 @@ export function useSoloDuel({
         repIncremented,
       });
 
-      if (resp.audioCue && resp.audioCue !== prevAudioCueRef.current) {
-        prevAudioCueRef.current = resp.audioCue;
-        speakSoloAudioCue(resp.audioCue);
+      const effectiveStyle = resolveCoachingStyle(coachingStyleRef.current);
+      const activeLocale = localeRef.current;
+      const primaryError = detectedErrors[0];
+      const cueSeverity = resp.isValidForm ? 1 : 2;
+      const resolvedCueObj = primaryError
+        ? resolveVoiceFeedbackCue(
+            voiceFeedbacksRef.current,
+            primaryError,
+            cueSeverity,
+            effectiveStyle,
+            primaryError,
+            undefined,
+            activeLocale,
+          )
+        : {
+            text: "",
+            url: "",
+          };
+      const resolvedCue = resolvedCueObj.text;
+      const cueKey = resolvedCueObj.url || resolvedCue;
+
+      if (!primaryError) {
+        prevAudioCueRef.current = "";
+      } else if (cueKey && cueKey !== prevAudioCueRef.current) {
+        prevAudioCueRef.current = cueKey;
+        if (resolvedCueObj.url && typeof Audio !== "undefined") {
+          const el = cueAudioRef.current ?? new Audio();
+          cueAudioRef.current = el;
+          el.pause();
+          el.src = resolvedCueObj.url;
+          el.currentTime = 0;
+          void el.play().catch(() => {
+            if (resolvedCue) {
+              speakSoloAudioCue(resolvedCue, false, activeLocale);
+            }
+          });
+        } else if (resolvedCue) {
+          speakSoloAudioCue(resolvedCue, false, activeLocale);
+        }
       }
 
       const mappedMyStatus = mapStreamStatus(resp.myStatus);
@@ -219,7 +321,7 @@ export function useSoloDuel({
         hasStarted:
           prev.hasStarted || mappedMyStatus === "ACTIVE" || mappedMyStatus === "SPECTATING",
         isSettling: prev.isSettling || resp.matchEnded,
-        lastCoachCue: resp.audioCue || prev.lastCoachCue,
+        lastCoachCue: resolvedCue || prev.lastCoachCue,
         lastMilestone: comboStateRef.current.lastMilestone,
         lastRepConfirmedAtMs: lastRepConfirmedAtMsRef.current,
         matchEnded: resp.matchEnded,
@@ -262,7 +364,36 @@ export function useSoloDuel({
     const challengeType =
       match.challengeType === "DURATION" ? SoloChallengeType.DURATION : SoloChallengeType.REPS;
 
-    const connectReferee = () =>
+    const heartbeatTimer = setInterval(() => {
+      if (cancelled || isSpectatingOrDoneRef.current || !client.isConnected) {
+        return;
+      }
+      const now = performance.now();
+      if (now - lastFrameSentMsRef.current >= HEARTBEAT_INTERVAL_MS) {
+        lastFrameSentMsRef.current = now;
+        void client.sendFrame([], Date.now(), recommendedCameraAngle || "side");
+      }
+    }, HEARTBEAT_INTERVAL_MS);
+
+    // Pre-flight dialogue download runs in parallel with stream & camera so slow CDN never blocks Solo
+    const preloadPromise = preloadMotionAssets({
+      dialogueUrl: dialogueEngineUrlRef.current,
+      exerciseId: match.exerciseId,
+      exerciseName: match.exerciseName,
+      mode: "solo",
+    }).then((preloaded) => {
+      if (!cancelled && preloaded.dialogue?.voice_feedbacks) {
+        voiceFeedbacksRef.current = preloaded.dialogue.voice_feedbacks;
+      }
+      return preloaded;
+    });
+
+    void (async () => {
+      const started = await cameraRef.current.start("user");
+      if (!started || cancelled || !supportsInferenceWorker()) {
+        return;
+      }
+
       void client
         .connect({
           cameraAngle: recommendedCameraAngle || "side",
@@ -278,8 +409,17 @@ export function useSoloDuel({
               }));
             }
           },
-          onError: () => {
-            // Handled via reconnect callback or onClose
+          onConnected: () => {
+            if (!cancelled) {
+              setLiveState((prev) => ({
+                ...prev,
+                connectionPhase: prev.matchEnded ? "ended" : "connected",
+                reconnectAttempt: 0,
+              }));
+            }
+          },
+          onError: (err) => {
+            console.warn("[useSoloDuel] Referee stream error:", err.message);
           },
           onReconnecting: (attempt) => {
             if (!cancelled) {
@@ -293,41 +433,29 @@ export function useSoloDuel({
           onResponse: handleRefereeResponse,
           timeCeilingSeconds: match.ceilingSeconds || 300,
         })
-        .then(() => {
-          if (!cancelled) {
-            setLiveState((prev) => ({
-              ...prev,
-              connectionPhase:
-                prev.connectionPhase === "connecting" && client.isConnected
-                  ? "connected"
-                  : prev.connectionPhase,
-            }));
-          }
+        .catch(() => {
+          // Initial failure triggers SoloRefereeClient auto-reconnect via onReconnecting/onClose
         });
 
-    // Start camera and ONNX pose worker
-    void (async () => {
-      const started = await cameraRef.current.start("user");
-      if (!started || cancelled || !supportsInferenceWorker()) {
-        return;
-      }
-
-      connectReferee();
       try {
-        const worker = new Worker(
-          new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
-          { name: "fitai-solo-inference", type: "module" },
-        );
+        const worker = createInferenceWorker("fitai-solo-inference");
         workerRef.current = worker;
 
         // REAL FLOW: Use 100% backend model URLs, commented out local fallback
         const targetPoseUrl = onnxPoseUrl || ""; // /* fallback: "/models/halpe_best.onnx" */
         const targetReidUrl = onnxReidUrl || ""; // /* fallback: "/models/osnet_x0_25_msmt17.onnx" */
 
+        const preloaded = await Promise.race([
+          preloadPromise,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+        ]);
+        if (cancelled) {
+          return;
+        }
         const spec: MotionSpec = {
           cueCooldownSec: {},
           cues: [],
-          dialogueEngineUrl: "",
+          dialogueEngineUrl: preloaded?.dialogueUrl || dialogueEngineUrlRef.current || "",
           exerciseId: match.exerciseId || "push_up",
           localRulesUrl: "",
           onnxPoseUrl: targetPoseUrl,
@@ -386,6 +514,9 @@ export function useSoloDuel({
               rafIdRef.current = requestAnimationFrame(loop);
             };
             rafIdRef.current = requestAnimationFrame(loop);
+          } else if (msg.type === "init-failed") {
+            console.error("[useSoloDuel] ONNX pose worker failed to initialize:", msg.message);
+            pendingFrameRef.current = false;
           } else if (msg.type === "frame-done") {
             pendingFrameRef.current = false;
           } else if (msg.type === "event" && msg.event.type === "pose") {
@@ -398,10 +529,11 @@ export function useSoloDuel({
                 const video = cameraRef.current.videoRef.current;
                 const sw = Math.max(1, detectedPose.sourceWidth || video?.videoWidth || 1);
                 const sh = Math.max(1, detectedPose.sourceHeight || video?.videoHeight || 1);
+                const scale = Math.max(sw, sh);
                 const normKeypoints = detectedPose.keypoints.map((k) => ({
-                  score: k.score > 0.4 ? 1.0 : k.score,
-                  x: k.x / sw,
-                  y: k.y / sh,
+                  score: k.score > 0.4 && k.score < 0.52 ? 0.52 : k.score,
+                  x: k.x / scale,
+                  y: k.y / scale,
                 }));
                 void refereeClientRef.current?.sendFrame(
                   normKeypoints,
@@ -413,7 +545,13 @@ export function useSoloDuel({
           }
         };
 
-        worker.postMessage({ spec, type: "init", wasmPaths: WASM_PATHS });
+        worker.postMessage({
+          lang: localeRef.current,
+          spec,
+          style: resolveCoachingStyle(coachingStyleRef.current),
+          type: "init",
+          wasmPaths: INFERENCE_WASM_PATH,
+        });
       } catch {
         // Worker unavailable in environment; camera and referee connection remain active
       }
@@ -421,9 +559,16 @@ export function useSoloDuel({
 
     return () => {
       cancelled = true;
+      checkInRequest.abort();
+      window.clearTimeout(checkInTimer);
+      clearInterval(heartbeatTimer);
       if (settlementTimerRef.current) {
         clearTimeout(settlementTimerRef.current);
         settlementTimerRef.current = null;
+      }
+      if (cueAudioRef.current) {
+        cueAudioRef.current.pause();
+        cueAudioRef.current.src = "";
       }
       stopPoseWorkerLoop();
       cameraRef.current.stop();
@@ -434,8 +579,10 @@ export function useSoloDuel({
     cameraAttempt,
     checkInExpired,
     match?.matchId,
+    initialCheckInDeadline,
     match?.status,
     match?.exerciseId,
+    match?.exerciseName,
     match?.challengeType,
     match?.ceilingSeconds,
     onnxPoseUrl,

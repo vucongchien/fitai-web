@@ -20,7 +20,7 @@ export const file_contracts_core_workout_execution_v1_service_workout_execution_
  */
 export const WorkoutExecutionService: GenService<{
   /**
-   * Bắt đầu một buổi tập bộc phát mới
+   * Starts an owned workout plan or resumes its active session.
    *
    * @generated from rpc contracts.core.workout_execution.v1.service.WorkoutExecutionService.StartWorkoutSession
    */

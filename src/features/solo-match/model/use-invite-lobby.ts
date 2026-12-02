@@ -2,25 +2,25 @@
 
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { useCallback, useState, useSyncExternalStore } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 import { watchSoloInvite } from "@/features/solo-match/api/solo-match-client";
 import { mapProtoMatchToSummary, timestampToIso } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { InviteCloseReason } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
-import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
+import { parseInviteCode } from "@/shared/auth/solo-invite-redirect";
 
 type InviteState =
   | { code: string; phase: "waiting"; deadlineMs: number }
   | { code: string; phase: "matched"; match: SoloMatchSummary }
   | { code: string; phase: "closed"; reason: InviteCloseReason }
   | { code: string; phase: "reconnecting" }
-  | { code: string; phase: "signed-out" };
+  | { code: string; phase: "signed-out" | "unavailable" };
 
 const CLOSED_MESSAGES: Partial<Record<InviteCloseReason, string>> = {
   [InviteCloseReason.CANCELLED]: "You cancelled this invitation.",
   [InviteCloseReason.REPLACED]: "This link was replaced with a new one.",
-  [InviteCloseReason.EXPIRED]: "Your friend didn’t accept within 10 minutes.",
+  [InviteCloseReason.EXPIRED]: "The invitation expired before a friend accepted it.",
   [InviteCloseReason.ERROR]: "The invitation closed before the match could start.",
 };
 
@@ -51,108 +51,149 @@ function idleClock() {
   return () => {};
 }
 
-export function useInviteLobby(userId: string) {
-  const storageKey = `fitai:solo-invite:v1:${userId}`;
-  const [code, setCode] = useState("");
-  const [outcome, setOutcome] = useState<InviteState | null>(null);
+class InviteLobbyStore {
+  private state: InviteState | null = null;
+  private listeners = new Set<() => void>();
+  private request?: AbortController;
+  private retryTimer?: number;
+  private started = false;
 
-  const subscribeSavedCode = useCallback(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved && safeInternalRedirect(`/challenge/invite/${saved}`)) setCode(saved);
-    } catch {
-      // The lobby remains usable when browser storage is disabled.
-    }
-    return () => {};
-  }, [storageKey]);
-  useSyncExternalStore(
-    subscribeSavedCode,
-    () => 0,
-    () => 0,
-  );
+  constructor(private readonly storageKey: string) {}
 
-  const subscribeWatch = useCallback(() => {
-    if (!code) return () => {};
-    const scope = new AbortController();
-    let request: AbortController | undefined;
-    let timer: number | undefined;
-    let retryDelay = 1_000;
-
-    function reconnect() {
-      request?.abort();
-      window.clearTimeout(timer);
-      request = new AbortController();
-      void watch(request.signal);
-    }
-
-    async function watch(signal: AbortSignal) {
-      try {
-        for await (const { event } of watchSoloInvite(code, signal)) {
-          if (signal.aborted || scope.signal.aborted) return;
-          retryDelay = 1_000;
-          if (event.case === "matched") {
-            setOutcome({ code, phase: "matched", match: mapProtoMatchToSummary(event.value) });
-            scope.abort();
-            return;
-          }
-          if (event.case === "closed") {
-            setOutcome({ code, phase: "closed", reason: event.value });
-            scope.abort();
-            return;
-          }
-          if (event.case === "waiting") {
-            setOutcome({
-              code,
-              phase: "waiting",
-              deadlineMs: receivedInviteDeadline(event.value.expiresAt, event.value.serverTime),
-            });
-          }
-        }
-      } catch (error) {
-        if (signal.aborted || scope.signal.aborted) return;
-        const rpc = ConnectError.from(error);
-        if (rpc.code === Code.NotFound || rpc.code === Code.Unauthenticated) {
-          setOutcome(
-            rpc.code === Code.NotFound
-              ? { code, phase: "closed", reason: InviteCloseReason.UNSPECIFIED }
-              : { code, phase: "signed-out" },
-          );
-          scope.abort();
-          return;
-        }
-      }
-      if (signal.aborted || scope.signal.aborted) return;
-      setOutcome({ code, phase: "reconnecting" });
-      timer = window.setTimeout(reconnect, retryDelay);
-      retryDelay = Math.min(retryDelay * 2, 8_000);
-    }
-
-    const onVisible = () => {
-      if (!scope.signal.aborted && document.visibilityState === "visible") reconnect();
-    };
-    document.addEventListener("visibilitychange", onVisible, { signal: scope.signal });
-    reconnect();
+  snapshot = () => this.state;
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
     return () => {
-      scope.abort();
-      request?.abort();
-      window.clearTimeout(timer);
+      this.listeners.delete(listener);
     };
-  }, [code]);
-  useSyncExternalStore(
-    subscribeWatch,
-    () => 0,
-    () => 0,
-  );
+  };
 
-  function watchCode(newCode: string, deadlineMs: number) {
-    setOutcome({ code: newCode, phase: "waiting", deadlineMs });
-    setCode(newCode);
-    try {
-      localStorage.setItem(storageKey, newCode);
-    } catch {
-      // A valid invite remains open on the server.
+  start = () => {
+    this.started = true;
+    if (this.state?.phase === "matched" || this.state?.phase === "closed") return this.stop;
+    let code = this.state?.code;
+    if (!code) {
+      try {
+        code = parseInviteCode(localStorage.getItem(this.storageKey));
+      } catch {
+        // Invitations remain available when browser storage is unavailable.
+      }
     }
+    if (code) this.connect(code);
+    return this.stop;
+  };
+
+  private stop = () => {
+    this.started = false;
+    this.cancelWatch();
+  };
+
+  private cancelWatch() {
+    this.request?.abort();
+    this.request = undefined;
+    window.clearTimeout(this.retryTimer);
   }
 
-  return { code, state: outcome?.code === code ? outcome : null, watchCode };
+  watchCode = (code: string, deadlineMs: number) => {
+    try {
+      localStorage.setItem(this.storageKey, code);
+    } catch {
+      // The invite remains open on the server.
+    }
+    this.publish({ code, phase: "waiting", deadlineMs });
+    if (this.started) this.connect(code);
+  };
+
+  retry = () => {
+    if (this.started && this.state?.phase === "unavailable") this.connect(this.state.code);
+  };
+
+  private publish(state: InviteState) {
+    this.state = state;
+    for (const listener of this.listeners) listener();
+  }
+
+  private finish(state: InviteState) {
+    this.cancelWatch();
+    if (state.phase === "matched" || state.phase === "closed") {
+      try {
+        if (localStorage.getItem(this.storageKey)?.toUpperCase() === state.code) {
+          localStorage.removeItem(this.storageKey);
+        }
+      } catch {
+        // Terminal status is still available in memory.
+      }
+    }
+    this.publish(state);
+  }
+
+  private connect(code: string, attempt = 0) {
+    this.cancelWatch();
+    if (this.state?.phase !== "waiting") this.publish({ code, phase: "reconnecting" });
+    const controller = new AbortController();
+    this.request = controller;
+    void this.watch(code, controller.signal, attempt);
+  }
+
+  private async watch(code: string, signal: AbortSignal, attempt: number) {
+    try {
+      for await (const { event } of watchSoloInvite(code, signal)) {
+        if (signal.aborted) return;
+        if (event.case === "matched") {
+          this.finish({ code, phase: "matched", match: mapProtoMatchToSummary(event.value) });
+          return;
+        }
+        if (event.case === "closed") {
+          this.finish({ code, phase: "closed", reason: event.value });
+          return;
+        }
+        if (event.case === "waiting") {
+          this.publish({
+            code,
+            phase: "waiting",
+            deadlineMs: receivedInviteDeadline(event.value.expiresAt, event.value.serverTime),
+          });
+        }
+      }
+    } catch (error) {
+      if (signal.aborted) return;
+      switch (ConnectError.from(error).code) {
+        case Code.NotFound:
+          this.finish({ code, phase: "closed", reason: InviteCloseReason.UNSPECIFIED });
+          return;
+        case Code.Unauthenticated:
+          this.finish({ code, phase: "signed-out" });
+          return;
+        case Code.Unavailable:
+        case Code.DeadlineExceeded:
+          break;
+        default:
+          this.finish({ code, phase: "unavailable" });
+          return;
+      }
+    }
+    if (signal.aborted) return;
+    this.publish({
+      code,
+      phase: attempt >= inviteRetryDelays.length ? "unavailable" : "reconnecting",
+    });
+    const delay = inviteRetryDelays[attempt];
+    if (delay !== undefined)
+      this.retryTimer = window.setTimeout(() => this.connect(code, attempt + 1), delay);
+  }
+}
+
+const inviteRetryDelays = [1_000, 2_000, 4_000];
+const emptySnapshot = () => null;
+
+export function useInviteLobby(userId: string) {
+  const store = useMemo(() => new InviteLobbyStore(`fitai:solo-invite:v1:${userId}`), [userId]);
+  const state = useSyncExternalStore(store.subscribe, store.snapshot, emptySnapshot);
+  const mount = useCallback(
+    (element: HTMLElement | null) => {
+      if (element) return store.start();
+    },
+    [store],
+  );
+  return { code: state?.code ?? "", mount, state, watchCode: store.watchCode, retry: store.retry };
 }

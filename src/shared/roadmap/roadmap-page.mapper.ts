@@ -2,16 +2,16 @@ import type {
   Roadmap,
   SessionPlan,
   WeekPlan,
-} from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+} from "../api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import {
   RoadmapPhase,
   SessionKind,
   SessionPlanSource,
   SessionPlanStatus,
-} from "../../../shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
-import type { GetInjuryHistoryResponse } from "../../../shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
-import { muscleGroupCodeLabel, parseMuscleGroupCode } from "../../../shared/lib/taxonomy";
-import { describeInjury } from "../../profile/model/injury";
+} from "../api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import type { GetInjuryHistoryResponse } from "../api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
+import { muscleGroupCodeLabel, parseMuscleGroupCode } from "../exercise/taxonomy";
+import { describeInjury } from "../profile/injury";
 import type {
   ContextItem,
   PrintExerciseItem,
@@ -166,7 +166,7 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
       reps: ex.targetReps,
       durationSeconds: ex.durationSeconds,
       weightKg: ex.targetWeight,
-      restSec: ex.restSetSec,
+      restSec: ex.restSetSec > 0 ? ex.restSetSec : 60,
       notes: ex.notes?.trim() || undefined,
     }));
 
@@ -505,7 +505,7 @@ export function adaptSessionPlanPageData(
         exerciseId: ex.exerciseId,
         name: ex.exerciseName,
         prescription: formatPrescriptionLine(ex),
-        rest: `${ex.restSetSec || 60} sec`, //Hard code: fallback rest set time
+        rest: `${ex.restSetSec > 0 ? ex.restSetSec : 60} sec`,
         notes: ex.notes || "Maintain controlled range of motion.", //Hard code: default instructions note
       }))
     : [];

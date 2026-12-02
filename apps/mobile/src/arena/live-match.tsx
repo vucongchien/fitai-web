@@ -72,7 +72,10 @@ export function LiveMatch({ match, onResult }: { match: SoloMatchView; onResult:
     setLive(undefined);
     const scope = lifetime.current;
     const controller = new AbortController();
-    const cancel = () => controller.abort();
+    const cancel = () => {
+      controller.abort();
+      if (connection.current?.controller === controller) connection.current.input.close();
+    };
     accountSignal.addEventListener("abort", cancel, { once: true });
     scope.signal.addEventListener("abort", cancel, { once: true });
     try {
@@ -154,7 +157,7 @@ export function LiveMatch({ match, onResult }: { match: SoloMatchView; onResult:
     } finally {
       accountSignal.removeEventListener("abort", cancel);
       scope.signal.removeEventListener("abort", cancel);
-      controller.abort();
+      cancel();
       preparing.current = false;
       if (!scope.signal.aborted) setPending(false);
     }
@@ -240,7 +243,6 @@ export function LiveMatch({ match, onResult }: { match: SoloMatchView; onResult:
             Form: {Math.round(live.myFormScore)} · {ParticipantStreamStatus[live.myStatus]} ·{" "}
             {live.remainingCeilingSeconds}s remaining
           </Body>
-          {live.audioCue ? <Body>{live.audioCue}</Body> : null}
           {live.detectedErrors.length ? <Body>{live.detectedErrors.join(" · ")}</Body> : null}
         </>
       ) : null}

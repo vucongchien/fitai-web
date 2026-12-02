@@ -13,6 +13,7 @@ export interface WtServerConfig {
   token?: string;
   url?: string;
   fallbackPath?: string;
+  wsBaseUrl?: string;
 }
 
 export function encodeUvarintPrefixed(payload: Uint8Array): Uint8Array {

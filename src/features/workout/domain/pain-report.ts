@@ -1,10 +1,10 @@
-import type { InjuryDraft } from "@/features/profile/model/injury";
 import {
   BodySide,
   InjurySeverity,
   JointRegion,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import type { InjuryDraft } from "@/shared/profile/injury";
 
 /** What the pain dialog hands back; region stays UNSPECIFIED when the user skipped it. */
 export interface PainReport {

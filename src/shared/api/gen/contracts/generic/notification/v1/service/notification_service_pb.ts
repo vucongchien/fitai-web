@@ -79,4 +79,3 @@ export const NotificationService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_generic_notification_v1_service_notification_service, 0);
-

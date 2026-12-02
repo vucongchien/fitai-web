@@ -7,7 +7,7 @@ import type { FormValues } from "./draft-store";
 import { formDrafts } from "./drafts";
 
 export function usePersistentForm<T extends FormValues>(
-  kind: "meal" | "metrics" | "post",
+  kind: "metrics" | "post" | `meal:${string}`,
   initial: T,
 ) {
   const { userId, accountSignal } = useAuth();

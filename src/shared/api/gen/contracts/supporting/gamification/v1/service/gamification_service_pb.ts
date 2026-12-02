@@ -121,4 +121,3 @@ export const GamificationService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_supporting_gamification_v1_service_gamification_service, 0);
-

@@ -81,4 +81,3 @@ export type NotificationTarget = Message<"contracts.generic.notification.v1.even
  */
 export const NotificationTargetSchema: GenMessage<NotificationTarget> = /*@__PURE__*/
   messageDesc(file_contracts_generic_notification_v1_event_notification_target, 1);
-

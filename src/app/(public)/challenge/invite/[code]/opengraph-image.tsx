@@ -1,8 +1,7 @@
 import { ImageResponse } from "next/og";
 
-import { getSoloInvite } from "@/features/solo-match/server/get-solo-invite";
-import { InviteStatus } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
-import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
+import { getSoloInviteView } from "@/features/solo-match/server/get-solo-invite";
+import { parseInviteCode } from "@/shared/auth/solo-invite-redirect";
 
 export const alt = "FITAI Solo Challenge invitation";
 export const size = { width: 1200, height: 630 };
@@ -10,9 +9,8 @@ export const contentType = "image/png";
 
 export default async function InviteImage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  const valid = safeInternalRedirect(`/challenge/invite/${code}`);
-  const invite = valid ? await getSoloInvite(code).catch(() => null) : null;
-  const name = invite?.status === InviteStatus.OPEN ? invite.inviterDisplayName : "";
+  const view = await getSoloInviteView(parseInviteCode(code));
+  const name = view.status === "open" ? view.invite.name : "";
 
   return new ImageResponse(
     <div

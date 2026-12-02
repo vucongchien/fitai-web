@@ -1,5 +1,4 @@
-import type { FormRule, RomRange } from "@/features/workout/model/live-session.types";
-import { matchesThresholdCondition, resolveCriterionSeverity } from "@/shared/motion/rule-parser";
+import type { AppLocale, FormRule, RomRange } from "@/features/workout/model/live-session.types";
 
 /** COCO-17 order, the layout mmpose / RTMPose models output (FR-CC-01). */
 export const KEYPOINT_NAMES = [
@@ -58,7 +57,7 @@ export interface Pose {
 /** Below this a keypoint is treated as missing. */
 export const MIN_KEYPOINT_SCORE = 0.15;
 
-/** BR-CC-01 — a rep counts once ROM reaches 70% of the standard range. */
+/** BR-CC-01 â€” a rep counts once ROM reaches 70% of the standard range. */
 export const VALID_REP_ROM = 70;
 
 export function normalizeKeypointName(name: string): KeypointName {
@@ -207,7 +206,7 @@ export function createRepCounter(): RepCounterState {
 
 export interface RepCounterTick {
   state: RepCounterState;
-  /** Set on the frame where a rep closes — null otherwise. */
+  /** Set on the frame where a rep closes â€” null otherwise. */
   completedRep: { repNumber: number; romPercentage: number; counted: boolean } | null;
 }
 
@@ -291,7 +290,7 @@ export function feedRepCounter(state: RepCounterState, rom: number): RepCounterT
   }
 }
 
-/** FR-CC-03 — codes of every rule the current pose violates. */
+/** FR-CC-03 â€” codes of every rule the current pose violates. */
 export function evaluateRules(rules: FormRule[], pose: Pose): string[] {
   if (!rules || !Array.isArray(rules) || !pose) {
     return [];
@@ -364,369 +363,6 @@ export function calibrationDistance(pose: Pose, frameHeight: number): Calibratio
 /** Mean luma of a downsampled frame, 0-255. */
 export const MIN_FRAME_BRIGHTNESS = 45;
 
-export interface GenericRuleRange {
-  severity: number;
-  status: string;
-  min: number | null;
-  max: number | null;
-  comment?: string;
-}
-
-export interface GenericRuleItem {
-  metric: string;
-  description?: string;
-  evaluation_type?: string;
-  apply_in_phases?: string[];
-  ranges?: GenericRuleRange[];
-  calculation?: {
-    landmarks?: string[];
-    formula?: string;
-  };
-}
-
-export interface GenericRuleFile {
-  display_name?: string;
-  rep_type?: "counted" | "timed";
-  notes?: string;
-  phase_detection?: {
-    metric?: string;
-    thresholds?: Record<
-      string,
-      { gt?: number; gte?: number; lt?: number; lte?: number; comment?: string }
-    >;
-    calculation?: {
-      landmarks?: string[];
-      formula?: string;
-    };
-  };
-  rules?: GenericRuleItem[];
-}
-
-export function resolveLandmarkPoint(
-  pose: Pose,
-  descriptor: string,
-): { x: number; y: number } | null {
-  if (!pose || !descriptor) {
-    return null;
-  }
-  const clean =
-    descriptor.split("(")[0]?.trim().toLowerCase().replace("mid-", "").replace("mid_", "") ?? "";
-
-  let keyName: KeypointName = "nose";
-  if (clean.includes("shoulder")) keyName = "left_shoulder";
-  else if (clean.includes("hip")) keyName = "left_hip";
-  else if (clean.includes("knee")) keyName = "left_knee";
-  else if (clean.includes("ankle") || clean.includes("toe")) keyName = "left_ankle";
-  else if (clean.includes("elbow")) keyName = "left_elbow";
-  else if (clean.includes("wrist")) keyName = "left_wrist";
-  else if (clean.includes("ear")) keyName = "left_ear";
-  else if (clean.includes("eye")) keyName = "left_eye";
-  else if (clean.includes("nose")) keyName = "nose";
-  else return null;
-
-  const altName = (
-    keyName.startsWith("left_") ? keyName.replace("left_", "right_") : keyName
-  ) as KeypointName;
-
-  const leftPt = keypoint(pose, keyName);
-  const rightPt = keypoint(pose, altName);
-
-  if (leftPt && rightPt) {
-    return { x: (leftPt.x + rightPt.x) / 2, y: (leftPt.y + rightPt.y) / 2 };
-  }
-  if (leftPt) return leftPt;
-  if (rightPt) return rightPt;
-
-  return null;
-}
-
-export function signedHipYDiff(pose: Pose): number | null {
-  const shoulder = keypoint(pose, "left_shoulder") ?? keypoint(pose, "right_shoulder");
-  const hip = keypoint(pose, "left_hip") ?? keypoint(pose, "right_hip");
-  const ankle = keypoint(pose, "left_ankle") ?? keypoint(pose, "right_ankle");
-  if (!shoulder || !hip || !ankle) {
-    return null;
-  }
-
-  const lS = keypoint(pose, "left_shoulder");
-  const rS = keypoint(pose, "right_shoulder");
-  const sX = lS && rS ? (lS.x + rS.x) / 2 : shoulder.x;
-  const sY = lS && rS ? (lS.y + rS.y) / 2 : shoulder.y;
-
-  const lH = keypoint(pose, "left_hip");
-  const rH = keypoint(pose, "right_hip");
-  const hX = lH && rH ? (lH.x + rH.x) / 2 : hip.x;
-  const hY = lH && rH ? (lH.y + rH.y) / 2 : hip.y;
-
-  const lA = keypoint(pose, "left_ankle");
-  const rA = keypoint(pose, "right_ankle");
-  const aX = lA && rA ? (lA.x + rA.x) / 2 : ankle.x;
-  const aY = lA && rA ? (lA.y + rA.y) / 2 : ankle.y;
-
-  const torsoLength = Math.hypot(hX - sX, hY - sY);
-  if (torsoLength === 0) {
-    return 0;
-  }
-
-  const lineDx = aX - sX;
-  const lineDy = aY - sY;
-  const lineLen = Math.hypot(lineDx, lineDy);
-  if (lineLen === 0) {
-    return 0;
-  }
-
-  const cross = lineDx * (hY - sY) - lineDy * (hX - sX);
-  const perpDist = cross / lineLen;
-  return Math.abs(perpDist) / torsoLength;
-}
-
-export function evaluateMetricValue(
-  metricName: string,
-  landmarks: string[] | undefined,
-  formula: string | undefined,
-  pose: Pose,
-): number | null {
-  if (!pose) {
-    return null;
-  }
-
-  const pts: { x: number; y: number }[] = [];
-  if (landmarks && Array.isArray(landmarks)) {
-    for (const lm of landmarks) {
-      const p = resolveLandmarkPoint(pose, lm);
-      if (p) pts.push(p);
-    }
-  }
-
-  const formulaStr = (formula ?? "").toLowerCase();
-
-  if (
-    formulaStr.includes("signed_distance_point_to_line") ||
-    metricName.includes("signed_hip_y_diff") ||
-    metricName.includes("hip_y")
-  ) {
-    const s = pts[0] ?? resolveLandmarkPoint(pose, "shoulder");
-    const h = pts[1] ?? resolveLandmarkPoint(pose, "hip");
-    const a = pts[2] ?? resolveLandmarkPoint(pose, "ankle");
-    if (!s || !h || !a) return null;
-
-    const torsoLen = Math.hypot(h.x - s.x, h.y - s.y);
-    if (torsoLen === 0) return 0;
-
-    const lineDx = a.x - s.x;
-    const lineDy = a.y - s.y;
-    const lineLen = Math.hypot(lineDx, lineDy);
-    if (lineLen === 0) return 0;
-
-    const cross = lineDx * (h.y - s.y) - lineDy * (h.x - s.x);
-    const perpDist = cross / lineLen;
-    return Math.abs(perpDist) / torsoLen;
-  }
-
-  if (
-    metricName.includes("incline") ||
-    formulaStr.includes("arctan2") ||
-    formulaStr.includes("horizontal")
-  ) {
-    const p1 = pts[0] ?? resolveLandmarkPoint(pose, "shoulder");
-    const p2 = pts[1] ?? resolveLandmarkPoint(pose, "ankle");
-    if (!p1 || !p2) return null;
-    const dx = Math.abs(p1.x - p2.x);
-    const dy = Math.abs(p1.y - p2.y);
-    if (dx === 0 && dy === 0) return 0;
-    return (Math.atan2(dy, dx) * 180) / Math.PI;
-  }
-
-  if (
-    formulaStr.includes("[0, -1") ||
-    formulaStr.includes("vertical") ||
-    metricName.includes("spine")
-  ) {
-    const s = pts[0] ?? resolveLandmarkPoint(pose, "shoulder");
-    const h = pts[1] ?? resolveLandmarkPoint(pose, "hip");
-    if (!s || !h) return null;
-
-    const dx = s.x - h.x;
-    const dy = s.y - h.y;
-    const len = Math.hypot(dx, dy);
-    if (len === 0) return 0;
-
-    const cosine = -dy / len;
-    const clamped = Math.min(1, Math.max(-1, cosine));
-    return (Math.acos(clamped) * 180) / Math.PI;
-  }
-
-  if (
-    formulaStr.includes("sway") ||
-    formulaStr.includes("x_") ||
-    metricName.includes("sway") ||
-    metricName.includes("knee_toe")
-  ) {
-    const p1 = pts[0] ?? resolveLandmarkPoint(pose, "shoulder");
-    const p2 = pts[1] ?? resolveLandmarkPoint(pose, "elbow");
-    const hip = resolveLandmarkPoint(pose, "hip");
-    if (!p1 || !p2) return null;
-
-    const dx = Math.abs(p2.x - p1.x);
-    const torsoLen =
-      p1 && hip ? Math.hypot(hip.x - p1.x, hip.y - p1.y) : Math.hypot(p2.x - p1.x, p2.y - p1.y);
-    if (torsoLen === 0) return 0;
-
-    return dx / torsoLen;
-  }
-
-  if (pts.length >= 3) {
-    return jointAngle(pts[0]!, pts[1]!, pts[2]!);
-  }
-
-  if (landmarks && landmarks.length >= 3) {
-    const parsedJoints = landmarks.slice(0, 3).map((item) => {
-      const clean = item.split(" ")[0] ?? item;
-      return clean.toLowerCase();
-    }) as [string, string, string];
-    const angle = angleOfJoints(pose, parsedJoints);
-    if (angle !== null) {
-      return angle;
-    }
-  }
-
-  if (metricName.includes("knee") || metricName.includes("leg")) {
-    return angleOfJoints(pose, ["hip", "knee", "ankle"]);
-  }
-  if (metricName.includes("hip")) {
-    return angleOfJoints(pose, ["shoulder", "hip", "knee"]);
-  }
-  if (metricName.includes("elbow") || metricName.includes("arm")) {
-    return angleOfJoints(pose, ["shoulder", "elbow", "wrist"]);
-  }
-
-  return null;
-}
-
-export function detectPhaseFromRuleJson(
-  ruleFile: GenericRuleFile,
-  pose: Pose,
-): { phase: string; startDeg: number; endDeg: number; metricName: string } {
-  if (!ruleFile || !pose) {
-    return { endDeg: 115, metricName: "knee_angle", phase: "start", startDeg: 150 };
-  }
-
-  const phaseDet = ruleFile.phase_detection;
-
-  if (!phaseDet || phaseDet.metric === "none") {
-    return { endDeg: 0, metricName: "none", phase: "always", startDeg: 0 };
-  }
-
-  const metricName = phaseDet.metric ?? "knee_angle";
-  const val = evaluateMetricValue(
-    metricName,
-    phaseDet.calculation?.landmarks,
-    phaseDet.calculation?.formula,
-    pose,
-  );
-
-  const thresholds = phaseDet.thresholds ?? {};
-
-  if (ruleFile.rep_type === "timed" || Boolean(thresholds.always)) {
-    const idleCond = thresholds.idle;
-    const alwaysCond = thresholds.always;
-    const startDeg = idleCond?.gt ?? idleCond?.gte ?? 45;
-    const endDeg = alwaysCond?.lte ?? alwaysCond?.lt ?? 35;
-    if (val !== null && matchesThresholdCondition(idleCond, val)) {
-      return { endDeg, metricName, phase: "idle", startDeg };
-    }
-    return { endDeg, metricName, phase: "always", startDeg };
-  }
-
-  const restCond = thresholds.rest ?? {};
-  const activeCond = thresholds.active ?? {};
-
-  const restGt = restCond.gt ?? restCond.gte ?? 150;
-  const activeLte = activeCond.lte ?? activeCond.lt ?? 115;
-
-  if (val === null) {
-    return { endDeg: activeLte, metricName, phase: "start", startDeg: restGt };
-  }
-
-  const isRest =
-    (restCond.gt !== undefined && val > restCond.gt) ||
-    (restCond.gte !== undefined && val >= restCond.gte) ||
-    (restCond.gt === undefined && restCond.gte === undefined && val > 150);
-
-  if (isRest) {
-    return { endDeg: activeLte, metricName, phase: "start", startDeg: restGt };
-  }
-
-  const isActive =
-    (activeCond.lte !== undefined && val <= activeCond.lte) ||
-    (activeCond.lt !== undefined && val < activeCond.lt) ||
-    (activeCond.lte === undefined && activeCond.lt === undefined && val <= 115);
-
-  if (isActive) {
-    return { endDeg: activeLte, metricName, phase: "target_reached", startDeg: restGt };
-  }
-
-  return { endDeg: activeLte, metricName, phase: "moving_to_target", startDeg: restGt };
-}
-
-export function evaluateGenericRuleJson(
-  ruleFile: GenericRuleFile,
-  pose: Pose,
-): { violations: { code: string; message: string; severity: number }[]; currentPhase: string } {
-  const violations: { code: string; message: string; severity: number }[] = [];
-  if (!ruleFile || !pose) {
-    return { currentPhase: "start", violations };
-  }
-
-  const { phase: currentPhase } = detectPhaseFromRuleJson(ruleFile, pose);
-  if (currentPhase === "idle") {
-    return { currentPhase, violations };
-  }
-
-  if (ruleFile.rules && Array.isArray(ruleFile.rules)) {
-    for (const rule of ruleFile.rules) {
-      const value = evaluateMetricValue(
-        rule.metric,
-        rule.calculation?.landmarks,
-        rule.calculation?.formula,
-        pose,
-      );
-      if (value === null || !rule.ranges) {
-        continue;
-      }
-
-      const isValidRange = rule.ranges.some(
-        (range) =>
-          range.severity === 0 &&
-          (range.min === null || value >= range.min) &&
-          (range.max === null || value <= range.max),
-      );
-      if (isValidRange) {
-        continue;
-      }
-
-      const resolvedSeverity = resolveCriterionSeverity(rule.ranges, value);
-      const matchedRange =
-        rule.ranges.find(
-          (range) =>
-            range.severity === resolvedSeverity &&
-            (range.min === null || value >= range.min) &&
-            (range.max === null || value <= range.max),
-        ) ?? rule.ranges.find((range) => range.severity > 0);
-
-      if (matchedRange) {
-        violations.push({
-          code: rule.metric,
-          message: matchedRange.comment || rule.description || `Form error: ${rule.metric}`,
-          severity: resolvedSeverity,
-        });
-      }
-    }
-  }
-
-  return { currentPhase, violations };
-}
-
 export function calibrationLighting(meanBrightness: number): CalibrationLighting {
   return meanBrightness < MIN_FRAME_BRIGHTNESS ? "low" : "ok";
 }
@@ -734,7 +370,24 @@ export function calibrationLighting(meanBrightness: number): CalibrationLighting
 export function calibrationHint(
   distance: CalibrationDistance,
   lighting: CalibrationLighting,
+  lang: AppLocale = "en",
 ): string {
+  if (lang === "vi") {
+    if (lighting === "low") {
+      return "Thiếu ánh sáng — hãy bật thêm đèn để camera nhận diện rõ hơn.";
+    }
+    if (distance === "too-far") {
+      return "Bạn đang đứng hơi xa — hãy tiến lại gần camera hơn (khoảng 2 mét).";
+    }
+    if (distance === "too-close") {
+      return "Bạn đang đứng quá gần — hãy lùi ra xa camera (khoảng 2 mét) để thấy toàn thân.";
+    }
+    if (distance === "unknown") {
+      return "Hãy đứng vào khung hình để camera nhìn thấy toàn thân của bạn.";
+    }
+    return "Khung hình chuẩn rồi — giữ nguyên tư thế để bắt đầu.";
+  }
+
   if (lighting === "low") {
     return "Too dark to track — add some light.";
   }

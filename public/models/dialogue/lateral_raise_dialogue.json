@@ -1,35 +1,472 @@
 {
+  "schema_version": "2.0",
   "exercise": "lateral_raise",
-  "display_name": "Lateral Raise",
-  "description": "Kịch bản nhắc lỗi giọng nói cho bài tập Lateral Raise",
+  "display_name": {
+    "vi": "Nâng tay ngang vai (Lateral Arm Raises)",
+    "en": "Lateral Arm Raises"
+  },
   "voice_feedbacks": {
-    "bent_elbow_cheat": {
-      "metric_name": "bent_elbow_cheat",
-      "description": "Gập khuỷu tay quá nhiều khi dang tạ",
+    "ERR_ARM_ELEVATION_HEIGHT": {
+      "error_code": "ERR_ARM_ELEVATION_HEIGHT",
+      "metric_name": "arm_elevation_height",
+      "description": {
+        "vi": "Nâng tay quá cao vượt ngang vai",
+        "en": "Arms Raised Too High Above Shoulder Level"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Duỗi rộng khuỷu tay hơn, không gập sát cẳng tay vào người!",
-              "url": ""
+              "vi": {
+                "text": "Tay nâng hơi cao quá ngang vai. Hãy dừng lại đúng ngang tầm vai để tập trung vào cơ vai giữa.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your arms are rising slightly above shoulder height. Stop right at shoulder level.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Dừng ngang vai thôi! Nâng cao quá làm chèn khớp vai đấy!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stop at shoulder height! Raising too high impinges your shoulders!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn dừng tay ở ngang tầm vai là đẹp nhất và đỡ mỏi khớp vai nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Stopping right at shoulder height is the sweet spot for your side delts.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Vung tay quá cao qua đầu gây nguy cơ chèn ép gân vai. Hãy kiểm soát lực và dừng ở ngang vai.",
+                "url": ""
+              },
+              "en": {
+                "text": "Swinging arms too high overhead risks shoulder impingement. Control the lift and stop at shoulder level.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Quá cao rồi! Hạ tầm tay xuống ngang vai ngay, đừng vung qua đầu!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too high! Keep your arms at shoulder height—stop swinging overhead!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Tay đang nâng cao quá rồi bạn ơi, mình chỉ cần nâng lên ngang vai thôi nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your arms are going a bit too high—just lift them up to shoulder level and pause.",
+                "url": ""
+              }
             }
           }
         }
       }
     },
-    "wrist_symmetry": {
-      "metric_name": "wrist_symmetry",
-      "description": "Hai tay nâng lệch nhau",
+    "ERR_ARM_SYMMETRY_DIFF": {
+      "error_code": "ERR_ARM_SYMMETRY_DIFF",
+      "metric_name": "arm_symmetry_diff",
+      "description": {
+        "vi": "Hai tay nâng không đều nhau",
+        "en": "Uneven Arm Elevation / Asymmetry"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Nâng đều cả hai bên vai lên ngang nhau!",
-              "url": ""
+              "vi": {
+                "text": "Hai tay đang nâng hơi lệch nhau. Hãy điều chỉnh để hai cánh tay lên đều cùng độ cao.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your arms are slightly uneven. Adjust so both arms rise to the same height.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nâng đều hai tay lên! Một bên đang bị thấp hơn rồi!",
+                "url": ""
+              },
+              "en": {
+                "text": "Keep both arms level! One side is lagging behind!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn chú ý nâng đều cả hai tay cùng một độ cao cho cân đối nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try lifting both arms evenly to the same height for nice balance.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hai tay lệch độ cao nghiêm trọng, gây mất cân bằng khớp vai. Hãy chậm lại và nâng đều hai bên.",
+                "url": ""
+              },
+              "en": {
+                "text": "Significant arm height asymmetry detected. Slow down and raise both arms evenly.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Lệch tay quá nhiều rồi! Cân bằng hai cánh tay lại ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Major arm imbalance! Level out both sides right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Hai bên đang hơi lệch nhau nhiều, bạn tập chậm lại để hai tay lên đều hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "One arm is much higher than the other—slow down a touch and match both sides.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_TORSO_SWAY_ANGLE": {
+      "error_code": "ERR_TORSO_SWAY_ANGLE",
+      "metric_name": "torso_sway_angle",
+      "description": {
+        "vi": "Đung đưa thân trên lấy đà",
+        "en": "Torso Swaying / Momentum Cheat"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân trên hơi lắc lư khi nâng tay. Hãy siết cơ bụng giữ lưng cố định.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is swaying slightly as you lift. Brace your core and stay still.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Giữ yên thân người! Đừng dùng đà lắc lưng để kéo tay lên!",
+                "url": ""
+              },
+              "en": {
+                "text": "Keep your torso still! Stop using momentum to swing the arms up!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn gồng nhẹ bụng để giữ thân người thật vững khi nâng tay nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Engage your core lightly to keep your upper body steady as you raise your arms.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Đung đưa thân người quá mạnh để lấy đà, dễ gây đau thắt lưng. Hãy đứng cố định và giảm tốc độ.",
+                "url": ""
+              },
+              "en": {
+                "text": "Excessive torso swaying to generate momentum risks lower back strain. Stand still and slow down.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Lắc người ăn gian quá rõ! Đứng im khóa cứng cơ lõi lại ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much body swing! Lock your core and stop cheating the lift!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Thân người đang lắc hơi nhiều rồi, bạn đứng vững và nâng tay chậm rãi hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is swinging quite a bit—plant your feet and lift with slower control.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_BENT_ARM_CHEAT": {
+      "error_code": "ERR_BENT_ARM_CHEAT",
+      "metric_name": "bent_arm_cheat",
+      "description": {
+        "vi": "Co gập khuỷu tay khi nâng ngang",
+        "en": "Bent Elbow Cheat"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Khuỷu tay đang hơi co gập. Hãy duỗi dài cánh tay hơn sang hai bên.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your elbows are bending a bit too much. Lengthen your arms out to the sides.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Duỗi tay dài ra! Đừng co cùi chỏ ăn gian đòn bẩy!",
+                "url": ""
+              },
+              "en": {
+                "text": "Extend your arms! Stop bending your elbows to shorten the lever!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn mở nhẹ cùi chỏ duỗi thẳng tay hơn một chút để vai chịu lực tốt hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try straightening your elbows a bit more to keep tension on your shoulders.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Cánh tay co gập quá nhiều khi nâng. Hãy duỗi thẳng tay sang hai bên theo đúng kỹ thuật Lateral Raise.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your arms are bent far too much. Straighten them out to the sides for proper lateral raises.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Tay gập quá sâu rồi! Duỗi thẳng hai cánh tay ra ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Elbows are way too bent! Straighten both arms out right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Cùi chỏ đang co hơi nhiều rồi, bạn thả lỏng và duỗi thẳng cánh tay hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your elbows are bending quite deeply—try keeping your arms much straighter as you lift.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_STANDING_UPRIGHT": {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "metric_name": "standing_upright",
+      "description": {
+        "vi": "Tiền điều kiện: Cơ thể phải ở tư thế đứng thẳng",
+        "en": "Prerequisite: Body must be standing upright"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
+                "url": ""
+              },
+              "en": {
+                "text": "This exercise requires standing upright. Please stand up in frame before starting.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stand straight up now! Get into a proper standing stance first!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please stand upright and center yourself in the frame so we can begin.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_ARMS_MUST_BE_STRAIGHT": {
+      "error_code": "ERR_PREREQ_ARMS_MUST_BE_STRAIGHT",
+      "metric_name": "arms_must_be_straight",
+      "description": {
+        "vi": "Tiền điều kiện: Cánh tay phải duỗi thẳng khi nâng",
+        "en": "Prerequisite: Arms must stay straight when raising"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Cánh tay đang bị co gập quá nhiều. Hãy duỗi thẳng cánh tay sang hai bên khi nâng.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your arms are bent too much. Keep your arms straight out to the sides as you lift.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Duỗi thẳng tay ra! Không được co gập cùi chỏ khi tập Lateral Raise!",
+                "url": ""
+              },
+              "en": {
+                "text": "Straighten your arms! No bending your elbows on lateral raises!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn duỗi thẳng cánh tay hơn một chút và chỉ giữ cùi chỏ mềm tự nhiên nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Keep your arms extended out to the sides with just a tiny soft bend in the elbows.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_HANDS_NOT_CROSSED": {
+      "error_code": "ERR_PREREQ_HANDS_NOT_CROSSED",
+      "metric_name": "hands_not_crossed",
+      "description": {
+        "vi": "Tiền điều kiện: Hai tay không được bắt chéo trước ngực",
+        "en": "Prerequisite: Hands must not cross in front of chest"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hai tay đang khép hoặc bắt chéo trước ngực. Hãy dang rộng hai tay sang hai bên mạn sườn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hands are crossing in front of your chest. Raise both arms out wide to your sides.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Mở rộng tay sang hai bên ngay! Không được bắt chéo tay trước ngực!",
+                "url": ""
+              },
+              "en": {
+                "text": "Open your arms out to the sides now! Stop crossing them in front!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn mở hai tay dang rộng sang hai bên thay vì đưa ra trước ngực nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Bring your arms out to your sides rather than crossing them in front of your body.",
+                "url": ""
+              }
             }
           }
         }

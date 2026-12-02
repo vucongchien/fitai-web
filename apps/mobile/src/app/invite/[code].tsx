@@ -1,14 +1,15 @@
-import { Code, ConnectError } from "@connectrpc/connect";
 import { InviteStatus } from "@fitai/contracts/contracts/core/solo_match/v1/message/invite_message_pb";
 import { useQuery } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 
+import { mobileKeys } from "../../api/query-keys";
 import { useAccountWrite } from "../../api/use-account-write";
 import { inviteCode, ownedMatch } from "../../arena/model";
 import { useAuth, useClients } from "../../auth/provider";
 import { CameraPreflight } from "../../camera/preflight";
 import { Action, Body, ErrorMessage, Loading, Screen } from "../../ui/primitives";
+import { requireNoActiveWorkout } from "../../workout/active-workout-check";
 
 export default function InviteScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
@@ -17,7 +18,7 @@ export default function InviteScreen() {
   const write = useAccountWrite();
   const [ready, setReady] = useState(false);
   const query = useQuery({
-    queryKey: [sessionKey, "arena-invite", code],
+    queryKey: mobileKeys.arenaInvite(sessionKey, code),
     queryFn: ({ signal }) => clients.arena.getInvite({ code: inviteCode(code) }, { signal }),
     staleTime: 0,
     refetchInterval: 10000,
@@ -53,12 +54,7 @@ export default function InviteScreen() {
               onPress={() => {
                 void write.run(
                   async (signal) => {
-                    const current = await clients.workouts.getActiveWorkoutSession({}, { signal });
-                    if (current.session)
-                      throw new ConnectError(
-                        "Finish your current workout before accepting an invite.",
-                        Code.FailedPrecondition,
-                      );
+                    await requireNoActiveWorkout(clients.workouts, "accepting an invite", signal);
                     const response = await clients.arena.acceptInvite(
                       { code: inviteCode(code) },
                       { signal },

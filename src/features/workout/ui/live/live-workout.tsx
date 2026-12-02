@@ -69,14 +69,26 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       if (!listening || confirmSetOpen || session.status !== "working") {
         return;
       }
-      const cueText = workoutEffects.getCueTextForError(
+      const cue = workoutEffects.getCueForError(
         error.code,
         error.severity,
         error.message,
         error.metric,
       );
       const gapSec = error.severity === 2 ? 1.5 : 3.0;
-      audio.speakText(cueText, undefined, { cooldownGapSec: gapSec, priority: "error" });
+      if (cue.url) {
+        audio.playCue(
+          {
+            audioUrl: cue.url,
+            code: error.code,
+            severity: error.severity,
+            text: cue.text,
+          },
+          gapSec,
+        );
+      } else {
+        audio.speakText(cue.text, "vi-VN", { cooldownGapSec: gapSec, priority: "error" });
+      }
     },
     onRep: (rep) => {
       if (rep.counted && session.status === "working") {

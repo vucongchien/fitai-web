@@ -1,5 +1,10 @@
 import type { RepLogEntry } from "./types";
 
+const MAX_HOLD_SECONDS = 14_400;
+const MAX_RECORDED_REPS = 1_000;
+const MAX_TRACKED_FRAMES = 10_000_000;
+const MAX_TRACKED_ERRORS = 10_000_000;
+
 export type EdgeCheckpoint = {
   version: 1;
   ruleKey: string;
@@ -28,11 +33,11 @@ export function readEdgeCheckpoint(
   if (
     item.version !== 1 ||
     item.ruleKey !== ruleKey ||
-    !whole(item.value, timed ? 14400 : 1000) ||
-    !whole(item.frameIndex, 10_000_000) ||
+    !whole(item.value, timed ? MAX_HOLD_SECONDS : MAX_RECORDED_REPS) ||
+    !whole(item.frameIndex, MAX_TRACKED_FRAMES) ||
     !whole(item.scoreCount, item.frameIndex) ||
     (item.value > 0 && item.scoreCount === 0) ||
-    !whole(item.errorCount, 10_000_000) ||
+    !whole(item.errorCount, MAX_TRACKED_ERRORS) ||
     !Number.isFinite(item.scoreSum) ||
     item.scoreSum < 0 ||
     item.scoreSum > item.scoreCount * 100 ||

@@ -10,6 +10,8 @@ import {
 } from "@bufbuild/protobuf";
 import { Code, ConnectError, type Transport } from "@connectrpc/connect";
 
+import { LatestStream } from "./latest-stream";
+
 export type GrpcEvent =
   | { kind: "headers"; metadata: Record<string, string> }
   | { kind: "message"; bytes: Uint8Array }
@@ -108,7 +110,8 @@ export function createNativeGrpcTransport(options: Options): Transport {
       state.disposed = true;
       for (const current of signals) current.removeEventListener("abort", abort);
       controller.abort();
-      // A producer may be awaiting input; never block call disposal on return().
+      if (input instanceof LatestStream) input.close();
+      // Third-party producers can still be waiting for input during disposal.
       void Promise.resolve()
         .then(() => iterator.return?.())
         .catch(() => undefined);

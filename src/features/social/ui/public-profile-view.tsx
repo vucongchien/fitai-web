@@ -10,6 +10,7 @@ import { ProfileAchievementsCard } from "@/features/gamification/ui/profile-achi
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileStatsGrid } from "@/features/gamification/ui/profile-stats-grid";
 import { TabButton } from "@/shared/ui/tab-button";
+import { toast } from "@/shared/ui/toast";
 
 import type { PublicProfileVM } from "../model/social.types";
 import { FeedList } from "./feed-list";
@@ -65,6 +66,36 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
     `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.authorName)}&background=random`;
 
   const handle = profile.authorName.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+  async function handleShareProfile() {
+    if (globalThis.window === undefined) {
+      return;
+    }
+    const shareUrl = `${globalThis.location.origin}/community/users/${encodeURIComponent(profile.userId)}`;
+
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: profile.authorName,
+          url: shareUrl,
+        });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+      }
+    }
+
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        toast.success("Profile link copied to clipboard");
+      } catch {
+        toast.error("Could not copy profile link");
+      }
+    }
+  }
 
   const profileHeader = (
     <div className="bg-white">
@@ -166,16 +197,7 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
               </Link>
               <button
                 type="button"
-                onClick={() => {
-                  if (typeof navigator !== "undefined" && navigator.share) {
-                    navigator
-                      .share({
-                        title: profile.authorName,
-                        url: window.location.href,
-                      })
-                      .catch(() => {});
-                  }
-                }}
+                onClick={handleShareProfile}
                 className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
                 Share Profile

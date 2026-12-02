@@ -1,4 +1,5 @@
 import { workoutCameraConstraints } from "@/features/workout/model/camera-constraints";
+import { supportsInferenceWorker } from "@/features/workout/model/inference-worker";
 
 export type DuelCameraIssue = "permission" | "missing" | "busy" | "unsupported" | "unknown";
 
@@ -14,7 +15,7 @@ export const DUEL_CAMERA_HELP: Record<DuelCameraIssue, string> = {
 
 export async function checkDuelCamera(): Promise<DuelCameraReadiness> {
   if (
-    typeof Worker !== "function" ||
+    !supportsInferenceWorker() ||
     typeof navigator === "undefined" ||
     !navigator.mediaDevices?.getUserMedia
   ) {

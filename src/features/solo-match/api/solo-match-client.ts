@@ -86,9 +86,12 @@ export async function fetchActiveMatchClient(): Promise<SoloMatchSummary | null>
   return response.match ? mapProtoMatchToSummary(response.match) : null;
 }
 
-export async function fetchMatchByIdClient(matchId: string): Promise<SoloMatchSummary | null> {
+export async function fetchMatchByIdClient(
+  matchId: string,
+  signal?: AbortSignal,
+): Promise<SoloMatchSummary | null> {
   const client = createSoloMatchBrowserClient();
-  const response = await client.getMatch({ matchId });
+  const response = await client.getMatch({ matchId }, { signal });
   return response.match ? mapProtoMatchToSummary(response.match) : null;
 }
 

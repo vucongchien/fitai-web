@@ -1,7 +1,7 @@
-import { buildRoadmapPrintHtml, type RoadmapPrintOptions } from "./print-plan-html";
-import type { RoadmapPageData } from "./roadmap-page.types";
+import { buildRoadmapPrintHtml, type RoadmapPrintOptions } from "@/shared/roadmap/print-plan-html";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 
-export * from "./print-plan-html";
+export * from "@/shared/roadmap/print-plan-html";
 
 /** Triggers browser Print / Save as PDF via a hidden iframe. */
 export function printRoadmapPlan(

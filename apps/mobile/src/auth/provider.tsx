@@ -60,8 +60,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
             clearArenaPlan(userId),
             formDrafts.clearUser(userId),
             oauthAttempts.remove(),
-            ...(nativePushConfigured ? [pushSession.clearUser(userId)] : []),
           ]);
+          if (nativePushConfigured) void pushSession.clearUser(userId).catch(() => undefined);
         },
         onSessionChange: () => {
           void queryClient.cancelQueries();
@@ -116,13 +116,24 @@ export function AuthProvider({ children }: PropsWithChildren) {
         signInWithProvider: configuration.oauth?.start ?? unavailable,
         finishProviderLogin: configuration.oauth?.complete ?? unavailable,
         logOut: async () => {
-          if (nativePushConfigured && snapshot.userId && session && configuration.clients)
-            await pushSession.disable(
+          if (session && session.getSnapshot().generation !== snapshot.generation) return;
+          if (nativePushConfigured && snapshot.userId && session && configuration.clients) {
+            const cleanup = pushSession.disable(
               snapshot.userId,
               configuration.clients.notifications,
               session.getSignal(),
               true,
             );
+            await new Promise<void>((resolve) => {
+              const timeout = setTimeout(resolve, 1_500);
+              const finish = () => {
+                clearTimeout(timeout);
+                resolve();
+              };
+              void cleanup.then(finish, finish);
+            });
+            if (session.getSnapshot().generation !== snapshot.generation) return;
+          }
           await (session?.logOut ?? unavailable)();
         },
         retry: session?.retry ?? unavailable,

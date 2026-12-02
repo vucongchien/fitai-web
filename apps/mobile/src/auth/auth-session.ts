@@ -10,6 +10,7 @@ export interface TokenStore {
 
 type AuthApi = Pick<Client<typeof AuthService>, "login" | "refreshToken" | "logout">;
 type Tokens = Pick<LoginResponse, "accessToken" | "refreshToken">;
+const rotatedTokenWriteAttempts = 3;
 export type AuthSnapshot = {
   status: "loading" | "signed-out" | "signed-in" | "error";
   generation: number;
@@ -130,18 +131,29 @@ export class AuthSession {
     return pending;
   }
 
-  private async accept(generation: number, tokens: Tokens) {
+  private async accept(generation: number, tokens: Tokens, rotated = false) {
     this.assertCurrent(generation);
     const claims = sessionClaims(tokens.accessToken);
     if (!tokens.refreshToken || (this.snapshot.userId && claims.userId !== this.snapshot.userId)) {
       throw new ConnectError("Invalid session returned by server", Code.Unauthenticated);
     }
-    await this.persist(generation, () => this.options.store.write(tokens.refreshToken));
+    if (!rotated)
+      await this.persist(generation, () => this.options.store.write(tokens.refreshToken));
     this.assertCurrent(generation);
     this.accessToken = tokens.accessToken;
     this.refreshToken = tokens.refreshToken;
     this.expiresAt = this.now() + claims.lifetimeMs;
     this.publish({ status: "signed-in", userId: claims.userId });
+    if (rotated) {
+      for (let attempt = 0; attempt < rotatedTokenWriteAttempts; attempt += 1) {
+        try {
+          await this.persist(generation, () => this.options.store.write(tokens.refreshToken));
+          break;
+        } catch {
+          this.assertCurrent(generation);
+        }
+      }
+    }
     return tokens.accessToken;
   }
 
@@ -157,7 +169,7 @@ export class AuthSession {
           { refreshToken: token },
           { signal: this.controller.signal },
         );
-        return await this.accept(generation, result);
+        return await this.accept(generation, result, true);
       } catch (error) {
         this.assertCurrent(generation);
         if (ConnectError.from(error).code === Code.Unauthenticated) {

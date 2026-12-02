@@ -1,5 +1,5 @@
 import type { CheckInView } from "@/features/check-in/model/check-in.types";
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 export type TodayItemCategory = "meal" | "snack" | "workout";
 

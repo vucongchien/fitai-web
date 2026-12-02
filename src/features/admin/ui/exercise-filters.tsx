@@ -6,13 +6,13 @@ import type {
   AdminExerciseStatus,
   ExerciseAdminFilters,
 } from "@/features/admin/domain/admin-types";
-import type { EnumOption } from "@/shared/lib/taxonomy";
+import type { EnumOption } from "@/shared/exercise/taxonomy";
 import {
   CATEGORY_OPTIONS,
   EQUIPMENT_OPTIONS,
   LEVEL_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 
 type EnumFilterKey = "primaryMuscle" | "equipment" | "category" | "level";
 

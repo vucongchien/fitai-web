@@ -27,6 +27,9 @@ import java.util.concurrent.Executors
 import kotlin.math.max
 import kotlin.math.min
 
+private const val POSE_SIZE = 640
+private const val POSE_CHANNELS = 3
+
 class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   override val shouldUseAndroidLayout = true
   private val onPose by EventDispatcher()
@@ -43,12 +46,15 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   private var videoUri: String? = null
   private var video: PoseVideoSource? = null
   private var frontCamera = false
+  @Volatile private var trackingEpoch = 0
   private var lockedBox: FloatArray? = null
+  private var trackedEpoch = -1
   private var lastInferenceMs = 0L
   @Volatile private var active = false
   @Volatile private var generation = 0
   private var disposed = false
-  private val input = FloatArray(3 * 640 * 640)
+  private val input = FloatArray(POSE_CHANNELS * POSE_SIZE * POSE_SIZE)
+  private val inputShape = longArrayOf(1, POSE_CHANNELS.toLong(), POSE_SIZE.toLong(), POSE_SIZE.toLong())
   private val videoPixels = IntArray(480 * 480)
 
   init {
@@ -68,11 +74,12 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
         require(model.parentFile == root && model.extension == "onnx") { "Invalid cached model path" }
         session?.close()
         session = null
+        lockedBox = null
         val options = OrtSession.SessionOptions()
         options.setIntraOpNumThreads(2)
         val loaded = options.use { environment.createSession(model.absolutePath, it) }
         val shape = (loaded.inputInfo.values.first().info as TensorInfo).shape
-        if (!shape.contentEquals(longArrayOf(1, 3, 640, 640))) {
+        if (!shape.contentEquals(inputShape)) {
           loaded.close()
           error("The mobile pose model must have input shape [1, 3, 640, 640]")
         }
@@ -143,13 +150,14 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
       val uri = Uri.parse(source)
       require(uri.scheme == "file" || uri.scheme == "content") { "Choose a video on this device." }
       preview.visibility = GONE
+      val sourceEpoch = trackingEpoch
       video = PoseVideoSource(context, uri, { frame, time, done ->
         executor.execute {
           try {
-            if (active) {
+            if (active && sourceEpoch == trackingEpoch) {
               val start = SystemClock.elapsedRealtimeNanos()
               packBitmap(frame)
-              infer(frame.width, frame.height, start, time)
+              infer(frame.width, frame.height, start, sourceEpoch, time)
             }
           } catch (error: Exception) {
             active = false
@@ -196,7 +204,8 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
           .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
           .setOutputImageFormat(ImageAnalysis.OUTPUT_IMAGE_FORMAT_RGBA_8888)
           .build()
-        analysis.setAnalyzer(executor) { image -> analyze(image) }
+        val sourceEpoch = trackingEpoch
+        analysis.setAnalyzer(executor) { image -> analyze(image, sourceEpoch) }
         previewUseCase = cameraPreview
         analyzer = analysis
         val selector = if (frontCamera) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
@@ -209,6 +218,7 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   }
 
   private fun unbindCamera() {
+    trackingEpoch += 1
     analyzer?.clearAnalyzer()
     val cameraPreview = previewUseCase
     val analysis = analyzer
@@ -217,10 +227,10 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     previewUseCase = null
   }
 
-  private fun analyze(image: ImageProxy) {
+  private fun analyze(image: ImageProxy, sourceEpoch: Int) {
     try {
       if (session == null) return
-      if (!active) return
+      if (!active || sourceEpoch != trackingEpoch) return
       val now = SystemClock.elapsedRealtime()
       if (now - lastInferenceMs < 66) return
       lastInferenceMs = now
@@ -229,7 +239,7 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
       val rotation = image.imageInfo.rotationDegrees
       val width = if (rotation == 90 || rotation == 270) image.height else image.width
       val height = if (rotation == 90 || rotation == 270) image.width else image.height
-      infer(width, height, start)
+      infer(width, height, start, sourceEpoch)
     } catch (error: Exception) {
       active = false
       post { unbindCamera() }
@@ -239,9 +249,14 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     }
   }
 
-  private fun infer(width: Int, height: Int, start: Long, videoTime: Double? = null) {
+  private fun infer(width: Int, height: Int, start: Long, sourceEpoch: Int, videoTime: Double? = null) {
+      if (sourceEpoch != trackingEpoch) return
+      if (trackedEpoch != sourceEpoch) {
+        lockedBox = null
+        trackedEpoch = sourceEpoch
+      }
       val current = session ?: return
-      OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), longArrayOf(1, 3, 640, 640)).use { tensor ->
+      OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), inputShape).use { tensor ->
         current.run(mapOf(current.inputNames.first() to tensor)).use { output ->
           val result = output[0] as OnnxTensor
           val shape = result.info.shape
@@ -261,9 +276,9 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
             }
           }
           if (best >= 0) lockedBox = floatArrayOf(data.get(best), data.get(anchors + best), data.get(2 * anchors + best), data.get(3 * anchors + best))
-          val scale = min(640.0 / width, 640.0 / height)
-          val offsetX = (640 - width * scale) / 2
-          val offsetY = (640 - height * scale) / 2
+          val scale = min(POSE_SIZE.toDouble() / width, POSE_SIZE.toDouble() / height)
+          val offsetX = (POSE_SIZE - width * scale) / 2
+          val offsetY = (POSE_SIZE - height * scale) / 2
           val points = if (best < 0) emptyList() else (0 until 17).map { joint ->
             val x = (data.get((5 + joint * 3) * anchors + best) - offsetX) / scale / width
             val y = (data.get((6 + joint * 3) * anchors + best) - offsetY) / scale / height
@@ -288,21 +303,21 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   private fun packBitmap(bitmap: Bitmap) {
     val width = bitmap.width
     val height = bitmap.height
-    val scale = min(640.0 / width, 640.0 / height)
-    val offsetX = (640 - width * scale) / 2
-    val offsetY = (640 - height * scale) / 2
-    val pixels = 640 * 640
+    val scale = min(POSE_SIZE.toDouble() / width, POSE_SIZE.toDouble() / height)
+    val offsetX = (POSE_SIZE - width * scale) / 2
+    val offsetY = (POSE_SIZE - height * scale) / 2
+    val pixels = POSE_SIZE * POSE_SIZE
     bitmap.getPixels(videoPixels, 0, width, 0, 0, width, height)
     input.fill(114f / 255f)
-    for (y in 0 until 640) {
+    for (y in 0 until POSE_SIZE) {
       val sy = (y - offsetY) / scale
       if (sy < 0 || sy >= height) continue
       val row = sy.toInt() * width
-      for (x in 0 until 640) {
+      for (x in 0 until POSE_SIZE) {
         val sx = (x - offsetX) / scale
         if (sx < 0 || sx >= width) continue
         val color = videoPixels[row + sx.toInt()]
-        val target = y * 640 + x
+        val target = y * POSE_SIZE + x
         input[target] = ((color shr 16) and 255) / 255f
         input[pixels + target] = ((color shr 8) and 255) / 255f
         input[2 * pixels + target] = (color and 255) / 255f
@@ -316,17 +331,17 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     val sourceHeight = image.height
     val rotatedWidth = if (rotation == 90 || rotation == 270) sourceHeight else sourceWidth
     val rotatedHeight = if (rotation == 90 || rotation == 270) sourceWidth else sourceHeight
-    val scale = min(640.0 / rotatedWidth, 640.0 / rotatedHeight)
-    val offsetX = (640 - rotatedWidth * scale) / 2
-    val offsetY = (640 - rotatedHeight * scale) / 2
+    val scale = min(POSE_SIZE.toDouble() / rotatedWidth, POSE_SIZE.toDouble() / rotatedHeight)
+    val offsetX = (POSE_SIZE - rotatedWidth * scale) / 2
+    val offsetY = (POSE_SIZE - rotatedHeight * scale) / 2
     val plane = image.planes[0]
     val buffer = plane.buffer
-    val pixels = 640 * 640
+    val pixels = POSE_SIZE * POSE_SIZE
     input.fill(114f / 255f)
-    for (y in 0 until 640) {
+    for (y in 0 until POSE_SIZE) {
       val ry = (y - offsetY) / scale
       if (ry < 0 || ry >= rotatedHeight) continue
-      for (x in 0 until 640) {
+      for (x in 0 until POSE_SIZE) {
         val rx = (x - offsetX) / scale
         if (rx < 0 || rx >= rotatedWidth) continue
         val sx: Int
@@ -339,7 +354,7 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
         }
         val source = max(0, min(sourceHeight - 1, sy)) * plane.rowStride +
           max(0, min(sourceWidth - 1, sx)) * plane.pixelStride
-        val target = y * 640 + x
+        val target = y * POSE_SIZE + x
         input[target] = (buffer.get(source).toInt() and 255) / 255f
         input[pixels + target] = (buffer.get(source + 1).toInt() and 255) / 255f
         input[2 * pixels + target] = (buffer.get(source + 2).toInt() and 255) / 255f

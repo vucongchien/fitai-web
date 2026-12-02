@@ -235,4 +235,3 @@ export const AuthService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_generic_auth_v1_service_auth_service, 0);
-

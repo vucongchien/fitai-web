@@ -1,0 +1,120 @@
+{
+  "schema_version": "2.0",
+  "exercise": "leg_raise",
+  "rep_type": "counted",
+  "phase_detection": {
+    "metric": "leg_lift_angle",
+    "compute": {
+      "op": "BODY_INCLINE",
+      "joints": [11, 15],
+      "mirror_joints": [12, 16],
+      "side_mode": "best_conf",
+      "unit": "deg",
+      "formula": "rad2deg(asin(clamp(abs(P[15].y - P[11].y) / (norm(P[15] - P[11]) + 1e-6), 0, 1)))"
+    },
+    "thresholds": {
+      "rest": {
+        "lte": 20
+      },
+      "transition": {
+        "gt": 20,
+        "lt": 75
+      },
+      "active": {
+        "gte": 75
+      }
+    }
+  },
+  "prerequisites": [
+    {
+      "error_code": "ERR_PREREQ_LYING_ON_FLOOR",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
+      },
+      "compare": {
+        "lte": 45.0
+      }
+    }
+  ],
+  "rules": [
+    {
+      "metric": "knee_flexion_cheat",
+      "error_code": "ERR_KNEE_FLEXION_CHEAT",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": ["transition", "active"],
+      "apply_for_view": "side",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [11, 13, 15],
+        "mirror_joints": [12, 14, 16],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[11]-P[13], P[15]-P[13]) / (norm(P[11]-P[13]) * norm(P[15]-P[13]) + 1e-6), -1, 1)))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 160.0,
+          "max": 180.0
+        },
+        {
+          "severity": 1,
+          "min": 140.0,
+          "max": 160.0,
+          "error_code": "ERR_KNEE_FLEXION_CHEAT"
+        },
+        {
+          "severity": 2,
+          "min": 0.0,
+          "max": 140.0,
+          "error_code": "ERR_KNEE_FLEXION_CHEAT"
+        }
+      ]
+    },
+    {
+      "metric": "insufficient_leg_height",
+      "error_code": "ERR_INSUFFICIENT_LEG_HEIGHT",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": ["active"],
+      "apply_for_view": "side",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [11, 15],
+        "mirror_joints": [12, 16],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[15].y - P[11].y) / (norm(P[15] - P[11]) + 1e-6), 0, 1)))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 75.0,
+          "max": 95.0
+        },
+        {
+          "severity": 1,
+          "min": 60.0,
+          "max": 75.0,
+          "error_code": "ERR_INSUFFICIENT_LEG_HEIGHT"
+        },
+        {
+          "severity": 2,
+          "min": 0.0,
+          "max": 60.0,
+          "error_code": "ERR_INSUFFICIENT_LEG_HEIGHT"
+        }
+      ]
+    }
+  ],
+  "audio_cooldown_seconds": {
+    "warning": 3.0,
+    "danger": 1.5
+  }
+}

@@ -6,10 +6,10 @@ import { useState } from "react";
 
 import type { NotificationSettings } from "@/features/notification/server/notification-actions";
 import { NotificationSettingsSection } from "@/features/notification/ui/notification-settings-section";
-import { equipmentLabel } from "@/shared/lib/taxonomy";
+import { equipmentLabel } from "@/shared/exercise/taxonomy";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { PageHeader } from "@/shared/ui/page-header";
 
-import type { ProfileViewModel } from "../model/profile.types";
 import { ChangePasswordModal } from "./change-password-modal";
 import { EditIdentityModal } from "./edit-identity-modal";
 import type { ModalType } from "./profile-details-modal";

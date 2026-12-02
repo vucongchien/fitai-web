@@ -9,7 +9,8 @@ import { searchExercisesServerAction } from "@/features/exercise/server/catalog-
 import { ExerciseCard } from "@/features/exercise/ui/exercise-card";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
 import { MuscleGroup } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { muscleGroupLabel } from "@/shared/lib/taxonomy";
+
+import { muscleGroupLabel } from "../../exercise/taxonomy";
 
 const QUICK_MUSCLES: MuscleGroup[] = [
   MuscleGroup.CHEST,

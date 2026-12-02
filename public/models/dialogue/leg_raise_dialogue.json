@@ -1,0 +1,220 @@
+{
+  "schema_version": "2.0",
+  "exercise": "leg_raise",
+  "display_name": {
+    "vi": "Nằm nâng chân (Lying Leg Raise)",
+    "en": "Lying Leg Raise"
+  },
+  "voice_feedbacks": {
+    "ERR_KNEE_FLEXION_CHEAT": {
+      "error_code": "ERR_KNEE_FLEXION_CHEAT",
+      "metric_name": "knee_flexion_cheat",
+      "description": {
+        "vi": "Co gập đầu gối khi nâng chân",
+        "en": "Knee Bending Cheat During Leg Raise"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Đầu gối hơi co nhẹ khi nâng chân. Hãy duỗi thẳng hai chân để cơ bụng dưới làm việc tối đa.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your knees are slightly bent. Straighten your legs to maximize lower ab engagement.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Duỗi thẳng hai gối ra! Đừng co chân ăn gian lực!",
+                "url": ""
+              },
+              "en": {
+                "text": "Lock out your knees! Stop bending your legs to make it easier!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn cố gắng duỗi thẳng hai chân hơn một chút khi nâng lên nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try keeping your legs a little straighter as you lift them up.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Đầu gối co gập quá nhiều, làm mất tác dụng bài tập nâng chân thẳng. Hãy duỗi thẳng chân ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your knees are bending too much, turning this into a knee tuck. Straighten your legs.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Co gối quá sâu rồi! Duỗi thẳng tắp hai chân ra ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much knee bend! Straighten your legs out right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Hai gối đang co hơi nhiều rồi, bạn duỗi thẳng chân ra để vào đúng cơ bụng dưới nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your knees are tucked quite a bit—extend your legs straighter to target your lower abs.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_INSUFFICIENT_LEG_HEIGHT": {
+      "error_code": "ERR_INSUFFICIENT_LEG_HEIGHT",
+      "metric_name": "insufficient_leg_height",
+      "description": {
+        "vi": "Chân chưa nâng đủ độ cao",
+        "en": "Insufficient Leg Elevation Height"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Chân nâng hơi thấp, chưa đạt góc vuông với sàn. Hãy nâng chân cao thêm một chút.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your legs are slightly low. Lift them a bit higher toward vertical.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nâng chân cao lên nữa! Kéo thẳng lên gần vuông góc mặt sàn!",
+                "url": ""
+              },
+              "en": {
+                "text": "Lift your legs higher! Bring them all the way up toward 90 degrees!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn nâng chân cao thêm một chút nữa để cơ bụng co thắt trọn vẹn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try lifting your legs just a little higher to get a full ab contraction.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Chân nâng quá nông, chưa đủ biên độ để tính rep. Hãy siết bụng đưa chân lên cao hơn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your legs are lifted too low for a valid rep. Engage your abs and raise them higher.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nâng chân quá thấp, không tính rep! Siết bụng kéo cao chân lên!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too low—rep doesn't count! Use your abs to lift higher!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Chân đang nâng hơi thấp quá, bạn siết nhẹ cơ bụng và đưa chân lên cao hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your legs aren't quite high enough yet—engage your core and lift them a bit further.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_LYING_ON_FLOOR": {
+      "error_code": "ERR_PREREQ_LYING_ON_FLOOR",
+      "metric_name": "lying_on_floor",
+      "description": {
+        "vi": "Tiền điều kiện: Tư thế phải nằm ngửa trên sàn",
+        "en": "Prerequisite: Must be lying supine on the floor"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Bài tập này yêu cầu nằm ngửa lưng trên sàn. Hãy nằm xuống thảm trước khi bắt đầu.",
+                "url": ""
+              },
+              "en": {
+                "text": "This exercise requires lying flat on your back on the floor. Lie down before starting.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nằm ngửa xuống sàn ngay! Không thể tập bài này khi đang ngồi hoặc đứng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Lie flat on your back now! You cannot perform this upright!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hãy nằm ngửa thoải mái trên thảm rồi mình cùng bắt đầu nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please lie comfortably on your back on the mat before we begin.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

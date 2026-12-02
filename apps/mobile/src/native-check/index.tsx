@@ -44,7 +44,7 @@ async function duplex(clients: MobileClients, signal: AbortSignal) {
       timeoutMs: 5_000,
     });
   }, signal)) {
-    values.push(result.audioCue);
+    values.push(result.repPhase);
     gate.release?.();
     if (values.length === 2) break;
   }

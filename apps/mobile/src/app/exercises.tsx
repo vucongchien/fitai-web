@@ -1,10 +1,4 @@
 import type { SearchExercisesRequest } from "@fitai/contracts/contracts/supporting/exercise/v1/message/exercise_messages_pb";
-import { useInfiniteQuery } from "@tanstack/react-query";
-import { router } from "expo-router";
-import { useState } from "react";
-import { FlatList, Pressable, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
 import {
   CATEGORY_OPTIONS,
   EQUIPMENT_OPTIONS,
@@ -13,7 +7,13 @@ import {
   equipmentLabel,
   levelLabel,
   muscleGroupLabel,
-} from "../../../../src/shared/lib/taxonomy";
+} from "@fitai/shared/exercise/taxonomy";
+import { useInfiniteQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
+import { useState } from "react";
+import { FlatList, Pressable, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
 import { useAuth, useClients } from "../auth/provider";
 import { Choice, Choices } from "../ui/choice";
 import { Action, Body, ErrorMessage, Field, Loading, styles } from "../ui/primitives";

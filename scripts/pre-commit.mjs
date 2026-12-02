@@ -8,13 +8,19 @@ const spawnSync = crossSpawn.sync;
 const CWD = process.cwd();
 const VITEST_OUTPUT_FILE = path.join(CWD, ".vitest-precommit-temp.json");
 const isAll = process.argv.includes("--all");
+let stepIndex = 0;
+let totalSteps = 0;
+const mobileScope = JSON.parse(
+  fs.readFileSync(new URL("./mobile-scope.json", import.meta.url), "utf8"),
+);
 
 function cleanAnsi(str) {
   return str ? str.replace(/\u001B\[[0-9;]*[a-zA-Z]/g, "") : "";
 }
 
 function printHeader(title) {
-  process.stdout.write(`\n[PRE-COMMIT] ${title}...\n`);
+  stepIndex += 1;
+  process.stdout.write(`\n[PRE-COMMIT] ${stepIndex}/${totalSteps} ${title}...\n`);
 }
 
 function printPass(title, durationMs) {
@@ -68,7 +74,7 @@ function getChangedFiles() {
 
 // 0. SKILLS & ARCHITECTURE AUDIT (Zero-useEffect, React 19 rules, RSC hygiene, barrel imports)
 function runSkillsAudit() {
-  printHeader("1/6 Running Skills & Architecture Audit");
+  printHeader("Running Skills & Architecture Audit");
   const start = Date.now();
 
   const res = spawnSync("node", ["scripts/audit-skills.mjs"], {
@@ -87,7 +93,7 @@ function runSkillsAudit() {
 
 // 0b. COMMENT POLICY AUDIT (AGENTS.md Rule 5: Lazy write comment in code)
 function runCommentsAudit() {
-  printHeader("2/6 Running Comments Policy Audit (No verbose/redundant comments)");
+  printHeader("Running Comments Policy Audit (No verbose/redundant comments)");
   const start = Date.now();
 
   const res = spawnSync("node", ["scripts/audit-comments.mjs", isAll ? "--all" : "--staged"], {
@@ -106,7 +112,7 @@ function runCommentsAudit() {
 
 // 1. LINT STEP (Runs only on changed JS/TS files)
 function runLint(changedFiles) {
-  printHeader("3/6 Running Lint (oxlint)");
+  printHeader("Running Lint (oxlint)");
   const start = Date.now();
 
   let targetArgs = ["."];
@@ -202,7 +208,7 @@ function cleanVitestFailure(rawMsg) {
 }
 
 function runTest(changedFiles) {
-  printHeader("4/6 Running Tests (vitest)");
+  printHeader("Running Tests (vitest)");
   const start = Date.now();
 
   let testArgs = ["run", "--reporter=json", `--outputFile=${VITEST_OUTPUT_FILE}`];
@@ -236,11 +242,16 @@ function runTest(changedFiles) {
     }
   } catch {}
 
-  const res = spawnSync("pnpm", ["exec", "vitest", ...testArgs, "--maxWorkers=2"], {
-    shell: false,
-    cwd: CWD,
-    encoding: "utf-8",
-  });
+  const res = spawnSync(
+    "pnpm",
+    ["exec", "vitest", ...testArgs, `--maxWorkers=${process.env.VITEST_MAX_WORKERS ?? "2"}`],
+    {
+      shell: false,
+      cwd: CWD,
+      encoding: "utf-8",
+      maxBuffer: 16 * 1024 * 1024,
+    },
+  );
 
   let formattedErrors = null;
 
@@ -259,7 +270,10 @@ function runTest(changedFiles) {
         for (const suite of failedSuites) {
           const relPath = path.relative(CWD, suite.name).replace(/\\/g, "/");
           const failedTests = (suite.assertionResults || []).filter((t) => t.status === "failed");
-          if (failedTests.length === 0) continue;
+          if (failedTests.length === 0) {
+            out.push(`FAIL: ${relPath}`, cleanVitestFailure(suite.message ?? "Suite did not run."));
+            continue;
+          }
 
           out.push(`FAIL: ${relPath}`);
           for (const t of failedTests) {
@@ -297,7 +311,8 @@ function runTest(changedFiles) {
       printFailAndExit("test", formattedErrors);
     }
 
-    const raw = cleanAnsi((res.stdout || "") + (res.stderr || ""));
+    const reason = res.error?.message ?? (res.signal ? `Vitest exited on ${res.signal}.` : "");
+    const raw = cleanAnsi([reason, res.stdout, res.stderr].filter(Boolean).join("\n"));
     const fallbackLines = raw
       .split("\n")
       .filter(
@@ -321,7 +336,7 @@ function runTest(changedFiles) {
 
 // 3. TYPECHECK STEP (Runs only when TypeScript files or configs change)
 function runTypecheck(changedFiles) {
-  printHeader("5/6 Running Type-check (tsc)");
+  printHeader("Running Type-check (tsc)");
   const start = Date.now();
 
   if (!isAll) {
@@ -358,48 +373,26 @@ function runTypecheck(changedFiles) {
   printPass("type-check", Date.now() - start);
 }
 
-function runMobileChecks(changedFiles) {
-  const affectsMobile =
-    isAll ||
-    changedFiles.some(
-      (file) =>
-        file.startsWith("apps/mobile/") ||
-        file.startsWith("src/shared/api/gen/") ||
-        file.startsWith("tests/mobile/") ||
-        [
-          "scripts/audit-mobile.mjs",
-          "scripts/check-mobile-release.py",
-          "scripts/check-android-artifact.py",
-          "scripts/run-mobile-native-check.py",
-          "src/features/profile/model/injury.ts",
-          "src/features/profile/model/profile.types.ts",
-          "src/features/roadmap/model/print-plan-html.ts",
-          "src/features/roadmap/model/roadmap-generation.ts",
-          "src/features/roadmap/model/roadmap-page.mapper.ts",
-          "src/features/roadmap/model/roadmap-page.types.ts",
-        ].includes(file) ||
-        ["package.json", "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(file),
+function runMobileChecks() {
+  printHeader("Running mobile checks");
+  const start = Date.now();
+  const result = spawnSync(process.execPath, ["scripts/check-mobile.mjs"], {
+    shell: false,
+    cwd: CWD,
+    encoding: "utf8",
+  });
+  if (result.status !== 0) {
+    printFailAndExit(
+      "mobile",
+      cleanAnsi((result.stdout || "") + (result.stderr || "") + (result.error ?? "")),
     );
-  if (!affectsMobile) return;
-  const commands = [
-    ["node", ["scripts/audit-mobile.mjs"]],
-    ["pnpm", ["--filter", "@fitai/mobile", "typecheck"]],
-    ["python", ["-m", "unittest", "discover", "-s", "tests/mobile", "-p", "test_*.py"]],
-    ["pnpm", ["--filter", "@fitai/mobile", "export:android"]],
-  ];
-  for (const [command, args] of commands) {
-    const start = Date.now();
-    const result = spawnSync(command, args, { shell: false, cwd: CWD, encoding: "utf8" });
-    if (result.status !== 0) {
-      printFailAndExit("mobile", cleanAnsi((result.stdout || "") + (result.stderr || "")));
-    }
-    printPass(`mobile: ${args.join(" ")}`, Date.now() - start);
   }
+  printPass("mobile", Date.now() - start);
 }
 
 // 4. BUILD STEP (Runs only when production app files or build configs change)
 function runBuild(changedFiles) {
-  printHeader("6/6 Running Production Build (next build)");
+  printHeader("Running Production Build (next build)");
   const start = Date.now();
 
   if (process.env.SKIP_BUILD === "1" || process.env.FAST === "1") {
@@ -461,9 +454,7 @@ function runBuild(changedFiles) {
 // MAIN PIPELINE
 function main() {
   const totalStart = Date.now();
-  process.stdout.write(
-    "Starting pre-commit pipeline: audit-skills -> audit-comments -> lint -> test -> type-check -> build\n",
-  );
+  process.stdout.write("Starting pre-commit checks\n");
 
   const changedFiles = getChangedFiles();
   if (!isAll && changedFiles.length === 0) {
@@ -471,13 +462,22 @@ function main() {
     process.exit(0);
   }
 
-  runSkillsAudit();
-  runCommentsAudit();
-  runLint(changedFiles);
-  runTest(changedFiles);
-  runTypecheck(changedFiles);
-  runMobileChecks(changedFiles);
-  runBuild(changedFiles);
+  const affectsMobile =
+    isAll ||
+    changedFiles.some((file) =>
+      mobileScope.check.some((pattern) => path.posix.matchesGlob(file, pattern)),
+    );
+  const checks = [
+    runSkillsAudit,
+    runCommentsAudit,
+    () => runLint(changedFiles),
+    () => runTest(changedFiles),
+    () => runTypecheck(changedFiles),
+    ...(affectsMobile ? [runMobileChecks] : []),
+    () => runBuild(changedFiles),
+  ];
+  totalSteps = checks.length;
+  for (const check of checks) check();
 
   const totalTime = ((Date.now() - totalStart) / 1000).toFixed(1);
   process.stdout.write(`\nAll pre-commit checks passed (${totalTime}s). Proceeding to commit.\n\n`);

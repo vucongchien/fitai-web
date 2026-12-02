@@ -1,12 +1,11 @@
-import { Code, ConnectError } from "@connectrpc/connect";
 import type { WorkoutSetDetail } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Alert, Text, View } from "react-native";
 
+import { mobileKeys } from "../../api/query-keys";
 import { useAuth, useClients } from "../../auth/provider";
-import { reportInjury, type InjuryDraft } from "../../profile/injury-report";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
 import { cameraCheckpoints } from "../../workout/camera-checkpoints";
 import { workoutDrafts } from "../../workout/drafts";
@@ -14,6 +13,7 @@ import { ManualSession, resolveSet } from "../../workout/manual-session";
 import { PainReport } from "../../workout/pain-report";
 import { containsSet, prescribedExercises, workoutProgress } from "../../workout/prescription";
 import { RestTimer } from "../../workout/rest-timer";
+import { finishWorkout, type EndWorkout } from "../../workout/session-lifecycle";
 import { SetEditor } from "../../workout/set-editor";
 
 function Session({
@@ -49,7 +49,7 @@ function Session({
   const [reportingPain, setReportingPain] = useState(false);
   const [overload, setOverload] = useState(false);
   const session = useQuery({
-    queryKey: [sessionKey, "workout", sessionId],
+    queryKey: mobileKeys.session(sessionKey, sessionId),
     staleTime: 0,
     queryFn: async ({ signal }) => {
       const [detail, draft, cameraRecovery] = await Promise.all([
@@ -88,7 +88,7 @@ function Session({
       };
     },
   });
-  const restKey = [sessionKey, "workout-rest", sessionId];
+  const restKey = mobileKeys.sessionRest(sessionKey, sessionId);
   const savedRest = useQuery({
     queryKey: restKey,
     enabled: session.data?.detail.status === "IN_PROGRESS",
@@ -140,93 +140,30 @@ function Session({
     }
   }
 
-  async function end(
-    request:
-      | { kind: "complete"; confirmOverload?: true }
-      | { kind: "abort"; reason: "pain"; injury?: InjuryDraft }
-      | { kind: "abort"; reason: "out-of-time" | "uncomfortable" },
-  ) {
+  async function end(request: EndWorkout) {
     await perform(async () => {
-      try {
-        if (request.kind === "complete")
-          await clients.workouts.completeWorkoutSession(
-            { sessionId, confirmOverload: request.confirmOverload },
-            { signal: accountSignal },
-          );
-        else
-          await clients.workouts.abortWorkoutSession(
-            { sessionId, reason: request.reason },
-            { signal: accountSignal },
-          );
-      } catch (failure) {
-        if (accountSignal.aborted) return;
-        const rpc = ConnectError.from(failure);
-        if (
-          request.kind === "complete" &&
-          !request.confirmOverload &&
-          rpc.code === Code.FailedPrecondition &&
-          rpc.rawMessage.includes(
-            "training load exceeds 250% of recent average; user confirmation required",
-          )
-        ) {
-          setOverload(true);
-          return;
-        }
-      }
-      const detail = await clients.workouts.getWorkoutSessionDetail(
-        { sessionId },
-        { signal: accountSignal },
+      const result = await finishWorkout(
+        {
+          clients,
+          cache,
+          sessionKey,
+          userId,
+          sessionId,
+          signal: accountSignal,
+          clearCamera: () => cameraCheckpoints.clearSession(userId, sessionId, accountSignal),
+          clearRest: () => persistRest(undefined),
+        },
+        request,
       );
-      if (accountSignal.aborted) return;
-      if (detail.userId !== userId || detail.sessionId !== sessionId)
-        throw new Error("The server returned a different workout.");
-      if (["COMPLETED", "ABORTED", "ANOMALOUS"].includes(detail.status)) {
-        await Promise.all([
-          cameraCheckpoints
-            .clearSession(userId, sessionId, accountSignal)
-            .catch(() => console.warn("Camera recovery cleanup is incomplete.")),
-          persistRest(undefined).catch(() => console.warn("Rest timer cleanup is incomplete.")),
-        ]);
-        if (accountSignal.aborted) return;
-        void cache.invalidateQueries({ queryKey: [sessionKey, "active-workout"] });
-        void cache.invalidateQueries({ queryKey: [sessionKey, "workout-history"] });
-        void cache.invalidateQueries({ queryKey: [sessionKey, "personal-records"] });
-        void cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
-        if (request.kind === "abort" && request.reason === "pain") {
-          if (detail.status !== "ABORTED")
-            throw new Error("The workout already ended. The pain report could not be recorded.");
-          let injuryStatus: "none" | "saved" | "existing" | "unconfirmed" = "none";
-          if (request.injury) {
-            try {
-              const history = await reportInjury(
-                clients.profile,
-                userId,
-                request.injury,
-                accountSignal,
-              );
-              if (accountSignal.aborted) return;
-              cache.setQueryData([sessionKey, "injury-history"], history);
-              injuryStatus = "saved";
-            } catch (failure) {
-              injuryStatus =
-                ConnectError.from(failure).code === Code.AlreadyExists ? "existing" : "unconfirmed";
-              void cache.invalidateQueries({ queryKey: [sessionKey, "injury-history"] });
-            }
-            if (accountSignal.aborted) return;
-            void cache.invalidateQueries({ queryKey: [sessionKey, "profile"] });
-            void cache.invalidateQueries({ queryKey: [sessionKey, "generation"] });
-          }
-          router.replace({
-            pathname: "/summary/[sessionId]",
-            params: { sessionId, pain: injuryStatus },
-          });
-          return;
-        }
-        router.replace({ pathname: "/summary/[sessionId]", params: { sessionId } });
-      } else
-        throw new Error(
-          "The session has not ended on the server. Reload and check your connection.",
-        );
+      if (result.kind === "cancelled" || accountSignal.aborted) return;
+      if (result.kind === "overload") {
+        setOverload(true);
+        return;
+      }
+      router.replace({
+        pathname: "/summary/[sessionId]",
+        params: result.pain ? { sessionId, pain: result.pain } : { sessionId },
+      });
     });
   }
 

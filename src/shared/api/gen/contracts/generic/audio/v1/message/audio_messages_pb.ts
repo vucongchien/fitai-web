@@ -71,4 +71,3 @@ export type RequestAudioDuckingResponse = Message<"contracts.generic.audio.v1.me
  */
 export const RequestAudioDuckingResponseSchema: GenMessage<RequestAudioDuckingResponse> = /*@__PURE__*/
   messageDesc(file_contracts_generic_audio_v1_message_audio_messages, 1);
-

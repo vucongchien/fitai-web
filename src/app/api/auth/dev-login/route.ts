@@ -1,4 +1,4 @@
-import { createClient } from "@connectrpc/connect";
+import { ConnectError, createClient } from "@connectrpc/connect";
 import { NextResponse } from "next/server";
 
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
@@ -48,7 +48,11 @@ export async function GET(request: Request) {
     accessToken = loginRes.accessToken;
     refreshToken = loginRes.refreshToken;
     userId = loginRes.userId;
-  } catch {
+  } catch (error) {
+    console.warn("[dev-login] Backend sign-in failed", {
+      code: ConnectError.from(error).code,
+      target,
+    });
     return NextResponse.json(
       {
         error: "DEV_LOGIN_FAILED",

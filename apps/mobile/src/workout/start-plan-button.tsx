@@ -3,6 +3,7 @@ import { GetActiveWorkoutSessionResponseSchema } from "@fitai/contracts/contract
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 
+import { mobileKeys } from "../api/query-keys";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
 import { Action, Body, ErrorMessage } from "../ui/primitives";
@@ -14,7 +15,7 @@ export function StartPlanButton({ planId }: { planId: string }) {
   const write = useAccountWrite();
   const cache = useQueryClient();
   const active = useQuery({
-    queryKey: [sessionKey, "active-workout"],
+    queryKey: mobileKeys.activeWorkout(sessionKey),
     queryFn: ({ signal }) => clients.workouts.getActiveWorkoutSession({}, { signal }),
     staleTime: 0,
   });
@@ -23,7 +24,7 @@ export function StartPlanButton({ planId }: { planId: string }) {
     void write.run(
       () => startPlan({ clients, userId, planId, signal: accountSignal }),
       (result) => {
-        void cache.invalidateQueries({ queryKey: [sessionKey, "active-workout"] });
+        void cache.invalidateQueries({ queryKey: mobileKeys.activeWorkout(sessionKey) });
         if (result.kind === "other-running") {
           cache.setQueryData(
             [sessionKey, "active-workout"],

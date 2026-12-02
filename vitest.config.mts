@@ -8,6 +8,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@fitai/contracts": fileURLToPath(new URL("src/shared/api/gen", import.meta.url)),
+      "@fitai/shared": fileURLToPath(new URL("src/shared", import.meta.url)),
       "@": fileURLToPath(new URL("src", import.meta.url)),
       react: fileURLToPath(new URL("node_modules/react", import.meta.url)),
       "react-dom": fileURLToPath(new URL("node_modules/react-dom", import.meta.url)),

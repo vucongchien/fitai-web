@@ -2,12 +2,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import type { MealLogItem } from "@fitai/contracts/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 import type { WorkoutSessionSummary } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import type { PeriodicMetric } from "@fitai/contracts/contracts/supporting/profile/v1/message/profile_messages_pb";
-
-import {
-  dayKeyFromTimestamp,
-  dayKeyRange,
-  toDayKey,
-} from "../../../../src/shared/api/bff/aggregate/day-key";
+import { dayKeyFromTimestamp, dayKeyRange, toDayKey } from "@fitai/shared/calendar/day-key";
 
 export type MetricName = "weightKg" | "bodyFatPercent";
 export type TrendPoint = { id: string; time: number; value: number };

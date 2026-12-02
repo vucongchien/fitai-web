@@ -1,15 +1,9 @@
-import type { CueSeverity, RepLogEntry, VoiceFeedbackMetric } from "@/shared/motion/types";
-export type {
-  CueSeverity,
-  RepLogEntry,
-  VoiceFeedbackMetric,
-  VoiceSeverityItem,
-  VoiceStyleContent,
-} from "@/shared/motion/types";
 // Live workout session types (UC-03). Shapes mirror the backend contracts (PrescribedExercise,
 // ExerciseInfo, GetMotionSpecificationResponse, LogWorkoutSetRequest) so the swap stays mechanical.
 
 import type { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+export type AppLocale = "vi" | "en";
 
 /** The three blocks of a session — ux-flow-spec §5.1, FR-AC-07. */
 export type SessionPhase = "warmup" | "main" | "cooldown";
@@ -65,6 +59,7 @@ export interface Playlist {
 }
 
 /** Severity ladder of DialogueEngineConfig.dialogue_map (severity_1 / severity_2). */
+export type CueSeverity = 1 | 2;
 
 /** One spoken coaching line — DialogueOption in the contract. */
 export interface CoachCue {
@@ -99,6 +94,52 @@ export interface RomRange {
 
 export type CoachingStyle = "normal" | "strict" | "gentle";
 
+export type LocalizedText =
+  | string
+  | {
+      vi?: string;
+      en?: string;
+      [lang: string]: string | undefined;
+    };
+
+export interface VoiceStyleLocaleEntry {
+  text: string;
+  url?: string;
+}
+
+export interface VoiceStyleContent {
+  text?: string;
+  url?: string;
+  vi?: VoiceStyleLocaleEntry;
+  en?: VoiceStyleLocaleEntry;
+  [lang: string]: VoiceStyleLocaleEntry | string | undefined;
+}
+
+export interface VoiceSeverityItem {
+  severity_level: number;
+  status: string;
+  styles: Record<string, VoiceStyleContent>;
+}
+
+export interface VoiceFeedbackMetric {
+  error_code?: string;
+  metric_name?: string;
+  description?: LocalizedText;
+  severities: {
+    warning?: VoiceSeverityItem;
+    danger?: VoiceSeverityItem;
+    [key: string]: VoiceSeverityItem | undefined;
+  };
+}
+
+export interface ExerciseDialogueFile {
+  schema_version?: string;
+  exercise?: string;
+  display_name?: LocalizedText;
+  description?: LocalizedText;
+  voice_feedbacks?: Record<string, VoiceFeedbackMetric>;
+}
+
 export interface MotionSpec {
   exerciseId: string;
   /** ONNX pose estimation model URL (Halpe/YOLO). */
@@ -129,6 +170,7 @@ export interface LiveSessionPlan {
   sessionId: string;
   sessionPlanId: string;
   title: string;
+  coachingStyle?: CoachingStyle;
   targetRpe: number;
   estimatedDurationMin: number;
   warmUps: LiveExercise[];
@@ -149,6 +191,12 @@ export interface LiveSessionPlan {
 export type SetSource = "manual" | "camera";
 
 /** Per-rep telemetry from the camera branch — RepLog in the contract. */
+export interface RepLogEntry {
+  repNumber: number;
+  romPercentage: number;
+  errorCodes: string[];
+  jointAngles?: Record<string, number>;
+}
 
 export interface SetLogDraft {
   exerciseId: string;

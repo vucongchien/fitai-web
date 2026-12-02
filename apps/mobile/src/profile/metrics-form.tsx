@@ -2,6 +2,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { mobileKeys } from "../api/query-keys";
 import { useAuth, useClients } from "../auth/provider";
 import { DraftNotice } from "../forms/draft-notice";
 import { usePersistentForm } from "../forms/use-persistent-form";
@@ -36,7 +37,7 @@ export function MetricsForm({ onReview }: { onReview(): void }) {
         () => {
           setSaved(true);
           void cache.invalidateQueries({ queryKey: [sessionKey, "metrics"] });
-          void cache.invalidateQueries({ queryKey: [sessionKey, "profile"] });
+          void cache.invalidateQueries({ queryKey: mobileKeys.profile(sessionKey) });
         },
       );
     } catch (cause) {

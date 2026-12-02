@@ -3,6 +3,7 @@ import type { GetProfileResponse } from "@fitai/contracts/contracts/supporting/p
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { mobileKeys } from "../api/query-keys";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
 import { Action, Body, ErrorMessage, Field } from "../ui/primitives";
@@ -30,7 +31,7 @@ export function IdentityForm({ profile }: { profile: GetProfileResponse }) {
       (response) => {
         setName(response.fullName);
         setSaved(response.fullName);
-        void cache.invalidateQueries({ queryKey: [sessionKey, "profile"] });
+        void cache.invalidateQueries({ queryKey: mobileKeys.profile(sessionKey) });
       },
     );
   }

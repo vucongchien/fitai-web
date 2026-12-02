@@ -3,12 +3,12 @@ import {
   InjurySeverity,
   JointRegion,
   MuscleGroup,
-} from "../../../shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+} from "../api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 import type {
   Injury,
   InjuryInput,
-} from "../../../shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
-import { bodySideLabel, jointRegionLabel, muscleGroupLabel } from "../../../shared/lib/taxonomy";
+} from "../api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
+import { bodySideLabel, jointRegionLabel, muscleGroupLabel } from "../exercise/taxonomy";
 import type { InjuryItem } from "./profile.types";
 
 /** What the user picks: region is required, muscle is optional (UNSPECIFIED = none). */

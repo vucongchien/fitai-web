@@ -65,7 +65,10 @@ export default function CoachWorkout() {
           { signal, timeoutMs: 120_000 },
         );
         if (!result.prescription?.mainExercises.length)
-          throw new ConnectError("The coach did not return a workout to review.", Code.Unknown);
+          throw new ConnectError(
+            "The coach did not return a workout to review.",
+            Code.FailedPrecondition,
+          );
         return { reasoning: result.reasoning, draft: draftPrescription(result.prescription) };
       },
       (result) => {

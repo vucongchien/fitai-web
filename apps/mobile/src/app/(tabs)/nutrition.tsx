@@ -60,7 +60,7 @@ export default function NutritionScreen() {
   if (entryDay === day)
     return (
       <Screen key="log" title="Log a meal">
-        <LogMeal key={day} />
+        <LogMeal day={day} />
         <Action
           title="Back to nutrition"
           variant="secondary"

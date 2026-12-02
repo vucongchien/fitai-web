@@ -3,8 +3,8 @@
 import { Check, Sparkles } from "lucide-react";
 
 import type { AdhocAiRecommendationOutput } from "@/features/workout/server/workout-actions";
+import { muscleGroupCodeLabel } from "@/shared/exercise/taxonomy";
 import { cn } from "@/shared/lib/cn";
-import { muscleGroupCodeLabel } from "@/shared/lib/taxonomy";
 
 export interface EditableAiExercise {
   exerciseId: string;

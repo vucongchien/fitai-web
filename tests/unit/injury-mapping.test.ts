@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
 import { mapOnboardingInjuries } from "@/features/onboarding/domain/onboarding-mapper";
-import { describeInjury, toInjuryInput, toInjuryItem } from "@/features/profile/model/injury";
 import {
   BodySide,
   InjurySeverity,
   JointRegion,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { describeInjury, toInjuryInput, toInjuryItem } from "@/shared/profile/injury";
 
 const KNEE_DRAFT = {
   region: JointRegion.KNEE,

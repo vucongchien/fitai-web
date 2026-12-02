@@ -80,11 +80,12 @@ try {
     for (const file of generatedNames) {
       const destination = path.join(committed, file);
       fs.mkdirSync(path.dirname(destination), { recursive: true });
+      const content = normalize(path.join(output, file));
       if (
         !fs.existsSync(destination) ||
-        normalize(destination) !== normalize(path.join(output, file))
+        fs.readFileSync(destination, "utf8").replaceAll("\r\n", "\n") !== content
       ) {
-        fs.writeFileSync(destination, normalize(path.join(output, file)));
+        fs.writeFileSync(destination, content);
       }
     }
     for (const file of committedNames.filter((file) => !generatedNames.includes(file))) {

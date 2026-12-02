@@ -161,4 +161,3 @@ export const AdminNutritionService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_core_nutrition_v1_service_nutrition_service, 1);
-

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildRoadmapPrintHtml } from "@/features/roadmap/model/print-plan";
-import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 
 describe("buildRoadmapPrintHtml", () => {
   it("escapes user-controlled text and includes page-break protection", () => {

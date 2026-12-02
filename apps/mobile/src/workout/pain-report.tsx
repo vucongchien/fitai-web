@@ -3,10 +3,10 @@ import {
   InjurySeverity,
   JointRegion,
 } from "@fitai/contracts/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { BODY_SIDE_OPTIONS, JOINT_REGION_OPTIONS } from "@fitai/shared/exercise/taxonomy";
 import { useState } from "react";
 import { Modal } from "react-native";
 
-import { BODY_SIDE_OPTIONS, JOINT_REGION_OPTIONS } from "../../../../src/shared/lib/taxonomy";
 import type { InjuryDraft } from "../profile/injury-report";
 import { Choice, Choices } from "../ui/choice";
 import { Action, Body, ErrorMessage, Field, Screen } from "../ui/primitives";

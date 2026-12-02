@@ -1,6 +1,4 @@
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
-import type { DayKey } from "@/shared/api/bff/aggregate/day-key";
-import { dayKeyRange } from "@/shared/api/bff/aggregate/day-key";
 import type { MealLogRow } from "@/shared/api/bff/aggregate/nutrition-daily";
 import {
   averageDailyCalories,
@@ -11,6 +9,8 @@ import {
   mealsInWindow,
   totalMacros,
 } from "@/shared/api/bff/aggregate/nutrition-daily";
+import type { DayKey } from "@/shared/calendar/day-key";
+import { dayKeyRange } from "@/shared/calendar/day-key";
 
 /** Structural subset of `GetNutritionSummaryResponse`. */
 interface NutritionSummaryLike {
@@ -49,13 +49,7 @@ export function formatRangeLabel(startKey: DayKey, endKey: DayKey): string {
   return `${formatRangeDay(start, !sameMonth)} – ${formatRangeDay(end, true)}`;
 }
 
-/**
- * Shapes the Nutrition screen from `GetNutritionSummary` + `GetNutritionHistory`,
- * over a trailing seven-day window.
- *
- * Reshape only: sums divided by the number of logged days. Macro targets are deliberately
- * not shown — see `MacroReading`.
- */
+// Group meal logs with the shared calendar-day keys used by the BFF.
 export function adaptNutritionPageData(
   summary: NutritionSummaryLike,
   mealRows: readonly MealLogRow[],

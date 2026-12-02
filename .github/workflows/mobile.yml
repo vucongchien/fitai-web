@@ -14,56 +14,14 @@ jobs:
   changes:
     runs-on: ubuntu-latest
     outputs:
-      mobile: ${{ steps.paths.outputs.mobile }}
+      mobile: ${{ steps.paths.outputs.check }}
       native: ${{ steps.paths.outputs.native }}
     steps:
       - uses: actions/checkout@v4
       - uses: dorny/paths-filter@v3
         id: paths
         with:
-          filters: |
-            mobile:
-              - 'contracts.lock.json'
-              - 'apps/mobile/**'
-              - 'src/shared/api/gen/**'
-              - 'src/shared/motion/**'
-              - 'src/shared/lib/taxonomy.ts'
-              - 'src/shared/api/bff/aggregate/day-key.ts'
-              - 'src/features/progress/model/body-muscles.ts'
-              - 'src/features/progress/model/female-muscles.ts'
-              - 'src/features/profile/model/injury.ts'
-              - 'src/features/profile/model/profile.types.ts'
-              - 'src/features/roadmap/model/print-plan-html.ts'
-              - 'src/features/roadmap/model/roadmap-generation.ts'
-              - 'src/features/roadmap/model/roadmap-page.mapper.ts'
-              - 'src/features/roadmap/model/roadmap-page.types.ts'
-              - 'tests/mobile/**'
-              - 'scripts/audit-mobile.mjs'
-              - 'scripts/check-mobile-release.py'
-              - 'scripts/check-android-artifact.py'
-              - 'scripts/run-mobile-native-check.py'
-              - 'package.json'
-              - 'pnpm-*.yaml'
-              - '.github/workflows/ci.yml'
-              - '.github/workflows/mobile.yml'
-            native:
-              - 'contracts.lock.json'
-              - '.github/workflows/ci.yml'
-              - 'apps/mobile/assets/fonts/**'
-              - 'apps/mobile/src/api/**'
-              - 'apps/mobile/src/auth/**'
-              - 'apps/mobile/src/native-check/**'
-              - 'apps/mobile/plugins/**'
-              - 'apps/mobile/modules/**'
-              - 'apps/mobile/app.config.ts'
-              - 'apps/mobile/package.json'
-              - 'apps/mobile/eas.json'
-              - 'apps/mobile/*config*'
-              - 'scripts/check-mobile-release.py'
-              - 'scripts/check-android-artifact.py'
-              - 'package.json'
-              - 'pnpm-*.yaml'
-              - '.github/workflows/mobile.yml'
+          filters: scripts/mobile-scope.json
 
   check:
     needs: changes
@@ -79,13 +37,7 @@ jobs:
           node-version: 22.13
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @fitai/mobile exec expo install --check
-      - run: pnpm audit:mobile
-      - run: pnpm exec oxlint --quiet apps/mobile/src tests/mobile
-      - run: pnpm typecheck:mobile
-      - run: pnpm test:mobile
-      - run: python -m unittest discover -s tests/mobile -p 'test_*.py'
-      - run: pnpm --filter @fitai/mobile export:android
+      - run: pnpm check:mobile
 
   native:
     needs: [changes, check]

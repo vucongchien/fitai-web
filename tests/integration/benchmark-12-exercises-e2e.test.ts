@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
+import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
 import { EdgeRefereeSession, type EdgeFrameUpdate } from "@/shared/motion/edge-referee";
 import { parseMotionRule } from "@/shared/motion/rule-parser";
 
@@ -25,20 +26,7 @@ interface ScenarioResult {
 const datasetsRoot = path.resolve(__dirname, "../../../dataset-pipeline/datasets");
 const hasDatasets = fs.existsSync(datasetsRoot);
 
-const CANONICAL_12_EXERCISES = [
-  "push_up",
-  "squat",
-  "plank",
-  "lunge",
-  "bicep_curl",
-  "shoulder_press",
-  "bench_press",
-  "deadlift",
-  "pull_up",
-  "sit_up",
-  "triceps_dip",
-  "lateral_raise",
-];
+const CANONICAL_12_EXERCISES = CANONICAL_EXERCISE_SLUGS;
 
 const shouldRunBenchmark = hasDatasets && process.env.RUN_E2E_BENCHMARK === "true";
 

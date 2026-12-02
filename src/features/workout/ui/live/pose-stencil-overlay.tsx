@@ -78,7 +78,14 @@ export function isPoseMatchingStencil(
 
   const canonicalId =
     resolveCanonicalExerciseSlug(exerciseId, exerciseName, rulesUrl) ?? exerciseId;
-  const floorExercises = new Set(["push_up", "plank", "sit_up", "bench_press"]);
+  const floorExercises = new Set([
+    "push_up",
+    "plank",
+    "sit_up",
+    "glute_bridge",
+    "leg_raise",
+    "side_plank",
+  ]);
   const isFloor = floorExercises.has(canonicalId);
 
   if (isFloor) {
