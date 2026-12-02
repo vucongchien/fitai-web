@@ -357,13 +357,8 @@ describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
     ).toBe(true);
   });
 
-  it("ignores single-frame REST->ACTIVE->REST jitter spikes without counting a false rep", () => {
+  it("ignores 1-, 2-, and 3-frame REST->ACTIVE->REST jitter spikes without counting false reps", () => {
     const squatRule = loadRuleAndDialogue("squat", "vi");
-    const session = new EdgeRefereeSession(squatRule, {
-      cameraAngle: "side",
-      lang: "vi",
-      style: "normal",
-    });
 
     const makeSquatPose = (kneeDeg: number) => {
       const pts = makeBaseSkeleton(false);
@@ -382,15 +377,25 @@ describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
     const standing = makeSquatPose(172);
     const deepSquat = makeSquatPose(85);
 
-    for (let i = 0; i < 3; i += 1) {
-      session.processFrame(standing, 1000 + i * 50, "side");
+    for (const jitterFrames of [1, 2, 3]) {
+      const session = new EdgeRefereeSession(squatRule, {
+        cameraAngle: "side",
+        lang: "vi",
+        style: "normal",
+      });
+      let nowMs = 1000;
+      for (let i = 0; i < 3; i += 1) {
+        nowMs += 50;
+        session.processFrame(standing, nowMs, "side");
+      }
+      for (let j = 0; j < jitterFrames; j += 1) {
+        nowMs += 33;
+        session.processFrame(deepSquat, nowMs, "side");
+      }
+      nowMs += 33;
+      const backToRest = session.processFrame(standing, nowMs, "side");
+      expect(backToRest.repCompleted).toBeNull();
+      expect(session.confirmedValue).toBe(0);
     }
-
-    // Single noisy frame jumping straight to ACTIVE then immediately back to REST
-    session.processFrame(deepSquat, 1200, "side");
-    const backToRest = session.processFrame(standing, 1233, "side");
-
-    expect(backToRest.repCompleted).toBeNull();
-    expect(session.confirmedValue).toBe(0);
   });
 });

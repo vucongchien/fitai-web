@@ -735,6 +735,8 @@ export function computeFacingDir(kpts: readonly KeypointLike[], confThres = 0.25
   return 1.0;
 }
 
+const loggedEvalErrors = new Set<string>();
+
 function runOnce(
   tree: FormulaNode,
   kpts: readonly KeypointLike[],
@@ -761,6 +763,14 @@ function runOnce(
   } catch (err) {
     if (err instanceof MissingKeypointError) {
       return { minConf: 0, value: null };
+    }
+    const msg = err instanceof Error ? err.message : String(err);
+    if (!loggedEvalErrors.has(msg)) {
+      if (loggedEvalErrors.size >= 128) {
+        loggedEvalErrors.clear();
+      }
+      loggedEvalErrors.add(msg);
+      console.warn("[FormulaEngine] Formula evaluation error:", msg);
     }
     return { minConf: 0, value: null };
   }

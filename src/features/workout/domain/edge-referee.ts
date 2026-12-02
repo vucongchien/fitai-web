@@ -320,6 +320,10 @@ export class EdgeRefereeSession {
         ? 100
         : computeAngleRomPercent(this.currentAngle, startDeg, endDeg);
 
+    const prereqCodes = new Set(this.rule.prerequisites.map((p) => p.errorCode));
+    const persistedPrereqsPassed =
+      prereqCodes.size === 0 || !persistedErrors.some((code) => prereqCodes.has(code));
+
     let repCompleted: { count: number; romPercentage: number; counted: boolean } | null = null;
     if (!this.isCompleted) {
       if (this.rule.challengeType === "DURATION") {
@@ -337,6 +341,7 @@ export class EdgeRefereeSession {
           rom,
           rawResult.metricValues,
           rawResult.prereqsPassed,
+          persistedPrereqsPassed,
           deltaMs,
         );
         repCompleted = repOut.repCompleted;
@@ -565,6 +570,7 @@ export class EdgeRefereeSession {
     rom: number,
     metricValues: Record<string, number>,
     prereqsPassed: boolean,
+    persistedPrereqsPassed: boolean,
     deltaMs: number,
   ): {
     repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
@@ -601,7 +607,7 @@ export class EdgeRefereeSession {
         this.pendingRepErrors.clear();
         return { repCompleted: null, travelError: travelCheck.error };
       }
-      if (!prereqsPassed) {
+      if (!persistedPrereqsPassed) {
         this.pendingRepErrors.clear();
         const prereqCode = this.rule.prerequisites[0]?.errorCode || "ERR_PREREQ_VIOLATION";
         const resolved = resolveDialogue(
