@@ -597,9 +597,34 @@ export class EdgeRefereeSession {
       travelError: EdgeFormErrorEvent | null;
     } => {
       const travelCheck = this.checkRequiredRepTravel();
-      if (!travelCheck.passed || !prereqsPassed) {
+      if (!travelCheck.passed) {
         this.pendingRepErrors.clear();
         return { repCompleted: null, travelError: travelCheck.error };
+      }
+      if (!prereqsPassed) {
+        this.pendingRepErrors.clear();
+        const prereqCode = this.rule.prerequisites[0]?.errorCode || "ERR_PREREQ_VIOLATION";
+        const resolved = resolveDialogue(
+          this.rule.voiceFeedbacks,
+          prereqCode,
+          2,
+          this.style,
+          this.lang,
+        );
+        const fallbackMsg =
+          this.lang === "vi"
+            ? "Tư thế chuẩn bị chưa đúng, rep chưa được tính!"
+            : "Starting posture check failed — rep not counted!";
+        return {
+          repCompleted: null,
+          travelError: {
+            code: prereqCode,
+            message: resolved.comment !== prereqCode ? resolved.comment : fallbackMsg,
+            metric: prereqCode,
+            severity: 2,
+            source: "referee-error",
+          },
+        };
       }
 
       this.confirmedValue += 1;
@@ -646,8 +671,9 @@ export class EdgeRefereeSession {
           recordPeak();
         } else if (isActive) {
           this.repPhase = "ACTIVE";
-          this.hasTransitionedIn = true;
-          this.hasReachedActive = true;
+          // Do not mark hasReachedActive on a single direct REST->ACTIVE frame to suppress jitter
+          this.hasTransitionedIn = false;
+          this.hasReachedActive = false;
           this.hasTransitionedOut = false;
           this.phaseFrames = 1;
           this.phaseDurationMs = deltaMs;
@@ -734,7 +760,12 @@ export class EdgeRefereeSession {
           let repCompleted: { count: number; romPercentage: number; counted: boolean } | null =
             null;
           let repError: EdgeFormErrorEvent | null = null;
-          if (this.hasTransitionedIn && this.hasReachedActive) {
+          if (
+            this.hasTransitionedIn &&
+            this.hasReachedActive &&
+            this.phaseFrames >= 3 &&
+            this.phaseDurationMs >= 200
+          ) {
             const out = completeRep();
             repCompleted = out.repCompleted;
             repError = out.travelError;
@@ -743,7 +774,12 @@ export class EdgeRefereeSession {
           return { repCompleted, repError };
         }
 
-        if (isActive && !this.hasReachedActive && this.phaseFrames >= 15) {
+        if (
+          isActive &&
+          !this.hasReachedActive &&
+          this.phaseFrames >= 6 &&
+          this.phaseDurationMs >= 300
+        ) {
           this.hasTransitionedIn = true;
           this.hasReachedActive = true;
         }

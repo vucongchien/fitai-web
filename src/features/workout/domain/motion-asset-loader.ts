@@ -1,4 +1,4 @@
-// Shared rule & dialogue asset loader with in-memory + Cache Storage caching (main thread & worker)
+// Shared rule & dialogue asset loader with in-memory + Cache Storage SWR caching (main thread & worker)
 
 import {
   resolveDialogueAssetUrl,
@@ -7,13 +7,21 @@ import {
 import type { ExerciseDialogueFile } from "@/features/workout/model/live-session.types";
 
 const ASSET_CACHE_NAME = "fitai-motion-assets-v2";
+const ASSET_FETCH_TIMEOUT_MS = 3000;
+const FAILED_FETCH_COOLDOWN_MS = 15_000;
 
-const memoryCache = new Map<string, Record<string, any>>();
-const inFlight = new Map<string, Promise<Record<string, any> | null>>();
+type MotionJsonAsset = Record<string, unknown>;
+
+const memoryCache = new Map<string, MotionJsonAsset>();
+const inFlight = new Map<string, Promise<MotionJsonAsset | null>>();
+const revalidatedUrls = new Set<string>();
+const failedFetchTimestamps = new Map<string, number>();
 
 export function clearMotionAssetMemoryCache(): void {
   memoryCache.clear();
   inFlight.clear();
+  revalidatedUrls.clear();
+  failedFetchTimestamps.clear();
 }
 
 export async function hasCachedMotionAsset(url: string): Promise<boolean> {
@@ -35,14 +43,81 @@ export async function hasCachedMotionAsset(url: string): Promise<boolean> {
   return false;
 }
 
-async function fetchAndCacheJson(url: string): Promise<Record<string, any> | null> {
+async function fetchWithTimeout(
+  url: string,
+  timeoutMs = ASSET_FETCH_TIMEOUT_MS,
+): Promise<Response | null> {
+  if (typeof fetch !== "function") {
+    return null;
+  }
+  const hasAbort = typeof AbortController !== "undefined";
+  const controller = hasAbort ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+  try {
+    const response = controller
+      ? await fetch(url, { signal: controller.signal })
+      : await fetch(url);
+    return response;
+  } catch {
+    return null;
+  } finally {
+    if (timer !== null) {
+      clearTimeout(timer);
+    }
+  }
+}
+
+async function fetchNetworkAndStore(url: string): Promise<MotionJsonAsset | null> {
+  const response = await fetchWithTimeout(url);
+  if (!response || !response.ok) {
+    failedFetchTimestamps.set(url, Date.now());
+    return null;
+  }
+  if (typeof caches !== "undefined") {
+    try {
+      const cache = await caches.open(ASSET_CACHE_NAME);
+      await cache.put(url, response.clone());
+    } catch {
+      // Ignore cache write failure (e.g. opaque / quota)
+    }
+  }
+  try {
+    const data = (await response.json()) as MotionJsonAsset;
+    if (data && typeof data === "object") {
+      failedFetchTimestamps.delete(url);
+      memoryCache.set(url, data);
+      revalidatedUrls.add(url);
+      return data;
+    }
+  } catch {
+    // Ignore malformed JSON
+  }
+  failedFetchTimestamps.set(url, Date.now());
+  return null;
+}
+
+function scheduleBackgroundRevalidation(url: string): void {
+  if (revalidatedUrls.has(url) || inFlight.has(url)) {
+    return;
+  }
+  revalidatedUrls.add(url);
+  void fetchNetworkAndStore(url).catch(() => {});
+}
+
+async function fetchAndCacheJson(url: string): Promise<MotionJsonAsset | null> {
   if (!url) {
     return null;
   }
 
   const memHit = memoryCache.get(url);
   if (memHit) {
+    scheduleBackgroundRevalidation(url);
     return memHit;
+  }
+
+  const failedAt = failedFetchTimestamps.get(url);
+  if (failedAt !== undefined && Date.now() - failedAt < FAILED_FETCH_COOLDOWN_MS) {
+    return null;
   }
 
   const pending = inFlight.get(url);
@@ -50,16 +125,17 @@ async function fetchAndCacheJson(url: string): Promise<Record<string, any> | nul
     return pending;
   }
 
-  const task = (async (): Promise<Record<string, any> | null> => {
-    // 1. Check Cache Storage first (shared between main thread and Web Worker)
+  const task = (async (): Promise<MotionJsonAsset | null> => {
+    // 1. Check Cache Storage first (shared between main thread and Web Worker) + SWR revalidation
     if (typeof caches !== "undefined") {
       try {
         const cache = await caches.open(ASSET_CACHE_NAME);
         const cachedResp = await cache.match(url);
         if (cachedResp) {
-          const parsed = (await cachedResp.json()) as Record<string, any>;
+          const parsed = (await cachedResp.json()) as MotionJsonAsset;
           if (parsed && typeof parsed === "object") {
             memoryCache.set(url, parsed);
+            scheduleBackgroundRevalidation(url);
             return parsed;
           }
         }
@@ -68,32 +144,8 @@ async function fetchAndCacheJson(url: string): Promise<Record<string, any> | nul
       }
     }
 
-    // 2. Not cached yet -> download from backend / public asset
-    if (typeof fetch !== "function") {
-      return null;
-    }
-    try {
-      const response = await fetch(url);
-      if (!response.ok) {
-        return null;
-      }
-      if (typeof caches !== "undefined") {
-        try {
-          const cache = await caches.open(ASSET_CACHE_NAME);
-          await cache.put(url, response.clone());
-        } catch {
-          // Ignore cache write failure (e.g. opaque / quota)
-        }
-      }
-      const data = (await response.json()) as Record<string, any>;
-      if (data && typeof data === "object") {
-        memoryCache.set(url, data);
-        return data;
-      }
-    } catch {
-      // Ignore asset fetch failure
-    }
-    return null;
+    // 2. Not cached yet -> download with timeout from backend / public asset
+    return fetchNetworkAndStore(url);
   })();
 
   inFlight.set(url, task);
@@ -114,14 +166,14 @@ export async function ensureDialogueLoaded(
     return null;
   }
   const data = await fetchAndCacheJson(url);
-  return data ? (data as ExerciseDialogueFile) : null;
+  return data ? (data as unknown as ExerciseDialogueFile) : null;
 }
 
 export async function ensureRuleLoaded(
   rawUrl?: string | null,
   exerciseId?: string | null,
   exerciseName?: string | null,
-): Promise<Record<string, any> | null> {
+): Promise<MotionJsonAsset | null> {
   const url = resolveRulesAssetUrl(rawUrl, exerciseId, exerciseName);
   if (!url) {
     return null;
@@ -129,40 +181,40 @@ export async function ensureRuleLoaded(
   return fetchAndCacheJson(url);
 }
 
-export interface PreloadMotionAssetsOptions {
-  mode: "ai" | "solo";
-  rulesUrl?: string | null;
+export interface PreloadMotionAssetsResult {
+  dialogue: ExerciseDialogueFile | null;
+  dialogueUrl: string;
+  rule: MotionJsonAsset | null;
+  ruleUrl: string;
+}
+
+// Pre-flight check: solo loads dialogue only; ai loads rule + dialogue in parallel
+export async function preloadMotionAssets(options: {
   dialogueUrl?: string | null;
   exerciseId?: string | null;
   exerciseName?: string | null;
-}
-
-export interface PreloadedMotionAssets {
-  rule: Record<string, any> | null;
-  dialogue: ExerciseDialogueFile | null;
-  ruleUrl: string;
-  dialogueUrl: string;
-}
-
-// Pre-flight step before starting AI workout (rule + dialogue) or Solo match (dialogue only)
-export async function preloadMotionAssets({
-  dialogueUrl: rawDialogueUrl,
-  exerciseId,
-  exerciseName,
-  mode,
-  rulesUrl: rawRulesUrl,
-}: PreloadMotionAssetsOptions): Promise<PreloadedMotionAssets> {
-  const dialogueUrl = resolveDialogueAssetUrl(rawDialogueUrl, exerciseId, exerciseName);
-  const ruleUrl = mode === "ai" ? resolveRulesAssetUrl(rawRulesUrl, exerciseId, exerciseName) : "";
-
-  if (mode === "solo") {
-    const dialogue = await ensureDialogueLoaded(rawDialogueUrl, exerciseId, exerciseName);
-    return { dialogue, dialogueUrl, rule: null, ruleUrl: "" };
-  }
+  mode: "ai" | "solo";
+  rulesUrl?: string | null;
+}): Promise<PreloadMotionAssetsResult> {
+  const resolvedDialogueUrl = resolveDialogueAssetUrl(
+    options.dialogueUrl,
+    options.exerciseId,
+    options.exerciseName,
+  );
+  const resolvedRuleUrl =
+    options.mode === "ai"
+      ? resolveRulesAssetUrl(options.rulesUrl, options.exerciseId, options.exerciseName)
+      : "";
 
   const [rule, dialogue] = await Promise.all([
-    ensureRuleLoaded(rawRulesUrl, exerciseId, exerciseName),
-    ensureDialogueLoaded(rawDialogueUrl, exerciseId, exerciseName),
+    resolvedRuleUrl ? fetchAndCacheJson(resolvedRuleUrl) : Promise.resolve(null),
+    resolvedDialogueUrl ? fetchAndCacheJson(resolvedDialogueUrl) : Promise.resolve(null),
   ]);
-  return { dialogue, dialogueUrl, rule, ruleUrl };
+
+  return {
+    dialogue: dialogue ? (dialogue as unknown as ExerciseDialogueFile) : null,
+    dialogueUrl: resolvedDialogueUrl,
+    rule,
+    ruleUrl: resolvedRuleUrl,
+  };
 }

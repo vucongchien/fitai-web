@@ -356,4 +356,41 @@ describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
       ),
     ).toBe(true);
   });
+
+  it("ignores single-frame REST->ACTIVE->REST jitter spikes without counting a false rep", () => {
+    const squatRule = loadRuleAndDialogue("squat", "vi");
+    const session = new EdgeRefereeSession(squatRule, {
+      cameraAngle: "side",
+      lang: "vi",
+      style: "normal",
+    });
+
+    const makeSquatPose = (kneeDeg: number) => {
+      const pts = makeBaseSkeleton(false);
+      const ax = 0.5;
+      const ay = 0.9;
+      const kx = 0.52;
+      const ky = 0.72;
+      setBilateral(pts, 15, 16, ax, ay);
+      setBilateral(pts, 13, 14, kx, ky);
+      const [hx, hy] = pointFromAngle(ax, ay, kx, ky, 0.2, kneeDeg, -1);
+      setBilateral(pts, 11, 12, hx, hy);
+      setBilateral(pts, 5, 6, hx, hy - 0.26);
+      return pts;
+    };
+
+    const standing = makeSquatPose(172);
+    const deepSquat = makeSquatPose(85);
+
+    for (let i = 0; i < 3; i += 1) {
+      session.processFrame(standing, 1000 + i * 50, "side");
+    }
+
+    // Single noisy frame jumping straight to ACTIVE then immediately back to REST
+    session.processFrame(deepSquat, 1200, "side");
+    const backToRest = session.processFrame(standing, 1233, "side");
+
+    expect(backToRest.repCompleted).toBeNull();
+    expect(session.confirmedValue).toBe(0);
+  });
 });

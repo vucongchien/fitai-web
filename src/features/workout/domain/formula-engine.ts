@@ -332,6 +332,7 @@ type FormulaNode =
 
 class FormulaParser {
   private pos = 0;
+  private depth = 0;
 
   constructor(private readonly tokens: readonly Token[]) {}
 
@@ -362,15 +363,23 @@ class FormulaParser {
   }
 
   private parseTernary(): FormulaNode {
-    const test = this.parseComparison();
-    if (this.peek().type === "question") {
-      this.consume();
-      const consequent = this.parseTernary();
-      this.expect("colon");
-      const alternate = this.parseTernary();
-      return { alternate, consequent, kind: "ternary", test };
+    this.depth += 1;
+    if (this.depth > MAX_AST_DEPTH) {
+      throw new Error(`Formula nesting exceeds maximum depth (${MAX_AST_DEPTH})`);
     }
-    return test;
+    try {
+      const test = this.parseComparison();
+      if (this.peek().type === "question") {
+        this.consume();
+        const consequent = this.parseTernary();
+        this.expect("colon");
+        const alternate = this.parseTernary();
+        return { alternate, consequent, kind: "ternary", test };
+      }
+      return test;
+    } finally {
+      this.depth -= 1;
+    }
   }
 
   private parseComparison(): FormulaNode {
@@ -502,20 +511,38 @@ interface EvalEnv {
   normalized: boolean;
 }
 
+const MAX_FORMULA_LENGTH = 1024;
+const MAX_AST_DEPTH = 32;
+const MAX_AST_CACHE_SIZE = 256;
+
 const astCache = new Map<string, FormulaNode>();
 
 function compileFormula(formula: string): FormulaNode {
-  const cached = astCache.get(formula);
+  const trimmed = formula.trim();
+  if (trimmed.length > MAX_FORMULA_LENGTH) {
+    throw new Error(`Formula exceeds maximum length (${MAX_FORMULA_LENGTH})`);
+  }
+  const cached = astCache.get(trimmed);
   if (cached) {
     return cached;
   }
-  const tokens = tokenize(formula.trim());
+  const tokens = tokenize(trimmed);
   const tree = new FormulaParser(tokens).parse();
-  astCache.set(formula, tree);
+  if (astCache.size >= MAX_AST_CACHE_SIZE) {
+    const oldestKey = astCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      astCache.delete(oldestKey);
+    }
+  }
+  astCache.set(trimmed, tree);
   return tree;
 }
 
-function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
+function evalNode(node: FormulaNode, env: EvalEnv, depth = 0): EvalValue {
+  if (depth > MAX_AST_DEPTH) {
+    throw new Error(`Formula AST exceeds maximum recursion depth (${MAX_AST_DEPTH})`);
+  }
+  const nextDepth = depth + 1;
   switch (node.kind) {
     case "number":
       return node.value;
@@ -528,11 +555,11 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "array":
-      return node.elements.map((el) => toNum(evalNode(el, env)));
+      return node.elements.map((el) => toNum(evalNode(el, env, nextDepth)));
 
     case "subscript": {
-      const target = evalNode(node.target, env);
-      const idx = Math.trunc(toNum(evalNode(node.index, env)));
+      const target = evalNode(node.target, env, nextDepth);
+      const idx = Math.trunc(toNum(evalNode(node.index, env, nextDepth)));
       if (target instanceof KeypointView) {
         return target.get(idx);
       }
@@ -550,7 +577,7 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "attr": {
-      const target = evalNode(node.target, env);
+      const target = evalNode(node.target, env, nextDepth);
       if (target instanceof Vec2 && (node.attr === "x" || node.attr === "y")) {
         return target[node.attr];
       }
@@ -558,7 +585,7 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "unary": {
-      const operand = evalNode(node.operand, env);
+      const operand = evalNode(node.operand, env, nextDepth);
       if (node.op === "-") {
         if (operand instanceof Vec2) return operand.neg();
         return -toNum(operand);
@@ -568,8 +595,8 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "binary": {
-      const left = evalNode(node.left, env);
-      const right = evalNode(node.right, env);
+      const left = evalNode(node.left, env, nextDepth);
+      const right = evalNode(node.right, env, nextDepth);
       if (node.op === "+") {
         if (left instanceof Vec2 && right instanceof Vec2) return left.add(right);
         return toNum(left) + toNum(right);
@@ -589,10 +616,10 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "compare": {
-      let left = toNum(evalNode(node.left, env));
+      let left = toNum(evalNode(node.left, env, nextDepth));
       for (let i = 0; i < node.ops.length; i += 1) {
         const op = node.ops[i]!;
-        const right = toNum(evalNode(node.comparators[i]!, env));
+        const right = toNum(evalNode(node.comparators[i]!, env, nextDepth));
         if (op === "<" && !(left < right)) return false;
         if (op === "<=" && !(left <= right)) return false;
         if (op === ">" && !(left > right)) return false;
@@ -605,13 +632,15 @@ function evalNode(node: FormulaNode, env: EvalEnv): EvalValue {
     }
 
     case "ternary": {
-      const cond = evalNode(node.test, env);
+      const cond = evalNode(node.test, env, nextDepth);
       const truthy = typeof cond === "boolean" ? cond : Boolean(toNum(cond));
-      return truthy ? evalNode(node.consequent, env) : evalNode(node.alternate, env);
+      return truthy
+        ? evalNode(node.consequent, env, nextDepth)
+        : evalNode(node.alternate, env, nextDepth);
     }
 
     case "call": {
-      const args = node.args.map((a) => evalNode(a, env));
+      const args = node.args.map((a) => evalNode(a, env, nextDepth));
       switch (node.callee) {
         case "dot":
           return fnDot(args[0]!, args[1]!);

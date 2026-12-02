@@ -39,7 +39,10 @@ describe("motion-asset-loader (Pre-flight Cache & Preload)", () => {
     expect(first.ruleUrl).toBe("");
     expect(first.dialogue?.exercise).toBe("squat");
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock).toHaveBeenCalledWith("/models/dialogue/squat_dialogue.json");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/models/dialogue/squat_dialogue.json",
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
     expect(await hasCachedMotionAsset("/models/dialogue/squat_dialogue.json")).toBe(true);
 
     // Second call hits cache — zero additional network fetches

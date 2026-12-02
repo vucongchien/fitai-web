@@ -111,6 +111,17 @@ export function useSoloDuel({
   const onMatchEndedRef = useRef(onMatchEnded);
   onMatchEndedRef.current = onMatchEnded;
 
+  const coachingStyleRef = useRef(coachingStyle);
+  coachingStyleRef.current = coachingStyle;
+
+  const localeRef = useRef<AppLocale>(locale);
+  localeRef.current = locale;
+
+  const dialogueEngineUrlRef = useRef(dialogueEngineUrl);
+  dialogueEngineUrlRef.current = dialogueEngineUrl;
+
+  const cueAudioRef = useRef<HTMLAudioElement | null>(null);
+
   const [pose, setPose] = useState<Pose | null>(null);
   const [liveState, setLiveState] = useState<SoloDuelLiveState>(() => ({
     comboStreak: 0,
@@ -203,33 +214,44 @@ export function useSoloDuel({
         repIncremented,
       });
 
-      const effectiveStyle = resolveCoachingStyle(coachingStyle);
+      const effectiveStyle = resolveCoachingStyle(coachingStyleRef.current);
+      const activeLocale = localeRef.current;
       const primaryError = detectedErrors[0];
+      const cueSeverity = resp.isValidForm ? 1 : 2;
       const resolvedCueObj = primaryError
         ? resolveVoiceFeedbackCue(
             voiceFeedbacksRef.current,
             primaryError,
-            2,
+            cueSeverity,
             effectiveStyle,
             primaryError,
             undefined,
-            locale,
+            activeLocale,
           )
         : {
             text: "",
             url: "",
           };
       const resolvedCue = resolvedCueObj.text;
+      const cueKey = resolvedCueObj.url || resolvedCue;
 
-      if ((resolvedCue || resolvedCueObj.url) && resolvedCue !== prevAudioCueRef.current) {
-        prevAudioCueRef.current = resolvedCue;
+      if (!primaryError) {
+        prevAudioCueRef.current = "";
+      } else if (cueKey && cueKey !== prevAudioCueRef.current) {
+        prevAudioCueRef.current = cueKey;
         if (resolvedCueObj.url && typeof Audio !== "undefined") {
-          const el = new Audio(resolvedCueObj.url);
+          const el = cueAudioRef.current ?? new Audio();
+          cueAudioRef.current = el;
+          el.pause();
+          el.src = resolvedCueObj.url;
+          el.currentTime = 0;
           void el.play().catch(() => {
-            speakSoloAudioCue(resolvedCue, false, locale);
+            if (resolvedCue) {
+              speakSoloAudioCue(resolvedCue, false, activeLocale);
+            }
           });
-        } else {
-          speakSoloAudioCue(resolvedCue, false, locale);
+        } else if (resolvedCue) {
+          speakSoloAudioCue(resolvedCue, false, activeLocale);
         }
       }
 
@@ -305,21 +327,20 @@ export function useSoloDuel({
       }
     }, HEARTBEAT_INTERVAL_MS);
 
-    // Pre-flight step: check & download dialogue JSON BEFORE connecting stream & starting Solo
-    void (async () => {
-      const preloaded = await preloadMotionAssets({
-        dialogueUrl: dialogueEngineUrl,
-        exerciseId: match.exerciseId,
-        exerciseName: match.exerciseName,
-        mode: "solo",
-      });
-      if (cancelled) {
-        return;
-      }
-      if (preloaded.dialogue?.voice_feedbacks) {
+    // Pre-flight dialogue download runs in parallel with stream & camera so slow CDN never blocks Solo
+    const preloadPromise = preloadMotionAssets({
+      dialogueUrl: dialogueEngineUrlRef.current,
+      exerciseId: match.exerciseId,
+      exerciseName: match.exerciseName,
+      mode: "solo",
+    }).then((preloaded) => {
+      if (!cancelled && preloaded.dialogue?.voice_feedbacks) {
         voiceFeedbacksRef.current = preloaded.dialogue.voice_feedbacks;
       }
+      return preloaded;
+    });
 
+    void (async () => {
       void client
         .connect({
           cameraAngle: recommendedCameraAngle || "side",
@@ -379,10 +400,17 @@ export function useSoloDuel({
         const targetPoseUrl = onnxPoseUrl || ""; // /* fallback: "/models/halpe_best.onnx" */
         const targetReidUrl = onnxReidUrl || ""; // /* fallback: "/models/osnet_x0_25_msmt17.onnx" */
 
+        const preloaded = await Promise.race([
+          preloadPromise,
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+        ]);
+        if (cancelled) {
+          return;
+        }
         const spec: MotionSpec = {
           cueCooldownSec: {},
           cues: [],
-          dialogueEngineUrl: preloaded.dialogueUrl || dialogueEngineUrl || "",
+          dialogueEngineUrl: preloaded?.dialogueUrl || dialogueEngineUrlRef.current || "",
           exerciseId: match.exerciseId || "push_up",
           localRulesUrl: "",
           onnxPoseUrl: targetPoseUrl,
@@ -473,9 +501,9 @@ export function useSoloDuel({
         };
 
         worker.postMessage({
-          lang: locale,
+          lang: localeRef.current,
           spec,
-          style: resolveCoachingStyle(coachingStyle),
+          style: resolveCoachingStyle(coachingStyleRef.current),
           type: "init",
           wasmPaths: WASM_PATHS,
         });
@@ -491,15 +519,16 @@ export function useSoloDuel({
         clearTimeout(settlementTimerRef.current);
         settlementTimerRef.current = null;
       }
+      if (cueAudioRef.current) {
+        cueAudioRef.current.pause();
+        cueAudioRef.current.src = "";
+      }
       stopPoseWorkerLoop();
       cameraRef.current.stop();
       client.close();
       refereeClientRef.current = null;
     };
   }, [
-    coachingStyle,
-    dialogueEngineUrl,
-    locale,
     match?.matchId,
     match?.status,
     match?.exerciseId,

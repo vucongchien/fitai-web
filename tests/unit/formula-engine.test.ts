@@ -167,11 +167,14 @@ describe("FormulaEngine (100% Formula-Driven AST Interpreter)", () => {
     expect(computeFacingDir(facingRight)).toBe(1.0);
   });
 
-  it("rejects unsafe or unknown identifiers and functions safely", () => {
+  it("rejects unsafe or unknown identifiers, prototype access, and excessive recursion depth", () => {
     const kpts = makeStandingKeypoints();
     expect(evaluateFormula(kpts, { formula: "eval('1+1')" })).toBeNull();
     expect(evaluateFormula(kpts, { formula: "window.location" })).toBeNull();
     expect(evaluateFormula(kpts, { formula: "unknownFn(P[5])" })).toBeNull();
+    expect(evaluateFormula(kpts, { formula: "P[5].constructor" })).toBeNull();
+    const deepNested = `${"(".repeat(40)}1${")".repeat(40)}`;
+    expect(evaluateFormula(kpts, { formula: deepNested })).toBeNull();
   });
 
   it("compiles and evaluates every formula in all 12 v2 rule JSON files without errors", () => {

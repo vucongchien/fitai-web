@@ -119,10 +119,12 @@ export class SoloRefereeClient {
               : undefined,
       };
     } catch {
+      const host = typeof window !== "undefined" ? window.location.hostname : "";
+      const isLocal = host === "localhost" || host === "127.0.0.1";
       return {
         certHashBase64: "",
         soloFallbackPath: "/api/v1/execution/solo-stream",
-        soloUrl: "https://localhost:8443/api/v1/execution/solo-wt",
+        soloUrl: isLocal ? "https://localhost:8443/api/v1/execution/solo-wt" : "",
       };
     }
   }
@@ -535,8 +537,13 @@ export class SoloRefereeClient {
       const framed = encodeUvarintPrefixed(bytes);
       try {
         await this.wtWriter.write(framed);
-      } catch {
-        // Transport closed mid-write; reader loop handles reconnect
+      } catch (err) {
+        if (!this.closed) {
+          console.warn(
+            "[SoloRefereeClient] WebTransport write failed:",
+            err instanceof Error ? err.message : err,
+          );
+        }
       }
     } else if (
       this.transportKind === "websocket" &&
