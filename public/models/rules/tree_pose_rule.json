@@ -1,0 +1,162 @@
+{
+  "schema_version": "2.0",
+  "exercise": "tree_pose",
+  "rep_type": "timed",
+  "phase_detection": {
+    "metric": "bent_knee_angle",
+    "compute": {
+      "op": "ANGLE_3P",
+      "joints": [
+        11,
+        13,
+        15
+      ],
+      "mirror_joints": [
+        12,
+        14,
+        16
+      ],
+      "side_mode": "min",
+      "unit": "deg",
+      "formula": "min(angle3p(P[11], P[13], P[15]), angle3p(P[12], P[14], P[16]))"
+    },
+    "thresholds": {
+      "rest": {
+        "gt": 135
+      },
+      "transition": {
+        "gt": 75,
+        "lte": 135
+      },
+      "active": {
+        "lte": 75
+      }
+    }
+  },
+  "prerequisites": [
+    {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [
+          15,
+          5
+        ],
+        "mirror_joints": [
+          16,
+          6
+        ],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
+        "fallback_joints": [
+          13,
+          5
+        ],
+        "fallback_mirror_joints": [
+          14,
+          6
+        ]
+      },
+      "compare": {
+        "gte": 50.0
+      }
+    }
+  ],
+  "rules": [
+    {
+      "metric": "standing_leg_knee_angle",
+      "error_code": "ERR_STANDING_LEG_KNEE_ANGLE",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": [
+        "active"
+      ],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [
+          11,
+          13,
+          15
+        ],
+        "mirror_joints": [
+          12,
+          14,
+          16
+        ],
+        "side_mode": "max",
+        "unit": "deg",
+        "formula": "max(angle3p(P[11], P[13], P[15]), angle3p(P[12], P[14], P[16]))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 150.0,
+          "max": 180.0
+        },
+        {
+          "severity": 1,
+          "min": 135.0,
+          "max": 150.0,
+          "error_code": "ERR_STANDING_LEG_KNEE_ANGLE"
+        },
+        {
+          "severity": 2,
+          "min": 0.0,
+          "max": 135.0,
+          "error_code": "ERR_STANDING_LEG_KNEE_ANGLE"
+        }
+      ]
+    },
+    {
+      "metric": "torso_lateral_tilt",
+      "error_code": "ERR_TORSO_LATERAL_TILT",
+      "evaluation_type": "upper_bound",
+      "apply_in_phases": [
+        "active"
+      ],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "VECTOR_ANGLE_AXIS",
+        "joints": [
+          11,
+          5
+        ],
+        "mirror_joints": [
+          12,
+          6
+        ],
+        "axis_vector": [
+          0,
+          -1
+        ],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], [0, -1]) / (norm(P[5]-P[11]) + 1e-6), -1, 1)))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 0.0,
+          "max": 8.0
+        },
+        {
+          "severity": 1,
+          "min": 8.0,
+          "max": 16.0,
+          "error_code": "ERR_TORSO_LATERAL_TILT"
+        },
+        {
+          "severity": 2,
+          "min": 16.0,
+          "max": null,
+          "error_code": "ERR_TORSO_LATERAL_TILT"
+        }
+      ]
+    }
+  ],
+  "audio_cooldown_seconds": {
+    "warning": 3.0,
+    "danger": 1.5
+  }
+}

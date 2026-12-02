@@ -13,7 +13,9 @@ async function DuelArenaContent({ params }: { params: Promise<{ matchId: string 
   return (
     <DuelArenaView
       blockedReason={data.blockedReason}
+      coachingStyle={data.coachingStyle}
       currentUserId={data.currentUserId}
+      dialogueEngineUrl={data.dialogueEngineUrl}
       match={data.match}
       onnxPoseUrl={data.onnxPoseUrl}
       onnxReidUrl={data.onnxReidUrl}

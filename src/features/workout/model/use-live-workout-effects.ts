@@ -4,8 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
+import {
+  ensureDialogueLoaded,
+  preloadMotionAssets,
+} from "@/features/workout/domain/motion-asset-loader";
 import { resolveDialogueAssetUrl } from "@/features/workout/domain/motion-asset-url";
+import { extractLocalizedStyleEntry } from "@/features/workout/domain/rule-parser";
 import type {
+  AppLocale,
   CoachingStyle,
   CueSeverity,
   LiveSessionPlan,
@@ -20,7 +26,7 @@ import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-sess
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") return () => { };
   window.addEventListener("online", callback);
   window.addEventListener("offline", callback);
   return () => {
@@ -31,7 +37,10 @@ const subscribeOnline = (callback: () => void) => {
 const getOnlineSnapshot = () => (typeof navigator === "undefined" ? true : navigator.onLine);
 const getOnlineServerSnapshot = () => true;
 
-export function resolveCoachingStyle(): CoachingStyle {
+export function resolveCoachingStyle(preferredStyle?: CoachingStyle): CoachingStyle {
+  if (preferredStyle) {
+    return preferredStyle;
+  }
   if (typeof window === "undefined") {
     return "normal";
   }
@@ -63,72 +72,6 @@ export function resolveCoachingStyle(): CoachingStyle {
   return "normal";
 }
 
-const FALLBACK_VIETNAMESE_DIALOGUES: Record<
-  string,
-  Record<"warning" | "danger", Record<CoachingStyle, string>>
-> = {
-  depth: {
-    danger: {
-      gentle: "Cố gắng hạ sâu hơn để cơ bắp kích hoạt tối đa nhé.",
-      normal: "Biên độ chuyển động quá ngắn, rep không được tính.",
-      strict: "Hạ người sâu xuống! Đừng chỉ nhấp nhẹ!",
-    },
-    warning: {
-      gentle: "Hạ thấp thêm một chút nữa là hoàn hảo bạn nhé.",
-      normal: "Chưa đủ biên độ, hãy hạ sâu hơn một chút!",
-      strict: "Xuống sâu hơn! Chưa đạt độ sâu tiêu chuẩn!",
-    },
-  },
-  elbow_angle: {
-    danger: {
-      gentle: "Nghỉ tay một chút và đặt lại góc khuỷu tay vuông góc nhé.",
-      normal: "Khớp khuỷu tay bị áp lực quá mức, hãy dừng lại kiểm tra vị trí tay.",
-      strict: "Dừng lại chỉnh tay ngay! Tránh chấn thương khớp khuỷu tay!",
-    },
-    warning: {
-      gentle: "Điều chỉnh nhẹ tay một chút cho thoải mái và vững hơn bạn nhé.",
-      normal: "Góc khuỷu tay chưa chuẩn, hãy điều chỉnh góc gập tay.",
-      strict: "Điều chỉnh khuỷu tay ngay! Đặt tay đúng vị trí chịu lực!",
-    },
-  },
-  err_incorrect_depth: {
-    danger: {
-      gentle: "Cố gắng hạ sâu hơn để cơ bắp kích hoạt tối đa nhé.",
-      normal: "Biên độ chuyển động quá ngắn, rep không được tính.",
-      strict: "Hạ người sâu xuống! Đừng chỉ nhấp nhẹ!",
-    },
-    warning: {
-      gentle: "Hạ thấp thêm một chút nữa là hoàn hảo bạn nhé.",
-      normal: "Chưa đủ biên độ, hãy hạ sâu hơn một chút!",
-      strict: "Xuống sâu hơn! Chưa đạt độ sâu tiêu chuẩn!",
-    },
-  },
-  knee_angle: {
-    danger: {
-      gentle: "Chú ý điều chỉnh hướng đầu gối theo chiều mũi chân để bảo vệ khớp nhé.",
-      normal: "Đầu gối vượt quá mũi chân hoặc khuỳnh ra ngoài quá nhiều.",
-      strict: "Chỉnh lại chân ngay! Đừng để đầu gối chịu toàn bộ áp lực!",
-    },
-    warning: {
-      gentle: "Hạ mông thấp hơn một chút nữa để tập vào đùi tốt hơn bạn nhé.",
-      normal: "Đầu gối chưa đạt độ sâu chuẩn, hãy hạ thấp mông thêm chút nữa.",
-      strict: "Xuống sâu hơn nữa! Đưa mông xuống ngang tầm đầu gối!",
-    },
-  },
-  signed_hip_y_diff: {
-    danger: {
-      gentle: "Hãy hạ gối xuống nghỉ chút nào, hông bị lệch nhiều làm đau lưng dưới đó.",
-      normal: "Võng lưng hoặc chổng mông quá nặng, hãy giữ lưng-hông-chân thẳng hàng.",
-      strict: "Đau thắt lưng đấy! Hạ mông xuống hoặc nâng hông lên đường thẳng ngay!",
-    },
-    warning: {
-      gentle: "Hơi võng hông rồi bạn ơi, gồng nhẹ bụng đẩy hông lên bằng vai nhé.",
-      normal: "Hông hơi võng hoặc nhô cao, hãy siết chặt mông và bụng để giữ thẳng.",
-      strict: "Gồng cơ bụng ngay! Không được để sụp hông!",
-    },
-  },
-};
-
 export function normalizeErrorCodeToMetricKey(code: string, metric?: string): string {
   if (metric && metric.trim().length > 0) {
     return metric.trim().toLowerCase();
@@ -140,6 +83,70 @@ export function normalizeErrorCodeToMetricKey(code: string, metric?: string): st
     .replace(/_(too_low|too_high|too_acute|too_obtuse)$/, "");
 }
 
+export interface ResolvedVoiceCue {
+  text: string;
+  url: string;
+}
+
+export function resolveVoiceFeedbackCue(
+  feedbacks: Record<string, VoiceFeedbackMetric> | null | undefined,
+  code: string,
+  severity: CueSeverity,
+  style: CoachingStyle,
+  fallbackMessage: string,
+  metric?: string,
+  locale: AppLocale = "vi",
+): ResolvedVoiceCue {
+  const normalizedMetric = normalizeErrorCodeToMetricKey(code, metric);
+  const candidates = Array.from(
+    new Set(
+      [code, code.toUpperCase(), metric, normalizedMetric, code.toLowerCase()].filter(
+        Boolean,
+      ) as string[],
+    ),
+  );
+  const severityKey = severity === 2 ? "danger" : "warning";
+  const fallbackSeverityKey = severity === 2 ? "warning" : "danger";
+
+  if (feedbacks) {
+    for (const key of candidates) {
+      const fb = feedbacks[key];
+      const block = fb?.severities?.[severityKey];
+      if (block?.styles) {
+        const entry = extractLocalizedStyleEntry(block.styles[style] ?? block.styles.normal, locale);
+        if (entry.text || entry.url) {
+          return {
+            text: entry.text || mapCueToSpokenText(fallbackMessage || code, locale),
+            url: entry.url,
+          };
+        }
+      }
+    }
+
+    for (const key of candidates) {
+      const fb = feedbacks[key];
+      const altBlock = fb?.severities?.[fallbackSeverityKey];
+      if (altBlock?.styles) {
+        const entry = extractLocalizedStyleEntry(
+          altBlock.styles[style] ?? altBlock.styles.normal,
+          locale,
+        );
+        if (entry.text || entry.url) {
+          return {
+            text: entry.text || mapCueToSpokenText(fallbackMessage || code, locale),
+            url: entry.url,
+          };
+        }
+      }
+    }
+  }
+
+  return {
+    text: mapCueToSpokenText(fallbackMessage || code, locale),
+    url: "",
+  };
+}
+
 export function resolveVoiceFeedbackCueText(
   feedbacks: Record<string, VoiceFeedbackMetric> | null | undefined,
   code: string,
@@ -147,56 +154,24 @@ export function resolveVoiceFeedbackCueText(
   style: CoachingStyle,
   fallbackMessage: string,
   metric?: string,
+  locale: AppLocale = "vi",
 ): string {
-  const normalizedMetric = normalizeErrorCodeToMetricKey(code, metric);
-  const candidates = Array.from(
-    new Set([metric, code, normalizedMetric, code.toLowerCase()].filter(Boolean) as string[]),
-  );
-  const severityKey = severity === 2 ? "danger" : "warning";
-
-  if (feedbacks) {
-    for (const key of candidates) {
-      const fb = feedbacks[key];
-      const block = fb?.severities?.[severityKey];
-      if (block?.styles) {
-        const text = block.styles[style]?.text ?? block.styles.normal?.text;
-        if (text) {
-          return text;
-        }
-      }
-    }
-
-    if (severityKey === "danger") {
-      for (const key of candidates) {
-        const fb = feedbacks[key];
-        const warnBlock = fb?.severities?.warning;
-        if (warnBlock?.styles) {
-          const text = warnBlock.styles[style]?.text ?? warnBlock.styles.normal?.text;
-          if (text) {
-            return text;
-          }
-        }
-      }
-    }
-  }
-
-  for (const key of candidates) {
-    const entry = FALLBACK_VIETNAMESE_DIALOGUES[key.toLowerCase()];
-    if (entry) {
-      const text = entry[severityKey]?.[style] ?? entry[severityKey]?.normal;
-      if (text) {
-        return text;
-      }
-    }
-  }
-
-  return mapCueToSpokenText(fallbackMessage || code, "vi");
+  return resolveVoiceFeedbackCue(
+    feedbacks,
+    code,
+    severity,
+    style,
+    fallbackMessage,
+    metric,
+    locale,
+  ).text;
 }
 
 export function useLiveWorkoutEffects({
   audio,
   camera,
   cameraOn = true,
+  locale = "vi",
   motion,
   plan,
   session,
@@ -207,6 +182,7 @@ export function useLiveWorkoutEffects({
   camera: ReturnType<typeof useCameraStream>;
   motion: ReturnType<typeof useMotionEngine>;
   cameraOn?: boolean;
+  locale?: AppLocale;
 }) {
   const online = useSyncExternalStore(subscribeOnline, getOnlineSnapshot, getOnlineServerSnapshot);
 
@@ -232,14 +208,12 @@ export function useLiveWorkoutEffects({
     enabled: Boolean(normalizedDialogueUrl),
     queryFn: async () => {
       if (!normalizedDialogueUrl) return null;
-      try {
-        const res = await fetch(normalizedDialogueUrl);
-        if (!res.ok) return null;
-        const data = await res.json();
-        return (data?.voice_feedbacks as Record<string, VoiceFeedbackMetric>) ?? null;
-      } catch {
-        return null;
-      }
+      const dialogue = await ensureDialogueLoaded(
+        spec?.dialogueEngineUrl,
+        spec?.exerciseId,
+        exercise?.name,
+      );
+      return dialogue?.voice_feedbacks ?? null;
     },
     queryKey: ["dialogue-engine", normalizedDialogueUrl],
     staleTime: 5 * 60_000,
@@ -315,13 +289,32 @@ export function useLiveWorkoutEffects({
     [audio, exercise, session.status, spec, step],
   );
 
-  const getCueTextForError = useCallback(
-    (code: string, severity: CueSeverity, fallbackMessage: string, metric?: string): string => {
-      const style = resolveCoachingStyle();
+  const getCueForError = useCallback(
+    (
+      code: string,
+      severity: CueSeverity,
+      fallbackMessage: string,
+      metric?: string,
+    ): ResolvedVoiceCue => {
+      const style = resolveCoachingStyle(plan.coachingStyle);
       const feedbacks = voiceFeedbacks ?? spec?.voiceFeedbacks;
-      return resolveVoiceFeedbackCueText(feedbacks, code, severity, style, fallbackMessage, metric);
+      return resolveVoiceFeedbackCue(
+        feedbacks,
+        code,
+        severity,
+        style,
+        fallbackMessage,
+        metric,
+        locale,
+      );
     },
-    [spec?.voiceFeedbacks, voiceFeedbacks],
+    [locale, plan.coachingStyle, spec?.voiceFeedbacks, voiceFeedbacks],
+  );
+
+  const getCueTextForError = useCallback(
+    (code: string, severity: CueSeverity, fallbackMessage: string, metric?: string): string =>
+      getCueForError(code, severity, fallbackMessage, metric).text,
+    [getCueForError],
   );
 
   const { abortSession, clearSyncTimer, finishSession, finishSet, finishing, recordFormError } =
@@ -354,12 +347,20 @@ export function useLiveWorkoutEffects({
   );
 
   const lastCameraKeyRef = useRef<string>("");
+  const lastConfigKeyRef = useRef<string>("");
   const cameraSyncRunIdRef = useRef(0);
   const autoClosed = useRef(false);
 
   const syncEffects = useCallback(
     (node: HTMLElement | null) => {
       if (!node) return;
+
+      const style = resolveCoachingStyle(plan.coachingStyle);
+      const configKey = `${locale}:${style}`;
+      if (configKey !== lastConfigKeyRef.current) {
+        lastConfigKeyRef.current = configKey;
+        motionRef.current.updateConfig({ lang: locale, style });
+      }
 
       const activeCameraKey =
         wantCameraStream && spec
@@ -371,11 +372,22 @@ export function useLiveWorkoutEffects({
         cameraSyncRunIdRef.current += 1;
         const myRunId = cameraSyncRunIdRef.current;
 
-        if (activeCameraKey) {
+        if (activeCameraKey && spec) {
+          const activeSpec = spec;
           const cam = cameraRef.current;
           const mot = motionRef.current;
           void (async () => {
-            const started = await cam.start();
+            // Pre-flight: check & download both rule + dialogue JSON before starting AI workout
+            const [started] = await Promise.all([
+              cam.start(),
+              preloadMotionAssets({
+                dialogueUrl: activeSpec.dialogueEngineUrl,
+                exerciseId: activeSpec.exerciseId,
+                exerciseName: exercise?.name,
+                mode: "ai",
+                rulesUrl: activeSpec.localRulesUrl,
+              }),
+            ]);
             if (myRunId !== cameraSyncRunIdRef.current) return;
             if (!started && !cam.isCustomVideo) {
               setManualForSet(true);
@@ -383,7 +395,10 @@ export function useLiveWorkoutEffects({
               return;
             }
             setManualForSet(false);
-            const kind = await mot.prepare(spec, cam.videoRef.current);
+            const kind = await mot.prepare(activeSpec, cam.videoRef.current, {
+              lang: locale,
+              style: resolveCoachingStyle(plan.coachingStyle),
+            });
             if (myRunId !== cameraSyncRunIdRef.current) return;
             if (kind === "manual") {
               setManualForSet(true);
@@ -491,7 +506,9 @@ export function useLiveWorkoutEffects({
       finishSession,
       finishSet,
       finishing,
+      locale,
       motion.repCount,
+      plan.coachingStyle,
       playCueByCode,
       session.duration,
       session.setLeft,
@@ -509,6 +526,7 @@ export function useLiveWorkoutEffects({
     finishSession,
     finishSet,
     finishing,
+    getCueForError,
     getCueTextForError,
     manualForSet,
     online,

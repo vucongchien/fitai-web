@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/core/solo_match/v1/event/solo_match_started.proto.
  */
 export const file_contracts_core_solo_match_v1_event_solo_match_started: GenFile = /*@__PURE__*/
-  fileDesc("Cjtjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50L3NvbG9fbWF0Y2hfc3RhcnRlZC5wcm90bxIiY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5ldmVudCLVAQoQU29sb01hdGNoU3RhcnRlZBIQCghtYXRjaF9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIVCg1leGVyY2lzZV9uYW1lGAMgASgJEhYKDmNoYWxsZW5nZV90eXBlGAQgASgJEhIKCnBsYXllcjFfaWQYBSABKAkSEgoKcGxheWVyMl9pZBgGIAEoCRITCgtib3RfdXNlcl9pZBgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEJqWmhnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9jb3JlL3NvbG9fbWF0Y2gvdjEvZXZlbnQ7c29sb21hdGNodjFldmVudGIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cjtjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50L3NvbG9fbWF0Y2hfc3RhcnRlZC5wcm90bxIiY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5ldmVudCLlAQoQU29sb01hdGNoU3RhcnRlZBIQCghtYXRjaF9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIVCg1leGVyY2lzZV9uYW1lGAMgASgJEhYKDmNoYWxsZW5nZV90eXBlGAQgASgJEhIKCnBsYXllcjFfaWQYBSABKAkSEgoKcGxheWVyMl9pZBgGIAEoCRITCgtib3RfdXNlcl9pZBgHIAEoCRIuCgpzdGFydGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIOCgZzb3VyY2UYCSABKAlCalpoZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL2V2ZW50O3NvbG9tYXRjaHYxZXZlbnRiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.core.solo_match.v1.event.SoloMatchStarted
@@ -57,6 +57,13 @@ export type SoloMatchStarted = Message<"contracts.core.solo_match.v1.event.SoloM
    * @generated from field: google.protobuf.Timestamp started_at = 8;
    */
   startedAt?: Timestamp | undefined;
+
+  /**
+   * QUEUE hoặc INVITE
+   *
+   * @generated from field: string source = 9;
+   */
+  source: string;
 };
 
 /**

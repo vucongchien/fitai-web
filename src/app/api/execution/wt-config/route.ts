@@ -71,9 +71,11 @@ export async function GET() {
     }
 
     const data = await res.json();
+    const wsBaseUrl = backendUrl.replace(/^http/i, "ws").replace(/\/+$/, "");
     return NextResponse.json({
       ...data,
       token: data.token || accessToken,
+      wsBaseUrl: data.wsBaseUrl || data.ws_base_url || wsBaseUrl,
     });
   } catch (err) {
     return NextResponse.json(

@@ -1,91 +1,309 @@
 {
-  "display_name": "Lateral Raise",
+  "schema_version": "2.0",
+  "exercise": "lateral_raise",
   "rep_type": "counted",
-  "notes": "Bài tập dang tạ đơn vai giữa. Từ vị trí tay khép dọc thân người (góc nách ≤25°), nâng cánh tay sang ngang đến ngang vai (≥75°), giữ khuỷu tay hơi mở ổn định.",
   "phase_detection": {
-    "metric": "shoulder_abduction_angle",
+    "metric": "arm_abduction_angle",
+    "compute": {
+      "op": "ANGLE_3P",
+      "joints": [
+        11,
+        5,
+        9
+      ],
+      "mirror_joints": [
+        12,
+        6,
+        10
+      ],
+      "side_mode": "best_conf",
+      "unit": "deg",
+      "formula": "rad2deg(acos(clamp(dot(P[11]-P[5], P[9]-P[5]) / (norm(P[11]-P[5]) * norm(P[9]-P[5]) + 1e-6), -1, 1)))"
+    },
     "thresholds": {
       "rest": {
-        "lte": 28,
-        "comment": "Hai tay hạ dọc sát thân người"
+        "lte": 35
       },
       "transition": {
-        "gt": 28,
-        "lt": 75,
-        "comment": "Đang nâng tạ sang ngang hoặc hạ xuống"
+        "gt": 35,
+        "lt": 75
       },
       "active": {
         "gte": 75,
-        "comment": "Đỉnh Lateral Raise: Cánh tay dang ngang vai"
+        "lte": 150
       }
-    },
-    "calculation": {
-      "landmarks": ["Hip (P11, P12)", "Shoulder (P5, P6)", "Elbow (P7, P8)"],
-      "formula": "θ = arccos((U · W) / (||U|| * ||W||)) * (180 / π)"
     }
   },
+  "prerequisites": [
+    {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [
+          15,
+          5
+        ],
+        "mirror_joints": [
+          16,
+          6
+        ],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
+        "fallback_joints": [
+          13,
+          5
+        ],
+        "fallback_mirror_joints": [
+          14,
+          6
+        ]
+      },
+      "compare": {
+        "gte": 50.0
+      }
+    },
+    {
+      "error_code": "ERR_PREREQ_ARMS_MUST_BE_STRAIGHT",
+      "apply_in_phases": [
+        "active"
+      ],
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [
+          5,
+          7,
+          9
+        ],
+        "mirror_joints": [
+          6,
+          8,
+          10
+        ],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[5]-P[7], P[9]-P[7]) / (norm(P[5]-P[7]) * norm(P[9]-P[7]) + 1e-6), -1, 1)))"
+      },
+      "compare": {
+        "gte": 125.0
+      }
+    },
+    {
+      "error_code": "ERR_PREREQ_HANDS_NOT_CROSSED",
+      "apply_in_phases": [
+        "active"
+      ],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "DISTANCE_RATIO",
+        "joints": [
+          9,
+          10
+        ],
+        "axis": "euclidean",
+        "ref_joints": [
+          5,
+          11
+        ],
+        "ref_axis": "euclidean",
+        "unit": "ratio",
+        "formula": "norm(P[9] - P[10]) / (norm(P[5] - P[11]) + 1e-6)",
+        "ref_mirror_joints": [
+          6,
+          12
+        ]
+      },
+      "compare": {
+        "gte": 1.0
+      }
+    }
+  ],
   "rules": [
     {
-      "metric": "bent_elbow_cheat",
-      "description": "Gập cẳng tay quá nhiều làm giảm cánh tay đòn",
-      "evaluation_type": "lower_bound",
-      "apply_in_phases": ["transition", "active"],
-      "apply_for_view": "front",
+      "metric": "arm_elevation_height",
+      "error_code": "ERR_ARM_ELEVATION_HEIGHT",
+      "evaluation_type": "upper_bound",
+      "apply_in_phases": [
+        "transition",
+        "active"
+      ],
+      "apply_for_view": "any",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [
+          11,
+          5,
+          9
+        ],
+        "mirror_joints": [
+          12,
+          6,
+          10
+        ],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[11]-P[5], P[9]-P[5]) / (norm(P[11]-P[5]) * norm(P[9]-P[5]) + 1e-6), -1, 1)))"
+      },
       "ranges": [
         {
           "severity": 0,
-          "status": "Correct",
+          "min": 75.0,
+          "max": 100.0
+        },
+        {
+          "severity": 1,
+          "min": 100.0,
+          "max": 110.0,
+          "error_code": "ERR_ARM_ELEVATION_HEIGHT"
+        },
+        {
+          "severity": 2,
+          "min": 110.0,
+          "max": null,
+          "error_code": "ERR_ARM_ELEVATION_HEIGHT"
+        }
+      ]
+    },
+    {
+      "metric": "arm_symmetry_diff",
+      "error_code": "ERR_ARM_SYMMETRY_DIFF",
+      "evaluation_type": "upper_bound",
+      "apply_in_phases": [
+        "transition",
+        "active"
+      ],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [
+          11,
+          5,
+          9
+        ],
+        "mirror_joints": [
+          12,
+          6,
+          10
+        ],
+        "side_mode": "abs_diff",
+        "unit": "deg",
+        "formula": "abs(angle3p(P[11], P[5], P[9]) - angle3p(P[12], P[6], P[10]))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 0.0,
+          "max": 12.0
+        },
+        {
+          "severity": 1,
+          "min": 12.0,
+          "max": 22.0,
+          "error_code": "ERR_ARM_SYMMETRY_DIFF"
+        },
+        {
+          "severity": 2,
+          "min": 22.0,
+          "max": null,
+          "error_code": "ERR_ARM_SYMMETRY_DIFF"
+        }
+      ]
+    },
+    {
+      "metric": "torso_sway_angle",
+      "error_code": "ERR_TORSO_SWAY_ANGLE",
+      "evaluation_type": "upper_bound",
+      "apply_in_phases": [
+        "transition",
+        "active"
+      ],
+      "apply_for_view": "any",
+      "compute": {
+        "op": "VECTOR_ANGLE_AXIS",
+        "joints": [
+          11,
+          5
+        ],
+        "mirror_joints": [
+          12,
+          6
+        ],
+        "axis_vector": [
+          0,
+          -1
+        ],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[5]-P[11], [0, -1]) / (norm(P[5]-P[11]) + 1e-6), -1, 1)))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 0.0,
+          "max": 8.0
+        },
+        {
+          "severity": 1,
+          "min": 8.0,
+          "max": 15.0,
+          "error_code": "ERR_TORSO_SWAY_ANGLE"
+        },
+        {
+          "severity": 2,
+          "min": 15.0,
+          "max": null,
+          "error_code": "ERR_TORSO_SWAY_ANGLE"
+        }
+      ]
+    },
+    {
+      "metric": "bent_arm_cheat",
+      "error_code": "ERR_BENT_ARM_CHEAT",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": [
+        "transition",
+        "active"
+      ],
+      "apply_for_view": "any",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [
+          5,
+          7,
+          9
+        ],
+        "mirror_joints": [
+          6,
+          8,
+          10
+        ],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(acos(clamp(dot(P[5]-P[7], P[9]-P[7]) / (norm(P[5]-P[7]) * norm(P[9]-P[7]) + 1e-6), -1, 1)))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
           "min": 135.0,
           "max": 180.0
         },
         {
           "severity": 1,
-          "status": "Warning",
-          "min": 110.0,
-          "max": 135.0
+          "min": 115.0,
+          "max": 135.0,
+          "error_code": "ERR_BENT_ARM_CHEAT"
         },
         {
           "severity": 2,
-          "status": "Danger",
           "min": 0.0,
-          "max": 110.0
+          "max": 115.0,
+          "error_code": "ERR_BENT_ARM_CHEAT"
         }
-      ],
-      "calculation": {
-        "landmarks": ["Shoulder (P5, P6)", "Elbow (P7, P8)", "Wrist (P9, P10)"],
-        "formula": "elbow_angle = arccos((U · W) / (||U|| * ||W||)) * (180 / π)"
-      }
-    },
-    {
-      "metric": "wrist_symmetry",
-      "description": "Hai tay nâng cao thấp không đều nhau",
-      "evaluation_type": "upper_bound",
-      "apply_in_phases": ["active"],
-      "apply_for_view": "front",
-      "ranges": [
-        {
-          "severity": 0,
-          "status": "Correct",
-          "min": 0.0,
-          "max": 0.25
-        },
-        {
-          "severity": 1,
-          "status": "Warning",
-          "min": 0.25,
-          "max": 0.35
-        },
-        {
-          "severity": 2,
-          "status": "Danger",
-          "min": 0.35,
-          "max": null
-        }
-      ],
-      "calculation": {
-        "landmarks": ["Left Wrist (P9)", "Right Wrist (P10)"],
-        "formula": "wrist_symmetry = |Y_wrist_left - Y_wrist_right| / torso_length"
-      }
+      ]
     }
-  ]
+  ],
+  "audio_cooldown_seconds": {
+    "warning": 3.0,
+    "danger": 1.5
+  }
 }

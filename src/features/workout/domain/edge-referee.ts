@@ -1,5 +1,6 @@
-// Edge biomechanical referee with persistence filter and 3-phase state machine
+// Edge biomechanical referee with persistence filter, rest baselines, travel validation, and 3-phase FSM
 
+import { computeFacingDir, evaluateFormula } from "@/features/workout/domain/formula-engine";
 import type { SetTelemetry } from "@/features/workout/domain/motion-engine";
 import {
   type EvaluatedViolation,
@@ -10,10 +11,23 @@ import {
   type ExerciseMotionRule,
   hasThresholdCondition,
   matchesThresholdCondition,
+  resolveDialogue,
+  resolveDisplayName,
 } from "@/features/workout/domain/rule-parser";
-import type { CueSeverity, RepLogEntry } from "@/features/workout/model/live-session.types";
+import type {
+  CoachingStyle,
+  CueSeverity,
+  RepLogEntry,
+  AppLocale,
+} from "@/features/workout/model/live-session.types";
 
 export type RefereeRepPhase = "REST" | "TRANSITION" | "ACTIVE";
+
+export interface EdgeRefereeOptions {
+  cameraAngle?: string;
+  lang?: AppLocale;
+  style?: CoachingStyle;
+}
 
 export interface EdgeFormErrorEvent {
   code: string;
@@ -64,7 +78,7 @@ export function resolvePhaseRomBounds(rule: ExerciseMotionRule): {
 
 export function computeAngleRomPercent(angleDeg: number, startDeg: number, endDeg: number): number {
   const span = endDeg - startDeg;
-  if (Math.abs(span) < 1e-6 || angleDeg <= 0) {
+  if (Math.abs(span) < 1e-6 || !Number.isFinite(angleDeg)) {
     return 0;
   }
   const travel = (angleDeg - startDeg) / span;
@@ -77,20 +91,30 @@ export function keypointsToSkeletonPoints(
   sourceHeight = 1,
   boostLiveConfidence = false,
 ): SkeletonPoint[] {
-  const sw = Math.max(1, sourceWidth);
-  const sh = Math.max(1, sourceHeight);
+  // Isotropic scaling preserves true 2D angles on non-square camera frames
+  const scale = Math.max(1, sourceWidth, sourceHeight);
   return keypoints.map((k, index) => ({
     index,
     visibility: boostLiveConfidence && k.score > 0.4 && k.score < 0.52 ? 0.52 : k.score,
-    x: k.x / sw,
-    y: k.y / sh,
+    x: k.x / scale,
+    y: k.y / scale,
     z: 0,
   }));
 }
 
+const BASELINE_JOINT_PAIRS: readonly [number, number][] = [
+  [5, 6],
+  [9, 10],
+  [11, 12],
+  [13, 14],
+  [15, 16],
+];
+
 export class EdgeRefereeSession {
   private readonly rule: ExerciseMotionRule;
   private cameraAngle: string;
+  private lang: AppLocale;
+  private style: CoachingStyle;
   private frameIndex = 0;
   private confirmedValue = 0;
   private elapsedDurationMs = 0;
@@ -117,19 +141,40 @@ export class EdgeRefereeSession {
   private phaseDurationMs = 0;
   private lastDepthWarningMs = -10_000;
 
+  private baselinesRest: Record<number, number> = {};
+  private maxTravelInRep: Record<number, number> = {};
+
   private currentRepPeakRom = 0;
   private currentRepPeakAngles: Record<string, number> = {};
   private pendingRepErrors = new Set<string>();
   private recordedReps: RepLogEntry[] = [];
   private totalErrorEvents = 0;
 
-  constructor(rule: ExerciseMotionRule, cameraAngle?: string) {
+  constructor(rule: ExerciseMotionRule, cameraAngleOrOptions?: string | EdgeRefereeOptions) {
     this.rule = rule;
-    this.cameraAngle = (cameraAngle || rule.recommendedCameraAngle || "auto").toLowerCase();
+    const opts: EdgeRefereeOptions =
+      typeof cameraAngleOrOptions === "string"
+        ? { cameraAngle: cameraAngleOrOptions }
+        : (cameraAngleOrOptions ?? {});
+    this.cameraAngle = (opts.cameraAngle || rule.recommendedCameraAngle || "auto").toLowerCase();
+    this.lang = opts.lang ?? "vi";
+    this.style = opts.style ?? "normal";
   }
 
   getRule(): ExerciseMotionRule {
     return this.rule;
+  }
+
+  getDisplayName(): string {
+    return resolveDisplayName(this.rule.dialogue, this.rule.exerciseId, this.lang);
+  }
+
+  setLang(lang: AppLocale): void {
+    this.lang = lang;
+  }
+
+  setStyle(style: CoachingStyle): void {
+    this.style = style;
   }
 
   getConfirmedValue(): number {
@@ -160,6 +205,52 @@ export class EdgeRefereeSession {
     return this.processFrame(landmarks, timestampMs, cameraAngle);
   }
 
+  private updateRestBaselines(kpts: readonly SkeletonPoint[]): void {
+    const confThres = this.rule.minConfidence > 0 ? this.rule.minConfidence : 0.25;
+    for (const [idxL, idxR] of BASELINE_JOINT_PAIRS) {
+      const pL = kpts[idxL];
+      const pR = kpts[idxR];
+      const cL = pL?.visibility ?? 0;
+      const cR = pR?.visibility ?? 0;
+      let yVal: number | null = null;
+      if (pL && pR && cL >= confThres && cR >= confThres) {
+        yVal = 0.5 * (pL.y + pR.y);
+      } else if (pL && cL >= confThres) {
+        yVal = pL.y;
+      } else if (pR && cR >= confThres) {
+        yVal = pR.y;
+      }
+      if (yVal === null) {
+        continue;
+      }
+      for (const j of [idxL, idxR]) {
+        const prev = this.baselinesRest[j];
+        this.baselinesRest[j] = prev === undefined ? yVal : 0.9 * prev + 0.1 * yVal;
+      }
+    }
+  }
+
+  private trackMovementTravel(kpts: readonly SkeletonPoint[]): void {
+    const travelReq = this.rule.requiredRepTravel;
+    if (!travelReq) {
+      return;
+    }
+    const confThres = this.rule.minConfidence > 0 ? this.rule.minConfidence : 0.25;
+    const val = evaluateFormula(kpts, travelReq.compute, {
+      baselinesY: this.baselinesRest,
+      confThres,
+      facingDir: computeFacingDir(kpts, confThres),
+    });
+    if (val === null) {
+      return;
+    }
+    const jIdx = typeof travelReq.compute.joint === "number" ? travelReq.compute.joint : 11;
+    const prev = this.maxTravelInRep[jIdx];
+    if (prev === undefined || val > prev) {
+      this.maxTravelInRep[jIdx] = val;
+    }
+  }
+
   processFrame(
     landmarks: SkeletonPoint[],
     timestampMs?: number,
@@ -173,13 +264,26 @@ export class EdgeRefereeSession {
     const deltaMs = this.resolveDeltaMs(timestampMs);
     this.elapsedDurationMs += deltaMs;
 
-    const rawResult = evaluateMotionRule(landmarks, this.rule, this.cameraAngle);
+    if (landmarks.length >= 17) {
+      if (this.repPhase === "REST") {
+        this.updateRestBaselines(landmarks);
+      } else {
+        this.trackMovementTravel(landmarks);
+      }
+    }
+
+    const rawResult = evaluateMotionRule(landmarks, this.rule, {
+      baselinesY: this.baselinesRest,
+      cameraAngle: this.cameraAngle,
+      lang: this.lang,
+      style: this.style,
+    });
     const isNoPerson =
       rawResult.detectedErrors.length === 1 &&
       rawResult.detectedErrors[0] === "ERR_NO_PERSON_DETECTED";
     this.personDetected = !isNoPerson;
 
-    const hasAngle = Boolean(rawResult.hasCalculatedAngle) || rawResult.calculatedAngle > 0;
+    const hasAngle = rawResult.hasCalculatedAngle;
     if (hasAngle) {
       this.currentAngle = rawResult.calculatedAngle;
     }
@@ -220,23 +324,26 @@ export class EdgeRefereeSession {
     if (!this.isCompleted) {
       if (this.rule.challengeType === "DURATION") {
         repCompleted = this.processDurationFrame(
-          persistedErrors.length === 0 && !isNoPerson,
+          persistedErrors.length === 0 && !isNoPerson && rawResult.prereqsPassed,
           this.currentAngle,
           hasAngle,
+          rawResult.prereqsPassed,
           deltaMs,
         );
       } else {
         const repOut = this.processRepFrame(
           this.currentAngle,
+          hasAngle,
           rom,
           rawResult.metricValues,
+          rawResult.prereqsPassed,
           deltaMs,
         );
         repCompleted = repOut.repCompleted;
-        if (repOut.halfRepError) {
-          newFormErrors.push(repOut.halfRepError);
-          if (!persistedErrors.includes(repOut.halfRepError.code)) {
-            persistedErrors.push(repOut.halfRepError.code);
+        if (repOut.repError) {
+          newFormErrors.push(repOut.repError);
+          if (!persistedErrors.includes(repOut.repError.code)) {
+            persistedErrors.push(repOut.repError.code);
           }
         }
       }
@@ -367,15 +474,31 @@ export class EdgeRefereeSession {
     passed: boolean,
     angle: number,
     hasAngle: boolean,
+    prereqsPassed: boolean,
     deltaMs: number,
   ): { count: number; romPercentage: number; counted: boolean } | null {
     if (this.rule.phaseDetection && hasAngle) {
-      const idleTh = this.rule.phaseDetection.thresholds.idle;
-      if (hasThresholdCondition(idleTh) && matchesThresholdCondition(idleTh, angle)) {
+      const th = this.rule.phaseDetection.thresholds;
+      const isActive =
+        hasThresholdCondition(th.active) &&
+        matchesThresholdCondition(th.active, angle) &&
+        prereqsPassed;
+      const isRest =
+        (hasThresholdCondition(th.rest) && matchesThresholdCondition(th.rest, angle)) ||
+        (hasThresholdCondition(th.idle) && matchesThresholdCondition(th.idle, angle));
+
+      if (isActive) {
+        this.repPhase = "ACTIVE";
+      } else if (isRest) {
         this.repPhase = "REST";
         return null;
+      } else {
+        this.repPhase = "TRANSITION";
+        return null;
       }
-      this.repPhase = "ACTIVE";
+    } else if (!hasAngle) {
+      this.repPhase = "REST";
+      return null;
     }
 
     if (passed) {
@@ -407,23 +530,57 @@ export class EdgeRefereeSession {
     return null;
   }
 
+  private checkRequiredRepTravel(): { passed: boolean; error: EdgeFormErrorEvent | null } {
+    const travelReq = this.rule.requiredRepTravel;
+    if (!travelReq) {
+      return { error: null, passed: true };
+    }
+    const jIdx = typeof travelReq.compute.joint === "number" ? travelReq.compute.joint : 11;
+    const actualTravel = this.maxTravelInRep[jIdx] ?? 0;
+    if (matchesThresholdCondition(travelReq.compare, actualTravel)) {
+      return { error: null, passed: true };
+    }
+    const resolved = resolveDialogue(
+      this.rule.voiceFeedbacks,
+      travelReq.errorCode,
+      2,
+      this.style,
+      this.lang,
+    );
+    return {
+      error: {
+        code: travelReq.errorCode,
+        message: resolved.comment,
+        metric: travelReq.errorCode,
+        severity: 2,
+        source: "referee-error",
+      },
+      passed: false,
+    };
+  }
+
   private processRepFrame(
     angle: number,
+    hasAngle: boolean,
     rom: number,
     metricValues: Record<string, number>,
+    prereqsPassed: boolean,
     deltaMs: number,
   ): {
     repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
-    halfRepError: EdgeFormErrorEvent | null;
+    repError: EdgeFormErrorEvent | null;
   } {
-    if (angle <= 0 || !this.rule.phaseDetection) {
-      return { halfRepError: null, repCompleted: null };
+    if (!hasAngle || !this.rule.phaseDetection) {
+      return { repCompleted: null, repError: null };
     }
 
     const th = this.rule.phaseDetection.thresholds;
     const isRest = matchesThresholdCondition(th.rest, angle);
-    const isActive = matchesThresholdCondition(th.active, angle) && !isRest;
-    const isTransition = matchesThresholdCondition(th.transition, angle) && !isRest && !isActive;
+    const isActive = matchesThresholdCondition(th.active, angle) && !isRest && prereqsPassed;
+    const isTransition =
+      hasThresholdCondition(th.transition)
+        ? matchesThresholdCondition(th.transition, angle) && !isRest && !isActive
+        : !isRest && !isActive;
 
     const recordPeak = () => {
       if (rom >= this.currentRepPeakRom) {
@@ -436,7 +593,16 @@ export class EdgeRefereeSession {
       }
     };
 
-    const completeRep = (): { count: number; romPercentage: number; counted: boolean } => {
+    const completeRep = (): {
+      repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
+      travelError: EdgeFormErrorEvent | null;
+    } => {
+      const travelCheck = this.checkRequiredRepTravel();
+      if (!travelCheck.passed || !prereqsPassed) {
+        this.pendingRepErrors.clear();
+        return { repCompleted: null, travelError: travelCheck.error };
+      }
+
       this.confirmedValue += 1;
       const romPercentage = Math.max(70, Math.min(100, Math.round(this.currentRepPeakRom || 85)));
       this.recordedReps.push({
@@ -449,7 +615,10 @@ export class EdgeRefereeSession {
         romPercentage,
       });
       this.pendingRepErrors.clear();
-      return { count: this.confirmedValue, counted: true, romPercentage };
+      return {
+        repCompleted: { count: this.confirmedValue, counted: true, romPercentage },
+        travelError: null,
+      };
     };
 
     const resetCycle = () => {
@@ -461,6 +630,7 @@ export class EdgeRefereeSession {
       this.phaseDurationMs = 0;
       this.currentRepPeakRom = 0;
       this.currentRepPeakAngles = {};
+      this.maxTravelInRep = {};
     };
 
     switch (this.repPhase) {
@@ -477,8 +647,8 @@ export class EdgeRefereeSession {
           recordPeak();
         } else if (isActive) {
           this.repPhase = "ACTIVE";
-          this.hasTransitionedIn = false;
-          this.hasReachedActive = false;
+          this.hasTransitionedIn = true;
+          this.hasReachedActive = true;
           this.hasTransitionedOut = false;
           this.phaseFrames = 1;
           this.phaseDurationMs = deltaMs;
@@ -486,7 +656,7 @@ export class EdgeRefereeSession {
           this.currentRepPeakAngles = {};
           recordPeak();
         }
-        return { halfRepError: null, repCompleted: null };
+        return { repCompleted: null, repError: null };
       }
 
       case "TRANSITION": {
@@ -499,16 +669,18 @@ export class EdgeRefereeSession {
             this.hasReachedActive = true;
           }
           this.repPhase = "ACTIVE";
-          return { halfRepError: null, repCompleted: null };
+          return { repCompleted: null, repError: null };
         }
 
         if (isRest) {
           let repCompleted: { count: number; romPercentage: number; counted: boolean } | null =
             null;
-          let halfRepError: EdgeFormErrorEvent | null = null;
+          let repError: EdgeFormErrorEvent | null = null;
 
           if (this.hasTransitionedIn && this.hasReachedActive && this.hasTransitionedOut) {
-            repCompleted = completeRep();
+            const out = completeRep();
+            repCompleted = out.repCompleted;
+            repError = out.travelError;
           } else if (
             this.hasTransitionedIn &&
             !this.hasReachedActive &&
@@ -516,9 +688,21 @@ export class EdgeRefereeSession {
             this.elapsedDurationMs - this.lastDepthWarningMs > 2500
           ) {
             this.lastDepthWarningMs = this.elapsedDurationMs;
-            halfRepError = {
+            const resolved = resolveDialogue(
+              this.rule.voiceFeedbacks,
+              "ERR_INCORRECT_DEPTH",
+              1,
+              this.style,
+              this.lang,
+            );
+            const fallbackMsg =
+              this.lang === "vi"
+                ? "Chưa đủ biên độ, hãy thực hiện hết tầm động tác!"
+                : "Incomplete range of motion — go deeper!";
+            repError = {
               code: "ERR_INCORRECT_DEPTH",
-              message: "Chưa đủ biên độ, hãy hạ sâu hơn!",
+              message:
+                resolved.comment !== "ERR_INCORRECT_DEPTH" ? resolved.comment : fallbackMsg,
               metric: "depth",
               severity: 1,
               source: "referee-error",
@@ -526,13 +710,13 @@ export class EdgeRefereeSession {
           }
 
           resetCycle();
-          return { halfRepError, repCompleted };
+          return { repCompleted, repError };
         }
 
         if (isTransition && this.hasReachedActive) {
           this.hasTransitionedOut = true;
         }
-        return { halfRepError: null, repCompleted: null };
+        return { repCompleted: null, repError: null };
       }
 
       case "ACTIVE": {
@@ -545,29 +729,27 @@ export class EdgeRefereeSession {
             this.hasTransitionedOut = true;
           }
           this.repPhase = "TRANSITION";
-          return { halfRepError: null, repCompleted: null };
+          return { repCompleted: null, repError: null };
         }
 
         if (isRest) {
           let repCompleted: { count: number; romPercentage: number; counted: boolean } | null =
             null;
-          if (
-            this.hasTransitionedIn &&
-            this.hasReachedActive &&
-            this.phaseFrames >= 8 &&
-            this.phaseDurationMs >= 400
-          ) {
-            repCompleted = completeRep();
+          let repError: EdgeFormErrorEvent | null = null;
+          if (this.hasTransitionedIn && this.hasReachedActive) {
+            const out = completeRep();
+            repCompleted = out.repCompleted;
+            repError = out.travelError;
           }
           resetCycle();
-          return { halfRepError: null, repCompleted };
+          return { repCompleted, repError };
         }
 
         if (isActive && !this.hasReachedActive && this.phaseFrames >= 15) {
           this.hasTransitionedIn = true;
           this.hasReachedActive = true;
         }
-        return { halfRepError: null, repCompleted: null };
+        return { repCompleted: null, repError: null };
       }
     }
   }
