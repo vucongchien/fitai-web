@@ -5,6 +5,7 @@ import type { SchedulePageData } from "@/features/roadmap/model/roadmap-page.typ
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { getRequestLocale, getTaxonomyTranslator } from "@/shared/i18n/server";
 
 import { adaptSchedulePageData } from "../model/roadmap-page.mapper";
 
@@ -17,12 +18,16 @@ async function getRealSchedulePageData(
   accessToken: string,
   _userId: string,
 ): Promise<SchedulePageData> {
-  const client = createClient(CoachingService, createServerTransport(accessToken));
-  const res = await client.getActiveRoadmap({});
+  const locale = await getRequestLocale();
+  const client = createClient(CoachingService, createServerTransport(accessToken, locale));
+  const [res, tTaxonomy] = await Promise.all([
+    client.getActiveRoadmap({}),
+    getTaxonomyTranslator(locale),
+  ]);
   if (!res.roadmap) {
     throw new Error("Active roadmap not found.");
   }
-  return adaptSchedulePageData(res.roadmap);
+  return adaptSchedulePageData(res.roadmap, locale, tTaxonomy);
 }
 
 export async function getSchedulePageData(): Promise<SchedulePageData> {

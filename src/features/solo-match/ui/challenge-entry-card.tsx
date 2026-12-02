@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Swords, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { fetchActiveMatchClient } from "@/features/solo-match/api/solo-match-client";
@@ -13,6 +14,7 @@ interface ChallengeEntryCardProps {
 }
 
 export function ChallengeEntryCard({ initialActiveMatch = null }: ChallengeEntryCardProps) {
+  const t = useTranslations("challenge");
   const { data: activeMatch = initialActiveMatch } = useQuery({
     queryKey: ["solo-match", "active"],
     queryFn: async () => {
@@ -33,7 +35,7 @@ export function ChallengeEntryCard({ initialActiveMatch = null }: ChallengeEntry
       activeMatch.status === "IN_PROGRESS" ? `/challenge/${activeMatch.matchId}` : "/challenge";
 
     return (
-      <section aria-label="Active Solo Challenge" className="w-full">
+      <section aria-label={t("entry.activeAria")} className="w-full">
         <Link
           className="group block w-full rounded-[20px] border-2 border-[var(--color-action)] bg-white p-5 transition-all hover:bg-[var(--color-action-soft)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)] focus-visible:ring-offset-2"
           href={targetHref}
@@ -48,17 +50,19 @@ export function ChallengeEntryCard({ initialActiveMatch = null }: ChallengeEntry
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--color-action)] uppercase">
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-action)]" />
-                    Live Match Active
+                    {t("entry.liveMatchActive")}
                   </span>
                 </div>
                 <h3 className="mt-1 truncate text-base font-bold text-[var(--color-text)]">
                   {activeMatch.exerciseName} ·{" "}
-                  {activeMatch.challengeType === "DURATION" ? "Endurance Hold" : "Max Reps"}
+                  {activeMatch.challengeType === "DURATION"
+                    ? t("matched.enduranceHold")
+                    : t("matched.maxReps")}
                 </h3>
                 <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
                   {activeMatch.status === "IN_PROGRESS"
-                    ? "Your 1v1 duel is in progress. Tap to rejoin the arena."
-                    : "Opponent matched! Check in within 60s to start."}
+                    ? t("entry.inProgressDescription")
+                    : t("entry.matchedDescription")}
                 </p>
               </div>
             </div>
@@ -72,7 +76,7 @@ export function ChallengeEntryCard({ initialActiveMatch = null }: ChallengeEntry
   }
 
   return (
-    <section aria-label="1v1 Solo Challenge" className="w-full">
+    <section aria-label={t("entry.idleAria")} className="w-full">
       <Link
         className="group block w-full rounded-[20px] border border-neutral-200 bg-white p-5 transition-colors hover:border-[var(--color-action)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)] focus-visible:ring-offset-2"
         href="/challenge"
@@ -86,14 +90,14 @@ export function ChallengeEntryCard({ initialActiveMatch = null }: ChallengeEntry
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span className="inline-flex items-center rounded-full bg-[var(--color-action-soft)] px-2.5 py-0.5 text-[11px] font-bold tracking-wider text-[var(--color-action)] uppercase">
-                  1v1 Live AI Referee
+                  {t("entry.liveAiReferee")}
                 </span>
               </div>
               <h3 className="mt-1 truncate text-base font-bold text-[var(--color-text)]">
-                Solo Challenge Arena
+                {t("entry.arenaTitle")}
               </h3>
               <p className="mt-0.5 text-sm text-[var(--color-text-muted)]">
-                Match in real time or pace against your Personal Record.
+                {t("entry.arenaDescription")}
               </p>
             </div>
           </div>

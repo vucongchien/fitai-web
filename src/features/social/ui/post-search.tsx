@@ -1,6 +1,7 @@
 "use client";
 
 import { Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { ActivityFeedVM } from "../model/social.types";
@@ -14,6 +15,7 @@ export function PostSearch({
   onClose: () => void;
   currentUserId?: string;
 }) {
+  const t = useTranslations("social");
   const [query, setQuery] = useState("");
   const [submitted, setSubmitted] = useState("");
   const [results, setResults] = useState<ActivityFeedVM | null>(null);
@@ -35,7 +37,7 @@ export function PostSearch({
       );
       setSubmitted(term);
     } catch {
-      setError("Unable to search posts. Please try again.");
+      setError(t("search.error"));
     } finally {
       setLoading(false);
     }
@@ -51,20 +53,20 @@ export function PostSearch({
         }}
       >
         <label className="sr-only" htmlFor="community-post-search">
-          Search posts
+          {t("search.label")}
         </label>
         <input
           id="community-post-search"
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search posts"
+          placeholder={t("search.placeholder")}
           className="min-w-0 flex-1 rounded-xl border border-neutral-300 px-3 py-2 text-sm"
         />
         <button
           type="submit"
           disabled={loading || !query.trim()}
-          aria-label="Search posts"
+          aria-label={t("search.submitAria")}
           className="rounded-xl p-2 hover:bg-neutral-100 disabled:opacity-50"
         >
           <Search size={20} />
@@ -72,20 +74,22 @@ export function PostSearch({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close search"
+          aria-label={t("search.closeAria")}
           className="rounded-xl p-2 hover:bg-neutral-100"
         >
           <X size={20} />
         </button>
       </form>
-      {loading && <output className="block p-4 text-center text-sm">Searching posts…</output>}
+      {loading && (
+        <output className="block p-4 text-center text-sm">{t("search.searching")}</output>
+      )}
       {error && (
         <p role="alert" className="p-4 text-center text-sm text-red-600">
           {error}
         </p>
       )}
       {results && !loading && !error && results.items.length === 0 && (
-        <p className="p-8 text-center text-sm text-neutral-500">No posts found.</p>
+        <p className="p-8 text-center text-sm text-neutral-500">{t("search.empty")}</p>
       )}
       <div className="divide-y divide-neutral-100">
         {results?.items.map((item) => (
@@ -99,7 +103,7 @@ export function PostSearch({
           onClick={() => void search(submitted, results.nextCursor)}
           className="block mx-auto p-4 text-sm font-semibold disabled:opacity-50"
         >
-          Load more
+          {t("search.loadMore")}
         </button>
       )}
     </div>

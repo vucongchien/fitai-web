@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { BodyMetricEntry } from "@/features/progress/model/types";
@@ -6,6 +8,18 @@ import { BodySilhouetteCard } from "@/features/progress/ui/body-silhouette-card"
 import { ConsistencyHeatmap } from "@/features/progress/ui/consistency-heatmap";
 import { MetricTrendSection } from "@/features/progress/ui/metric-trend-section";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
+
+import profileMessages from "../../../messages/en/profile.json";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={{ profile: profileMessages }}>
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const renderWithIntl = (ui: ReactNode) => render(ui, { wrapper: IntlWrapper });
 
 vi.mock("@tanstack/react-charts", () => ({
   Chart: ({ ariaLabel }: { ariaLabel: string }) => (
@@ -42,7 +56,7 @@ const SAMPLE_ENTRIES: BodyMetricEntry[] = [
 
 describe("Progress UI components", () => {
   it("switches body silhouette zones and displays BMI + composition", () => {
-    render(
+    renderWithIntl(
       <BodySilhouetteCard
         weightKg={73.2}
         heightCm={175}
@@ -65,7 +79,7 @@ describe("Progress UI components", () => {
   });
 
   it("toggles metric trend between Weight and Body Fat and shows history rows", () => {
-    render(
+    renderWithIntl(
       <MetricTrendSection
         entries={SAMPLE_ENTRIES}
         targetWeightKg={70}
@@ -83,7 +97,9 @@ describe("Progress UI components", () => {
 
   it("renders empty, single, and interactive Before/After states in PhotoComparisonSlider", () => {
     const onOpen = vi.fn();
-    const { rerender } = render(<PhotoComparisonSlider photos={[]} onOpenLogModal={onOpen} />);
+    const { rerender } = renderWithIntl(
+      <PhotoComparisonSlider photos={[]} onOpenLogModal={onOpen} />,
+    );
     expect(screen.getByText("No progress photos yet")).toBeInTheDocument();
 
     rerender(<PhotoComparisonSlider photos={[SAMPLE_ENTRIES[0]]} onOpenLogModal={onOpen} />);
@@ -103,7 +119,7 @@ describe("Progress UI components", () => {
   });
 
   it("inspects a day in ConsistencyHeatmap when clicked", () => {
-    render(
+    renderWithIntl(
       <ConsistencyHeatmap
         weeks={[
           {

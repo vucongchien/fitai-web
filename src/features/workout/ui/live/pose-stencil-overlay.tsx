@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 import { playSyntheticCueTone } from "@/features/workout/domain/audio-cues";
@@ -224,6 +225,7 @@ export function PoseStencilOverlay({
   recommendedAngle,
   rulesUrl,
 }: PoseStencilOverlayProps) {
+  const t = useTranslations("live");
   const [isAligned, setIsAligned] = useState(false);
   const alignedStartRef = useRef<number | null>(null);
   const lastMatchedRef = useRef<number>(0);
@@ -279,23 +281,23 @@ export function PoseStencilOverlay({
 
   return (
     <div
-      aria-label="Pose alignment stencil"
+      aria-label={t("live.stencil.ariaLabel")}
       className="absolute inset-0 z-20 w-full h-full cursor-pointer select-none overflow-hidden"
       onClick={onSkip}
       ref={rootRef}
       role="button"
       tabIndex={0}
-      title="Step into the cutout, or tap anywhere to start immediately"
+      title={t("live.stencil.title")}
     >
       {recommendedAngle ? (
         <div className="absolute top-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-900/60 backdrop-blur-md text-white text-xs font-medium shadow-md border border-white/10 pointer-events-none select-none">
           <span>📱</span>
           <span>
             {recommendedAngle.toLowerCase().includes("side")
-              ? "Đặt máy bên hông (Góc nhìn ngang)"
+              ? t("live.stencil.sideAngle")
               : recommendedAngle.toLowerCase().includes("front")
-                ? "Đặt máy trước mặt (Góc nhìn thẳng)"
-                : "Đặt máy hướng về cơ thể"}
+                ? t("live.stencil.frontAngle")
+                : t("live.stencil.defaultAngle")}
           </span>
         </div>
       ) : null}

@@ -1,0 +1,429 @@
+{
+  "meta": {
+    "adhocTitle": "Buổi tập tự do — Kế hoạch tùy chỉnh",
+    "liveTitle": "Đang tập luyện",
+    "stoppedTitle": "Đã dừng buổi tập | FITAI",
+    "summaryTitle": "Tóm tắt buổi tập | FITAI",
+    "backToHome": "Về trang chủ",
+    "loadingBuilder": "Đang tải trình tạo buổi tập...",
+    "loadingSession": "Đang tải buổi tập của bạn",
+    "loadingSummary": "Đang tải tóm tắt buổi tập"
+  },
+  "adhoc": {
+    "hero": {
+      "eyebrow": "Buổi tập tự do · Tùy chỉnh",
+      "title": "Kế hoạch tập tùy chỉnh",
+      "subtitle": "Xây dựng thể lực và sức mạnh với các bài tập bạn chọn cho hôm nay."
+    },
+    "builder": {
+      "sectionTitle": "Bài tập hôm nay",
+      "sectionSubtitle": "{count} bài tập · Nhấn giữ biểu tượng để sắp xếp lại",
+      "emptyTitle": "Chưa chọn bài tập nào",
+      "emptyDescription": "Thêm bài tập thủ công từ thư viện hoặc để AI Coach thiết kế buổi tập riêng cho bạn.",
+      "addMovement": "Thêm bài tập",
+      "aiRecommend": "AI Gợi ý",
+      "aiRecommendAria": "AI Gợi ý buổi tập tùy chỉnh",
+      "generating": "Đang tạo...",
+      "holdToReorder": "Nhấn giữ để sắp xếp lại",
+      "restSuffix": "nghỉ {rest}",
+      "editAria": "Chỉnh sửa {name}",
+      "deleteAria": "Xóa {name}",
+      "flexibilityTitle": "Linh hoạt tập tự do",
+      "flexibilityBody": "Buổi tập tự do không làm thay đổi tiến độ lộ trình 4 tuần chính của bạn.",
+      "addAtLeastOneTitle": "Thêm ít nhất một bài tập để bắt đầu",
+      "starting": "Đang bắt đầu…",
+      "beginSession": "Bắt đầu buổi tập"
+    },
+    "estimates": {
+      "zeroDuration": "Ước tính 0 phút",
+      "zeroMovements": "0 bài tập",
+      "emptyRpe": "Mục tiêu -- RPE",
+      "duration": "Ước tính ~{minutes} phút",
+      "movementSingular": "{count} bài tập",
+      "movementPlural": "{count} bài tập",
+      "targetRpe": "Mục tiêu {rpe} RPE"
+    },
+    "editModal": {
+      "closeScrim": "Đóng trình chỉnh sửa",
+      "title": "Thiết lập {name}",
+      "closeAria": "Đóng cửa sổ chỉnh sửa",
+      "sets": "Số hiệp",
+      "reps": "Số lần (Reps)",
+      "weightKg": "Mức tạ (kg)",
+      "weightPlaceholder": "VD: 14",
+      "restPeriod": "Thời gian nghỉ",
+      "restSecondsOption": "{seconds} giây",
+      "cancel": "Hủy",
+      "saveChanges": "Lưu thay đổi"
+    },
+    "searchSheet": {
+      "title": "Thêm bài tập",
+      "closeAria": "Đóng bảng tìm kiếm",
+      "inputAria": "Tìm kiếm thư viện bài tập",
+      "placeholder": "Tìm theo tên bài tập hoặc nhóm cơ...",
+      "searching": "Đang tìm kiếm...",
+      "empty": "Không tìm thấy bài tập phù hợp.",
+      "addAria": "Thêm {name}",
+      "add": "Thêm"
+    },
+    "toasts": {
+      "selectedMovementFallback": "Bài tập đã chọn",
+      "removed": "Đã xóa \"{name}\"",
+      "undo": "Hoàn tác",
+      "appliedReplace": "Đã áp dụng buổi tập AI ({count} bài tập)",
+      "appliedAppend": "Đã thêm {count} bài tập từ AI",
+      "selectAtLeastOne": "Vui lòng chọn ít nhất 1 bài tập trước khi bắt đầu buổi tập.",
+      "startFailed": "Không thể bắt đầu buổi tập. Vui lòng thử lại."
+    }
+  },
+  "aiGenerator": {
+    "closeScrim": "Đóng trình tạo buổi tập AI",
+    "dialogAria": "Trình tạo buổi tập AI Coach",
+    "brand": "AI Coach",
+    "closeModal": "Đóng cửa sổ",
+    "emptyTitle": "Hôm nay chúng ta tập gì?",
+    "emptySubtitle": "Chọn mẫu có sẵn hoặc nhắn để mình thiết kế buổi tập cho bạn.",
+    "generatingAria": "Đang tạo kế hoạch tập luyện",
+    "defaultPrompt": "Buổi tập toàn thân cân bằng",
+    "prescribedNote": "Do AI Coach thiết kế",
+    "generatedToast": "AI Coach đã tạo xong buổi tập {minutes} phút ({count} bài)!",
+    "errorFallback": "Hiện chưa thể tạo gợi ý buổi tập. Vui lòng thử lại.",
+    "errorToast": "Chưa tạo được buổi tập, bạn bấm Thử lại nhé.",
+    "replay": "Thử lại",
+    "replaceCount": "Thay thế ({count})",
+    "applyCount": "Áp dụng ({count})",
+    "addCount": "Thêm ({count})",
+    "placeholder": "Nhắn AI Coach tạo hoặc điều chỉnh buổi tập...",
+    "durationOption": "{minutes} phút",
+    "sendAria": "Gửi yêu cầu",
+    "sendTitle": "Gửi (Enter)",
+    "equipment": {
+      "any": "Đầy đủ phòng gym",
+      "dumbbells": "Tạ đơn",
+      "bodyweight": "Tự trọng"
+    },
+    "presets": {
+      "push": {
+        "title": "Ngày Đẩy",
+        "prompt": "Tập trung phát triển cơ ngực, vai trước và tay sau"
+      },
+      "pull": {
+        "title": "Kéo & Cơ lõi",
+        "prompt": "Buổi tập sức mạnh lưng, tay trước và cơ bụng"
+      },
+      "legs": {
+        "title": "Ngày Chân",
+        "prompt": "Phát triển thân dưới tập trung đùi trước, đùi sau và bắp chân"
+      },
+      "express": {
+        "title": "Toàn thân",
+        "prompt": "Các bài tập đa khớp toàn thân tối ưu hiệu quả"
+      }
+    },
+    "trace": {
+      "header": "Kế hoạch: tạo buổi tập {minutes} phút",
+      "progress": "Xong {done}/{total}",
+      "step1": "Phân tích nhóm cơ mục tiêu & dụng cụ",
+      "step2": "Cân đối số hiệp, số lần & thời gian nghỉ cho {minutes} phút",
+      "step3": "Chọn lọc & sắp xếp bài tập an toàn sinh cơ học"
+    },
+    "preview": {
+      "strategy": "Chiến lược huấn luyện",
+      "rpeBadge": "RPE ~{rpe}",
+      "durationBadge": "~{minutes} phút",
+      "exercisesCount": "Bài tập (đã chọn {selected}/{total})",
+      "deselectAll": "Bỏ chọn tất cả",
+      "selectAll": "Chọn tất cả",
+      "toggleExercise": "Chọn/bỏ {name}",
+      "warmup": "Khởi động",
+      "cooldown": "Thả lỏng",
+      "sets": "Hiệp",
+      "setsAria": "Số hiệp {name}",
+      "duration": "Thời lượng",
+      "durationAria": "Thời lượng giây {name}",
+      "reps": "Lần",
+      "repsAria": "Số lần {name}",
+      "rest": "Nghỉ",
+      "restAria": "Thời gian nghỉ giây {name}",
+      "secondsUnit": "s"
+    }
+  },
+  "live": {
+    "wrappingUp": "Đang hoàn tất buổi tập…",
+    "countdownSkipTitle": "Bấm vào bất kỳ đâu để bắt đầu ngay",
+    "header": {
+      "back": "Quay lại",
+      "reportPain": "Báo đau",
+      "exerciseGuide": "Hướng dẫn bài tập",
+      "voiceGuide": "Hướng dẫn giọng nói",
+      "fullscreen": "Toàn màn hình",
+      "volume": "Tổng khối lượng: {volume} kg"
+    },
+    "active": {
+      "targetSeconds": "{seconds} giây",
+      "targetReps": "{reps} lần",
+      "targetRepsWeighted": "{reps} lần · {weight} kg",
+      "ringTimeRemaining": "Thời gian còn lại của hiệp này",
+      "ringRepsCompleted": "Số lần đã hoàn thành trong hiệp này",
+      "completeSetAria": "Hoàn thành hiệp này",
+      "addSecondsAria": "Thêm {seconds} giây",
+      "done": "Xong",
+      "openAiCamera": "Mở camera AI",
+      "coachingInstructionsAria": "Hướng dẫn kỹ thuật"
+    },
+    "meta": {
+      "sideView": "Góc ngang",
+      "frontView": "Góc thẳng",
+      "angle45View": "Góc 45°",
+      "customView": "Góc {angle}",
+      "setSingular": "Hiệp",
+      "setPlural": "Hiệp"
+    },
+    "rest": {
+      "next": "Tiếp theo",
+      "prescriptionSeconds": "{seconds} Giây",
+      "prescriptionReps": "{reps} Lần",
+      "addTenSecondsAria": "+10 Giây",
+      "timeRemainingAria": "Thời gian nghỉ còn lại",
+      "skipRestAria": "Bỏ qua nghỉ",
+      "skip": "Bỏ qua",
+      "autoStartNote": "Bài tập tiếp theo sẽ tự động bắt đầu khi hết giờ."
+    },
+    "camera": {
+      "uploadAria": "Tải video lên để theo dõi",
+      "uploadTitle": "Tải tệp video từ thiết bị để AI theo dõi và đếm lần tập",
+      "changeVideo": "Đổi video",
+      "uploadVideo": "Tải video",
+      "trackingFromVideo": "Đang theo dõi từ video",
+      "removeVideoAria": "Xóa video tùy chỉnh",
+      "removeVideoTitle": "Hủy video và quay lại webcam",
+      "waiting": "Đang chờ camera…",
+      "denied": "Quyền truy cập camera bị từ chối.",
+      "noCamera": "Không tìm thấy camera.",
+      "disableMirrorAria": "Tắt lật gương camera",
+      "enableMirrorAria": "Bật lật gương camera",
+      "mirrorOnTitle": "Đang bật lật gương (Bấm để tắt)",
+      "mirrorOffTitle": "Đang tắt lật gương (Bấm để bật)",
+      "switchCameraAria": "Đổi camera",
+      "switchCameraTitle": "Đổi camera trước / sau"
+    },
+    "stencil": {
+      "ariaLabel": "Khung căn chỉnh tư thế",
+      "title": "Bước vào khung hình hoặc chạm bất kỳ đâu để bắt đầu ngay",
+      "sideAngle": "Đặt máy bên hông (Góc nhìn ngang)",
+      "frontAngle": "Đặt máy trước mặt (Góc nhìn thẳng)",
+      "defaultAngle": "Đặt máy hướng về cơ thể"
+    },
+    "instructions": {
+      "dialogAria": "Cách thực hiện {name}",
+      "eyebrow": "Cách thực hiện",
+      "muteAudio": "Tắt giọng đọc (Đang phát)",
+      "readAloud": "Đọc hướng dẫn",
+      "watchTutorialAria": "Xem video hướng dẫn",
+      "watchDemoTitle": "Xem video minh họa",
+      "closeAria": "Đóng",
+      "startPosition": "{name} – tư thế bắt đầu",
+      "endPosition": "{name} – tư thế kết thúc",
+      "aiTrackingAria": "Theo dõi kỹ thuật AI",
+      "executionSteps": "Các bước thực hiện",
+      "coachNote": "Ghi chú của huấn luyện viên",
+      "breathing": "Hít thở",
+      "formCues": "Điểm cần chú ý",
+      "commonMistakes": "Lỗi thường gặp",
+      "speechIntro": "Bài tập {name}.",
+      "speechStep": "Bước {number}: {text}",
+      "speechInstructions": "Hướng dẫn: {steps}",
+      "speechBreathing": "Hít thở: {cue}",
+      "speechFormCues": "Lưu ý kỹ thuật: {cues}"
+    },
+    "demoVideo": {
+      "dialogAria": "Minh họa {name}",
+      "iframeTitle": "Video minh họa {name}",
+      "closeAria": "Đóng video"
+    },
+    "setConfirm": {
+      "dialogAria": "Xác nhận hoàn thành hiệp",
+      "eyebrow": "Hiệp {current}/{total}",
+      "closeAria": "Đóng hộp thoại",
+      "aiCounted": "AI đã đếm: {count} lần",
+      "actualReps": "Số lần thực tế đã tập",
+      "decreaseReps": "Giảm số lần",
+      "increaseReps": "Tăng số lần",
+      "actualDuration": "Thời lượng thực tế (giây)",
+      "decreaseSeconds": "Giảm số giây",
+      "increaseSeconds": "Tăng số giây",
+      "weightKg": "Mức tạ (kg)",
+      "decreaseWeight": "Giảm mức tạ",
+      "increaseWeight": "Tăng mức tạ",
+      "perceivedExertion": "Mức độ gắng sức",
+      "presetLight": "Nhẹ (40%)",
+      "presetModerate": "Vừa (60%)",
+      "presetHigh": "Cao (80%)",
+      "presetMax": "Tối đa (100%)",
+      "retrySet": "Tập lại hiệp",
+      "confirmSave": "Xác nhận & Lưu hiệp"
+    },
+    "fatigue": {
+      "light": "Nhẹ",
+      "moderate": "Vừa phải",
+      "high": "Cao",
+      "exhausted": "Kiệt sức"
+    },
+    "endDialog": {
+      "overloadAria": "Xác nhận buổi tập",
+      "overloadTitle": "Buổi tập này nặng hơn nhiều so với thường ngày",
+      "overloadBody": "Khối lượng hôm nay đạt khoảng {percent}% mức trung bình gần đây. Chúng tôi có thể lưu lại và thêm một ngày nghỉ cho nhóm cơ này sau đó.",
+      "overloadSave": "Lưu lại và thêm ngày nghỉ",
+      "keepTraining": "Tiếp tục tập",
+      "emptyAria": "Hủy buổi tập này?",
+      "emptyTitle": "Chưa có hiệp nào được ghi nhận",
+      "emptyBody": "Chưa có hiệp nào để lưu. Bạn có muốn hủy buổi tập này không?",
+      "cancelWorkout": "Hủy buổi tập",
+      "backToSession": "Quay lại buổi tập",
+      "reasonAria": "Dừng buổi tập",
+      "reasonTitle": "Dừng lại tại đây nhé",
+      "reasonBody": "Có chuyện gì vậy? Thông tin này chỉ giúp huấn luyện viên điều chỉnh bước tiếp theo.",
+      "reasons": {
+        "pain": {
+          "label": "Đau hoặc khó chịu",
+          "blurb": "Có chỗ bị đau — dừng ngay."
+        },
+        "outOfTime": {
+          "label": "Hết thời gian",
+          "blurb": "Hôm nay không còn thời gian."
+        },
+        "uncomfortable": {
+          "label": "Cảm thấy không ổn",
+          "blurb": "Hôm nay không có hứng — không sao cả."
+        }
+      },
+      "painNote": "Đừng cố gắng vượt qua cơn đau mới hoặc đau nhói. Buổi tập hôm nay sẽ không tính vào khối lượng hoàn thành và lần điều chỉnh kế tiếp sẽ tránh vùng này.",
+      "restNote": "Nghỉ ngơi hôm nay và thử lại vào ngày mai. Giãn cơ nhẹ nhàng là đủ rồi.",
+      "endSession": "Kết thúc buổi tập",
+      "finishAria": "Hoàn thành buổi tập này?",
+      "finishTitle": "Kết thúc tại đây?",
+      "finishBodySingular": "Đã ghi nhận 1 hiệp. Chúng tôi sẽ lưu buổi tập và hiển thị tóm tắt.",
+      "finishBodyPlural": "Đã ghi nhận {count} hiệp. Chúng tôi sẽ lưu buổi tập và hiển thị tóm tắt.",
+      "finishAndSave": "Hoàn thành & Lưu",
+      "stopWithoutSaving": "Dừng không lưu"
+    },
+    "painDialog": {
+      "title": "Dừng buổi tập?",
+      "body": "Tuyệt đối không cố tập khi có cơn đau mới hoặc đau nhói. Chúng tôi sẽ dừng buổi tập tại đây và không tính vào khối lượng hoàn thành.",
+      "regionLegend": "Bạn thấy đau ở đâu? (tùy chọn)",
+      "sideLegend": "Bên bị đau",
+      "noteLabel": "Mô tả cơn đau? (tùy chọn)",
+      "notePlaceholder": "VD: đau nhói ở đầu gối trái",
+      "confirmStop": "Có, dừng ngay",
+      "keepTraining": "Không, tiếp tục tập"
+    },
+    "ruleVoice": {
+      "title": "Cấu hình Quy tắc & Giọng nói TTS",
+      "closeAria": "Đóng cửa sổ",
+      "loadRuleTitle": "Tải tệp quy tắc (Rule JSON)",
+      "uploadJson": "Tải lên .JSON",
+      "loadRuleDesc": "Tải tệp quy tắc JSON để tùy chỉnh ngưỡng góc khớp (`thresholdDeg`), kiểu kiểm tra tư thế và cảnh báo giọng nói.",
+      "ttsSettingsTitle": "Cài đặt Giọng nói TTS (Chuyển văn bản thành giọng nói)",
+      "speechRate": "Tốc độ đọc",
+      "pitch": "Cao độ",
+      "testTts": "Thử giọng TTS",
+      "testTtsSample": "Hệ thống kiểm tra tư thế và đếm lần tập FitAI đã sẵn sàng!",
+      "updatedTtsSample": "Đã cập nhật quy tắc đánh giá tư thế mới!",
+      "loadedSuccess": "Đã tải cấu hình Quy tắc và Giọng nói thành công!",
+      "invalidJson": "Tệp JSON không hợp lệ. Vui lòng kiểm tra lại định dạng!",
+      "activeRulesHeading": "Quy tắc đang bật ({rules}) & Lời nhắc ({cues})",
+      "noCustomRules": "Chưa có quy tắc tùy chỉnh. Đang dùng quy tắc mặc định của mô hình AI.",
+      "closeApply": "Đóng & Áp dụng"
+    },
+    "toasts": {
+      "lowLightFallback": "Thiếu ánh sáng để theo dõi — chuyển sang ghi nhận thủ công.",
+      "cameraStoppedFallback": "Theo dõi camera đã dừng — chuyển sang ghi nhận thủ công.",
+      "cameraUnavailable": "Camera không khả dụng — hiệp này sẽ được ghi nhận thủ công.",
+      "aiModelUnavailable": "Mô hình AI tư thế chưa sẵn sàng — vẫn mở camera và ghi nhận thủ công.",
+      "offlineMode": "Chế độ ngoại tuyến: Bạn đang mất mạng. Các hiệp tập được lưu cục bộ.",
+      "durationWarning": "Buổi tập này đã kéo dài khá lâu. Bạn có muốn kết thúc không?",
+      "sessionDurationPrefix": "Thời lượng buổi tập: {message}",
+      "setCompleted": "Đã hoàn thành hiệp!",
+      "saveReportFailed": "Không thể lưu báo cáo buổi tập. Vui lòng thử lại.",
+      "endSessionFailed": "Không thể kết thúc buổi tập. Vui lòng thử lại."
+    },
+    "speech": {
+      "setStart": "Bắt đầu hiệp {setNum} bài {exerciseName}, mục tiêu {target}",
+      "targetSeconds": "{seconds} giây",
+      "targetReps": "{reps} lần",
+      "setEnd": "Hoàn thành hiệp {setNum}! Hãy nghỉ ngơi.",
+      "exerciseFallback": "bài tập"
+    }
+  },
+  "painStop": {
+    "title": "Bạn đã quyết định đúng.",
+    "body": "Dừng lại khi thấy đau là tập luyện thông minh, không phải bỏ cuộc. Buổi tập hôm nay sẽ được tách riêng — không ảnh hưởng đến chuỗi ngày tập hay khối lượng của bạn.",
+    "care1": "Hãy để vùng bị đau nghỉ ngơi hôm nay. Chườm lạnh nếu có sưng hoặc đau khi chạm vào.",
+    "care2": "Nếu cơn đau nhói, lan rộng hoặc vẫn còn vào ngày mai, hãy đi khám chuyên gia.",
+    "note": "Lần điều chỉnh kế hoạch tiếp theo sẽ tránh vùng này. Hiện tại bạn không cần làm gì thêm.",
+    "backToHome": "Về trang chủ"
+  },
+  "summary": {
+    "loading": "Đang tải tóm tắt buổi tập...",
+    "unavailableTitle": "Không có dữ liệu tóm tắt buổi tập",
+    "unavailableBody": "Không thể tải dữ liệu của buổi tập này.",
+    "returnHome": "Về trang chủ",
+    "backToHome": "Về trang chủ",
+    "niceWork": "Làm tốt lắm",
+    "completeTitle": "Hoàn thành buổi tập.",
+    "stats": {
+      "time": "Thời gian",
+      "timeValue": "{minutes} phút",
+      "volume": "Khối lượng",
+      "volumeValue": "{volume} kg",
+      "bodyweight": "Tự trọng",
+      "completedSets": "Hiệp đã hoàn thành",
+      "setsValue": "{count} hiệp",
+      "fatigueLevel": "Mức độ mệt mỏi",
+      "exertionIndex": "Chỉ số gắng sức thể chất"
+    },
+    "comparison": {
+      "level": "Rất sát với mức trung bình gần đây của bạn.",
+      "up": "Khối lượng nhiều hơn {percent}% so với trung bình gần đây.",
+      "down": "Khối lượng ít hơn {percent}% so với trung bình gần đây."
+    },
+    "records": {
+      "singular": "Kỷ lục mới",
+      "plural": "Kỷ lục mới"
+    },
+    "actions": {
+      "shared": "Đã chia sẻ lên Cộng đồng",
+      "share": "Chia sẻ lên Cộng đồng",
+      "done": "Xong"
+    },
+    "toasts": {
+      "sharedWithReward": "Đã chia sẻ lên Cộng đồng · +{amount} FitCoins",
+      "shared": "Đã chia sẻ lên Cộng đồng"
+    },
+    "shareModal": {
+      "title": "Chia sẻ lên Cộng đồng",
+      "subtitle": "Đăng thành tích tập luyện của bạn lên Bảng tin hoạt động",
+      "closeAria": "Đóng hộp thoại",
+      "badge": "Tóm tắt buổi tập",
+      "sessionDuration": "Buổi tập {minutes} phút",
+      "sets": "Số hiệp",
+      "volume": "Khối lượng",
+      "duration": "Thời lượng",
+      "durationShort": "{minutes}p",
+      "prSingular": "1 Kỷ lục mới: ",
+      "prPlural": "{count} Kỷ lục mới: ",
+      "captionLabel": "Mô tả (tùy chọn)",
+      "captionPlaceholder": "Buổi tập hôm nay thế nào? Thêm ghi chú, cảm nhận hoặc chia sẻ cột mốc mới...",
+      "visibleNote": "Hiển thị với các thành viên trong cộng đồng",
+      "audience": "Đối tượng:",
+      "public": "Công khai",
+      "followersOnly": "Chỉ người theo dõi",
+      "failed": "Không thể chia sẻ buổi tập lên cộng đồng",
+      "rewardAvailable": "cho lần chia sẻ đầu tiên hôm nay",
+      "rewardClaimed": "Bạn đã nhận thưởng chia sẻ hôm nay rồi.",
+      "cancel": "Hủy",
+      "sharing": "Đang chia sẻ...",
+      "sharePost": "Đăng bài"
+    }
+  }
+}

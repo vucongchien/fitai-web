@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/shared/ui/button";
 import { FeedbackState } from "@/shared/ui/feedback-state";
 
@@ -10,6 +12,8 @@ export default function ErrorPage({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations("common.errors");
+
   return (
     <main
       className="error-page"
@@ -19,12 +23,8 @@ export default function ErrorPage({
         }
       }}
     >
-      <FeedbackState
-        description="The current screen could not load. Your workout draft and account data have not been changed."
-        title="This route did not finish loading."
-        tone="error"
-      />
-      <Button onClick={reset}>Try again</Button>
+      <FeedbackState description={t("routeDescription")} title={t("routeTitle")} tone="error" />
+      <Button onClick={reset}>{t("tryAgain")}</Button>
     </main>
   );
 }

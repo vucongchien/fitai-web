@@ -2,14 +2,20 @@ import { Suspense } from "react";
 
 import { getSoloMatchResultData } from "@/features/solo-match/server/get-challenge-page-data";
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Match Result — Solo Challenge | FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("challengeResult");
 
 async function ChallengeResultContent({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
   const data = await getSoloMatchResultData(matchId);
-  return <ChallengeResultView currentUserId={data.currentUserId} match={data.match} />;
+  return (
+    <ScopedI18nProvider namespaces={["common", "challenge"]}>
+      <ChallengeResultView currentUserId={data.currentUserId} match={data.match} />
+    </ScopedI18nProvider>
+  );
 }
 
 function ChallengeResultSkeleton() {

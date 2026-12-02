@@ -1,5 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { useRouter } from "next/navigation";
+import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { cacheFeedItem, invalidateCachedThread } from "@/features/social/lib/post-cache";
@@ -7,6 +9,19 @@ import type { CommentVM, FeedItemVM } from "@/features/social/model/social.types
 import * as socialActions from "@/features/social/server/social-actions";
 import { FeedCard } from "@/features/social/ui/feed-card";
 import { ThreadView } from "@/features/social/ui/thread-view";
+
+import enCommon from "../../messages/en/common.json";
+import enSocial from "../../messages/en/social.json";
+
+const EN_MESSAGES = { common: enCommon, social: enSocial };
+
+function renderWithIntl(ui: ReactElement) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+      {ui}
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
   useRouter: vi.fn(),
@@ -67,7 +82,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     const pushMock = vi.fn();
     vi.mocked(useRouter).mockReturnValue({ push: pushMock } as any);
 
-    render(<FeedCard item={mockPost} currentUserId="author-1" />);
+    renderWithIntl(<FeedCard item={mockPost} currentUserId="author-1" />);
 
     const commentButton = screen.getByRole("button", { name: /comments/i });
     fireEvent.click(commentButton);
@@ -76,7 +91,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
   });
 
   it("renders post card and nested threaded replies with Author badge", () => {
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -103,7 +118,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
 
   it("renders user's own avatar in chat box and active focus border on capsule", () => {
     const customAvatar = "https://images.unsplash.com/photo-my-avatar";
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -116,13 +131,13 @@ describe("Thread Comments Flow (Threads-style)", () => {
     const avatarImages = screen.getAllByAltText("You");
     expect(avatarImages[0]).toBeInTheDocument();
 
-    const desktopInput = screen.getByPlaceholderText(/reply to microsoftsecurity/i);
+    const desktopInput = screen.getAllByPlaceholderText(/reply to microsoftsecurity/i)[0];
     const capsule = desktopInput.parentElement;
     expect(capsule).toHaveClass("focus-within:border-neutral-900");
   });
 
   it("pre-fills @authorName in FB style when clicking reply on a comment", () => {
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -135,11 +150,11 @@ describe("Thread Comments Flow (Threads-style)", () => {
     fireEvent.click(replyButtons[0]);
 
     // Check desktop input value contains @arhitekta haosa
-    const desktopInput = screen.getByPlaceholderText(/reply to @arhitekta haosa/i);
+    const desktopInput = screen.getAllByPlaceholderText(/reply to @arhitekta haosa/i)[0];
     expect(desktopInput).toHaveValue("@arhitekta haosa ");
 
     // Check reply context banner is displayed
-    expect(screen.getByText(/replying to/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/replying to/i)[0]).toBeInTheDocument();
   });
 
   it("submits comment with parentId when replying", async () => {
@@ -156,7 +171,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       },
     });
 
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -168,12 +183,12 @@ describe("Thread Comments Flow (Threads-style)", () => {
     const replyButtons = screen.getAllByRole("button", { name: /reply to comment/i });
     fireEvent.click(replyButtons[0]);
 
-    const desktopInput = screen.getByPlaceholderText(/reply to @arhitekta haosa/i);
+    const desktopInput = screen.getAllByPlaceholderText(/reply to @arhitekta haosa/i)[0];
     fireEvent.change(desktopInput, {
       target: { value: "@arhitekta haosa Exactly my point!" },
     });
 
-    const submitButton = screen.getByRole("button", { name: /send reply/i });
+    const submitButton = screen.getAllByRole("button", { name: /send reply/i })[0];
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -213,7 +228,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       },
     });
 
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={nestedInitial}
@@ -227,12 +242,12 @@ describe("Thread Comments Flow (Threads-style)", () => {
     const replyButtons = screen.getAllByRole("button", { name: /reply to comment/i });
     fireEvent.click(replyButtons[2]);
 
-    const desktopInput = screen.getByPlaceholderText(/reply to @arhitekta haosa/i);
+    const desktopInput = screen.getAllByPlaceholderText(/reply to @arhitekta haosa/i)[0];
     fireEvent.change(desktopInput, {
       target: { value: "@arhitekta haosa Depth 3 reply!" },
     });
 
-    const submitButton = screen.getByRole("button", { name: /send reply/i });
+    const submitButton = screen.getAllByRole("button", { name: /send reply/i })[0];
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -245,7 +260,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     vi.mocked(useRouter).mockReturnValue({ push: pushMock } as any);
     invalidateCachedThread(mockPost.id);
 
-    render(<FeedCard item={mockPost} currentUserId="author-1" />);
+    renderWithIntl(<FeedCard item={mockPost} currentUserId="author-1" />);
 
     expect(screen.getByText("41")).toBeInTheDocument();
     expect(screen.getByText("8")).toBeInTheDocument();

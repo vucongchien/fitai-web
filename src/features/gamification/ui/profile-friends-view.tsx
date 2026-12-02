@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, Search, UserPlus, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -18,6 +19,7 @@ interface ProfileFriendsViewProps {
 }
 
 export function ProfileFriendsView({ followers, following }: ProfileFriendsViewProps) {
+  const t = useTranslations("profile.friends");
   const [activeTab, setActiveTab] = useState<"following" | "followers">("following");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -34,14 +36,14 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
   return (
     <div className="min-h-screen bg-white pb-20">
       <PageHeader
-        title="Friends"
+        title={t("title")}
         fallbackHref="/profile"
         right={
           <Link
             href="/community"
             className="flex h-9 w-9 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 active:scale-95 transition-all"
-            aria-label="Add Friends"
-            title="Add Friends"
+            aria-label={t("addFriendsLabel")}
+            title={t("addFriendsLabel")}
           >
             <UserPlus size={19} />
           </Link>
@@ -57,7 +59,7 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search friends by name..."
+            placeholder={t("searchPlaceholder")}
             className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 bg-white text-[14px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
           />
         </div>
@@ -71,14 +73,14 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
               onClick={() => setActiveTab("following")}
               uppercase
             >
-              FOLLOWING
+              {t("following")}
             </TabButton>
             <TabButton
               active={activeTab === "followers"}
               onClick={() => setActiveTab("followers")}
               uppercase
             >
-              FOLLOWERS
+              {t("followers")}
             </TabButton>
           </div>
 
@@ -89,16 +91,14 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
                 <Users className="h-6 w-6" />
               </div>
               <p className="text-[15px] font-bold text-neutral-700">
-                {searchQuery ? "No friends found" : "No one here yet"}
+                {searchQuery ? t("noResults") : t("emptyPageTitle")}
               </p>
-              <p className="text-[13px] text-neutral-400 mt-1">
-                Explore the FITAI community to connect with other athletes.
-              </p>
+              <p className="text-[13px] text-neutral-400 mt-1">{t("emptyPageSubtitle")}</p>
               <Link
                 href="/community"
                 className="inline-flex mt-4 h-9 px-4 items-center justify-center rounded-xl bg-sky-500 text-white text-xs font-bold hover:bg-sky-600 transition-colors shadow-xs"
               >
-                Explore Community
+                {t("exploreCommunity")}
               </Link>
             </div>
           ) : (
@@ -132,7 +132,9 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
                           {user.fullName}
                         </div>
                         <div className="text-[13px] font-medium text-neutral-400 mt-0.5">
-                          {user.xp ? `${user.xp.toLocaleString()} XP` : `Level ${user.level || 1}`}
+                          {user.xp
+                            ? `${user.xp.toLocaleString()} XP`
+                            : t("level", { level: user.level || 1 })}
                         </div>
                       </div>
                     </Link>

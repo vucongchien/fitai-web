@@ -14,37 +14,33 @@ import {
   sumVolume,
   weeklyVolumeSeries,
 } from "@/shared/api/bff/aggregate/workout-adherence";
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 
 /** Weeks of volume history shown on the trend chart. */
 const VOLUME_WEEKS = 4;
 
-export function formatVolume(kg: number): string {
+export function formatVolume(kg: number, locale: AppLocale = "en"): string {
   if (kg >= 1000) {
     return `${(kg / 1000).toFixed(1).replace(/\.0$/, "")}t`;
   }
-  return `${kg.toLocaleString("en-US")} kg`;
+  return `${kg.toLocaleString(LOCALE_METADATA[locale].bcp47)} kg`;
 }
 
 /** Short axis label for a week, e.g. "Aug 3". */
-function weekLabel(weekStart: string): string {
+function weekLabel(weekStart: string, locale: AppLocale = "en"): string {
   const date = new Date(`${weekStart}T00:00:00Z`);
   if (Number.isNaN(date.getTime())) {
     return weekStart;
   }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const bcp47 = locale === "vi" ? LOCALE_METADATA.vi.bcp47 : "en-GB";
+  return date.toLocaleDateString(bcp47, { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
-/**
- * Shapes the Workout screen from `GetActiveRoadmap` + `GetWorkoutHistory`,
- * over a trailing week.
- *
- * Roadmap plans and execution history stay independent sources: the wire offers no
- * `plan_id` on `WorkoutSessionSummary`, so no row-level join is implied.
- */
 export function adaptWorkoutStatsData(
   plans: readonly SessionPlanRow[],
   history: readonly SessionHistoryRow[],
   today: DayKey,
+  locale: AppLocale = "en",
 ): WorkoutStatsData {
   const currentWindow = dayKeyRange(today, WEEK_DAYS);
   let targetPlans = plansInWindow(plans, today, WEEK_DAYS);
@@ -72,11 +68,11 @@ export function adaptWorkoutStatsData(
 
   return {
     adherence: planAdherence(targetPlans),
-    dateLabel: formatRangeLabel(startKey, endKey),
+    dateLabel: formatRangeLabel(startKey, endKey, locale),
     minutesToday: minutesTrainedOnDay(plans, today),
     volumeKg: sumVolume(historyInWindow(history, today, WEEK_DAYS)),
     volumeTrend: weeklyVolumeSeries(history, today, VOLUME_WEEKS).map((week) => ({
-      label: weekLabel(week.weekStart),
+      label: weekLabel(week.weekStart, locale),
       volumeKg: week.volumeKg,
     })),
   };

@@ -1,3 +1,5 @@
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
+
 import type {
   BodyMetricEntry,
   HeatmapDay,
@@ -14,11 +16,11 @@ export function calculateAdherencePercentage(completed: number, scheduled: numbe
   return Math.min(100, Math.round((completed / scheduled) * 100));
 }
 
-export function formatVolumeKg(volumeKg: number): string {
+export function formatVolumeKg(volumeKg: number, locale: AppLocale = "en"): string {
   if (volumeKg >= 1000) {
     return `${(volumeKg / 1000).toFixed(1).replace(/\.0$/, "")}t`;
   }
-  return `${volumeKg.toLocaleString("en-US")} kg`;
+  return `${volumeKg.toLocaleString(LOCALE_METADATA[locale].bcp47)} kg`;
 }
 
 export function getTopPersonalRecords(records: PersonalRecord[], limit = 3): PersonalRecord[] {
@@ -35,23 +37,31 @@ export function computeBmi(weightKg: number, heightCm: number): number {
   return Math.round((weightKg / (heightM * heightM)) * 10) / 10;
 }
 
+export type BmiCategoryKey =
+  | "bmiNotSet"
+  | "bmiUnderweight"
+  | "bmiHealthy"
+  | "bmiOverweight"
+  | "bmiHigh";
+
 export function classifyBmi(bmi: number): {
+  key: BmiCategoryKey;
   label: string;
   tone: "recovery" | "action" | "effort";
 } {
   if (bmi <= 0) {
-    return { label: "Not set", tone: "action" };
+    return { key: "bmiNotSet", label: "Not set", tone: "action" };
   }
   if (bmi < 18.5) {
-    return { label: "Underweight", tone: "action" };
+    return { key: "bmiUnderweight", label: "Underweight", tone: "action" };
   }
   if (bmi < 25) {
-    return { label: "Healthy", tone: "recovery" };
+    return { key: "bmiHealthy", label: "Healthy", tone: "recovery" };
   }
   if (bmi < 30) {
-    return { label: "Overweight", tone: "effort" };
+    return { key: "bmiOverweight", label: "Overweight", tone: "effort" };
   }
-  return { label: "High", tone: "effort" };
+  return { key: "bmiHigh", label: "High", tone: "effort" };
 }
 
 export function computeBodyComposition(
@@ -82,12 +92,12 @@ export function isSafePhotoUrl(url: string): boolean {
   }
 }
 
-export function formatShortDate(isoOrDate: string): string {
+export function formatShortDate(isoOrDate: string, locale: AppLocale = "en"): string {
   const parsed = new Date(isoOrDate);
   if (Number.isNaN(parsed.getTime())) {
     return isoOrDate.slice(0, 10) || "—";
   }
-  return parsed.toLocaleDateString("en-US", {
+  return parsed.toLocaleDateString(LOCALE_METADATA[locale].bcp47, {
     month: "short",
     day: "numeric",
   });
@@ -105,6 +115,7 @@ export interface RawPeriodicMetric {
 export function mapPeriodicMetricsToEntries(
   metrics: readonly RawPeriodicMetric[],
   fallbackHeightCm = 0,
+  locale: AppLocale = "en",
 ): BodyMetricEntry[] {
   return metrics
     .map((m) => {
@@ -115,7 +126,7 @@ export function mapPeriodicMetricsToEntries(
       return {
         id: m.id,
         loggedAt: m.loggedAt,
-        dateLabel: formatShortDate(m.loggedAt),
+        dateLabel: formatShortDate(m.loggedAt, locale),
         weightKg,
         bodyFatPercent,
         heightCm,
@@ -220,7 +231,9 @@ export function buildConsistencyHeatmap(
   sessions: readonly RawWorkoutSessionForHeatmap[],
   referenceDate: Date = new Date(),
   weeks = 12,
+  locale: AppLocale = "en",
 ): HeatmapWeek[] {
+  const bcp47 = LOCALE_METADATA[locale].bcp47;
   const byDate = new Map<string, { count: number; totalMinutes: number }>();
 
   for (const session of sessions) {
@@ -269,7 +282,7 @@ export function buildConsistencyHeatmap(
       const cellDate = new Date(startMonday);
       cellDate.setUTCDate(startMonday.getUTCDate() + w * 7 + d);
       const dateKey = toIsoDateKey(cellDate);
-      const monthName = cellDate.toLocaleDateString("en-US", {
+      const monthName = cellDate.toLocaleDateString(bcp47, {
         month: "short",
         timeZone: "UTC",
       });
@@ -293,7 +306,7 @@ export function buildConsistencyHeatmap(
 
       days.push({
         date: dateKey,
-        dayLabel: cellDate.toLocaleDateString("en-US", {
+        dayLabel: cellDate.toLocaleDateString(bcp47, {
           month: "short",
           day: "numeric",
           timeZone: "UTC",
@@ -324,7 +337,9 @@ export interface RawNutritionMealRow {
 export function aggregateNutritionProgress(
   meals: readonly RawNutritionMealRow[],
   targetDailyCalories: number,
+  locale: AppLocale = "en",
 ): ProgressNutritionSummary {
+  const bcp47 = LOCALE_METADATA[locale].bcp47;
   const byDate = new Map<string, { calories: number; proteinGrams: number }>();
 
   for (const meal of meals) {
@@ -352,7 +367,7 @@ export function aggregateNutritionProgress(
     const d = new Date(`${date}T00:00:00Z`);
     const dateLabel = Number.isNaN(d.getTime())
       ? date
-      : d.toLocaleDateString("en-US", {
+      : d.toLocaleDateString(bcp47, {
           month: "short",
           day: "numeric",
           timeZone: "UTC",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Flame } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
@@ -39,8 +40,12 @@ export function HeaderGamificationChips({
   coins,
   usePortal = true,
 }: HeaderGamificationChipsProps) {
+  const t = useTranslations("home.gamification");
   const mounted = useMounted();
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
+
+  const streakLabel = t("streakDays", { count: streakDays });
+  const coinsLabel = t("fitCoins", { count: coins.toLocaleString() });
 
   const content = (
     <div className="flex items-center gap-2">
@@ -52,8 +57,8 @@ export function HeaderGamificationChips({
             ? "bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-xs"
             : "bg-neutral-100 text-neutral-600 border border-neutral-200",
         )}
-        title={`${streakDays} days streak`}
-        aria-label={`${streakDays} days streak`}
+        title={streakLabel}
+        aria-label={streakLabel}
       >
         <Flame
           size={14}
@@ -68,8 +73,8 @@ export function HeaderGamificationChips({
       {/* FitCoins Chip */}
       <div
         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-yellow-500/10 text-yellow-700 border border-yellow-500/20 shadow-xs"
-        title={`${coins.toLocaleString()} FitCoins`}
-        aria-label={`${coins.toLocaleString()} FitCoins`}
+        title={coinsLabel}
+        aria-label={coinsLabel}
       >
         <span aria-hidden="true" className="text-xs leading-none">
           🪙

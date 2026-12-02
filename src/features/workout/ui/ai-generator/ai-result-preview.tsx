@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { AdhocAiRecommendationOutput } from "@/features/workout/server/workout-actions";
 import { cn } from "@/shared/lib/cn";
@@ -38,6 +39,10 @@ export function AiResultPreview({
   onToggleAll,
   onUpdateExercise,
 }: AiResultPreviewProps) {
+  const t = useTranslations("live");
+  const tCommon = useTranslations("common");
+  const translateTaxonomy = (code: string) =>
+    tCommon.has(`taxonomy.${code}`) ? tCommon(`taxonomy.${code}`) : code;
   const allSelected = selectedIndices.length === exercises.length;
 
   return (
@@ -46,16 +51,16 @@ export function AiResultPreview({
         <div className="flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-action)]">
             <Sparkles size={12} aria-hidden="true" />
-            Coach Strategy
+            {t("aiGenerator.preview.strategy")}
           </span>
           <div className="flex items-center gap-1.5">
             {result.estimatedRpe ? (
               <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-text-muted)]">
-                RPE ~{result.estimatedRpe}
+                {t("aiGenerator.preview.rpeBadge", { rpe: result.estimatedRpe })}
               </span>
             ) : null}
             <span className="rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--color-action)]">
-              ~{durationMinutes} min
+              {t("aiGenerator.preview.durationBadge", { minutes: durationMinutes })}
             </span>
           </div>
         </div>
@@ -67,7 +72,7 @@ export function AiResultPreview({
                 className="rounded-md border border-[var(--color-border)] bg-[var(--color-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-text-muted)]"
                 key={muscle}
               >
-                {muscleGroupCodeLabel(muscle)}
+                {muscleGroupCodeLabel(muscle, translateTaxonomy)}
               </span>
             ))}
           </div>
@@ -77,14 +82,19 @@ export function AiResultPreview({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Exercises ({selectedIndices.length}/{exercises.length} selected)
+            {t("aiGenerator.preview.exercisesCount", {
+              selected: selectedIndices.length,
+              total: exercises.length,
+            })}
           </h3>
           <button
             className="text-xs! font-semibold! text-[var(--color-action)] hover:underline cursor-pointer"
             onClick={onToggleAll}
             type="button"
           >
-            {allSelected ? "Deselect all" : "Select all"}
+            {allSelected
+              ? t("aiGenerator.preview.deselectAll")
+              : t("aiGenerator.preview.selectAll")}
           </button>
         </div>
 
@@ -102,7 +112,7 @@ export function AiResultPreview({
                 key={`${ex.exerciseId}-${idx}`}
               >
                 <button
-                  aria-label={`Toggle ${ex.exerciseName}`}
+                  aria-label={t("aiGenerator.preview.toggleExercise", { name: ex.exerciseName })}
                   aria-pressed={isSelected}
                   className={cn(
                     "mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border! transition-colors cursor-pointer",
@@ -123,16 +133,18 @@ export function AiResultPreview({
                     </strong>
                     {ex.phase && ex.phase !== "main" && (
                       <span className="shrink-0 rounded-md bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-[var(--color-text-muted)]">
-                        {ex.phase === "warmup" ? "Warm-up" : "Cool-down"}
+                        {ex.phase === "warmup"
+                          ? t("aiGenerator.preview.warmup")
+                          : t("aiGenerator.preview.cooldown")}
                       </span>
                     )}
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
                     <label className="inline-flex items-center gap-1">
-                      <span>Sets</span>
+                      <span>{t("aiGenerator.preview.sets")}</span>
                       <input
-                        aria-label={`${ex.exerciseName} sets`}
+                        aria-label={t("aiGenerator.preview.setsAria", { name: ex.exerciseName })}
                         className="w-11 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
                         max={20}
                         min={1}
@@ -148,9 +160,11 @@ export function AiResultPreview({
 
                     {(ex.durationSeconds ?? 0) > 0 ? (
                       <label className="inline-flex items-center gap-1">
-                        <span>Duration</span>
+                        <span>{t("aiGenerator.preview.duration")}</span>
                         <input
-                          aria-label={`${ex.exerciseName} duration seconds`}
+                          aria-label={t("aiGenerator.preview.durationAria", {
+                            name: ex.exerciseName,
+                          })}
                           className="w-14 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
                           max={600}
                           min={5}
@@ -163,13 +177,13 @@ export function AiResultPreview({
                           type="number"
                           value={ex.durationSeconds}
                         />
-                        <span>s</span>
+                        <span>{t("aiGenerator.preview.secondsUnit")}</span>
                       </label>
                     ) : (
                       <label className="inline-flex items-center gap-1">
-                        <span>Reps</span>
+                        <span>{t("aiGenerator.preview.reps")}</span>
                         <input
-                          aria-label={`${ex.exerciseName} reps`}
+                          aria-label={t("aiGenerator.preview.repsAria", { name: ex.exerciseName })}
                           className="w-12 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
                           max={100}
                           min={1}
@@ -185,9 +199,9 @@ export function AiResultPreview({
                     )}
 
                     <label className="inline-flex items-center gap-1">
-                      <span>Rest</span>
+                      <span>{t("aiGenerator.preview.rest")}</span>
                       <input
-                        aria-label={`${ex.exerciseName} rest seconds`}
+                        aria-label={t("aiGenerator.preview.restAria", { name: ex.exerciseName })}
                         className="w-14 rounded-md border border-[var(--color-border)] bg-[var(--color-surface-subtle)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
                         max={300}
                         min={10}
@@ -200,7 +214,7 @@ export function AiResultPreview({
                         type="number"
                         value={ex.restSetSec}
                       />
-                      <span>s</span>
+                      <span>{t("aiGenerator.preview.secondsUnit")}</span>
                     </label>
                   </div>
 

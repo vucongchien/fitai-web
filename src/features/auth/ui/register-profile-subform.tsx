@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 
@@ -33,6 +34,7 @@ interface RegisterProfileSubformProps {
 }
 
 export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileSubformProps) {
+  const t = useTranslations("auth");
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -52,7 +54,7 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="register-fullname">
-          Full name
+          {t("register.fullName")}
         </label>
         <input
           id="register-fullname"
@@ -60,7 +62,7 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
           className="auth-input"
           disabled={isPending}
           onChange={(e) => setFullName(e.target.value)}
-          placeholder="e.g. Alex Morgan"
+          placeholder={t("register.fullNamePlaceholder")}
           type="text"
           value={fullName}
         />
@@ -68,7 +70,7 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="register-password">
-          Password
+          {t("common.password")}
         </label>
         <div className="auth-input-wrapper">
           <input
@@ -77,12 +79,12 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
             className="auth-input"
             disabled={isPending}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder={t("register.passwordPlaceholder")}
             type={showPassword ? "text" : "password"}
             value={password}
           />
           <button
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
             className="auth-input-adornment"
             onClick={() => setShowPassword(!showPassword)}
             type="button"
@@ -99,7 +101,7 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
         size="large"
         type="submit"
       >
-        Complete registration
+        {t("register.completeRegistration")}
       </Button>
     </form>
   );

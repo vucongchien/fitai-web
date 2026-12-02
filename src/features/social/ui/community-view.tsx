@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -24,6 +25,7 @@ export function CommunityView({
   currentUserName,
   currentUserAvatarUrl,
 }: Props) {
+  const t = useTranslations("social");
   const [activeTab, setActiveTab] = useState<FeedTab>("all");
   const [followingFeed, setFollowingFeed] = useState<ActivityFeedVM | null>(null);
   const [loadingFollowing, setLoadingFollowing] = useState(false);
@@ -50,7 +52,7 @@ export function CommunityView({
     <div className="flex items-stretch border-b border-neutral-100 bg-white">
       <div
         role="tablist"
-        aria-label="Community feed filter"
+        aria-label={t("community.feedFilterAria")}
         className="grid min-w-0 flex-1 grid-cols-2"
       >
         <button
@@ -63,7 +65,7 @@ export function CommunityView({
             activeTab === "all" ? "text-neutral-900" : "text-neutral-500 hover:text-neutral-800",
           ].join(" ")}
         >
-          For You
+          {t("community.forYou")}
           {activeTab === "all" && (
             <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-t-full bg-action" />
           )}
@@ -80,7 +82,7 @@ export function CommunityView({
               : "text-neutral-500 hover:text-neutral-800",
           ].join(" ")}
         >
-          Following
+          {t("community.following")}
           {activeTab === "following" && (
             <span className="absolute bottom-0 left-1/2 h-[3px] w-10 -translate-x-1/2 rounded-t-full bg-action" />
           )}
@@ -92,13 +94,13 @@ export function CommunityView({
   const header = (
     <div className="bg-white md:flex md:min-h-16 md:items-center md:justify-between md:px-6 md:pt-2">
       <h1 className="sr-only md:not-sr-only md:text-xl md:font-bold md:text-neutral-900 md:tracking-tight">
-        Community
+        {t("community.title")}
       </h1>
       {!searchOpen && (
         <button
           type="button"
           onClick={() => router.push("/community?search=posts")}
-          aria-label="Search posts"
+          aria-label={t("community.searchPosts")}
           className="hidden h-12 w-12 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action md:flex"
         >
           <Search size={20} aria-hidden="true" />

@@ -12,6 +12,7 @@ import {
   Sparkles,
   Trash2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
 import { useAdhocWorkout } from "@/features/workout/model/use-adhoc-workout";
@@ -30,6 +31,7 @@ interface AdhocWorkoutBuilderProps {
 }
 
 export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps = {}) {
+  const t = useTranslations("live");
   const {
     mounted,
     exerciseList,
@@ -64,8 +66,8 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
       <div className="flex flex-col gap-6">
         <section className="adhoc-exercise-section">
           <div className="content-section__header">
-            <h2>Today&rsquo;s exercises</h2>
-            <p>{exerciseList.length} movements · Hold handle to reorder</p>
+            <h2>{t("adhoc.builder.sectionTitle")}</h2>
+            <p>{t("adhoc.builder.sectionSubtitle", { count: exerciseList.length })}</p>
           </div>
 
           {exerciseList.length === 0 ? (
@@ -73,11 +75,8 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
               <div className="adhoc-empty-state__icon">
                 <Dumbbell size={28} />
               </div>
-              <h3>No exercises selected yet</h3>
-              <p>
-                Add movements manually from the library or let AI Coach build a tailored workout for
-                you.
-              </p>
+              <h3>{t("adhoc.builder.emptyTitle")}</h3>
+              <p>{t("adhoc.builder.emptyDescription")}</p>
               <div className="adhoc-empty-state__actions">
                 <button
                   type="button"
@@ -85,7 +84,7 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
                   className="adhoc-empty-btn adhoc-empty-btn--secondary"
                 >
                   <Plus size={16} />
-                  Add movement
+                  {t("adhoc.builder.addMovement")}
                 </button>
                 <button
                   type="button"
@@ -93,7 +92,7 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
                   className="adhoc-empty-btn adhoc-empty-btn--primary"
                 >
                   <Sparkles size={16} />
-                  AI Recommend
+                  {t("adhoc.builder.aiRecommend")}
                 </button>
               </div>
             </div>
@@ -123,7 +122,10 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
               {exerciseList.map((exercise, index) => (
                 <li className="adhoc-exercise-row" key={exercise.id}>
                   <div className="adhoc-row-inner">
-                    <span aria-label="Hold handle to reorder" className="drag-grip-handle">
+                    <span
+                      aria-label={t("adhoc.builder.holdToReorder")}
+                      className="drag-grip-handle"
+                    >
                       <GripVertical size={16} />
                     </span>
                     <span className="data-value">{String(index + 1).padStart(2, "0")}</span>
@@ -131,7 +133,7 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
                       <strong>{exercise.name}</strong>
                       <span>
                         {exercise.prescription || `${exercise.sets} × ${exercise.reps}`} ·{" "}
-                        {exercise.rest} rest
+                        {t("adhoc.builder.restSuffix", { rest: exercise.rest })}
                       </span>
                     </div>
                     <div className="adhoc-row-actions">
@@ -167,8 +169,8 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
           <section className="prep-note prep-note--safe">
             <ShieldCheck aria-hidden="true" size={22} />
             <div>
-              <h2>Adhoc Flexibility</h2>
-              <p>Adhoc sessions do not alter your main 4-week roadmap progression.</p>
+              <h2>{t("adhoc.builder.flexibilityTitle")}</h2>
+              <p>{t("adhoc.builder.flexibilityBody")}</p>
             </div>
           </section>
         </aside>
@@ -179,10 +181,10 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
           className={buttonVariants({ size: "large", variant: "primary", className: "w-full" })}
           disabled={sessionLoading || exerciseList.length === 0}
           onClick={handleBeginSession}
-          title={exerciseList.length === 0 ? "Add at least one movement to begin" : undefined}
+          title={exerciseList.length === 0 ? t("adhoc.builder.addAtLeastOneTitle") : undefined}
           type="button"
         >
-          {sessionLoading ? "Starting…" : "Begin session"}
+          {sessionLoading ? t("adhoc.builder.starting") : t("adhoc.builder.beginSession")}
           <ArrowRight aria-hidden="true" size={18} />
         </button>
       </div>

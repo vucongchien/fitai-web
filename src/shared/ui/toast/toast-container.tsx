@@ -1,5 +1,6 @@
 "use client";
 
+import { useMessages, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
@@ -145,10 +146,31 @@ export interface ToastContainerProps {
   nonce?: string;
 }
 
+function useOptionalNetworkMessages() {
+  try {
+    const messages = useMessages();
+    const t = useTranslations("common.network");
+    if (messages && "common" in messages) {
+      return {
+        offlineTitle: t("offlineTitle"),
+        offlineDescription: t("offlineDescription"),
+        onlineTitle: t("onlineTitle"),
+      };
+    }
+  } catch {
+    // Allow standalone ToastContainer usage in isolated unit tests without NextIntlClientProvider.
+  }
+  return undefined;
+}
+
 export function ToastContainer({ position, theme, labels, nonce }: ToastContainerProps = {}) {
+  const networkMessages = useOptionalNetworkMessages();
   const state = useSyncExternalStore(dingToast.subscribe, dingToast.getState, dingToast.getState);
   const regionLabel = labels?.region;
   const dismissLabel = labels?.dismiss;
+  const offlineTitle = networkMessages?.offlineTitle;
+  const offlineDescription = networkMessages?.offlineDescription;
+  const onlineTitle = networkMessages?.onlineTitle;
 
   const viewportRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -165,13 +187,26 @@ export function ToastContainer({ position, theme, labels, nonce }: ToastContaine
         });
       }
       document.addEventListener("keydown", onToastKey);
-      const stopNetwork = bindNetworkToast();
+      const stopNetwork = bindNetworkToast(
+        offlineTitle && offlineDescription && onlineTitle
+          ? { offlineTitle, offlineDescription, onlineTitle }
+          : undefined,
+      );
       return () => {
         document.removeEventListener("keydown", onToastKey);
         stopNetwork();
       };
     },
-    [nonce, position, theme, regionLabel, dismissLabel],
+    [
+      nonce,
+      position,
+      theme,
+      regionLabel,
+      dismissLabel,
+      offlineTitle,
+      offlineDescription,
+      onlineTitle,
+    ],
   );
 
   const n = state.toasts.length;

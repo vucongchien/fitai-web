@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -18,16 +19,6 @@ interface Props {
   onCommentClick?: () => void;
 }
 
-function timeAgo(iso: string): string {
-  const diff = Date.now() - new Date(iso).getTime();
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return "just now";
-  if (mins < 60) return `${mins}m`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h`;
-  return `${Math.floor(hrs / 24)}d`;
-}
-
 export function ThreadPostCard({
   post,
   currentUserId,
@@ -35,6 +26,18 @@ export function ThreadPostCard({
   onToggleSort,
   onCommentClick,
 }: Props) {
+  const t = useTranslations("social");
+
+  function formatTimeAgo(iso: string): string {
+    const diff = Date.now() - new Date(iso).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return t("feed.timeJustNow");
+    if (mins < 60) return t("feed.timeMinutes", { count: mins });
+    const hrs = Math.floor(mins / 60);
+    if (hrs < 24) return t("feed.timeHours", { count: hrs });
+    return t("feed.timeDays", { count: Math.floor(hrs / 24) });
+  }
+
   const avatarSrc =
     post.authorAvatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName)}&background=random`;
@@ -50,7 +53,7 @@ export function ThreadPostCard({
           <div className="relative flex-shrink-0">
             <Link
               href={`/community/users/${post.userId}`}
-              aria-label={`${post.authorName}'s profile`}
+              aria-label={t("feed.profileAria", { name: post.authorName })}
               className="block active:scale-95 transition-transform"
             >
               <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
@@ -83,10 +86,10 @@ export function ThreadPostCard({
               {post.authorName}
             </Link>
             {post.itemType === "SPONSORED" ? (
-              <span className="sponsored-post__label">Sponsored</span>
+              <span className="sponsored-post__label">{t("feed.sponsored")}</span>
             ) : (
               <span className="text-xs text-neutral-400 font-normal">
-                · {timeAgo(post.createdAt)}
+                · {formatTimeAgo(post.createdAt)}
               </span>
             )}
           </div>
@@ -95,7 +98,7 @@ export function ThreadPostCard({
         {/* More options button */}
         <button
           type="button"
-          aria-label="More options"
+          aria-label={t("feed.moreOptions")}
           className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
         >
           <MoreHorizontal size={18} />
@@ -138,7 +141,7 @@ export function ThreadPostCard({
         />
       </div>
 
-      {/* 5. Separator line & Sort Bar (Image 1 & 2) */}
+      {/* 5. Separator line & Sort Bar */}
       <div className="mt-2 -mx-4 sm:-mx-6 border-t border-neutral-100 px-4 sm:px-6 pt-3 pb-1 flex items-center justify-between">
         <button
           type="button"
@@ -146,7 +149,7 @@ export function ThreadPostCard({
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-800 hover:text-neutral-950 active:scale-95 transition-all cursor-pointer"
         >
           <ArrowUpDown size={14} className="text-neutral-500" />
-          <span>{sortOrder === "top" ? "Top" : "Newest"}</span>
+          <span>{sortOrder === "top" ? t("thread.sortTop") : t("thread.sortNewest")}</span>
           <span className="text-[10px] text-neutral-400">▾</span>
         </button>
 
@@ -154,7 +157,7 @@ export function ThreadPostCard({
           type="button"
           className="inline-flex items-center gap-0.5 text-xs font-medium text-neutral-400 hover:text-neutral-700 active:scale-95 transition-all cursor-pointer"
         >
-          <span>View activity</span>
+          <span>{t("thread.viewActivity")}</span>
           <ChevronRight size={14} />
         </button>
       </div>

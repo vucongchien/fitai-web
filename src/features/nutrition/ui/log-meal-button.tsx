@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useActionState, useOptimistic } from "react";
 
 import { logMealAction } from "@/features/nutrition/server/nutrition-actions";
@@ -18,13 +19,8 @@ interface LogMealButtonProps {
 
 const INITIAL: LogMealState = { status: "idle" };
 
-/**
- * One-tap logging for a menu option with optimistic UI.
- *
- * Driven by the form's `action` prop. The menu option already carries every figure
- * `LogMealRequest` needs, so nothing is typed.
- */
 export function LogMealButton(props: LogMealButtonProps) {
+  const t = useTranslations("nutrition");
   const [state, formAction, pending] = useActionState(logMealAction, INITIAL);
   const [optimisticSaved, setOptimisticSaved] = useOptimistic(
     state.status === "saved",
@@ -35,7 +31,7 @@ export function LogMealButton(props: LogMealButtonProps) {
     return (
       <p className="log-meal log-meal--done">
         <Check aria-hidden="true" size={15} />
-        {pending ? "Saving…" : "Logged"}
+        {pending ? t("logButton.saving") : t("logButton.logged")}
       </p>
     );
   }
@@ -61,7 +57,7 @@ export function LogMealButton(props: LogMealButtonProps) {
       >
         <span className="ui-button__label">
           {pending ? null : <Plus aria-hidden="true" size={16} />}
-          {pending ? "Saving…" : "Log this meal"}
+          {pending ? t("logButton.saving") : t("logButton.logThisMeal")}
         </span>
       </button>
 

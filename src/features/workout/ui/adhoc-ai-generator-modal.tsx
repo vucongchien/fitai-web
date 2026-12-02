@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Info, Plus, RefreshCw, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -75,6 +76,7 @@ function AdhocAiGeneratorModalContent({
   onApplyExercises,
   currentExerciseCount,
 }: Omit<AdhocAiGeneratorModalProps, "isOpen">) {
+  const t = useTranslations("live");
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [promptText, setPromptText] = useState("");
   const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState<string | null>(null);
@@ -100,20 +102,25 @@ function AdhocAiGeneratorModalContent({
     };
   };
 
+  const getPresetPrompt = (preset: WorkoutPreset): string => {
+    const key = `aiGenerator.presets.${preset.id}.prompt`;
+    return t.has(key) ? t(key) : preset.prompt;
+  };
+
   const handleSelectPreset = (preset: WorkoutPreset) => {
     setSelectedPresetId(preset.id);
-    setPromptText(preset.prompt);
+    setPromptText(getPresetPrompt(preset));
     setDurationMinutes(preset.defaultDuration);
   };
 
   const handlePromptChange = (value: string) => {
     setPromptText(value);
-    const match = WORKOUT_PRESETS.find((p) => p.prompt === value);
+    const match = WORKOUT_PRESETS.find((p) => p.prompt === value || getPresetPrompt(p) === value);
     setSelectedPresetId(match ? match.id : null);
   };
 
   const handleSend = async (overridePrompt?: string) => {
-    const raw = (overridePrompt ?? promptText).trim() || "Balanced full body workout";
+    const raw = (overridePrompt ?? promptText).trim() || t("aiGenerator.defaultPrompt");
     const equipmentNote = EQUIPMENT_SUFFIX[selectedEquipment];
     const finalPrompt = equipmentNote ? `${raw} (${equipmentNote})` : raw;
     const parsedDuration = extractDurationFromPrompt(raw);
@@ -178,13 +185,15 @@ function AdhocAiGeneratorModalContent({
       setEditableExercises(combinedExercises);
       setSelectedIndices(combinedExercises.map((_, idx) => idx));
       toast.success(
-        `AI Coach đã tạo xong buổi tập ${targetDuration} phút (${combinedExercises.length} bài)!`,
+        t("aiGenerator.generatedToast", {
+          count: combinedExercises.length,
+          minutes: targetDuration,
+        }),
       );
     } catch (error: any) {
-      const msg =
-        error?.message || "Unable to generate workout recommendations right now. Please try again.";
+      const msg = error?.message || t("aiGenerator.errorFallback");
       setErrorMsg(msg);
-      toast.error("Chưa tạo được buổi tập, bạn bấm Replay để thử lại nhé.");
+      toast.error(t("aiGenerator.errorToast"));
     } finally {
       setIsLoading(false);
     }
@@ -226,7 +235,7 @@ function AdhocAiGeneratorModalContent({
             ? `${ex.targetSets} × ${ex.durationSeconds}s`
             : `${ex.targetSets} × ${ex.targetReps}`,
           rest: `${ex.restSetSec} sec`,
-          note: ex.notes || "AI Coach Prescribed",
+          note: ex.notes || t("aiGenerator.prescribedNote"),
           sets: ex.targetSets,
           reps: ex.targetReps,
           weightKg: ex.targetWeight,
@@ -247,14 +256,14 @@ function AdhocAiGeneratorModalContent({
   return (
     <div className="ai-generator-modal-backdrop" ref={containerRef}>
       <button
-        aria-label="Close AI Generator"
+        aria-label={t("aiGenerator.closeScrim")}
         className="exercise-edit-modal__scrim"
         onClick={onClose}
         type="button"
       />
 
       <div
-        aria-label="AI Coach Workout Generator"
+        aria-label={t("aiGenerator.dialogAria")}
         aria-modal="true"
         className="ai-generator-modal max-w-lg! rounded-2xl!"
         role="dialog"
@@ -263,11 +272,11 @@ function AdhocAiGeneratorModalContent({
           <div className="flex items-center gap-2">
             <FitAiMascotSvg className="h-7 w-7" decorative mood={mascotMood} />
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-text)]">
-              AI Coach
+              {t("aiGenerator.brand")}
             </span>
           </div>
           <button
-            aria-label="Close modal"
+            aria-label={t("aiGenerator.closeModal")}
             className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] cursor-pointer"
             onClick={onClose}
             type="button"
@@ -281,10 +290,10 @@ function AdhocAiGeneratorModalContent({
             <div className="flex flex-col items-center justify-center text-center space-y-1.5 py-6">
               <FitAiMascotSvg className="h-14 w-14" decorative mood="idle" />
               <h2 className="text-xl font-bold tracking-tight text-[var(--color-text)]">
-                What are we training today?
+                {t("aiGenerator.emptyTitle")}
               </h2>
               <p className="text-sm text-[var(--color-text-muted)]">
-                Pick a template or ask me to build your workout.
+                {t("aiGenerator.emptySubtitle")}
               </p>
             </div>
           ) : (
@@ -301,7 +310,7 @@ function AdhocAiGeneratorModalContent({
                 {isLoading && !result && (
                   <div
                     aria-busy="true"
-                    aria-label="Generating workout plan"
+                    aria-label={t("aiGenerator.generatingAria")}
                     className="space-y-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 animate-pulse"
                   >
                     <div className="space-y-2">
@@ -342,7 +351,7 @@ function AdhocAiGeneratorModalContent({
                       type="button"
                     >
                       <RefreshCw size={12} aria-hidden="true" />
-                      <span>Replay</span>
+                      <span>{t("aiGenerator.replay")}</span>
                     </button>
                   </div>
                 )}
@@ -369,8 +378,8 @@ function AdhocAiGeneratorModalContent({
                         <Check size={13} aria-hidden="true" />
                         <span>
                           {currentExerciseCount > 0
-                            ? `Replace (${selectedIndices.length})`
-                            : `Apply (${selectedIndices.length})`}
+                            ? t("aiGenerator.replaceCount", { count: selectedIndices.length })
+                            : t("aiGenerator.applyCount", { count: selectedIndices.length })}
                         </span>
                       </button>
 
@@ -382,7 +391,9 @@ function AdhocAiGeneratorModalContent({
                           type="button"
                         >
                           <Plus size={13} aria-hidden="true" />
-                          <span>Add ({selectedIndices.length})</span>
+                          <span>
+                            {t("aiGenerator.addCount", { count: selectedIndices.length })}
+                          </span>
                         </button>
                       )}
                     </div>

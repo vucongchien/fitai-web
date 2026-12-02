@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
@@ -10,7 +11,8 @@ interface TodayHeaderProps {
   dateLabel?: string;
 }
 
-export function TodayHeader({ dateLabel = "Today" }: TodayHeaderProps) {
+export function TodayHeader({ dateLabel }: TodayHeaderProps) {
+  const t = useTranslations("common");
   const { openPanel } = useSidePanel();
 
   const hasUnread = useSyncExternalStore(
@@ -19,10 +21,12 @@ export function TodayHeader({ dateLabel = "Today" }: TodayHeaderProps) {
     () => false,
   );
 
+  const resolvedDateLabel = dateLabel ?? t("nav.today");
+
   return (
     <header className="today-header px-5 sm:px-6 pt-6 pb-2 flex items-center justify-between">
       <div className="today-header__titles">
-        <h1 className="display-title">{dateLabel}</h1>
+        <h1 className="display-title">{resolvedDateLabel}</h1>
       </div>
 
       <div className="flex items-center gap-2.5">
@@ -32,10 +36,10 @@ export function TodayHeader({ dateLabel = "Today" }: TodayHeaderProps) {
         {/* Desktop In-Content Quick Triggers (Search & Notifications for Home only) */}
         <div className="hidden md:flex items-center gap-2">
           <button
-            aria-label="Search exercises"
+            aria-label={t("header.searchExercises")}
             className="relative w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 hover:text-neutral-950 !border !border-solid !border-neutral-200/80 transition-all flex items-center justify-center cursor-pointer group"
             onClick={() => openPanel("search")}
-            title="Search exercises (Ctrl+K)"
+            title={`${t("header.searchExercises")} (Ctrl+K)`}
             type="button"
           >
             <Search
@@ -46,10 +50,10 @@ export function TodayHeader({ dateLabel = "Today" }: TodayHeaderProps) {
           </button>
 
           <button
-            aria-label={hasUnread ? "Notifications, unread items available" : "Notifications"}
+            aria-label={hasUnread ? t("nav.notificationsUnread") : t("nav.notifications")}
             className="relative w-10 h-10 rounded-full bg-neutral-100 hover:bg-neutral-200 text-neutral-800 hover:text-neutral-950 !border !border-solid !border-neutral-200/80 transition-all flex items-center justify-center cursor-pointer group"
             onClick={() => openPanel("notifications")}
-            title="Notifications"
+            title={t("nav.notifications")}
             type="button"
           >
             <Bell

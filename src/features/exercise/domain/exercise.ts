@@ -5,6 +5,7 @@ import type {
   ExerciseLevel,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import type { AppLocale } from "@/shared/i18n/config";
 import {
   CATEGORY_OPTIONS,
   categoryCode,
@@ -45,10 +46,11 @@ export type ExerciseSummary = Pick<
   | "motionSlug"
 >;
 
-export function toExerciseSummary(ex: ExerciseInfo): ExerciseSummary {
+export function toExerciseSummary(ex: ExerciseInfo, locale: AppLocale = "en"): ExerciseSummary {
+  const useVi = locale === "vi";
   return {
     id: ex.id,
-    name: ex.name,
+    name: useVi && ex.nameVi ? ex.nameVi : ex.name,
     slug: ex.slug,
     primaryMuscle: ex.primaryMuscle,
     secondaryMuscles: [...ex.secondaryMuscles],
@@ -57,7 +59,8 @@ export function toExerciseSummary(ex: ExerciseInfo): ExerciseSummary {
     level: ex.level,
     force: ex.force,
     mechanic: ex.mechanic,
-    instructions: [...ex.instructions],
+    instructions:
+      useVi && ex.instructionsVi.length > 0 ? [...ex.instructionsVi] : [...ex.instructions],
     images: [...ex.images],
     videoUrl: ex.videoUrl,
     defaultRestSeconds: ex.defaultRestSeconds || 90,

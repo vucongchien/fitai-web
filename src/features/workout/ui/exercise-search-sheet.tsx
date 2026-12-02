@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Search, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState, useTransition } from "react";
 
 import type { ExerciseResult } from "@/features/workout/model/workout.types";
@@ -30,6 +31,7 @@ function ExerciseSearchSheetContent({
   onClose,
   onAddExercise,
 }: Omit<ExerciseSearchSheetProps, "isOpen">) {
+  const t = useTranslations("live");
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ExerciseResult[]>([]);
   const [isPending, startTransition] = useTransition();
@@ -75,16 +77,16 @@ function ExerciseSearchSheetContent({
     <div ref={containerRef} className="bottom-search-sheet-container">
       <div aria-hidden="true" className="bottom-search-sheet__backdrop" onClick={onClose} />
       <div
-        aria-label="Add movement"
+        aria-label={t("adhoc.searchSheet.title")}
         aria-modal="true"
         className="bottom-search-sheet"
         role="dialog"
       >
         <div className="bottom-search-sheet__handle" />
         <div className="bottom-search-sheet__header">
-          <h2>Add movement</h2>
+          <h2>{t("adhoc.searchSheet.title")}</h2>
           <button
-            aria-label="Close search sheet"
+            aria-label={t("adhoc.searchSheet.closeAria")}
             className="bottom-search-sheet__close"
             onClick={onClose}
             type="button"
@@ -96,11 +98,11 @@ function ExerciseSearchSheetContent({
         <div className="bottom-search-sheet__input-wrap">
           <Search className="bottom-search-sheet__search-icon" size={17} />
           <input
-            aria-label="Search exercise library"
+            aria-label={t("adhoc.searchSheet.inputAria")}
             autoFocus
             className="bottom-search-sheet__input"
             onChange={(e) => handleQueryChange(e.target.value)}
-            placeholder="Search by movement or target..."
+            placeholder={t("adhoc.searchSheet.placeholder")}
             type="text"
             value={query}
           />
@@ -109,21 +111,21 @@ function ExerciseSearchSheetContent({
         <div aria-busy={isPending} className="bottom-search-sheet__list">
           {isPending ? (
             <p aria-live="polite" className="bottom-search-sheet__empty">
-              Searching...
+              {t("adhoc.searchSheet.searching")}
             </p>
           ) : results.length === 0 ? (
-            <p className="bottom-search-sheet__empty">No matching movements found.</p>
+            <p className="bottom-search-sheet__empty">{t("adhoc.searchSheet.empty")}</p>
           ) : (
             results.map((item) => (
               <div className="bottom-search-sheet__item" key={item.id}>
                 <div className="bottom-search-sheet__item-info">
                   <strong>{item.name}</strong>
                   <span>
-                    {item.prescription} · {item.rest} rest
+                    {item.prescription} · {t("adhoc.builder.restSuffix", { rest: item.rest })}
                   </span>
                 </div>
                 <button
-                  aria-label={`Add ${item.name}`}
+                  aria-label={t("adhoc.searchSheet.addAria", { name: item.name })}
                   className="ui-button ui-button--secondary ui-button--medium"
                   onClick={() => {
                     onAddExercise(item);
@@ -132,7 +134,7 @@ function ExerciseSearchSheetContent({
                   type="button"
                 >
                   <Plus size={15} />
-                  Add
+                  {t("adhoc.searchSheet.add")}
                 </button>
               </div>
             ))

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { CheckInCard } from "@/features/check-in/ui/check-in-card";
@@ -21,6 +22,8 @@ interface HomeViewProps {
 }
 
 export function HomeView({ data }: HomeViewProps) {
+  const t = useTranslations("home");
+
   return (
     <div className="home-container space-y-6 px-5 sm:px-6 pb-8 bg-white">
       {data.checkIn ? (
@@ -48,13 +51,13 @@ export function HomeView({ data }: HomeViewProps) {
       <div className="flex flex-col gap-6">
         <section className="content-section home-week">
           <div className="content-section__header">
-            <h2>Today&rsquo;s Schedule</h2>
+            <h2>{t("schedule.title")}</h2>
           </div>
 
           <TodayTimeline hasActiveRoadmap={data.hasActiveRoadmap} items={data.todayTimeline} />
 
           <Link className="text-action" href="/roadmap" transitionTypes={NAV_FORWARD}>
-            <span>Open 4-week roadmap</span>
+            <span>{t("schedule.openRoadmap")}</span>
             <ArrowRight aria-hidden="true" size={17} />
           </Link>
         </section>

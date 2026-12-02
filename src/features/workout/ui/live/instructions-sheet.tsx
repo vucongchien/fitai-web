@@ -9,10 +9,13 @@ import {
   VolumeX,
   X,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
 import { useCallback, useState } from "react";
 
+import { localeToSpeechLang } from "@/features/workout/domain/audio-cues";
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
+import type { AppLocale } from "@/shared/i18n/config";
 
 function instructionSteps(steps: readonly string[]): string[] {
   return steps.map((step) => step.trim()).filter(Boolean);
@@ -27,6 +30,8 @@ export function InstructionsSheet({
   onClose: () => void;
   onWatchVideo?: () => void;
 }) {
+  const t = useTranslations("live");
+  const locale = useLocale() as AppLocale;
   const [isSpeaking, setIsSpeaking] = useState(false);
 
   const stopSpeech = useCallback(() => {
@@ -43,13 +48,21 @@ export function InstructionsSheet({
 
     const steps = instructionSteps(exercise.instructions);
     const formattedSteps =
-      steps.length > 0 ? steps.map((s, idx) => `Step ${idx + 1}: ${s}`).join(". ") : "";
+      steps.length > 0
+        ? steps
+            .map((s, idx) => t("live.instructions.speechStep", { number: idx + 1, text: s }))
+            .join(". ")
+        : "";
 
     const textToRead = [
-      `Exercise ${exercise.name}.`,
-      formattedSteps ? `Instructions: ${formattedSteps}` : "",
-      exercise.breathingCue ? `Breathing: ${exercise.breathingCue}` : "",
-      exercise.formCues.length > 0 ? `Form cues: ${exercise.formCues.join(", ")}` : "",
+      t("live.instructions.speechIntro", { name: exercise.name }),
+      formattedSteps ? t("live.instructions.speechInstructions", { steps: formattedSteps }) : "",
+      exercise.breathingCue
+        ? t("live.instructions.speechBreathing", { cue: exercise.breathingCue })
+        : "",
+      exercise.formCues.length > 0
+        ? t("live.instructions.speechFormCues", { cues: exercise.formCues.join(", ") })
+        : "",
     ]
       .filter(Boolean)
       .join(" ");
@@ -57,7 +70,7 @@ export function InstructionsSheet({
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(textToRead);
-      utterance.lang = "en-US";
+      utterance.lang = localeToSpeechLang(locale);
       utterance.rate = 1.0;
       utterance.volume = 1.0;
       utterance.onend = () => setIsSpeaking(false);
@@ -67,7 +80,7 @@ export function InstructionsSheet({
     } catch {
       setIsSpeaking(false);
     }
-  }, [exercise]);
+  }, [exercise, locale, t]);
 
   const toggleSpeech = useCallback(() => {
     if (isSpeaking) {
@@ -102,7 +115,7 @@ export function InstructionsSheet({
   return (
     <div
       ref={sheetRef}
-      aria-label={`How to do ${exercise.name}`}
+      aria-label={t("live.instructions.dialogAria", { name: exercise.name })}
       className={`live-sheet ${isClosing ? "live-sheet--closing" : ""} cursor-pointer`}
       role="dialog"
       onClick={handleClose}
@@ -110,19 +123,23 @@ export function InstructionsSheet({
       <div className="live-sheet__panel cursor-default" onClick={(e) => e.stopPropagation()}>
         <header className="live-sheet__header">
           <div>
-            <p className="utility-label">How to do it</p>
+            <p className="utility-label">{t("live.instructions.eyebrow")}</p>
             <h2>{exercise.name}</h2>
           </div>
           <div className="flex items-center gap-2">
             <button
-              aria-label={isSpeaking ? "Mute audio (Playing)" : "Read instructions aloud"}
+              aria-label={
+                isSpeaking ? t("live.instructions.muteAudio") : t("live.instructions.readAloud")
+              }
               className={`live-media__control transition-colors ${
                 isSpeaking
                   ? "bg-[var(--color-action)] text-[var(--color-action-contrast)] shadow-[0_0_12px_var(--color-action-soft)]"
                   : ""
               }`}
               onClick={toggleSpeech}
-              title={isSpeaking ? "Mute audio (Playing)" : "Read instructions aloud"}
+              title={
+                isSpeaking ? t("live.instructions.muteAudio") : t("live.instructions.readAloud")
+              }
               type="button"
             >
               {isSpeaking ? (
@@ -133,20 +150,20 @@ export function InstructionsSheet({
             </button>
             {onWatchVideo && exercise.videoUrl ? (
               <button
-                aria-label="Watch tutorial video"
+                aria-label={t("live.instructions.watchTutorialAria")}
                 className="live-media__control"
                 onClick={() => {
                   handleClose();
                   onWatchVideo();
                 }}
-                title="Watch demo video"
+                title={t("live.instructions.watchDemoTitle")}
                 type="button"
               >
                 <Play aria-hidden="true" size={18} />
               </button>
             ) : null}
             <button
-              aria-label="Close"
+              aria-label={t("live.instructions.closeAria")}
               className="workout-close"
               onClick={handleClose}
               type="button"
@@ -163,7 +180,11 @@ export function InstructionsSheet({
                 {exercise.images.slice(0, 2).map((src, idx) => (
                   <div className="detail-thumb__frame" key={src}>
                     <Image
-                      alt={`${exercise.name} – ${idx === 0 ? "start" : "end"} position`}
+                      alt={
+                        idx === 0
+                          ? t("live.instructions.startPosition", { name: exercise.name })
+                          : t("live.instructions.endPosition", { name: exercise.name })
+                      }
                       className="detail-thumb__img object-contain bg-[var(--color-surface-subtle)]"
                       fill
                       priority={idx === 0}
@@ -175,7 +196,7 @@ export function InstructionsSheet({
                 ))}
               </div>
               {exercise.hasAiSupported ? (
-                <span className="ex-card__ai" aria-label="AI form tracking">
+                <span className="ex-card__ai" aria-label={t("live.instructions.aiTrackingAria")}>
                   <Camera size={11} strokeWidth={2} />
                   AI
                 </span>
@@ -190,7 +211,7 @@ export function InstructionsSheet({
           )}
           {steps.length > 1 ? (
             <div className="detail-section">
-              <h3>Execution Steps</h3>
+              <h3>{t("live.instructions.executionSteps")}</h3>
               <ol className="flex flex-col gap-3 p-0 my-3 mb-5 list-none">
                 {steps.map((step, idx) => (
                   <li
@@ -213,21 +234,21 @@ export function InstructionsSheet({
 
           {exercise.notes ? (
             <section className="detail-section">
-              <h3>Coach note for today</h3>
+              <h3>{t("live.instructions.coachNote")}</h3>
               <p className="detail-body">{exercise.notes}</p>
             </section>
           ) : null}
 
           {exercise.breathingCue ? (
             <section className="detail-section">
-              <h3>Breathing</h3>
+              <h3>{t("live.instructions.breathing")}</h3>
               <p className="detail-body">{exercise.breathingCue}</p>
             </section>
           ) : null}
 
           {exercise.formCues.length > 0 ? (
             <section className="detail-section">
-              <h3>Form cues</h3>
+              <h3>{t("live.instructions.formCues")}</h3>
               <ul className="cue-list">
                 {exercise.formCues.map((cue) => (
                   <li key={cue}>
@@ -241,7 +262,7 @@ export function InstructionsSheet({
 
           {exercise.commonMistakes.length > 0 ? (
             <section className="detail-section">
-              <h3>Common mistakes</h3>
+              <h3>{t("live.instructions.commonMistakes")}</h3>
               <ul className="cue-list cue-list--warn">
                 {exercise.commonMistakes.map((mistake) => (
                   <li key={mistake}>

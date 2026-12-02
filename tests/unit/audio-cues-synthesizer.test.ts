@@ -2,8 +2,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   detectLanguage,
+  formatSpokenRepCount,
+  formatSpokenSecond,
   formatVietnameseRepCount,
   formatVietnameseSecond,
+  localeToSpeechLang,
   mapCueToSpokenText,
   playSyntheticCueTone,
   speakText,
@@ -92,6 +95,21 @@ describe("audio Cues Web Audio & SpeechSynthesizer Fallback", () => {
       expect(formatVietnameseRepCount(1)).toBe("Một");
       expect(formatVietnameseRepCount(10)).toBe("Mười");
       expect(formatVietnameseSecond(5)).toBe("Năm");
+    });
+
+    it("formats spoken rep count, seconds, and cues according to active locale", () => {
+      expect(formatSpokenRepCount(3, "vi")).toBe("Ba");
+      expect(formatSpokenRepCount(3, "en")).toBe("3");
+      expect(formatSpokenSecond(1, "en")).toBe("1 second");
+      expect(formatSpokenSecond(5, "en")).toBe("5 seconds");
+      expect(localeToSpeechLang("vi")).toBe("vi-VN");
+      expect(localeToSpeechLang("en")).toBe("en-US");
+      expect(mapCueToSpokenText("ERR_KNEE_VALGUS", "en")).toBe(
+        "Your knees are caving in, push them out over your toes",
+      );
+      expect(mapCueToSpokenText("UNKNOWN_TORSO_FLICK", "en")).toBe(
+        "Form issue: unknown torso flick",
+      );
     });
   });
 });

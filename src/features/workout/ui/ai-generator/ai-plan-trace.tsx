@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckCircle2, ChevronDown, Circle, GitBranch, Loader2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 interface AiPlanTraceProps {
@@ -33,13 +34,14 @@ function useTraceCompletedCount(isLoading: boolean) {
 }
 
 export function AiPlanTrace({ durationMinutes, isLoading }: AiPlanTraceProps) {
+  const t = useTranslations("live");
   const [expanded, setExpanded] = useState(true);
   const completedCount = useTraceCompletedCount(isLoading);
 
   const steps = [
-    "Analyze target muscles & equipment",
-    `Balance sets, reps & rest for ${durationMinutes} min`,
-    "Select & order biomechanically safe exercises",
+    t("aiGenerator.trace.step1"),
+    t("aiGenerator.trace.step2", { minutes: durationMinutes }),
+    t("aiGenerator.trace.step3"),
   ];
 
   return (
@@ -51,9 +53,9 @@ export function AiPlanTrace({ durationMinutes, isLoading }: AiPlanTraceProps) {
         type="button"
       >
         <GitBranch size={13} className="text-[var(--color-text-muted)]" aria-hidden="true" />
-        <span>Plan: build {durationMinutes}m workout</span>
+        <span>{t("aiGenerator.trace.header", { minutes: durationMinutes })}</span>
         <span className="text-[var(--color-text-muted)]">
-          {completedCount} of {steps.length} done
+          {t("aiGenerator.trace.progress", { done: completedCount, total: steps.length })}
         </span>
         <ChevronDown
           size={13}

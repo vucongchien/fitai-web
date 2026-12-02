@@ -2,20 +2,17 @@
 // @generated from file contracts/supporting/social/v1/event/user_followed.proto (package contracts.supporting.social.v1.event, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/supporting/social/v1/event/user_followed.proto.
  */
-export const file_contracts_supporting_social_v1_event_user_followed: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjhjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvdXNlcl9mb2xsb3dlZC5wcm90bxIkY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLmV2ZW50Ip4BCgxVc2VyRm9sbG93ZWQSEwoLZm9sbG93ZXJfaWQYASABKAkSFAoMZm9sbG93aW5nX2lkGAIgASgJEhUKDWZvbGxvd2VyX25hbWUYAyABKAkSGwoTZm9sbG93ZXJfYXZhdGFyX3VybBgEIAEoCRIvCgtmb2xsb3dlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCaVpnZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQ7c29jaWFsdjFldmVudGIGcHJvdG8z",
-    [file_google_protobuf_timestamp],
-  );
+export const file_contracts_supporting_social_v1_event_user_followed: GenFile = /*@__PURE__*/
+  fileDesc("Cjhjb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvdXNlcl9mb2xsb3dlZC5wcm90bxIkY29udHJhY3RzLnN1cHBvcnRpbmcuc29jaWFsLnYxLmV2ZW50Ip4BCgxVc2VyRm9sbG93ZWQSEwoLZm9sbG93ZXJfaWQYASABKAkSFAoMZm9sbG93aW5nX2lkGAIgASgJEhUKDWZvbGxvd2VyX25hbWUYAyABKAkSGwoTZm9sbG93ZXJfYXZhdGFyX3VybBgEIAEoCRIvCgtmb2xsb3dlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCaVpnZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQ7c29jaWFsdjFldmVudGIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.supporting.social.v1.event.UserFollowed
@@ -51,7 +48,6 @@ export type UserFollowed = Message<"contracts.supporting.social.v1.event.UserFol
  * Describes the message contracts.supporting.social.v1.event.UserFollowed.
  * Use `create(UserFollowedSchema)` to create a new message.
  */
-export const UserFollowedSchema: GenMessage<UserFollowed> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_event_user_followed,
-  0,
-);
+export const UserFollowedSchema: GenMessage<UserFollowed> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_event_user_followed, 0);
+

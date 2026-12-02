@@ -1,0 +1,89 @@
+{
+  "title": "Settings",
+  "sections": {
+    "publicProfile": "Public Profile",
+    "trainingHealth": "Training & Health Profile",
+    "preferencesMembership": "Preferences & Membership",
+    "accountSecurity": "Account & Security",
+    "support": "Support"
+  },
+  "rows": {
+    "nameAvatar": {
+      "label": "Name & Avatar",
+      "placeholder": "Set display name & avatar",
+      "avatarAlt": "User avatar"
+    },
+    "personalInfo": {
+      "label": "Personal Info",
+      "notSpecified": "Not specified",
+      "coachSuffix": "{style} Coach"
+    },
+    "bodyMetrics": {
+      "label": "Body Metrics",
+      "weightNotSet": "Weight not set",
+      "heightNotSet": "Height not set"
+    },
+    "trainingGoals": {
+      "label": "Training Goals",
+      "defaultGoal": "General Fitness"
+    },
+    "equipment": {
+      "label": "Available Equipment",
+      "notSet": "Not set"
+    },
+    "injury": {
+      "label": "Injury Management",
+      "activeCount": "{count} active injuries reported",
+      "allClear": "All clear (No active injuries)"
+    },
+    "language": {
+      "label": "Display Language",
+      "description": "Applies across the entire interface and backend requests",
+      "updating": "Switching language...",
+      "error": "Could not update language. Please try again."
+    },
+    "membership": {
+      "label": "Membership Plan",
+      "value": "Choose or upgrade your plan"
+    },
+    "changePassword": {
+      "label": "Change Password",
+      "value": "Update your account password"
+    },
+    "feedback": {
+      "label": "Send Feedback & Help",
+      "value": "Report bugs or suggest improvements"
+    }
+  },
+  "notifications": {
+    "title": "Notification Channels",
+    "loadError": "Unable to load notification preferences right now.",
+    "unauthenticatedError": "Please log in again to load notification settings.",
+    "updateError": "Failed to update notification settings.",
+    "quietHoursUpdated": "Quiet hours updated.",
+    "quietHoursBothRequired": "Please select both start and end times for Quiet Hours.",
+    "push": {
+      "label": "Push Notifications",
+      "description": "Workout, meal, and PR alerts",
+      "blocked": "Blocked in browser settings"
+    },
+    "email": {
+      "label": "Email Notifications",
+      "description": "Summaries and important updates"
+    },
+    "sms": {
+      "label": "SMS Notifications",
+      "description": "Urgent reminders via text"
+    },
+    "quietHours": {
+      "label": "Quiet Hours",
+      "description": "Silence alerts during sleep or focus time",
+      "from": "From",
+      "to": "To"
+    }
+  },
+  "logout": {
+    "idle": "LOG OUT",
+    "pending": "Logging out..."
+  }
+}

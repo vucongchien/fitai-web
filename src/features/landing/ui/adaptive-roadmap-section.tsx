@@ -1,31 +1,19 @@
-const USER_GROUP_PLANS = [
-  {
-    id: "beginners",
-    group: "Beginners",
-    workout: "3x/wk · Guided form",
-    nutrition: "2,000 kcal · Balanced",
-  },
-  {
-    id: "fat-loss",
-    group: "Fat Loss",
-    workout: "4x/wk · Metabolic",
-    nutrition: "1,850 kcal · 150g P",
-  },
-  {
-    id: "muscle-gain",
-    group: "Muscle & Strength",
-    workout: "4–5x/wk · Hypertrophy",
-    nutrition: "2,450 kcal · 175g P",
-  },
-  {
-    id: "busy",
-    group: "Busy Schedule",
-    workout: "3x/wk · 30m express",
-    nutrition: "Quick 3-meal plan",
-  },
-] as const;
+import { createTranslator, type AbstractIntlMessages } from "next-intl";
 
-export function AdaptiveRoadmapSection() {
+import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
+import { getRequestLocale } from "@/shared/i18n/server";
+
+const USER_GROUP_PLAN_KEYS = ["beginners", "fatLoss", "muscleGain", "busy"] as const;
+
+export async function AdaptiveRoadmapSection() {
+  const locale = await getRequestLocale();
+  const messages = await loadNamespaceMessages(locale, ["landing"]);
+  const t = createTranslator({
+    locale,
+    messages: messages as AbstractIntlMessages,
+    namespace: "landing",
+  });
+
   return (
     <section
       aria-labelledby="roadmap-heading"
@@ -34,19 +22,19 @@ export function AdaptiveRoadmapSection() {
     >
       <div className="fl-container fl-stack-lg">
         <div className="fl-section-head">
-          <span className="fl-kicker">AI WORKOUT & NUTRITION</span>
+          <span className="fl-kicker">{t("adaptiveRoadmap.kicker")}</span>
           <h2 className="fl-h2" id="roadmap-heading">
-            Built for your goal and lifestyle.
+            {t("adaptiveRoadmap.heading")}
           </h2>
         </div>
 
         <div className="fl-week-grid">
-          {USER_GROUP_PLANS.map((item) => (
-            <article className="fl-feature-card" key={item.id}>
-              <h3 className="fl-week-title">{item.group}</h3>
-              <span className="fl-snapshot-label">{item.workout}</span>
+          {USER_GROUP_PLAN_KEYS.map((key) => (
+            <article className="fl-feature-card" key={key}>
+              <h3 className="fl-week-title">{t(`adaptiveRoadmap.plans.${key}.group`)}</h3>
+              <span className="fl-snapshot-label">{t(`adaptiveRoadmap.plans.${key}.workout`)}</span>
               <span className="fl-mono text-xs font-bold text-[var(--color-action)]">
-                {item.nutrition}
+                {t(`adaptiveRoadmap.plans.${key}.nutrition`)}
               </span>
             </article>
           ))}

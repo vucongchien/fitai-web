@@ -6,6 +6,17 @@ import { countActiveFilters, FILTER_FACETS } from "@/features/exercise/domain/ex
 import type { ExerciseFilters, FilterFacet } from "@/features/exercise/domain/exercise";
 import type { EnumOption } from "@/shared/lib/taxonomy";
 
+export interface FilterPanelLabels {
+  title?: string;
+  closeAria?: string;
+  dialogAria?: string;
+  facets?: Partial<Record<FilterFacet, string>>;
+  aiOnlyTitle?: string;
+  aiOnlyDescription?: string;
+  clearAll?: string;
+  showResults?: (count: number) => string;
+}
+
 interface FilterPanelProps {
   open: boolean;
   filters: ExerciseFilters;
@@ -13,6 +24,7 @@ interface FilterPanelProps {
   onChange: (next: ExerciseFilters) => void;
   onClear: () => void;
   onClose: () => void;
+  labels?: FilterPanelLabels;
 }
 
 const FACET_ORDER: FilterFacet[] = ["muscles", "equipment", "categories", "levels"];
@@ -24,6 +36,7 @@ export function FilterPanel({
   onChange,
   onClear,
   onClose,
+  labels,
 }: FilterPanelProps) {
   const activeCount = countActiveFilters(filters);
 
@@ -39,26 +52,31 @@ export function FilterPanel({
     return null;
   }
 
+  const title = labels?.title ?? "Filters";
+  const closeAria = labels?.closeAria ?? "Close filters";
+  const dialogAria = labels?.dialogAria ?? "Filter exercises";
+  const aiOnlyTitle = labels?.aiOnlyTitle ?? "AI form tracking only";
+  const aiOnlyDescription = labels?.aiOnlyDescription ?? "Show movements the camera can score.";
+  const clearAll = labels?.clearAll ?? "Clear all";
+  const showResultsLabel = labels?.showResults
+    ? labels.showResults(resultCount)
+    : `Show ${resultCount} ${resultCount === 1 ? "result" : "results"}`;
+
   return (
     <div className="filter-sheet">
       <button
-        aria-label="Close filters"
+        aria-label={closeAria}
         className="filter-sheet__backdrop"
         onClick={onClose}
         type="button"
       />
 
-      <dialog aria-label="Filter exercises" className="filter-sheet__inner" open>
+      <dialog aria-label={dialogAria} className="filter-sheet__inner" open>
         <span aria-hidden="true" className="filter-sheet__handle" />
 
         <header className="filter-sheet__head">
-          <h2 className="filter-sheet__title">Filters</h2>
-          <button
-            aria-label="Close filters"
-            className="icon-button"
-            onClick={onClose}
-            type="button"
-          >
+          <h2 className="filter-sheet__title">{title}</h2>
+          <button aria-label={closeAria} className="icon-button" onClick={onClose} type="button">
             <X aria-hidden="true" size={18} />
           </button>
         </header>
@@ -67,17 +85,17 @@ export function FilterPanel({
           {FACET_ORDER.map((facet) => (
             <ChipGroup
               key={facet}
-              label={FILTER_FACETS[facet].label}
+              label={labels?.facets?.[facet] ?? FILTER_FACETS[facet].label}
               options={FILTER_FACETS[facet].options}
               activeValues={filters[facet]}
               onToggle={(value) => toggle(facet, value)}
             />
           ))}
 
-          <label aria-label="AI form tracking only" className="switch-row">
+          <label aria-label={aiOnlyTitle} className="switch-row">
             <div className="switch-row__text">
-              <span>AI form tracking only</span>
-              <small>Show movements the camera can score.</small>
+              <span>{aiOnlyTitle}</span>
+              <small>{aiOnlyDescription}</small>
             </div>
             <span className="switch">
               <input
@@ -97,10 +115,10 @@ export function FilterPanel({
             onClick={onClear}
             type="button"
           >
-            Clear all
+            {clearAll}
           </button>
           <button className="primary-button" onClick={onClose} type="button">
-            Show {resultCount} {resultCount === 1 ? "result" : "results"}
+            {showResultsLabel}
           </button>
         </footer>
       </dialog>

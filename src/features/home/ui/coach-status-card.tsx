@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, ArrowRight, Loader2, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
@@ -69,6 +70,11 @@ export function CoachStatusCard({
   missingFields,
   from,
 }: CoachStatusCardProps) {
+  const tRoot = useTranslations();
+  const tr = (key: string, fallback: string, values?: Record<string, string | number>) => {
+    const fullKey = `home.coachStatus.${key}`;
+    return tRoot.has(fullKey) ? tRoot(fullKey, values) : fallback;
+  };
   const live = useSyncExternalStore(generationStore.subscribe, generationStore.get, () => null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -124,20 +130,22 @@ export function CoachStatusCard({
         live
         title={
           current.status === "queued"
-            ? "Waiting in line to build your plan…"
-            : "Your coach is building your plan…"
+            ? tr("queuedTitle", "Waiting in line to build your plan…")
+            : tr("buildingTitle", "Your coach is building your plan…")
         }
         actions={
           confirming ? (
             <>
-              <span className="coach-status-card__question">Stop creating your plan?</span>
+              <span className="coach-status-card__question">
+                {tr("stopQuestion", "Stop creating your plan?")}
+              </span>
               <button
                 className="coach-status-card__cta"
                 disabled={busy}
                 onClick={cancelPlan}
                 type="button"
               >
-                Yes, stop
+                {tr("yesStop", "Yes, stop")}
               </button>
               <button
                 className="coach-status-card__quiet"
@@ -145,7 +153,7 @@ export function CoachStatusCard({
                 onClick={() => setConfirming(false)}
                 type="button"
               >
-                Keep going
+                {tr("keepGoing", "Keep going")}
               </button>
             </>
           ) : (
@@ -155,37 +163,49 @@ export function CoachStatusCard({
               onClick={() => setConfirming(true)}
               type="button"
             >
-              Cancel
+              {tr("cancel", "Cancel")}
             </button>
           )
         }
       >
         <p>
-          You can keep using the app; we'll let you know when it's ready.
-          {current.pendingProfileChange ? " Your latest changes will be applied." : ""}
-          <span aria-hidden="true"> Started {minutes} min ago.</span>
+          {tr("buildingBody", "You can keep using the app; we'll let you know when it's ready.")}
+          {current.pendingProfileChange
+            ? ` ${tr("pendingProfileChange", "Your latest changes will be applied.")}`
+            : ""}
+          <span aria-hidden="true">
+            {" "}
+            {tr("startedMinutesAgo", `Started ${minutes} min ago.`, { minutes })}
+          </span>
         </p>
       </StatusNotice>
     );
   }
 
   if (missingFields.length > 0) {
+    const formattedFields = formatMissingFields(missingFields);
     return (
       <StatusNotice
         icon={<Sparkles aria-hidden="true" size={18} />}
-        title="Complete your profile"
+        title={tr("completeProfileTitle", "Complete your profile")}
         actions={
           <Link
             className="coach-status-card__cta"
             href={completeProfileHref(from)}
             transitionTypes={NAV_FORWARD}
           >
-            <span>Complete profile</span>
+            <span>{tr("completeProfileCta", "Complete profile")}</span>
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
         }
       >
-        <p>Add {formatMissingFields(missingFields)} to get your training plan and daily menu.</p>
+        <p>
+          {tr(
+            "completeProfileBody",
+            `Add ${formattedFields} to get your training plan and daily menu.`,
+            { fields: formattedFields },
+          )}
+        </p>
       </StatusNotice>
     );
   }
@@ -203,10 +223,10 @@ export function CoachStatusCard({
       }
       title={
         failed
-          ? "We couldn't create your plan."
+          ? tr("failedTitle", "We couldn't create your plan.")
           : cancelled
-            ? "You cancelled plan creation."
-            : "Your coach can build your plan now."
+            ? tr("cancelledTitle", "You cancelled plan creation.")
+            : tr("readyTitle", "Your coach can build your plan now.")
       }
       actions={
         <button
@@ -215,14 +235,14 @@ export function CoachStatusCard({
           onClick={startPlan}
           type="button"
         >
-          {failed ? "Try again" : "Create plan"}
+          {failed ? tr("tryAgain", "Try again") : tr("createPlan", "Create plan")}
         </button>
       }
     >
       <p>
         {failed
-          ? "It was not your fault. Try again in a moment."
-          : "It takes a minute or two in the background."}
+          ? tr("failedBody", "It was not your fault. Try again in a moment.")
+          : tr("readyBody", "It takes a minute or two in the background.")}
       </p>
     </StatusNotice>
   );
