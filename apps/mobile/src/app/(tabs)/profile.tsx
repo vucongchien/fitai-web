@@ -24,6 +24,7 @@ export default function ProfileScreen() {
   const { sessionKey } = auth;
   const [editing, setEditing] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [signOutError, setSignOutError] = useState("");
   const profile = useQuery(profileQuery(clients, sessionKey));
   return (
     <Screen title="Profile">
@@ -106,15 +107,21 @@ export default function ProfileScreen() {
         <NavigationRow title="Change password" icon={ShieldCheck} href="/change-password" />
         <NavigationRow title="Food preferences" icon={Salad} href="/nutrition-preferences" />
       </View>
+      {signOutError ? <ErrorMessage>{signOutError}</ErrorMessage> : null}
       <Action
         title={loggingOut ? "Signing out…" : "Sign out"}
         variant="secondary"
         disabled={loggingOut}
         onPress={() => {
+          setSignOutError("");
           setLoggingOut(true);
           void auth
             .logOut()
-            .catch(() => undefined)
+            .catch((cause) =>
+              setSignOutError(
+                cause instanceof Error ? cause.message : "Could not sign out. Try again.",
+              ),
+            )
             .finally(() => setLoggingOut(false));
         }}
       />

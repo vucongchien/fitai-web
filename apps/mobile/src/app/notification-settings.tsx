@@ -5,6 +5,8 @@ import { StyleSheet, Switch, Text, View } from "react-native";
 import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
 import { notificationSettings, type NotificationSettings } from "../notifications/model";
+import { nativePushConfigured, pushSession } from "../notifications/native-push";
+import { PushSettings } from "../notifications/push-settings";
 import {
   Action,
   Body,
@@ -44,7 +46,7 @@ function Channel({
 
 function SettingsForm({ initial, reload }: { initial: NotificationSettings; reload: () => void }) {
   const clients = useClients();
-  const { sessionKey } = useAuth();
+  const { sessionKey, userId, accountSignal } = useAuth();
   const cache = useQueryClient();
   const write = useAccountWrite();
   const [value, setValue] = useState(initial);
@@ -61,6 +63,8 @@ function SettingsForm({ initial, reload }: { initial: NotificationSettings; relo
       const request = notificationSettings(value);
       void write.run(
         async (signal) => {
+          if (!request.enablePush && nativePushConfigured && userId && accountSignal)
+            await pushSession.disable(userId, clients.notifications, accountSignal);
           const response = await clients.notifications.updateNotificationSettings(request, {
             signal,
           });
@@ -88,6 +92,7 @@ function SettingsForm({ initial, reload }: { initial: NotificationSettings; relo
         disabled={write.locked}
         onChange={(enablePush) => change({ enablePush })}
       />
+      <PushSettings enabled={initial.enablePush} />
       <Channel
         label="Email notifications"
         value={value.enableEmail}

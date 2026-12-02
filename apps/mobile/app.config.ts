@@ -11,6 +11,25 @@ if (variant === "e2e") {
     throw new Error("The e2e variant requires emulator HTTPS and a local fixture CA.");
 }
 const suffix = variant === "production" ? "" : `.${variant}`;
+const googleServicesFile = process.env.FITAI_GOOGLE_SERVICES_FILE;
+const { readFileSync } = require("node:fs") as {
+  readFileSync(path: string, encoding: string): string;
+};
+if (googleServicesFile) {
+  const contents = readFileSync(googleServicesFile, "utf8");
+  const firebase = JSON.parse(contents);
+  if (
+    contents.includes('"private_key"') ||
+    contents.includes('"client_secret"') ||
+    !firebase.client?.some(
+      (client: { client_info?: { android_client_info?: { package_name?: string } } }) =>
+        client.client_info?.android_client_info?.package_name === `com.fitai.mobile${suffix}`,
+    )
+  )
+    throw new Error(
+      "Firebase config must be a client google-services.json matching this Android variant.",
+    );
+}
 
 const config: ExpoConfig = {
   name: variant === "production" ? "FITAI" : `FITAI ${variant}`,
@@ -20,12 +39,16 @@ const config: ExpoConfig = {
   userInterfaceStyle: "light",
   scheme: variant === "production" ? "fitai" : `fitai-${variant}`,
   updates: { enabled: false },
-  extra: process.env.EXPO_PUBLIC_EAS_PROJECT_ID
-    ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
-    : undefined,
+  extra: {
+    fitaiNativePush: Boolean(googleServicesFile),
+    ...(process.env.EXPO_PUBLIC_EAS_PROJECT_ID
+      ? { eas: { projectId: process.env.EXPO_PUBLIC_EAS_PROJECT_ID } }
+      : {}),
+  },
   platforms: ["android"],
   android: {
     package: `com.fitai.mobile${suffix}`,
+    googleServicesFile,
     permissions: ["android.permission.CAMERA"],
     blockedPermissions: ["android.permission.RECORD_AUDIO"],
     allowBackup: false,
@@ -56,6 +79,7 @@ const config: ExpoConfig = {
     ],
     "expo-secure-store",
     "expo-sqlite",
+    ["expo-notifications", { color: "#4B57F2", defaultChannel: "default" }],
     ["expo-image-picker", { microphonePermission: false }],
     "expo-dev-client",
     "./plugins/with-native-build-path.cjs",

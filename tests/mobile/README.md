@@ -41,3 +41,5 @@ Run: `pnpm exec vitest run tests/mobile`.
 - Arena/camera: account ownership, normalized invite codes, allowlisted pending links, latest-frame backpressure, terminal-control priority, calibration gaps and confirmed AI telemetry. Native inference quality and actual provider delivery require separate device/service acceptance.
 
 - Form drafts: reopen SQLite with unsent/uncertain values, prevent mutation replay after restart, retain invalid numeric input verbatim, scope by account, preserve a different draft during stale cleanup and reject writes after logout cancellation.
+
+- Native push lifecycle: durable ownership before enrollment, unregister compatibility probe, SDK rotation without token-fetch loops, account cancellation, explicit re-enable, partial cleanup markers, automatic session cleanup and stale logout rejection. Real FCM delivery is validated separately on the owned emulator.

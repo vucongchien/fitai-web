@@ -65,3 +65,9 @@ Before building a normal variant, unset `FITAI_E2E_CA`, set the intended `APP_VA
 For local UI checks, `FITAI_E2E_UI=1` uses the normal app router inside the isolated e2e package, with the same loopback-only CA. The fixture provides a synthetic seeded profile for onboarding. This UI-test APK is separate from the native transport harness expected by `--variant e2e`; it is not a distribution artifact. Unset both `FITAI_E2E_UI` and `FITAI_E2E_CA` for normal builds.
 
 The Android UI reuses the web's Anybody/Atkinson fonts, design colors, mascot and Lucide icons. Native tabs replace the Home button menu; see [UI alignment and local verification limits](../../docs/MOBILE_UI_ALIGNMENT.md). The 30 MB initial-download target is advisory; implementation speed, straightforward code and working client features take priority over size-specific optimizations.
+
+## Android push
+
+Set `FITAI_GOOGLE_SERVICES_FILE` to the path of the Firebase **client** `google-services.json` for the current package variant, then prebuild and rebuild native code. In EAS, use a file-type environment variable; on CI, materialize the client config outside the source tree before prebuild. Config evaluation rejects service-account/private-key JSON and mismatched package IDs. Never put server FCM credentials in an `EXPO_PUBLIC_*` variable.
+
+The app uses native FCM tokens directly with the generated NotificationService, not Expo Push Service. The backend must include `UnregisterDeviceToken` before registration is enabled. Users save push preferences, then explicitly grant Android permission/register the phone. Logout invalidates the device token; settings and taps are scoped to the signed-in account. A Firebase client config alone does not provide a production keystore or prove Google sign-in is configured.

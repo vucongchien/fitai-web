@@ -12,6 +12,7 @@ import { AppState } from "react-native";
 import { createMobileClients, createPublicAuthClient, type MobileClients } from "../api/clients";
 import { clearArenaPlan } from "../arena/plan-store";
 import { formDrafts } from "../forms/drafts";
+import { nativePushConfigured, pushSession } from "../notifications/native-push";
 import { workoutDrafts } from "../workout/drafts";
 import { AuthSession, type AuthSnapshot } from "./auth-session";
 import { secureTokenStore } from "./session";
@@ -50,6 +51,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
             workoutDrafts.clearUser(userId),
             clearArenaPlan(userId),
             formDrafts.clearUser(userId),
+            ...(nativePushConfigured ? [pushSession.clearUser(userId)] : []),
           ]);
         },
         onSessionChange: () => {
@@ -98,7 +100,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
         sessionKey: snapshot.userId ? `${snapshot.userId}:${snapshot.generation}` : undefined,
         accountSignal: session?.getSignal(),
         signIn: session?.signIn ?? unavailable,
-        logOut: session?.logOut ?? unavailable,
+        logOut: async () => {
+          if (nativePushConfigured && snapshot.userId && session && configuration.clients)
+            await pushSession.disable(
+              snapshot.userId,
+              configuration.clients.notifications,
+              session.getSignal(),
+              true,
+            );
+          await (session?.logOut ?? unavailable)();
+        },
         retry: session?.retry ?? unavailable,
       }}
     >

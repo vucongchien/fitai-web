@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { PendingInvite } from "../arena/pending-invite";
 import { AuthProvider, useAuth } from "../auth/provider";
+import { PushBridge } from "../notifications/push-bridge";
 import { Brand, HeaderActions } from "../ui/navigation";
 import { colors, fonts } from "../ui/primitives";
 
@@ -79,6 +80,7 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <Routes />
         <PendingInvite />
+        <PushBridge />
       </AuthProvider>
     </QueryClientProvider>
   );

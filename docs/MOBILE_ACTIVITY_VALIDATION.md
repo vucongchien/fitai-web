@@ -3,11 +3,11 @@
 ## Implemented
 
 - Notification inbox over the generated native gRPC `NotificationService`: pages of 20, pull to refresh, overlap deduplication, individual and server-side mark-all read acknowledgment. The app does not turn an unsuccessful write into a local success or automatically replay it.
-- Translation of supported web notification destinations to mobile routes, including plan versus execution IDs, summaries and check-ins. External URLs, admin/partner paths and malformed/unimplemented targets remain inert; the full message stays readable. Community/challenge destinations will need their own routes when those features land.
+- Translation of supported web notification destinations to mobile routes, including plan versus execution IDs, summaries and check-ins. External URLs, admin/partner paths and malformed/unimplemented targets remain inert; the full message stays readable. Community/challenge destinations now map to their implemented mobile routes.
 - Notification channel preferences and paired HH:MM quiet hours. Edits survive background refresh and failed explicit reloads. Reload/discard is explicit; unknown writes remain locked until a successful fresh read. Late replies after account cancellation do not acknowledge a new session. This is a full settings replacement through the existing contract, not a versioned multi-device settings merge.
 - Achievements show real generated XP/streak/wallet/badge responses, locked/unlocked status and server totals. Int64 XP/coins stay as bigint/string. Independent request failures remain errors rather than fabricated zeroes.
 - The top-50 XP leaderboard also displays the caller's personal standing even when it lies outside the top list. No total participant count is invented from the returned top list.
-- The new routes are protected, with entry points from Home/Profile. They reuse the mobile/web font and color tokens and virtualized native lists; no new runtime dependencies or protocol changes.
+- The new routes are protected, with entry points from Home/Profile. They reuse the mobile/web font and color tokens and virtualized native lists; push integration adds the SDK-compatible expo-notifications module; generated gRPC remains the business protocol.
 
 ## Automated evidence
 
@@ -40,8 +40,18 @@ Preview CI reads the public `MOBILE_PREVIEW_RPC_URL` repository variable and rej
 
 ## Limits retained
 
-Android push permission, FCM device registration, token lifecycle/revocation and real delivery are not connected yet. Changing the server-side push preference does not establish delivery on this device. Email/SMS delivery likewise depends on existing server providers.
+Android push permission and native FCM registration are now connected when FITAI_GOOGLE_SERVICES_FILE points to a matching Android client config. No Expo Push Service is used. The authenticated UnregisterDeviceToken RPC deactivates only the caller's device, and registration serializes token ownership in PostgreSQL. Local markers precede registration; logout and expired-session cleanup invalidate native delivery and clear displayed notifications. Old servers without the unregister RPC fail closed. Preferences alone do not grant OS permission. Email/SMS delivery remains dependent on server providers.
 
 The existing notification dispatcher evaluates quiet hours against its server clock; the contract carries no time-zone field. The UI does not claim phone/account-zone scheduling. Account-zone quiet hours need an explicit backend/contract change rather than a hidden client-side conversion that would change existing settings.
 
 Community/challenges, provider login/recovery, camera/AI/referee recovery, durable unsent forms, signed release and the remaining client parity in `MOBILE_ACCEPTANCE.md` are still in scope. The VPS has trusted HTTPS/H2, but the current gateway/Core must still be rolled forward and the authenticated mobile flows accepted before production readiness is claimed.
+
+## Native FCM update — 02/12/2026
+
+Reused the existing Firebase project and server credential from local env files; client Android configurations live outside Git. The existing Android app was preserved, and distinct production/e2e packages were registered. Private credentials are never embedded in mobile.
+
+On the owned API 35 Google Play emulator, the release/R8 UI APK restored a real local account over HTTPS/native gRPC, requested notification permission, registered its FCM token with the actual AI/Notification service, and displayed a Firebase HTTP v1 message sent only to that emulator. Tapping it opened Profile. Signing out returned to the login screen and left **0 active device rows** for that account. Email/SMS providers used local mocks; no broadcast or production-user test was sent. Foreground delivery refreshes the account inbox and uses an account-bound presentation handler; physical-device/background restrictions still need acceptance.
+
+Backend checkpoint `1e13646168ed1a4465a38aae1c27c4e41228788a`: Buf lint/breaking passed; `make test-module MODULE=notification` **164 passed**, `make test-all` **3107 passed**, and `make lint` passed all 19 linters in the isolated Docker snapshot. A PostgreSQL concurrency test confirms exclusive token ownership and that an old owner's logout cannot deactivate a new owner's record. Client `pnpm exec vitest run tests/mobile/push-session.test.ts tests/mobile/notification-flow.test.tsx` **17 passed**; mobile type-check passed. These checks do not constitute signed-release or VPS deployment evidence.
+
+Firebase config matching a variant is validated during app config evaluation. A keystore from another package is not assumed valid; production signing, package certificate registration and the final AAB remain outstanding. The local UI APK uses e2e trust/debug signing and is not a phone distribution release.

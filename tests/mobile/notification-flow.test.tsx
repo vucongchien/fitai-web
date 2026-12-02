@@ -34,6 +34,11 @@ const mocks = vi.hoisted(() => ({
   controller: new AbortController(),
   signal: new AbortController().signal,
 }));
+vi.mock("../../apps/mobile/src/notifications/native-push", () => ({
+  nativePushConfigured: false,
+  pushSession: { disable: vi.fn() },
+}));
+vi.mock("../../apps/mobile/src/notifications/push-settings", () => ({ PushSettings: () => null }));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ userId: "athlete", sessionKey: "athlete:1", accountSignal: mocks.signal }),
   useClients: () => ({
