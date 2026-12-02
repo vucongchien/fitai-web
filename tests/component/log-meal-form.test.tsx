@@ -1,10 +1,25 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps } from "react";
 
 import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
 
+import enCommon from "../../messages/en/common.json";
+import enNutrition from "../../messages/en/nutrition.json";
+
+const EN_MESSAGES = { common: enCommon, nutrition: enNutrition };
+
+function renderLogMealForm(props: ComponentProps<typeof LogMealForm>) {
+  return render(
+    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+      <LogMealForm {...props} />
+    </NextIntlClientProvider>,
+  );
+}
+
 describe(LogMealForm, () => {
   it("renders collapsed trigger button initially", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderLogMealForm({ slot: "breakfast", slotLabel: "Breakfast" });
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -13,7 +28,7 @@ describe(LogMealForm, () => {
   });
 
   it("opens form on trigger click and shows meal input and calorie input", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderLogMealForm({ slot: "breakfast", slotLabel: "Breakfast" });
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -26,7 +41,7 @@ describe(LogMealForm, () => {
   });
 
   it("expands macros input fields when 'Add protein, carbs and fat' is clicked", () => {
-    render(<LogMealForm slot="lunch" slotLabel="Lunch" />);
+    renderLogMealForm({ slot: "lunch", slotLabel: "Lunch" });
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -44,7 +59,7 @@ describe(LogMealForm, () => {
   });
 
   it("closes form when Cancel button is clicked", () => {
-    render(<LogMealForm slot="dinner" slotLabel="Dinner" />);
+    renderLogMealForm({ slot: "dinner", slotLabel: "Dinner" });
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -59,7 +74,7 @@ describe(LogMealForm, () => {
   });
 
   it("shows custom validation error message when submitting empty meal name", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderLogMealForm({ slot: "breakfast", slotLabel: "Breakfast" });
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,

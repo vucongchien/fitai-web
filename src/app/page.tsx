@@ -10,6 +10,7 @@ import { CommunitySoloSection } from "@/features/landing/ui/community-solo-secti
 import { LandingHeader } from "@/features/landing/ui/landing-header";
 import { MovementLabSection } from "@/features/landing/ui/movement-lab-section";
 import { TrialConsultSection } from "@/features/landing/ui/trial-consult-section";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
 import { SITE_DESCRIPTION } from "@/shared/seo/site-config";
 import {
   buildFaqPageJsonLd,
@@ -43,17 +44,21 @@ export default function LandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={WEBSITE_JSON_LD} />
       <script type="application/ld+json" dangerouslySetInnerHTML={SOFTWARE_APP_JSON_LD} />
       <script type="application/ld+json" dangerouslySetInnerHTML={LANDING_FAQ_JSON_LD} />
-      <LandingHeader />
-      <main id="main-content">
-        <TrialConsultSection />
-        <AdaptiveRoadmapSection />
-        <MovementLabSection />
-        <Suspense fallback={null}>
-          <CommunitySoloSection />
-        </Suspense>
-        <BodyEvidenceSection />
-      </main>
-      <LandingKnowledgeFooter />
+      <Suspense fallback={null}>
+        <ScopedI18nProvider namespaces={["common", "landing", "social"]}>
+          <LandingHeader />
+          <main id="main-content">
+            <TrialConsultSection />
+            <AdaptiveRoadmapSection />
+            <MovementLabSection />
+            <Suspense fallback={null}>
+              <CommunitySoloSection />
+            </Suspense>
+            <BodyEvidenceSection />
+          </main>
+          <LandingKnowledgeFooter />
+        </ScopedI18nProvider>
+      </Suspense>
     </div>
   );
 }

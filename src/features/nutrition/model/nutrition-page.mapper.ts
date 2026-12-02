@@ -11,6 +11,7 @@ import {
   mealsInWindow,
   totalMacros,
 } from "@/shared/api/bff/aggregate/nutrition-daily";
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 
 /** Structural subset of `GetNutritionSummaryResponse`. */
 interface NutritionSummaryLike {
@@ -30,15 +31,19 @@ function perDay(total: number, loggedDays: number): number {
 
 export const WEEK_DAYS = 7;
 
-const formatRangeDay = (date: Date, withMonth: boolean) =>
-  date.toLocaleDateString("en-GB", {
+const formatRangeDay = (date: Date, withMonth: boolean, locale: AppLocale = "en") =>
+  date.toLocaleDateString(locale === "vi" ? LOCALE_METADATA.vi.bcp47 : "en-GB", {
     day: "numeric",
     month: withMonth ? "long" : undefined,
     timeZone: "UTC",
   });
 
 /** Formats a range as "31 July – 6 August". */
-export function formatRangeLabel(startKey: DayKey, endKey: DayKey): string {
+export function formatRangeLabel(
+  startKey: DayKey,
+  endKey: DayKey,
+  locale: AppLocale = "en",
+): string {
   const start = new Date(`${startKey}T00:00:00Z`);
   const end = new Date(`${endKey}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
@@ -46,21 +51,15 @@ export function formatRangeLabel(startKey: DayKey, endKey: DayKey): string {
   }
 
   const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  return `${formatRangeDay(start, !sameMonth)} – ${formatRangeDay(end, true)}`;
+  return `${formatRangeDay(start, !sameMonth, locale)} – ${formatRangeDay(end, true, locale)}`;
 }
 
-/**
- * Shapes the Nutrition screen from `GetNutritionSummary` + `GetNutritionHistory`,
- * over a trailing seven-day window.
- *
- * Reshape only: sums divided by the number of logged days. Macro targets are deliberately
- * not shown — see `MacroReading`.
- */
 export function adaptNutritionPageData(
   summary: NutritionSummaryLike,
   mealRows: readonly MealLogRow[],
   today: DayKey,
   todayMenu?: Record<string, Array<{ calories: number; mealName: string }>>,
+  locale: AppLocale = "en",
 ): NutritionPageData {
   const window = dayKeyRange(today, WEEK_DAYS);
   const weekRows = mealsInWindow(mealRows, today, WEEK_DAYS);
@@ -86,7 +85,7 @@ export function adaptNutritionPageData(
     calorieSeries: dailyCalorieSeries(mealRows, today, WEEK_DAYS),
     caloriesAverage: averageDailyCalories(mealRows, today, WEEK_DAYS),
     caloriesTargetPerDay: Math.round(summary.targetCalories),
-    dateLabel: formatRangeLabel(window[0] ?? today, today),
+    dateLabel: formatRangeLabel(window[0] ?? today, today, locale),
     daysLogged: loggedDays,
     macros: [
       { gramsPerDay: perDay(totals.protein, loggedDays), label: "Protein" },

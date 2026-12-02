@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarCheck2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { HeatmapDay, HeatmapWeek } from "../model/types";
@@ -8,8 +9,6 @@ import type { HeatmapDay, HeatmapWeek } from "../model/types";
 interface ConsistencyHeatmapProps {
   weeks: readonly HeatmapWeek[];
 }
-
-const WEEKDAY_LABELS = ["Mon", "", "Wed", "", "Fri", "", "Sun"];
 
 function cellColorClass(intensity: HeatmapDay["intensity"]): string {
   switch (intensity) {
@@ -25,7 +24,10 @@ function cellColorClass(intensity: HeatmapDay["intensity"]): string {
 }
 
 export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
+  const t = useTranslations("profile.progress.heatmap");
   const [selectedDay, setSelectedDay] = useState<HeatmapDay | null>(null);
+
+  const weekdayLabels = [t("mon"), "", t("wed"), "", t("fri"), "", t("sun")];
 
   const activeDaysCount = weeks.reduce(
     (sum, week) => sum + week.days.filter((d) => d.count > 0).length,
@@ -38,18 +40,22 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
 
   return (
     <section
-      aria-label="Workout consistency heatmap"
+      aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-3"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
-            Workout Consistency
+            {t("title")}
           </h2>
           <p className="text-xs text-neutral-500">
             {totalSessions > 0
-              ? `${totalSessions} workouts across ${activeDaysCount} active days in the last ${weeks.length} weeks`
-              : `Last ${weeks.length} weeks — complete a workout to light up your calendar`}
+              ? t("summaryActive", {
+                  sessions: totalSessions,
+                  days: activeDaysCount,
+                  weeks: weeks.length,
+                })
+              : t("summaryEmpty", { weeks: weeks.length })}
           </p>
         </div>
 
@@ -75,7 +81,7 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
           <div className="flex gap-1.5">
             {/* Weekday labels column */}
             <div className="flex flex-col gap-1.5 pr-1 text-[10px] text-neutral-400">
-              {WEEKDAY_LABELS.map((label, idx) => (
+              {weekdayLabels.map((label, idx) => (
                 <div key={idx} className="h-5 flex items-center justify-end w-5">
                   {label}
                 </div>
@@ -93,7 +99,7 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
                       type="button"
                       onClick={() => setSelectedDay(day)}
                       onMouseEnter={() => setSelectedDay(day)}
-                      aria-label={`${day.dayLabel}: ${day.count} workouts`}
+                      aria-label={t("dayAria", { day: day.dayLabel, count: day.count })}
                       className={`h-5 w-5 rounded-[5px] border transition-transform cursor-pointer ${cellColorClass(
                         day.intensity,
                       )} ${isSelected ? "ring-2 ring-neutral-900 scale-105" : ""}`}
@@ -112,24 +118,33 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
           {selectedDay ? (
             selectedDay.count > 0 ? (
               <strong className="font-semibold text-[var(--color-text)]">
-                {selectedDay.dayLabel} · {selectedDay.count}{" "}
-                {selectedDay.count === 1 ? "workout" : "workouts"} (~{selectedDay.totalMinutes} min)
+                {selectedDay.count === 1
+                  ? t("dayDetailOne", {
+                      day: selectedDay.dayLabel,
+                      count: selectedDay.count,
+                      mins: selectedDay.totalMinutes,
+                    })
+                  : t("dayDetailMany", {
+                      day: selectedDay.dayLabel,
+                      count: selectedDay.count,
+                      mins: selectedDay.totalMinutes,
+                    })}
               </strong>
             ) : (
-              <span>{selectedDay.dayLabel} · Rest day</span>
+              <span>{t("restDay", { day: selectedDay.dayLabel })}</span>
             )
           ) : (
-            <span>Tap or hover any square to inspect</span>
+            <span>{t("inspectHint")}</span>
           )}
         </span>
 
         <div className="flex items-center gap-1.5">
-          <span>Less</span>
+          <span>{t("less")}</span>
           <span className="h-3 w-3 rounded-[3px] bg-neutral-100 border border-neutral-200/70" />
           <span className="h-3 w-3 rounded-[3px] bg-[#86efac]" />
           <span className="h-3 w-3 rounded-[3px] bg-[#25c77a]" />
           <span className="h-3 w-3 rounded-[3px] bg-[#16a34a]" />
-          <span>More</span>
+          <span>{t("more")}</span>
         </div>
       </div>
     </section>

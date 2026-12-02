@@ -1,6 +1,7 @@
 "use client";
 
 import { Maximize2, Plus, SkipForward, TriangleAlert, Volume2, VolumeX } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { formatCountdown } from "@/features/workout/model/use-session-timer";
@@ -8,14 +9,6 @@ import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 import { ExerciseMedia } from "@/features/workout/ui/live/exercise-media";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
-
-/** "10 Reps" or "30 Seconds" — title-cased, matching the rest-screen copy. */
-function prescriptionLabel(exercise: LiveExercise): string {
-  if (exercise.durationSeconds > 0) {
-    return `${exercise.durationSeconds} Seconds`;
-  }
-  return `${exercise.targetReps} Reps`;
-}
 
 export function RestScreen({
   exerciseNumber,
@@ -48,11 +41,18 @@ export function RestScreen({
   onAddTime: () => void;
   onSkipRest: () => void;
 }) {
+  const t = useTranslations("live");
+
+  const prescriptionText =
+    nextExercise.durationSeconds > 0
+      ? t("live.rest.prescriptionSeconds", { seconds: nextExercise.durationSeconds })
+      : t("live.rest.prescriptionReps", { reps: nextExercise.targetReps });
+
   const actions: HeaderAction[] = [
     {
       icon: <TriangleAlert aria-hidden="true" size={18} />,
       key: "pain",
-      label: "Report pain",
+      label: t("live.header.reportPain"),
       onClick: onReportPain,
       tone: "alert",
     },
@@ -64,13 +64,13 @@ export function RestScreen({
         <VolumeX aria-hidden="true" size={18} />
       ),
       key: "voice",
-      label: "Voice guide",
+      label: t("live.header.voiceGuide"),
       onClick: onToggleVoice,
     },
     {
       icon: <Maximize2 aria-hidden="true" size={18} />,
       key: "fullscreen",
-      label: "Fullscreen",
+      label: t("live.header.fullscreen"),
       onClick: onToggleFullscreen,
     },
   ];
@@ -79,27 +79,22 @@ export function RestScreen({
     <div className="live-screen live-screen--rest">
       <SessionHeader actions={actions} onBack={onBack} title={workoutTitle} />
 
-      {/* The upcoming exercise's demo clip. No camera controls here: nothing is
-          being tracked during rest, so a live preview would only mean "you are
-          being filmed while you catch your breath". */}
       <ExerciseMedia exercise={nextExercise} />
 
       <div className="live-next">
-        {/* One line instead of a badge plus a separate progress line: "Next"
-            and the position are the same thought. */}
         <p className="live-next__badge">
-          Next{" "}
+          {t("live.rest.next")}{" "}
           <span className="live-next__count">
             {exerciseNumber}/{totalExercises}
           </span>
         </p>
         <p className="live-next__name">{nextExercise.name}</p>
-        <p className="live-next__prescription">{prescriptionLabel(nextExercise)}</p>
+        <p className="live-next__prescription">{prescriptionText}</p>
       </div>
 
       <div className="live-rest">
         <button
-          aria-label="+10 Seconds"
+          aria-label={t("live.rest.addTenSecondsAria")}
           className="live-timerbar__side"
           onClick={onAddTime}
           type="button"
@@ -108,28 +103,25 @@ export function RestScreen({
           <span>10s</span>
         </button>
 
-        {/* The ring's own accessible name already says "rest time remaining",
-            so the visible label above it was pure duplication — and it pushed
-            the ring down into the home-indicator zone. */}
         <CountdownRing
           display={formatCountdown(Math.max(0, secondsLeft))}
-          label="Rest time remaining"
+          label={t("live.rest.timeRemainingAria")}
           progress={totalSeconds > 0 ? Math.max(0, secondsLeft) / totalSeconds : null}
           tone="recovery"
         />
 
         <button
-          aria-label="Skip Rest"
+          aria-label={t("live.rest.skipRestAria")}
           className="live-timerbar__side"
           onClick={onSkipRest}
           type="button"
         >
           <SkipForward aria-hidden="true" size={20} />
-          <span>Skip</span>
+          <span>{t("live.rest.skip")}</span>
         </button>
       </div>
 
-      <p className="live-rest__note">Next exercise starts automatically at zero.</p>
+      <p className="live-rest__note">{t("live.rest.autoStartNote")}</p>
     </div>
   );
 }

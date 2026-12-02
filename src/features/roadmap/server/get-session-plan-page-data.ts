@@ -6,6 +6,7 @@ import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/ser
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { getRequestLocale, getTaxonomyTranslator } from "@/shared/i18n/server";
 
 import { adaptSessionPlanPageData } from "../model/roadmap-page.mapper";
 
@@ -33,20 +34,22 @@ async function getRealSessionPlanData(
   accessToken: string,
   userId: string,
 ): Promise<SessionPlanPageData> {
-  const transport = createServerTransport(accessToken);
+  const locale = await getRequestLocale();
+  const transport = createServerTransport(accessToken, locale);
   const coachingClient = createClient(CoachingService, transport);
   const profileClient = createClient(ProfileService, transport);
 
-  const [sessionRes, injuryRes] = await Promise.all([
+  const [sessionRes, injuryRes, tTaxonomy] = await Promise.all([
     coachingClient.getSessionPlan({ sessionPlanId }),
     profileClient.getInjuryHistory({ userId }),
+    getTaxonomyTranslator(locale),
   ]);
 
   if (!sessionRes.sessionPlan) {
     throw new Error("Session plan not found.");
   }
 
-  return adaptSessionPlanPageData(sessionRes.sessionPlan, injuryRes);
+  return adaptSessionPlanPageData(sessionRes.sessionPlan, injuryRes, locale, tTaxonomy);
 }
 
 export async function getSessionPlanPageData(sessionPlanId: string): Promise<SessionPlanPageData> {

@@ -1,0 +1,158 @@
+{
+  "header": {
+    "navAriaLabel": "Các mục trang chủ",
+    "nav": {
+      "movementLab": "Thư viện động tác",
+      "roadmap": "Lộ trình 4 tuần",
+      "bodyMap": "Bản đồ cơ bắp"
+    },
+    "signIn": "Đăng nhập",
+    "startTraining": "Bắt đầu"
+  },
+  "trialConsult": {
+    "heading": "Sẵn sàng cho lộ trình 4 tuần của bạn?",
+    "goalGroupAriaLabel": "Mục tiêu tư vấn",
+    "goals": {
+      "lose_fat": {
+        "label": "Giảm mỡ",
+        "mascotLine": "Để mình tạo lộ trình giảm mỡ 4 tuần & thực đơn 1.850 kcal giàu đạm cho bạn!"
+      },
+      "build_muscle": {
+        "label": "Tăng cơ",
+        "mascotLine": "Để mình tạo lộ trình tăng cơ 4 tuần & thực đơn 2.350 kcal hỗ trợ phát triển cơ!"
+      },
+      "get_stronger": {
+        "label": "Tăng sức mạnh",
+        "mascotLine": "Để mình tạo lộ trình sức mạnh 4 tuần & thực đơn 2.600 kcal phục hồi tối ưu!"
+      }
+    },
+    "ctaStart": "Dùng thử 4 tuần",
+    "ctaPreview": "Xem Hôm nay"
+  },
+  "adaptiveRoadmap": {
+    "kicker": "TẬP LUYỆN & DINH DƯỠNG AI",
+    "heading": "Thiết kế theo mục tiêu và nhịp sống của bạn.",
+    "plans": {
+      "beginners": {
+        "group": "Người mới bắt đầu",
+        "workout": "3 buổi/tuần · Hướng dẫn kỹ thuật",
+        "nutrition": "2.000 kcal · Cân bằng"
+      },
+      "fatLoss": {
+        "group": "Giảm mỡ",
+        "workout": "4 buổi/tuần · Đốt mỡ chuyển hóa",
+        "nutrition": "1.850 kcal · 150g đạm"
+      },
+      "muscleGain": {
+        "group": "Tăng cơ & Sức mạnh",
+        "workout": "4–5 buổi/tuần · Phì đại cơ",
+        "nutrition": "2.450 kcal · 175g đạm"
+      },
+      "busy": {
+        "group": "Lịch trình bận rộn",
+        "workout": "3 buổi/tuần · Tập nhanh 30 phút",
+        "nutrition": "Thực đơn 3 bữa gọn nhẹ"
+      }
+    }
+  },
+  "movementLab": {
+    "kicker": "ĐÁNH GIÁ KỸ THUẬT",
+    "heading": "Theo dõi khớp theo thời gian thực, hoặc ghi chép thủ công.",
+    "exerciseGroupAriaLabel": "Bài tập",
+    "formStateGroupAriaLabel": "Trạng thái kỹ thuật",
+    "poseAriaLabel": "Tư thế sinh cơ học bài {exerciseName}",
+    "states": {
+      "clean": "Chuẩn form",
+      "alert": "Cảnh báo"
+    },
+    "exercises": {
+      "squat": {
+        "name": "Squat",
+        "cleanCue": "Đạt độ sâu song song hoàn chỉnh với trọng tâm cân bằng từ hông đến cổ chân.",
+        "warningCue": "Cảnh báo: thân trên đổ về trước quá mức (>52°). Mở ngực khi đứng lên."
+      },
+      "push_up": {
+        "name": "Chống đẩy",
+        "cleanCue": "Xác nhận độ sâu đáy (82°); đẩy đều lực qua lòng bàn tay để hoàn thành rep.",
+        "warningCue": "Cảnh báo: võng lưng dưới (>0.35). Siết chặt cơ lõi trước khi đẩy lên."
+      },
+      "plank": {
+        "name": "Plank",
+        "cleanCue": "Giữ thân ngang ổn định: khuỷu tay vuông góc 83° và khung chậu trung tính.",
+        "warningCue": "Cảnh báo: phát hiện sụp hông >0.20. Cuộn xương cụt và ép cẳng tay xuống sàn."
+      }
+    }
+  },
+  "communitySolo": {
+    "kicker": "CỘNG ĐỒNG & ĐẤU ĐƠN",
+    "heading": "Tập một mình. Thi đấu cùng nhau.",
+    "soloCardKicker": "ĐẤU ĐƠN · TRỰC TIẾP 1V1",
+    "youLabel": "Bạn",
+    "communityCardKicker": "BẢNG TIN CỘNG ĐỒNG",
+    "demoFeed": {
+      "caption": "Hoàn thành đủ 4 buổi tuần này với độ chuẩn kỹ thuật 96%.",
+      "workoutTitle": "Kỹ thuật Thân dưới & Squat · Chuẩn Form"
+    }
+  },
+  "bodyEvidence": {
+    "kicker": "THEO DÕI TIẾN TRÌNH",
+    "heading": "Theo dõi từng nhóm cơ và cột mốc.",
+    "anatomyAriaLabel": "Bản đồ giải phẫu cơ bắp tương tác",
+    "highlightMuscleAriaLabel": "Làm nổi bật vùng {muscle}",
+    "muscles": {
+      "shoulders": "Vai",
+      "chest": "Ngực",
+      "arms": "Tay",
+      "abs": "Bụng & Lõi",
+      "quads": "Đùi trước",
+      "calves": "Bắp chân"
+    },
+    "galleryAriaLabel": "So sánh ảnh tiến trình",
+    "galleryTitle": "Thư viện Biến đổi",
+    "gallerySubtitle": "Kéo thanh trượt để so sánh ảnh check-in Trước & Sau",
+    "afterPhotoAlt": "Ảnh sau tập ở Tuần 8",
+    "beforePhotoAlt": "Ảnh trước tập ở Tuần 1",
+    "sliderAriaLabel": "Thanh trượt so sánh trước và sau",
+    "beforeBadge": "Trước · Tuần 1 (74,5 kg)",
+    "afterBadge": "Sau · Tuần 8 (70 kg)"
+  },
+  "closingCta": {
+    "heading": "Hiểu rõ cơ thể. Làm chủ từng rep.",
+    "startPlan": "Bắt đầu lộ trình 4 tuần",
+    "openToday": "Mở lịch Hôm nay"
+  },
+  "footer": {
+    "faq": {
+      "kicker": "CÂU HỎI THƯỜNG GẶP",
+      "heading": "Cách FITAI hoạt động thực tế",
+      "items": {
+        "freePlan": {
+          "question": "FITAI cung cấp những gì miễn phí?",
+          "answer": "FITAI xây dựng lộ trình tập luyện và dinh dưỡng thích ứng 4 tuần cá nhân hóa (tối đa 6 buổi/tuần), hỗ trợ kiểm tra kỹ thuật sinh cơ học trực tiếp trên thiết bị cho 12 bài tập cốt lõi song song với ghi chép thủ công đầy đủ, đồng thời cho phép bạn tra cứu công khai mọi quy chuẩn bài tập trong Phòng phân tích động tác."
+        },
+        "privacy": {
+          "question": "FITAI có tải video camera tập luyện của tôi lên đám mây không?",
+          "answer": "Không. Mô hình nhận diện tư thế chạy trực tiếp trong trình duyệt của bạn bằng YOLOv8n-Pose hoặc YOLO11n-Pose qua ONNX Runtime Web, làm mượt 17 điểm khớp COCO bằng bộ lọc One-Euro mà không truyền video camera thô lên máy chủ bên ngoài."
+        },
+        "exercises": {
+          "question": "12 bài tập nào có quy tắc góc khớp và kỹ thuật trực tiếp?",
+          "answer": "Squat, Push-up, Plank, Deadlift, Lunge, Barbell Bench Press, Bicep Curl, Lateral Raise, Pull-up, Shoulder Press, Sit-up và Triceps Dip đều đi kèm ngưỡng chuyển pha và cảnh báo an toàn có thể kiểm chứng."
+        },
+        "missedOrPain": {
+          "question": "Điều gì xảy ra nếu tôi bỏ lỡ buổi tập hoặc báo đau?",
+          "answer": "Buổi tập bị lỡ sẽ được tự động dời sang lịch trống còn lại trong tuần mà không bị phạt mất chuỗi. Khi bạn báo đau nhức hoặc chấn thương, hệ thống dừng buổi tập ngay lập tức, đổi các bài tập ảnh hưởng và giới hạn tải phục hồi ở mức 50% PR (chỉ mang tính hướng dẫn tập luyện, không phải chẩn đoán y tế)."
+        }
+      }
+    },
+    "labBanner": {
+      "kicker": "TRI THỨC MỞ & PHÒNG PHÂN TÍCH ĐỘNG TÁC",
+      "heading": "Kiểm chứng mọi quy tắc sinh cơ học đằng sau FITAI.",
+      "glossaryLink": "Thuật ngữ Sinh cơ học",
+      "browseAllLink": "Xem đủ 12 bài tập"
+    },
+    "specsHeading": "Quy chuẩn kỹ thuật sinh cơ học (12 bài tập)",
+    "guidesHeading": "Tài liệu kiến trúc & Nguồn cấp",
+    "allGuides": "Tất cả tài liệu",
+    "disclaimer": "FITAI cung cấp hướng dẫn tập luyện hỗ trợ bởi AI, không thay thế chẩn đoán y tế."
+  }
+}

@@ -5,6 +5,7 @@ import type { ExerciseFilters, ExerciseSummary } from "@/features/exercise/domai
 import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/v1/service/exercise_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import { getRequestLocale } from "@/shared/i18n/server";
 
 export interface ExerciseSearchRepository {
   search(filters: ExerciseFilters, limit?: number): Promise<ExerciseSummary[]>;
@@ -19,8 +20,8 @@ export const exerciseSearchRepository: ExerciseSearchRepository = {
       return [];
     }
     try {
-      const accessToken = await getAccessToken();
-      const client = createClient(ExerciseService, createServerTransport(accessToken));
+      const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+      const client = createClient(ExerciseService, createServerTransport(accessToken, locale));
       const res = await client.searchExercises({
         keyword: filters.q,
         primaryMuscles: filters.muscles,
@@ -30,7 +31,7 @@ export const exerciseSearchRepository: ExerciseSearchRepository = {
         hasAiSupported: filters.aiOnly ? true : undefined,
         limit,
       });
-      return res.exercises.map(toExerciseSummary);
+      return res.exercises.map((exercise) => toExerciseSummary(exercise, locale));
     } catch (error) {
       console.warn("[exerciseSearchRepository.search] gRPC error:", error);
       return [];
@@ -42,10 +43,10 @@ export const exerciseSearchRepository: ExerciseSearchRepository = {
       return null;
     }
     try {
-      const accessToken = await getAccessToken();
-      const client = createClient(ExerciseService, createServerTransport(accessToken));
+      const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+      const client = createClient(ExerciseService, createServerTransport(accessToken, locale));
       const res = await client.getExercise({ id });
-      return res.exercise ? toExerciseSummary(res.exercise) : null;
+      return res.exercise ? toExerciseSummary(res.exercise, locale) : null;
     } catch (error) {
       console.warn("[exerciseSearchRepository.getById] gRPC error:", error);
       return null;

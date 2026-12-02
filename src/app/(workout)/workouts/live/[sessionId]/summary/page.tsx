@@ -3,8 +3,10 @@ import { Suspense } from "react";
 
 import { isShareRewardAvailable } from "@/features/gamification/server/get-share-reward";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
+import { ScopedI18nProvider } from "@/shared/i18n/scoped-provider";
+import { getLocalizedMetadata } from "@/shared/i18n/server";
 
-export const metadata = { title: "Workout Summary | FITAI" };
+export const generateMetadata = () => getLocalizedMetadata("workoutSummary");
 
 async function SummaryContent({
   paramsPromise,
@@ -20,7 +22,12 @@ async function SummaryContent({
   const shareRewardAvailable = await isShareRewardAvailable();
 
   return (
-    <WorkoutSummaryView sessionId={sessionId.trim()} shareRewardAvailable={shareRewardAvailable} />
+    <ScopedI18nProvider namespaces={["common", "live"]}>
+      <WorkoutSummaryView
+        sessionId={sessionId.trim()}
+        shareRewardAvailable={shareRewardAvailable}
+      />
+    </ScopedI18nProvider>
   );
 }
 

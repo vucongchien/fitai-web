@@ -1,10 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
 
-// Mock next/font/local to avoid file reading issues in test environment
+// Mock next/font/local and next/font/google to avoid font loading issues in test environment
 vi.mock("next/font/local", () => ({
-  default: () => () => ({
+  default: () => ({
     variable: "--font-mock",
   }),
+}));
+
+vi.mock("next/font/google", () => ({
+  Be_Vietnam_Pro: () => ({ variable: "--font-vi-display-mock" }),
+  Inter: () => ({ variable: "--font-vi-body-mock" }),
+  JetBrains_Mono: () => ({ variable: "--font-vi-data-mock" }),
 }));
 
 // Mock CSS imports

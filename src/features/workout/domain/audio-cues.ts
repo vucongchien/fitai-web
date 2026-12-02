@@ -1,5 +1,7 @@
 // Web Audio API tone synthesizer fallback and audio cues
 
+import type { AppLocale } from "@/shared/i18n/config";
+
 let globalAudioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -121,7 +123,25 @@ export function formatVietnameseRepCount(count: number): string {
   return formatVietnameseSecond(count);
 }
 
+export function formatSpokenSecond(count: number, locale: AppLocale = "vi"): string {
+  if (locale === "vi") {
+    return formatVietnameseSecond(count);
+  }
+  return count === 1 ? "1 second" : `${count} seconds`;
+}
+
+export function formatSpokenRepCount(count: number, locale: AppLocale = "vi"): string {
+  if (locale === "vi") {
+    return formatVietnameseRepCount(count);
+  }
+  return String(count);
+}
+
 export type SupportedLanguage = "vi-VN" | "en-US";
+
+export function localeToSpeechLang(locale: AppLocale = "vi"): SupportedLanguage {
+  return locale === "en" ? "en-US" : "vi-VN";
+}
 
 const VIETNAMESE_DIACRITICS_REGEX =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -223,8 +243,27 @@ const ENGLISH_PHRASE_TRANSLATIONS: Record<string, string> = {
   "take a rest": "Hãy nghỉ ngơi",
 };
 
+const TECHNICAL_CUE_MAP_EN: Record<string, string> = {
+  signed_hip_y_diff: "Keep your hips aligned and engage your core",
+  knee_angle: "Lower a little deeper to reach full depth",
+  elbow_angle: "Adjust your elbow angle for proper alignment",
+  hip_angle: "Adjust your hip hinge and keep your body aligned",
+  torso_angle: "Keep your chest open and your back straight",
+  spine_alignment: "Keep your spine neutral and avoid rounding your back",
+  knee_valgus: "Your knees are caving in, push them out over your toes",
+  err_knee_valgus: "Your knees are caving in, push them out over your toes",
+  knee_over_toe: "Push your hips back to keep your knees behind your toes",
+  err_knee_over_toe: "Push your hips back to keep your knees behind your toes",
+  incomplete_rom: "Complete the full range of motion",
+  fast_eccentric: "Slow down and control the lowering phase",
+  asymmetry: "Keep both sides balanced and even",
+  alignment: "Realign your posture",
+  head_position: "Keep your neck neutral and aligned with your spine",
+  foot_placement: "Adjust your foot stance for better stability",
+};
+
 // Maps or translates raw BE codes/phrases to natural spoken feedback
-export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"): string {
+export function mapCueToSpokenText(raw: string, locale: AppLocale = "vi"): string {
   if (!raw || typeof raw !== "string") {
     return "";
   }
@@ -240,12 +279,15 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
     .trim();
 
   const lowerKey = sanitized.toLowerCase().replace(/\s+/g, "_");
-  if (targetLang === "vi" && TECHNICAL_CUE_MAP[lowerKey]) {
+  if (locale === "vi" && TECHNICAL_CUE_MAP[lowerKey]) {
     return TECHNICAL_CUE_MAP[lowerKey];
+  }
+  if (locale === "en" && TECHNICAL_CUE_MAP_EN[lowerKey]) {
+    return TECHNICAL_CUE_MAP_EN[lowerKey];
   }
 
   const lowerSentence = sanitized.toLowerCase().replace(/[.,!?;:]+$/, "");
-  if (targetLang === "vi" && ENGLISH_PHRASE_TRANSLATIONS[lowerSentence]) {
+  if (locale === "vi" && ENGLISH_PHRASE_TRANSLATIONS[lowerSentence]) {
     return ENGLISH_PHRASE_TRANSLATIONS[lowerSentence];
   }
 
@@ -258,7 +300,7 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
 
   if (sanitized.includes("_") || sanitized.includes("-")) {
     const cleanWord = sanitized.replace(/[-_]/g, " ").toLowerCase();
-    return targetLang === "vi" ? `Lỗi tư thế: ${cleanWord}` : `Form issue: ${cleanWord}`;
+    return locale === "vi" ? `Lỗi tư thế: ${cleanWord}` : `Form issue: ${cleanWord}`;
   }
 
   return sanitized;
@@ -365,7 +407,10 @@ export function speakText(
 
     // Detect language or auto-correct when English was passed for obvious Vietnamese text
     const detected = detectLanguage(text);
-    let targetLang = preferredLang && preferredLang !== "auto" ? preferredLang : detected;
+    const normalizedPreferred =
+      preferredLang === "vi" ? "vi-VN" : preferredLang === "en" ? "en-US" : preferredLang;
+    let targetLang =
+      normalizedPreferred && normalizedPreferred !== "auto" ? normalizedPreferred : detected;
     if (targetLang.toLowerCase().startsWith("en") && detected === "vi-VN") {
       targetLang = "vi-VN";
     }

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
 import { cn } from "@/shared/lib/cn";
@@ -27,6 +28,7 @@ export function AvailabilityScheduler({
   step = 30,
   className,
 }: AvailabilitySchedulerProps) {
+  const t = useTranslations();
   const options = useMemo(() => buildOptions(step), [step]);
 
   const [internal, setInternal] = useState<WeekAvailability>(() => defaultValue ?? defaultWeek());
@@ -57,17 +59,21 @@ export function AvailabilityScheduler({
         className,
       )}
     >
-      {WEEKDAYS.map(({ key, label }, i) => (
-        <DayRow
-          key={key}
-          day={key}
-          label={label}
-          state={week[key] || { enabled: false, ranges: [] }}
-          options={options}
-          depth={WEEKDAYS.length - i}
-          onChange={(next) => setDay(key, next)}
-        />
-      ))}
+      {WEEKDAYS.map(({ key, label }, i) => {
+        const dayKey = `onboarding.schedule.weekdays.${key}`;
+        const localizedLabel = t.has(dayKey) ? t(dayKey) : label;
+        return (
+          <DayRow
+            key={key}
+            day={key}
+            label={localizedLabel}
+            state={week[key] || { enabled: false, ranges: [] }}
+            options={options}
+            depth={WEEKDAYS.length - i}
+            onChange={(next) => setDay(key, next)}
+          />
+        );
+      })}
     </div>
   );
 }

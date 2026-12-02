@@ -1,4 +1,7 @@
+"use client";
+
 import { Award, ChevronRight, Flame, Shield, Target, Trophy, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -10,7 +13,11 @@ interface ProfileAchievementsCardProps {
   totalAvailable?: number;
 }
 
-function renderBadgeVisual(badge: BadgeItemVM, index: number) {
+function renderBadgeVisual(
+  badge: BadgeItemVM,
+  index: number,
+  formatLevel: (level: number) => string,
+) {
   if (badge.iconUrl) {
     return (
       <div className="relative h-16 w-16 min-w-16 shrink-0 rounded-2xl overflow-hidden shadow-xs border border-neutral-100 flex items-center justify-center bg-neutral-50">
@@ -31,12 +38,12 @@ function renderBadgeVisual(badge: BadgeItemVM, index: number) {
 
   let bg = "bg-emerald-500";
   let icon = <Target className="h-7 w-7 text-white mt-0.5" />;
-  let level = "LEVEL 1";
+  let levelNum = 1;
 
   if (code.includes("STREAK") || cat.includes("STREAK") || index === 0) {
     bg = "bg-red-500";
     icon = <Flame className="h-7 w-7 text-amber-300 fill-amber-300 mt-0.5" />;
-    level = "LEVEL 5";
+    levelNum = 5;
   } else if (
     code.includes("XP") ||
     code.includes("LEVEL") ||
@@ -45,7 +52,7 @@ function renderBadgeVisual(badge: BadgeItemVM, index: number) {
   ) {
     bg = "bg-emerald-500";
     icon = <Zap className="h-7 w-7 text-white mt-0.5 fill-white" />;
-    level = "LEVEL 7";
+    levelNum = 7;
   } else if (
     code.includes("LEAGUE") ||
     code.includes("LEADERBOARD") ||
@@ -54,11 +61,11 @@ function renderBadgeVisual(badge: BadgeItemVM, index: number) {
   ) {
     bg = "bg-purple-500";
     icon = <Shield className="h-7 w-7 text-amber-300 fill-amber-300 mt-0.5" />;
-    level = "LEVEL 7";
+    levelNum = 7;
   } else if (code.includes("WORKOUT") || cat.includes("WORKOUT")) {
     bg = "bg-emerald-500";
     icon = <Trophy className="h-7 w-7 text-amber-200 fill-amber-200 mt-0.5" />;
-    level = "LEVEL 4";
+    levelNum = 4;
   }
 
   return (
@@ -66,23 +73,39 @@ function renderBadgeVisual(badge: BadgeItemVM, index: number) {
       className={`relative h-16 w-16 min-w-16 shrink-0 rounded-2xl ${bg} flex flex-col items-center justify-between p-2 shadow-xs`}
     >
       {icon}
-      <span className="text-[10px] font-black text-white uppercase tracking-wider">{level}</span>
+      <span className="text-[10px] font-black text-white uppercase tracking-wider">
+        {formatLevel(levelNum)}
+      </span>
     </div>
   );
 }
 
 export function ProfileAchievementsCard({ badges }: ProfileAchievementsCardProps) {
+  const tRoot = useTranslations();
+  const tr = (key: string, fallback: string, values?: Record<string, string | number>) => {
+    const fullKey = `profile.achievements.${key}`;
+    return tRoot.has(fullKey) ? tRoot(fullKey, values) : fallback;
+  };
+  const formatLevel = (level: number) => tr("level", `LEVEL ${level}`, { level });
+
   return (
     <div className="w-full">
-      <h2 className="text-[20px] font-extrabold text-neutral-800 mb-3 px-1">Achievements</h2>
+      <h2 className="text-[20px] font-extrabold text-neutral-800 mb-3 px-1">
+        {tr("title", "Achievements")}
+      </h2>
 
       <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-100 overflow-hidden">
         {badges.length === 0 ? (
           <div className="py-8 px-4 text-center">
             <Award className="mx-auto h-10 w-10 text-neutral-300 mb-2" />
-            <p className="text-[14px] font-semibold text-neutral-700">No achievements yet</p>
+            <p className="text-[14px] font-semibold text-neutral-700">
+              {tr("emptyTitle", "No achievements yet")}
+            </p>
             <p className="text-[12px] text-neutral-400 mt-0.5">
-              Train consistently and keep your streak alive to unlock badges.
+              {tr(
+                "emptyCardSubtitle",
+                "Train consistently and keep your streak alive to unlock badges.",
+              )}
             </p>
           </div>
         ) : (
@@ -93,7 +116,7 @@ export function ProfileAchievementsCard({ badges }: ProfileAchievementsCardProps
 
             return (
               <div key={badge.badgeCode} className="flex items-center gap-4 p-4">
-                {renderBadgeVisual(badge, idx)}
+                {renderBadgeVisual(badge, idx, formatLevel)}
 
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between gap-2">
@@ -126,7 +149,9 @@ export function ProfileAchievementsCard({ badges }: ProfileAchievementsCardProps
           href="/profile/badges"
           className="flex items-center justify-between px-5 py-4 text-left font-bold text-neutral-800 hover:bg-neutral-50 transition-colors group cursor-pointer"
         >
-          <span className="text-[15px] group-hover:text-neutral-900">View all</span>
+          <span className="text-[15px] group-hover:text-neutral-900">
+            {tr("viewAll", "View all")}
+          </span>
           <ChevronRight className="h-5 w-5 text-neutral-400 group-hover:text-neutral-600 stroke-[2.5]" />
         </Link>
       </div>

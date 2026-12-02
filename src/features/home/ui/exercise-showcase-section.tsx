@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Camera, Clock, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -30,6 +31,8 @@ function cleanLabel(val?: string, fallback: string = ""): string {
 }
 
 export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionProps) {
+  const t = useTranslations("home.exercises");
+
   if (!exercises || exercises.length === 0) {
     return null;
   }
@@ -37,21 +40,21 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
   return (
     <section className="content-section exercise-showcase-section">
       <div className="content-section__header exercise-showcase-header">
-        <h2>Featured Workouts</h2>
+        <h2>{t("title")}</h2>
         <Link
-          aria-label="See all exercises"
+          aria-label={t("seeAllAria")}
           className="exercise-showcase-link"
           href="/search"
           transitionTypes={NAV_FORWARD}
         >
-          <span>See all</span>
+          <span>{t("seeAll")}</span>
           <ArrowRight aria-hidden="true" size={14} />
         </Link>
       </div>
 
       <div className="exercise-card-grid">
         {exercises.map((ex) => {
-          const groupLabel = cleanLabel(ex.muscleGroup, "FULL BODY");
+          const groupLabel = cleanLabel(ex.muscleGroup, t("fullBody"));
           const equipmentLabel = cleanLabel(ex.equipment, "");
 
           return (
@@ -72,7 +75,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
 
                 <div className="exercise-showcase-card__duration">
                   <Clock size={11} />
-                  <span>{ex.durationMins}m</span>
+                  <span>{t("durationMins", { mins: ex.durationMins })}</span>
                 </div>
               </div>
 
@@ -82,7 +85,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
                   {ex.hasAiSupported ? (
                     <span
                       className="exercise-showcase-card__ai-badge"
-                      aria-label="AI form tracking"
+                      aria-label={t("aiTrackingAria")}
                     >
                       <Camera size={11} strokeWidth={2} />
                       AI
@@ -113,7 +116,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
                     }
                   >
                     <Play fill="currentColor" size={12} />
-                    <span>Start Exercise</span>
+                    <span>{t("startExercise")}</span>
                   </a>
                 </div>
               </div>

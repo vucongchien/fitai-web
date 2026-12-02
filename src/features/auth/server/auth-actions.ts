@@ -14,6 +14,7 @@ import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
 import { getAccessToken, isAdminRole, parseJWTRole } from "@/shared/auth/session";
+import { syncLocaleOnLogin } from "@/shared/i18n/actions";
 
 export type AuthActionResult<T = void> =
   | { success: true; data: T }
@@ -57,6 +58,7 @@ async function persistSessionCookies(accessToken: string, refreshToken: string, 
     userId,
     createAuthCookieOptions({ maxAge: REFRESH_TOKEN_MAX_AGE }),
   );
+  await syncLocaleOnLogin(accessToken);
 }
 
 export async function sendOtpAction(

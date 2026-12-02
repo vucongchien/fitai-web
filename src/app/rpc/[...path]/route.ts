@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { isAllowedRpcPath } from "@/shared/api/bff/allowed-services";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
+import { LOCALE_COOKIE_NAME, LOCALE_METADATA, resolveLocale } from "@/shared/i18n/config";
 import { recordServerError } from "@/shared/observability/tracer";
 
 const forwardedRequestHeaders = [
@@ -67,6 +68,12 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
   const cookieStore = await cookies();
   let accessToken = cookieStore.get("fitai_access_token")?.value;
   const refreshToken = cookieStore.get("fitai_refresh_token")?.value;
+  const resolvedLocale = resolveLocale(
+    cookieStore.get(LOCALE_COOKIE_NAME)?.value,
+    request.headers.get("accept-language"),
+  );
+  requestHeaders.set("accept-language", LOCALE_METADATA[resolvedLocale].bcp47);
+  requestHeaders.set("x-locale", resolvedLocale);
   requestHeaders.set("x-fitai-request-id", crypto.randomUUID());
 
   try {

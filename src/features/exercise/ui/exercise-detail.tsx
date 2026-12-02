@@ -1,9 +1,13 @@
 import { ArrowLeft, ArrowRight, Camera, Dumbbell, Play, Video } from "lucide-react";
+import { createTranslator } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
+import type enWorkout from "@/../messages/en/workout.json";
 import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
+import { loadNamespaceMessages } from "@/shared/i18n/load-messages";
+import { getRequestLocale, getTaxonomyTranslator } from "@/shared/i18n/server";
 import {
   categoryLabel,
   equipmentLabel,
@@ -42,21 +46,34 @@ function formatYouTubeEmbedUrl(url: string): string | null {
   return null;
 }
 
-export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
+export async function ExerciseDetail({ exercise }: ExerciseDetailProps) {
+  const locale = await getRequestLocale();
+  const [messages, tTaxonomy] = await Promise.all([
+    loadNamespaceMessages(locale, ["workout"]),
+    getTaxonomyTranslator(locale),
+  ]);
+  const t = createTranslator({
+    locale,
+    messages: messages as { workout: typeof enWorkout },
+    namespace: "workout",
+  });
+
   const frames = exercise.images.slice(0, MAX_FRAMES);
-  const secondaryMuscles = exercise.secondaryMuscles.map(muscleGroupLabel).filter(Boolean);
+  const secondaryMuscles = exercise.secondaryMuscles
+    .map((m) => muscleGroupLabel(m, tTaxonomy))
+    .filter(Boolean);
   const instructionSteps = exercise.instructions.map((step) => step.trim()).filter(Boolean);
   const videoMediaUrl = exercise.videoUrl;
   const youtubeEmbed = videoMediaUrl ? formatYouTubeEmbedUrl(videoMediaUrl) : null;
-  const force = forceLabel(exercise.force);
-  const mechanic = mechanicLabel(exercise.mechanic);
+  const force = forceLabel(exercise.force, tTaxonomy);
+  const mechanic = mechanicLabel(exercise.mechanic, tTaxonomy);
   const startAdhocUrl = `/workouts/adhoc?exerciseId=${encodeURIComponent(exercise.id)}&name=${encodeURIComponent(exercise.name)}&prescription=3%20%C3%97%2010%20reps`;
 
   return (
     <div className="focused-page detail-page">
       <header className="focused-header">
         <Link
-          aria-label="Back to search"
+          aria-label={t("exerciseDetail.backToSearchAria")}
           className="focused-header__back"
           href="/search"
           transitionTypes={NAV_BACK}
@@ -74,7 +91,13 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
               {frames.map((src, idx) => (
                 <div className="detail-thumb__frame" key={src}>
                   <Image
-                    alt={`${exercise.name} – ${idx === 0 ? "start" : "end"} position`}
+                    alt={t("exerciseDetail.frameAlt", {
+                      name: exercise.name,
+                      position:
+                        idx === 0
+                          ? t("exerciseDetail.startPosition")
+                          : t("exerciseDetail.endPosition"),
+                    })}
                     className="detail-thumb__img"
                     fill
                     priority={idx === 0}
@@ -97,7 +120,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
           {exercise.hasAiSupported ? (
             <span className="ex-card__ai detail-thumb__ai">
               <Camera size={12} strokeWidth={2} />
-              AI Form Tracking Active
+              {t("exerciseDetail.aiFormTrackingActive")}
             </span>
           ) : null}
         </div>
@@ -108,7 +131,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
 
           {instructionSteps.length > 0 ? (
             <div className="detail-instructions">
-              <h3>Execution Instructions</h3>
+              <h3>{t("exerciseDetail.executionInstructions")}</h3>
               <ol className="detail-steps-list">
                 {instructionSteps.map((step, idx) => (
                   <li className="detail-step-item" key={idx}>
@@ -120,63 +143,64 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
             </div>
           ) : (
             <p className="detail-body detail-body--muted">
-              Maintain proper posture and perform controlled reps focusing on full muscle range of
-              motion.
+              {t("exerciseDetail.defaultInstruction")}
             </p>
           )}
         </section>
 
         <dl className="detail-facts">
           <div>
-            <dt>Target Muscle</dt>
+            <dt>{t("exerciseDetail.targetMuscle")}</dt>
             <dd>{muscleGroupLabel(exercise.primaryMuscle)}</dd>
           </div>
 
           {secondaryMuscles.length > 0 ? (
             <div>
-              <dt>Secondary Muscles</dt>
+              <dt>{t("exerciseDetail.secondaryMuscles")}</dt>
               <dd>{secondaryMuscles.join(", ")}</dd>
             </div>
           ) : null}
 
           <div>
-            <dt>Equipment</dt>
+            <dt>{t("exerciseDetail.equipment")}</dt>
             <dd>{equipmentLabel(exercise.equipment)}</dd>
           </div>
 
           <div>
-            <dt>Category</dt>
+            <dt>{t("exerciseDetail.category")}</dt>
             <dd>{categoryLabel(exercise.category)}</dd>
           </div>
 
           <div>
-            <dt>Level</dt>
+            <dt>{t("exerciseDetail.level")}</dt>
             <dd>{levelLabel(exercise.level)}</dd>
           </div>
 
           {force ? (
             <div>
-              <dt>Force</dt>
+              <dt>{t("exerciseDetail.force")}</dt>
               <dd>{force}</dd>
             </div>
           ) : null}
 
           {mechanic ? (
             <div>
-              <dt>Mechanic</dt>
+              <dt>{t("exerciseDetail.mechanic")}</dt>
               <dd>{mechanic}</dd>
             </div>
           ) : null}
 
           <div>
-            <dt>Rest Per Set</dt>
-            <dd>{exercise.defaultRestSeconds}s</dd>
+            <dt>{t("exerciseDetail.restPerSet")}</dt>
+            <dd>
+              {t("exerciseDetail.restSecondsValue", { seconds: exercise.defaultRestSeconds })}
+            </dd>
           </div>
         </dl>
 
         {videoMediaUrl ? (
           <section className="detail-section">
-            <h2>Demonstration Video</h2>
+            <h2>{t("exerciseDetail.demonstrationVideo")}</h2>
             <div className="detail-video-wrapper">
               {youtubeEmbed ? (
                 <iframe
@@ -184,12 +208,12 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
                   allowFullScreen
                   className="detail-video-iframe"
                   src={youtubeEmbed}
-                  title={`${exercise.name} video demonstration`}
+                  title={t("exerciseDetail.videoTitle", { name: exercise.name })}
                 />
               ) : (
                 <video controls src={videoMediaUrl} poster={frames[0]}>
                   <track kind="captions" />
-                  Your browser does not support HTML5 video playback.
+                  {t("exerciseDetail.videoUnsupported")}
                 </video>
               )}
             </div>
@@ -200,7 +224,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
       <footer className="detail-action">
         <a className="primary-button full-width-btn" href={startAdhocUrl}>
           <Play fill="currentColor" size={16} />
-          <span>Start Workout With This Exercise</span>
+          <span>{t("exerciseDetail.startWorkoutCta")}</span>
           <ArrowRight aria-hidden="true" size={16} />
         </a>
       </footer>

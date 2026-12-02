@@ -1,9 +1,23 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { PublicProfileVM } from "@/features/social/model/social.types";
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { toast } from "@/shared/ui/toast";
+
+import enCommon from "../../../messages/en/common.json";
+import enSocial from "../../../messages/en/social.json";
+
+const EN_MESSAGES = { common: enCommon, social: enSocial };
+
+function renderProfileView() {
+  return render(
+    <NextIntlClientProvider locale="en" messages={EN_MESSAGES}>
+      <PublicProfileView profile={sampleProfile} currentUserId="user-123" />
+    </NextIntlClientProvider>,
+  );
+}
 
 vi.mock("@/shared/ui/toast", () => ({
   toast: {
@@ -65,7 +79,7 @@ describe("PublicProfileView share profile", () => {
       writable: true,
     });
 
-    render(<PublicProfileView profile={sampleProfile} currentUserId="user-123" />);
+    renderProfileView();
     fireEvent.click(screen.getByRole("button", { name: /share profile/i }));
 
     await waitFor(() =>
@@ -90,7 +104,7 @@ describe("PublicProfileView share profile", () => {
       writable: true,
     });
 
-    render(<PublicProfileView profile={sampleProfile} currentUserId="user-123" />);
+    renderProfileView();
     fireEvent.click(screen.getByRole("button", { name: /share profile/i }));
 
     await waitFor(() =>
@@ -116,7 +130,7 @@ describe("PublicProfileView share profile", () => {
       writable: true,
     });
 
-    render(<PublicProfileView profile={sampleProfile} currentUserId="user-123" />);
+    renderProfileView();
     fireEvent.click(screen.getByRole("button", { name: /share profile/i }));
 
     await waitFor(() => expect(shareMock).toHaveBeenCalled());

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Clock, Dumbbell, Swords, UserRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import {
@@ -21,12 +22,14 @@ export function ChallengeMatchedCard({
   match,
   remainingReadySeconds,
 }: ChallengeMatchedCardProps) {
+  const t = useTranslations("challenge");
   const { me, opponent } = resolveParticipants(match, currentUserId);
   const isInProgress = match.status === "IN_PROGRESS";
   const progressRatio = Math.max(
     0,
     Math.min(100, Math.round((remainingReadySeconds / CHECKIN_WINDOW_SECONDS) * 100)),
   );
+  const myName = me?.displayName || t("matched.you");
 
   return (
     <section
@@ -37,13 +40,13 @@ export function ChallengeMatchedCard({
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action-soft)] px-3 py-1 text-xs font-bold tracking-wider text-[var(--color-action)] uppercase">
           <Swords aria-hidden="true" size={13} />
-          {isInProgress ? "Match In Progress" : "Opponent Matched"}
+          {isInProgress ? t("matched.matchInProgress") : t("matched.opponentMatched")}
         </span>
 
         {!isInProgress ? (
           <div className="inline-flex items-center gap-1.5 rounded-full bg-neutral-50 px-3 py-1 text-xs font-bold text-[var(--color-text)] border border-neutral-100">
             <Clock aria-hidden="true" className="text-[var(--color-action)]" size={13} />
-            <span>Check-in:</span>
+            <span>{t("matched.checkinLabel")}</span>
             <span
               className="text-sm font-extrabold text-[var(--color-action)] tabular-nums"
               data-testid="checkin-countdown"
@@ -53,7 +56,7 @@ export function ChallengeMatchedCard({
           </div>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action-soft)] px-3 py-1 text-xs font-bold text-[var(--color-action)]">
-            Live Arena Open
+            {t("matched.liveArenaOpen")}
           </span>
         )}
       </div>
@@ -66,7 +69,7 @@ export function ChallengeMatchedCard({
           </div>
           <div className="min-w-0">
             <p className="text-[10px] sm:text-[11px] font-bold tracking-wider text-[var(--color-text-muted)] uppercase">
-              Assigned Challenge
+              {t("matched.assignedChallenge")}
             </p>
             <h3 className="truncate text-base sm:text-lg font-bold text-[var(--color-text)]">
               {match.exerciseName}
@@ -74,7 +77,7 @@ export function ChallengeMatchedCard({
           </div>
         </div>
         <span className="shrink-0 rounded-full border border-neutral-200 bg-white px-2.5 py-1 text-[11px] sm:text-xs font-bold text-[var(--color-action)]">
-          {match.challengeType === "DURATION" ? "Endurance Hold" : "Max Reps"}
+          {match.challengeType === "DURATION" ? t("matched.enduranceHold") : t("matched.maxReps")}
         </span>
       </div>
 
@@ -82,13 +85,13 @@ export function ChallengeMatchedCard({
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
         <div className="flex flex-col items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-action-soft)]/50 p-3 sm:p-4 text-center">
           <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[var(--color-action)] text-xs sm:text-sm font-bold text-white shadow-xs">
-            {(me?.displayName || "You").slice(0, 2).toUpperCase()}
+            {myName.slice(0, 2).toUpperCase()}
           </div>
           <p className="mt-2 truncate max-w-full text-xs sm:text-sm font-bold text-[var(--color-action)]">
-            {me?.displayName || "You"}
+            {myName}
           </p>
           <span className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-neutral-500">
-            Challenger
+            {t("matched.challenger")}
           </span>
         </div>
 
@@ -101,10 +104,10 @@ export function ChallengeMatchedCard({
             )}
           </div>
           <p className="mt-2 truncate max-w-full text-xs sm:text-sm font-bold text-[var(--color-text)]">
-            {opponent?.displayName || "Opponent"}
+            {opponent?.displayName || t("matched.opponent")}
           </p>
           <span className="mt-0.5 text-[10px] sm:text-[11px] font-semibold text-[var(--color-text-muted)]">
-            Rival
+            {t("matched.rival")}
           </span>
         </div>
       </div>
@@ -119,7 +122,7 @@ export function ChallengeMatchedCard({
             />
           </div>
           <p className="mt-1.5 text-center text-[11px] sm:text-xs text-[var(--color-text-muted)]">
-            Enter the arena before the check-in timer expires.
+            {t("matched.checkinHint")}
           </p>
         </div>
       ) : null}
@@ -132,7 +135,7 @@ export function ChallengeMatchedCard({
           href={`/challenge/${match.matchId}`}
           transitionTypes={NAV_FORWARD}
         >
-          <span>{isInProgress ? "Resume Live Duel" : "Enter Arena"}</span>
+          <span>{isInProgress ? t("matched.resumeLiveDuel") : t("matched.enterArena")}</span>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>
       </div>

@@ -11,6 +11,7 @@ import {
   Sliders,
   X,
 } from "lucide-react";
+import { useLocale } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -19,12 +20,15 @@ import {
   fetchUserWallet,
 } from "@/features/admin/api/admin-gamification-service";
 import { AdjustCoinsSheet } from "@/features/admin/ui/adjust-coins-sheet";
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 
 interface UserWalletPanelProps {
   userId: string;
 }
 
 export function UserWalletPanel({ userId }: UserWalletPanelProps) {
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "vi-VN";
   const queryClient = useQueryClient();
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{
@@ -151,11 +155,11 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
             {wallet?.updatedAt && (
               <p className="text-[10px] text-neutral-400 pt-0.5">
                 Cập nhật:{" "}
-                {new Date(wallet.updatedAt).toLocaleTimeString("vi-VN", {
+                {new Date(wallet.updatedAt).toLocaleTimeString(bcp47, {
                   hour: "2-digit",
                   minute: "2-digit",
                 })}{" "}
-                · {new Date(wallet.updatedAt).toLocaleDateString("vi-VN")}
+                · {new Date(wallet.updatedAt).toLocaleDateString(bcp47)}
               </p>
             )}
           </div>
@@ -263,11 +267,11 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
                         )}
                       </div>
                       <p className="text-[10px] text-neutral-400 pt-0.5 font-mono">
-                        {new Date(tx.createdAt).toLocaleTimeString("vi-VN", {
+                        {new Date(tx.createdAt).toLocaleTimeString(bcp47, {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}{" "}
-                        · {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
+                        · {new Date(tx.createdAt).toLocaleDateString(bcp47)}
                       </p>
                     </div>
                   </div>

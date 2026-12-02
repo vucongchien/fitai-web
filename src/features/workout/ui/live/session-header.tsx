@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeft } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 export interface HeaderAction {
@@ -25,9 +26,16 @@ export function SessionHeader({
   onBack: () => void;
   actions: HeaderAction[];
 }) {
+  const t = useTranslations("live");
+
   return (
     <header className="live-screen__header">
-      <button aria-label="Back" className="workout-close" onClick={onBack} type="button">
+      <button
+        aria-label={t("live.header.back")}
+        className="workout-close"
+        onClick={onBack}
+        type="button"
+      >
         <ArrowLeft aria-hidden="true" size={20} />
       </button>
 

@@ -7,6 +7,7 @@ import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/ser
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { getRequestLocale, getTaxonomyTranslator } from "@/shared/i18n/server";
 
 import { adaptRoadmapPageData } from "../model/roadmap-page.mapper";
 
@@ -43,11 +44,15 @@ async function getRealRoadmapPageData(
 ): Promise<RoadmapPageData> {
   const client = createClient(CoachingService, createServerTransport(accessToken));
   try {
-    const res = await client.getActiveRoadmap({});
+    const locale = await getRequestLocale();
+    const [res, tTaxonomy] = await Promise.all([
+      client.getActiveRoadmap({}),
+      getTaxonomyTranslator(locale),
+    ]);
     if (!res.roadmap) {
       return noRoadmapData(accessToken, userId);
     }
-    return adaptRoadmapPageData(res.roadmap);
+    return adaptRoadmapPageData(res.roadmap, locale, tTaxonomy);
   } catch (error) {
     if (error instanceof ConnectError && error.code === Code.NotFound) {
       return noRoadmapData(accessToken, userId);

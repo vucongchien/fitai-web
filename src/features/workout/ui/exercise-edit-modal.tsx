@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -12,6 +13,7 @@ interface ExerciseEditModalProps {
 }
 
 export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditModalProps) {
+  const t = useTranslations("live");
   const isWeighted = exercise.weightKg !== undefined;
 
   const [sets, setSets] = useState(exercise.sets || 3);
@@ -42,28 +44,22 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
 
   return (
     <div ref={backdropRef} className="exercise-edit-modal-backdrop">
-      {/*
-        The dimmed area is a real button, not a div with onClick: it is the only
-        pointer affordance for dismissing, so it needs to be reachable and
-        operable from the keyboard too. Escape is handled above; this covers the
-        click path without a stopPropagation wrapper around the dialog.
-      */}
       <button
-        aria-label="Close editor"
+        aria-label={t("adhoc.editModal.closeScrim")}
         className="exercise-edit-modal__scrim"
         onClick={onClose}
         type="button"
       />
       <div
-        aria-label={`Configure ${exercise.name}`}
+        aria-label={t("adhoc.editModal.title", { name: exercise.name })}
         aria-modal="true"
         className="exercise-edit-modal"
         role="dialog"
       >
         <div className="exercise-edit-modal__header">
-          <h2>Configure {exercise.name}</h2>
+          <h2>{t("adhoc.editModal.title", { name: exercise.name })}</h2>
           <button
-            aria-label="Close edit modal"
+            aria-label={t("adhoc.editModal.closeAria")}
             className="exercise-edit-modal__close"
             onClick={onClose}
             type="button"
@@ -75,7 +71,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
         <div className="exercise-edit-modal__body">
           <div className={`edit-form-grid ${isWeighted ? "edit-form-grid--3col" : ""}`}>
             <label className="edit-field">
-              <span>Sets</span>
+              <span>{t("adhoc.editModal.sets")}</span>
               <input
                 className="edit-field__input"
                 max={15}
@@ -88,7 +84,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
             </label>
 
             <label className="edit-field">
-              <span>Reps</span>
+              <span>{t("adhoc.editModal.reps")}</span>
               <input
                 className="edit-field__input"
                 max={100}
@@ -102,13 +98,13 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
 
             {isWeighted && (
               <label className="edit-field">
-                <span>Weight (kg)</span>
+                <span>{t("adhoc.editModal.weightKg")}</span>
                 <input
                   className="edit-field__input"
                   min={0}
                   onChange={(e) => setWeightKg(Math.max(0, Number(e.target.value) || 0))}
                   onInvalid={(e) => e.preventDefault()}
-                  placeholder="e.g. 14"
+                  placeholder={t("adhoc.editModal.weightPlaceholder")}
                   type="number"
                   value={weightKg ?? ""}
                 />
@@ -117,18 +113,17 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
           </div>
 
           <label className="edit-field">
-            <span>Rest Period</span>
+            <span>{t("adhoc.editModal.restPeriod")}</span>
             <select
               className="edit-field__input edit-field__select"
               onChange={(e) => setRest(e.target.value)}
               value={rest}
             >
-              <option value="30 sec">30 sec</option>
-              <option value="45 sec">45 sec</option>
-              <option value="60 sec">60 sec</option>
-              <option value="75 sec">75 sec</option>
-              <option value="90 sec">90 sec</option>
-              <option value="120 sec">120 sec</option>
+              {[30, 45, 60, 75, 90, 120].map((sec) => (
+                <option key={sec} value={`${sec} sec`}>
+                  {t("adhoc.editModal.restSecondsOption", { seconds: sec })}
+                </option>
+              ))}
             </select>
           </label>
         </div>
@@ -139,14 +134,14 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t("adhoc.editModal.cancel")}
           </button>
           <button
             className="ui-button ui-button--primary ui-button--medium"
             onClick={handleSave}
             type="button"
           >
-            Save changes
+            {t("adhoc.editModal.saveChanges")}
           </button>
         </div>
       </div>

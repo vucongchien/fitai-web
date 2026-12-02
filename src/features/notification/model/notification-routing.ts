@@ -1,4 +1,5 @@
 import type { NotificationItemDTO } from "@/features/notification/server/notification-actions";
+import type { AppLocale } from "@/shared/i18n/config";
 
 export type NotificationIconType = "coach" | "pr" | "plan";
 
@@ -72,29 +73,33 @@ export function mergeUniqueNotifications<T extends { id: string }>(
   return merged;
 }
 
-export function formatNotificationRelativeTime(isoString: string): string {
+export function formatNotificationRelativeTime(
+  isoString: string,
+  locale: AppLocale = "en",
+): string {
   try {
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) {
       return isoString;
     }
 
+    const isVi = locale === "vi";
     const diffMs = Date.now() - date.getTime();
     if (diffMs < 0) {
-      return "Just now";
+      return isVi ? "Vừa xong" : "Just now";
     }
 
     const diffMins = Math.floor(diffMs / 60_000);
     const diffHours = Math.floor(diffMs / 3_600_000);
     const diffDays = Math.floor(diffMs / 86_400_000);
 
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffMins < 1) return isVi ? "Vừa xong" : "Just now";
+    if (diffMins < 60) return isVi ? `${diffMins} phút trước` : `${diffMins}m ago`;
+    if (diffHours < 24) return isVi ? `${diffHours} giờ trước` : `${diffHours}h ago`;
+    if (diffDays === 1) return isVi ? "Hôm qua" : "Yesterday";
+    if (diffDays < 7) return isVi ? `${diffDays} ngày trước` : `${diffDays}d ago`;
 
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return date.toLocaleDateString(isVi ? "vi-VN" : "en-US", { month: "short", day: "numeric" });
   } catch {
     return isoString;
   }
@@ -132,13 +137,14 @@ export function getNotificationIconType(
 
 export function mapNotificationDtoToViewModel(
   item: NotificationItemDTO,
+  locale: AppLocale = "en",
 ): NotificationItemViewModel {
   return {
     id: item.id,
     icon: getNotificationIconType(item.title, item.data),
     title: item.title,
     body: item.body,
-    time: formatNotificationRelativeTime(item.createdAt),
+    time: formatNotificationRelativeTime(item.createdAt, locale),
     read: item.isRead,
     data: item.data,
   };

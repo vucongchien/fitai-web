@@ -5,6 +5,7 @@ import { createClient } from "@connectrpc/connect";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import { getRequestLocale } from "@/shared/i18n/server";
 
 import { saveInputForFields } from "../domain/onboarding-mapper";
 import type { OnboardingFormValues } from "../domain/onboarding-schema";
@@ -23,12 +24,14 @@ export async function saveOnboardingStepAction(
   opts: { finish: boolean; timeZone: string },
 ): Promise<OnboardingSaveResult> {
   try {
-    const client = createClient(ProfileService, createServerTransport(await getAccessToken()));
+    const [accessToken, locale] = await Promise.all([getAccessToken(), getRequestLocale()]);
+    const client = createClient(ProfileService, createServerTransport(accessToken, locale));
     const res = await client.saveHealthProfile({
       ...saveInputForFields(values, fields),
       // Empty keeps the stored zone; slot times are wall clock in it.
       timezone: opts.timeZone,
       finishOnboarding: opts.finish,
+      preferredLocale: locale,
     });
     return {
       ok: true,

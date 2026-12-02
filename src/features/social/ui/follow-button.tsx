@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { followUserAction, unfollowUserAction } from "../server/social-actions";
@@ -17,6 +18,7 @@ export function FollowButton({
   className = "",
   onFollowChange,
 }: Props) {
+  const t = useTranslations("social");
   const [isFollowing, setIsFollowing] = useState(initialIsFollowing);
   const [pending, setPending] = useState(false);
 
@@ -47,7 +49,7 @@ export function FollowButton({
       type="button"
       onClick={handleToggle}
       disabled={pending}
-      aria-label={isFollowing ? "Unfollow" : "Follow"}
+      aria-label={isFollowing ? t("follow.unfollowAria") : t("follow.followAria")}
       className={[
         "h-9 rounded-xl text-sm font-semibold transition-all cursor-pointer shadow-none active:scale-98 flex items-center justify-center",
         isFollowing
@@ -57,7 +59,7 @@ export function FollowButton({
         className,
       ].join(" ")}
     >
-      {isFollowing ? "Following" : "Follow"}
+      {isFollowing ? t("follow.following") : t("follow.follow")}
     </button>
   );
 }

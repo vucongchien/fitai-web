@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import enWorkout from "@/../messages/en/workout.json";
 
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
@@ -21,11 +24,13 @@ afterEach(() => {
 
 function renderBanner(afterCancelHref = "/workouts/live/plan-b") {
   return render(
-    <ActiveSessionConflictBanner
-      sessionId="session-1"
-      continueHref="/workouts/live/plan-a"
-      afterCancelHref={afterCancelHref}
-    />,
+    <NextIntlClientProvider locale="en" messages={{ workout: enWorkout }}>
+      <ActiveSessionConflictBanner
+        sessionId="session-1"
+        continueHref="/workouts/live/plan-a"
+        afterCancelHref={afterCancelHref}
+      />
+    </NextIntlClientProvider>,
   );
 }
 

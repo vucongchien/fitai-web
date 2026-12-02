@@ -1,10 +1,24 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import type { ComponentProps } from "react";
+import { cleanup, render as rtlRender, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { ExerciseMedia } from "@/features/workout/ui/live/exercise-media";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import commonMessages from "../../messages/en/common.json";
+import liveMessages from "../../messages/en/live.json";
+
+function IntlWrapper({ children }: { children: ReactNode }) {
+  return (
+    <NextIntlClientProvider locale="en" messages={{ common: commonMessages, live: liveMessages }}>
+      {children}
+    </NextIntlClientProvider>
+  );
+}
+
+const render = (ui: ReactElement) => rtlRender(ui, { wrapper: IntlWrapper });
 
 type ExerciseMediaProps = ComponentProps<typeof ExerciseMedia>;
 /** `useReducedMotion` only ever subscribes to the "change" event. */

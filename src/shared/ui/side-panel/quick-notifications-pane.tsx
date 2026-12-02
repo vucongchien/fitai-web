@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, CheckCheck, Loader2, Sparkles, Trophy } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore, useTransition } from "react";
 
@@ -15,6 +16,7 @@ import {
   markNotificationAsReadAction,
   type NotificationItemDTO,
 } from "@/features/notification/server/notification-actions";
+import type { AppLocale } from "@/shared/i18n/config";
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
 import { useSidePanel } from "@/shared/ui/side-panel/side-panel-context";
 
@@ -106,6 +108,8 @@ class NotificationListStore {
 export const notificationListStore = new NotificationListStore();
 
 export function QuickNotificationsPane() {
+  const t = useTranslations("common");
+  const locale = useLocale() as AppLocale;
   const router = useRouter();
   const { closePanel } = useSidePanel();
   const notifications = useSyncExternalStore(
@@ -181,7 +185,9 @@ export function QuickNotificationsPane() {
       {/* Subheader with Mark all as read */}
       <div className="px-4 py-3 border-b border-neutral-100 flex items-center justify-between">
         <span className="text-xs font-medium text-neutral-500">
-          {unreadCount > 0 ? `${unreadCount} unread` : "No unread notifications"}
+          {unreadCount > 0
+            ? t("sidePanel.unreadCount", { count: unreadCount })
+            : t("sidePanel.noUnread")}
         </span>
         {unreadCount > 0 && (
           <button
@@ -191,7 +197,7 @@ export function QuickNotificationsPane() {
             type="button"
           >
             <CheckCheck size={14} />
-            Mark all as read
+            {t("sidePanel.markAllRead")}
           </button>
         )}
       </div>
@@ -250,7 +256,7 @@ export function QuickNotificationsPane() {
                       {item.body}
                     </p>
                     <span className="text-[11px] text-neutral-400 mt-1 block">
-                      {formatNotificationRelativeTime(item.createdAt)}
+                      {formatNotificationRelativeTime(item.createdAt, locale)}
                     </span>
                   </div>
                 </button>
@@ -265,7 +271,7 @@ export function QuickNotificationsPane() {
                   className="inline-flex items-center gap-1.5 rounded-lg !border !border-solid !border-neutral-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 cursor-pointer"
                 >
                   {isLoadingMore && <Loader2 className="animate-spin" size={14} />}
-                  {isLoadingMore ? "Loading..." : "Load more"}
+                  {isLoadingMore ? t("actions.loading") : t("actions.loadMore")}
                 </button>
               </div>
             )}
@@ -273,8 +279,8 @@ export function QuickNotificationsPane() {
         ) : (
           <div className="flex flex-col items-center justify-center py-16 text-center text-neutral-400">
             <Bell className="text-neutral-300 mb-2" size={32} />
-            <p className="text-sm font-medium text-neutral-700">All caught up</p>
-            <p className="text-xs text-neutral-400 mt-1">You have no new notifications</p>
+            <p className="text-sm font-medium text-neutral-700">{t("sidePanel.allCaughtUp")}</p>
+            <p className="text-xs text-neutral-400 mt-1">{t("sidePanel.noNewNotifications")}</p>
           </div>
         )}
       </div>

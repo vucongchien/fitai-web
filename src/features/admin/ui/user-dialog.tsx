@@ -14,12 +14,14 @@ import {
   UserCheck,
   X,
 } from "lucide-react";
+import { useLocale } from "next-intl";
 import { useState } from "react";
 
 import type { AdminUser } from "@/features/admin/domain/admin-types";
 import { USER_ROLE_LABEL, USER_STATUS_LABEL } from "@/features/admin/domain/admin-types";
 import { UserAvatar } from "@/features/admin/ui/user-avatar";
 import { UserWalletPanel } from "@/features/admin/ui/user-wallet-panel";
+import { type AppLocale, LOCALE_METADATA } from "@/shared/i18n/config";
 import { useScrollLock } from "@/shared/lib/use-scroll-lock";
 import { Button } from "@/shared/ui/button";
 
@@ -31,6 +33,8 @@ export interface UserDialogProps {
 }
 
 export function UserDialog({ isOpen, user, onClose, onToggleStatus }: UserDialogProps) {
+  const locale = useLocale() as AppLocale;
+  const bcp47 = LOCALE_METADATA[locale]?.bcp47 ?? "vi-VN";
   useScrollLock(isOpen && Boolean(user));
   const [activeTab, setActiveTab] = useState<"account" | "wallet">("account");
   const [isToggling, setIsToggling] = useState(false);
@@ -235,7 +239,7 @@ export function UserDialog({ isOpen, user, onClose, onToggleStatus }: UserDialog
                       Ngày khởi tạo
                     </span>
                     <span className="font-semibold text-neutral-800 font-mono">
-                      {new Date(user.createdAt).toLocaleDateString("vi-VN", {
+                      {new Date(user.createdAt).toLocaleDateString(bcp47, {
                         year: "numeric",
                         month: "2-digit",
                         day: "2-digit",

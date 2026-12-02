@@ -11,7 +11,12 @@ import {
   SessionPlanStatus,
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import type { GetInjuryHistoryResponse } from "@/shared/api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
-import { muscleGroupCodeLabel, parseMuscleGroupCode } from "@/shared/lib/taxonomy";
+import type { AppLocale } from "@/shared/i18n/config";
+import {
+  muscleGroupCodeLabel,
+  parseMuscleGroupCode,
+  type TaxonomyTranslator,
+} from "@/shared/lib/taxonomy";
 
 import type {
   ContextItem,
@@ -26,16 +31,20 @@ import type {
   WeekSummary,
 } from "./roadmap-page.types";
 
-export function formatDate(dateProto?: { day: number; month: number; year: number }): {
+export function formatDate(
+  dateProto?: { day: number; month: number; year: number },
+  locale: AppLocale = "en",
+): {
   dayStr: string;
   dateStr: string;
 } {
   if (!dateProto || !dateProto.year) {
-    return { dayStr: "Mon", dateStr: "" };
+    return { dayStr: locale === "vi" ? "T2" : "Mon", dateStr: "" };
   }
+  const intlLocale = locale === "vi" ? "vi-VN" : "en-US";
   const date = new Date(dateProto.year, dateProto.month - 1, dateProto.day);
-  const dayStr = date.toLocaleDateString("en-US", { weekday: "short" });
-  const dateStr = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const dayStr = date.toLocaleDateString(intlLocale, { weekday: "short" });
+  const dateStr = date.toLocaleDateString(intlLocale, { month: "short", day: "numeric" });
   return { dayStr, dateStr };
 }
 
@@ -119,31 +128,39 @@ export function mapSessionStatus(status: SessionPlanStatus, isNext: boolean): Se
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Session targets are MuscleGroup short codes (e.g. `CHEST`); other tokens are legacy labels. */
-export function formatMuscleLabel(raw: string): string {
+export function formatMuscleLabel(
+  raw: string,
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
+): string {
   const trimmed = raw.trim();
   if (!trimmed) {
     return "";
   }
   if (parseMuscleGroupCode(trimmed) !== null) {
-    return muscleGroupCodeLabel(trimmed);
+    return muscleGroupCodeLabel(trimmed, tTaxonomy);
   }
   if (trimmed.toLowerCase() === "warmup_cooldown") {
-    return "Warm-Up & Cool-Down";
+    return locale === "vi" ? "Khởi động & Giãn cơ" : "Warm-Up & Cool-Down";
   }
   if (UUID_PATTERN.test(trimmed)) {
-    return "Workout Session";
+    return locale === "vi" ? "Buổi tập" : "Workout Session";
   }
   return trimmed.replaceAll("_", " & ").replace(/([a-z])([A-Z])/g, "$1 $2");
 }
 
-function resolveTargetMuscles(rawMuscles: string[] | undefined): string[] {
+function resolveTargetMuscles(
+  rawMuscles: string[] | undefined,
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
+): string[] {
   if (!rawMuscles || rawMuscles.length === 0) {
     return [];
   }
   const seen = new Set<string>();
   const resolved: string[] = [];
   for (const raw of rawMuscles) {
-    const label = formatMuscleLabel(raw);
+    const label = formatMuscleLabel(raw, locale, tTaxonomy);
     if (label && !seen.has(label)) {
       seen.add(label);
       resolved.push(label);
@@ -176,7 +193,12 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
   ];
 }
 
-export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
+export function adaptRoadmapPageData(
+  roadmapRes: Roadmap,
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
+): RoadmapPageData {
+  const isVi = locale === "vi";
   const weekPlans = roadmapRes.weekPlans || [];
 
   // Xác định trạng thái của từng tuần và tìm tuần active
@@ -241,14 +263,14 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
     }
 
     for (const dp of activeWeekPlan.dayPlans) {
-      const { dayStr, dateStr } = formatDate(dp.scheduledDate as any);
+      const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
       if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
         currentWeekSessions.push({
           id: dp.dayPlanId || `rest-${dayStr}-${dateStr}`,
           day: dayStr,
           date: dateStr,
-          title: "Recovery Day",
-          time: "All day",
+          title: isVi ? "Ngày phục hồi" : "Recovery Day",
+          time: isVi ? "Cả ngày" : "All day",
           duration: 20,
           targetRpe: activeWeekPlan.targetRpe || 6,
           muscles: [],
@@ -288,12 +310,20 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
             reasoning.toLowerCase().includes("recalibrat")),
         );
 
-        const muscles = resolveTargetMuscles(sp.targetMuscleGroups);
+        const muscles = resolveTargetMuscles(sp.targetMuscleGroups, locale, tTaxonomy);
         currentWeekSessions.push({
           id: sp.sessionPlanId,
           day: dayStr,
           date: dateStr,
-          title: muscles.join(", ") || (isRest ? "Recovery Day" : "Workout Session"),
+          title:
+            muscles.join(", ") ||
+            (isRest
+              ? isVi
+                ? "Ngày phục hồi"
+                : "Recovery Day"
+              : isVi
+                ? "Buổi tập"
+                : "Workout Session"),
           time: sp.slotTime || "18:30",
           duration,
           targetRpe: activeWeekPlan.targetRpe || 7,
@@ -326,7 +356,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
     },
   ];
 
-  const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks);
+  const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks, locale, tTaxonomy);
 
   return {
     activeWeek: activeWeekNumber,
@@ -343,7 +373,10 @@ function mapScheduleWeeks(
   roadmap: Roadmap,
   activeWeek: number,
   weekSummaries: WeekSummary[],
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
 ): ScheduleWeek[] {
+  const isVi = locale === "vi";
   return (roadmap.weekPlans || []).map((wp) => {
     const dateRange = formatWeekDateRange(wp.startDate as any);
 
@@ -351,14 +384,14 @@ function mapScheduleWeeks(
     if (wp.dayPlans) {
       let nextFound = false;
       for (const dp of wp.dayPlans) {
-        const { dayStr, dateStr } = formatDate(dp.scheduledDate as any);
+        const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
         if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
           sessions.push({
             id: dp.dayPlanId || `rest-${dayStr}-${dateStr}`,
             day: dayStr,
             date: dateStr,
-            title: "Recovery Day",
-            time: "All day",
+            title: isVi ? "Ngày phục hồi" : "Recovery Day",
+            time: isVi ? "Cả ngày" : "All day",
             duration: 20,
             targetRpe: wp.targetRpe || 6,
             muscles: [],
@@ -401,12 +434,20 @@ function mapScheduleWeeks(
               reasoning.toLowerCase().includes("recalibrat")),
           );
 
-          const muscles = resolveTargetMuscles(sp.targetMuscleGroups);
+          const muscles = resolveTargetMuscles(sp.targetMuscleGroups, locale, tTaxonomy);
           sessions.push({
             id: sp.sessionPlanId,
             day: dayStr,
             date: dateStr,
-            title: muscles.join(", ") || (isRest ? "Recovery Day" : "Workout Session"),
+            title:
+              muscles.join(", ") ||
+              (isRest
+                ? isVi
+                  ? "Ngày phục hồi"
+                  : "Recovery Day"
+                : isVi
+                  ? "Buổi tập"
+                  : "Workout Session"),
             time: sp.slotTime || "18:30",
             duration,
             targetRpe: wp.targetRpe || 7,
@@ -434,8 +475,12 @@ function mapScheduleWeeks(
   });
 }
 
-export function adaptSchedulePageData(roadmap: Roadmap): SchedulePageData {
-  const roadmapData = adaptRoadmapPageData(roadmap);
+export function adaptSchedulePageData(
+  roadmap: Roadmap,
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
+): SchedulePageData {
+  const roadmapData = adaptRoadmapPageData(roadmap, locale, tTaxonomy);
   return {
     activeWeek: roadmapData.activeWeek,
     weeks: roadmapData.allWeeks ?? [],
@@ -479,8 +524,11 @@ export function recoveryLine(recoverySessions: number): string {
 export function adaptSessionPlanPageData(
   sessionRes: SessionPlan,
   injuryRes: GetInjuryHistoryResponse,
+  locale: AppLocale = "en",
+  tTaxonomy?: TaxonomyTranslator,
 ): SessionPlanPageData {
-  const { dayStr, dateStr } = formatDate(sessionRes.scheduledDate as any);
+  const isVi = locale === "vi";
+  const { dayStr, dateStr } = formatDate(sessionRes.scheduledDate as any, locale);
 
   const duration =
     sessionRes.estimatedDurationMinutes && sessionRes.estimatedDurationMinutes > 0
@@ -492,8 +540,8 @@ export function adaptSessionPlanPageData(
               ...(sessionRes.prescription.mainExercises || []),
               ...(sessionRes.prescription.coolDowns || []),
             ].reduce((acc, curr) => acc + (curr.durationSeconds || 0), 0) / 60,
-          ) || 45 //Hard code: default workout duration
-        : 45; //Hard code: fallback default duration
+          ) || 45
+        : 45;
 
   const exercises = sessionRes.prescription
     ? [
@@ -504,8 +552,12 @@ export function adaptSessionPlanPageData(
         exerciseId: ex.exerciseId,
         name: ex.exerciseName,
         prescription: formatPrescriptionLine(ex),
-        rest: `${ex.restSetSec || 60} sec`, //Hard code: fallback rest set time
-        notes: ex.notes || "Maintain controlled range of motion.", //Hard code: default instructions note
+        rest: isVi ? `${ex.restSetSec || 60} giây` : `${ex.restSetSec || 60} sec`,
+        notes:
+          ex.notes ||
+          (isVi
+            ? "Duy trì biên độ chuyển động có kiểm soát."
+            : "Maintain controlled range of motion."),
       }))
     : [];
 
@@ -514,38 +566,59 @@ export function adaptSessionPlanPageData(
 
   const readinessNote = {
     variant: (hasInjury ? "warning" : "safe") as "safe" | "warning",
-    title: hasInjury ? "Injury Warning" : "Ready to train",
+    title: hasInjury
+      ? isVi
+        ? "Cảnh báo chấn thương"
+        : "Injury Warning"
+      : isVi
+        ? "Sẵn sàng tập luyện"
+        : "Ready to train",
     description: hasInjury
-      ? `Active constraints: ${activeInjuries.map(describeInjury).join(", ")}. Please proceed with caution.`
-      : "No active injury constraints affect today's exercise selection.",
+      ? isVi
+        ? `Lưu ý giới hạn hiện tại: ${activeInjuries.map(describeInjury).join(", ")}. Hãy tập cẩn thận.`
+        : `Active constraints: ${activeInjuries.map(describeInjury).join(", ")}. Please proceed with caution.`
+      : isVi
+        ? "Không có giới hạn chấn thương nào ảnh hưởng đến các bài tập hôm nay."
+        : "No active injury constraints affect today's exercise selection.",
   };
 
-  const resolvedMuscles = resolveTargetMuscles(sessionRes.targetMuscleGroups);
+  const resolvedMuscles = resolveTargetMuscles(sessionRes.targetMuscleGroups, locale, tTaxonomy);
 
   return {
     sessionPlanId: sessionRes.sessionPlanId,
-    title: resolvedMuscles.join(", ") || "Workout Session",
+    title: resolvedMuscles.join(", ") || (isVi ? "Buổi tập" : "Workout Session"),
     day: dayStr,
     date: dateStr,
     duration,
-    targetRpe: sessionRes.prescription?.mainExercises?.[0]?.targetRpe || 7, //Hard code: default RPE fallback
+    targetRpe: sessionRes.prescription?.mainExercises?.[0]?.targetRpe || 7,
     sessionDescription:
-      sessionRes.reasoning || "Personalized workout session tailored for your roadmap.", //Hard code: fallback reasoning string
+      sessionRes.reasoning ||
+      (isVi
+        ? "Buổi tập cá nhân hóa được thiết kế riêng cho lộ trình của bạn."
+        : "Personalized workout session tailored for your roadmap."),
     exercises,
     readinessNote,
     featureNotes: [
       {
         id: "camera-coaching",
         icon: "camera" as const,
-        title: "Manual logging is on",
-        description: "Camera coaching is available for supported exercises.",
+        title: isVi ? "Đang bật ghi nhận thủ công" : "Manual logging is on",
+        description: isVi
+          ? "Huấn luyện qua camera khả dụng cho các bài tập được hỗ trợ."
+          : "Camera coaching is available for supported exercises.",
       },
     ],
-    preSessionChecks: [
-      "Clear enough space to move.",
-      "Keep water within reach.",
-      "Stop if new or sharp pain appears.",
-    ],
-    startWorkoutHref: `/workouts/live/${sessionRes.sessionPlanId}`, //Hard code: URL format helper
+    preSessionChecks: isVi
+      ? [
+          "Dọn khoảng trống đủ rộng để vận động.",
+          "Chuẩn bị sẵn nước uống trong tầm tay.",
+          "Dừng lại ngay nếu thấy đau nhói hoặc đau bất thường.",
+        ]
+      : [
+          "Clear enough space to move.",
+          "Keep water within reach.",
+          "Stop if new or sharp pain appears.",
+        ],
+    startWorkoutHref: `/workouts/live/${sessionRes.sessionPlanId}`,
   };
 }

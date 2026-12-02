@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronRight, Users } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -22,6 +23,11 @@ export function ProfileFriendsCard({
   followerCount,
   followingCount,
 }: ProfileFriendsCardProps) {
+  const tRoot = useTranslations();
+  const tr = (key: string, fallback: string, values?: Record<string, string | number>) => {
+    const fullKey = `profile.friends.${key}`;
+    return tRoot.has(fullKey) ? tRoot(fullKey, values) : fallback;
+  };
   const [activeSubTab, setActiveSubTab] = useState<"following" | "followers">("following");
 
   const currentList = activeSubTab === "following" ? following : followers;
@@ -32,12 +38,12 @@ export function ProfileFriendsCard({
     <div className="w-full">
       {/* Title outside the card */}
       <div className="flex items-center justify-between mb-3 px-1">
-        <h2 className="text-[20px] font-extrabold text-neutral-800">Friends</h2>
+        <h2 className="text-[20px] font-extrabold text-neutral-800">{tr("title", "Friends")}</h2>
         <Link
           href="/community"
           className="text-[13px] font-bold text-sky-500 hover:text-sky-600 uppercase tracking-wide cursor-pointer transition-colors"
         >
-          ADD FRIENDS
+          {tr("addFriends", "ADD FRIENDS")}
         </Link>
       </div>
 
@@ -50,14 +56,14 @@ export function ProfileFriendsCard({
             onClick={() => setActiveSubTab("following")}
             uppercase
           >
-            FOLLOWING
+            {tr("following", "FOLLOWING")}
           </TabButton>
           <TabButton
             active={activeSubTab === "followers"}
             onClick={() => setActiveSubTab("followers")}
             uppercase
           >
-            FOLLOWERS
+            {tr("followers", "FOLLOWERS")}
           </TabButton>
         </div>
 
@@ -66,10 +72,15 @@ export function ProfileFriendsCard({
           <div className="py-8 px-4 text-center">
             <Users className="mx-auto h-9 w-9 text-neutral-300 mb-2" />
             <p className="text-[14px] font-semibold text-neutral-600">
-              {activeSubTab === "following" ? "Not following anyone yet" : "No followers yet"}
+              {activeSubTab === "following"
+                ? tr("emptyFollowing", "Not following anyone yet")
+                : tr("emptyFollowers", "No followers yet")}
             </p>
             <p className="text-[12px] text-neutral-400 mt-0.5">
-              Connect and share your workout progress with the FITAI community.
+              {tr(
+                "emptyCardSubtitle",
+                "Connect and share your workout progress with the FITAI community.",
+              )}
             </p>
           </div>
         ) : (
@@ -101,7 +112,9 @@ export function ProfileFriendsCard({
                         {user.fullName}
                       </div>
                       <div className="text-[13px] font-medium text-neutral-400 mt-0.5">
-                        {user.xp ? `${user.xp.toLocaleString()} XP` : `Level ${user.level || 1}`}
+                        {user.xp
+                          ? `${user.xp.toLocaleString()} XP`
+                          : tr("level", `Level ${user.level || 1}`, { level: user.level || 1 })}
                       </div>
                     </div>
                   </div>
@@ -119,7 +132,7 @@ export function ProfileFriendsCard({
             className="flex items-center justify-between px-5 py-4 text-left font-bold text-neutral-800 hover:bg-neutral-50 transition-colors group cursor-pointer border-t border-neutral-100"
           >
             <span className="text-[15px] group-hover:text-neutral-900">
-              View {remainingCount} more
+              {tr("viewMore", `View ${remainingCount} more`, { count: remainingCount })}
             </span>
             <ChevronRight className="h-5 w-5 text-neutral-400 group-hover:text-neutral-600 stroke-[2.5]" />
           </Link>

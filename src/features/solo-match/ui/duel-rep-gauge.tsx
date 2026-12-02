@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { computeSoloRepProgressPercent } from "@/features/solo-match/domain/match-state";
 import type { SoloChallengeType } from "@/features/solo-match/model/solo-match.types";
 
@@ -20,6 +22,7 @@ export function DuelRepGauge({
   lastRepConfirmedAtMs = 0,
   myFormScore,
 }: DuelRepGaugeProps) {
+  const t = useTranslations("challenge");
   const percent = computeSoloRepProgressPercent({
     challengeType,
     currentAngle,
@@ -37,11 +40,14 @@ export function DuelRepGauge({
         ? "bg-[var(--color-action)]"
         : "bg-sky-400";
 
-  const label = challengeType === "DURATION" ? "FORM" : "REP";
+  const ariaLabel =
+    challengeType === "DURATION"
+      ? t("arena.repGaugeFormAria", { percent })
+      : t("arena.repGaugeRepAria", { percent });
 
   return (
     <div
-      aria-label={`${label} progress ${percent}%`}
+      aria-label={ariaLabel}
       className="pointer-events-none absolute right-2.5 sm:right-3.5 top-14 bottom-16 z-20 flex flex-col items-center justify-center"
       data-mode={challengeType}
       data-percent={percent}

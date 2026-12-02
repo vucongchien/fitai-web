@@ -1,0 +1,159 @@
+{
+  "page": {
+    "tagline": "Bạn luôn có thể chỉnh sửa sau",
+    "loading": "Đang tải câu trả lời của bạn"
+  },
+  "progress": {
+    "stepOf": "Bước {current} / {total}",
+    "finishLater": "Hoàn tất sau",
+    "stepsComplete": "Hoàn thành {current} trên {total} bước"
+  },
+  "errors": {
+    "saveFailed": "Không thể lưu câu trả lời. Hãy kiểm tra kết nối và thử lại."
+  },
+  "steps": {
+    "goals": {
+      "title": "Chọn mục tiêu chính",
+      "heading": "Mục tiêu tập luyện chính của bạn là gì?",
+      "subtitle": "Chọn một hoặc nhiều mục tiêu. Huấn luyện viên AI sẽ tối ưu khối lượng tập phù hợp.",
+      "options": {
+        "build-muscle": {
+          "label": "Tăng cơ",
+          "description": "Tập trung vào phát triển cơ bắp và tăng tải lũy tiến."
+        },
+        "fat-loss": {
+          "label": "Giảm mỡ",
+          "description": "Tập trung đốt năng lượng, tăng cường trao đổi chất và vóc dáng săn chắc."
+        },
+        "strength": {
+          "label": "Tăng sức mạnh",
+          "description": "Tập trung vào lực phát tối đa, thích nghi thần kinh cơ và các bài phức hợp nặng."
+        },
+        "endurance": {
+          "label": "Tăng sức bền",
+          "description": "Tập trung vào thể lực, sức bền tim mạch và khả năng duy trì cường độ cao."
+        }
+      }
+    },
+    "training": {
+      "title": "Cân nặng & kinh nghiệm",
+      "heading": "Cân nặng hiện tại và kinh nghiệm tập.",
+      "subtitle": "Huấn luyện viên dùng thông tin này để chọn mức tải khởi đầu an toàn.",
+      "weightLabel": "Cân nặng hiện tại",
+      "weightPlaceholder": "VD: 65",
+      "experienceLegend": "Trình độ tập luyện",
+      "experience": {
+        "beginner": "Mới bắt đầu",
+        "intermediate": "Trung cấp",
+        "advanced": "Nâng cao"
+      }
+    },
+    "body": {
+      "title": "Chỉ số cơ thể cho thực đơn",
+      "heading": "Một vài chỉ số cho thực đơn hằng ngày.",
+      "subtitle": "Năng lượng được tính từ các chỉ số này. Bạn có thể bỏ trống để bổ sung sau.",
+      "heightLabel": "Chiều cao",
+      "heightPlaceholder": "VD: 170",
+      "targetWeightLabel": "Cân nặng mục tiêu",
+      "targetWeightPlaceholder": "VD: 62",
+      "bodyFatLabel": "Tỷ lệ mỡ (%)",
+      "bodyFatPlaceholder": "VD: 18.5",
+      "dobLabel": "Ngày sinh (14-90 tuổi)",
+      "bmiLabel": "Chỉ số khối cơ thể (BMI) ước tính",
+      "genderLegend": "Giới tính",
+      "gender": {
+        "female": "Nữ",
+        "male": "Nam"
+      }
+    },
+    "week": {
+      "title": "Sắp xếp lịch tuần",
+      "heading": "Sắp xếp lịch tập hằng tuần của bạn.",
+      "subtitle": "Chọn khung giờ tập luyện. Các ngày không chọn sẽ là ngày nghỉ."
+    },
+    "setup": {
+      "title": "Chọn dụng cụ tập luyện",
+      "heading": "Xây dựng lịch tập theo dụng cụ bạn có.",
+      "subtitle": "Lộ trình sẽ chỉ gợi ý các bài tập phù hợp với dụng cụ bạn sở hữu.",
+      "equipmentLegend": "Dụng cụ sẵn có",
+      "focusLegend": "Nhóm cơ ưu tiên (Tùy chọn)"
+    },
+    "safety": {
+      "title": "Thêm lưu ý an toàn",
+      "heading": "Hiện tại có điều gì hạn chế vận động không?",
+      "subtitle": "FITAI điều chỉnh lựa chọn bài tập. Ứng dụng không chẩn đoán hay thay thế tư vấn y tế.",
+      "noneLabel": "Không có hạn chế hiện tại",
+      "noneDescription": "Tiếp tục với biên độ khởi đầu tiêu chuẩn.",
+      "activeLabel": "Báo cáo đau hoặc chấn thương",
+      "activeDescription": "Chọn vùng đau để Huấn luyện viên AI điều chỉnh bài tập phù hợp.",
+      "notesLabel": "Ghi chú cho Huấn luyện viên AI",
+      "notesPlaceholder": "VD: Tránh các bài đẩy vai nặng..."
+    },
+    "coach": {
+      "title": "Xem lại & chọn phong cách HLV",
+      "heading": "Chọn phong cách Huấn luyện viên AI.",
+      "subtitle": "Lựa chọn này chỉ thay đổi giọng điệu hướng dẫn, không đổi quy tắc an toàn hay logic tập.",
+      "styles": {
+        "motivational": {
+          "label": "Truyền động lực",
+          "description": "Lời nhắc khích lệ cùng phản hồi tích cực."
+        },
+        "strict": {
+          "label": "Nghiêm khắc",
+          "description": "Ngắn gọn, trực diện, tập trung vào hành động ngay."
+        },
+        "scientific": {
+          "label": "Khoa học",
+          "description": "Giải thích dựa trên dữ liệu và cơ sinh học khớp."
+        }
+      }
+    }
+  },
+  "review": {
+    "primaryGoals": "Mục tiêu chính",
+    "dateOfBirth": "Ngày sinh",
+    "bodyFatTarget": "Mỡ cơ thể / Mục tiêu",
+    "targetValue": "Mục tiêu: {value}",
+    "bmi": "BMI",
+    "experience": "Trình độ",
+    "workoutSchedule": "Lịch tập luyện",
+    "noSchedule": "Chưa chọn lịch tập",
+    "scheduleSummary": "{days} ngày / tuần ({sessions} buổi) • TB ~{minutes} phút",
+    "equipment": "Dụng cụ",
+    "notSet": "Chưa thiết lập"
+  },
+  "actions": {
+    "previousStep": "Quay lại bước trước",
+    "saving": "Đang lưu...",
+    "finish": "Hoàn tất",
+    "continue": "Tiếp tục"
+  },
+  "schedule": {
+    "trainingSessionSingle": "{count} buổi tập",
+    "trainingSessionPlural": "{count} buổi tập",
+    "recoverySessionSingle": "{count} buổi phục hồi",
+    "recoverySessionPlural": "{count} buổi phục hồi",
+    "hoursPerWeek": "~{hours} giờ / tuần",
+    "noWorkoutDays": "Chưa chọn ngày tập",
+    "restDaySingle": "{count} ngày nghỉ",
+    "restDayPlural": "{count} ngày nghỉ",
+    "guidance": "Người mới nên tập 3–4 buổi/tuần. Huấn luyện viên lên tối đa {maxSessions} buổi tập chính; các khung giờ thêm sẽ thành buổi phục hồi 20–30 phút (giãn cơ, linh hoạt, cardio nhẹ) để mỗi nhóm cơ có khoảng 48 giờ hồi phục.",
+    "limitHit": "Bạn chỉ có thể chọn tối đa {maxSlots} khung giờ mỗi tuần. Hãy xóa bớt để thêm khung mới.",
+    "toggleAvailability": "Bật/tắt lịch tập cho {day}",
+    "startTimeFor": "Giờ bắt đầu cho {day}",
+    "endTimeFor": "Giờ kết thúc cho {day}",
+    "to": "đến",
+    "removeTimeSlot": "Xóa khung giờ",
+    "addTimeWindow": "Thêm khung giờ khác",
+    "rest": "Nghỉ",
+    "weekdays": {
+      "mon": "T2",
+      "tue": "T3",
+      "wed": "T4",
+      "thu": "T5",
+      "fri": "T6",
+      "sat": "T7",
+      "sun": "CN"
+    }
+  }
+}

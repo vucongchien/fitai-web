@@ -1,3 +1,6 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -11,6 +14,8 @@ interface LeaderboardPodiumProps {
 }
 
 export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumProps) {
+  const t = useTranslations("profile.leaderboard");
+
   if (!podium || podium.length === 0) {
     return null;
   }
@@ -28,7 +33,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
     entry.userId ? (entry.isCurrentUser ? "/profile" : `/community/users/${entry.userId}`) : "#";
 
   return (
-    <div aria-label="Top 3 podium" className="w-full max-w-[440px] mx-auto px-4 pt-4 pb-2">
+    <div aria-label={t("podiumAria")} className="w-full max-w-[440px] mx-auto px-4 pt-4 pb-2">
       <div className="flex items-end justify-center gap-2 sm:gap-3.5">
         {/* Rank 2 (Silver) */}
         {second ? (
@@ -40,11 +45,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
             <Link
               href={getProfileHref(second)}
               className="group flex flex-col items-center w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-xl p-1"
-              aria-label={`View profile of ${second.displayName}, rank ${second.rank}`}
+              aria-label={t("viewProfileAria", { name: second.displayName, rank: second.rank })}
             >
               <div className="relative mb-2 flex flex-col items-center">
                 <span
-                  aria-label="Silver Medal"
+                  aria-label={t("silverMedal")}
                   className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-sm z-10"
                 >
                   🥈
@@ -66,7 +71,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 </div>
                 {second.isCurrentUser && (
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.2 bg-action text-white text-[9px] font-bold tracking-wider rounded-full shadow-2xs">
-                    YOU
+                    {t("you")}
                   </span>
                 )}
               </div>
@@ -76,7 +81,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                   {second.displayName}
                 </p>
                 <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
-                  Lv.{second.level}
+                  {t("levelShort", { level: second.level })}
                 </p>
                 <p className="text-[12px] font-bold text-slate-700 font-data leading-tight mt-0.5">
                   {second.xp.toLocaleString()} <span className="text-[10px]">XP</span>
@@ -89,7 +94,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 #{second.rank}
               </span>
               <span className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mt-1">
-                SILVER
+                {t("silver")}
               </span>
             </div>
           </div>
@@ -107,11 +112,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
             <Link
               href={getProfileHref(first)}
               className="group flex flex-col items-center w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-xl p-1"
-              aria-label={`View profile of champion ${first.displayName}, rank ${first.rank}`}
+              aria-label={t("viewChampionAria", { name: first.displayName, rank: first.rank })}
             >
               <div className="relative mb-2 flex flex-col items-center">
                 <span
-                  aria-label="Champion Crown"
+                  aria-label={t("championCrown")}
                   className="absolute -top-5 left-1/2 -translate-x-1/2 text-xl drop-shadow-xs animate-bounce"
                 >
                   👑
@@ -133,7 +138,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 </div>
                 {first.isCurrentUser && (
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.2 bg-action text-white text-[9px] font-bold tracking-wider rounded-full shadow-2xs">
-                    YOU
+                    {t("you")}
                   </span>
                 )}
               </div>
@@ -143,7 +148,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                   {first.displayName}
                 </p>
                 <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-tight">
-                  Lv.{first.level}
+                  {t("levelShort", { level: first.level })}
                 </p>
                 <p className="text-[13px] sm:text-[14px] font-bold text-amber-600 font-data leading-tight mt-0.5">
                   {first.xp.toLocaleString()} <span className="text-[10px]">XP</span>
@@ -156,7 +161,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 #{first.rank}
               </span>
               <span className="text-[9px] font-bold text-amber-600/80 uppercase tracking-widest mt-1">
-                GOLD
+                {t("gold")}
               </span>
             </div>
           </div>
@@ -172,11 +177,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
             <Link
               href={getProfileHref(third)}
               className="group flex flex-col items-center w-full focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-xl p-1"
-              aria-label={`View profile of ${third.displayName}, rank ${third.rank}`}
+              aria-label={t("viewProfileAria", { name: third.displayName, rank: third.rank })}
             >
               <div className="relative mb-2 flex flex-col items-center">
                 <span
-                  aria-label="Bronze Medal"
+                  aria-label={t("bronzeMedal")}
                   className="absolute -top-3.5 left-1/2 -translate-x-1/2 text-sm z-10"
                 >
                   🥉
@@ -198,7 +203,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 </div>
                 {third.isCurrentUser && (
                   <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-1.5 py-0.2 bg-action text-white text-[9px] font-bold tracking-wider rounded-full shadow-2xs">
-                    YOU
+                    {t("you")}
                   </span>
                 )}
               </div>
@@ -208,7 +213,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                   {third.displayName}
                 </p>
                 <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
-                  Lv.{third.level}
+                  {t("levelShort", { level: third.level })}
                 </p>
                 <p className="text-[12px] font-bold text-amber-800 font-data leading-tight mt-0.5">
                   {third.xp.toLocaleString()} <span className="text-[10px]">XP</span>
@@ -221,7 +226,7 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 #{third.rank}
               </span>
               <span className="text-[9px] font-bold text-amber-700/80 uppercase tracking-widest mt-1">
-                BRONZE
+                {t("bronze")}
               </span>
             </div>
           </div>
