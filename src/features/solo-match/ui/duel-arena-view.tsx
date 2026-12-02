@@ -12,16 +12,13 @@ import {
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
-import { DuelComboOverlay } from "@/features/solo-match/ui/duel-combo-overlay";
-import { DuelParticleCanvas } from "@/features/solo-match/ui/duel-particle-canvas";
-import { DuelRepGauge } from "@/features/solo-match/ui/duel-rep-gauge";
+import { DuelGameplay } from "@/features/solo-match/ui/duel-gameplay";
+import { DuelSettlementSplash } from "@/features/solo-match/ui/duel-settlement-splash";
 import { DuelVersusHud } from "@/features/solo-match/ui/duel-versus-hud";
 import { DuelWaitingNotice } from "@/features/solo-match/ui/duel-waiting-notice";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
-import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
-import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
@@ -284,66 +281,16 @@ export function DuelArenaView({
           </div>
         </section>
       ) : (
-        <div
-          aria-hidden={waiting || undefined}
-          inert={waiting}
-          data-testid="duel-camera-preview"
-          className={
-            waiting
-              ? "pointer-events-none absolute size-px overflow-hidden opacity-0"
-              : "live-screen__media relative w-full h-full rounded-[var(--radius-hero)] overflow-hidden bg-black shadow-lg"
-          }
-        >
-          <CameraStage
-            activeErrors={liveState.detectedErrors}
-            alert={liveState.detectedErrors.length > 0}
-            mirrored={camera.facingMode === "user"}
-            onFlip={camera.flip}
-            pose={pose}
-            state={camera.state}
-            videoRef={camera.videoRef}
-          >
-            {/* Stance Silhouette Guidance: Helps user step into frame and align posture before/during set */}
-            {!waiting && !isAligned ? (
-              <PoseStencilOverlay
-                exerciseId={match.exerciseId || "push_up"}
-                exerciseName={match.exerciseName}
-                onAlignedLock={() => setIsAligned(true)}
-                onSkip={() => setIsAligned(true)}
-                pose={pose}
-                recommendedAngle={recommendedCameraAngle}
-              />
-            ) : null}
-
-            {/* Live Rep / Form Progress Gauge */}
-            {!waiting ? (
-              <>
-                <DuelRepGauge
-                  challengeType={match.challengeType}
-                  currentAngle={liveState.currentAngle}
-                  exerciseId={match.exerciseId || "push_up"}
-                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-                  myFormScore={liveState.myFormScore}
-                />
-
-                {/* Combo Streak & Milestone Celebrations */}
-                <DuelComboOverlay
-                  comboStreak={liveState.comboStreak}
-                  lastMilestone={liveState.lastMilestone}
-                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-                />
-
-                {/* Hybrid 2D Canvas Particle Burst */}
-                <DuelParticleCanvas
-                  lastMilestone={liveState.lastMilestone}
-                  lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-                  myValue={liveState.myValue}
-                  opponentValue={liveState.opponentValue}
-                />
-              </>
-            ) : null}
-          </CameraStage>
-        </div>
+        <DuelGameplay
+          camera={camera}
+          isAligned={isAligned}
+          liveState={liveState}
+          match={match}
+          onAligned={() => setIsAligned(true)}
+          pose={pose}
+          recommendedCameraAngle={recommendedCameraAngle}
+          waiting={waiting}
+        />
       )}
 
       {/* Row 4: Universal Footer (Forfeit / Ticking Countdown Ring / Submit Button) */}
@@ -507,71 +454,13 @@ export function DuelArenaView({
         </div>
       ) : null}
 
-      {/* Match Settlement Verdict Splash (Displayed while backend outbox and scores settle) */}
       {liveState.isSettling ? (
-        <div
-          aria-live="assertive"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-md"
-          data-testid="settlement-splash"
-          role="status"
-        >
-          <div className="w-full max-w-[420px] rounded-3xl border border-neutral-200/20 bg-neutral-900/95 p-7 text-center shadow-2xl text-white">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-action)] text-white shadow-lg shadow-indigo-500/30">
-              <Swords aria-hidden="true" size={32} />
-            </div>
-
-            <h2 className="mt-4 text-2xl font-black tracking-tight text-white">Match Complete!</h2>
-            <p className="mt-1.5 text-xs sm:text-sm text-neutral-300">
-              Calculating official verdict and locking rankings...
-            </p>
-
-            {/* Symmetrical Duel Score Preview */}
-            <div className="mt-6 rounded-2xl border border-white/10 bg-white/5 p-4 text-left">
-              <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3">
-                {/* User */}
-                <div className="flex flex-col items-start min-w-0">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-[var(--color-action)] truncate max-w-[120px]">
-                    {myDisplayName}
-                  </span>
-                  <div className="mt-1 text-3xl font-extrabold text-white tabular-nums [font-family:var(--font-display)]">
-                    {formatChallengeScore(liveState.myValue, match.challengeType)}
-                  </div>
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-neutral-300">
-                    <CheckCircle2 size={11} className="text-emerald-400" />
-                    Locked
-                  </span>
-                </div>
-
-                {/* Center VS */}
-                <div className="flex items-center justify-center">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/10 text-[10px] font-extrabold text-neutral-400">
-                    VS
-                  </span>
-                </div>
-
-                {/* Rival */}
-                <div className="flex flex-col items-end min-w-0">
-                  <span className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400 truncate max-w-[120px]">
-                    {opponentDisplayName}
-                  </span>
-                  <div className="mt-1 text-3xl font-extrabold text-white tabular-nums [font-family:var(--font-display)]">
-                    {formatChallengeScore(liveState.opponentValue, match.challengeType)}
-                  </div>
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-bold text-neutral-300">
-                    <CheckCircle2 size={11} className="text-emerald-400" />
-                    Locked
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Spinner indicator */}
-            <div className="mt-6 flex items-center justify-center gap-2 text-xs font-semibold text-neutral-400">
-              <span className="h-2 w-2 rounded-full bg-[var(--color-action)] animate-ping" />
-              <span>Finalizing match report...</span>
-            </div>
-          </div>
-        </div>
+        <DuelSettlementSplash
+          myName={myDisplayName}
+          myScore={formatChallengeScore(liveState.myValue, match.challengeType)}
+          opponentName={opponentDisplayName}
+          opponentScore={formatChallengeScore(liveState.opponentValue, match.challengeType)}
+        />
       ) : null}
     </div>
   );
