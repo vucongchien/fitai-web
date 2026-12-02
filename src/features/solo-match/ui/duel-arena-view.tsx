@@ -16,6 +16,7 @@ import { DuelComboOverlay } from "@/features/solo-match/ui/duel-combo-overlay";
 import { DuelParticleCanvas } from "@/features/solo-match/ui/duel-particle-canvas";
 import { DuelRepGauge } from "@/features/solo-match/ui/duel-rep-gauge";
 import { DuelVersusHud } from "@/features/solo-match/ui/duel-versus-hud";
+import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
@@ -28,7 +29,9 @@ import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
 export interface DuelArenaViewProps {
   /** The coach refused this exercise (e.g. an active injury): show why instead of the duel. */
   blockedReason?: string;
+  coachingStyle?: CoachingStyle;
   currentUserId: string;
+  dialogueEngineUrl?: string;
   match: SoloMatchSummary | null;
   onnxPoseUrl?: string;
   onnxReidUrl?: string;
@@ -38,7 +41,9 @@ export interface DuelArenaViewProps {
 
 export function DuelArenaView({
   blockedReason,
+  coachingStyle,
   currentUserId,
+  dialogueEngineUrl,
   match,
   onnxPoseUrl,
   onnxReidUrl,
@@ -58,6 +63,9 @@ export function DuelArenaView({
   );
 
   const { camera, forfeitMatch, liveState, pose, submitScore } = useSoloDuel({
+    coachingStyle,
+    dialogueEngineUrl,
+    locale: "vi",
     // A blocked duel never starts the camera or the referee.
     match: blockedReason ? null : match,
     onMatchEnded: handleMatchEnded,
@@ -256,6 +264,7 @@ export function DuelArenaView({
             {!isAligned ? (
               <PoseStencilOverlay
                 exerciseId={match.exerciseId || "push_up"}
+                exerciseName={match.exerciseName}
                 onAlignedLock={() => setIsAligned(true)}
                 onSkip={() => setIsAligned(true)}
                 pose={pose}

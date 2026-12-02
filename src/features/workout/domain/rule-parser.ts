@@ -1,15 +1,16 @@
-// Biomechanical rule & dialogue parser ported from Go cached_rule_provider.go
+// 100% formula-driven exercise rule & bilingual dialogue parser (schema v2.0)
 
-import type { CueSeverity, VoiceFeedbackMetric } from "@/features/workout/model/live-session.types";
-
-export type FormulaType =
-  | "ANGLE_3D"
-  | "DISTANCE"
-  | "HORIZONTAL_OFFSET_RATIO"
-  | "VERTICAL_ANGLE"
-  | "HORIZONTAL_ANGLE"
-  | "BILATERAL_WIDTH_RATIO"
-  | "VERTICAL_DIFF_RATIO";
+import type { FormulaComputeConfig } from "@/features/workout/domain/formula-engine";
+import type {
+  CoachingStyle,
+  CueSeverity,
+  ExerciseDialogueFile,
+  LocalizedText,
+  VoiceFeedbackMetric,
+  VoiceStyleContent,
+  VoiceStyleLocaleEntry,
+  AppLocale,
+} from "@/features/workout/model/live-session.types";
 
 export type ChallengeType = "REPS" | "DURATION";
 
@@ -29,47 +30,53 @@ export interface PhaseThresholds {
   always?: ThresholdCondition;
 }
 
-export interface PhaseCalculation {
-  landmarks: string[];
-  joints: number[];
-  formula: FormulaType;
-  description?: string;
-}
-
 export interface PhaseDetectionConfig {
   metric: string;
+  compute: FormulaComputeConfig;
   thresholds: PhaseThresholds;
-  calculation: PhaseCalculation;
+}
+
+export interface RulePrerequisite {
+  errorCode: string;
+  compute: FormulaComputeConfig;
+  compare: ThresholdCondition;
+  applyForView: string;
+  applyInPhases: string[];
+}
+
+export interface RequiredRepTravel {
+  errorCode: string;
+  compute: FormulaComputeConfig;
+  compare: ThresholdCondition;
 }
 
 export interface RuleRange {
   severity: number;
-  status: string;
   min: number | null;
   max: number | null;
+  errorCode?: string;
+  status?: string;
   comment?: string;
-}
-
-export interface ValidAngleRange {
-  min: number;
-  max: number;
 }
 
 export interface RuleCriterion {
   name: string;
-  formula: FormulaType;
-  joints: number[];
-  validRange: ValidAngleRange;
+  errorCode: string;
+  evaluationType: string;
+  compute: FormulaComputeConfig;
   ranges: RuleRange[];
-  errorCodeBelow: string;
-  errorCodeAbove: string;
-  audioCue: string;
   penaltyPerError: number;
   applyForView: string;
   applyInPhases: string[];
 }
 
+export interface AudioCooldownConfig {
+  warning: number;
+  danger: number;
+}
+
 export interface ExerciseMotionRule {
+  schemaVersion: string;
   exerciseId: string;
   exerciseName: string;
   displayName: string;
@@ -78,136 +85,23 @@ export interface ExerciseMotionRule {
   notes: string;
   minConfidence: number;
   phaseDetection: PhaseDetectionConfig | null;
+  prerequisites: RulePrerequisite[];
+  requiredRepTravel: RequiredRepTravel | null;
   rules: RuleCriterion[];
+  audioCooldownSeconds: AudioCooldownConfig;
   passCondition: string;
   timeCeilingMs: number;
   violationMaxDurationMs: number;
   recommendedCameraAngle: string;
+  dialogue: ExerciseDialogueFile | null;
   voiceFeedbacks?: Record<string, VoiceFeedbackMetric>;
 }
 
-const LANDMARK_NUMBER_REGEX = /[pP]?(\d+)/;
-
-const SEMANTIC_LANDMARKS: Record<string, number> = {
-  ankle: 15,
-  ear: 3,
-  elbow: 7,
-  eye: 1,
-  hip: 11,
-  knee: 13,
-  left_ankle: 15,
-  left_ear: 3,
-  left_elbow: 7,
-  left_eye: 1,
-  left_hip: 11,
-  left_knee: 13,
-  left_shoulder: 5,
-  left_wrist: 9,
-  mid_hip: 11,
-  mid_shoulder: 5,
-  nose: 0,
-  right_ankle: 16,
-  right_ear: 4,
-  right_elbow: 8,
-  right_eye: 2,
-  right_hip: 12,
-  right_knee: 14,
-  right_shoulder: 6,
-  right_wrist: 10,
-  shoulder: 5,
-  wrist: 9,
-};
-
-export function getSemanticLandmark(name: string): number | null {
-  const clean = name.trim().toLowerCase().replace(/-/g, "_");
-  return SEMANTIC_LANDMARKS[clean] ?? null;
-}
-
-export function parseLandmarkNumbers(landmarks: string[] | undefined): number[] {
-  if (!landmarks || !Array.isArray(landmarks)) {
-    return [];
-  }
-  const joints: number[] = [];
-  for (const lm of landmarks) {
-    if (typeof lm !== "string") {
-      continue;
-    }
-    const match = LANDMARK_NUMBER_REGEX.exec(lm);
-    if (match?.[1] !== undefined) {
-      const parsed = Number.parseInt(match[1], 10);
-      if (!Number.isNaN(parsed)) {
-        joints.push(parsed);
-        continue;
-      }
-    }
-    const idx = getSemanticLandmark(lm);
-    if (idx !== null) {
-      joints.push(idx);
-    }
-  }
-  return joints;
-}
-
-export function classifyFormula(
-  metricName: string,
-  formulaStr: string,
-  numJoints: number,
-): FormulaType {
-  const m = (metricName || "").trim().toLowerCase();
-  const f = (formulaStr || "").trim().toLowerCase();
-
-  if (numJoints >= 3) {
-    if (
-      m === "signed_hip_y_diff" ||
-      m.includes("distance") ||
-      m.includes("hip_sag") ||
-      m.includes("hip_pike") ||
-      f.includes("point_to_line") ||
-      f.includes("distance")
-    ) {
-      return "DISTANCE";
-    }
-    return "ANGLE_3D";
-  }
-
-  if (numJoints === 2) {
-    if (
-      m.includes("hand_width") ||
-      m.includes("stance_width") ||
-      m.includes("grip_width") ||
-      f.includes("width_ratio") ||
-      f.includes("x_shoulder_left - x_shoulder_right")
-    ) {
-      return "BILATERAL_WIDTH_RATIO";
-    }
-    if (m.includes("incline") || f.includes("arctan2(y_") || f.includes("horizontal")) {
-      return "HORIZONTAL_ANGLE";
-    }
-    if (
-      m.includes("spine_sway") ||
-      m.includes("torso_lean") ||
-      m.includes("trunk_lean") ||
-      m.includes("back_lean") ||
-      m.includes("torso_incline") ||
-      f.includes("vertical") ||
-      f.includes("arccos")
-    ) {
-      return "VERTICAL_ANGLE";
-    }
-    if (
-      m.includes("chin") ||
-      m.includes("wrist_symmetry") ||
-      m.includes("foot_lift") ||
-      m.includes("ankle_lift") ||
-      m.includes("vertical_diff") ||
-      f.includes("y_diff")
-    ) {
-      return "VERTICAL_DIFF_RATIO";
-    }
-    return "HORIZONTAL_OFFSET_RATIO";
-  }
-
-  return "ANGLE_3D";
+export interface ResolvedDialogueEntry {
+  description: string;
+  comment: string;
+  status: "Correct" | "Warning" | "Danger";
+  url: string;
 }
 
 export function hasThresholdCondition(cond: ThresholdCondition | undefined): boolean {
@@ -215,88 +109,237 @@ export function hasThresholdCondition(cond: ThresholdCondition | undefined): boo
     return false;
   }
   return (
-    (cond.gt !== undefined && cond.gt > 0) ||
-    (cond.gte !== undefined && cond.gte > 0) ||
-    (cond.lt !== undefined && cond.lt > 0) ||
-    (cond.lte !== undefined && cond.lte > 0)
+    typeof cond.gt === "number" ||
+    typeof cond.gte === "number" ||
+    typeof cond.lt === "number" ||
+    typeof cond.lte === "number"
   );
 }
 
 export function matchesThresholdCondition(
   cond: ThresholdCondition | undefined,
-  val: number,
+  val: number | null | undefined,
 ): boolean {
-  if (!cond) {
+  if (val === null || val === undefined || !Number.isFinite(val) || !hasThresholdCondition(cond)) {
     return false;
   }
-  if (cond.gt !== undefined && cond.gt > 0 && val <= cond.gt) {
+  if (typeof cond!.gte === "number" && val < cond!.gte) {
     return false;
   }
-  if (cond.gte !== undefined && cond.gte > 0 && val < cond.gte) {
+  if (typeof cond!.gt === "number" && val <= cond!.gt) {
     return false;
   }
-  if (cond.lt !== undefined && cond.lt > 0 && val >= cond.lt) {
+  if (typeof cond!.lte === "number" && val > cond!.lte) {
     return false;
   }
-  if (cond.lte !== undefined && cond.lte > 0 && val > cond.lte) {
+  if (typeof cond!.lt === "number" && val >= cond!.lt) {
     return false;
   }
-  return hasThresholdCondition(cond);
+  return true;
 }
 
-function extractDialogueText(fb: VoiceFeedbackMetric | undefined): string {
-  if (!fb?.severities) {
-    return "";
+export function normalizeCoachingStyle(raw?: string | null): CoachingStyle {
+  const s = (raw ?? "").trim().toLowerCase();
+  if (s === "strict" || s === "direct") {
+    return "strict";
   }
-  for (const level of ["warning", "danger"] as const) {
-    const sev = fb.severities[level];
-    if (!sev?.styles) {
-      continue;
+  if (s === "gentle" || s === "motivational" || s === "calm" || s === "friendly") {
+    return "gentle";
+  }
+  return "normal";
+}
+
+export function resolveLocalizedText(
+  value: LocalizedText | undefined | null,
+  lang: AppLocale = "vi",
+  fallback = "",
+): string {
+  if (typeof value === "string") {
+    return value || fallback;
+  }
+  if (value && typeof value === "object") {
+    const preferred = value[lang];
+    if (typeof preferred === "string" && preferred.trim()) {
+      return preferred;
     }
-    if (sev.styles.normal?.text) {
-      return sev.styles.normal.text;
+    const en = value.en;
+    if (typeof en === "string" && en.trim()) {
+      return en;
     }
-    for (const style of Object.values(sev.styles)) {
-      if (style?.text) {
-        return style.text;
-      }
+    const vi = value.vi;
+    if (typeof vi === "string" && vi.trim()) {
+      return vi;
     }
   }
-  return "";
+  return fallback;
+}
+
+export function resolveDisplayName(
+  dialogue: ExerciseDialogueFile | null | undefined,
+  exerciseId: string,
+  lang: AppLocale = "vi",
+): string {
+  const fromDialogue = resolveLocalizedText(dialogue?.display_name, lang);
+  if (fromDialogue) {
+    return fromDialogue;
+  }
+  const formatted = exerciseId
+    .replace(/_/g, " ")
+    .replace(/\b\w/g, (ch) => ch.toUpperCase())
+    .trim();
+  return formatted || "Unknown Exercise";
+}
+
+function isLocaleEntry(val: unknown): val is VoiceStyleLocaleEntry {
+  return (
+    typeof val === "object" &&
+    val !== null &&
+    typeof (val as VoiceStyleLocaleEntry).text === "string"
+  );
+}
+
+export function extractLocalizedStyleEntry(
+  styleObj: VoiceStyleContent | undefined,
+  lang: AppLocale = "vi",
+): { text: string; url: string } {
+  if (!styleObj || typeof styleObj !== "object") {
+    return { text: "", url: "" };
+  }
+  const preferred = styleObj[lang];
+  if (isLocaleEntry(preferred) && preferred.text.trim()) {
+    return { text: preferred.text, url: preferred.url ?? "" };
+  }
+  const fallbackLang: AppLocale = lang === "vi" ? "en" : "vi";
+  const secondary = styleObj[fallbackLang];
+  if (isLocaleEntry(secondary) && secondary.text.trim()) {
+    return { text: secondary.text, url: secondary.url ?? "" };
+  }
+  if (typeof styleObj.text === "string" && styleObj.text.trim()) {
+    return { text: styleObj.text, url: typeof styleObj.url === "string" ? styleObj.url : "" };
+  }
+  return { text: "", url: "" };
+}
+
+export function resolveDialogue(
+  voiceFeedbacks: Record<string, VoiceFeedbackMetric> | null | undefined,
+  errorCode: string,
+  severity: number,
+  style: CoachingStyle = "normal",
+  lang: AppLocale = "vi",
+): ResolvedDialogueEntry {
+  const statusDefault: "Correct" | "Warning" | "Danger" =
+    severity >= 2 ? "Danger" : severity === 1 ? "Warning" : "Correct";
+
+  if (!errorCode || severity === 0) {
+    return {
+      comment: lang === "vi" ? "Form chuẩn" : "Good form",
+      description: errorCode,
+      status: "Correct",
+      url: "",
+    };
+  }
+
+  const fb = voiceFeedbacks?.[errorCode];
+  if (!fb || typeof fb !== "object") {
+    return {
+      comment: errorCode,
+      description: errorCode,
+      status: statusDefault,
+      url: "",
+    };
+  }
+
+  const desc = resolveLocalizedText(fb.description, lang, errorCode);
+  const sevs = fb.severities ?? {};
+  const sevKey = severity >= 2 ? "danger" : "warning";
+  const sevObj = sevs[sevKey] ?? sevs.danger ?? sevs.warning;
+  const rawStatus = sevObj?.status;
+  const status: "Correct" | "Warning" | "Danger" =
+    rawStatus === "Danger" || rawStatus === "Warning" || rawStatus === "Correct"
+      ? rawStatus
+      : statusDefault;
+
+  const styles = sevObj?.styles ?? {};
+  const styleObj = styles[style] ?? styles.normal;
+  const entry = extractLocalizedStyleEntry(styleObj, lang);
+
+  return {
+    comment: entry.text || desc || errorCode,
+    description: desc,
+    status,
+    url: entry.url,
+  };
 }
 
 export function resolveCriterionSeverity(ranges: RuleRange[], value: number): CueSeverity {
   for (const rng of ranges) {
-    if (rng.severity !== 1) {
-      continue;
-    }
     const minOk = rng.min === null || rng.min === undefined || value >= rng.min;
     const maxOk = rng.max === null || rng.max === undefined || value <= rng.max;
     if (minOk && maxOk) {
-      return 1;
-    }
-  }
-  for (const rng of ranges) {
-    if (rng.severity !== 2) {
-      continue;
-    }
-    const minOk = rng.min === null || rng.min === undefined || value >= rng.min;
-    const maxOk = rng.max === null || rng.max === undefined || value <= rng.max;
-    if (minOk && maxOk) {
-      return 2;
+      return rng.severity >= 2 ? 2 : 1;
     }
   }
   return 1;
 }
 
+function parseComputeConfig(raw: unknown): FormulaComputeConfig | null {
+  if (!raw || typeof raw !== "object") {
+    return null;
+  }
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.formula !== "string" || !obj.formula.trim()) {
+    return null;
+  }
+  return obj as unknown as FormulaComputeConfig;
+}
+
+function parseThreshold(raw: unknown): ThresholdCondition | undefined {
+  if (!raw || typeof raw !== "object") {
+    return undefined;
+  }
+  const obj = raw as Record<string, unknown>;
+  const cond: ThresholdCondition = {};
+  if (typeof obj.gt === "number") cond.gt = obj.gt;
+  if (typeof obj.gte === "number") cond.gte = obj.gte;
+  if (typeof obj.lt === "number") cond.lt = obj.lt;
+  if (typeof obj.lte === "number") cond.lte = obj.lte;
+  if (typeof obj.comment === "string") cond.comment = obj.comment;
+  return hasThresholdCondition(cond) ? cond : undefined;
+}
+
+function parsePhases(raw: unknown, defaultPhases: string[]): string[] {
+  if (typeof raw === "string" && raw.trim()) {
+    return [raw.trim().toLowerCase()];
+  }
+  if (Array.isArray(raw) && raw.length > 0) {
+    return raw
+      .map((ph) =>
+        String(ph ?? "")
+          .trim()
+          .toLowerCase(),
+      )
+      .filter(Boolean);
+  }
+  return defaultPhases;
+}
+
 export function parseMotionRule(
   exerciseId: string,
   rawRule: Record<string, any>,
-  rawDialogue?: Record<string, any> | null,
-  recommendedCameraAngle = "side",
+  rawDialogue?: ExerciseDialogueFile | Record<string, any> | null,
+  recommendedCameraAngle = "auto",
+  lang: AppLocale = "vi",
 ): ExerciseMotionRule {
+  const exerciseSlug =
+    (typeof rawRule.exercise === "string" && rawRule.exercise.trim()) || exerciseId;
+  const dialogue: ExerciseDialogueFile | null =
+    rawDialogue && typeof rawDialogue === "object" ? (rawDialogue as ExerciseDialogueFile) : null;
+
   const displayName =
-    (typeof rawRule.display_name === "string" && rawRule.display_name) || exerciseId;
+    resolveLocalizedText(dialogue?.display_name, lang) ||
+    (typeof rawRule.display_name === "string" && rawRule.display_name) ||
+    resolveDisplayName(dialogue, exerciseSlug, lang);
+
   const rawRepType = String(rawRule.rep_type || "counted")
     .trim()
     .toLowerCase();
@@ -308,136 +351,141 @@ export function parseMotionRule(
   let phaseDetection: PhaseDetectionConfig | null = null;
   if (rawRule.phase_detection && typeof rawRule.phase_detection === "object") {
     const pd = rawRule.phase_detection;
-    const rawCalc = pd.calculation || {};
-    const landmarks: string[] = Array.isArray(rawCalc.landmarks) ? rawCalc.landmarks : [];
-    const joints: number[] = Array.isArray(rawCalc.joints)
-      ? rawCalc.joints
-      : parseLandmarkNumbers(landmarks);
-    const metric = String(pd.metric || "");
-    const formula = classifyFormula(metric, String(rawCalc.formula || ""), joints.length);
+    const compute = parseComputeConfig(pd.compute);
+    if (compute) {
+      const rawTh = pd.thresholds || {};
+      const thresholds: PhaseThresholds = {
+        active: parseThreshold(rawTh.active),
+        always: parseThreshold(rawTh.always),
+        idle: parseThreshold(rawTh.idle),
+        rest: parseThreshold(rawTh.rest),
+        transition: parseThreshold(rawTh.transition),
+      };
 
-    const rawTh = pd.thresholds || {};
-    const thresholds: PhaseThresholds = {
-      active: rawTh.active ? { ...rawTh.active } : undefined,
-      always: rawTh.always ? { ...rawTh.always } : undefined,
-      idle: rawTh.idle ? { ...rawTh.idle } : undefined,
-      rest: rawTh.rest ? { ...rawTh.rest } : undefined,
-      transition: rawTh.transition ? { ...rawTh.transition } : undefined,
-    };
+      if (challengeType === "DURATION") {
+        if (!thresholds.active && thresholds.always) {
+          thresholds.active = { ...thresholds.always };
+        }
+        if (!thresholds.rest && thresholds.idle) {
+          thresholds.rest = { ...thresholds.idle };
+        }
+      }
 
-    if (challengeType === "DURATION") {
-      if (!thresholds.active?.lte && thresholds.always?.lte && thresholds.always.lte > 0) {
-        thresholds.active = { ...thresholds.always };
-      }
-      if (!thresholds.rest?.gt && thresholds.idle?.gt && thresholds.idle.gt > 0) {
-        thresholds.rest = { ...thresholds.idle };
-      }
+      phaseDetection = {
+        compute,
+        metric: String(pd.metric || ""),
+        thresholds,
+      };
     }
+  }
 
-    phaseDetection = {
-      calculation: {
-        description: rawCalc.description,
-        formula,
-        joints,
-        landmarks,
-      },
-      metric,
-      thresholds,
-    };
+  const prerequisites: RulePrerequisite[] = [];
+  if (Array.isArray(rawRule.prerequisites)) {
+    for (const rawPrereq of rawRule.prerequisites) {
+      if (!rawPrereq || typeof rawPrereq !== "object") {
+        continue;
+      }
+      const compute = parseComputeConfig(rawPrereq.compute);
+      const compare = parseThreshold(rawPrereq.compare);
+      if (!compute || !compare) {
+        continue;
+      }
+      prerequisites.push({
+        applyForView: String(rawPrereq.apply_for_view || "any")
+          .trim()
+          .toLowerCase(),
+        applyInPhases: parsePhases(rawPrereq.apply_in_phases, ["all"]),
+        compare,
+        compute,
+        errorCode: String(rawPrereq.error_code || "ERR_PREREQ_VIOLATION"),
+      });
+    }
+  }
+
+  let requiredRepTravel: RequiredRepTravel | null = null;
+  if (rawRule.required_rep_travel && typeof rawRule.required_rep_travel === "object") {
+    const tr = rawRule.required_rep_travel;
+    const compute = parseComputeConfig(tr.compute);
+    const compare = parseThreshold(tr.compare);
+    if (compute && compare) {
+      requiredRepTravel = {
+        compare,
+        compute,
+        errorCode: String(tr.error_code || "ERR_INSUFFICIENT_REP_TRAVEL"),
+      };
+    }
   }
 
   const voiceFeedbacks: Record<string, VoiceFeedbackMetric> | undefined =
-    rawDialogue?.voice_feedbacks && typeof rawDialogue.voice_feedbacks === "object"
-      ? (rawDialogue.voice_feedbacks as Record<string, VoiceFeedbackMetric>)
+    dialogue?.voice_feedbacks && typeof dialogue.voice_feedbacks === "object"
+      ? dialogue.voice_feedbacks
       : undefined;
 
   const criteria: RuleCriterion[] = [];
-  const rawCriteria = Array.isArray(rawRule.rules) ? rawRule.rules : [];
-  for (const r of rawCriteria) {
-    if (!r || typeof r !== "object") {
-      continue;
-    }
-    const metric = String(r.metric || "").trim();
-    const phases: string[] = Array.isArray(r.apply_in_phases)
-      ? r.apply_in_phases
-          .map((ph: unknown) =>
-            String(ph || "")
-              .trim()
-              .toLowerCase(),
-          )
-          .filter(Boolean)
-      : [];
-
-    const evalType = String(r.evaluation_type || "")
-      .trim()
-      .toLowerCase();
-    const metricUpper = metric.toUpperCase();
-    const errorCodeBelow =
-      evalType === "two_sided" ? `ERR_${metricUpper}_TOO_LOW` : `ERR_${metricUpper}`;
-    const errorCodeAbove =
-      evalType === "two_sided" ? `ERR_${metricUpper}_TOO_HIGH` : `ERR_${metricUpper}`;
-
-    const rawCalc = r.calculation || {};
-    const joints: number[] =
-      Array.isArray(rawCalc.joints) && rawCalc.joints.length > 0
-        ? rawCalc.joints
-        : parseLandmarkNumbers(rawCalc.landmarks);
-    const formula = classifyFormula(metric, String(rawCalc.formula || ""), joints.length);
-
-    const ranges: RuleRange[] = Array.isArray(r.ranges)
-      ? r.ranges.map((rng: any) => ({
-          comment: rng.comment,
-          max: typeof rng.max === "number" ? rng.max : null,
-          min: typeof rng.min === "number" ? rng.min : null,
-          severity: Number(rng.severity ?? 1),
-          status: String(rng.status || ""),
-        }))
-      : [];
-
-    const validRange: ValidAngleRange = { max: 0, min: 0 };
-    for (const rng of ranges) {
-      if (rng.severity === 0) {
-        if (rng.min !== null) {
-          validRange.min = rng.min;
-        }
-        if (rng.max !== null) {
-          validRange.max = rng.max;
-        }
-        break;
+  if (Array.isArray(rawRule.rules)) {
+    for (const r of rawRule.rules) {
+      if (!r || typeof r !== "object") {
+        continue;
       }
+      const compute = parseComputeConfig(r.compute);
+      if (!compute) {
+        continue;
+      }
+      const metric = String(r.metric || "").trim();
+      const errorCode =
+        (typeof r.error_code === "string" && r.error_code.trim()) ||
+        (metric ? `ERR_${metric.toUpperCase()}` : "");
+      const ranges: RuleRange[] = Array.isArray(r.ranges)
+        ? r.ranges.map((rng: any) => ({
+            comment: typeof rng.comment === "string" ? rng.comment : undefined,
+            errorCode: typeof rng.error_code === "string" ? rng.error_code : undefined,
+            max: typeof rng.max === "number" ? rng.max : null,
+            min: typeof rng.min === "number" ? rng.min : null,
+            severity: Number(rng.severity ?? 0),
+            status: typeof rng.status === "string" ? rng.status : undefined,
+          }))
+        : [];
+
+      criteria.push({
+        applyForView: String(r.apply_for_view || "any")
+          .trim()
+          .toLowerCase(),
+        applyInPhases: parsePhases(r.apply_in_phases, ["active"]),
+        compute,
+        errorCode,
+        evaluationType: String(r.evaluation_type || "")
+          .trim()
+          .toLowerCase(),
+        name: metric,
+        penaltyPerError: 10.0,
+        ranges,
+      });
     }
-
-    const audioCue = voiceFeedbacks?.[metric] ? extractDialogueText(voiceFeedbacks[metric]) : "";
-
-    criteria.push({
-      applyForView: String(r.apply_for_view || "")
-        .trim()
-        .toLowerCase(),
-      applyInPhases: phases,
-      audioCue,
-      errorCodeAbove,
-      errorCodeBelow,
-      formula,
-      joints,
-      name: metric,
-      penaltyPerError: 10.0,
-      ranges,
-      validRange,
-    });
   }
 
+  const rawCooldowns = rawRule.audio_cooldown_seconds || {};
+  const audioCooldownSeconds: AudioCooldownConfig = {
+    danger: typeof rawCooldowns.danger === "number" ? rawCooldowns.danger : 1.5,
+    warning: typeof rawCooldowns.warning === "number" ? rawCooldowns.warning : 3.0,
+  };
+
   return {
+    audioCooldownSeconds,
     challengeType,
+    dialogue,
     displayName,
-    exerciseId,
+    exerciseId: exerciseSlug,
     exerciseName: displayName,
-    minConfidence: 0.5,
+    minConfidence: 0.25,
     notes: String(rawRule.notes || ""),
     passCondition: "ALL_MATCH",
     phaseDetection,
-    recommendedCameraAngle: (recommendedCameraAngle || "side").toLowerCase(),
+    prerequisites,
+    recommendedCameraAngle: (recommendedCameraAngle || "auto").toLowerCase(),
     repType,
+    requiredRepTravel,
     rules: criteria,
+    schemaVersion: String(rawRule.schema_version || "2.0"),
     timeCeilingMs,
     violationMaxDurationMs: 5000,
     voiceFeedbacks,

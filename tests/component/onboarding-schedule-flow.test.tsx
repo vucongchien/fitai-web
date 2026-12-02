@@ -28,7 +28,9 @@ const saved = (missingFields: string[]) => ({
 describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    localStorage.clear();
+    if (typeof localStorage !== "undefined" && typeof localStorage.clear === "function") {
+      localStorage.clear();
+    }
     saveStep.mockResolvedValue(
       saved(["goal", "experience_level", "workout_times", "equipment", "weight"]),
     );

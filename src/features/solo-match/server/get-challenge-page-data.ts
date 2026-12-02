@@ -6,9 +6,12 @@ import type {
   ChallengePageData,
   SoloMatchSummary,
 } from "@/features/solo-match/model/solo-match.types";
+import { normalizeCoachingStyle } from "@/features/workout/domain/rule-parser";
+import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
+import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 
 export async function getChallengePageData(): Promise<ChallengePageData> {
@@ -63,7 +66,9 @@ export async function getChallengePageData(): Promise<ChallengePageData> {
 export interface SoloMatchSessionPageData {
   /** Why the coach refused this exercise (e.g. an active injury); the duel must not start. */
   blockedReason?: string;
+  coachingStyle?: CoachingStyle;
   currentUserId: string;
+  dialogueEngineUrl?: string;
   match: SoloMatchSummary | null;
   onnxPoseUrl: string;
   onnxReidUrl: string;
@@ -126,7 +131,16 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
       return defaultResult;
     }
 
+    let coachingStyle: CoachingStyle = "normal";
+    try {
+      const profileClient = createClient(ProfileService, transport);
+      const profileRes = await profileClient.getProfile({});
+      coachingStyle = normalizeCoachingStyle(profileRes?.coachStyle);
+    } catch {
+      // Optional profile lookup; fall back to normal style
+    }
     const match = mapProtoMatchToSummary(matchRes.match);
+    let dialogueEngineUrl = "";
     let onnxPoseUrl = "";
     let onnxReidUrl = "";
     let recommendedCameraAngle = "side";
@@ -143,6 +157,9 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
         console.info(
           `[Solo Match] Loaded MotionSpec for ${match.exerciseId}: onnxPoseUrl=${specRes.onnxPoseUrl}, onnxReidUrl=${specRes.onnxReidUrl}`,
         );
+        if (specRes.dialogueEngineUrl) {
+          dialogueEngineUrl = specRes.dialogueEngineUrl;
+        }
         if (specRes.onnxPoseUrl) {
           onnxPoseUrl = specRes.onnxPoseUrl;
         }
@@ -179,7 +196,9 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
 
     return {
       blockedReason,
+      coachingStyle,
       currentUserId,
+      dialogueEngineUrl,
       match,
       onnxPoseUrl,
       onnxReidUrl,

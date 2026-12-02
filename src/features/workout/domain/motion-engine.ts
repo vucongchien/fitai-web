@@ -6,9 +6,11 @@ import type {
   Pose,
 } from "@/features/workout/domain/pose-metrics";
 import type {
+  CoachingStyle,
   CueSeverity,
   MotionSpec,
   RepLogEntry,
+  AppLocale,
 } from "@/features/workout/model/live-session.types";
 
 export type MotionEngineEvent =
@@ -78,6 +80,8 @@ export interface MotionEngineContext {
   video?: HTMLVideoElement | null;
   /** Null for the manual engine — an exercise without AI support has no spec. */
   spec: MotionSpec | null;
+  lang?: AppLocale;
+  style?: CoachingStyle;
 }
 
 export type MotionEventHandler = (event: MotionEngineEvent) => void;
@@ -93,6 +97,7 @@ export interface MotionEngine {
   startSet(onEvent: MotionEventHandler): void;
   // Stop tracking and return what the set produced
   stopSet(): Promise<SetTelemetry>;
+  updateConfig?(config: { lang?: AppLocale; style?: CoachingStyle }): void;
   dispose(): void;
 }
 

@@ -170,5 +170,11 @@ describe("calibration", () => {
     expect(calibrationHint("ok", "low")).toContain("dark");
     expect(calibrationHint("too-far", "ok")).toContain("closer");
     expect(calibrationHint("ok", "ok")).toContain("good");
+
+    // Vietnamese localized calibration hints
+    expect(calibrationHint("ok", "low", "vi")).toContain("ánh sáng");
+    expect(calibrationHint("too-far", "ok", "vi")).toContain("lại gần");
+    expect(calibrationHint("too-close", "ok", "vi")).toContain("lùi ra xa");
+    expect(calibrationHint("ok", "ok", "vi")).toContain("chuẩn");
   });
 });

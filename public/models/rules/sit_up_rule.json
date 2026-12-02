@@ -1,60 +1,121 @@
 {
-  "display_name": "Sit-up",
+  "schema_version": "2.0",
+  "exercise": "sit_up",
   "rep_type": "counted",
-  "notes": "Bài tập gập bụng từ tư thế nằm ngửa co gối. Gập thân trên lên đến khi góc hông ≤75°, bàn chân giữ cố định trên mặt sàn.",
   "phase_detection": {
-    "metric": "hip_flexion_angle",
+    "metric": "trunk_incline_angle",
+    "compute": {
+      "op": "BODY_INCLINE",
+      "joints": [11, 5],
+      "mirror_joints": [12, 6],
+      "side_mode": "best_conf",
+      "unit": "deg",
+      "formula": "rad2deg(asin(clamp(abs(P[5].y - P[11].y) / (norm(P[5] - P[11]) + 1e-6), 0, 1)))"
+    },
     "thresholds": {
       "rest": {
-        "gt": 125,
-        "comment": "Nằm ngửa lưng chạm sàn"
+        "lte": 25
       },
       "transition": {
-        "gt": 102,
-        "lte": 125,
-        "comment": "Đang gập bụng lên hoặc hạ lưng xuống"
+        "gt": 25,
+        "lt": 70
       },
       "active": {
-        "lte": 102,
-        "comment": "Đỉnh Sit-up: Thân trên gập sát về phía đùi"
+        "gte": 70
       }
-    },
-    "calculation": {
-      "landmarks": ["Shoulder (P5, P6)", "Hip (P11, P12)", "Knee (P13, P14)"],
-      "formula": "θ = arccos((U · W) / (||U|| * ||W||)) * (180 / π)"
     }
   },
+  "prerequisites": [
+    {
+      "error_code": "ERR_PREREQ_SEATED_OR_LYING",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
+      },
+      "compare": {
+        "lte": 75.0
+      }
+    }
+  ],
   "rules": [
     {
-      "metric": "ankle_lift",
-      "description": "Nhấc bàn chân khỏi sàn để lấy đà khi gập bụng",
-      "evaluation_type": "upper_bound",
-      "apply_in_phases": ["transition", "active"],
+      "metric": "situp_peak_angle",
+      "error_code": "ERR_SITUP_PEAK_ANGLE",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": ["active"],
       "apply_for_view": "side",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [11, 5],
+        "mirror_joints": [12, 6],
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[11].y) / (norm(P[5] - P[11]) + 1e-6), 0, 1)))"
+      },
       "ranges": [
         {
           "severity": 0,
-          "status": "Correct",
-          "min": 0.0,
-          "max": 0.16
+          "min": 70.0,
+          "max": 95.0
         },
         {
           "severity": 1,
-          "status": "Warning",
-          "min": 0.16,
-          "max": 0.28
+          "min": 55.0,
+          "max": 70.0,
+          "error_code": "ERR_SITUP_PEAK_ANGLE"
         },
         {
           "severity": 2,
-          "status": "Danger",
-          "min": 0.28,
-          "max": null
+          "min": 0.0,
+          "max": 55.0,
+          "error_code": "ERR_SITUP_PEAK_ANGLE"
         }
-      ],
-      "calculation": {
-        "landmarks": ["Hip (P11, P12)", "Ankle (P15, P16)"],
-        "formula": "ankle_lift = |Y_hip - Y_ankle| / torso_length"
-      }
+      ]
+    },
+    {
+      "metric": "neck_strain_angle",
+      "error_code": "ERR_NECK_STRAIN_ANGLE",
+      "evaluation_type": "upper_bound",
+      "apply_in_phases": ["transition", "active"],
+      "apply_for_view": "side",
+      "compute": {
+        "op": "LINE_DEVIATION",
+        "joints": [3, 5, 11],
+        "mirror_joints": [4, 6, 12],
+        "direction": "both",
+        "side_mode": "best_conf",
+        "unit": "deg",
+        "formula": "max(0, 180 - angle3p(P[3], P[5], P[11]))"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 0.0,
+          "max": 20.0
+        },
+        {
+          "severity": 1,
+          "min": 20.0,
+          "max": 35.0,
+          "error_code": "ERR_NECK_STRAIN_ANGLE"
+        },
+        {
+          "severity": 2,
+          "min": 35.0,
+          "max": null,
+          "error_code": "ERR_NECK_STRAIN_ANGLE"
+        }
+      ]
     }
-  ]
+  ],
+  "audio_cooldown_seconds": {
+    "warning": 3.0,
+    "danger": 1.5
+  }
 }

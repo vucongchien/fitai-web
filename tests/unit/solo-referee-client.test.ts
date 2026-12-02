@@ -8,6 +8,7 @@ import {
   StreamSoloMatchTrackingRequestSchema,
   StreamSoloMatchTrackingResponseSchema,
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import type { StreamSoloMatchTrackingResponse } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 
 class FakeWebSocket {
   static OPEN = 1;
@@ -81,7 +82,7 @@ describe(SoloRefereeClient, () => {
   });
 
   it("sends SoloTrackingConfig on connect and exchanges binary frame, submit, and abort payloads", async () => {
-    const receivedResponses = [];
+    const receivedResponses: StreamSoloMatchTrackingResponse[] = [];
     const client = new SoloRefereeClient();
 
     await client.connect({
@@ -125,8 +126,8 @@ describe(SoloRefereeClient, () => {
     const serverResp = toBinary(
       StreamSoloMatchTrackingResponseSchema,
       create(StreamSoloMatchTrackingResponseSchema, {
-        audioCue: "Great depth!",
         currentAngle: 88,
+        detectedErrors: ["ERR_PUSHUP_SHALLOW"],
         isCompleted: false,
         isValidForm: true,
         matchEnded: false,
@@ -209,5 +210,158 @@ describe(SoloRefereeClient, () => {
     expect(FakeWebSocket.instances).toHaveLength(countBeforeFinalClose);
 
     client.close();
+  });
+
+  it("schedules auto-reconnect when initial connect fails and invokes onConnected on retry", async () => {
+    let attempts = 0;
+    class FlakyFirstWebSocket extends FakeWebSocket {
+      constructor(url: string) {
+        super(url);
+        attempts += 1;
+        if (attempts === 1) {
+          this.readyState = FakeWebSocket.CLOSED;
+          queueMicrotask(() => {
+            this.onerror?.(new Error("initial handshake failed"));
+          });
+        }
+      }
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (globalThis as any).WebSocket = FlakyFirstWebSocket;
+
+    const reconnectAttempts: number[] = [];
+    const connectedTransports: string[] = [];
+    const client = new SoloRefereeClient();
+
+    await expect(
+      client.connect({
+        exerciseId: "squat",
+        matchId: "match-flaky-init",
+        onConnected: (t) => connectedTransports.push(t),
+        onReconnecting: (a) => reconnectAttempts.push(a),
+        onResponse: () => {},
+        reconnectDelaysMs: [15, 30],
+      }),
+    ).rejects.toThrow();
+
+    expect(reconnectAttempts).toEqual([1]);
+
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    expect(connectedTransports).toEqual(["websocket"]);
+    expect(client.isConnected).toBe(true);
+    client.close();
+  });
+
+  it("strips WebTransport port 8443 when falling back to WebSocket on remote hosts", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      json: async () => ({
+        certHashBase64: "",
+        soloFallbackPath: "/api/v1/execution/solo-stream",
+        soloUrl: "https://api.fitai.dev:8443/api/v1/execution/solo-wt",
+        token: "remote-jwt",
+      }),
+      ok: true,
+      status: 200,
+    });
+
+    const client = new SoloRefereeClient();
+    await client.connect({
+      exerciseId: "push_up",
+      matchId: "match-remote-ws",
+      onResponse: () => {},
+    });
+
+    const ws = FakeWebSocket.instances[0]!;
+    expect(ws.url).toContain("://api.fitai.dev/api/v1/execution/solo-stream");
+    expect(ws.url).not.toContain(":8443");
+    expect(ws.url).toContain("token=remote-jwt");
+    client.close();
+  });
+
+  it("uses wsBaseUrl returned by /api/execution/wt-config (e.g. ws://localhost:8000)", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({
+      json: async () => ({
+        certHashBase64: "",
+        soloFallbackPath: "/api/v1/execution/solo-stream",
+        soloUrl: "https://localhost:8443/api/v1/execution/solo-wt",
+        token: "local-jwt",
+        wsBaseUrl: "ws://localhost:8000",
+      }),
+      ok: true,
+      status: 200,
+    });
+
+    const client = new SoloRefereeClient();
+    await client.connect({
+      exerciseId: "squat",
+      matchId: "match-local-8000",
+      onResponse: () => {},
+    });
+
+    const ws = FakeWebSocket.instances[0]!;
+    expect(ws.url).toBe("ws://localhost:8000/api/v1/execution/solo-stream?token=local-jwt");
+    client.close();
+  });
+
+  it("prefers WebTransport (UDP/HTTP3) first and does not open WebSocket when WebTransport succeeds", async () => {
+    const writtenChunks: Uint8Array[] = [];
+    let closedCount = 0;
+
+    class FakeWebTransport {
+      ready = Promise.resolve();
+      url: string;
+      constructor(url: string) {
+        this.url = url;
+      }
+      async createBidirectionalStream() {
+        return {
+          readable: {
+            getReader: () => ({
+              read: () => new Promise<{ done: true; value: undefined }>(() => {}),
+            }),
+          },
+          writable: {
+            getWriter: () => ({
+              close: () => {},
+              write: async (chunk: Uint8Array) => {
+                writtenChunks.push(chunk);
+              },
+            }),
+          },
+        };
+      }
+      close() {
+        closedCount += 1;
+      }
+    }
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const origWT = (window as any).WebTransport;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).WebTransport = FakeWebTransport;
+
+    try {
+      const client = new SoloRefereeClient();
+      await client.connect({
+        exerciseId: "squat",
+        matchId: "match-wt-first",
+        onResponse: () => {},
+      });
+
+      expect(client.kind).toBe("webtransport");
+      expect(FakeWebSocket.instances).toHaveLength(0);
+      expect(writtenChunks.length).toBe(1);
+      expect(closedCount).toBe(0);
+      client.close();
+    } finally {
+      if (origWT === undefined) {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        delete (window as any).WebTransport;
+      } else {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (window as any).WebTransport = origWT;
+      }
+    }
   });
 });
