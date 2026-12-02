@@ -5,15 +5,14 @@ import {
   isInferenceResponse,
   type InferenceRequest,
 } from "@/features/workout/model/inference-protocol";
+import { createInferenceWorker } from "@/features/workout/model/inference-worker";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 
 let runtime: Promise<void> | undefined;
 
 function preload(request: InferenceRequest, timeoutMs: number): Promise<void> {
   return new Promise((resolve, reject) => {
-    const worker = new Worker(new URL("../../workout/model/inference.worker.ts", import.meta.url), {
-      type: "module",
-    });
+    const worker = createInferenceWorker("fitai-inference-preload");
     const timeout = window.setTimeout(fail, timeoutMs);
 
     function finish() {

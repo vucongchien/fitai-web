@@ -34,6 +34,7 @@ import {
   normalizeL2,
   UserTargetTracker,
 } from "@/features/workout/domain/target-tracker";
+import { INFERENCE_WASM_PATH } from "@/features/workout/model/inference-config";
 import type {
   InferenceMode,
   InferenceRequest,
@@ -532,10 +533,12 @@ async function handleMessage(request: InferenceRequest): Promise<void> {
         if (request.type === "preload-runtime") {
           await Promise.all([
             import("onnxruntime-web/all"),
-            fetch("/ort/ort-wasm-simd-threaded.jsep.wasm").then(async (response) => {
-              if (!response.ok) throw new Error("ONNX runtime unavailable");
-              await response.arrayBuffer();
-            }),
+            fetch(`${INFERENCE_WASM_PATH}ort-wasm-simd-threaded.jsep.wasm`).then(
+              async (response) => {
+                if (!response.ok) throw new Error("ONNX runtime unavailable");
+                await response.arrayBuffer();
+              },
+            ),
           ]);
         } else {
           await fetchModel(request.url);

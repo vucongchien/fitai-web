@@ -2,6 +2,7 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
+import { fetchMatchByIdClient } from "@/features/solo-match/api/solo-match-client";
 import {
   advanceComboState,
   createInitialComboState,
@@ -13,8 +14,12 @@ import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.ty
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
-import { supportsInferenceWorker } from "@/features/workout/domain/worker-motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
+import {
+  createInferenceWorker,
+  INFERENCE_WASM_PATH,
+  supportsInferenceWorker,
+} from "@/features/workout/model/inference-worker";
 import type {
   AppLocale,
   CoachingStyle,
@@ -64,7 +69,6 @@ export interface SoloDuelLiveState {
 
 const FRAME_STREAM_INTERVAL_MS = 50;
 const HEARTBEAT_INTERVAL_MS = 1000;
-const WASM_PATHS = "/ort/";
 
 function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel {
   switch (status) {
@@ -153,8 +157,8 @@ export function useSoloDuel({
       ? Date.parse(match.readyDeadlineIso)
       : 0;
   const checkInSeconds = useInviteSeconds(checkInDeadline, match?.checkInSeconds ?? 60);
-  const checkInExpired = checkInDeadline > 0 && checkInSeconds === 0;
-
+  const [expiredMatchId, setExpiredMatchId] = useState<string>();
+  const checkInExpired = !liveState.hasStarted && !!match && expiredMatchId === match.matchId;
   const refereeClientRef = useRef<SoloRefereeClient | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const rafIdRef = useRef<number | null>(null);
@@ -193,7 +197,31 @@ export function useSoloDuel({
       return () => {};
     }
 
+    if (!supportsInferenceWorker()) {
+      setLiveState((previous) => ({ ...previous, connectionPhase: "error" }));
+      return () => {};
+    }
+
     let cancelled = false;
+    const checkInRequest = new AbortController();
+    const checkInTimer =
+      match.status === "PENDING_READY" && match.readyDeadlineIso
+        ? window.setTimeout(
+            () => {
+              void fetchMatchByIdClient(match.matchId, checkInRequest.signal).then(
+                (current) => {
+                  if (checkInRequest.signal.aborted || !current) return;
+                  if (current.status === "CANCELLED") setExpiredMatchId(match.matchId);
+                  if (current.status === "IN_PROGRESS")
+                    setLiveState((previous) => ({ ...previous, hasStarted: true }));
+                  if (current.status === "COMPLETED") onMatchEndedRef.current?.(match.matchId);
+                },
+                () => undefined,
+              );
+            },
+            Math.max(0, Date.parse(match.readyDeadlineIso) - Date.now()),
+          )
+        : undefined;
     matchEndedHandledRef.current = false;
     isSpectatingOrDoneRef.current = false;
     prevMyValueRef.current = 0;
@@ -402,10 +430,7 @@ export function useSoloDuel({
         });
 
       try {
-        const worker = new Worker(
-          new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
-          { name: "fitai-solo-inference", type: "module" },
-        );
+        const worker = createInferenceWorker("fitai-solo-inference");
         workerRef.current = worker;
 
         // REAL FLOW: Use 100% backend model URLs, commented out local fallback
@@ -517,7 +542,7 @@ export function useSoloDuel({
           spec,
           style: resolveCoachingStyle(coachingStyleRef.current),
           type: "init",
-          wasmPaths: WASM_PATHS,
+          wasmPaths: INFERENCE_WASM_PATH,
         });
       } catch {
         // Worker unavailable in environment; camera and referee connection remain active
@@ -526,6 +551,8 @@ export function useSoloDuel({
 
     return () => {
       cancelled = true;
+      checkInRequest.abort();
+      window.clearTimeout(checkInTimer);
       clearInterval(heartbeatTimer);
       if (settlementTimerRef.current) {
         clearTimeout(settlementTimerRef.current);
@@ -544,6 +571,7 @@ export function useSoloDuel({
     cameraAttempt,
     checkInExpired,
     match?.matchId,
+    match?.readyDeadlineIso,
     match?.status,
     match?.exerciseId,
     match?.exerciseName,

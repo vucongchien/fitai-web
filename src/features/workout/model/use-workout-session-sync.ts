@@ -343,7 +343,7 @@ export function useWorkoutSessionSync({
           }
           router.replace(`/workouts/live/${plan.sessionId}/stopped`);
         } else {
-          router.replace("/roadmap");
+          router.replace(`/workouts/live/${plan.sessionId}/stopped?mode=ended`);
         }
       } catch {
         setFinishing(false);

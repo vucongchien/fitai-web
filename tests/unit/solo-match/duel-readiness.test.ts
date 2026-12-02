@@ -4,11 +4,17 @@ import { checkDuelCamera } from "@/features/solo-match/model/duel-readiness";
 
 afterEach(() => vi.unstubAllGlobals());
 
+function enableWorkerSupport() {
+  vi.stubGlobal("Worker", class {});
+  vi.stubGlobal("OffscreenCanvas", class {});
+  vi.stubGlobal("createImageBitmap", vi.fn());
+}
+
 describe("Solo camera readiness", () => {
   it("releases the probe stream before returning ready", async () => {
     const stop = vi.fn();
     const getUserMedia = vi.fn().mockResolvedValue({ getTracks: () => [{ stop }] });
-    vi.stubGlobal("Worker", class {});
+    enableWorkerSupport();
     vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
 
     await expect(checkDuelCamera()).resolves.toEqual({ ready: true });
@@ -29,11 +35,20 @@ describe("Solo camera readiness", () => {
     ["NotFoundError", "missing"],
     ["NotReadableError", "busy"],
   ])("reports %s as a recoverable camera issue", async (name, reason) => {
-    vi.stubGlobal("Worker", class {});
+    enableWorkerSupport();
     vi.stubGlobal("navigator", {
       mediaDevices: { getUserMedia: vi.fn().mockRejectedValue(new DOMException("", name)) },
     });
     await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason });
+  });
+
+  it("does not open the camera when OffscreenCanvas is missing", async () => {
+    enableWorkerSupport();
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    const getUserMedia = vi.fn();
+    vi.stubGlobal("navigator", { mediaDevices: { getUserMedia } });
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason: "unsupported" });
+    expect(getUserMedia).not.toHaveBeenCalled();
   });
 
   it("reports an unsupported browser without a camera API", async () => {

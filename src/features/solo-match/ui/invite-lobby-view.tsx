@@ -1,5 +1,6 @@
 "use client";
 
+import { Code, ConnectError } from "@connectrpc/connect";
 import { Copy, Share2, Swords } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -16,6 +17,7 @@ import {
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
 import { InviteNotificationStatus } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
 import type { UserSocialSummary } from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
+import { invitePath } from "@/shared/auth/solo-invite-redirect";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 interface InviteLobbyViewProps {
@@ -24,7 +26,7 @@ interface InviteLobbyViewProps {
 }
 
 export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
-  const { code, state, watchCode } = useInviteLobby(userId);
+  const { code, state, watchCode, retry, mount } = useInviteLobby(userId);
   const { cameraError, ensureReady, pending } = useDuelCameraGate();
   const actionLock = useRef(false);
   const linkInput = useRef<HTMLInputElement>(null);
@@ -39,10 +41,18 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
   const matchDeadlineMs = match?.readyDeadlineIso ? Date.parse(match.readyDeadlineIso) : 0;
   const matchSeconds = useInviteSeconds(matchDeadlineMs);
   const open = state?.phase === "waiting" || state?.phase === "reconnecting";
-  const path = code ? `/challenge/invite/${code}` : "";
+  const path = code ? invitePath(code) : "";
   const inviteUrl = () => new URL(path, window.location.origin).href;
 
-  async function createLink(force: boolean, recipient = invitee, checkCamera = true) {
+  async function createLink({
+    force,
+    recipient = invitee,
+    checkCamera = true,
+  }: {
+    force: boolean;
+    recipient?: string;
+    checkCamera?: boolean;
+  }) {
     if (actionLock.current) return;
     actionLock.current = true;
     setWorking(true);
@@ -63,7 +73,13 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
       } else if (recipient) {
         setNotice("Your existing link is ready. Use New link to invite this person in the app.");
       }
-    } catch {
+    } catch (cause) {
+      if (ConnectError.from(cause).code === Code.AlreadyExists) {
+        setInvitee(recipient);
+        setConfirmReplace(true);
+        setNotice("Confirm the replacement to send a link to the selected recipient.");
+        return;
+      }
       setError(
         "Couldn’t create an invitation. If you have a match or search in progress, return to the lobby.",
       );
@@ -119,7 +135,7 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
     match?.status === "IN_PROGRESS" || (match?.status === "PENDING_READY" && matchSeconds > 0);
 
   return (
-    <section className="mx-auto max-w-2xl px-5 pb-16 pt-5 sm:px-8 sm:pt-9">
+    <section ref={mount} className="mx-auto max-w-2xl px-5 pb-16 pt-5 sm:px-8 sm:pt-9">
       <header className="border-b border-[var(--color-border)] pb-5">
         <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text)]">
           Invite a friend
@@ -199,7 +215,9 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
                   <Button
                     variant="secondary"
                     disabled={working}
-                    onClick={() => void createLink(false, retryInvitee, false)}
+                    onClick={() =>
+                      void createLink({ force: false, recipient: retryInvitee, checkCamera: false })
+                    }
                   >
                     Retry sending
                   </Button>
@@ -210,6 +228,16 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
             <div role="status" className="space-y-1">
               <h2 className="text-xl font-semibold">Invitation closed</h2>
               <p className="text-[var(--color-text-muted)]">{describeClosedInvite(state.reason)}</p>
+            </div>
+          ) : state?.phase === "unavailable" ? (
+            <div className="space-y-2">
+              <p role="status">The invitation status could not be checked.</p>
+              <Button variant="secondary" onClick={retry}>
+                Reconnect
+              </Button>
+              <Button variant="quiet" onClick={() => setConfirmReplace(true)}>
+                New link
+              </Button>
             </div>
           ) : code ? (
             <p role="status">Checking your invitation…</p>
@@ -243,7 +271,7 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
                 size="large"
                 className="w-full"
                 loading={working || pending}
-                onClick={() => void createLink(confirmReplace || state?.phase === "closed")}
+                onClick={() => void createLink({ force: confirmReplace })}
               >
                 <Swords aria-hidden="true" size={18} />{" "}
                 {cameraError ? "Try again" : "Create invitation"}

@@ -13,6 +13,7 @@ import { preloadDuelModel } from "@/features/solo-match/model/preload-duel-infer
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
 import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation";
+import { invitePath } from "@/shared/auth/solo-invite-redirect";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
@@ -64,7 +65,7 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
   );
   const canRetry = Boolean(userId && (confirmedIntent || savedIntent));
   const isOpen = invite !== null && seconds > 0;
-  const destination = `/challenge/invite/${code}`;
+  const destination = invitePath(code);
   const login = `/login?redirect=${encodeURIComponent(destination)}`;
 
   async function handleAccept() {
@@ -82,16 +83,27 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
       }
       const match = await acceptSoloInvite(code);
       if (match.exerciseId) void preloadDuelModel(match.exerciseId).catch(() => undefined);
+      clearAcceptIntent();
       router.push(`/challenge/${match.matchId}`);
     } catch (error) {
       if (ConnectError.from(error).code === Code.Unauthenticated) {
         router.push(login);
         return;
       }
+      if (ConnectError.from(error).code === Code.NotFound) clearAcceptIntent();
       setError(acceptError(error));
     } finally {
       inFlight.current = false;
       setWorking(false);
+    }
+  }
+
+  function clearAcceptIntent() {
+    setConfirmedIntent(false);
+    try {
+      sessionStorage.removeItem(storageKey);
+    } catch {
+      // The current invitation state remains available.
     }
   }
 

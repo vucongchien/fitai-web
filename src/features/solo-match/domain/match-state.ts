@@ -263,6 +263,7 @@ export type MatchmakingAction =
   | { message?: string; type: "STREAM_CANCELLED" }
   | { message?: string; type: "STREAM_TIMEOUT" }
   | { errorMessage: string; type: "STREAM_ERROR" }
+  | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
   | { type: "RESET_TO_IDLE" };
@@ -438,6 +439,8 @@ export function reduceMatchmakingState(
       };
     }
 
+    case "OPEN_INVITE":
+      return { ...state, phase: "open-invite", errorMessage: "You have an open invite." };
     case "STREAM_ERROR": {
       return {
         ...state,
