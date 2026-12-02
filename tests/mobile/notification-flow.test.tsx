@@ -211,7 +211,10 @@ describe("notification inbox", () => {
     expect(mocks.list.mock.calls[1][0]).toEqual({ limit: 20, offset: 1 });
     fireEvent.click(screen.getAllByText("Mark as read")[0]);
     await waitFor(() =>
-      expect(mocks.mark).toHaveBeenCalledWith({ notificationId: "one" }, { signal: mocks.signal }),
+      expect(mocks.mark).toHaveBeenCalledWith(
+        { notificationId: "one" },
+        { signal: expect.any(AbortSignal) },
+      ),
     );
     await waitFor(() => expect(screen.queryByText("Mark as read")).not.toBeInTheDocument());
   });

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen } from "../../ui/primitives";
+import { ExerciseMedia } from "../../workout/exercise-media";
 
 export default function ExerciseScreen() {
   const { exerciseId } = useLocalSearchParams<{ exerciseId: string }>();
@@ -85,6 +86,7 @@ export default function ExerciseScreen() {
       ) : null}
       {info ? (
         <>
+          <ExerciseMedia exercise={info} />
           {info.instructions.map((instruction, index) => (
             <Body key={`${index}:${instruction}`}>{instruction}</Body>
           ))}

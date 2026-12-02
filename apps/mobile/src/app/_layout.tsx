@@ -20,12 +20,18 @@ function Routes() {
     >
       <Stack.Protected guard={status !== "signed-in"}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+        <Stack.Screen name="register" options={{ title: "Create account" }} />
+        <Stack.Screen name="forgot-password" options={{ title: "Reset password" }} />
       </Stack.Protected>
       <Stack.Protected guard={status === "signed-in"}>
         <Stack.Screen
           name="(tabs)"
           options={{ headerTitle: () => <Brand />, headerRight: () => <HeaderActions /> }}
         />
+        <Stack.Screen name="adhoc-ai" options={{ title: "Ask your coach" }} />
+        <Stack.Screen name="adhoc" options={{ title: "Build a workout" }} />
+        <Stack.Screen name="injuries" options={{ title: "Injury history" }} />
+        <Stack.Screen name="change-password" options={{ title: "Account security" }} />
         <Stack.Screen name="onboarding" options={{ title: "Set up your coach" }} />
         <Stack.Screen name="schedule" options={{ title: "Your schedule" }} />
         <Stack.Screen name="plan/[planId]" options={{ title: "Planned session" }} />
@@ -34,6 +40,11 @@ function Routes() {
         <Stack.Screen name="progress" options={{ title: "Progress" }} />
         <Stack.Screen name="achievements" options={{ title: "Achievements" }} />
         <Stack.Screen name="leaderboard" options={{ title: "Leaderboard" }} />
+        <Stack.Screen name="community-compose" options={{ title: "New post" }} />
+        <Stack.Screen name="community-search" options={{ title: "Search community" }} />
+        <Stack.Screen name="post/[postId]" options={{ title: "Conversation" }} />
+        <Stack.Screen name="person/[userId]" options={{ title: "Member profile" }} />
+        <Stack.Screen name="friends" options={{ title: "Connections" }} />
         <Stack.Screen name="notifications" options={{ title: "Notifications" }} />
         <Stack.Screen
           name="notification-settings"

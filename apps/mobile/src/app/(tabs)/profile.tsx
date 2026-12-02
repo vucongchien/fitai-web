@@ -1,5 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import { Bell, HeartPulse, Salad, TrendingUp, Trophy, UserRound } from "lucide-react-native";
+import {
+  Bell,
+  HeartPulse,
+  Salad,
+  ShieldCheck,
+  TrendingUp,
+  Trophy,
+  UserRound,
+} from "lucide-react-native";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -84,6 +92,8 @@ export default function ProfileScreen() {
         />
         <NavigationRow title="Achievements & FitCoins" icon={Trophy} href="/achievements" />
         <NavigationRow title="Notification preferences" icon={Bell} href="/notification-settings" />
+        <NavigationRow title="Injury history" icon={HeartPulse} href="/injuries" />
+        <NavigationRow title="Change password" icon={ShieldCheck} href="/change-password" />
         <NavigationRow title="Food preferences" icon={Salad} href="/nutrition-preferences" />
       </View>
       <Action

@@ -4,7 +4,7 @@
 
 Lấy code giao diện hiện tại của `fitai-web` làm chuẩn: `app-shell`, `app-header`, `bottom-navigation`, `home-view`, `today-timeline`, `coach-status-card`, `nutrition-view`, `metric-hero` và các hàng cài đặt hồ sơ. Giữ Anybody/Atkinson, nền trắng, màu FITAI, mascot và Lucide cùng phiên bản với web.
 
-- Thay menu nút lớn ở Home bằng native tabs: Today, Nutrition, Workout, Profile. URL hiện có được giữ nguyên qua route group. Arena và Community chưa có luồng mobile; chưa đưa tab không hoạt động vào điều hướng. Hai nhóm này vẫn thuộc phạm vi sản phẩm cuối.
+- Thay menu nút lớn ở Home bằng native tabs: Today, Nutrition, Workout, Profile. URL hiện có được giữ nguyên qua route group. Ở checkpoint UI đầu, Arena và Community chưa có luồng mobile. Community được bổ sung ở đợt tiếp theo, xem `MOBILE_SOCIAL_VALIDATION.md`; Arena vẫn thuộc phạm vi sản phẩm cuối.
 - Header chính có thương hiệu, tìm bài tập và thông báo. Stack native giữ thao tác Back ở các màn chi tiết; trang đăng nhập nằm ngoài nhóm được bảo vệ.
 - Home có thẻ coach khi cần hành động, Today's Schedule và các lối tắt gọn. Khi có kế hoạch, chỉ hiển thị phiên đúng ngày theo múi giờ hồ sơ; lấy ngày riêng của phiên trước ngày chung, sắp theo giờ và cập nhật khi qua ngày/foreground. Không tạo lịch giả nếu RPC lỗi.
 - Nutrition dùng bố cục vòng calories, số thực đã ghi, mục tiêu và dải macros; giữ thao tác ghi bữa ăn, pantry và lịch sử. Vòng biểu diễn tỷ lệ thực, không suy diễn mục tiêu khi backend chưa cung cấp.

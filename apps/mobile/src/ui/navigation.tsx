@@ -1,4 +1,4 @@
-import { router, type Href } from "expo-router";
+import { router, usePathname, type Href } from "expo-router";
 import { Bell, ChevronRight, Search, type LucideIcon } from "lucide-react-native";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import Svg, { Circle, Ellipse, Path, Rect } from "react-native-svg";
@@ -58,15 +58,19 @@ export function IconButton({
   label,
   icon: Icon,
   onPress,
+  disabled,
 }: {
   label: string;
   icon: LucideIcon;
+  disabled?: boolean;
   onPress(): void;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [nav.iconButton, pressed && nav.pressed]}
     >
@@ -76,12 +80,14 @@ export function IconButton({
 }
 
 export function HeaderActions() {
+  const pathname = usePathname();
+  const community = pathname === "/community";
   return (
     <View style={nav.headerActions}>
       <IconButton
-        label="Search exercises"
+        label={community ? "Search community" : "Search exercises"}
         icon={Search}
-        onPress={() => router.push("/exercises")}
+        onPress={() => router.push(community ? "/community-search" : "/exercises")}
       />
       <IconButton label="Notifications" icon={Bell} onPress={() => router.push("/notifications")} />
     </View>

@@ -25,11 +25,23 @@ describe("mobile notification navigation", () => {
     ["/progress", "/progress"],
     ["/profile/badges", "/achievements"],
     ["/leaderboard", "/leaderboard"],
+    ["/community", "/community"],
+    ["/profile/friends", "/friends"],
   ])("translates the supported web destination %s", (url, expected) => {
     expect(notificationTarget({ url })).toBe(expected);
   });
   it("opens the check-in controls when the web target is home", () => {
     expect(notificationTarget({ url: "/home", checkInId: "check-in" })).toBe("/schedule");
+  });
+  it("translates community post/member links to native routes", () => {
+    expect(notificationTarget({ url: `/community/posts/${sessionId}` })).toEqual({
+      pathname: "/post/[postId]",
+      params: { postId: sessionId },
+    });
+    expect(notificationTarget({ url: `/community/users/${sessionId}` })).toEqual({
+      pathname: "/person/[userId]",
+      params: { userId: sessionId },
+    });
   });
   it("distinguishes a plan ID from a workout execution ID", () => {
     expect(notificationTarget({ href: `/roadmap/${sessionId}` })).toEqual({

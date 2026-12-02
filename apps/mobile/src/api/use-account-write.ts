@@ -1,5 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../auth/provider";
 
@@ -19,6 +19,14 @@ export function outcomeUnknown(cause: unknown) {
 export function useAccountWrite() {
   const { accountSignal } = useAuth();
   const busy = useRef(false);
+  const active = useRef(new Set<AbortController>());
+  useEffect(() => {
+    const calls = active.current;
+    return () => {
+      for (const call of calls) call.abort();
+      calls.clear();
+    };
+  }, []);
   const [pending, setPending] = useState(false);
   const [uncertain, setUncertain] = useState(false);
   const [error, setError] = useState("");
@@ -29,13 +37,18 @@ export function useAccountWrite() {
   ) {
     if (busy.current || uncertain || accountSignal?.aborted) return;
     busy.current = true;
+    const controller = new AbortController();
+    active.current.add(controller);
+    const cancel = () => controller.abort();
+    accountSignal?.addEventListener("abort", cancel, { once: true });
+    const signal = controller.signal;
     setPending(true);
     setError("");
     try {
-      const response = await send(accountSignal);
-      if (!accountSignal?.aborted) accepted(response);
+      const response = await send(signal);
+      if (!signal.aborted && !accountSignal?.aborted) accepted(response);
     } catch (cause) {
-      if (accountSignal?.aborted) return;
+      if (signal.aborted || accountSignal?.aborted) return;
       const failure = ConnectError.from(cause);
       setUncertain(outcomeUnknown(cause));
       setError(
@@ -46,8 +59,10 @@ export function useAccountWrite() {
             : failure.rawMessage || "Could not save this change.",
       );
     } finally {
+      accountSignal?.removeEventListener("abort", cancel);
+      active.current.delete(controller);
       busy.current = false;
-      if (!accountSignal?.aborted) setPending(false);
+      if (!signal.aborted && !accountSignal?.aborted) setPending(false);
     }
   }
 

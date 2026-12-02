@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
 import { View } from "react-native";
@@ -82,6 +83,8 @@ function SignInForm() {
         placeholder="Enter your password"
         editable={!pending}
         secureTextEntry={!showPassword}
+        autoCapitalize="none"
+        autoCorrect={false}
         trailing={
           <IconButton
             label={showPassword ? "Hide password" : "Show password"}
@@ -101,6 +104,18 @@ function SignInForm() {
         onPress={() => {
           void login();
         }}
+      />
+      <Action
+        title="Create an account"
+        variant="secondary"
+        disabled={pending}
+        onPress={() => router.push("/register")}
+      />
+      <Action
+        title="Forgot password?"
+        variant="secondary"
+        disabled={pending}
+        onPress={() => router.push("/forgot-password")}
       />
     </Screen>
   );

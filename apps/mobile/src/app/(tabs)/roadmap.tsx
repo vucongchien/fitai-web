@@ -38,6 +38,12 @@ export default function RoadmapScreen() {
               Workout
             </Text>
             <Action
+              title="Ask your coach for a workout"
+              variant="secondary"
+              onPress={() => router.push("/adhoc-ai")}
+            />
+            <Action title="Build a workout" onPress={() => router.push("/adhoc")} />
+            <Action
               title="Schedule preferences & check-in"
               variant="secondary"
               onPress={() => router.push("/schedule")}

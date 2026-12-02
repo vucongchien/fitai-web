@@ -25,6 +25,10 @@ export default function TabLayout() {
         <NativeTabs.Trigger.Icon src={require("../../../assets/icons/workout.png")} />
         <NativeTabs.Trigger.Label>Workout</NativeTabs.Trigger.Label>
       </NativeTabs.Trigger>
+      <NativeTabs.Trigger name="community">
+        <NativeTabs.Trigger.Icon src={require("../../../assets/icons/community.png")} />
+        <NativeTabs.Trigger.Label>Community</NativeTabs.Trigger.Label>
+      </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <NativeTabs.Trigger.Icon src={require("../../../assets/icons/profile.png")} />
         <NativeTabs.Trigger.Label>Profile</NativeTabs.Trigger.Label>

@@ -139,7 +139,7 @@ describe("mobile coaching controls with synthetic contract data", () => {
     await screen.findByText("Check-in response saved. Your plan will update from the server.");
     expect(mocks.respond).toHaveBeenCalledExactlyOnceWith(
       { checkInId: "check-1", choice: CheckInChoice.MOVE_SLOT, moveTo: 2 },
-      { signal: mocks.signal },
+      { signal: expect.any(AbortSignal) },
     );
   });
   it("locks an ambiguous answer and checks current state without replaying it", async () => {
@@ -169,7 +169,7 @@ describe("mobile coaching controls with synthetic contract data", () => {
     await screen.findByText(/Schedule request received/);
     expect(mocks.regenerate).toHaveBeenCalledExactlyOnceWith(
       { roadmapId: "roadmap-1", reason: "Availability changed" },
-      { signal: mocks.signal, timeoutMs: 90_000 },
+      { signal: expect.any(AbortSignal), timeoutMs: 90_000 },
     );
     expect(screen.getByText("Request schedule update")).toBeDisabled();
   });

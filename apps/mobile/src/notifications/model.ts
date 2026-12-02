@@ -11,7 +11,9 @@ type Destination =
   | "/progress"
   | "/profile"
   | "/achievements"
-  | "/leaderboard";
+  | "/leaderboard"
+  | "/community"
+  | "/friends";
 export type NotificationTarget =
   | Destination
   | {
@@ -21,7 +23,9 @@ export type NotificationTarget =
   | {
       pathname: "/session/[sessionId]" | "/summary/[sessionId]";
       params: { sessionId: string };
-    };
+    }
+  | { pathname: "/post/[postId]"; params: { postId: string } }
+  | { pathname: "/person/[userId]"; params: { userId: string } };
 
 const paths: Record<string, Destination> = {
   "/": "/",
@@ -33,6 +37,8 @@ const paths: Record<string, Destination> = {
   "/profile": "/profile",
   "/profile/badges": "/achievements",
   "/leaderboard": "/leaderboard",
+  "/community": "/community",
+  "/profile/friends": "/friends",
 };
 const events: Record<string, Destination> = {
   UpcomingWorkoutReminder: "/schedule",
@@ -45,12 +51,18 @@ const events: Record<string, Destination> = {
 const uuid = "[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}";
 const planPath = new RegExp(`^/roadmap/(${uuid})$`);
 const workoutPath = new RegExp(`^/workouts/live/(${uuid})(/summary|/stopped)?$`);
+const postPath = new RegExp(`^/community/posts/(${uuid})$`);
+const personPath = new RegExp(`^/community/users/(${uuid})$`);
 
 export function notificationTarget(data: NotificationItem["data"]): NotificationTarget | undefined {
   const explicit = data.href || data.route || data.url;
   if (explicit) {
     if (data.checkInId && explicit === "/home") return "/schedule";
     if (Object.hasOwn(paths, explicit)) return paths[explicit];
+    const post = postPath.exec(explicit);
+    if (post) return { pathname: "/post/[postId]", params: { postId: post[1] } };
+    const person = personPath.exec(explicit);
+    if (person) return { pathname: "/person/[userId]", params: { userId: person[1] } };
     const plan = planPath.exec(explicit);
     if (plan) return { pathname: "/plan/[planId]", params: { planId: plan[1] } };
     const workout = workoutPath.exec(explicit);

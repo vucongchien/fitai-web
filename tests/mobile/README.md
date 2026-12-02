@@ -26,3 +26,12 @@ Run: `pnpm exec vitest run tests/mobile`.
 
 - Onboarding: server-first seeding, narrow step requests, optional numbers, invalid measurements, real calendar/age boundaries, weekly-slot limits/overlap, and read-back confirmation including active injury details.
 - Onboarding flow: duplicate taps, lost replies, explicit reconciliation/reload, account cancellation, incomplete setup, and separate acknowledgment of profile save versus plan creation. DOM adapters test behavior; native appearance and keyboard/scroll behavior require emulator/device checks.
+
+- Community: HTTPS-only media, privacy input validation, deduplicated cursor pages, repeat-cursor termination, account-scoped generated RPCs and cancellation. Composer checks duplicate taps, missing/foreign acknowledgments, lost replies and late account replies. Conversation checks retained comment drafts across reply selection/failed reload and unconfirmed reaction locks. DOM adapters do not prove native appearance or backend persistence.
+- Community notifications map supported post/profile/friends destinations; external/admin/partner/malformed targets remain rejected. Real PostgreSQL/gateway Social checks run separately through `vitest.local.config.mts`; see `tests/local/README.md`.
+
+- Account entry: normalized email/Vietnamese phone, password confirmation, bounded OTP expiry, six digits including leading zeroes, resend cooldown, no verification bypass in the UI, missing/false reset proof, duplicate taps, lost registration/reset acknowledgments, account cancellation and confirmed password change. Generated fixtures test client behavior; delivery/provider configuration and backend OTP concurrency require separate checks.
+
+- Manual workout builder: ordered deduplication of selected rep-based exercises, rejection of timed input, owned plan acknowledgments, preserved choices and no automatic creation replay. Injury management: account-scoped reads, report/recovery read-back, explicit recovery confirmation, foreign-history rejection and uncertain drafts retained after failed reload. Screen exit cancels pending writes and ignores late navigation.
+
+- Coach lifecycle: a replacement job remains visible/cancellable while the old roadmap exists; completion refreshes the shared active-plan cache consumed by Home, Workout and Schedule.

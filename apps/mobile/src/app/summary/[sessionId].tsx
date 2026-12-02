@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
+import { ShareWorkout } from "../../workout/share-form";
 
 export default function SummaryScreen() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
@@ -60,6 +61,9 @@ export default function SummaryScreen() {
               </View>
             ))
           )}
+          {detail.status === "COMPLETED" ? (
+            <ShareWorkout key={`${sessionKey}:${sessionId}`} sessionId={sessionId} />
+          ) : null}
           <Action title="Back to home" onPress={() => router.dismissTo("/")} />
         </>
       ) : null}

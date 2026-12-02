@@ -32,7 +32,7 @@ export function Screen({
   title,
   children,
   beforeTitle,
-}: PropsWithChildren<{ title: string; beforeTitle?: ReactNode }>) {
+}: PropsWithChildren<{ title?: string; beforeTitle?: ReactNode }>) {
   return (
     <SafeAreaView style={styles.safe} edges={["left", "right", "bottom"]}>
       <KeyboardAvoidingView
@@ -45,9 +45,11 @@ export function Screen({
           keyboardDismissMode="on-drag"
         >
           {beforeTitle}
-          <Text accessibilityRole="header" style={styles.title}>
-            {title}
-          </Text>
+          {title ? (
+            <Text accessibilityRole="header" style={styles.title}>
+              {title}
+            </Text>
+          ) : null}
           {children}
         </ScrollView>
       </KeyboardAvoidingView>

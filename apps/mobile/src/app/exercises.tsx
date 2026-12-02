@@ -26,6 +26,11 @@ export default function ExercisesScreen() {
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={styles.field}>
+            <Action
+              title="Build a workout"
+              variant="secondary"
+              onPress={() => router.push("/adhoc")}
+            />
             <Field
               label="Find an exercise"
               value={keyword}

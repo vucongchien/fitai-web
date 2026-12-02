@@ -9,7 +9,7 @@ export function ListScreen<Item>({
   children,
   ...props
 }: Omit<FlatListProps<Item>, "ListHeaderComponent" | "contentContainerStyle"> & {
-  title: string;
+  title?: string;
   children?: ReactNode;
 }) {
   return (
@@ -19,9 +19,11 @@ export function ListScreen<Item>({
         contentContainerStyle={styles.content}
         ListHeaderComponent={
           <View style={styles.section}>
-            <Text accessibilityRole="header" style={styles.title}>
-              {title}
-            </Text>
+            {title ? (
+              <Text accessibilityRole="header" style={styles.title}>
+                {title}
+              </Text>
+            ) : null}
             {children}
           </View>
         }

@@ -21,13 +21,19 @@ export function CoachStatus() {
   const profile = useQuery(profileQuery(clients, sessionKey));
   const generation = useQuery({
     queryKey: [sessionKey, "generation"],
-    queryFn: ({ signal }) =>
-      optionalResult(() => clients.coaching.getRoadmapGeneration({}, { signal })),
+    queryFn: async ({ signal }) => {
+      const result = await optionalResult(() =>
+        clients.coaching.getRoadmapGeneration({}, { signal }),
+      );
+      if (!signal.aborted && result?.generation?.status === RoadmapGenerationStatus.SUCCEEDED)
+        await cache.invalidateQueries({ queryKey: [sessionKey, "active-roadmap"] });
+      return result;
+    },
     refetchInterval: (query) => (running(query.state.data?.generation?.status) ? 3_000 : false),
   });
   const current = generation.data?.generation;
   const roadmap = useQuery({
-    queryKey: [sessionKey, "active-roadmap", current?.roadmapId ?? "latest"],
+    queryKey: [sessionKey, "active-roadmap", "detail"],
     queryFn: ({ signal }) =>
       optionalResult(() => clients.coaching.getActiveRoadmap({}, { signal })),
     refetchInterval: running(current?.status) ? 3_000 : false,
@@ -111,11 +117,6 @@ export function CoachStatus() {
         <>
           <ErrorMessage>Your plan status could not be checked.</ErrorMessage>
           <Action title="Check status" variant="secondary" onPress={refresh} />
-        </>
-      ) : roadmap.data?.roadmap ? (
-        <>
-          <Body>{roadmap.data.roadmap.weekPlans.length} weeks in your active training plan.</Body>
-          <Action title="View training plan" onPress={() => router.push("/roadmap")} />
         </>
       ) : running(current?.status) ? (
         <>
