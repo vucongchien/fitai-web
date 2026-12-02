@@ -6,10 +6,7 @@ import { BitmapSampler, computeRoiCrop } from "@/features/workout/domain/bitmap-
 import type { CroppedLetterboxedFrame, CropRect } from "@/features/workout/domain/bitmap-sampler";
 import { EdgeRefereeSession } from "@/features/workout/domain/edge-referee";
 import { meanBrightness, toSourceCoords } from "@/features/workout/domain/frame-sampler";
-import {
-  resolveDialogueAssetUrl,
-  resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
+import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { MotionEngineEvent } from "@/features/workout/domain/motion-engine";
 import { PoseFilter } from "@/features/workout/domain/one-euro-filter";
 import {
@@ -42,7 +39,11 @@ import type {
   InferenceRequest,
   InferenceResponse,
 } from "@/features/workout/model/inference-protocol";
-import type { MotionSpec } from "@/features/workout/model/live-session.types";
+import type {
+  AppLocale,
+  CoachingStyle,
+  MotionSpec,
+} from "@/features/workout/model/live-session.types";
 
 type OrtModule = typeof import("onnxruntime-web");
 type OrtSession = Awaited<ReturnType<OrtModule["InferenceSession"]["create"]>>;
@@ -76,9 +77,10 @@ const iouTracker = new IoUTracker(30, 0.3);
 let frameCounter = 0;
 
 let activeSpec: MotionSpec | null = null;
+let activeLang: AppLocale = "vi";
+let activeStyle: CoachingStyle = "normal";
 let edgeReferee: EdgeRefereeSession | null = null;
 let refereeInitPromise: Promise<void> | null = null;
-const jsonAssetCache = new Map<string, Record<string, any>>();
 
 function post(response: InferenceResponse): void {
   scope.postMessage(response);
@@ -113,44 +115,18 @@ async function fetchModel(url: string): Promise<ArrayBuffer> {
   return await response.arrayBuffer();
 }
 
-async function fetchJsonAsset(url: string): Promise<Record<string, any> | null> {
-  if (!url) {
-    return null;
-  }
-  const cached = jsonAssetCache.get(url);
-  if (cached) {
-    return cached;
-  }
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      return null;
-    }
-    const data = (await response.json()) as Record<string, any>;
-    if (data && typeof data === "object") {
-      jsonAssetCache.set(url, data);
-      return data;
-    }
-  } catch {
-    // Ignore asset fetch failure
-  }
-  return null;
-}
-
 async function initEdgeReferee(spec: MotionSpec | null): Promise<void> {
   if (!spec || !spec.localRulesUrl) {
     edgeReferee = null;
     return;
   }
-  const rulesUrl = resolveRulesAssetUrl(spec.localRulesUrl, spec.exerciseId);
-  const dialogueUrl = spec.dialogueEngineUrl
-    ? resolveDialogueAssetUrl(spec.dialogueEngineUrl, spec.exerciseId)
-    : "";
 
-  const [rawRule, rawDialogue] = await Promise.all([
-    fetchJsonAsset(rulesUrl),
-    dialogueUrl ? fetchJsonAsset(dialogueUrl) : Promise.resolve(null),
-  ]);
+  const { dialogue: rawDialogue, rule: rawRule } = await preloadMotionAssets({
+    dialogueUrl: spec.dialogueEngineUrl,
+    exerciseId: spec.exerciseId,
+    mode: "ai",
+    rulesUrl: spec.localRulesUrl,
+  });
 
   if (!rawRule) {
     edgeReferee = null;
@@ -161,9 +137,14 @@ async function initEdgeReferee(spec: MotionSpec | null): Promise<void> {
     spec.exerciseId,
     rawRule,
     rawDialogue,
-    spec.recommendedCameraAngle || "side",
+    spec.recommendedCameraAngle || "auto",
+    activeLang,
   );
-  edgeReferee = new EdgeRefereeSession(motionRule, spec.recommendedCameraAngle || "side");
+  edgeReferee = new EdgeRefereeSession(motionRule, {
+    cameraAngle: spec.recommendedCameraAngle || "auto",
+    lang: activeLang,
+    style: activeStyle,
+  });
 }
 
 async function extractReidEmbedding(
@@ -457,7 +438,7 @@ async function runCalibration(frame: CroppedLetterboxedFrame): Promise<void> {
   emit({ pose, type: "pose" });
   emit({
     distance,
-    hint: calibrationHint(distance, lighting),
+    hint: calibrationHint(distance, lighting, activeLang),
     lighting,
     ready: lighting === "ok" && distance === "ok",
     type: "calibration",
@@ -571,6 +552,12 @@ async function handleMessage(request: InferenceRequest): Promise<void> {
 
     case "init": {
       try {
+        if (request.lang) {
+          activeLang = request.lang;
+        }
+        if (request.style) {
+          activeStyle = request.style;
+        }
         await init(request.spec, request.wasmPaths);
         post({ type: "ready" });
       } catch (error) {
@@ -582,10 +569,28 @@ async function handleMessage(request: InferenceRequest): Promise<void> {
       return;
     }
 
+    case "config": {
+      if (request.lang) {
+        activeLang = request.lang;
+        edgeReferee?.setLang(request.lang);
+      }
+      if (request.style) {
+        activeStyle = request.style;
+        edgeReferee?.setStyle(request.style);
+      }
+      return;
+    }
+
     case "mode": {
       mode = request.mode;
       if (request.spec) {
         activeSpec = request.spec;
+      }
+      if (request.lang) {
+        activeLang = request.lang;
+      }
+      if (request.style) {
+        activeStyle = request.style;
       }
       if (request.mode === "set") {
         accumulator = freshAccumulator();

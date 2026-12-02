@@ -1,0 +1,121 @@
+{
+  "schema_version": "2.0",
+  "exercise": "jumping_jacks",
+  "rep_type": "counted",
+  "phase_detection": {
+    "metric": "arm_abduction_angle",
+    "compute": {
+      "op": "ANGLE_3P",
+      "joints": [9, 5, 11],
+      "mirror_joints": [10, 6, 12],
+      "side_mode": "avg",
+      "unit": "deg",
+      "formula": "(angle3p(P[9], P[5], P[11]) + angle3p(P[10], P[6], P[12])) / 2"
+    },
+    "thresholds": {
+      "rest": {
+        "lte": 50
+      },
+      "transition": {
+        "gt": 50,
+        "lt": 120
+      },
+      "active": {
+        "gte": 120
+      }
+    }
+  },
+  "prerequisites": [
+    {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "compute": {
+        "op": "BODY_INCLINE",
+        "joints": [15, 5],
+        "mirror_joints": [16, 6],
+        "side_mode": "midpoint",
+        "unit": "deg",
+        "formula": "rad2deg(asin(clamp(abs(P[5].y - P[15].y) / (norm(P[5] - P[15]) + 1e-6), 0, 1)))",
+        "fallback_joints": [13, 5],
+        "fallback_mirror_joints": [14, 6]
+      },
+      "compare": {
+        "gte": 50.0
+      }
+    }
+  ],
+  "rules": [
+    {
+      "metric": "arm_overhead_reach",
+      "error_code": "ERR_ARM_OVERHEAD_REACH",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": ["active"],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "ANGLE_3P",
+        "joints": [9, 5, 11],
+        "mirror_joints": [10, 6, 12],
+        "side_mode": "avg",
+        "unit": "deg",
+        "formula": "(angle3p(P[9], P[5], P[11]) + angle3p(P[10], P[6], P[12])) / 2"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 120.0,
+          "max": 180.0
+        },
+        {
+          "severity": 1,
+          "min": 100.0,
+          "max": 120.0,
+          "error_code": "ERR_ARM_OVERHEAD_REACH"
+        },
+        {
+          "severity": 2,
+          "min": 0.0,
+          "max": 100.0,
+          "error_code": "ERR_ARM_OVERHEAD_REACH"
+        }
+      ]
+    },
+    {
+      "metric": "leg_spread_ratio",
+      "error_code": "ERR_LEG_SPREAD_RATIO",
+      "evaluation_type": "lower_bound",
+      "apply_in_phases": ["active"],
+      "apply_for_view": "front",
+      "compute": {
+        "op": "DISTANCE_RATIO",
+        "joints": [15, 16],
+        "axis": "euclidean",
+        "ref_joints": [5, 6],
+        "ref_axis": "euclidean",
+        "unit": "ratio",
+        "formula": "norm(P[15] - P[16]) / (norm(P[5] - P[6]) + 1e-6)"
+      },
+      "ranges": [
+        {
+          "severity": 0,
+          "min": 1.2,
+          "max": null
+        },
+        {
+          "severity": 1,
+          "min": 0.9,
+          "max": 1.2,
+          "error_code": "ERR_LEG_SPREAD_RATIO"
+        },
+        {
+          "severity": 2,
+          "min": 0.0,
+          "max": 0.9,
+          "error_code": "ERR_LEG_SPREAD_RATIO"
+        }
+      ]
+    }
+  ],
+  "audio_cooldown_seconds": {
+    "warning": 3.0,
+    "danger": 1.5
+  }
+}

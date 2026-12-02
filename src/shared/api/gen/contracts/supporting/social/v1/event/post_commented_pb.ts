@@ -2,20 +2,17 @@
 // @generated from file contracts/supporting/social/v1/event/post_commented.proto (package contracts.supporting.social.v1.event, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/supporting/social/v1/event/post_commented.proto.
  */
-export const file_contracts_supporting_social_v1_event_post_commented: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjljb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9jb21tZW50ZWQucHJvdG8SJGNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5ldmVudCL2AQoNUG9zdENvbW1lbnRlZBISCgpjb21tZW50X2lkGAEgASgJEhQKDGZlZWRfaXRlbV9pZBgCIAEoCRIVCg1wb3N0X293bmVyX2lkGAMgASgJEg8KB3VzZXJfaWQYBCABKAkSEQoJdXNlcl9uYW1lGAUgASgJEhcKD3VzZXJfYXZhdGFyX3VybBgGIAEoCRIPCgdjb250ZW50GAcgASgJEhYKCXBhcmVudF9pZBgIIAEoCUgAiAEBEjAKDGNvbW1lbnRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDAoKX3BhcmVudF9pZEJpWmdnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9zdXBwb3J0aW5nL3NvY2lhbC92MS9ldmVudDtzb2NpYWx2MWV2ZW50YgZwcm90bzM",
-    [file_google_protobuf_timestamp],
-  );
+export const file_contracts_supporting_social_v1_event_post_commented: GenFile = /*@__PURE__*/
+  fileDesc("Cjljb250cmFjdHMvc3VwcG9ydGluZy9zb2NpYWwvdjEvZXZlbnQvcG9zdF9jb21tZW50ZWQucHJvdG8SJGNvbnRyYWN0cy5zdXBwb3J0aW5nLnNvY2lhbC52MS5ldmVudCL2AQoNUG9zdENvbW1lbnRlZBISCgpjb21tZW50X2lkGAEgASgJEhQKDGZlZWRfaXRlbV9pZBgCIAEoCRIVCg1wb3N0X293bmVyX2lkGAMgASgJEg8KB3VzZXJfaWQYBCABKAkSEQoJdXNlcl9uYW1lGAUgASgJEhcKD3VzZXJfYXZhdGFyX3VybBgGIAEoCRIPCgdjb250ZW50GAcgASgJEhYKCXBhcmVudF9pZBgIIAEoCUgAiAEBEjAKDGNvbW1lbnRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDAoKX3BhcmVudF9pZEJpWmdnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9zdXBwb3J0aW5nL3NvY2lhbC92MS9ldmVudDtzb2NpYWx2MWV2ZW50YgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.supporting.social.v1.event.PostCommented
@@ -71,7 +68,6 @@ export type PostCommented = Message<"contracts.supporting.social.v1.event.PostCo
  * Describes the message contracts.supporting.social.v1.event.PostCommented.
  * Use `create(PostCommentedSchema)` to create a new message.
  */
-export const PostCommentedSchema: GenMessage<PostCommented> /*@__PURE__*/ = messageDesc(
-  file_contracts_supporting_social_v1_event_post_commented,
-  0,
-);
+export const PostCommentedSchema: GenMessage<PostCommented> = /*@__PURE__*/
+  messageDesc(file_contracts_supporting_social_v1_event_post_commented, 0);
+

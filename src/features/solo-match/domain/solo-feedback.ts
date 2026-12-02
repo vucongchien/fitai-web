@@ -1,3 +1,10 @@
+import {
+  localeToSpeechLang,
+  mapCueToSpokenText,
+  speakText,
+} from "@/features/workout/domain/audio-cues";
+import type { AppLocale } from "@/features/workout/model/live-session.types";
+
 export function isReducedMotionPreferred(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
     return false;
@@ -23,31 +30,29 @@ let lastSpokenText = "";
 let lastSpokenTimeMs = 0;
 const SPEECH_COOLDOWN_MS = 3500;
 
-export function speakSoloAudioCue(cue: string, muted = false): void {
+export function speakSoloAudioCue(cue: string, muted = false, locale: AppLocale = "vi"): void {
   if (muted || !cue || typeof window === "undefined" || !("speechSynthesis" in window)) {
     return;
   }
-  const trimmed = cue.trim();
-  if (!trimmed) {
+  const normalized = mapCueToSpokenText(cue, locale).trim();
+  if (!normalized) {
     return;
   }
   const now = Date.now();
-  if (trimmed === lastSpokenText && now - lastSpokenTimeMs < SPEECH_COOLDOWN_MS * 2) {
+  if (normalized === lastSpokenText && now - lastSpokenTimeMs < SPEECH_COOLDOWN_MS * 2) {
     return;
   }
   if (now - lastSpokenTimeMs < SPEECH_COOLDOWN_MS) {
     return;
   }
 
-  try {
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(trimmed);
-    utterance.lang = "en-US";
-    utterance.rate = 1.05;
-    window.speechSynthesis.speak(utterance);
-    lastSpokenText = trimmed;
+  const spoken = speakText(normalized, localeToSpeechLang(locale), {
+    cooldownGapSec: 2.0,
+    priority: "error",
+    rate: 1.05,
+  });
+  if (spoken) {
+    lastSpokenText = normalized;
     lastSpokenTimeMs = now;
-  } catch {
-    // Ignore speech synthesis errors on unsupported environments
   }
 }

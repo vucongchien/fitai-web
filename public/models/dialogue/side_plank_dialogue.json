@@ -1,0 +1,220 @@
+{
+  "schema_version": "2.0",
+  "exercise": "side_plank",
+  "display_name": {
+    "vi": "Plank nghiêng (Side Plank)",
+    "en": "Side Plank"
+  },
+  "voice_feedbacks": {
+    "ERR_LATERAL_HIP_SAG": {
+      "error_code": "ERR_LATERAL_HIP_SAG",
+      "metric_name": "lateral_hip_sag",
+      "description": {
+        "vi": "Hông bị xệ xuống sàn khi Side Plank",
+        "en": "Lateral Hip Sagging"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hông bắt đầu hơi xệ xuống. Hãy siết cơ liên sườn đẩy hông lên cao hơn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are starting to dip. Squeeze your obliques and push your hips higher.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Đẩy hông lên cao! Siết chặt cơ liên sườn không cho xệ hông!",
+                "url": ""
+              },
+              "en": {
+                "text": "Push your hips up! Squeeze your obliques and don't let them drop!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn siết nhẹ cơ eo bên dưới và nâng hông lên thêm một chút nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Engage your lower oblique and lift your hips up just a little higher.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hông rơi xuống quá sát mặt sàn, mất thăng bằng cột sống bên. Hãy đẩy hông lên thẳng trục ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips have dropped too low, losing lateral alignment. Drive your hips back up immediately.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Hông sà xuống đất rồi! Đẩy thẳng hông lên ngay lập tức!",
+                "url": ""
+              },
+              "en": {
+                "text": "Hips are collapsing! Drive them straight back up right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Hông đang hạ hơi thấp quá rồi, bạn đẩy nhẹ hông lên thẳng hàng với vai và chân nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips dropped a bit too far—press them back up into a straight line.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_TORSO_TWIST_DEVIATION": {
+      "error_code": "ERR_TORSO_TWIST_DEVIATION",
+      "metric_name": "torso_twist_deviation",
+      "description": {
+        "vi": "Thân người bị xoay úp hoặc ngửa khi Side Plank",
+        "en": "Torso Rotation / Twisting"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân trên hơi xoay úp xuống sàn. Hãy mở ngực giữ hai vai xếp thẳng hàng nhau.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is twisting slightly toward the floor. Open your chest and stack your shoulders.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Mở ngực giữ vai thẳng hàng! Đừng xoay úp người xuống!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stack your shoulders! Stop rotating your chest toward the floor!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn mở nhẹ vai trên ra sau để hai vai và hai hông nằm trên cùng một mặt phẳng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Gently open your top shoulder so both shoulders and hips stay nicely stacked.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân người xoay vặn quá nhiều, không còn giữ tư thế nghiêng chuẩn. Hãy xoay thẳng vai và hông lại.",
+                "url": ""
+              },
+              "en": {
+                "text": "Excessive torso twisting detected. Re-stack your shoulders and hips perpendicular to the floor.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Xoay người quá nhiều rồi! Mở thẳng vai và hông vuông góc sàn ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much torso twist! Stack your shoulders and hips vertically right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Người đang bị xoay hơi nhiều rồi, bạn mở nhẹ ngực hướng thẳng về trước nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso has rotated quite a bit—open your chest forward to realign.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_BODY_INCLINED": {
+      "error_code": "ERR_PREREQ_BODY_INCLINED",
+      "metric_name": "body_inclined",
+      "description": {
+        "vi": "Tiền điều kiện: Thân người phải nằm nghiêng trên sàn",
+        "en": "Prerequisite: Body must be in a lateral floor position"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Tư thế Side Plank yêu cầu nằm nghiêng chống tay trên sàn. Hãy vào tư thế nghiêng trước khi bắt đầu.",
+                "url": ""
+              },
+              "en": {
+                "text": "Side Plank requires a lateral position on the floor. Get into side support before starting.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Vào tư thế nằm nghiêng trên sàn ngay! Chuẩn bị đúng tư thế Side Plank!",
+                "url": ""
+              },
+              "en": {
+                "text": "Get down into your Side Plank position on the floor right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn nằm nghiêng trên thảm và chống vững cẳng tay để chuẩn bị vào Side Plank nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Lie on your side on the mat and set your supporting forearm to prepare for Side Plank.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,101 +2,90 @@
 // @generated from file contracts/core/solo_match/v1/message/invite_message.proto (package contracts.core.solo_match.v1.message, syntax proto3)
 /* eslint-disable */
 
-import type { Message } from "@bufbuild/protobuf";
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
-
 import type { SoloMatchView } from "./match_message_pb";
 import { file_contracts_core_solo_match_v1_message_match_message } from "./match_message_pb";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file contracts/core/solo_match/v1/message/invite_message.proto.
  */
-export const file_contracts_core_solo_match_v1_message_invite_message: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cjljb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL21lc3NhZ2UvaW52aXRlX21lc3NhZ2UucHJvdG8SJGNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZSI9ChNDcmVhdGVJbnZpdGVSZXF1ZXN0EhcKD2ludml0ZWVfdXNlcl9pZBgBIAEoCRINCgVmb3JjZRgCIAEoCCLiAQoUQ3JlYXRlSW52aXRlUmVzcG9uc2USDAoEY29kZRgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtzZXJ2ZXJfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASWwoTbm90aWZpY2F0aW9uX3N0YXR1cxgEIAEoDjI+LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVOb3RpZmljYXRpb25TdGF0dXMiIgoSV2F0Y2hJbnZpdGVSZXF1ZXN0EgwKBGNvZGUYASABKAkicAoNSW52aXRlV2FpdGluZxIuCgpleHBpcmVzX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtzZXJ2ZXJfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi+QEKE1dhdGNoSW52aXRlUmVzcG9uc2USRgoHd2FpdGluZxgBIAEoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVXYWl0aW5nSAASRgoHbWF0Y2hlZBgCIAEoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Tb2xvTWF0Y2hWaWV3SAASSQoGY2xvc2VkGAMgASgOMjcuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkludml0ZUNsb3NlUmVhc29uSABCBwoFZXZlbnQiIAoQR2V0SW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIvIBChFHZXRJbnZpdGVSZXNwb25zZRIcChRpbnZpdGVyX2Rpc3BsYXlfbmFtZRgBIAEoCRIaChJpbnZpdGVyX2F2YXRhcl91cmwYAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLc2VydmVyX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkIKBnN0YXR1cxgFIAEoDjIyLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVTdGF0dXMiIwoTQWNjZXB0SW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIloKFEFjY2VwdEludml0ZVJlc3BvbnNlEkIKBW1hdGNoGAEgASgLMjMuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlNvbG9NYXRjaFZpZXciIwoTQ2FuY2VsSW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIhYKFENhbmNlbEludml0ZVJlc3BvbnNlKl8KDEludml0ZVN0YXR1cxIdChlJTlZJVEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFgoSSU5WSVRFX1NUQVRVU19PUEVOEAESGAoUSU5WSVRFX1NUQVRVU19DTE9TRUQQAiq9AQoRSW52aXRlQ2xvc2VSZWFzb24SIwofSU5WSVRFX0NMT1NFX1JFQVNPTl9VTlNQRUNJRklFRBAAEiEKHUlOVklURV9DTE9TRV9SRUFTT05fQ0FOQ0VMTEVEEAESIAocSU5WSVRFX0NMT1NFX1JFQVNPTl9SRVBMQUNFRBACEh8KG0lOVklURV9DTE9TRV9SRUFTT05fRVhQSVJFRBADEh0KGUlOVklURV9DTE9TRV9SRUFTT05fRVJST1IQBCrLAQoYSW52aXRlTm90aWZpY2F0aW9uU3RhdHVzEioKJklOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASLAooSU5WSVRFX05PVElGSUNBVElPTl9TVEFUVVNfTk9UX1JFUVVFU1RFRBABEiUKIUlOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1FVRVVFRBACEi4KKklOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1JFVFJZQUJMRV9FUlJPUhADQm5abGdpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvc29sb19tYXRjaC92MS9tZXNzYWdlO3NvbG9tYXRjaHYxbWVzc2FnZWIGcHJvdG8z",
-    [file_contracts_core_solo_match_v1_message_match_message, file_google_protobuf_timestamp],
-  );
+export const file_contracts_core_solo_match_v1_message_invite_message: GenFile = /*@__PURE__*/
+  fileDesc("Cjljb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL21lc3NhZ2UvaW52aXRlX21lc3NhZ2UucHJvdG8SJGNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZSI9ChNDcmVhdGVJbnZpdGVSZXF1ZXN0EhcKD2ludml0ZWVfdXNlcl9pZBgBIAEoCRINCgVmb3JjZRgCIAEoCCLiAQoUQ3JlYXRlSW52aXRlUmVzcG9uc2USDAoEY29kZRgBIAEoCRIuCgpleHBpcmVzX2F0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtzZXJ2ZXJfdGltZRgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASWwoTbm90aWZpY2F0aW9uX3N0YXR1cxgEIAEoDjI+LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVOb3RpZmljYXRpb25TdGF0dXMiIgoSV2F0Y2hJbnZpdGVSZXF1ZXN0EgwKBGNvZGUYASABKAkicAoNSW52aXRlV2FpdGluZxIuCgpleHBpcmVzX2F0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtzZXJ2ZXJfdGltZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi+QEKE1dhdGNoSW52aXRlUmVzcG9uc2USRgoHd2FpdGluZxgBIAEoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVXYWl0aW5nSAASRgoHbWF0Y2hlZBgCIAEoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Tb2xvTWF0Y2hWaWV3SAASSQoGY2xvc2VkGAMgASgOMjcuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkludml0ZUNsb3NlUmVhc29uSABCBwoFZXZlbnQiIAoQR2V0SW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIvIBChFHZXRJbnZpdGVSZXNwb25zZRIcChRpbnZpdGVyX2Rpc3BsYXlfbmFtZRgBIAEoCRIaChJpbnZpdGVyX2F2YXRhcl91cmwYAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLc2VydmVyX3RpbWUYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkIKBnN0YXR1cxgFIAEoDjIyLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5JbnZpdGVTdGF0dXMiIwoTQWNjZXB0SW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIloKFEFjY2VwdEludml0ZVJlc3BvbnNlEkIKBW1hdGNoGAEgASgLMjMuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlNvbG9NYXRjaFZpZXciIwoTQ2FuY2VsSW52aXRlUmVxdWVzdBIMCgRjb2RlGAEgASgJIhYKFENhbmNlbEludml0ZVJlc3BvbnNlKl8KDEludml0ZVN0YXR1cxIdChlJTlZJVEVfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFgoSSU5WSVRFX1NUQVRVU19PUEVOEAESGAoUSU5WSVRFX1NUQVRVU19DTE9TRUQQAiq9AQoRSW52aXRlQ2xvc2VSZWFzb24SIwofSU5WSVRFX0NMT1NFX1JFQVNPTl9VTlNQRUNJRklFRBAAEiEKHUlOVklURV9DTE9TRV9SRUFTT05fQ0FOQ0VMTEVEEAESIAocSU5WSVRFX0NMT1NFX1JFQVNPTl9SRVBMQUNFRBACEh8KG0lOVklURV9DTE9TRV9SRUFTT05fRVhQSVJFRBADEh0KGUlOVklURV9DTE9TRV9SRUFTT05fRVJST1IQBCrLAQoYSW52aXRlTm90aWZpY2F0aW9uU3RhdHVzEioKJklOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASLAooSU5WSVRFX05PVElGSUNBVElPTl9TVEFUVVNfTk9UX1JFUVVFU1RFRBABEiUKIUlOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1FVRVVFRBACEi4KKklOVklURV9OT1RJRklDQVRJT05fU1RBVFVTX1JFVFJZQUJMRV9FUlJPUhADQm5abGdpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvc29sb19tYXRjaC92MS9tZXNzYWdlO3NvbG9tYXRjaHYxbWVzc2FnZWIGcHJvdG8z", [file_contracts_core_solo_match_v1_message_match_message, file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.CreateInviteRequest
  */
-export type CreateInviteRequest =
-  Message<"contracts.core.solo_match.v1.message.CreateInviteRequest"> & {
-    /**
-     * @generated from field: string invitee_user_id = 1;
-     */
-    inviteeUserId: string;
+export type CreateInviteRequest = Message<"contracts.core.solo_match.v1.message.CreateInviteRequest"> & {
+  /**
+   * @generated from field: string invitee_user_id = 1;
+   */
+  inviteeUserId: string;
 
-    /**
-     * @generated from field: bool force = 2;
-     */
-    force: boolean;
-  };
+  /**
+   * @generated from field: bool force = 2;
+   */
+  force: boolean;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.CreateInviteRequest.
  * Use `create(CreateInviteRequestSchema)` to create a new message.
  */
-export const CreateInviteRequestSchema: GenMessage<CreateInviteRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  0,
-);
+export const CreateInviteRequestSchema: GenMessage<CreateInviteRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 0);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.CreateInviteResponse
  */
-export type CreateInviteResponse =
-  Message<"contracts.core.solo_match.v1.message.CreateInviteResponse"> & {
-    /**
-     * @generated from field: string code = 1;
-     */
-    code: string;
+export type CreateInviteResponse = Message<"contracts.core.solo_match.v1.message.CreateInviteResponse"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
 
-    /**
-     * @generated from field: google.protobuf.Timestamp expires_at = 2;
-     */
-    expiresAt?: Timestamp | undefined;
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 2;
+   */
+  expiresAt?: Timestamp | undefined;
 
-    /**
-     * @generated from field: google.protobuf.Timestamp server_time = 3;
-     */
-    serverTime?: Timestamp | undefined;
+  /**
+   * @generated from field: google.protobuf.Timestamp server_time = 3;
+   */
+  serverTime?: Timestamp | undefined;
 
-    /**
-     * @generated from field: contracts.core.solo_match.v1.message.InviteNotificationStatus notification_status = 4;
-     */
-    notificationStatus: InviteNotificationStatus;
-  };
+  /**
+   * @generated from field: contracts.core.solo_match.v1.message.InviteNotificationStatus notification_status = 4;
+   */
+  notificationStatus: InviteNotificationStatus;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.CreateInviteResponse.
  * Use `create(CreateInviteResponseSchema)` to create a new message.
  */
-export const CreateInviteResponseSchema: GenMessage<CreateInviteResponse> /*@__PURE__*/ =
+export const CreateInviteResponseSchema: GenMessage<CreateInviteResponse> = /*@__PURE__*/
   messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 1);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.WatchInviteRequest
  */
-export type WatchInviteRequest =
-  Message<"contracts.core.solo_match.v1.message.WatchInviteRequest"> & {
-    /**
-     * @generated from field: string code = 1;
-     */
-    code: string;
-  };
+export type WatchInviteRequest = Message<"contracts.core.solo_match.v1.message.WatchInviteRequest"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.WatchInviteRequest.
  * Use `create(WatchInviteRequestSchema)` to create a new message.
  */
-export const WatchInviteRequestSchema: GenMessage<WatchInviteRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  2,
-);
+export const WatchInviteRequestSchema: GenMessage<WatchInviteRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 2);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.InviteWaiting
@@ -117,52 +106,43 @@ export type InviteWaiting = Message<"contracts.core.solo_match.v1.message.Invite
  * Describes the message contracts.core.solo_match.v1.message.InviteWaiting.
  * Use `create(InviteWaitingSchema)` to create a new message.
  */
-export const InviteWaitingSchema: GenMessage<InviteWaiting> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  3,
-);
+export const InviteWaitingSchema: GenMessage<InviteWaiting> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 3);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.WatchInviteResponse
  */
-export type WatchInviteResponse =
-  Message<"contracts.core.solo_match.v1.message.WatchInviteResponse"> & {
+export type WatchInviteResponse = Message<"contracts.core.solo_match.v1.message.WatchInviteResponse"> & {
+  /**
+   * @generated from oneof contracts.core.solo_match.v1.message.WatchInviteResponse.event
+   */
+  event: {
     /**
-     * @generated from oneof contracts.core.solo_match.v1.message.WatchInviteResponse.event
+     * @generated from field: contracts.core.solo_match.v1.message.InviteWaiting waiting = 1;
      */
-    event:
-      | {
-          /**
-           * @generated from field: contracts.core.solo_match.v1.message.InviteWaiting waiting = 1;
-           */
-          value: InviteWaiting;
-          case: "waiting";
-        }
-      | {
-          /**
-           * @generated from field: contracts.core.solo_match.v1.message.SoloMatchView matched = 2;
-           */
-          value: SoloMatchView;
-          case: "matched";
-        }
-      | {
-          /**
-           * @generated from field: contracts.core.solo_match.v1.message.InviteCloseReason closed = 3;
-           */
-          value: InviteCloseReason;
-          case: "closed";
-        }
-      | { case: undefined; value?: undefined };
-  };
+    value: InviteWaiting;
+    case: "waiting";
+  } | {
+    /**
+     * @generated from field: contracts.core.solo_match.v1.message.SoloMatchView matched = 2;
+     */
+    value: SoloMatchView;
+    case: "matched";
+  } | {
+    /**
+     * @generated from field: contracts.core.solo_match.v1.message.InviteCloseReason closed = 3;
+     */
+    value: InviteCloseReason;
+    case: "closed";
+  } | { case: undefined; value?: undefined };
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.WatchInviteResponse.
  * Use `create(WatchInviteResponseSchema)` to create a new message.
  */
-export const WatchInviteResponseSchema: GenMessage<WatchInviteResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  4,
-);
+export const WatchInviteResponseSchema: GenMessage<WatchInviteResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 4);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetInviteRequest
@@ -178,120 +158,108 @@ export type GetInviteRequest = Message<"contracts.core.solo_match.v1.message.Get
  * Describes the message contracts.core.solo_match.v1.message.GetInviteRequest.
  * Use `create(GetInviteRequestSchema)` to create a new message.
  */
-export const GetInviteRequestSchema: GenMessage<GetInviteRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  5,
-);
+export const GetInviteRequestSchema: GenMessage<GetInviteRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 5);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetInviteResponse
  */
-export type GetInviteResponse =
-  Message<"contracts.core.solo_match.v1.message.GetInviteResponse"> & {
-    /**
-     * @generated from field: string inviter_display_name = 1;
-     */
-    inviterDisplayName: string;
+export type GetInviteResponse = Message<"contracts.core.solo_match.v1.message.GetInviteResponse"> & {
+  /**
+   * @generated from field: string inviter_display_name = 1;
+   */
+  inviterDisplayName: string;
 
-    /**
-     * @generated from field: string inviter_avatar_url = 2;
-     */
-    inviterAvatarUrl: string;
+  /**
+   * @generated from field: string inviter_avatar_url = 2;
+   */
+  inviterAvatarUrl: string;
 
-    /**
-     * @generated from field: google.protobuf.Timestamp expires_at = 3;
-     */
-    expiresAt?: Timestamp | undefined;
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 3;
+   */
+  expiresAt?: Timestamp | undefined;
 
-    /**
-     * @generated from field: google.protobuf.Timestamp server_time = 4;
-     */
-    serverTime?: Timestamp | undefined;
+  /**
+   * @generated from field: google.protobuf.Timestamp server_time = 4;
+   */
+  serverTime?: Timestamp | undefined;
 
-    /**
-     * @generated from field: contracts.core.solo_match.v1.message.InviteStatus status = 5;
-     */
-    status: InviteStatus;
-  };
+  /**
+   * @generated from field: contracts.core.solo_match.v1.message.InviteStatus status = 5;
+   */
+  status: InviteStatus;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.GetInviteResponse.
  * Use `create(GetInviteResponseSchema)` to create a new message.
  */
-export const GetInviteResponseSchema: GenMessage<GetInviteResponse> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  6,
-);
+export const GetInviteResponseSchema: GenMessage<GetInviteResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 6);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.AcceptInviteRequest
  */
-export type AcceptInviteRequest =
-  Message<"contracts.core.solo_match.v1.message.AcceptInviteRequest"> & {
-    /**
-     * @generated from field: string code = 1;
-     */
-    code: string;
-  };
+export type AcceptInviteRequest = Message<"contracts.core.solo_match.v1.message.AcceptInviteRequest"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.AcceptInviteRequest.
  * Use `create(AcceptInviteRequestSchema)` to create a new message.
  */
-export const AcceptInviteRequestSchema: GenMessage<AcceptInviteRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  7,
-);
+export const AcceptInviteRequestSchema: GenMessage<AcceptInviteRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 7);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.AcceptInviteResponse
  */
-export type AcceptInviteResponse =
-  Message<"contracts.core.solo_match.v1.message.AcceptInviteResponse"> & {
-    /**
-     * @generated from field: contracts.core.solo_match.v1.message.SoloMatchView match = 1;
-     */
-    match?: SoloMatchView | undefined;
-  };
+export type AcceptInviteResponse = Message<"contracts.core.solo_match.v1.message.AcceptInviteResponse"> & {
+  /**
+   * @generated from field: contracts.core.solo_match.v1.message.SoloMatchView match = 1;
+   */
+  match?: SoloMatchView | undefined;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.AcceptInviteResponse.
  * Use `create(AcceptInviteResponseSchema)` to create a new message.
  */
-export const AcceptInviteResponseSchema: GenMessage<AcceptInviteResponse> /*@__PURE__*/ =
+export const AcceptInviteResponseSchema: GenMessage<AcceptInviteResponse> = /*@__PURE__*/
   messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 8);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.CancelInviteRequest
  */
-export type CancelInviteRequest =
-  Message<"contracts.core.solo_match.v1.message.CancelInviteRequest"> & {
-    /**
-     * @generated from field: string code = 1;
-     */
-    code: string;
-  };
+export type CancelInviteRequest = Message<"contracts.core.solo_match.v1.message.CancelInviteRequest"> & {
+  /**
+   * @generated from field: string code = 1;
+   */
+  code: string;
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.CancelInviteRequest.
  * Use `create(CancelInviteRequestSchema)` to create a new message.
  */
-export const CancelInviteRequestSchema: GenMessage<CancelInviteRequest> /*@__PURE__*/ = messageDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  9,
-);
+export const CancelInviteRequestSchema: GenMessage<CancelInviteRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 9);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.CancelInviteResponse
  */
-export type CancelInviteResponse =
-  Message<"contracts.core.solo_match.v1.message.CancelInviteResponse"> & {};
+export type CancelInviteResponse = Message<"contracts.core.solo_match.v1.message.CancelInviteResponse"> & {
+};
 
 /**
  * Describes the message contracts.core.solo_match.v1.message.CancelInviteResponse.
  * Use `create(CancelInviteResponseSchema)` to create a new message.
  */
-export const CancelInviteResponseSchema: GenMessage<CancelInviteResponse> /*@__PURE__*/ =
+export const CancelInviteResponseSchema: GenMessage<CancelInviteResponse> = /*@__PURE__*/
   messageDesc(file_contracts_core_solo_match_v1_message_invite_message, 10);
 
 /**
@@ -317,10 +285,8 @@ export enum InviteStatus {
 /**
  * Describes the enum contracts.core.solo_match.v1.message.InviteStatus.
  */
-export const InviteStatusSchema: GenEnum<InviteStatus> /*@__PURE__*/ = enumDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  0,
-);
+export const InviteStatusSchema: GenEnum<InviteStatus> = /*@__PURE__*/
+  enumDesc(file_contracts_core_solo_match_v1_message_invite_message, 0);
 
 /**
  * @generated from enum contracts.core.solo_match.v1.message.InviteCloseReason
@@ -355,10 +321,8 @@ export enum InviteCloseReason {
 /**
  * Describes the enum contracts.core.solo_match.v1.message.InviteCloseReason.
  */
-export const InviteCloseReasonSchema: GenEnum<InviteCloseReason> /*@__PURE__*/ = enumDesc(
-  file_contracts_core_solo_match_v1_message_invite_message,
-  1,
-);
+export const InviteCloseReasonSchema: GenEnum<InviteCloseReason> = /*@__PURE__*/
+  enumDesc(file_contracts_core_solo_match_v1_message_invite_message, 1);
 
 /**
  * @generated from enum contracts.core.solo_match.v1.message.InviteNotificationStatus
@@ -388,5 +352,6 @@ export enum InviteNotificationStatus {
 /**
  * Describes the enum contracts.core.solo_match.v1.message.InviteNotificationStatus.
  */
-export const InviteNotificationStatusSchema: GenEnum<InviteNotificationStatus> /*@__PURE__*/ =
+export const InviteNotificationStatusSchema: GenEnum<InviteNotificationStatus> = /*@__PURE__*/
   enumDesc(file_contracts_core_solo_match_v1_message_invite_message, 2);
+

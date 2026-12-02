@@ -1,35 +1,390 @@
 {
+  "schema_version": "2.0",
   "exercise": "push_up",
-  "display_name": "Push-up",
-  "description": "Kịch bản nhắc lỗi giọng nói cho bài tập Push-up",
+  "display_name": {
+    "vi": "Chống đẩy (Push-up)",
+    "en": "Push-up"
+  },
   "voice_feedbacks": {
-    "signed_hip_y_diff": {
-      "metric_name": "signed_hip_y_diff",
-      "description": "Võng lưng hoặc chổng mông khi hít đất",
+    "ERR_HIP_SAG_ANGLE": {
+      "error_code": "ERR_HIP_SAG_ANGLE",
+      "metric_name": "hip_sag_angle",
+      "description": {
+        "vi": "Võng lưng / Sà hông xuống đất",
+        "en": "Hip Sagging / Lower Back Arching"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Siết chặt cơ bụng và mông, giữ lưng-hông-chân trên một đường thẳng!",
-              "url": ""
+              "vi": {
+                "text": "Hông bắt đầu hơi võng xuống. Hãy siết cơ bụng và cơ mông để giữ lưng phẳng.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are starting to sag. Squeeze your abs and glutes to keep your back flat.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Siết bụng nâng hông lên! Đừng để võng lưng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Tighten your core and lift those hips! Stop sagging!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn siết nhẹ bụng và nâng hông lên một chút để bảo vệ lưng dưới nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Gently tuck your pelvis and engage your core to keep your lower back protected.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hông võng xuống quá sâu gây áp lực lớn lên thắt lưng. Hãy nâng hông thẳng hàng ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Severe hip sagging detected, stressing your lower back. Lift your hips into alignment immediately.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Võng lưng nghiêm trọng rồi! Gồng cứng bụng đẩy hông lên ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Major lower back sag! Pull your hips up right now before you hurt your spine!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Lưng đang bị võng hơi sâu rồi, bạn nâng hông lên ngang vai để đỡ mỏi lưng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are sagging quite low—lift them up in line with your shoulders to ease back strain.",
+                "url": ""
+              }
             }
           }
         }
       }
     },
-    "hand_width_ratio": {
-      "metric_name": "hand_width_ratio",
-      "description": "Đặt tay quá rộng hoặc quá hẹp",
+    "ERR_HIP_PIKE_ANGLE": {
+      "error_code": "ERR_HIP_PIKE_ANGLE",
+      "metric_name": "hip_pike_angle",
+      "description": {
+        "vi": "Chổng mông lên quá cao hình chữ V",
+        "en": "Hip Piking Too High"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Điều chỉnh khoảng cách hai bàn tay rộng hơn vai một chút!",
-              "url": ""
+              "vi": {
+                "text": "Mông đang nhô hơi cao. Hãy hạ nhẹ hông xuống tạo đường thẳng từ vai đến gót chân.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are rising a bit high. Lower them slightly to form a straight line from shoulders to heels.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Hạ mông xuống! Đừng chổng mông lên ăn gian!",
+                "url": ""
+              },
+              "en": {
+                "text": "Drop your hips down! Stop piking to take load off your core!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hạ nhẹ hông xuống một chút để thân người tạo thành đường thẳng đẹp nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Lower your hips just a bit so your body forms a nice straight line.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Mông chổng lên quá cao hình chữ V, làm mất tác dụng bài tập. Hãy hạ hông xuống thẳng trục.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are piked way too high in a V-shape. Lower your hips into a flat plank line.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Chổng mông quá cao rồi! Hạ phẳng người xuống ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much piking! Flatten your body out right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Mông đang nhô hơi cao quá rồi, bạn hạ nhẹ hông xuống thẳng hàng vai và chân nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hips are a bit too high—bring them down in line with your shoulders and ankles.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_ELBOW_FLARE_ANGLE": {
+      "error_code": "ERR_ELBOW_FLARE_ANGLE",
+      "metric_name": "elbow_flare_angle",
+      "description": {
+        "vi": "Khuỷu tay bẹt ngang quá rộng hình chữ T",
+        "en": "Excessive Elbow Flare (T-Shape)"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Khuỷu tay hơi mở rộng sang hai bên. Hãy khép nhẹ cùi chỏ khoảng 45 độ so với thân người.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your elbows are flaring slightly wide. Tuck them closer to a 45-degree angle from your torso.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Khép cùi chỏ vào 45 độ! Đừng bẹt ngang tay ra!",
+                "url": ""
+              },
+              "en": {
+                "text": "Tuck your elbows to 45 degrees! Stop flaring them out!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn khép nhẹ hai cùi chỏ xuôi về phía sườn khoảng 45 độ để bảo vệ vai nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try tucking your elbows gently toward your ribs at about a 45-degree angle.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Khuỷu tay bẹt ngang 90 độ tạo hình chữ T, dễ gây chấn thương khớp vai. Hãy khép cùi chỏ lại ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Elbows flared to 90 degrees in a T-shape risks shoulder injury. Tuck your elbows in immediately.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Cùi chỏ bẹt ngang quá nguy hiểm! Khép sát góc 45 độ ngay lập tức!",
+                "url": ""
+              },
+              "en": {
+                "text": "Dangerous T-shape flare! Tuck your elbows in right now to save your shoulders!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Cùi chỏ đang mở hơi rộng quá rồi, bạn khép nhẹ vào hình mũi tên cho an toàn khớp vai nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your elbows are flaring quite wide—angle them slightly back like an arrow to protect your shoulders.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_BODY_HORIZONTAL": {
+      "error_code": "ERR_PREREQ_BODY_HORIZONTAL",
+      "metric_name": "body_horizontal",
+      "description": {
+        "vi": "Tiền điều kiện: Thân người phải nằm ngang song song sàn",
+        "en": "Prerequisite: Body must be horizontal parallel to floor"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Tư thế yêu cầu thân người nằm ngang song song mặt sàn. Hãy hạ người vào tư thế chuẩn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your body must be horizontal and parallel to the floor. Get down into proper position.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Hạ người nằm ngang song song sàn ngay! Không thể tập khi đang đứng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Get horizontal on the floor now! You cannot do this standing up!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hãy vào tư thế chống người song song mặt sàn trước khi bắt đầu nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please get down into a horizontal position parallel to the floor before starting.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_HANDS_ON_GROUND": {
+      "error_code": "ERR_PREREQ_HANDS_ON_GROUND",
+      "metric_name": "hands_on_ground",
+      "description": {
+        "vi": "Tiền điều kiện: Hai tay phải chống trên mặt sàn",
+        "en": "Prerequisite: Both hands must be planted on the floor"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Hai tay chưa chống xuống mặt sàn đỡ cơ thể. Hãy chống chắc hai bàn tay trên sàn để bắt đầu.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your hands must be planted on the floor supporting your body before starting Push-ups.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Chống hai tay xuống sàn ngay! Không thể tập chống đẩy khi tay chưa chạm đất!",
+                "url": ""
+              },
+              "en": {
+                "text": "Plant both hands on the floor now! Get into a proper push-up setup!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đặt chắc hai bàn tay xuống thảm rộng hơn vai một chút để chuẩn bị nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Place both hands firmly on the mat just outside shoulder width to get ready.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_INSUFFICIENT_BODY_DROP": {
+      "error_code": "ERR_INSUFFICIENT_BODY_DROP",
+      "metric_name": "required_rep_travel",
+      "description": {
+        "vi": "Thân người chưa hạ xuống đủ biên độ khi chống đẩy",
+        "en": "Insufficient Body Drop During Push-up"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân người chưa hạ xuống và đẩy lên đủ biên độ. Hãy hạ toàn bộ ngực xuống gần sàn hơn.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your body did not lower enough for a full rep. Lower your chest closer to the floor.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Hạ ngực xuống sát sàn! Chống đẩy nửa vời không tính rep!",
+                "url": ""
+              },
+              "en": {
+                "text": "Drop your chest down! Half push-ups don't count!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hạ cả thân người xuống sâu hơn một chút rồi đẩy lên nhịp nhàng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try lowering your whole chest a little closer to the floor before pressing back up.",
+                "url": ""
+              }
             }
           }
         }

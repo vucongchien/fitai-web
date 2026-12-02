@@ -28,6 +28,7 @@ export interface SoloRefereeClientOptions {
   exerciseId: string;
   matchId: string;
   onClose?: () => void;
+  onConnected?: (transport: "webtransport" | "websocket") => void;
   onError?: (err: Error) => void;
   onReconnecting?: (attempt: number) => void;
   onResponse: (response: StreamSoloMatchTrackingResponse) => void;
@@ -77,8 +78,10 @@ export class SoloRefereeClient {
       await this.openTransportAndInit(options, attempt);
     } catch (error) {
       if (!this.isCurrentAttempt(attempt)) return;
-      options.onError?.(error instanceof Error ? error : new Error(String(error)));
+      const connectionError = error instanceof Error ? error : new Error(String(error));
+      options.onError?.(connectionError);
       this.handleUnexpectedDisconnect(attempt);
+      throw connectionError;
     }
   }
 
@@ -113,12 +116,20 @@ export class SoloRefereeClient {
               ? raw.solo_url
               : "https://localhost:8443/api/v1/execution/solo-wt",
         token: typeof raw.token === "string" ? raw.token : undefined,
+        wsBaseUrl:
+          typeof raw.wsBaseUrl === "string"
+            ? raw.wsBaseUrl
+            : typeof raw.ws_base_url === "string"
+              ? raw.ws_base_url
+              : undefined,
       };
     } catch {
+      const host = typeof window !== "undefined" ? window.location.hostname : "";
+      const isLocal = host === "localhost" || host === "127.0.0.1";
       return {
         certHashBase64: "",
         soloFallbackPath: "/api/v1/execution/solo-stream",
-        soloUrl: "https://localhost:8443/api/v1/execution/solo-wt",
+        soloUrl: isLocal ? "https://localhost:8443/api/v1/execution/solo-wt" : "",
       };
     }
   }
@@ -136,10 +147,18 @@ export class SoloRefereeClient {
       return;
     }
 
+    console.info("[SoloRefereeClient] Loaded wt-config:", {
+      hasCertHash: Boolean(config.certHashBase64),
+      hasToken: Boolean(config.token),
+      soloFallbackPath: config.soloFallbackPath,
+      soloUrl: config.soloUrl,
+      wsBaseUrl: config.wsBaseUrl,
+    });
+
     let connected = false;
     const isWebTransportAvailable = typeof window !== "undefined" && "WebTransport" in window;
 
-    if (isWebTransportAvailable && config.certHashBase64) {
+    if (isWebTransportAvailable && config.soloUrl) {
       try {
         await this.connectWebTransport(config, options, attempt);
         if (!this.isCurrentAttempt(attempt)) return;
@@ -149,6 +168,10 @@ export class SoloRefereeClient {
         if (!this.isCurrentAttempt(attempt)) return;
         this.cleanupActiveTransportOnly();
       }
+    } else if (!isWebTransportAvailable) {
+      console.info(
+        "[SoloRefereeClient] WebTransport not supported in this browser, falling back to WebSocket.",
+      );
     }
 
     if (!connected) {
@@ -158,6 +181,11 @@ export class SoloRefereeClient {
     }
 
     await this.sendConfig();
+    if (!this.isCurrentAttempt(attempt)) return;
+    console.info(
+      `[SoloRefereeClient] Connected via ${this.transportKind} for match=${options.matchId}`,
+    );
+    options.onConnected?.(this.transportKind === "webtransport" ? "webtransport" : "websocket");
   }
 
   private async connectWebTransport(
@@ -166,7 +194,6 @@ export class SoloRefereeClient {
     attempt: number,
   ): Promise<void> {
     const certHashStr = config.certHashBase64 || "";
-    const certHashBytes = Uint8Array.from(atob(certHashStr), (c) => c.charCodeAt(0));
     const targetUrl = config.soloUrl || "https://localhost:8443/api/v1/execution/solo-wt";
     const wtUrl = new URL(targetUrl);
     if (config.token) {
@@ -175,9 +202,20 @@ export class SoloRefereeClient {
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const WT = (window as any).WebTransport;
-    const transport = new WT(wtUrl.toString(), {
-      serverCertificateHashes: [{ algorithm: "sha-256", value: certHashBytes.buffer }],
-    });
+    const wtOptions = certHashStr
+      ? {
+          serverCertificateHashes: [
+            {
+              algorithm: "sha-256",
+              value: Uint8Array.from(atob(certHashStr), (c) => c.charCodeAt(0)).buffer,
+            },
+          ],
+        }
+      : undefined;
+    const transport = wtOptions ? new WT(wtUrl.toString(), wtOptions) : new WT(wtUrl.toString());
+    // Attach no-op handlers so closing during handshake/teardown never triggers unhandled rejections
+    Promise.resolve(transport.ready).catch(() => {});
+    Promise.resolve(transport.closed).catch(() => {});
 
     this.transport = transport;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -208,8 +246,17 @@ export class SoloRefereeClient {
             decoder.append(value);
             let msgBytes = decoder.nextMessage();
             while (msgBytes) {
-              const resp = fromBinary(StreamSoloMatchTrackingResponseSchema, msgBytes);
-              this.handleIncomingResponse(resp, options);
+              try {
+                const resp = fromBinary(StreamSoloMatchTrackingResponseSchema, msgBytes);
+                this.handleIncomingResponse(resp, options);
+              } catch (decodeErr) {
+                const err = decodeErr instanceof Error ? decodeErr : new Error(String(decodeErr));
+                console.warn(
+                  "[SoloRefereeClient] Failed to decode WebTransport frame:",
+                  err.message,
+                );
+                options.onError?.(err);
+              }
               msgBytes = decoder.nextMessage();
             }
           }
@@ -232,27 +279,38 @@ export class SoloRefereeClient {
     const loc = typeof window !== "undefined" ? window.location : undefined;
     const wsProto = loc?.protocol === "https:" ? "wss:" : "ws:";
     const fallbackPath = config.soloFallbackPath || "/api/v1/execution/solo-stream";
-
-    let targetAuthority = loc?.host || "localhost:8080";
-    const baseTarget = config.soloUrl || config.url;
-    if (baseTarget) {
-      try {
-        const parsed = new URL(baseTarget);
-        if (parsed.hostname && parsed.hostname !== "localhost" && parsed.hostname !== "127.0.0.1") {
-          targetAuthority = parsed.host;
-        } else if (loc?.hostname === "localhost" || loc?.hostname === "127.0.0.1") {
-          targetAuthority = `${loc.hostname}:8080`;
+    let wsUrl: URL;
+    if (/^wss?:\/\//i.test(fallbackPath)) {
+      wsUrl = new URL(fallbackPath);
+    } else if (config.wsBaseUrl && /^wss?:\/\//i.test(config.wsBaseUrl)) {
+      wsUrl = new URL(fallbackPath, config.wsBaseUrl);
+    } else {
+      let targetAuthority = loc?.host || "localhost:8000";
+      const baseTarget = config.soloUrl || config.url;
+      if (baseTarget) {
+        try {
+          const parsed = new URL(baseTarget);
+          if (
+            parsed.hostname &&
+            parsed.hostname !== "localhost" &&
+            parsed.hostname !== "127.0.0.1"
+          ) {
+            // Avoid reusing WebTransport HTTP/3 port (8443) for WebSocket fallback
+            targetAuthority = parsed.port === "8443" ? parsed.hostname : parsed.host;
+          } else if (loc?.hostname === "localhost" || loc?.hostname === "127.0.0.1") {
+            targetAuthority = `${loc.hostname}:8000`;
+          }
+        } catch {
+          // keep loc.host
         }
-      } catch {
-        // keep loc.host
       }
+      wsUrl = new URL(`${wsProto}//${targetAuthority}${fallbackPath}`);
     }
-
-    const wsUrl = new URL(`${wsProto}//${targetAuthority}${fallbackPath}`);
     if (config.token) {
       wsUrl.searchParams.set("token", config.token);
     }
 
+    console.info(`[SoloRefereeClient] Connecting WebSocket -> ${wsUrl.origin}${wsUrl.pathname}`);
     await new Promise<void>((resolve, reject) => {
       const ws = new WebSocket(wsUrl.toString());
       this.ws = ws;
@@ -315,8 +373,10 @@ export class SoloRefereeClient {
     this.transportAttempt += 1;
     this.cleanupActiveTransportOnly();
     const options = this.options;
-    if (!options || this.closed || this.matchEnded) {
-      options?.onClose?.();
+    if (!options || this.closed || this.matchEnded || this.reconnectTimer !== null) {
+      if (!options || this.closed || this.matchEnded) {
+        options?.onClose?.();
+      }
       return;
     }
 
@@ -335,7 +395,7 @@ export class SoloRefereeClient {
       if (this.closed || this.matchEnded || !this.options) {
         return;
       }
-      void this.openAttempt(this.options);
+      void this.openAttempt(this.options).catch(() => undefined);
     }, delay);
   }
 
@@ -438,7 +498,16 @@ export class SoloRefereeClient {
     const bytes = toBinary(StreamSoloMatchTrackingRequestSchema, req);
     if (this.transportKind === "webtransport" && this.wtWriter) {
       const framed = encodeUvarintPrefixed(bytes);
-      await this.wtWriter.write(framed);
+      try {
+        await this.wtWriter.write(framed);
+      } catch (err) {
+        if (!this.closed) {
+          console.warn(
+            "[SoloRefereeClient] WebTransport write failed:",
+            err instanceof Error ? err.message : err,
+          );
+        }
+      }
     } else if (
       this.transportKind === "websocket" &&
       this.ws &&
@@ -449,25 +518,30 @@ export class SoloRefereeClient {
   }
 
   private cleanupActiveTransportOnly(): void {
-    try {
-      void this.wtWriter?.close?.().catch(() => undefined);
-    } catch {
-      // ignore
-    }
-    try {
-      this.transport?.close?.();
-    } catch {
-      // ignore
-    }
-    try {
-      this.ws?.close?.();
-    } catch {
-      // ignore
-    }
+    const writer = this.wtWriter;
+    const transport = this.transport;
+    const ws = this.ws;
+
     this.wtWriter = null;
     this.transport = null;
     this.ws = null;
     this.transportKind = "disconnected";
+
+    try {
+      Promise.resolve(writer?.abort?.()).catch(() => {});
+    } catch {
+      // ignore
+    }
+    try {
+      transport?.close?.();
+    } catch {
+      // ignore
+    }
+    try {
+      ws?.close?.();
+    } catch {
+      // ignore
+    }
   }
 
   close(): void {

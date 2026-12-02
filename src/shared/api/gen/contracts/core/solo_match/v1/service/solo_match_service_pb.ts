@@ -4,49 +4,18 @@
 
 import type { GenFile, GenService } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-
 import { file_google_api_annotations } from "../../../../../google/api/annotations_pb";
 import { file_protoc_gen_openapiv2_options_annotations } from "../../../../../protoc-gen-openapiv2/options/annotations_pb";
-import type {
-  AcceptInviteRequestSchema,
-  AcceptInviteResponseSchema,
-  CancelInviteRequestSchema,
-  CancelInviteResponseSchema,
-  CreateInviteRequestSchema,
-  CreateInviteResponseSchema,
-  GetInviteRequestSchema,
-  GetInviteResponseSchema,
-  WatchInviteRequestSchema,
-  WatchInviteResponseSchema,
-} from "../message/invite_message_pb";
+import type { AcceptInviteRequestSchema, AcceptInviteResponseSchema, CancelInviteRequestSchema, CancelInviteResponseSchema, CreateInviteRequestSchema, CreateInviteResponseSchema, GetInviteRequestSchema, GetInviteResponseSchema, WatchInviteRequestSchema, WatchInviteResponseSchema } from "../message/invite_message_pb";
 import { file_contracts_core_solo_match_v1_message_invite_message } from "../message/invite_message_pb";
-import type {
-  CancelQueueRequestSchema,
-  CancelQueueResponseSchema,
-  GetActiveMatchRequestSchema,
-  GetActiveMatchResponseSchema,
-  GetMatchHistoryRequestSchema,
-  GetMatchHistoryResponseSchema,
-  GetMatchRequestSchema,
-  GetMatchResponseSchema,
-  JoinQueueRequestSchema,
-  JoinQueueResponseSchema,
-} from "../message/match_message_pb";
+import type { CancelQueueRequestSchema, CancelQueueResponseSchema, GetActiveMatchRequestSchema, GetActiveMatchResponseSchema, GetMatchHistoryRequestSchema, GetMatchHistoryResponseSchema, GetMatchRequestSchema, GetMatchResponseSchema, JoinQueueRequestSchema, JoinQueueResponseSchema } from "../message/match_message_pb";
 import { file_contracts_core_solo_match_v1_message_match_message } from "../message/match_message_pb";
 
 /**
  * Describes the file contracts/core/solo_match/v1/service/solo_match_service.proto.
  */
-export const file_contracts_core_solo_match_v1_service_solo_match_service: GenFile /*@__PURE__*/ =
-  fileDesc(
-    "Cj1jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL3NlcnZpY2Uvc29sb19tYXRjaF9zZXJ2aWNlLnByb3RvEiRjb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLnNlcnZpY2Uy8w4KEFNvbG9NYXRjaFNlcnZpY2USrgEKDENyZWF0ZUludml0ZRI5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5DcmVhdGVJbnZpdGVSZXF1ZXN0GjouY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkNyZWF0ZUludml0ZVJlc3BvbnNlIieC0+STAiE6ASoiHC9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMStwEKC1dhdGNoSW52aXRlEjguY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLldhdGNoSW52aXRlUmVxdWVzdBo5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5XYXRjaEludml0ZVJlc3BvbnNlIjGC0+STAisSKS9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMve2NvZGV9L3dhdGNoMAESrgEKCUdldEludml0ZRI2LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5HZXRJbnZpdGVSZXF1ZXN0GjcuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldEludml0ZVJlc3BvbnNlIjCSQQJiAILT5JMCJRIjL2FwaS92MS9zb2xvLW1hdGNoZXMvaW52aXRlcy97Y29kZX0SvAEKDEFjY2VwdEludml0ZRI5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5BY2NlcHRJbnZpdGVSZXF1ZXN0GjouY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkFjY2VwdEludml0ZVJlc3BvbnNlIjWC0+STAi86ASoiKi9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMve2NvZGV9L2FjY2VwdBK8AQoMQ2FuY2VsSW52aXRlEjkuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkNhbmNlbEludml0ZVJlcXVlc3QaOi5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuQ2FuY2VsSW52aXRlUmVzcG9uc2UiNYLT5JMCLzoBKiIqL2FwaS92MS9zb2xvLW1hdGNoZXMvaW52aXRlcy97Y29kZX0vY2FuY2VsEqUBCglKb2luUXVldWUSNi5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuSm9pblF1ZXVlUmVxdWVzdBo3LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Kb2luUXVldWVSZXNwb25zZSIlgtPkkwIfOgEqIhovYXBpL3YxL3NvbG8tbWF0Y2hlcy9xdWV1ZTABErABCgtDYW5jZWxRdWV1ZRI4LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5DYW5jZWxRdWV1ZVJlcXVlc3QaOS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuQ2FuY2VsUXVldWVSZXNwb25zZSIsgtPkkwImOgEqIiEvYXBpL3YxL3NvbG8tbWF0Y2hlcy9xdWV1ZS9jYW5jZWwSsAEKDkdldEFjdGl2ZU1hdGNoEjsuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldEFjdGl2ZU1hdGNoUmVxdWVzdBo8LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5HZXRBY3RpdmVNYXRjaFJlc3BvbnNlIiOC0+STAh0SGy9hcGkvdjEvc29sby1tYXRjaGVzL2FjdGl2ZRKiAQoIR2V0TWF0Y2gSNS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuR2V0TWF0Y2hSZXF1ZXN0GjYuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldE1hdGNoUmVzcG9uc2UiJ4LT5JMCIRIfL2FwaS92MS9zb2xvLW1hdGNoZXMve21hdGNoX2lkfRK0AQoPR2V0TWF0Y2hIaXN0b3J5EjwuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldE1hdGNoSGlzdG9yeVJlcXVlc3QaPS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuR2V0TWF0Y2hIaXN0b3J5UmVzcG9uc2UiJILT5JMCHhIcL2FwaS92MS9zb2xvLW1hdGNoZXMvaGlzdG9yeRpbkkFYChFTb2xvIE1hdGNoIC8gVXNlchJDQVBJIHF14bqjbiBsw70gaMOgbmcgxJHhu6NpIGdow6lwIHRy4bqtbiB2w6Aga+G6v3QgcXXhuqMgU29sbyBNYXRjaEL2AlpsZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL3NlcnZpY2U7c29sb21hdGNodjFzZXJ2aWNlkkGEAhKcAQoWU29sbyBNYXRjaCBTZXJ2aWNlIEFQSRJ9QVBJIHF14bqjbiBsw70gaMOgbmcgxJHhu6NpIHbDoCB0cuG6rW4gxJHhuqV1IFNvbG8gTWF0Y2ggMXYxIMSR4buRaSBraMOhbmcgdGjhu4MgbOG7sWMgZ2nhu69hIG5nxrDhu51pIGTDuW5nIGhv4bq3YyB24bubaSBCb3QyAzEuMFpRCk8KCkJlYXJlckF1dGgSQQgCEixCZWFyZXIgYWNjZXNzIHRva2VuIChGb3JtYXQ6IEJlYXJlciA8dG9rZW4+KRoNQXV0aG9yaXphdGlvbiACYhAKDgoKQmVhcmVyQXV0aBIAYgZwcm90bzM",
-    [
-      file_google_api_annotations,
-      file_protoc_gen_openapiv2_options_annotations,
-      file_contracts_core_solo_match_v1_message_invite_message,
-      file_contracts_core_solo_match_v1_message_match_message,
-    ],
-  );
+export const file_contracts_core_solo_match_v1_service_solo_match_service: GenFile = /*@__PURE__*/
+  fileDesc("Cj1jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL3NlcnZpY2Uvc29sb19tYXRjaF9zZXJ2aWNlLnByb3RvEiRjb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLnNlcnZpY2Uy8w4KEFNvbG9NYXRjaFNlcnZpY2USrgEKDENyZWF0ZUludml0ZRI5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5DcmVhdGVJbnZpdGVSZXF1ZXN0GjouY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkNyZWF0ZUludml0ZVJlc3BvbnNlIieC0+STAiE6ASoiHC9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMStwEKC1dhdGNoSW52aXRlEjguY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLldhdGNoSW52aXRlUmVxdWVzdBo5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5XYXRjaEludml0ZVJlc3BvbnNlIjGC0+STAisSKS9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMve2NvZGV9L3dhdGNoMAESrgEKCUdldEludml0ZRI2LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5HZXRJbnZpdGVSZXF1ZXN0GjcuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldEludml0ZVJlc3BvbnNlIjCSQQJiAILT5JMCJRIjL2FwaS92MS9zb2xvLW1hdGNoZXMvaW52aXRlcy97Y29kZX0SvAEKDEFjY2VwdEludml0ZRI5LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5BY2NlcHRJbnZpdGVSZXF1ZXN0GjouY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkFjY2VwdEludml0ZVJlc3BvbnNlIjWC0+STAi86ASoiKi9hcGkvdjEvc29sby1tYXRjaGVzL2ludml0ZXMve2NvZGV9L2FjY2VwdBK8AQoMQ2FuY2VsSW52aXRlEjkuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkNhbmNlbEludml0ZVJlcXVlc3QaOi5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuQ2FuY2VsSW52aXRlUmVzcG9uc2UiNYLT5JMCLzoBKiIqL2FwaS92MS9zb2xvLW1hdGNoZXMvaW52aXRlcy97Y29kZX0vY2FuY2VsEqUBCglKb2luUXVldWUSNi5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuSm9pblF1ZXVlUmVxdWVzdBo3LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Kb2luUXVldWVSZXNwb25zZSIlgtPkkwIfOgEqIhovYXBpL3YxL3NvbG8tbWF0Y2hlcy9xdWV1ZTABErABCgtDYW5jZWxRdWV1ZRI4LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5DYW5jZWxRdWV1ZVJlcXVlc3QaOS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuQ2FuY2VsUXVldWVSZXNwb25zZSIsgtPkkwImOgEqIiEvYXBpL3YxL3NvbG8tbWF0Y2hlcy9xdWV1ZS9jYW5jZWwSsAEKDkdldEFjdGl2ZU1hdGNoEjsuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldEFjdGl2ZU1hdGNoUmVxdWVzdBo8LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5HZXRBY3RpdmVNYXRjaFJlc3BvbnNlIiOC0+STAh0SGy9hcGkvdjEvc29sby1tYXRjaGVzL2FjdGl2ZRKiAQoIR2V0TWF0Y2gSNS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuR2V0TWF0Y2hSZXF1ZXN0GjYuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldE1hdGNoUmVzcG9uc2UiJ4LT5JMCIRIfL2FwaS92MS9zb2xvLW1hdGNoZXMve21hdGNoX2lkfRK0AQoPR2V0TWF0Y2hIaXN0b3J5EjwuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLkdldE1hdGNoSGlzdG9yeVJlcXVlc3QaPS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuR2V0TWF0Y2hIaXN0b3J5UmVzcG9uc2UiJILT5JMCHhIcL2FwaS92MS9zb2xvLW1hdGNoZXMvaGlzdG9yeRpbkkFYChFTb2xvIE1hdGNoIC8gVXNlchJDQVBJIHF14bqjbiBsw70gaMOgbmcgxJHhu6NpIGdow6lwIHRy4bqtbiB2w6Aga+G6v3QgcXXhuqMgU29sbyBNYXRjaEL2AlpsZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL3NlcnZpY2U7c29sb21hdGNodjFzZXJ2aWNlkkGEAhKcAQoWU29sbyBNYXRjaCBTZXJ2aWNlIEFQSRJ9QVBJIHF14bqjbiBsw70gaMOgbmcgxJHhu6NpIHbDoCB0cuG6rW4gxJHhuqV1IFNvbG8gTWF0Y2ggMXYxIMSR4buRaSBraMOhbmcgdGjhu4MgbOG7sWMgZ2nhu69hIG5nxrDhu51pIGTDuW5nIGhv4bq3YyB24bubaSBCb3QyAzEuMFpRCk8KCkJlYXJlckF1dGgSQQgCEixCZWFyZXIgYWNjZXNzIHRva2VuIChGb3JtYXQ6IEJlYXJlciA8dG9rZW4+KRoNQXV0aG9yaXphdGlvbiACYhAKDgoKQmVhcmVyQXV0aBIAYgZwcm90bzM", [file_google_api_annotations, file_protoc_gen_openapiv2_options_annotations, file_contracts_core_solo_match_v1_message_invite_message, file_contracts_core_solo_match_v1_message_match_message]);
 
 /**
  * @generated from service contracts.core.solo_match.v1.service.SoloMatchService
@@ -59,7 +28,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof CreateInviteRequestSchema;
     output: typeof CreateInviteResponseSchema;
-  };
+  },
   /**
    * @generated from rpc contracts.core.solo_match.v1.service.SoloMatchService.WatchInvite
    */
@@ -67,7 +36,7 @@ export const SoloMatchService: GenService<{
     methodKind: "server_streaming";
     input: typeof WatchInviteRequestSchema;
     output: typeof WatchInviteResponseSchema;
-  };
+  },
   /**
    * @generated from rpc contracts.core.solo_match.v1.service.SoloMatchService.GetInvite
    */
@@ -75,7 +44,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof GetInviteRequestSchema;
     output: typeof GetInviteResponseSchema;
-  };
+  },
   /**
    * @generated from rpc contracts.core.solo_match.v1.service.SoloMatchService.AcceptInvite
    */
@@ -83,7 +52,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof AcceptInviteRequestSchema;
     output: typeof AcceptInviteResponseSchema;
-  };
+  },
   /**
    * @generated from rpc contracts.core.solo_match.v1.service.SoloMatchService.CancelInvite
    */
@@ -91,7 +60,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof CancelInviteRequestSchema;
     output: typeof CancelInviteResponseSchema;
-  };
+  },
   /**
    * Client kết nối stream để vào hàng đợi và nhận thông báo khi ghép trận thành công (hoặc với Bot)
    *
@@ -101,7 +70,7 @@ export const SoloMatchService: GenService<{
     methodKind: "server_streaming";
     input: typeof JoinQueueRequestSchema;
     output: typeof JoinQueueResponseSchema;
-  };
+  },
   /**
    * Hủy tìm trận khi đang trong hàng đợi
    *
@@ -111,7 +80,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof CancelQueueRequestSchema;
     output: typeof CancelQueueResponseSchema;
-  };
+  },
   /**
    * Lấy trận đấu đang hoạt động của người dùng để khôi phục trạng thái khi reload
    *
@@ -121,7 +90,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof GetActiveMatchRequestSchema;
     output: typeof GetActiveMatchResponseSchema;
-  };
+  },
   /**
    * Xem chi tiết một trận đấu
    *
@@ -131,7 +100,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof GetMatchRequestSchema;
     output: typeof GetMatchResponseSchema;
-  };
+  },
   /**
    * Lịch sử các trận đấu của người dùng
    *
@@ -141,5 +110,7 @@ export const SoloMatchService: GenService<{
     methodKind: "unary";
     input: typeof GetMatchHistoryRequestSchema;
     output: typeof GetMatchHistoryResponseSchema;
-  };
-}> /*@__PURE__*/ = serviceDesc(file_contracts_core_solo_match_v1_service_solo_match_service, 0);
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_contracts_core_solo_match_v1_service_solo_match_service, 0);
+
