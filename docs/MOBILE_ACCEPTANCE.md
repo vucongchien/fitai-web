@@ -76,7 +76,7 @@ Cập nhật ưu tiên 01/12/2026: người dùng cho phép vượt 30 MB; ưu t
 4. Hoàn thiện camera/model/AI, streaming lease và snapshot phục hồi theo kế hoạch; chỉ bật từng bài sau khi có bằng chứng chất lượng.
 5. Đăng ký package Android và chứng chỉ ký với provider, cấu hình EAS project/signing/env; tạo bản AAB có provenance và đo kích thước phân phối thực tế.
 
-Hợp đồng mobile đang pin backend commit `1e13646168ed1a4465a38aae1c27c4e41228788a` (thêm hủy token thiết bị theo chủ tài khoản, giữ thời lượng/RPC timed/versioned và bản sửa quyền Social/mã lỗi RPC), đã publish trên nhánh `feat/mobile-native-grpc-review` của backend để CI checkout đúng SHA. Nhánh này chưa merge hoặc rollout Core/gateway trên VPS. Giữ pin theo commit, không đổi sang branch hoặc `latest`.
+Hợp đồng mobile đang pin backend commit `991195ad29a7eccb898f5f0bb6ba3edf1be0586c` (bảo vệ workout khi mở Arena, giữ hủy token theo chủ tài khoản, thời lượng/RPC timed/versioned và bản sửa quyền Social/mã lỗi RPC), đã publish trên nhánh `feat/mobile-native-grpc-review` của backend để CI checkout đúng SHA. Nhánh này chưa merge hoặc rollout Core/gateway trên VPS. Giữ pin theo commit, không đổi sang branch hoặc `latest`.
 
 ## Cập nhật chức năng ngày 02/12
 
@@ -86,6 +86,13 @@ Hợp đồng mobile đang pin backend commit `1e13646168ed1a4465a38aae1c27c4e41
 - Push dùng trực tiếp token FCM Android; thêm RPC hủy theo chủ tài khoản, transaction/advisory lock để một token chỉ có một tài khoản hoạt động, lưu marker trước đăng ký và hủy token native khi logout/phiên hết hạn. Không đăng ký trên backend cũ thiếu RPC hủy. Đã kiểm tra trên emulator API 35 với backend thật local: xin quyền, đăng ký, nhận thông báo background, chạm mở Profile và logout đưa số thiết bị hoạt động về 0. Bản có Firebase đã build release/R8; chưa nghiệm thu trên điện thoại/VPS hoặc ký production.
 - Preflight mở camera/model và yêu cầu calibration cơ thể thành công trước khi ghép trận hoặc nhận lời mời. Vào background/rời màn hình hủy chờ ghép, quay lại đọc lại match/lịch sử.
 - CI mobile theo dõi thêm `src/shared/motion/**`, để thay đổi bộ luật dùng chung vẫn chạy kiểm tra mobile.
-- Preflight mobile chặn Arena khi có buổi tập thường đang chạy; vẫn cần xử lý atomic phía server để tránh race vì referee hiện có nhánh abort phiên thuộc plan khác.
+- Preflight mobile chặn Arena khi có buổi tập thường đang chạy. Backend đã bỏ nhánh tự abort plan khác, từ chối bằng FailedPrecondition và chỉ phát ready sau khi lưu workout thành công. Test PostgreSQL dùng barrier xác nhận hai lần tạo cạnh tranh chỉ có một workout tồn tại; index unique hiện có bảo vệ một IN_PROGRESS/user. Không có distributed transaction giữa Redis/phòng đấu và PostgreSQL; nghiệm thu Arena trên thiết bị vẫn còn.
 
 - Đã kiểm tra cấu hình có sẵn: Firebase web tại `.env.local`/`.env.production` cùng project với FCM trong backend `.env.ai`; credential server xác thực Google thành công. Đã đăng ký `com.fitai.mobile` và `com.fitai.mobile.e2e` trong project hiện có, giữ nguyên app Android cũ. File client `google-services.production.json`/`google-services.e2e.json` tải về thư mục scratch ngoài Git. Đã dùng client config để nối FCM và xác nhận giao nhận local; private key/service account chỉ nằm ở server. Keystore production vẫn chưa có.
+
+## Trạng thái bàn giao bổ sung ngày 02/12
+
+- `fitai-web`: checkpoint push `9e6ad96`, pipeline `pnpm precommit` pass toàn bộ, bao gồm test, type-check, mobile audit/Metro và production web build. APK x86_64 local mới `scratch/fitai-mobile-duration/fitai-push-local.apk`: **35.595.001 byte**, SHA-256 `abf5cd76c0dd97c84d756bf3aebbfb6ff66ad6120c0317fd092ef2b07b0716c2`, 30 native libraries đạt ELF/ZIP alignment 16 KB. Bản trước cập nhật handler foreground đã chạy FCM background/tap/logout; handler foreground mới đã compile, chưa có kiểm thử giao nhận riêng. APK dùng e2e trust/debug signing, không phải bản production cho điện thoại.
+- `gym-companion`: checkpoint `991195a` đã publish; `make SHELL=/bin/bash test-module MODULE=workout_execution` 508 pass, `make SHELL=/bin/bash test-all` 3108 pass (lượt cuối đã xóa cache kết quả test), `make lint` pass đủ 19 linters; Buf lint/breaking pass. Đã so khớp toàn bộ Go source thay đổi với snapshot được kiểm tra. Không rollout VPS trong đợt local này.
+
+Toàn bộ mục tiêu chưa hoàn tất. Các phần còn lại gồm: Google/Facebook login mobile (đã tìm thấy credential server, nhưng chưa có flow native được nghiệm thu), ràng buộc bằng chứng OTP/atomic verify phía backend, biểu đồ tiến độ tương đương web, snapshot AI giữa set khi app bị kill, nghiệm thu camera/Arena/upload S3 thật, cấu hình signing/EAS và CI release có provenance, rollout backend/gateway và nghiệm thu qua VPS. Không đánh dấu các phần này là hoàn thành chỉ vì đã có route hoặc API.
