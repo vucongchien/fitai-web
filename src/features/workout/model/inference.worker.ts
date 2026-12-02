@@ -4,12 +4,12 @@
 
 import { BitmapSampler, computeRoiCrop } from "@/features/workout/domain/bitmap-sampler";
 import type { CroppedLetterboxedFrame, CropRect } from "@/features/workout/domain/bitmap-sampler";
-import { EdgeRefereeSession } from "@/features/workout/domain/edge-referee";
+import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
 import { meanBrightness, toSourceCoords } from "@/features/workout/domain/frame-sampler";
 import {
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
+} from "@/shared/motion/asset-url";
 import type { MotionEngineEvent } from "@/features/workout/domain/motion-engine";
 import { PoseFilter } from "@/features/workout/domain/one-euro-filter";
 import {
@@ -28,7 +28,7 @@ import {
   KEYPOINT_NAMES,
 } from "@/features/workout/domain/pose-metrics";
 import type { Keypoint, Pose } from "@/features/workout/domain/pose-metrics";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 import { freshAccumulator, summarise } from "@/features/workout/domain/set-telemetry";
 import type { Accumulator } from "@/features/workout/domain/set-telemetry";
 import {

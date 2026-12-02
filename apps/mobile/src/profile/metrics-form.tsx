@@ -6,6 +6,7 @@ import { useAccountWrite } from "../api/use-account-write";
 import { useAuth, useClients } from "../auth/provider";
 import { numeric } from "../nutrition/model";
 import { Action, Body, ErrorMessage, Field } from "../ui/primitives";
+import { ImageUpload } from "./image-upload";
 
 export function MetricsForm({ onReview }: { onReview(): void }) {
   const clients = useClients();
@@ -14,6 +15,7 @@ export function MetricsForm({ onReview }: { onReview(): void }) {
   const write = useAccountWrite();
   const [weight, setWeight] = useState("");
   const [fat, setFat] = useState("");
+  const [photo, setPhoto] = useState("");
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
   function save() {
@@ -24,7 +26,7 @@ export function MetricsForm({ onReview }: { onReview(): void }) {
       void write.run(
         async (signal) => {
           const response = await clients.profile.logPeriodicMetrics(
-            { weightKg, bodyFatPercent },
+            { weightKg, bodyFatPercent, progressPhotoUrl: photo },
             { signal },
           );
           if (!response.logId || response.userId !== userId || response.syncStatus !== "SYNCED")
@@ -57,6 +59,12 @@ export function MetricsForm({ onReview }: { onReview(): void }) {
         onChangeText={setFat}
         keyboardType="decimal-pad"
         editable={!write.locked}
+      />
+      <ImageUpload
+        label="Add progress photo (optional)"
+        value={photo}
+        onChange={setPhoto}
+        disabled={write.locked}
       />
       {error || write.error ? <ErrorMessage>{error || write.error}</ErrorMessage> : null}
       <Action

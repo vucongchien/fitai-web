@@ -9,6 +9,8 @@ export type PoseFrame = {
   keypoints: { x: number; y: number; score: number }[];
   timestampMs: number;
   latencyMs: number;
+  width: number;
+  height: number;
 };
 
 type PoseEvents = {

@@ -13,7 +13,8 @@ type Destination =
   | "/achievements"
   | "/leaderboard"
   | "/community"
-  | "/friends";
+  | "/friends"
+  | "/arena";
 export type NotificationTarget =
   | Destination
   | {
@@ -25,7 +26,9 @@ export type NotificationTarget =
       params: { sessionId: string };
     }
   | { pathname: "/post/[postId]"; params: { postId: string } }
-  | { pathname: "/person/[userId]"; params: { userId: string } };
+  | { pathname: "/person/[userId]"; params: { userId: string } }
+  | { pathname: "/invite/[code]"; params: { code: string } }
+  | { pathname: "/match/[matchId]"; params: { matchId: string } };
 
 const paths: Record<string, Destination> = {
   "/": "/",
@@ -38,6 +41,7 @@ const paths: Record<string, Destination> = {
   "/profile/badges": "/achievements",
   "/leaderboard": "/leaderboard",
   "/community": "/community",
+  "/challenge": "/arena",
   "/profile/friends": "/friends",
 };
 const events: Record<string, Destination> = {
@@ -59,6 +63,10 @@ export function notificationTarget(data: NotificationItem["data"]): Notification
   if (explicit) {
     if (data.checkInId && explicit === "/home") return "/schedule";
     if (Object.hasOwn(paths, explicit)) return paths[explicit];
+    const invite = /^\/challenge\/invite\/([ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8})$/.exec(explicit);
+    if (invite) return { pathname: "/invite/[code]", params: { code: invite[1]! } };
+    const match = new RegExp(`^/challenge/(${uuid})(?:/result)?$`).exec(explicit);
+    if (match) return { pathname: "/match/[matchId]", params: { matchId: match[1]! } };
     const post = postPath.exec(explicit);
     if (post) return { pathname: "/post/[postId]", params: { postId: post[1] } };
     const person = personPath.exec(explicit);

@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import {
   Bell,
   HeartPulse,
@@ -42,7 +43,16 @@ export default function ProfileScreen() {
         <>
           <View style={profileStyles.identity}>
             <View style={profileStyles.avatar}>
-              <UserRound color={colors.blue} size={30} />
+              {profile.data.avatarUrl.startsWith("https://") ? (
+                <Image
+                  source={{ uri: profile.data.avatarUrl }}
+                  style={{ width: 64, height: 64, borderRadius: 32 }}
+                  contentFit="cover"
+                  cachePolicy="none"
+                />
+              ) : (
+                <UserRound color={colors.blue} size={30} />
+              )}
             </View>
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={profileStyles.name}>{profile.data.fullName || "Your profile"}</Text>
@@ -53,7 +63,7 @@ export default function ProfileScreen() {
             <>
               <IdentityForm key={sessionKey} profile={profile.data} />
               <Action
-                title="Close name editor"
+                title="Close profile editor"
                 variant="secondary"
                 onPress={() => setEditing(false)}
               />

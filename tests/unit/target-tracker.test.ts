@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { calculateIoU, decodeYoloPoseMulti } from "@/features/workout/domain/onnx-decode";
-import { inferCameraView, SkeletonPoint } from "@/features/workout/domain/rule-evaluator";
+import { inferCameraView, SkeletonPoint } from "@/shared/motion/rule-evaluator";
 import {
   cosineSimilarity,
   IoUTracker,

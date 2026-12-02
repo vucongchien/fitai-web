@@ -42,6 +42,11 @@ export default function RoadmapScreen() {
               variant="secondary"
               onPress={() => router.push("/adhoc-ai")}
             />
+            <Action
+              title="Arena · challenge a friend"
+              variant="secondary"
+              onPress={() => router.push("/arena")}
+            />
             <Action title="Build a workout" onPress={() => router.push("/adhoc")} />
             <Action
               title="Schedule preferences & check-in"

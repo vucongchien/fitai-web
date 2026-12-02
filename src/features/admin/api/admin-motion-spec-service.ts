@@ -15,7 +15,7 @@ import type {
 import {
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
+} from "@/shared/motion/asset-url";
 import { MotionAssetType as MotionAssetTypeEnum } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import {
   AdminWorkoutExecutionService,

@@ -14,6 +14,7 @@ import {
   GetWorkoutSessionDetailResponseSchema,
   LogWorkoutSetVersionedResponseSchema,
   WorkoutSetDetailSchema,
+  RepLogSchema,
 } from "../../src/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 
 function setup() {
@@ -275,4 +276,98 @@ describe("manual mobile workout", () => {
     expect(() => manualSet({ ...request, weight: -1 })).toThrow("Weight");
     expect(() => manualSet({ ...request, rpe: 11 })).toThrow("Effort");
   });
+});
+
+describe("timed manual sets", () => {
+  it("uses the distinct timed RPC and requires matching seconds in read-back", async () => {
+    const { request, api, draftStore, account } = setup();
+    const timed = manualSet({
+      ...request,
+      targetReps: 0,
+      actualReps: 0,
+      targetDurationSeconds: 30,
+      actualDurationSeconds: 26,
+    });
+    api.getWorkoutSessionDetail
+      .mockResolvedValueOnce(
+        create(GetWorkoutSessionDetailResponseSchema, {
+          sessionId: request.sessionId,
+          userId: "athlete-1",
+          status: "IN_PROGRESS",
+        }),
+      )
+      .mockResolvedValueOnce(
+        create(GetWorkoutSessionDetailResponseSchema, {
+          sessionId: request.sessionId,
+          userId: "athlete-1",
+          status: "IN_PROGRESS",
+          sets: [{ ...timed, version: 1n }],
+        }),
+      );
+    const logTimedWorkoutSetVersioned = vi.fn(async () =>
+      create(LogWorkoutSetVersionedResponseSchema, { version: 1n }),
+    );
+    const controller = new ManualSession({
+      userId: "athlete-1",
+      sessionId: request.sessionId,
+      api: { ...api, logTimedWorkoutSetVersioned },
+      drafts: draftStore,
+      signal: account.signal,
+    });
+    expect(await controller.save(timed)).toBe("confirmed");
+    expect(logTimedWorkoutSetVersioned).toHaveBeenCalledOnce();
+    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
+    expect(
+      resolveSet(
+        { request: timed, expectedVersion: 0n, state: "uncertain" },
+        create(GetWorkoutSessionDetailResponseSchema, {
+          sessionId: request.sessionId,
+          sets: [{ ...timed, actualDurationSeconds: 25, version: 1n }],
+        }),
+      ),
+    ).toBe("conflict");
+  });
+  it("keeps the draft on old servers and rejects mixed or invalid units", async () => {
+    const { request, controller, state, api } = setup();
+    const timed = manualSet({
+      ...request,
+      targetReps: 0,
+      actualReps: 0,
+      targetDurationSeconds: 30,
+      actualDurationSeconds: 26,
+    });
+    await expect(controller.save(timed)).rejects.toThrow("server needs an update");
+    expect(state.draft?.state).toBe("draft");
+    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
+    expect(() => manualSet({ ...timed, actualReps: 26 })).toThrow();
+    expect(() => manualSet({ ...timed, actualDurationSeconds: 0 })).toThrow();
+    expect(() => manualSet({ ...timed, actualDurationSeconds: 14401 })).toThrow();
+  });
+});
+
+it("confirms camera telemetry from the server and detects altered AI results", () => {
+  const { request } = setup();
+  const camera = {
+    ...request,
+    formScore: 88,
+    cameraAngle: "side",
+    reps: [
+      create(RepLogSchema, {
+        repNumber: 1,
+        romPercentage: 90,
+        errorCodes: [],
+        jointAngles: { knee: 92 },
+      }),
+    ],
+  };
+  const response = create(GetWorkoutSessionDetailResponseSchema, {
+    sessionId: request.sessionId,
+    sets: [{ ...camera, version: 1n }],
+  });
+  const draft: SetDraft = { request: camera, expectedVersion: 0n, state: "uncertain" };
+  expect(resolveSet(draft, response)).toBe("confirmed");
+  response.sets[0]!.reps = [
+    create(RepLogSchema, { repNumber: 1, romPercentage: 90, jointAngles: { knee: 80 } }),
+  ];
+  expect(resolveSet(draft, response)).toBe("conflict");
 });

@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import { mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
-import { resolveDialogueAssetUrl } from "@/features/workout/domain/motion-asset-url";
+import { resolveDialogueAssetUrl } from "@/shared/motion/asset-url";
 import type {
   CoachingStyle,
   CueSeverity,

@@ -1,6 +1,6 @@
 // Biomechanical rule & dialogue parser ported from Go cached_rule_provider.go
 
-import type { CueSeverity, VoiceFeedbackMetric } from "@/features/workout/model/live-session.types";
+import type { CueSeverity, VoiceFeedbackMetric } from "./types";
 
 export type FormulaType =
   | "ANGLE_3D"

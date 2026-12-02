@@ -56,6 +56,7 @@ const config: ExpoConfig = {
     ],
     "expo-secure-store",
     "expo-sqlite",
+    ["expo-image-picker", { microphonePermission: false }],
     "expo-dev-client",
     "./plugins/with-native-build-path.cjs",
     [

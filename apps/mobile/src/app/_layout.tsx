@@ -3,6 +3,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useState } from "react";
 
+import { PendingInvite } from "../arena/pending-invite";
 import { AuthProvider, useAuth } from "../auth/provider";
 import { Brand, HeaderActions } from "../ui/navigation";
 import { colors, fonts } from "../ui/primitives";
@@ -28,6 +29,9 @@ function Routes() {
           name="(tabs)"
           options={{ headerTitle: () => <Brand />, headerRight: () => <HeaderActions /> }}
         />
+        <Stack.Screen name="arena" options={{ title: "Arena" }} />
+        <Stack.Screen name="match/[matchId]" options={{ title: "Arena match" }} />
+        <Stack.Screen name="invite/[code]" options={{ title: "Friend invite" }} />
         <Stack.Screen name="adhoc-ai" options={{ title: "Ask your coach" }} />
         <Stack.Screen name="adhoc" options={{ title: "Build a workout" }} />
         <Stack.Screen name="injuries" options={{ title: "Injury history" }} />
@@ -74,6 +78,7 @@ export default function RootLayout() {
       <AuthProvider>
         <StatusBar style="dark" />
         <Routes />
+        <PendingInvite />
       </AuthProvider>
     </QueryClientProvider>
   );

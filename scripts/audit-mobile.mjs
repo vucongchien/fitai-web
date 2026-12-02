@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const app = path.join(root, "apps/mobile");
 const contracts = path.join(root, "src/shared/api/gen");
+const motion = path.join(root, "src/shared/motion");
 const require = createRequire(path.join(app, "package.json"));
 const ts = require("typescript");
 const config = ts.readConfigFile(path.join(app, "tsconfig.json"), ts.sys.readFile);
@@ -70,7 +71,8 @@ function visitFile(file) {
         ) {
           if (
             inside(resolved.resolvedFileName, app) ||
-            inside(resolved.resolvedFileName, contracts)
+            inside(resolved.resolvedFileName, contracts) ||
+            inside(resolved.resolvedFileName, motion)
           ) {
             visitFile(resolved.resolvedFileName);
           } else errors.push(`${path.relative(root, file)}: nonportable import ${specifier}`);

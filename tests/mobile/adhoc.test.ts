@@ -20,16 +20,16 @@ describe("manual workout builder", () => {
     });
     expect(adhocRequest([b, a, b])).toEqual({ exerciseIds: ["b", "a"] });
   });
-  it("rejects empty or timed selections instead of recording seconds as reps", () => {
+  it("rejects empty selections and accepts timed exercises", () => {
     expect(() => adhocRequest([])).toThrow();
-    expect(() =>
+    expect(
       adhocRequest([
         create(ExerciseInfoSchema, {
           id: "hold",
           measurementType: ExerciseMeasurementType.DURATION,
         }),
       ]),
-    ).toThrow();
+    ).toEqual({ exerciseIds: ["hold"] });
   });
   it("requires the created plan to belong to the active account", () => {
     const owned = create(CreateAdhocSessionPlanResponseSchema, {

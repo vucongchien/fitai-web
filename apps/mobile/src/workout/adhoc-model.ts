@@ -14,10 +14,14 @@ export function adhocRequest(
   if (!exercises.length) throw new Error("Choose at least one exercise.");
   if (
     exercises.some(
-      (exercise) => !exercise.id || exercise.measurementType !== ExerciseMeasurementType.REPS,
+      (exercise) =>
+        !exercise.id ||
+        ![ExerciseMeasurementType.REPS, ExerciseMeasurementType.DURATION].includes(
+          exercise.measurementType,
+        ),
     )
   )
-    throw new Error("Choose exercises that support manual rep logging.");
+    throw new Error("Choose exercises that support repetitions or duration.");
   return { exerciseIds: [...new Set(exercises.map((exercise) => exercise.id))] };
 }
 export function confirmedAdhocPlan(

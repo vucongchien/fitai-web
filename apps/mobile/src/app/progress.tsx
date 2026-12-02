@@ -1,5 +1,6 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { FlatList, Text, View } from "react-native";
@@ -90,6 +91,14 @@ export default function ProgressScreen() {
             <View style={styles.row}>
               <Text style={styles.rowTitle}>{item.weightKg} kg</Text>
               <Body>{item.loggedAt}</Body>
+              {item.progressPhotoUrl.startsWith("https://") ? (
+                <Image
+                  source={{ uri: item.progressPhotoUrl }}
+                  style={{ width: 180, height: 180, borderRadius: 16 }}
+                  cachePolicy="none"
+                  contentFit="cover"
+                />
+              ) : null}
               {item.bodyFatPercent > 0 ? <Body>Body fat {item.bodyFatPercent}%</Body> : null}
               {item.heightCm > 0 ? <Body>Height {item.heightCm} cm</Body> : null}
             </View>

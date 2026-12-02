@@ -35,6 +35,8 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
   private var previewUseCase: Preview? = null
   private var analyzer: ImageAnalysis? = null
   private var requestedPath = ""
+  private var lockedBox: FloatArray? = null
+  private var lastInferenceMs = 0L
   @Volatile private var active = false
   @Volatile private var generation = 0
   private var disposed = false
@@ -47,7 +49,7 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
 
   fun setModel(path: String) {
     if (disposed) return
-    if (requestedPath == path) return
+    if (requestedPath == path && session != null) return
     requestedPath = path
     val currentGeneration = generation
     executor.execute {
@@ -80,17 +82,12 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
 
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
+    if (requestedPath.isNotEmpty() && session == null) setModel(requestedPath)
     if (active) bindCamera()
   }
 
   override fun onDetachedFromWindow() {
-    active = false
-    generation += 1
     unbindCamera()
-    executor.execute {
-      session?.close()
-      session = null
-    }
     super.onDetachedFromWindow()
   }
 
@@ -146,6 +143,9 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
     try {
       val current = session ?: return
       if (!active) return
+      val now = SystemClock.elapsedRealtime()
+      if (now - lastInferenceMs < 66) return
+      lastInferenceMs = now
       val start = SystemClock.elapsedRealtimeNanos()
       packFrame(image)
       OnnxTensor.createTensor(environment, FloatBuffer.wrap(input), longArrayOf(1, 3, 640, 640)).use { tensor ->
@@ -157,25 +157,39 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
           val anchors = shape[2].toInt()
           var best = -1
           var bestScore = 0.5f
+          val previous = lockedBox
           for (index in 0 until anchors) {
             val score = data.get(4 * anchors + index)
-            if (score > bestScore) {
+            val box = floatArrayOf(data.get(index), data.get(anchors + index), data.get(2 * anchors + index), data.get(3 * anchors + index))
+            val samePerson = previous == null || boxOverlap(previous, box) > 0.3f
+            if (score > bestScore && samePerson) {
               bestScore = score
               best = index
             }
           }
+          if (best >= 0) lockedBox = floatArrayOf(data.get(best), data.get(anchors + best), data.get(2 * anchors + best), data.get(3 * anchors + best))
+          val rotation = image.imageInfo.rotationDegrees
+          val width = if (rotation == 90 || rotation == 270) image.height else image.width
+          val height = if (rotation == 90 || rotation == 270) image.width else image.height
+          val scale = min(640.0 / width, 640.0 / height)
+          val offsetX = (640 - width * scale) / 2
+          val offsetY = (640 - height * scale) / 2
           val points = if (best < 0) emptyList() else (0 until 17).map { joint ->
+            val x = (data.get((5 + joint * 3) * anchors + best) - offsetX) / scale / width
+            val y = (data.get((6 + joint * 3) * anchors + best) - offsetY) / scale / height
             mapOf(
-              "x" to data.get((5 + joint * 3) * anchors + best).toDouble(),
-              "y" to data.get((6 + joint * 3) * anchors + best).toDouble(),
-              "score" to data.get((7 + joint * 3) * anchors + best).toDouble()
+              "x" to x.coerceIn(0.0, 1.0),
+              "y" to y.coerceIn(0.0, 1.0),
+              "score" to if (x in 0.0..1.0 && y in 0.0..1.0) data.get((7 + joint * 3) * anchors + best).toDouble() else 0.0
             )
           }
           val finished = SystemClock.elapsedRealtimeNanos()
           onPose(mapOf(
             "keypoints" to points,
             "timestampMs" to finished / 1_000_000.0,
-            "latencyMs" to (finished - start) / 1_000_000.0
+            "latencyMs" to (finished - start) / 1_000_000.0,
+            "width" to width,
+            "height" to height
           ))
         }
       }
@@ -223,6 +237,15 @@ class PoseCameraView(context: Context, appContext: AppContext) : ExpoView(contex
         input[2 * pixels + target] = (buffer.get(source + 2).toInt() and 255) / 255f
       }
     }
+  }
+
+  private fun boxOverlap(a: FloatArray, b: FloatArray): Float {
+    val left = max(a[0] - a[2] / 2, b[0] - b[2] / 2)
+    val top = max(a[1] - a[3] / 2, b[1] - b[3] / 2)
+    val right = min(a[0] + a[2] / 2, b[0] + b[2] / 2)
+    val bottom = min(a[1] + a[3] / 2, b[1] + b[3] / 2)
+    val intersection = max(0f, right - left) * max(0f, bottom - top)
+    return intersection / max(0.001f, a[2] * a[3] + b[2] * b[3] - intersection)
   }
 
   private fun reportError(error: Exception) {

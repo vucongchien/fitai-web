@@ -35,3 +35,7 @@ Run: `pnpm exec vitest run tests/mobile`.
 - Manual workout builder: ordered deduplication of selected rep-based exercises, rejection of timed input, owned plan acknowledgments, preserved choices and no automatic creation replay. Injury management: account-scoped reads, report/recovery read-back, explicit recovery confirmation, foreign-history rejection and uncertain drafts retained after failed reload. Screen exit cancels pending writes and ignores late navigation.
 
 - Coach lifecycle: a replacement job remains visible/cancellable while the old roadmap exists; completion refreshes the shared active-plan cache consumed by Home, Workout and Schedule.
+
+- Timed sets: keep seconds separate from repetitions, reject mixed units, use the distinct timed versioned RPC, preserve drafts on older servers and verify duration on read-back.
+
+- Arena/camera: account ownership, normalized invite codes, allowlisted pending links, latest-frame backpressure, terminal-control priority, calibration gaps and confirmed AI telemetry. Native inference quality and actual provider delivery require separate device/service acceptance.

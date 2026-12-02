@@ -4,7 +4,10 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "paths": { "@fitai/contracts/*": ["../../src/shared/api/gen/*"] }
+    "paths": {
+      "@fitai/contracts/*": ["../../src/shared/api/gen/*"],
+      "@fitai/motion/*": ["../../src/shared/motion/*"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx"],
   "exclude": ["node_modules", "android", "ios"]

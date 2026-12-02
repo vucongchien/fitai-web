@@ -1,3 +1,11 @@
+import type { CueSeverity, RepLogEntry, VoiceFeedbackMetric } from "@/shared/motion/types";
+export type {
+  CueSeverity,
+  RepLogEntry,
+  VoiceFeedbackMetric,
+  VoiceSeverityItem,
+  VoiceStyleContent,
+} from "@/shared/motion/types";
 // Live workout session types (UC-03). Shapes mirror the backend contracts (PrescribedExercise,
 // ExerciseInfo, GetMotionSpecificationResponse, LogWorkoutSetRequest) so the swap stays mechanical.
 
@@ -57,7 +65,6 @@ export interface Playlist {
 }
 
 /** Severity ladder of DialogueEngineConfig.dialogue_map (severity_1 / severity_2). */
-export type CueSeverity = 1 | 2;
 
 /** One spoken coaching line — DialogueOption in the contract. */
 export interface CoachCue {
@@ -91,27 +98,6 @@ export interface RomRange {
 }
 
 export type CoachingStyle = "normal" | "strict" | "gentle";
-
-export interface VoiceStyleContent {
-  text: string;
-  url?: string;
-}
-
-export interface VoiceSeverityItem {
-  severity_level: number;
-  status: string;
-  styles: Record<string, VoiceStyleContent>;
-}
-
-export interface VoiceFeedbackMetric {
-  metric_name: string;
-  description?: string;
-  severities: {
-    warning?: VoiceSeverityItem;
-    danger?: VoiceSeverityItem;
-    [key: string]: VoiceSeverityItem | undefined;
-  };
-}
 
 export interface MotionSpec {
   exerciseId: string;
@@ -163,12 +149,6 @@ export interface LiveSessionPlan {
 export type SetSource = "manual" | "camera";
 
 /** Per-rep telemetry from the camera branch — RepLog in the contract. */
-export interface RepLogEntry {
-  repNumber: number;
-  romPercentage: number;
-  errorCodes: string[];
-  jointAngles?: Record<string, number>;
-}
 
 export interface SetLogDraft {
   exerciseId: string;

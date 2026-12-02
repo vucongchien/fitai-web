@@ -3,13 +3,13 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { EdgeRefereeSession } from "@/features/workout/domain/edge-referee";
+import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
 import {
   resolveCanonicalExerciseSlug,
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
+} from "@/shared/motion/asset-url";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
 
 describe("Edge-First Personal Workout Session Lifecycle", () => {

@@ -6,9 +6,9 @@ import { describe, expect, it } from "vitest";
 import {
   EdgeRefereeSession,
   keypointsToSkeletonPoints,
-} from "@/features/workout/domain/edge-referee";
-import { evaluateMotionRule, type SkeletonPoint } from "@/features/workout/domain/rule-evaluator";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
+} from "@/shared/motion/edge-referee";
+import { evaluateMotionRule, type SkeletonPoint } from "@/shared/motion/rule-evaluator";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
 import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
 import { isPoseMatchingStencil } from "@/features/workout/ui/live/pose-stencil-overlay";

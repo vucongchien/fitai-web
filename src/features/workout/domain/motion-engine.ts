@@ -1,15 +1,11 @@
-// Motion engine contract — the seam between the live UI and pose tracking.
-
 import type {
   CalibrationDistance,
   CalibrationLighting,
   Pose,
 } from "@/features/workout/domain/pose-metrics";
-import type {
-  CueSeverity,
-  MotionSpec,
-  RepLogEntry,
-} from "@/features/workout/model/live-session.types";
+// Motion engine contract — the seam between the live UI and pose tracking.
+import type { CueSeverity, MotionSpec } from "@/features/workout/model/live-session.types";
+import type { SetTelemetry } from "@/shared/motion/types";
 
 export type MotionEngineEvent =
   | { type: "ready" }
@@ -51,18 +47,7 @@ export type MotionEngineEvent =
 export type MotionEngineKind = "onnx" | "manual";
 
 /** What a finished set produced. Feeds the review sheet and LogWorkoutSet. */
-export interface SetTelemetry {
-  reps: RepLogEntry[];
-  countedReps: number;
-  /** Mean ROM of counted reps, 0-100. */
-  averageRom: number;
-  errorCount: number;
-  /** Share of frames with a usable skeleton — BR-CC-02. */
-  validFrameRatio: number;
-  secondsPerRep: number;
-  // Set form score from the Go referee, 0-100 (single source of truth)
-  formScore?: number | null;
-}
+export type { SetTelemetry } from "@/shared/motion/types";
 
 export const EMPTY_TELEMETRY: SetTelemetry = {
   reps: [],

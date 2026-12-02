@@ -182,8 +182,11 @@ function Session({
                       : "The last set has not been confirmed. Your values are kept; they will not be sent again automatically."}
                   </ErrorMessage>
                   <Body>
-                    Draft: set {data.draft!.request.setNumber}, {data.draft!.request.actualReps}{" "}
-                    reps, {data.draft!.request.weight} kg.
+                    Draft: set {data.draft!.request.setNumber},{" "}
+                    {data.draft!.request.targetDurationSeconds > 0
+                      ? `${data.draft!.request.actualDurationSeconds} seconds`
+                      : `${data.draft!.request.actualReps} reps`}
+                    , {data.draft!.request.weight} kg.
                   </Body>
                   <Action
                     title="Check server for this set"
@@ -406,17 +409,17 @@ function Session({
                   "Exercise"}
               </Text>
               <Body>
-                {set.actualReps} reps · {set.weight} kg ·{" "}
-                {set.rpe > 0 ? `RPE ${set.rpe}` : "Unrated"}
+                {set.targetDurationSeconds > 0
+                  ? `${set.actualDurationSeconds} seconds`
+                  : `${set.actualReps} reps`}{" "}
+                · {set.weight} kg · {set.rpe > 0 ? `RPE ${set.rpe}` : "Unrated"}
               </Body>
               {data.detail.status === "IN_PROGRESS" &&
               !data.draft &&
               set.version > 0n &&
               set.formScore === undefined &&
               set.reps.length === 0 &&
-              data.exercises.some(
-                (item) => item.exerciseId === set.exerciseId && item.durationSeconds === 0,
-              ) ? (
+              data.exercises.some((item) => item.exerciseId === set.exerciseId) ? (
                 <Action
                   title={`Edit set ${set.setNumber}`}
                   variant="secondary"

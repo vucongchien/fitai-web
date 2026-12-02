@@ -6,7 +6,7 @@ import {
   isTimedExerciseSlug,
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
+} from "@/shared/motion/asset-url";
 import { estimatedDurationMin } from "@/features/workout/domain/session-flow";
 import { activeSessionConflictHref } from "@/features/workout/model/active-session-conflict";
 import type {

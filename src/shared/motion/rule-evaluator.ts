@@ -8,8 +8,8 @@ import {
   hasThresholdCondition,
   matchesThresholdCondition,
   resolveCriterionSeverity,
-} from "@/features/workout/domain/rule-parser";
-import type { CueSeverity } from "@/features/workout/model/live-session.types";
+} from "./rule-parser";
+import type { CueSeverity } from "./types";
 
 export interface SkeletonPoint {
   index: number;

@@ -1,7 +1,7 @@
 import {
   matchesThresholdCondition,
   resolveCriterionSeverity,
-} from "@/features/workout/domain/rule-parser";
+} from "@/shared/motion/rule-parser";
 import type { FormRule, RomRange } from "@/features/workout/model/live-session.types";
 
 /** COCO-17 order, the layout mmpose / RTMPose models output (FR-CC-01). */

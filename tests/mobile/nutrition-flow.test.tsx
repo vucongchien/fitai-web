@@ -15,6 +15,7 @@ const mocks = vi.hoisted(() => ({
   review: vi.fn(),
   signal: new AbortController().signal,
 }));
+vi.mock("../../apps/mobile/src/profile/image-upload", () => ({ ImageUpload: () => null }));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ sessionKey: "account:1", userId: "account", accountSignal: mocks.signal }),
   useClients: () => ({

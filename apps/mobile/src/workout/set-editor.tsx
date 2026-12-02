@@ -1,10 +1,16 @@
+import { create } from "@bufbuild/protobuf";
 import type { PrescribedExercise } from "@fitai/contracts/contracts/core/coaching/v1/message/coaching_messages_pb";
-import type { WorkoutSetDetail } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import {
+  LogWorkoutSetRequestSchema,
+  type WorkoutSetDetail,
+} from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import { useState } from "react";
 import { Text, View } from "react-native";
 
 import { Action, Body, ErrorMessage, Field, styles } from "../ui/primitives";
 import { manualSet, type SetDraft } from "./manual-session";
+import { TimedSetField } from "./timed-set-field";
+import { TrackedSet } from "./tracked-set";
 
 export function SetEditor({
   exercise,
@@ -25,6 +31,16 @@ export function SetEditor({
   onSave: (request: ReturnType<typeof manualSet>) => Promise<void>;
   onKeep: (request: ReturnType<typeof manualSet>) => Promise<void>;
 }) {
+  const targetDuration =
+    draft?.request.targetDurationSeconds ??
+    saved?.targetDurationSeconds ??
+    exercise.durationSeconds;
+  const timed = targetDuration > 0;
+  const cameraDraft = draft?.request.formScore !== undefined;
+  const [seconds, setSeconds] = useState(
+    String(draft?.request.actualDurationSeconds ?? saved?.actualDurationSeconds ?? 0),
+  );
+  const [timing, setTiming] = useState(false);
   const [reps, setReps] = useState(
     String(draft?.request.actualReps ?? saved?.actualReps ?? exercise.targetReps),
   );
@@ -34,22 +50,35 @@ export function SetEditor({
   const [rpe, setRpe] = useState(String(draft?.request.rpe ?? saved?.rpe ?? 0));
   const [error, setError] = useState("");
 
+  function buildRequest(actual = Number(timed ? seconds : reps)) {
+    const request = manualSet({
+      sessionId,
+      exerciseId: exercise.exerciseId,
+      setNumber,
+      targetReps: timed
+        ? 0
+        : (draft?.request.targetReps ?? saved?.targetReps ?? exercise.targetReps),
+      actualReps: timed ? 0 : actual,
+      targetDurationSeconds: timed ? targetDuration : 0,
+      actualDurationSeconds: timed ? actual : 0,
+      weight: Number(weight.replace(",", ".")),
+      rpe: Number(rpe.replace(",", ".")),
+    });
+    return cameraDraft && draft
+      ? create(LogWorkoutSetRequestSchema, {
+          ...request,
+          formScore: draft.request.formScore,
+          reps: draft.request.reps,
+          cameraAngle: draft.request.cameraAngle,
+        })
+      : request;
+  }
   async function submit(action: typeof onSave) {
     setError("");
     try {
-      if (!reps.trim() || !weight.trim() || !rpe.trim())
-        throw new Error("Enter repetitions, weight and effort first.");
-      await action(
-        manualSet({
-          sessionId,
-          exerciseId: exercise.exerciseId,
-          setNumber,
-          targetReps: draft?.request.targetReps ?? saved?.targetReps ?? exercise.targetReps,
-          actualReps: Number(reps),
-          weight: Number(weight.replace(",", ".")),
-          rpe: Number(rpe.replace(",", ".")),
-        }),
-      );
+      if (!(timed ? seconds : reps).trim() || !weight.trim() || !rpe.trim())
+        throw new Error("Enter your result, weight and effort first.");
+      await action(buildRequest());
     } catch (failure) {
       setError(
         failure instanceof Error
@@ -66,22 +95,33 @@ export function SetEditor({
         {exercise.exerciseName || "Exercise"} · Set {setNumber}
       </Text>
       <Body>
-        Target: {exercise.targetSets} sets × {exercise.targetReps} reps · {exercise.targetWeight} kg
+        Target: {exercise.targetSets} sets ×{" "}
+        {timed ? `${targetDuration} seconds` : `${exercise.targetReps} reps`} ·{" "}
+        {exercise.targetWeight} kg
       </Body>
-      {exercise.notes ? <Body>{exercise.notes}</Body> : null}
-      {exercise.durationSeconds > 0 ? (
+      {cameraDraft ? (
         <Body>
-          This is a timed exercise ({exercise.durationSeconds} seconds). Duration tracking is not
-          available in this manual recorder yet.
+          Saved camera result · Form {draft?.request.formScore}. Movement values are kept with their
+          telemetry.
         </Body>
       ) : null}
-      <Field
-        label="Actual repetitions"
-        keyboardType="number-pad"
-        value={reps}
-        onChangeText={setReps}
-        editable={!disabled}
-      />
+      {exercise.notes ? <Body>{exercise.notes}</Body> : null}
+      {timed ? (
+        <TimedSetField
+          value={seconds}
+          onChange={setSeconds}
+          onRunning={setTiming}
+          disabled={disabled || cameraDraft}
+        />
+      ) : (
+        <Field
+          label="Actual repetitions"
+          keyboardType="number-pad"
+          value={reps}
+          onChangeText={setReps}
+          editable={!disabled && !cameraDraft}
+        />
+      )}
       <Field
         label="Weight (kg; 0 for bodyweight)"
         keyboardType="decimal-pad"
@@ -96,10 +136,21 @@ export function SetEditor({
         onChangeText={setRpe}
         editable={!disabled}
       />
+      {!saved && !draft ? (
+        <TrackedSet
+          exerciseId={exercise.exerciseId}
+          exerciseName={exercise.exerciseName}
+          timed={timed}
+          disabled={disabled || timing}
+          buildRequest={buildRequest}
+          onSave={onSave}
+          onKeep={onKeep}
+        />
+      ) : null}
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       <Action
         title={saved ? "Save set changes" : "Record set"}
-        disabled={disabled || exercise.durationSeconds > 0}
+        disabled={disabled || timing}
         onPress={() => {
           void submit(onSave);
         }}
@@ -107,7 +158,7 @@ export function SetEditor({
       <Action
         title="Keep draft on this device"
         variant="secondary"
-        disabled={disabled}
+        disabled={disabled || timing}
         onPress={() => {
           void submit(onKeep);
         }}

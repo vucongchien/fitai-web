@@ -1,6 +1,7 @@
 import { createClient } from "@connectrpc/connect";
 import { CoachingService } from "@fitai/contracts/contracts/core/coaching/v1/service/coaching_service_pb";
 import { NutritionService } from "@fitai/contracts/contracts/core/nutrition/v1/service/nutrition_service_pb";
+import { SoloMatchService } from "@fitai/contracts/contracts/core/solo_match/v1/service/solo_match_service_pb";
 import { WorkoutExecutionService } from "@fitai/contracts/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { AuthService } from "@fitai/contracts/contracts/generic/auth/v1/service/auth_service_pb";
 import { NotificationService } from "@fitai/contracts/contracts/generic/notification/v1/service/notification_service_pb";
@@ -55,6 +56,7 @@ export function createMobileClients(
     notifications: createClient(NotificationService, transport),
     profile: createClient(ProfileService, transport),
     social: createClient(SocialService, transport),
+    arena: createClient(SoloMatchService, transport),
     workouts: createClient(WorkoutExecutionService, transport),
   };
 }

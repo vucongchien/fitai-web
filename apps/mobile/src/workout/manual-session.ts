@@ -23,7 +23,8 @@ export interface DraftStore {
 type WorkoutApi = Pick<
   Client<typeof WorkoutExecutionService>,
   "logWorkoutSetVersioned" | "getWorkoutSessionDetail"
->;
+> &
+  Partial<Pick<Client<typeof WorkoutExecutionService>, "logTimedWorkoutSetVersioned">>;
 export type SetResolution = "confirmed" | "conflict" | "uncertain";
 
 function assertActive(signal: AbortSignal) {
@@ -45,6 +46,8 @@ export function manualSet(input: {
   setNumber: number;
   targetReps: number;
   actualReps: number;
+  targetDurationSeconds?: number;
+  actualDurationSeconds?: number;
   weight: number;
   rpe: number;
 }): LogWorkoutSetRequest {
@@ -55,6 +58,13 @@ export function manualSet(input: {
     input.setNumber < 1
   )
     throw new Error("Choose a session, exercise and set first.");
+  if (input.targetDurationSeconds || input.actualDurationSeconds) {
+    if (input.targetReps !== 0 || input.actualReps !== 0)
+      throw new Error("Timed sets cannot also contain repetitions.");
+    for (const seconds of [input.targetDurationSeconds, input.actualDurationSeconds])
+      if (!Number.isInteger(seconds) || !seconds || seconds < 1 || seconds > 14400)
+        throw new Error("Duration must be a whole number from 1 to 14400 seconds.");
+  }
   for (const reps of [input.actualReps, input.targetReps])
     if (!Number.isInteger(reps) || reps < 0 || reps > 1000)
       throw new Error("Repetitions must be a whole number from 0 to 1000.");
@@ -71,12 +81,31 @@ export function manualSet(input: {
 
 function sameSet(request: LogWorkoutSetRequest, saved: WorkoutSetDetail) {
   return (
+    request.actualDurationSeconds === (saved.actualDurationSeconds ?? 0) &&
+    request.targetDurationSeconds === (saved.targetDurationSeconds ?? 0) &&
     request.actualReps === saved.actualReps &&
     request.targetReps === saved.targetReps &&
     Math.abs(request.weight - saved.weight) < 0.001 &&
     Math.abs(request.rpe - saved.rpe) < 0.001 &&
-    saved.formScore === undefined &&
-    saved.reps.length === 0 &&
+    (request.formScore === undefined
+      ? saved.formScore === undefined
+      : saved.formScore !== undefined && Math.abs(request.formScore - saved.formScore) < 0.01) &&
+    request.reps.length === saved.reps.length &&
+    request.reps.every((rep, index) => {
+      const other = saved.reps[index];
+      return (
+        other &&
+        rep.repNumber === other.repNumber &&
+        Math.abs(rep.romPercentage - other.romPercentage) < 0.01 &&
+        [...rep.errorCodes].sort().join("|") === [...other.errorCodes].sort().join("|") &&
+        Object.keys(rep.jointAngles).length === Object.keys(other.jointAngles).length &&
+        Object.entries(rep.jointAngles).every(
+          ([name, angle]) =>
+            other.jointAngles[name] !== undefined &&
+            Math.abs(angle - other.jointAngles[name]!) < 0.001,
+        )
+      );
+    }) &&
     saved.cameraAngle === request.cameraAngle
   );
 }
@@ -232,10 +261,12 @@ export class ManualSession {
     assertActive(signal);
     if (draft.expectedVersion === undefined) throw new Error("The draft is missing a set version.");
     try {
-      await api.logWorkoutSetVersioned(
-        { set: draft.request, expectedVersion: draft.expectedVersion },
-        { signal },
-      );
+      const log =
+        draft.request.targetDurationSeconds > 0
+          ? api.logTimedWorkoutSetVersioned
+          : api.logWorkoutSetVersioned;
+      if (!log) throw new ConnectError("Timed logging is not supported", Code.Unimplemented);
+      await log({ set: draft.request, expectedVersion: draft.expectedVersion }, { signal });
     } catch (failure) {
       assertActive(signal);
       const error = ConnectError.from(failure);

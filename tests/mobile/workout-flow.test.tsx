@@ -26,6 +26,7 @@ const mocks = vi.hoisted(() => ({
   signal: new AbortController().signal,
   onAppState: undefined as undefined | ((state: string) => void),
 }));
+vi.mock("../../apps/mobile/src/workout/tracked-set", () => ({ TrackedSet: () => null }));
 vi.mock("../../apps/mobile/src/auth/provider", () => ({
   useAuth: () => ({ userId: "athlete", sessionKey: "athlete:1", accountSignal: mocks.signal }),
   useClients: () => ({

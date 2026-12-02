@@ -1,7 +1,4 @@
-import {
-  ExerciseMeasurementType,
-  type ExerciseInfo,
-} from "@fitai/contracts/contracts/supporting/exercise/v1/message/exercise_messages_pb";
+import { type ExerciseInfo } from "@fitai/contracts/contracts/supporting/exercise/v1/message/exercise_messages_pb";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -29,7 +26,6 @@ export default function AdhocScreen() {
       clients.exercises.searchExercises(
         {
           keyword: search,
-          measurementType: ExerciseMeasurementType.REPS,
           limit: 20,
           offset: pageParam,
         },
@@ -105,8 +101,8 @@ export default function AdhocScreen() {
         onPress={() => router.push("/adhoc-ai")}
       />
       <Body>
-        Choose exercises for manual rep logging. Review the server's prescription before starting;
-        your saved safety constraints still apply.
+        Choose exercises for repetitions or timed sets. Review the server's prescription before
+        starting; your saved safety constraints still apply.
       </Body>
       <Field
         label="Search exercises"

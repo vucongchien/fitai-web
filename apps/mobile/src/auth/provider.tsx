@@ -10,6 +10,7 @@ import {
 import { AppState } from "react-native";
 
 import { createMobileClients, createPublicAuthClient, type MobileClients } from "../api/clients";
+import { clearArenaPlan } from "../arena/plan-store";
 import { workoutDrafts } from "../workout/drafts";
 import { AuthSession, type AuthSnapshot } from "./auth-session";
 import { secureTokenStore } from "./session";
@@ -43,7 +44,9 @@ export function AuthProvider({ children }: PropsWithChildren) {
       const session = new AuthSession({
         api: createPublicAuthClient(url),
         store: secureTokenStore,
-        clearLocalData: workoutDrafts.clearUser,
+        clearLocalData: async (userId) => {
+          await Promise.all([workoutDrafts.clearUser(userId), clearArenaPlan(userId)]);
+        },
         onSessionChange: () => {
           void queryClient.cancelQueries();
           queryClient.clear();

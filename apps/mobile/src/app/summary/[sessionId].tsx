@@ -56,7 +56,10 @@ export default function SummaryScreen() {
               <View key={set.id} style={styles.row}>
                 <Text style={styles.rowTitle}>Set {set.setNumber}</Text>
                 <Body>
-                  {set.actualReps} / {set.targetReps} reps · {set.weight} kg
+                  {set.targetDurationSeconds > 0
+                    ? `${set.actualDurationSeconds} / ${set.targetDurationSeconds} seconds`
+                    : `${set.actualReps} / ${set.targetReps} reps`}{" "}
+                  · {set.weight} kg
                 </Body>
               </View>
             ))

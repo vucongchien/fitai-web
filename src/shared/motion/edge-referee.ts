@@ -1,17 +1,12 @@
 // Edge biomechanical referee with persistence filter and 3-phase state machine
 
-import type { SetTelemetry } from "@/features/workout/domain/motion-engine";
-import {
-  type EvaluatedViolation,
-  type SkeletonPoint,
-  evaluateMotionRule,
-} from "@/features/workout/domain/rule-evaluator";
+import { type EvaluatedViolation, type SkeletonPoint, evaluateMotionRule } from "./rule-evaluator";
 import {
   type ExerciseMotionRule,
   hasThresholdCondition,
   matchesThresholdCondition,
-} from "@/features/workout/domain/rule-parser";
-import type { CueSeverity, RepLogEntry } from "@/features/workout/model/live-session.types";
+} from "./rule-parser";
+import type { SetTelemetry, CueSeverity, RepLogEntry } from "./types";
 
 export type RefereeRepPhase = "REST" | "TRANSITION" | "ACTIVE";
 
