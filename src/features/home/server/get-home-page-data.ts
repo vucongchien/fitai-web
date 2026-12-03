@@ -408,23 +408,24 @@ export async function getHomePageData(): Promise<HomePageData> {
       }
 
       const lastSession = history.length > 0 ? history[0] : null;
-      const evidenceItems: EvidenceItem[] =
-        lastSession && (lastSession.totalVolume || lastSession.averageFormScore)
-          ? [
-              {
-                id: "total-volume",
-                icon: "dumbbell",
-                value: `${Math.round(lastSession.totalVolume || 0)} kg`,
-                label: "Total volume, last session",
-              },
-              {
-                id: "form-score",
-                icon: "zap",
-                value: `${Math.round(lastSession.averageFormScore || 0)}%`,
-                label: "Average form score, last session",
-              },
-            ]
-          : [];
+      // A zero means "not measured" (bodyweight work, no camera), so it is left out.
+      const evidenceItems: EvidenceItem[] = [];
+      if (lastSession?.totalVolume) {
+        evidenceItems.push({
+          id: "total-volume",
+          icon: "dumbbell",
+          value: `${Math.round(lastSession.totalVolume).toLocaleString("en-US")} kg`,
+          label: "Weight lifted in total (sets × reps × kg)",
+        });
+      }
+      if (lastSession?.averageFormScore) {
+        evidenceItems.push({
+          id: "form-score",
+          icon: "zap",
+          value: `${Math.round(lastSession.averageFormScore)}%`,
+          label: "Form score: how closely your reps matched good technique",
+        });
+      }
 
       const activeSession = matchedDayPlan?.sessionPlans?.[0];
       const coachNote = activeSession?.reasoning || null;

@@ -21,7 +21,7 @@ export function EvidenceSection({ items }: EvidenceSectionProps) {
   return (
     <section className="content-section evidence-list">
       <div className="content-section__header">
-        <h2>Recent evidence</h2>
+        <h2>Your last workout</h2>
       </div>
       {items.map((item) => {
         const Icon = iconMap[item.icon] ?? Dumbbell;
