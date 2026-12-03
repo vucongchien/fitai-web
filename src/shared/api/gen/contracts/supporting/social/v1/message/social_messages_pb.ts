@@ -1506,4 +1506,3 @@ export enum FeedItemType {
  */
 export const FeedItemTypeSchema: GenEnum<FeedItemType> = /*@__PURE__*/
   enumDesc(file_contracts_supporting_social_v1_message_social_messages, 1);
-

@@ -6574,7 +6574,8 @@ a.week-route__row:hover {
   margin-inline: auto;
 }
 
-.live-screen--duel[data-spectating="true"] {
+.live-screen--duel[data-spectating="true"],
+.live-screen--duel[data-waiting="true"] {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
 

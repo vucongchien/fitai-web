@@ -1,13 +1,12 @@
 import "server-only";
 import { createClient } from "@connectrpc/connect";
 
-import type { SessionPlanPageData } from "@/features/roadmap/model/roadmap-page.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-
-import { adaptSessionPlanPageData } from "../model/roadmap-page.mapper";
+import { adaptSessionPlanPageData } from "@/shared/roadmap/roadmap-page.mapper";
+import type { SessionPlanPageData } from "@/shared/roadmap/roadmap-page.types";
 
 const getEmptySessionPlanData = (sessionPlanId: string): SessionPlanPageData => ({
   sessionPlanId,

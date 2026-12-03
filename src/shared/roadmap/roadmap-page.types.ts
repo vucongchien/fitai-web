@@ -1,4 +1,4 @@
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
+import type { RoadmapGenerationView } from "./roadmap-generation";
 export type WeekState = "complete" | "active" | "planned";
 
 export interface WeekSummary {
@@ -14,6 +14,8 @@ export interface PrintExerciseItem {
   name: string;
   sets: number;
   reps: number;
+  durationSeconds?: number;
+  weightKg?: number;
   restSec: number;
   notes?: string;
 }

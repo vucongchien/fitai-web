@@ -233,4 +233,3 @@ export const SocialService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_supporting_social_v1_service_social_service, 0);
-

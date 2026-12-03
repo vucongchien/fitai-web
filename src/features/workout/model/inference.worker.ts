@@ -4,7 +4,6 @@
 
 import { BitmapSampler, computeRoiCrop } from "@/features/workout/domain/bitmap-sampler";
 import type { CroppedLetterboxedFrame, CropRect } from "@/features/workout/domain/bitmap-sampler";
-import { EdgeRefereeSession } from "@/features/workout/domain/edge-referee";
 import { meanBrightness, toSourceCoords } from "@/features/workout/domain/frame-sampler";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { MotionEngineEvent } from "@/features/workout/domain/motion-engine";
@@ -25,7 +24,6 @@ import {
   KEYPOINT_NAMES,
 } from "@/features/workout/domain/pose-metrics";
 import type { Keypoint, Pose } from "@/features/workout/domain/pose-metrics";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
 import { freshAccumulator, summarise } from "@/features/workout/domain/set-telemetry";
 import type { Accumulator } from "@/features/workout/domain/set-telemetry";
 import {
@@ -34,6 +32,7 @@ import {
   normalizeL2,
   UserTargetTracker,
 } from "@/features/workout/domain/target-tracker";
+import { INFERENCE_WASM_PATH } from "@/features/workout/model/inference-config";
 import type {
   InferenceMode,
   InferenceRequest,
@@ -44,6 +43,8 @@ import type {
   CoachingStyle,
   MotionSpec,
 } from "@/features/workout/model/live-session.types";
+import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 
 type OrtModule = typeof import("onnxruntime-web");
 type OrtSession = Awaited<ReturnType<OrtModule["InferenceSession"]["create"]>>;
@@ -526,6 +527,32 @@ async function runSetFrame(frame: CroppedLetterboxedFrame): Promise<void> {
 
 async function handleMessage(request: InferenceRequest): Promise<void> {
   switch (request.type) {
+    case "preload-runtime":
+    case "preload-model": {
+      try {
+        if (request.type === "preload-runtime") {
+          await Promise.all([
+            import("onnxruntime-web/all"),
+            fetch(`${INFERENCE_WASM_PATH}ort-wasm-simd-threaded.jsep.wasm`).then(
+              async (response) => {
+                if (!response.ok) throw new Error("ONNX runtime unavailable");
+                await response.arrayBuffer();
+              },
+            ),
+          ]);
+        } else {
+          await fetchModel(request.url);
+        }
+        post({ type: "ready" });
+      } catch (error) {
+        post({
+          type: "init-failed",
+          message: error instanceof Error ? error.message : "Inference assets unavailable",
+        });
+      }
+      return;
+    }
+
     case "init": {
       try {
         if (request.lang) {

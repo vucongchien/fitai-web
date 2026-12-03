@@ -79,4 +79,3 @@ export type ProfileUpdated = Message<"contracts.supporting.profile.v1.event.Prof
  */
 export const ProfileUpdatedSchema: GenMessage<ProfileUpdated> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_profile_updated, 0);
-

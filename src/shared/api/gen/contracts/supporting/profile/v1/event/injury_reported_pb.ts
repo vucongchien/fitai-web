@@ -87,4 +87,3 @@ export type InjuryReported = Message<"contracts.supporting.profile.v1.event.Inju
  */
 export const InjuryReportedSchema: GenMessage<InjuryReported> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_injury_reported, 1);
-

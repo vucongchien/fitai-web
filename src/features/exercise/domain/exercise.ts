@@ -22,7 +22,7 @@ import {
   parseEquipmentCode,
   parseLevelCode,
   parseMuscleGroupCode,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 
 /** Plain view of `ExerciseInfo` that crosses the RSC boundary. */
 export type ExerciseSummary = Pick<

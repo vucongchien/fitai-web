@@ -725,4 +725,3 @@ export enum ExerciseMeasurementType {
  */
 export const ExerciseMeasurementTypeSchema: GenEnum<ExerciseMeasurementType> = /*@__PURE__*/
   enumDesc(file_contracts_supporting_exercise_v1_message_exercise_messages, 1);
-

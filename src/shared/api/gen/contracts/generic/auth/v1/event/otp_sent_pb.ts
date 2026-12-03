@@ -49,4 +49,3 @@ export type OTPSent = Message<"contracts.generic.auth.v1.event.OTPSent"> & {
  */
 export const OTPSentSchema: GenMessage<OTPSent> = /*@__PURE__*/
   messageDesc(file_contracts_generic_auth_v1_event_otp_sent, 0);
-

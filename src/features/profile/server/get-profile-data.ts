@@ -7,10 +7,10 @@ import { NotificationService } from "@/shared/api/gen/contracts/generic/notifica
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 import { mapRawDataToProfileViewModel } from "../model/profile.mapper";
-import type { ProfileViewModel } from "../model/profile.types";
 
 export async function getProfileData(): Promise<ProfileViewModel> {
   const { accessToken, userId, userName } = await getAuthenticatedSession();

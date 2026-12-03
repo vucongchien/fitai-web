@@ -6,7 +6,7 @@ import type {
   ChallengePageData,
   SoloMatchSummary,
 } from "@/features/solo-match/model/solo-match.types";
-import { normalizeCoachingStyle } from "@/features/workout/domain/rule-parser";
+import { normalizeCoachingStyle } from "@/shared/motion/rule-parser";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";

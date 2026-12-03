@@ -67,4 +67,3 @@ export type SoloTrackingAborted = Message<"contracts.core.workout_execution.v1.e
  */
 export const SoloTrackingAbortedSchema: GenMessage<SoloTrackingAborted> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_solo_tracking_aborted, 0);
-

@@ -7,12 +7,12 @@ import { useState, useSyncExternalStore } from "react";
 
 import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
 import { generationStore } from "@/features/roadmap/model/generation-store";
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
-import { isGenerationUnfinished } from "@/features/roadmap/model/roadmap-generation";
 import {
   cancelRoadmapGenerationAction,
   startRoadmapGenerationAction,
 } from "@/features/roadmap/server/coaching-actions";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
+import { isGenerationUnfinished } from "@/shared/roadmap/roadmap-generation";
 import { toast } from "@/shared/ui/toast";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 

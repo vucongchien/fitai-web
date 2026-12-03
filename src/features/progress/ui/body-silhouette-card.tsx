@@ -13,8 +13,9 @@ import {
   resolveMuscleIdsForGroup,
   resolveZoneForMuscleId,
   ZONE_COLORS,
-} from "../model/body-muscles";
-import { FEMALE_BACK_MUSCLES, FEMALE_FRONT_MUSCLES } from "../model/female-muscles";
+} from "@/shared/progress/body-muscles";
+import { FEMALE_BACK_MUSCLES, FEMALE_FRONT_MUSCLES } from "@/shared/progress/female-muscles";
+
 import { classifyBmi, computeBmi, computeBodyComposition } from "../model/progress-aggregator";
 import type { ActiveInjurySummary, BodyZoneId } from "../model/types";
 

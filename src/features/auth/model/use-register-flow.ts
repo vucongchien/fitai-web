@@ -17,6 +17,7 @@ export function useRegisterFlow(destination?: string) {
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [otpToken, setOtpToken] = useState("");
+  const [registrationProof, setRegistrationProof] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -50,10 +51,13 @@ export function useRegisterFlow(destination?: string) {
     setIsPending(true);
     try {
       const result = await verifyOtpAction(otpToken, code);
-      if (result.success) {
+      if (result.success && result.data.registrationProof) {
+        setRegistrationProof(result.data.registrationProof);
         setSubStep("PROFILE_DETAILS");
       } else {
-        setErrorMessage(result.error);
+        setErrorMessage(
+          result.success ? "Request a new code to verify registration." : result.error,
+        );
       }
     } finally {
       setIsPending(false);
@@ -82,9 +86,11 @@ export function useRegisterFlow(destination?: string) {
     try {
       const result = await registerAction({
         identifier,
+        otpProof: registrationProof,
         password: data.password,
         fullName: data.fullName.trim(),
         avatarUrl: data.avatarUrl || undefined,
+        destination,
       });
 
       if (result.success) {
@@ -99,6 +105,7 @@ export function useRegisterFlow(destination?: string) {
 
   const resetToIdentifier = () => {
     setIsOtpSent(false);
+    setRegistrationProof("");
     setErrorMessage(null);
   };
 

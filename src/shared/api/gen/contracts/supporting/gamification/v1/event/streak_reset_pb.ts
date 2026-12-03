@@ -47,4 +47,3 @@ export type StreakReset = Message<"contracts.supporting.gamification.v1.event.St
  */
 export const StreakResetSchema: GenMessage<StreakReset> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_event_streak_reset, 0);
-

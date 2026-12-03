@@ -45,4 +45,3 @@ export type LockoutApplied = Message<"contracts.core.nutrition.v1.event.LockoutA
  */
 export const LockoutAppliedSchema: GenMessage<LockoutApplied> = /*@__PURE__*/
   messageDesc(file_contracts_core_nutrition_v1_event_lockout_applied, 0);
-

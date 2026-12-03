@@ -354,4 +354,3 @@ export enum InviteNotificationStatus {
  */
 export const InviteNotificationStatusSchema: GenEnum<InviteNotificationStatus> = /*@__PURE__*/
   enumDesc(file_contracts_core_solo_match_v1_message_invite_message, 2);
-

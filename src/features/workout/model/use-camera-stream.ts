@@ -2,6 +2,8 @@
 
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+import { workoutCameraConstraints } from "./camera-constraints";
+
 // Camera stream management for AI branch with fallback handling
 export type CameraState = "idle" | "requesting" | "ready" | "denied" | "unavailable";
 
@@ -15,6 +17,7 @@ export function useCameraStream() {
   const isCustomVideoRef = useRef(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const requestIdRef = useRef(0);
   const objectUrlRef = useRef<string | null>(null);
 
   // Current facing mode readable without callback dependency
@@ -29,6 +32,7 @@ export function useCameraStream() {
   }, []);
 
   const stop = useCallback(() => {
+    requestIdRef.current += 1;
     if (videoRef.current) {
       videoRef.current.pause();
       videoRef.current.srcObject = null;
@@ -56,6 +60,7 @@ export function useCameraStream() {
 
   const loadVideoFile = useCallback(
     (file: File) => {
+      requestIdRef.current += 1;
       streamRef.current?.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
       cleanupObjectUrl();
@@ -93,16 +98,13 @@ export function useCameraStream() {
       isCustomVideoRef.current = false;
       setIsCustomVideo(false);
       setState("requesting");
+      const requestId = ++requestIdRef.current;
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          audio: false,
-          video: {
-            facingMode: mode,
-            frameRate: { ideal: 30 },
-            height: { ideal: 720 },
-            width: { ideal: 1280 },
-          },
-        });
+        const stream = await navigator.mediaDevices.getUserMedia(workoutCameraConstraints(mode));
+        if (requestId !== requestIdRef.current) {
+          for (const track of stream.getTracks()) track.stop();
+          return false;
+        }
         streamRef.current?.getTracks().forEach((track) => track.stop());
         streamRef.current = stream;
         facingModeRef.current = mode;
@@ -115,9 +117,11 @@ export function useCameraStream() {
           video.muted = true;
           await video.play().catch(() => {});
         }
+        if (requestId !== requestIdRef.current) return false;
         setState("ready");
         return true;
       } catch (error) {
+        if (requestId !== requestIdRef.current) return false;
         const name = error instanceof DOMException ? error.name : "";
         setState(name === "NotAllowedError" || name === "SecurityError" ? "denied" : "unavailable");
         return false;

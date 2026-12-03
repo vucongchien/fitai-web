@@ -20,7 +20,7 @@ import {
 import type { Column } from "@/features/admin/ui/admin-table";
 import { AdminTable } from "@/features/admin/ui/admin-table";
 import { ExerciseFilters } from "@/features/admin/ui/exercise-filters";
-import { levelLabel, muscleGroupLabel } from "@/shared/lib/taxonomy";
+import { levelLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
 
 /** Closes over nothing, so it lives at module scope with one stable identity. */
 const exerciseKey = (exercise: AdminExercise) => exercise.id;

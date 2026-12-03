@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/generic/auth/v1/message/auth_messages.proto.
  */
 export const file_contracts_generic_auth_v1_message_auth_messages: GenFile = /*@__PURE__*/
-  fileDesc("CjVjb250cmFjdHMvZ2VuZXJpYy9hdXRoL3YxL21lc3NhZ2UvYXV0aF9tZXNzYWdlcy5wcm90bxIhY29udHJhY3RzLmdlbmVyaWMuYXV0aC52MS5tZXNzYWdlIk0KDUxvZ2luUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSDwoHdXNlcl9pZBgDIAEoCSIsChNSZWZyZXNoVG9rZW5SZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiQwoUUmVmcmVzaFRva2VuUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkiJgoNTG9nb3V0UmVxdWVzdBIVCg1yZWZyZXNoX3Rva2VuGAEgASgJIjIKDkxvZ291dFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJBChdHZXRPQXV0aExvZ2luVVJMUmVxdWVzdBIQCghwcm92aWRlchgBIAEoCRIUCgxyZWRpcmVjdF91cmkYAiABKAkiLQoYR2V0T0F1dGhMb2dpblVSTFJlc3BvbnNlEhEKCWxvZ2luX3VybBgBIAEoCSITChFSb3RhdGVLZXlzUmVxdWVzdCIlChJSb3RhdGVLZXlzUmVzcG9uc2USDwoHbWVzc2FnZRgBIAEoCSIQCg5HZXRKV0tTUmVxdWVzdCJSCgZKV0tLZXkSCwoDa3R5GAEgASgJEgsKA3VzZRgCIAEoCRILCgNhbGcYAyABKAkSCwoDa2lkGAQgASgJEgkKAW4YBSABKAkSCQoBZRgGIAEoCSJKCg9HZXRKV0tTUmVzcG9uc2USNwoEa2V5cxgBIAMoCzIpLmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5KV0tLZXkiXAoVTG9naW5XaXRoT0F1dGhSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJEgwKBGNvZGUYAiABKAkSFAoMcmVkaXJlY3RfdXJpGAMgASgJEg0KBXN0YXRlGAQgASgJIlYKFkxvZ2luV2l0aE9BdXRoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSDwoHdXNlcl9pZBgDIAEoCSKcAQoPUmVnaXN0ZXJSZXF1ZXN0EhIKCmlkZW50aWZpZXIYASABKAkSEAoIcGFzc3dvcmQYAiABKAkSEQoJZnVsbF9uYW1lGAMgASgJEjkKBmdlbmRlchgEIAEoDjIpLmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5HZW5kZXISFQoNZGF0ZV9vZl9iaXJ0aBgFIAEoCSIjChBSZWdpc3RlclJlc3BvbnNlEg8KB21lc3NhZ2UYASABKAkiNAoMTG9naW5SZXF1ZXN0EhIKCmlkZW50aWZpZXIYASABKAkSEAoIcGFzc3dvcmQYAiABKAkiNQoOU2VuZE9UUFJlcXVlc3QSEgoKaWRlbnRpZmllchgBIAEoCRIPCgdwdXJwb3NlGAIgASgJImIKD1NlbmRPVFBSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSGgoSZXhwaXJlc19pbl9zZWNvbmRzGAMgASgDEhEKCW90cF90b2tlbhgEIAEoCSIzChBWZXJpZnlPVFBSZXF1ZXN0EhEKCW90cF90b2tlbhgBIAEoCRIMCgRjb2RlGAIgASgJIkgKEVZlcmlmeU9UUFJlc3BvbnNlEg0KBXZhbGlkGAEgASgIEhMKC3Jlc2V0X3Rva2VuGAIgASgJEg8KB21lc3NhZ2UYAyABKAkiXQoVQ2hhbmdlUGFzc3dvcmRSZXF1ZXN0EhQKDG9sZF9wYXNzd29yZBgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkSGAoQY29uZmlybV9wYXNzd29yZBgDIAEoCSI6ChZDaGFuZ2VQYXNzd29yZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJbChRSZXNldFBhc3N3b3JkUmVxdWVzdBITCgtyZXNldF90b2tlbhgBIAEoCRIUCgxuZXdfcGFzc3dvcmQYAiABKAkSGAoQY29uZmlybV9wYXNzd29yZBgDIAEoCSI5ChVSZXNldFBhc3N3b3JkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIq8CCgxCcmFuZFJlcXVlc3QSCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRISCgpicmFuZF9uYW1lGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhUKDWNvbnRhY3RfcGhvbmUYBSABKAkSDwoHYWRkcmVzcxgGIAEoCRJFCgZzdGF0dXMYByABKA4yNS5jb250cmFjdHMuZ2VuZXJpYy5hdXRoLnYxLm1lc3NhZ2UuQnJhbmRSZXF1ZXN0U3RhdHVzEhgKEHJlamVjdGlvbl9yZWFzb24YCCABKAkSEwoLcmV2aWV3ZWRfYnkYCSABKAkSEgoKY3JlYXRlZF9hdBgKIAEoCRITCgtyZXZpZXdlZF9hdBgLIAEoCRISCgp1cGRhdGVkX2F0GAwgASgJImcKFFJlZ2lzdGVyQnJhbmRSZXF1ZXN0EhIKCmJyYW5kX25hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSFQoNY29udGFjdF9waG9uZRgDIAEoCRIPCgdhZGRyZXNzGAQgASgJIjkKFVJlZ2lzdGVyQnJhbmRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkiKQoTQXBwcm92ZUJyYW5kUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJIjgKFEFwcHJvdmVCcmFuZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSI4ChJSZWplY3RCcmFuZFJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiNwoTUmVqZWN0QnJhbmRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkiggEKGExpc3RCcmFuZFJlcXVlc3RzUmVxdWVzdBJFCgZzdGF0dXMYASABKA4yNS5jb250cmFjdHMuZ2VuZXJpYy5hdXRoLnYxLm1lc3NhZ2UuQnJhbmRSZXF1ZXN0U3RhdHVzEgwKBHBhZ2UYAiABKAUSEQoJcGFnZV9zaXplGAMgASgFIosBChlMaXN0QnJhbmRSZXF1ZXN0c1Jlc3BvbnNlEj4KBWl0ZW1zGAEgAygLMi8uY29udHJhY3RzLmdlbmVyaWMuYXV0aC52MS5tZXNzYWdlLkJyYW5kUmVxdWVzdBINCgV0b3RhbBgCIAEoBRIMCgRwYWdlGAMgASgFEhEKCXBhZ2Vfc2l6ZRgEIAEoBSKaAQoIVXNlckluZm8SCgoCaWQYASABKAkSEQoJZnVsbF9uYW1lGAIgASgJEgwKBHJvbGUYAyABKAkSDgoGc3RhdHVzGAQgASgJEhUKDWlkZW50aXR5X3R5cGUYBSABKAkSEgoKaWRlbnRpZmllchgGIAEoCRISCgpjcmVhdGVkX2F0GAcgASgJEhIKCnVwZGF0ZWRfYXQYCCABKAkiYQoQTGlzdFVzZXJzUmVxdWVzdBIMCgRyb2xlGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIOCgZzZWFyY2gYAyABKAkSDAoEcGFnZRgEIAEoBRIRCglwYWdlX3NpemUYBSABKAUifwoRTGlzdFVzZXJzUmVzcG9uc2USOgoFaXRlbXMYASADKAsyKy5jb250cmFjdHMuZ2VuZXJpYy5hdXRoLnYxLm1lc3NhZ2UuVXNlckluZm8SDQoFdG90YWwYAiABKAUSDAoEcGFnZRgDIAEoBRIRCglwYWdlX3NpemUYBCABKAUiMgoPTG9ja1VzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkSDgoGcmVhc29uGAIgASgJIjQKEExvY2tVc2VyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIiQKEVVubG9ja1VzZXJSZXF1ZXN0Eg8KB3VzZXJfaWQYASABKAkiNgoSVW5sb2NrVXNlclJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSpECgZHZW5kZXISFgoSR0VOREVSX1VOU1BFQ0lGSUVEEAASDwoLR0VOREVSX01BTEUQARIRCg1HRU5ERVJfRkVNQUxFEAIqogEKEkJyYW5kUmVxdWVzdFN0YXR1cxIkCiBCUkFORF9SRVFVRVNUX1NUQVRVU19VTlNQRUNJRklFRBAAEiAKHEJSQU5EX1JFUVVFU1RfU1RBVFVTX1BFTkRJTkcQARIhCh1CUkFORF9SRVFVRVNUX1NUQVRVU19BUFBST1ZFRBACEiEKHUJSQU5EX1JFUVVFU1RfU1RBVFVTX1JFSkVDVEVEEANCZlpkZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvZ2VuZXJpYy9hdXRoL3YxL21lc3NhZ2U7YXV0aHYxbWVzc2FnZWIGcHJvdG8z");
+  fileDesc("CjVjb250cmFjdHMvZ2VuZXJpYy9hdXRoL3YxL21lc3NhZ2UvYXV0aF9tZXNzYWdlcy5wcm90bxIhY29udHJhY3RzLmdlbmVyaWMuYXV0aC52MS5tZXNzYWdlIk0KDUxvZ2luUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSDwoHdXNlcl9pZBgDIAEoCSIsChNSZWZyZXNoVG9rZW5SZXF1ZXN0EhUKDXJlZnJlc2hfdG9rZW4YASABKAkiQwoUUmVmcmVzaFRva2VuUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkiJgoNTG9nb3V0UmVxdWVzdBIVCg1yZWZyZXNoX3Rva2VuGAEgASgJIjIKDkxvZ291dFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSJBChdHZXRPQXV0aExvZ2luVVJMUmVxdWVzdBIQCghwcm92aWRlchgBIAEoCRIUCgxyZWRpcmVjdF91cmkYAiABKAkiLQoYR2V0T0F1dGhMb2dpblVSTFJlc3BvbnNlEhEKCWxvZ2luX3VybBgBIAEoCSITChFSb3RhdGVLZXlzUmVxdWVzdCIlChJSb3RhdGVLZXlzUmVzcG9uc2USDwoHbWVzc2FnZRgBIAEoCSIQCg5HZXRKV0tTUmVxdWVzdCJSCgZKV0tLZXkSCwoDa3R5GAEgASgJEgsKA3VzZRgCIAEoCRILCgNhbGcYAyABKAkSCwoDa2lkGAQgASgJEgkKAW4YBSABKAkSCQoBZRgGIAEoCSJKCg9HZXRKV0tTUmVzcG9uc2USNwoEa2V5cxgBIAMoCzIpLmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5KV0tLZXkiXAoVTG9naW5XaXRoT0F1dGhSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJEgwKBGNvZGUYAiABKAkSFAoMcmVkaXJlY3RfdXJpGAMgASgJEg0KBXN0YXRlGAQgASgJIlYKFkxvZ2luV2l0aE9BdXRoUmVzcG9uc2USFAoMYWNjZXNzX3Rva2VuGAEgASgJEhUKDXJlZnJlc2hfdG9rZW4YAiABKAkSDwoHdXNlcl9pZBgDIAEoCSKvAQoPUmVnaXN0ZXJSZXF1ZXN0EhIKCmlkZW50aWZpZXIYASABKAkSEAoIcGFzc3dvcmQYAiABKAkSEQoJZnVsbF9uYW1lGAMgASgJEjkKBmdlbmRlchgEIAEoDjIpLmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5HZW5kZXISFQoNZGF0ZV9vZl9iaXJ0aBgFIAEoCRIRCglvdHBfcHJvb2YYBiABKAkiYwoXUmVnaXN0ZXJWZXJpZmllZFJlcXVlc3QSSAoMcmVnaXN0cmF0aW9uGAEgASgLMjIuY29udHJhY3RzLmdlbmVyaWMuYXV0aC52MS5tZXNzYWdlLlJlZ2lzdGVyUmVxdWVzdCIrChhSZWdpc3RlclZlcmlmaWVkUmVzcG9uc2USDwoHbWVzc2FnZRgBIAEoCSJdCh1HZXRNb2JpbGVPQXV0aExvZ2luVVJMUmVxdWVzdBIQCghwcm92aWRlchgBIAEoCRIWCg5jb2RlX2NoYWxsZW5nZRgCIAEoCRISCgpyZXR1cm5fdXJpGAMgASgJIkIKHkdldE1vYmlsZU9BdXRoTG9naW5VUkxSZXNwb25zZRIRCglsb2dpbl91cmwYASABKAkSDQoFc3RhdGUYAiABKAkiYwobTG9naW5XaXRoTW9iaWxlT0F1dGhSZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJEgwKBGNvZGUYAiABKAkSDQoFc3RhdGUYAyABKAkSFQoNY29kZV92ZXJpZmllchgEIAEoCSJcChxMb2dpbldpdGhNb2JpbGVPQXV0aFJlc3BvbnNlEhQKDGFjY2Vzc190b2tlbhgBIAEoCRIVCg1yZWZyZXNoX3Rva2VuGAIgASgJEg8KB3VzZXJfaWQYAyABKAkiIwoQUmVnaXN0ZXJSZXNwb25zZRIPCgdtZXNzYWdlGAEgASgJIjQKDExvZ2luUmVxdWVzdBISCgppZGVudGlmaWVyGAEgASgJEhAKCHBhc3N3b3JkGAIgASgJIjUKDlNlbmRPVFBSZXF1ZXN0EhIKCmlkZW50aWZpZXIYASABKAkSDwoHcHVycG9zZRgCIAEoCSJiCg9TZW5kT1RQUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJEhoKEmV4cGlyZXNfaW5fc2Vjb25kcxgDIAEoAxIRCglvdHBfdG9rZW4YBCABKAkiMwoQVmVyaWZ5T1RQUmVxdWVzdBIRCglvdHBfdG9rZW4YASABKAkSDAoEY29kZRgCIAEoCSJkChFWZXJpZnlPVFBSZXNwb25zZRINCgV2YWxpZBgBIAEoCBITCgtyZXNldF90b2tlbhgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEhoKEnJlZ2lzdHJhdGlvbl9wcm9vZhgEIAEoCSJdChVDaGFuZ2VQYXNzd29yZFJlcXVlc3QSFAoMb2xkX3Bhc3N3b3JkGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCRIYChBjb25maXJtX3Bhc3N3b3JkGAMgASgJIjoKFkNoYW5nZVBhc3N3b3JkUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIlsKFFJlc2V0UGFzc3dvcmRSZXF1ZXN0EhMKC3Jlc2V0X3Rva2VuGAEgASgJEhQKDG5ld19wYXNzd29yZBgCIAEoCRIYChBjb25maXJtX3Bhc3N3b3JkGAMgASgJIjkKFVJlc2V0UGFzc3dvcmRSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkirwIKDEJyYW5kUmVxdWVzdBIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEhIKCmJyYW5kX25hbWUYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkSFQoNY29udGFjdF9waG9uZRgFIAEoCRIPCgdhZGRyZXNzGAYgASgJEkUKBnN0YXR1cxgHIAEoDjI1LmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5CcmFuZFJlcXVlc3RTdGF0dXMSGAoQcmVqZWN0aW9uX3JlYXNvbhgIIAEoCRITCgtyZXZpZXdlZF9ieRgJIAEoCRISCgpjcmVhdGVkX2F0GAogASgJEhMKC3Jldmlld2VkX2F0GAsgASgJEhIKCnVwZGF0ZWRfYXQYDCABKAkiZwoUUmVnaXN0ZXJCcmFuZFJlcXVlc3QSEgoKYnJhbmRfbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRIVCg1jb250YWN0X3Bob25lGAMgASgJEg8KB2FkZHJlc3MYBCABKAkiOQoVUmVnaXN0ZXJCcmFuZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSIpChNBcHByb3ZlQnJhbmRSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkiOAoUQXBwcm92ZUJyYW5kUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJIjgKElJlamVjdEJyYW5kUmVxdWVzdBISCgpyZXF1ZXN0X2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCSI3ChNSZWplY3RCcmFuZFJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgSDwoHbWVzc2FnZRgCIAEoCSKCAQoYTGlzdEJyYW5kUmVxdWVzdHNSZXF1ZXN0EkUKBnN0YXR1cxgBIAEoDjI1LmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5CcmFuZFJlcXVlc3RTdGF0dXMSDAoEcGFnZRgCIAEoBRIRCglwYWdlX3NpemUYAyABKAUiiwEKGUxpc3RCcmFuZFJlcXVlc3RzUmVzcG9uc2USPgoFaXRlbXMYASADKAsyLy5jb250cmFjdHMuZ2VuZXJpYy5hdXRoLnYxLm1lc3NhZ2UuQnJhbmRSZXF1ZXN0Eg0KBXRvdGFsGAIgASgFEgwKBHBhZ2UYAyABKAUSEQoJcGFnZV9zaXplGAQgASgFIpoBCghVc2VySW5mbxIKCgJpZBgBIAEoCRIRCglmdWxsX25hbWUYAiABKAkSDAoEcm9sZRgDIAEoCRIOCgZzdGF0dXMYBCABKAkSFQoNaWRlbnRpdHlfdHlwZRgFIAEoCRISCgppZGVudGlmaWVyGAYgASgJEhIKCmNyZWF0ZWRfYXQYByABKAkSEgoKdXBkYXRlZF9hdBgIIAEoCSJhChBMaXN0VXNlcnNSZXF1ZXN0EgwKBHJvbGUYASABKAkSDgoGc3RhdHVzGAIgASgJEg4KBnNlYXJjaBgDIAEoCRIMCgRwYWdlGAQgASgFEhEKCXBhZ2Vfc2l6ZRgFIAEoBSJ/ChFMaXN0VXNlcnNSZXNwb25zZRI6CgVpdGVtcxgBIAMoCzIrLmNvbnRyYWN0cy5nZW5lcmljLmF1dGgudjEubWVzc2FnZS5Vc2VySW5mbxINCgV0b3RhbBgCIAEoBRIMCgRwYWdlGAMgASgFEhEKCXBhZ2Vfc2l6ZRgEIAEoBSIyCg9Mb2NrVXNlclJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCRIOCgZyZWFzb24YAiABKAkiNAoQTG9ja1VzZXJSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkiJAoRVW5sb2NrVXNlclJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSI2ChJVbmxvY2tVc2VyUmVzcG9uc2USDwoHc3VjY2VzcxgBIAEoCBIPCgdtZXNzYWdlGAIgASgJKkQKBkdlbmRlchIWChJHRU5ERVJfVU5TUEVDSUZJRUQQABIPCgtHRU5ERVJfTUFMRRABEhEKDUdFTkRFUl9GRU1BTEUQAiqiAQoSQnJhbmRSZXF1ZXN0U3RhdHVzEiQKIEJSQU5EX1JFUVVFU1RfU1RBVFVTX1VOU1BFQ0lGSUVEEAASIAocQlJBTkRfUkVRVUVTVF9TVEFUVVNfUEVORElORxABEiEKHUJSQU5EX1JFUVVFU1RfU1RBVFVTX0FQUFJPVkVEEAISIQodQlJBTkRfUkVRVUVTVF9TVEFUVVNfUkVKRUNURUQQA0JmWmRnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9nZW5lcmljL2F1dGgvdjEvbWVzc2FnZTthdXRodjFtZXNzYWdlYgZwcm90bzM");
 
 /**
  * @generated from message contracts.generic.auth.v1.message.LoginResponse
@@ -367,6 +367,11 @@ export type RegisterRequest = Message<"contracts.generic.auth.v1.message.Registe
    * @generated from field: string date_of_birth = 5;
    */
   dateOfBirth: string;
+
+  /**
+   * @generated from field: string otp_proof = 6;
+   */
+  otpProof: string;
 };
 
 /**
@@ -375,6 +380,148 @@ export type RegisterRequest = Message<"contracts.generic.auth.v1.message.Registe
  */
 export const RegisterRequestSchema: GenMessage<RegisterRequest> = /*@__PURE__*/
   messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 14);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.RegisterVerifiedRequest
+ */
+export type RegisterVerifiedRequest = Message<"contracts.generic.auth.v1.message.RegisterVerifiedRequest"> & {
+  /**
+   * @generated from field: contracts.generic.auth.v1.message.RegisterRequest registration = 1;
+   */
+  registration?: RegisterRequest | undefined;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.RegisterVerifiedRequest.
+ * Use `create(RegisterVerifiedRequestSchema)` to create a new message.
+ */
+export const RegisterVerifiedRequestSchema: GenMessage<RegisterVerifiedRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 15);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.RegisterVerifiedResponse
+ */
+export type RegisterVerifiedResponse = Message<"contracts.generic.auth.v1.message.RegisterVerifiedResponse"> & {
+  /**
+   * @generated from field: string message = 1;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.RegisterVerifiedResponse.
+ * Use `create(RegisterVerifiedResponseSchema)` to create a new message.
+ */
+export const RegisterVerifiedResponseSchema: GenMessage<RegisterVerifiedResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 16);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.GetMobileOAuthLoginURLRequest
+ */
+export type GetMobileOAuthLoginURLRequest = Message<"contracts.generic.auth.v1.message.GetMobileOAuthLoginURLRequest"> & {
+  /**
+   * @generated from field: string provider = 1;
+   */
+  provider: string;
+
+  /**
+   * @generated from field: string code_challenge = 2;
+   */
+  codeChallenge: string;
+
+  /**
+   * @generated from field: string return_uri = 3;
+   */
+  returnUri: string;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.GetMobileOAuthLoginURLRequest.
+ * Use `create(GetMobileOAuthLoginURLRequestSchema)` to create a new message.
+ */
+export const GetMobileOAuthLoginURLRequestSchema: GenMessage<GetMobileOAuthLoginURLRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 17);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.GetMobileOAuthLoginURLResponse
+ */
+export type GetMobileOAuthLoginURLResponse = Message<"contracts.generic.auth.v1.message.GetMobileOAuthLoginURLResponse"> & {
+  /**
+   * @generated from field: string login_url = 1;
+   */
+  loginUrl: string;
+
+  /**
+   * @generated from field: string state = 2;
+   */
+  state: string;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.GetMobileOAuthLoginURLResponse.
+ * Use `create(GetMobileOAuthLoginURLResponseSchema)` to create a new message.
+ */
+export const GetMobileOAuthLoginURLResponseSchema: GenMessage<GetMobileOAuthLoginURLResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 18);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.LoginWithMobileOAuthRequest
+ */
+export type LoginWithMobileOAuthRequest = Message<"contracts.generic.auth.v1.message.LoginWithMobileOAuthRequest"> & {
+  /**
+   * @generated from field: string provider = 1;
+   */
+  provider: string;
+
+  /**
+   * @generated from field: string code = 2;
+   */
+  code: string;
+
+  /**
+   * @generated from field: string state = 3;
+   */
+  state: string;
+
+  /**
+   * @generated from field: string code_verifier = 4;
+   */
+  codeVerifier: string;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.LoginWithMobileOAuthRequest.
+ * Use `create(LoginWithMobileOAuthRequestSchema)` to create a new message.
+ */
+export const LoginWithMobileOAuthRequestSchema: GenMessage<LoginWithMobileOAuthRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 19);
+
+/**
+ * @generated from message contracts.generic.auth.v1.message.LoginWithMobileOAuthResponse
+ */
+export type LoginWithMobileOAuthResponse = Message<"contracts.generic.auth.v1.message.LoginWithMobileOAuthResponse"> & {
+  /**
+   * @generated from field: string access_token = 1;
+   */
+  accessToken: string;
+
+  /**
+   * @generated from field: string refresh_token = 2;
+   */
+  refreshToken: string;
+
+  /**
+   * @generated from field: string user_id = 3;
+   */
+  userId: string;
+};
+
+/**
+ * Describes the message contracts.generic.auth.v1.message.LoginWithMobileOAuthResponse.
+ * Use `create(LoginWithMobileOAuthResponseSchema)` to create a new message.
+ */
+export const LoginWithMobileOAuthResponseSchema: GenMessage<LoginWithMobileOAuthResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 20);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.RegisterResponse
@@ -391,7 +538,7 @@ export type RegisterResponse = Message<"contracts.generic.auth.v1.message.Regist
  * Use `create(RegisterResponseSchema)` to create a new message.
  */
 export const RegisterResponseSchema: GenMessage<RegisterResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 15);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 21);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.LoginRequest
@@ -415,7 +562,7 @@ export type LoginRequest = Message<"contracts.generic.auth.v1.message.LoginReque
  * Use `create(LoginRequestSchema)` to create a new message.
  */
 export const LoginRequestSchema: GenMessage<LoginRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 16);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 22);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.SendOTPRequest
@@ -441,7 +588,7 @@ export type SendOTPRequest = Message<"contracts.generic.auth.v1.message.SendOTPR
  * Use `create(SendOTPRequestSchema)` to create a new message.
  */
 export const SendOTPRequestSchema: GenMessage<SendOTPRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 17);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 23);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.SendOTPResponse
@@ -475,7 +622,7 @@ export type SendOTPResponse = Message<"contracts.generic.auth.v1.message.SendOTP
  * Use `create(SendOTPResponseSchema)` to create a new message.
  */
 export const SendOTPResponseSchema: GenMessage<SendOTPResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 18);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 24);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.VerifyOTPRequest
@@ -501,7 +648,7 @@ export type VerifyOTPRequest = Message<"contracts.generic.auth.v1.message.Verify
  * Use `create(VerifyOTPRequestSchema)` to create a new message.
  */
 export const VerifyOTPRequestSchema: GenMessage<VerifyOTPRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 19);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 25);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.VerifyOTPResponse
@@ -523,6 +670,11 @@ export type VerifyOTPResponse = Message<"contracts.generic.auth.v1.message.Verif
    * @generated from field: string message = 3;
    */
   message: string;
+
+  /**
+   * @generated from field: string registration_proof = 4;
+   */
+  registrationProof: string;
 };
 
 /**
@@ -530,7 +682,7 @@ export type VerifyOTPResponse = Message<"contracts.generic.auth.v1.message.Verif
  * Use `create(VerifyOTPResponseSchema)` to create a new message.
  */
 export const VerifyOTPResponseSchema: GenMessage<VerifyOTPResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 20);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 26);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ChangePasswordRequest
@@ -559,7 +711,7 @@ export type ChangePasswordRequest = Message<"contracts.generic.auth.v1.message.C
  * Use `create(ChangePasswordRequestSchema)` to create a new message.
  */
 export const ChangePasswordRequestSchema: GenMessage<ChangePasswordRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 21);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 27);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ChangePasswordResponse
@@ -581,7 +733,7 @@ export type ChangePasswordResponse = Message<"contracts.generic.auth.v1.message.
  * Use `create(ChangePasswordResponseSchema)` to create a new message.
  */
 export const ChangePasswordResponseSchema: GenMessage<ChangePasswordResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 22);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 28);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ResetPasswordRequest
@@ -612,7 +764,7 @@ export type ResetPasswordRequest = Message<"contracts.generic.auth.v1.message.Re
  * Use `create(ResetPasswordRequestSchema)` to create a new message.
  */
 export const ResetPasswordRequestSchema: GenMessage<ResetPasswordRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 23);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 29);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ResetPasswordResponse
@@ -634,7 +786,7 @@ export type ResetPasswordResponse = Message<"contracts.generic.auth.v1.message.R
  * Use `create(ResetPasswordResponseSchema)` to create a new message.
  */
 export const ResetPasswordResponseSchema: GenMessage<ResetPasswordResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 24);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 30);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.BrandRequest
@@ -706,7 +858,7 @@ export type BrandRequest = Message<"contracts.generic.auth.v1.message.BrandReque
  * Use `create(BrandRequestSchema)` to create a new message.
  */
 export const BrandRequestSchema: GenMessage<BrandRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 25);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 31);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.RegisterBrandRequest
@@ -738,7 +890,7 @@ export type RegisterBrandRequest = Message<"contracts.generic.auth.v1.message.Re
  * Use `create(RegisterBrandRequestSchema)` to create a new message.
  */
 export const RegisterBrandRequestSchema: GenMessage<RegisterBrandRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 26);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 32);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.RegisterBrandResponse
@@ -760,7 +912,7 @@ export type RegisterBrandResponse = Message<"contracts.generic.auth.v1.message.R
  * Use `create(RegisterBrandResponseSchema)` to create a new message.
  */
 export const RegisterBrandResponseSchema: GenMessage<RegisterBrandResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 27);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 33);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ApproveBrandRequest
@@ -777,7 +929,7 @@ export type ApproveBrandRequest = Message<"contracts.generic.auth.v1.message.App
  * Use `create(ApproveBrandRequestSchema)` to create a new message.
  */
 export const ApproveBrandRequestSchema: GenMessage<ApproveBrandRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 28);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 34);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ApproveBrandResponse
@@ -799,7 +951,7 @@ export type ApproveBrandResponse = Message<"contracts.generic.auth.v1.message.Ap
  * Use `create(ApproveBrandResponseSchema)` to create a new message.
  */
 export const ApproveBrandResponseSchema: GenMessage<ApproveBrandResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 29);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 35);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.RejectBrandRequest
@@ -821,7 +973,7 @@ export type RejectBrandRequest = Message<"contracts.generic.auth.v1.message.Reje
  * Use `create(RejectBrandRequestSchema)` to create a new message.
  */
 export const RejectBrandRequestSchema: GenMessage<RejectBrandRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 30);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 36);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.RejectBrandResponse
@@ -843,7 +995,7 @@ export type RejectBrandResponse = Message<"contracts.generic.auth.v1.message.Rej
  * Use `create(RejectBrandResponseSchema)` to create a new message.
  */
 export const RejectBrandResponseSchema: GenMessage<RejectBrandResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 31);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 37);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ListBrandRequestsRequest
@@ -870,7 +1022,7 @@ export type ListBrandRequestsRequest = Message<"contracts.generic.auth.v1.messag
  * Use `create(ListBrandRequestsRequestSchema)` to create a new message.
  */
 export const ListBrandRequestsRequestSchema: GenMessage<ListBrandRequestsRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 32);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 38);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ListBrandRequestsResponse
@@ -902,7 +1054,7 @@ export type ListBrandRequestsResponse = Message<"contracts.generic.auth.v1.messa
  * Use `create(ListBrandRequestsResponseSchema)` to create a new message.
  */
 export const ListBrandRequestsResponseSchema: GenMessage<ListBrandRequestsResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 33);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 39);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.UserInfo
@@ -958,7 +1110,7 @@ export type UserInfo = Message<"contracts.generic.auth.v1.message.UserInfo"> & {
  * Use `create(UserInfoSchema)` to create a new message.
  */
 export const UserInfoSchema: GenMessage<UserInfo> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 34);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 40);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ListUsersRequest
@@ -1001,7 +1153,7 @@ export type ListUsersRequest = Message<"contracts.generic.auth.v1.message.ListUs
  * Use `create(ListUsersRequestSchema)` to create a new message.
  */
 export const ListUsersRequestSchema: GenMessage<ListUsersRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 35);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 41);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.ListUsersResponse
@@ -1033,7 +1185,7 @@ export type ListUsersResponse = Message<"contracts.generic.auth.v1.message.ListU
  * Use `create(ListUsersResponseSchema)` to create a new message.
  */
 export const ListUsersResponseSchema: GenMessage<ListUsersResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 36);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 42);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.LockUserRequest
@@ -1055,7 +1207,7 @@ export type LockUserRequest = Message<"contracts.generic.auth.v1.message.LockUse
  * Use `create(LockUserRequestSchema)` to create a new message.
  */
 export const LockUserRequestSchema: GenMessage<LockUserRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 37);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 43);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.LockUserResponse
@@ -1077,7 +1229,7 @@ export type LockUserResponse = Message<"contracts.generic.auth.v1.message.LockUs
  * Use `create(LockUserResponseSchema)` to create a new message.
  */
 export const LockUserResponseSchema: GenMessage<LockUserResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 38);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 44);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.UnlockUserRequest
@@ -1094,7 +1246,7 @@ export type UnlockUserRequest = Message<"contracts.generic.auth.v1.message.Unloc
  * Use `create(UnlockUserRequestSchema)` to create a new message.
  */
 export const UnlockUserRequestSchema: GenMessage<UnlockUserRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 39);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 45);
 
 /**
  * @generated from message contracts.generic.auth.v1.message.UnlockUserResponse
@@ -1116,7 +1268,7 @@ export type UnlockUserResponse = Message<"contracts.generic.auth.v1.message.Unlo
  * Use `create(UnlockUserResponseSchema)` to create a new message.
  */
 export const UnlockUserResponseSchema: GenMessage<UnlockUserResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 40);
+  messageDesc(file_contracts_generic_auth_v1_message_auth_messages, 46);
 
 /**
  * @generated from enum contracts.generic.auth.v1.message.Gender
@@ -1174,4 +1326,3 @@ export enum BrandRequestStatus {
  */
 export const BrandRequestStatusSchema: GenEnum<BrandRequestStatus> = /*@__PURE__*/
   enumDesc(file_contracts_generic_auth_v1_message_auth_messages, 1);
-

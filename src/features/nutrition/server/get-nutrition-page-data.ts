@@ -4,12 +4,12 @@ import { createClient } from "@connectrpc/connect";
 import { adaptNutritionPageData } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { todayMenuState } from "@/features/nutrition/model/today-menu-state";
-import { dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
 
 const DEFAULT_SUMMARY = {
   consumedCalories: 0,

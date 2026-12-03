@@ -7,11 +7,11 @@ import { formatWorkoutTimesToProto } from "@/features/onboarding/domain/workout-
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import type { InjuryDraft } from "@/shared/profile/injury";
+import { toInjuryInput } from "@/shared/profile/injury";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
 
-import type { InjuryDraft } from "../model/injury";
-import { toInjuryInput } from "../model/injury";
 import { mapCoachStyleToEnum, mapGoalToEnum } from "../model/profile.mapper";
-import type { ProfileViewModel } from "../model/profile.types";
 import { getProfileData } from "./get-profile-data";
 
 function safeRevalidatePath(path: string): void {

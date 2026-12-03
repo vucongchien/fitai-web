@@ -153,4 +153,3 @@ export const CoachingService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_core_coaching_v1_service_coaching_service, 0);
-

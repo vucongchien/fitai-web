@@ -9,7 +9,7 @@ import type {
   SoloParticipant,
   SoloParticipantResult,
 } from "@/features/solo-match/model/solo-match.types";
-import { computeAngleRomPercent } from "@/features/workout/domain/edge-referee";
+import { computeAngleRomPercent } from "@/shared/motion/edge-referee";
 import type { SoloMatchView } from "@/shared/api/gen/contracts/core/solo_match/v1/message/match_message_pb";
 
 export const CHECKIN_WINDOW_SECONDS = 60;

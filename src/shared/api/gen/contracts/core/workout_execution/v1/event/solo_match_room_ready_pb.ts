@@ -35,4 +35,3 @@ export type SoloMatchRoomReady = Message<"contracts.core.workout_execution.v1.ev
  */
 export const SoloMatchRoomReadySchema: GenMessage<SoloMatchRoomReady> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_solo_match_room_ready, 0);
-

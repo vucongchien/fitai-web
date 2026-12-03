@@ -45,4 +45,3 @@ export type WorkoutSessionStarted = Message<"contracts.core.workout_execution.v1
  */
 export const WorkoutSessionStartedSchema: GenMessage<WorkoutSessionStarted> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_workout_session_started, 0);
-

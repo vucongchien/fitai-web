@@ -175,4 +175,3 @@ export type SessionPlanExecuted = Message<"contracts.core.coaching.v1.event.Sess
  */
 export const SessionPlanExecutedSchema: GenMessage<SessionPlanExecuted> = /*@__PURE__*/
   messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 3);
-

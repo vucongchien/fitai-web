@@ -3,15 +3,12 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import {
-  EdgeRefereeSession,
-  keypointsToSkeletonPoints,
-} from "@/features/workout/domain/edge-referee";
-import { CANONICAL_EXERCISE_SLUGS } from "@/features/workout/domain/motion-asset-url";
-import { evaluateMotionRule, type SkeletonPoint } from "@/features/workout/domain/rule-evaluator";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
 import { isPoseMatchingStencil } from "@/features/workout/ui/live/pose-stencil-overlay";
+import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
+import { EdgeRefereeSession, keypointsToSkeletonPoints } from "@/shared/motion/edge-referee";
+import { evaluateMotionRule, type SkeletonPoint } from "@/shared/motion/rule-evaluator";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 
 function makeBaseSkeleton(rightSideDominant = false): SkeletonPoint[] {
   const visL = rightSideDominant ? 0.15 : 0.96;

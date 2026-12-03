@@ -93,4 +93,3 @@ export enum StreakMilestone {
  */
 export const StreakMilestoneSchema: GenEnum<StreakMilestone> = /*@__PURE__*/
   enumDesc(file_contracts_supporting_gamification_v1_event_streak_milestone_reached, 0);
-

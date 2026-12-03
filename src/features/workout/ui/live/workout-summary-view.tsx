@@ -14,14 +14,17 @@ import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
-import { CoinRewardChip } from "@/features/gamification/ui/coin-reward-chip";
 import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
-import { buttonVariants } from "@/shared/ui/button";
+import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
+import { Button, buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { toast } from "@/shared/ui/toast";
+import { NAV_FORWARD } from "@/shared/ui/transition-types";
+
+import styles from "./workout-mascot.module.css";
 
 let lastRawReport: string | null = null;
 let cachedReport: SessionReport | null = null;
@@ -112,6 +115,7 @@ export function WorkoutSummaryView({
 
   const formattedVolume = new Intl.NumberFormat("en-US").format(report.totalVolumeKg);
   const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg);
+  const shareLabel = isShared ? "Shared to Community" : "Share to Community";
 
   return (
     <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">
@@ -121,13 +125,15 @@ export function WorkoutSummaryView({
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
 
-          <div className="completion-mark">
-            <Check aria-hidden="true" size={30} />
+          <div className={styles.summaryHero}>
+            <div>
+              <span className={styles.summaryCheck}>
+                <Check aria-hidden="true" size={16} />
+              </span>
+              <h1>Session complete.</h1>
+            </div>
+            <WorkoutMascot moment="complete" />
           </div>
-
-          <p className="utility-label">Nice work</p>
-
-          <h1>Session complete.</h1>
 
           {/* Calculate fatigue percentage on a 100% scale */}
           {(() => {
@@ -237,40 +243,29 @@ export function WorkoutSummaryView({
             </section>
           ) : null}
 
-          <div className="summary-actions flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              disabled={isShared}
-              onClick={() => setShareModalOpen(true)}
-              className={buttonVariants({
-                size: "large",
-                variant: isShared ? "secondary" : "quiet",
-                className: "gap-2 w-full justify-center !border !border-neutral-300",
-              })}
-            >
-              {isShared ? (
-                <>
-                  <Check size={18} className="text-emerald-600" />
-                  Shared to Community
-                </>
-              ) : (
-                <>
-                  <Share2 size={18} />
-                  Share to Community
-                  {shareRewardAvailable ? <CoinRewardChip amount={SHARE_COIN_REWARD} /> : null}
-                </>
-              )}
-            </button>
+          <div className={styles.summaryButtons}>
             <Link
-              className={buttonVariants({
-                size: "large",
-                variant: "primary",
-                className: "w-full justify-center",
-              })}
-              href="/home"
+              className={buttonVariants({ size: "large", variant: "primary" })}
+              href={`/workouts/live/${encodeURIComponent(sessionId)}/rewards`}
+              transitionTypes={NAV_FORWARD}
             >
               Done
             </Link>
+            <Button
+              aria-label={shareLabel}
+              disabled={isShared}
+              onClick={() => setShareModalOpen(true)}
+              size="icon"
+              title={shareLabel}
+              type="button"
+              variant="secondary"
+            >
+              {isShared ? (
+                <Check aria-hidden="true" size={20} />
+              ) : (
+                <Share2 aria-hidden="true" size={20} />
+              )}
+            </Button>
           </div>
 
           <ShareWorkoutModal

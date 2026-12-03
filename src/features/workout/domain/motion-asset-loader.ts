@@ -1,10 +1,7 @@
 // Shared rule & dialogue asset loader with in-memory + Cache Storage SWR caching (main thread & worker)
 
-import {
-  resolveDialogueAssetUrl,
-  resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
 import type { ExerciseDialogueFile } from "@/features/workout/model/live-session.types";
+import { resolveDialogueAssetUrl, resolveRulesAssetUrl } from "@/shared/motion/asset-url";
 
 const ASSET_CACHE_NAME = "fitai-motion-assets-v2";
 const ASSET_FETCH_TIMEOUT_MS = 3000;

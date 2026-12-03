@@ -3,14 +3,14 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { EdgeRefereeSession } from "@/features/workout/domain/edge-referee";
+import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
 import {
   resolveCanonicalExerciseSlug,
   resolveDialogueAssetUrl,
   resolveRulesAssetUrl,
-} from "@/features/workout/domain/motion-asset-url";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
-import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
+} from "@/shared/motion/asset-url";
+import { EdgeRefereeSession } from "@/shared/motion/edge-referee";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 
 function pointFromAngle(
   gx: number,

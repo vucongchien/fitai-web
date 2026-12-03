@@ -8,7 +8,7 @@ import {
   dayKeyRange,
   minutesOfDay,
   weekdayLabel,
-} from "@/shared/api/bff/aggregate/day-key";
+} from "@/shared/calendar/day-key";
 
 describe("day-key normalization", () => {
   it("converts google.protobuf.Timestamp to a day key", () => {

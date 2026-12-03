@@ -1,7 +1,9 @@
 import { ArrowDown } from "lucide-react";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
+import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { TripleLane } from "@/shared/ui/triple-lane";
@@ -15,7 +17,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function LoginPage() {
+type LoginPageProps = { searchParams: Promise<{ redirect?: string | string[] }> };
+
+async function InviteAwareAuthPanel({ searchParams }: LoginPageProps) {
+  const { redirect } = await searchParams;
+  return <AuthPanel destination={safeInternalRedirect(redirect)} />;
+}
+
+export default function LoginPage({ searchParams }: LoginPageProps) {
   return (
     <PageTransition className="login-page">
       <header className="login-header">
@@ -38,7 +47,9 @@ export default function LoginPage() {
         </section>
 
         <section aria-labelledby="sign-in-title" className="login-form-panel">
-          <AuthPanel />
+          <Suspense fallback={<p role="status">Loading sign in…</p>}>
+            <InviteAwareAuthPanel searchParams={searchParams} />
+          </Suspense>
           <p className="login-terms">
             By continuing, you agree to use FITAI as fitness guidance, not medical advice.
           </p>

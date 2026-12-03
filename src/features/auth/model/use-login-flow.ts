@@ -39,7 +39,11 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     setErrorMessage(null);
     setIsPending(true);
     try {
-      const result = await loginWithPasswordAction(effectiveIdentifier, effectivePassword);
+      const result = await loginWithPasswordAction(
+        effectiveIdentifier,
+        effectivePassword,
+        destination,
+      );
       if (result.success) {
         router.push(destination ?? result.data.redirectUrl);
       } else {
@@ -54,7 +58,7 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     (provider: "google" | "facebook") => {
       setIsPending(true);
       setErrorMessage(null);
-      const popup = openOAuthPopup(provider);
+      const popup = openOAuthPopup(provider, destination);
       if (!popup) {
         setIsPending(false);
         return;
@@ -69,7 +73,7 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
       };
 
       const onMessage = (event: MessageEvent) => {
-        if (event.origin !== window.location.origin) return;
+        if (event.origin !== window.location.origin || event.source !== popup) return;
         if (event.data?.type === "OAUTH_COMPLETE") {
           window.removeEventListener("message", onMessage);
           try {

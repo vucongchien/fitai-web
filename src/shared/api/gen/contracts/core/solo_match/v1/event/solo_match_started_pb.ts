@@ -72,4 +72,3 @@ export type SoloMatchStarted = Message<"contracts.core.solo_match.v1.event.SoloM
  */
 export const SoloMatchStartedSchema: GenMessage<SoloMatchStarted> = /*@__PURE__*/
   messageDesc(file_contracts_core_solo_match_v1_event_solo_match_started, 0);
-

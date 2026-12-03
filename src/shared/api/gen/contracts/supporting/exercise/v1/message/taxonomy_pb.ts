@@ -461,4 +461,3 @@ export enum BodySide {
  */
 export const BodySideSchema: GenEnum<BodySide> = /*@__PURE__*/
   enumDesc(file_contracts_supporting_exercise_v1_message_taxonomy, 8);
-

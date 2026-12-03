@@ -93,4 +93,3 @@ export const ExerciseService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_supporting_exercise_v1_service_exercise_service, 0);
-
