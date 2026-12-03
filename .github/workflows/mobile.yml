@@ -1,0 +1,239 @@
+name: Android checks
+
+on:
+  workflow_call:
+    secrets:
+      CONTRACTS_READ_TOKEN:
+        required: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      mobile: ${{ steps.paths.outputs.check }}
+      native: ${{ steps.paths.outputs.native }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dorny/paths-filter@v3
+        id: paths
+        with:
+          filters: scripts/mobile-scope.json
+
+  check:
+    needs: changes
+    if: needs.changes.outputs.mobile == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check:mobile
+
+  native:
+    needs: [changes, check]
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_VARIANT: preview
+      EXPO_PUBLIC_RPC_URL: ${{ vars.MOBILE_PREVIEW_RPC_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Require the configured preview HTTPS origin
+        run: |
+          node --input-type=module <<'JS'
+          const value = process.env.EXPO_PUBLIC_RPC_URL;
+          if (!value) throw new Error('Configure MOBILE_PREVIEW_RPC_URL before building preview APKs.');
+          const url = new URL(value);
+          if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash)
+            throw new Error('MOBILE_PREVIEW_RPC_URL must be an HTTPS origin without credentials, path, query or fragment.');
+          JS
+      - run: pnpm --filter @fitai/mobile exec expo prebuild --platform android --no-install
+      - name: Test native pose module
+        working-directory: apps/mobile/android
+        run: ./gradlew :fitai-pose:testReleaseUnitTest --console=plain
+      - name: Compile release with native modules and R8
+        working-directory: apps/mobile/android
+        run: ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a --console=plain
+      - name: Check ELF and APK alignment
+        run: python scripts/check-android-artifact.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --output apps/mobile/android/app/build/outputs/apk/release/native-report.json
+      - name: Reject local transport fixtures in the application APK
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          python scripts/check-mobile-release.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --variant preview --aapt "$AAPT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-ci-${{ github.sha }}
+          path: |
+            apps/mobile/android/app/build/outputs/apk/release/*.apk
+            apps/mobile/android/app/build/outputs/apk/release/native-report.json
+            apps/mobile/android/app/build/outputs/mapping/release/mapping.txt
+          retention-days: 7
+
+  runtime:
+    name: Native gRPC runtime
+    needs: [changes, check]
+    if: needs.changes.outputs.native == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      APP_VARIANT: e2e
+      EXPO_PUBLIC_RPC_URL: https://10.0.2.2:8443
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: pin
+        run: node -e 'const fs = require("fs"); const p = JSON.parse(fs.readFileSync("contracts.lock.json", "utf8")); fs.appendFileSync(process.env.GITHUB_OUTPUT, `repository=${p.repository}\nrevision=${p.revision}\n`);'
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.pin.outputs.repository }}
+          ref: ${{ steps.pin.outputs.revision }}
+          path: backend
+          token: ${{ secrets.CONTRACTS_READ_TOKEN || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: backend/go.mod
+          cache-dependency-path: backend/go.sum
+      - name: Generate fixture contracts and build the loopback server
+        working-directory: backend
+        run: |
+          make proto-docker-build
+          docker compose -f infra/buf/docker-compose.yml run --rm --pull never buf generate proto --template proto/buf.gen.yaml
+          go build -o "$RUNNER_TEMP/fitai-mobile-fixture" ./cmd/mobile-fixture
+      - name: Start the synthetic TLS fixture
+        run: |
+          "$RUNNER_TEMP/fitai-mobile-fixture" -output "$RUNNER_TEMP" -listen 127.0.0.1:8443 -ready "$RUNNER_TEMP/fitai-mobile-ready.json" > "$RUNNER_TEMP/fitai-mobile-fixture.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/fitai-mobile-fixture.pid"
+          for attempt in $(seq 1 60); do
+            if test -f "$RUNNER_TEMP/fitai-mobile-ready.json"; then
+              python - <<'PY'
+          import json, os
+          from pathlib import Path
+          info = json.loads((Path(os.environ['RUNNER_TEMP']) / 'fitai-mobile-ready.json').read_text())
+          ca = Path(info['caFile']).resolve()
+          if not ca.is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve()) or not ca.is_file():
+              raise ValueError('Unexpected fixture CA path')
+          with open(os.environ['GITHUB_ENV'], 'a') as output:
+              output.write(f'FITAI_E2E_CA={ca}\n')
+          PY
+              exit 0
+            fi
+            kill -0 "$(cat "$RUNNER_TEMP/fitai-mobile-fixture.pid")"
+            sleep 1
+          done
+          echo 'Fixture readiness timed out' >&2
+          exit 1
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+      - uses: gradle/actions/setup-gradle@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @fitai/mobile exec expo prebuild --platform android --no-install
+      - name: Build the isolated x86_64 runtime harness
+        working-directory: apps/mobile/android
+        run: |
+          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 --console=plain
+          ./gradlew --stop
+      - name: Verify harness identity and test-only trust
+        run: |
+          AAPT=$(find "$ANDROID_HOME/build-tools" -name aapt -type f | sort -V | tail -1)
+          python scripts/check-mobile-release.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --variant e2e --aapt "$AAPT"
+      - name: Enable KVM on the disposable runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: python scripts/run-mobile-native-check.py apps/mobile/android/app/build/outputs/apk/release/app-release.apk --adb "$ANDROID_HOME/platform-tools/adb" --serial emulator-5554 --output artifacts/android-runtime
+      - name: Stop the owned fixture
+        if: always()
+        run: |
+          if test -f "$RUNNER_TEMP/fitai-mobile-fixture.pid"; then
+            kill -INT "$(cat "$RUNNER_TEMP/fitai-mobile-fixture.pid")" 2>/dev/null || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-runtime-evidence-${{ github.sha }}
+          path: |
+            artifacts/android-runtime/
+            ${{ runner.temp }}/fitai-mobile-fixture.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  status:
+    if: always()
+    needs: [changes, check, native, runtime]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require successful applicable checks
+        env:
+          DETECT: ${{ needs.changes.result }}
+          CHECK: ${{ needs.check.result }}
+          NATIVE: ${{ needs.native.result }}
+          RUNTIME: ${{ needs.runtime.result }}
+          MOBILE_EXPECTED: ${{ needs.changes.outputs.mobile }}
+          NATIVE_EXPECTED: ${{ needs.changes.outputs.native }}
+        run: |
+          set -eu
+          test "$DETECT" = success
+          for expected in "$MOBILE_EXPECTED" "$NATIVE_EXPECTED"; do
+            case "$expected" in true|false) ;; *) exit 1 ;; esac
+          done
+          if test "$MOBILE_EXPECTED" = true; then
+            test "$CHECK" = success
+          else
+            case "$CHECK" in success|skipped) ;; *) exit 1 ;; esac
+          fi
+          if test "$NATIVE_EXPECTED" = true; then
+            test "$NATIVE" = success
+            test "$RUNTIME" = success
+          else
+            for result in "$NATIVE" "$RUNTIME"; do
+              case "$result" in success|skipped) ;; *) exit 1 ;; esac
+            done
+          fi
