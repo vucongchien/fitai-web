@@ -1,4 +1,5 @@
 import { createClient } from "@connectrpc/connect";
+import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import "server-only";
 
@@ -174,8 +175,8 @@ export async function getHomePageData(): Promise<HomePageData> {
     redirect("/login");
   }
 
-  const profileVm = await getProfileData();
-  const computedRate = computeProfileCompletion(profileVm);
+  // Started now and awaited after the batch below, so both run in parallel.
+  const profileVmPromise = getProfileData();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
@@ -249,7 +250,8 @@ export async function getHomePageData(): Promise<HomePageData> {
               .map((ex) => toFeaturedExercise(toExerciseSummary(ex)))
           : (await exerciseSearchRepository.search(EMPTY_FILTERS, 4)).map(toFeaturedExercise);
 
-      let completionRate = computedRate;
+      const profileVm = await profileVmPromise;
+      let completionRate = computeProfileCompletion(profileVm);
 
       if (
         profileProto &&
@@ -459,6 +461,9 @@ export async function getHomePageData(): Promise<HomePageData> {
     }
   }
 
+  const profileVm = await profileVmPromise;
+  const computedRate = computeProfileCompletion(profileVm);
+
   const fallbackFeatured: FeaturedExerciseItem[] = (
     await exerciseSearchRepository.search(EMPTY_FILTERS)
   ).map(toFeaturedExercise);
@@ -536,4 +541,12 @@ export async function getHomePageData(): Promise<HomePageData> {
     featuredExercises: fallbackFeatured,
     muscleGroups: HOME_MUSCLE_GROUPS,
   };
+}
+
+// Private (per session, browser only) with a 5-minute stale, so the /home App Shell carries it.
+// router.refresh() and revalidatePath("/home") still render it fresh on the server.
+export async function getCachedHomePageData(): Promise<HomePageData> {
+  "use cache: private";
+  cacheLife("minutes");
+  return getHomePageData();
 }

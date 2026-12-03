@@ -42,6 +42,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
           aria-label="See all exercises"
           className="exercise-showcase-link"
           href="/search"
+          prefetch
           transitionTypes={NAV_FORWARD}
         >
           <span>See all</span>

@@ -1,11 +1,12 @@
-import { connection } from "next/server";
+import { Suspense } from "react";
 
-import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
 import { parseFilterParams } from "@/features/exercise/domain/exercise";
+import { searchExercisesCached } from "@/features/exercise/server/search-exercises-cached";
 import { SearchExperience } from "@/features/exercise/ui/search-experience";
+import { SearchSkeleton } from "@/features/exercise/ui/search-skeleton";
 
 export const metadata = { title: "Search" };
-export const instant = false;
+export const prefetch = "partial";
 
 type SearchParams = Promise<{ [key: string]: string | string[] | undefined }>;
 
@@ -19,12 +20,18 @@ function toUrlSearchParams(raw: Awaited<SearchParams>): URLSearchParams {
   return params;
 }
 
-export default async function SearchPage({ searchParams }: { searchParams?: SearchParams }) {
-  await connection();
+async function SearchResults({ searchParams }: { searchParams?: SearchParams }) {
   const rawParams = searchParams ? await searchParams : {};
-  const exercises = await exerciseSearchRepository.search(
-    parseFilterParams(toUrlSearchParams(rawParams)),
-  );
+  const exercises = await searchExercisesCached(parseFilterParams(toUrlSearchParams(rawParams)));
 
   return <SearchExperience initialExercises={exercises} />;
+}
+
+/** The shell paints at once; only the results wait on the exercise service. */
+export default function SearchPage({ searchParams }: { searchParams?: SearchParams }) {
+  return (
+    <Suspense fallback={<SearchSkeleton />}>
+      <SearchResults searchParams={searchParams} />
+    </Suspense>
+  );
 }

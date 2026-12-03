@@ -65,6 +65,7 @@ export function HeaderActions({ hasNotifications, search }: HeaderActionsProps) 
           aria-label="Search exercises"
           className="header-actions__button"
           href="/search"
+          prefetch
           transitionTypes={NAV_FORWARD}
         >
           <Search aria-hidden="true" size={18} strokeWidth={2} />
