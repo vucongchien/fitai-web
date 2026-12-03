@@ -72,6 +72,23 @@ describe("profile UI Components - ProfileSettingsView", () => {
     expect(screen.getByText("LOG OUT")).toBeInTheDocument();
   });
 
+  it("offers a member the Brand Partner application", () => {
+    render(<ProfileSettingsView profile={mockProfileData} />);
+    expect(screen.getByRole("link", { name: /become a brand partner/i })).toHaveAttribute(
+      "href",
+      "/partner#register",
+    );
+  });
+
+  it("sends a brand partner to their dashboard instead", () => {
+    render(<ProfileSettingsView isBrandAccount profile={mockProfileData} />);
+    expect(screen.queryByRole("link", { name: /become a brand partner/i })).toBeNull();
+    expect(screen.getByRole("link", { name: /brand dashboard/i })).toHaveAttribute(
+      "href",
+      "/partner/dashboard",
+    );
+  });
+
   it("opens modal when clicking a settings item", () => {
     render(<ProfileSettingsView profile={mockProfileData} />);
 

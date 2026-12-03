@@ -1,7 +1,15 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowRight, Building2, CheckCircle2, Loader2, LogIn, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  CheckCircle2,
+  Clock,
+  Loader2,
+  LogIn,
+  ShieldCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
@@ -10,7 +18,9 @@ import { z } from "zod";
 import {
   registerBrandAction,
   type RegisterBrandInput,
+  type RegisterBrandRefusal,
 } from "@/features/partner/api/partner-brand-service";
+import { toast } from "@/shared/ui/toast";
 
 const formSchema = z.object({
   brandName: z.string().trim().min(2, "Please enter a brand name (at least 2 characters)").max(120),
@@ -22,6 +32,11 @@ const formSchema = z.object({
     .max(20, "Phone number must be at most 20 characters"),
   address: z.string().trim().min(5, "Please enter an address (at least 5 characters)").max(255),
 });
+
+function revealSuccess(node: HTMLDivElement | null) {
+  node?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  node?.focus();
+}
 
 export interface BrandRegisterFormProps {
   isAuthenticated: boolean;
@@ -37,6 +52,7 @@ export function BrandRegisterForm({
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<RegisterBrandRefusal | null>(null);
 
   const {
     register,
@@ -103,18 +119,69 @@ export function BrandRegisterForm({
     );
   }
 
+  if (refusal === "pending") {
+    return (
+      <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 space-y-3">
+        <div className="flex items-center gap-2 font-semibold text-[var(--color-text)]">
+          <Clock className="size-5 text-[var(--color-action)]" />
+          <span>Application under review</span>
+        </div>
+        <p className="text-sm text-[var(--color-text-muted)]">
+          You already have a Brand Partner application waiting for our team. We will review it
+          before you can send another one.
+        </p>
+      </div>
+    );
+  }
+
+  if (refusal === "already_brand") {
+    return (
+      <div className="rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] p-8 space-y-4">
+        <div className="flex items-center gap-2 font-semibold text-[var(--color-text)]">
+          <ShieldCheck className="size-5 text-[var(--color-action)]" />
+          <span>Your application was already approved</span>
+        </div>
+        <p className="text-sm text-[var(--color-text-muted)]">
+          Sign in again to load your Brand Partner access and open the dashboard.
+        </p>
+        <Link
+          href="/partner/login"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] text-sm font-semibold hover:opacity-90 transition-opacity"
+        >
+          <LogIn className="size-4" />
+          Sign in again
+        </Link>
+      </div>
+    );
+  }
+
   if (successMessage) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-recovery)]/40 bg-[var(--color-surface)] p-8 space-y-4">
-        <div className="flex items-center gap-2 text-[var(--color-recovery)] font-semibold">
-          <CheckCircle2 className="size-5" />
-          <span>Application Submitted</span>
+      <div
+        className="rounded-[var(--radius-card)] border-2 border-[var(--color-recovery)] bg-[var(--color-recovery)]/10 p-8 space-y-5 outline-none"
+        ref={revealSuccess}
+        role="status"
+        tabIndex={-1}
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex size-12 items-center justify-center rounded-full bg-[var(--color-recovery)] text-white">
+            <CheckCircle2 aria-hidden="true" className="size-7" />
+          </div>
+          <div>
+            <h3 className="text-2xl font-bold font-display text-[var(--color-text)]">
+              Application submitted
+            </h3>
+            <p className="text-sm text-[var(--color-text-muted)]">{successMessage}</p>
+          </div>
         </div>
-        <p className="text-sm text-[var(--color-text)]">{successMessage}</p>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          Our operations team will review your request in the Brand Partners console. Once approved,
-          please sign in again to refresh your Brand role.
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[var(--color-text)]">What happens next</p>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--color-text-muted)]">
+            <li>Our team reviews your brand details.</li>
+            <li>You are notified once the application is approved or rejected.</li>
+            <li>After approval, sign in again to open the Brand Dashboard.</li>
+          </ol>
+        </div>
       </div>
     );
   }
@@ -124,10 +191,15 @@ export function BrandRegisterForm({
     startTransition(async () => {
       const result = await registerBrandAction(values);
       if (!result.ok) {
+        if (result.reason) {
+          setRefusal(result.reason);
+          return;
+        }
         setServerError(result.error);
         return;
       }
       setSuccessMessage(result.message);
+      toast.success("Brand Partner application submitted");
       reset();
     });
   };

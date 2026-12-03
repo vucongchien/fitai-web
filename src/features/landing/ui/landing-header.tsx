@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
+import type { LandingViewer } from "@/features/landing/model/landing-viewer";
 import { cn } from "@/shared/lib/cn";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { buttonVariants } from "@/shared/ui/button";
@@ -12,7 +13,7 @@ const HEADER_NAV_LINKS = [
   { href: "#body-evidence", label: "Body Map" },
 ] as const;
 
-export function LandingHeader() {
+export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
   return (
     <header className="fl-header">
       <div className="fl-container fl-header__inner">
@@ -27,29 +28,54 @@ export function LandingHeader() {
         </nav>
 
         <div className="fl-header__actions">
-          <Link
-            className={cn(
-              buttonVariants({ size: "medium", variant: "quiet" }),
-              "min-h-12 px-3 sm:px-4",
-            )}
-            href="/login"
-            transitionTypes={NAV_FORWARD}
-          >
-            <span className="ui-button__label">Sign in</span>
-          </Link>
-          <Link
-            className={cn(
-              buttonVariants({ size: "medium", variant: "primary" }),
-              "min-h-12 px-3 sm:px-4",
-            )}
-            href="/home"
-            transitionTypes={NAV_FORWARD}
-          >
-            <span className="ui-button__label">
-              <span>Start training</span>
-              <ArrowRight aria-hidden="true" size={16} />
-            </span>
-          </Link>
+          {viewer ? (
+            <>
+              {viewer.name ? (
+                <span className="hidden text-sm text-[var(--color-text-muted)] sm:inline">
+                  Hi, {viewer.name}
+                </span>
+              ) : null}
+              <Link
+                className={cn(
+                  buttonVariants({ size: "medium", variant: "primary" }),
+                  "min-h-12 px-3 sm:px-4",
+                )}
+                href="/home"
+                transitionTypes={NAV_FORWARD}
+              >
+                <span className="ui-button__label">
+                  <span>Open FitAI</span>
+                  <ArrowRight aria-hidden="true" size={16} />
+                </span>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link
+                className={cn(
+                  buttonVariants({ size: "medium", variant: "quiet" }),
+                  "min-h-12 px-3 sm:px-4",
+                )}
+                href="/login"
+                transitionTypes={NAV_FORWARD}
+              >
+                <span className="ui-button__label">Sign in</span>
+              </Link>
+              <Link
+                className={cn(
+                  buttonVariants({ size: "medium", variant: "primary" }),
+                  "min-h-12 px-3 sm:px-4",
+                )}
+                href="/home"
+                transitionTypes={NAV_FORWARD}
+              >
+                <span className="ui-button__label">
+                  <span>Start training</span>
+                  <ArrowRight aria-hidden="true" size={16} />
+                </span>
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

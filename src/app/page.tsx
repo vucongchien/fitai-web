@@ -4,6 +4,10 @@ import { Suspense } from "react";
 import "@/features/landing/ui/landing-page.css";
 import { LANDING_FAQS } from "@/features/lab/model/landing-faqs";
 import { LandingKnowledgeFooter } from "@/features/lab/ui/landing-knowledge-footer";
+import {
+  ViewerLandingHeader,
+  ViewerTrialConsultSection,
+} from "@/features/landing/server/viewer-sections";
 import { AdaptiveRoadmapSection } from "@/features/landing/ui/adaptive-roadmap-section";
 import { BodyEvidenceSection } from "@/features/landing/ui/body-evidence-section";
 import { CommunitySoloSection } from "@/features/landing/ui/community-solo-section";
@@ -43,9 +47,13 @@ export default function LandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={WEBSITE_JSON_LD} />
       <script type="application/ld+json" dangerouslySetInnerHTML={SOFTWARE_APP_JSON_LD} />
       <script type="application/ld+json" dangerouslySetInnerHTML={LANDING_FAQ_JSON_LD} />
-      <LandingHeader />
+      <Suspense fallback={<LandingHeader viewer={null} />}>
+        <ViewerLandingHeader />
+      </Suspense>
       <main id="main-content">
-        <TrialConsultSection />
+        <Suspense fallback={<TrialConsultSection viewer={null} />}>
+          <ViewerTrialConsultSection />
+        </Suspense>
         <AdaptiveRoadmapSection />
         <MovementLabSection />
         <Suspense fallback={null}>

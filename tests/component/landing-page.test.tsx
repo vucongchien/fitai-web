@@ -6,6 +6,14 @@ import LandingPage from "@/app/page";
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
+vi.mock("@/features/landing/server/viewer-sections", async () => {
+  const { LandingHeader } = await import("@/features/landing/ui/landing-header");
+  const { TrialConsultSection } = await import("@/features/landing/ui/trial-consult-section");
+  return {
+    ViewerLandingHeader: () => <LandingHeader viewer={null} />,
+    ViewerTrialConsultSection: () => <TrialConsultSection viewer={null} />,
+  };
+});
 
 describe("LandingPage", () => {
   it("renders the mascot 4-week hero and primary CTAs", () => {

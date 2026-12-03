@@ -65,13 +65,23 @@ const schema = z.object({
   endsOn: z.string(),
 });
 
+export type SponsoredFieldErrors = Partial<Record<keyof SponsoredFormValues, string>>;
+
+export type SponsoredFormResult =
+  | { ok: true; input: SponsoredPostInput }
+  | { ok: false; error: string; fieldErrors: SponsoredFieldErrors };
+
 /** Validates the form; the end date runs to the end of that local day. */
-export function parseSponsoredForm(
-  values: SponsoredFormValues,
-): { ok: true; input: SponsoredPostInput } | { ok: false; error: string } {
+export function parseSponsoredForm(values: SponsoredFormValues): SponsoredFormResult {
   const parsed = schema.safeParse(values);
   if (!parsed.success) {
-    return { ok: false, error: parsed.error.issues[0]?.message ?? "Check the form" };
+    const fieldErrors: SponsoredFieldErrors = {};
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0] as keyof SponsoredFormValues;
+      fieldErrors[key] ??= issue.message;
+    }
+    const error = parsed.error.issues[0]?.message ?? "Check the form";
+    return { ok: false, error, fieldErrors };
   }
   const { endsOn, ...rest } = parsed.data;
   if (!endsOn) {
@@ -79,7 +89,8 @@ export function parseSponsoredForm(
   }
   const endsAt = new Date(`${endsOn}T23:59:59`);
   if (Number.isNaN(endsAt.getTime()) || endsAt.getTime() <= Date.now()) {
-    return { ok: false, error: "End date must be in the future" };
+    const error = "End date must be in the future";
+    return { ok: false, error, fieldErrors: { endsOn: error } };
   }
   return { ok: true, input: { ...rest, endsAt: endsAt.toISOString() } };
 }

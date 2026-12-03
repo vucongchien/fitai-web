@@ -87,4 +87,22 @@ describe("registerBrandAction", () => {
       error: "An application has already been submitted for this account.",
     });
   });
+
+  it("tells the page an application is already waiting for review", async () => {
+    mockGetAuthenticatedSession.mockResolvedValue({ accessToken: "token-123" });
+    const { Code, ConnectError } = await import("@connectrpc/connect");
+    mockRegisterBrand.mockRejectedValue(new ConnectError("pending", Code.AlreadyExists));
+
+    const result = await registerBrandAction(validInput);
+    expect(result).toMatchObject({ ok: false, reason: "pending" });
+  });
+
+  it("tells the page the account is already a brand partner", async () => {
+    mockGetAuthenticatedSession.mockResolvedValue({ accessToken: "token-123" });
+    const { Code, ConnectError } = await import("@connectrpc/connect");
+    mockRegisterBrand.mockRejectedValue(new ConnectError("brand", Code.FailedPrecondition));
+
+    const result = await registerBrandAction(validInput);
+    expect(result).toMatchObject({ ok: false, reason: "already_brand" });
+  });
 });

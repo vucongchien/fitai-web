@@ -44,6 +44,9 @@
 
 ## Component coverage
 
+- `unit/gamification/gamification-views.test.tsx` covers the empty Achievements screen,
+  artwork that follows each badge when the list is reordered, unlock labels, and progress values.
+
 | File                                          | Scenarios                                                                                                                                                                                   |
 | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `component/adhoc-ai-generator-modal.test.tsx` | Tests AI Workout Generator Modal: open/close dialog, free-text prompt typing, duration pill selection, AI generation trigger, reasoning display, and apply/append exercises with undo toast |
