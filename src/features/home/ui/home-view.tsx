@@ -46,18 +46,24 @@ export function HomeView({ data }: HomeViewProps) {
 
       {/* Today's Timeline & Evidence Sidebar (Single column stack in 640px card) */}
       <div className="flex flex-col gap-6">
-        <section className="content-section home-week">
-          <div className="content-section__header">
-            <h2>Today&rsquo;s Schedule</h2>
-          </div>
+        {/* Without a plan the coach status card above is the whole story. */}
+        {data.hasActiveRoadmap || data.todayTimeline.length > 0 ? (
+          <section className="content-section home-week">
+            <div className="content-section__header">
+              <h2>Today&rsquo;s Schedule</h2>
+            </div>
 
-          <TodayTimeline hasActiveRoadmap={data.hasActiveRoadmap} items={data.todayTimeline} />
+            <TodayTimeline items={data.todayTimeline} />
 
-          <Link className="text-action" href="/roadmap" transitionTypes={NAV_FORWARD}>
-            <span>Open 4-week roadmap</span>
-            <ArrowRight aria-hidden="true" size={17} />
-          </Link>
-        </section>
+            {/* The empty (rest day) card carries its own roadmap button. */}
+            {data.hasActiveRoadmap && data.todayTimeline.length > 0 ? (
+              <Link className="text-action" href="/roadmap" transitionTypes={NAV_FORWARD}>
+                <span>Open 4-week roadmap</span>
+                <ArrowRight aria-hidden="true" size={17} />
+              </Link>
+            ) : null}
+          </section>
+        ) : null}
 
         {data.evidenceItems && data.evidenceItems.length > 0 ? (
           <aside className="home-side">

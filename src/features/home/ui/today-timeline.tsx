@@ -10,7 +10,6 @@ import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface TodayTimelineProps {
   items: TodayTimelineItem[];
-  hasActiveRoadmap?: boolean;
 }
 
 function EventIcon({
@@ -32,17 +31,8 @@ function EventIcon({
   return <Soup aria-hidden="true" size={15} />;
 }
 
-export function TodayTimeline({ items, hasActiveRoadmap = false }: TodayTimelineProps) {
+export function TodayTimeline({ items }: TodayTimelineProps) {
   if (items.length === 0) {
-    if (!hasActiveRoadmap) {
-      // The coach status card above says how to get a plan.
-      return (
-        <p className="text-sm text-[var(--color-text-muted)]">
-          Your sessions will show here once your plan is ready.
-        </p>
-      );
-    }
-
     return (
       <div className="timeline-empty-card">
         <div className="timeline-empty-card__icon">
