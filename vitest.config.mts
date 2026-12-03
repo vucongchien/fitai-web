@@ -7,10 +7,21 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
+      "@fitai/contracts": fileURLToPath(new URL("src/shared/api/gen", import.meta.url)),
+      "@fitai/shared": fileURLToPath(new URL("src/shared", import.meta.url)),
       "@": fileURLToPath(new URL("src", import.meta.url)),
       react: fileURLToPath(new URL("node_modules/react", import.meta.url)),
       "react-dom": fileURLToPath(new URL("node_modules/react-dom", import.meta.url)),
       "react-native": fileURLToPath(new URL("tests/mocks/react-native.tsx", import.meta.url)),
+      "lucide-react-native": fileURLToPath(
+        new URL("apps/mobile/node_modules/lucide-react-native", import.meta.url),
+      ),
+      "expo-router": fileURLToPath(
+        new URL("apps/mobile/node_modules/expo-router", import.meta.url),
+      ),
+      "@tanstack/react-query": fileURLToPath(
+        new URL("node_modules/@tanstack/react-query", import.meta.url),
+      ),
       "server-only": fileURLToPath(new URL("tests/mocks/server-only.ts", import.meta.url)),
     },
   },
@@ -49,9 +60,7 @@ export default defineConfig({
         "src/app/api/**",
       ],
       thresholds: {
-        // Baseline for the testable surface (UI + domain logic) after excluding
-        // Workers, proto-gen, server infra, and browser-native-API files.
-        // Increase incrementally as more tests are added.
+        // Coverage baseline excludes generated files and platform-only adapters.
         lines: 30,
         functions: 28,
         branches: 28,

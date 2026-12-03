@@ -1,0 +1,73 @@
+name: Build signed Android release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: fitai-android-production
+  cancel-in-progress: false
+
+jobs:
+  android:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: mobile-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.9.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.13
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm audit:mobile
+      - run: pnpm typecheck:mobile
+      - run: pnpm test:mobile
+      - name: Build production bundle in EAS
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          EXPO_PUBLIC_EAS_PROJECT_ID: ${{ vars.EXPO_PUBLIC_EAS_PROJECT_ID }}
+        run: |
+          test -n "$EXPO_TOKEN" && test -n "$EXPO_PUBLIC_EAS_PROJECT_ID"
+          mkdir -p "$RUNNER_TEMP/fitai-android"
+          pnpm dlx eas-cli@27.11.0 build --platform android --profile production --non-interactive --wait --json > "$RUNNER_TEMP/fitai-android/eas-result.json"
+          url=$(jq -er '.[0] | select(.status == "FINISHED") | .artifacts.buildUrl // .artifacts.applicationArchiveUrl' "$RUNNER_TEMP/fitai-android/eas-result.json")
+          curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' "$url" --output "$RUNNER_TEMP/fitai-android/fitai.aab"
+      - name: Verify bundle signature and record digest
+        env:
+          ANDROID_UPLOAD_CERT_SHA256: ${{ vars.ANDROID_UPLOAD_CERT_SHA256 }}
+        run: |
+          cd "$RUNNER_TEMP/fitai-android"
+          export LC_ALL=C
+          verification=$(jarsigner -J-Duser.language=en -verify fitai.aab)
+          case "$verification" in
+            *"unsigned entries"* | *"jar is unsigned"*) exit 1 ;;
+          esac
+          grep -q "jar verified" <<< "$verification"
+          signer=$(keytool -J-Duser.language=en -printcert -jarfile fitai.aab | awk '/SHA256:/ {print $2; exit}')
+          expected=${ANDROID_UPLOAD_CERT_SHA256^^}
+          [[ "$expected" =~ ^([0-9A-F]{2}:){31}[0-9A-F]{2}$ && "$signer" == "$expected" ]]
+          sha256sum fitai.aab > fitai.aab.sha256
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: ${{ runner.temp }}/fitai-android/fitai.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fitai-android-production
+          path: |
+            ${{ runner.temp }}/fitai-android/fitai.aab
+            ${{ runner.temp }}/fitai-android/fitai.aab.sha256
+          if-no-files-found: error
