@@ -364,6 +364,46 @@ describe(SoloRefereeClient, () => {
     client.close();
   });
 
+  it("reconnects over WebSocket without retrying WebTransport once its handshake has failed", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const transports: string[] = [];
+    class UnreachableWebTransport {
+      ready = new Promise<void>(() => {});
+      closed = new Promise<void>(() => {});
+      constructor(url: string) {
+        transports.push(url);
+      }
+      close() {}
+    }
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    (window as any).WebTransport = UnreachableWebTransport;
+
+    try {
+      const client = new SoloRefereeClient();
+      const connected: string[] = [];
+      const connecting = client.connect({
+        exerciseId: "squat",
+        matchId: "match-udp-blocked",
+        onConnected: (transport) => connected.push(transport),
+        onResponse: () => {},
+        reconnectDelaysMs: [10],
+      });
+      await vi.advanceTimersByTimeAsync(3000);
+      await connecting;
+
+      expect(connected).toEqual(["websocket"]);
+      FakeWebSocket.instances[0]!.simulateUnexpectedDrop();
+      await vi.advanceTimersByTimeAsync(10);
+
+      expect(connected).toEqual(["websocket", "websocket"]);
+      expect(transports).toHaveLength(1);
+      client.close();
+    } finally {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      delete (window as any).WebTransport;
+    }
+  });
+
   it("prefers WebTransport (UDP/HTTP3) first and does not open WebSocket when WebTransport succeeds", async () => {
     const writtenChunks: Uint8Array[] = [];
     let closedCount = 0;

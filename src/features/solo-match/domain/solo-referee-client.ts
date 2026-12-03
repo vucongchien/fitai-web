@@ -53,6 +53,8 @@ export class SoloRefereeClient {
   private reconnectAttempt = 0;
   private transportAttempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
+  // Networks that drop UDP never complete the handshake, so reconnects go straight to WebSocket.
+  private webTransportFailed = false;
 
   get kind(): "webtransport" | "websocket" | "disconnected" {
     return this.transportKind;
@@ -67,6 +69,7 @@ export class SoloRefereeClient {
     this.closed = false;
     this.matchEnded = false;
     this.reconnectAttempt = 0;
+    this.webTransportFailed = false;
     this.clearReconnectTimer();
 
     await this.openAttempt(options);
@@ -158,7 +161,7 @@ export class SoloRefereeClient {
     let connected = false;
     const isWebTransportAvailable = typeof window !== "undefined" && "WebTransport" in window;
 
-    if (isWebTransportAvailable && config.soloUrl) {
+    if (isWebTransportAvailable && config.soloUrl && !this.webTransportFailed) {
       try {
         await this.connectWebTransport(config, options, attempt);
         if (!this.isCurrentAttempt(attempt)) return;
@@ -166,6 +169,7 @@ export class SoloRefereeClient {
         connected = true;
       } catch {
         if (!this.isCurrentAttempt(attempt)) return;
+        this.webTransportFailed = true;
         this.cleanupActiveTransportOnly();
       }
     } else if (!isWebTransportAvailable) {
