@@ -20,6 +20,7 @@ import {
   type RegisterBrandInput,
   type RegisterBrandRefusal,
 } from "@/features/partner/api/partner-brand-service";
+import { toast } from "@/shared/ui/toast";
 
 const formSchema = z.object({
   brandName: z.string().trim().min(2, "Please enter a brand name (at least 2 characters)").max(120),
@@ -31,6 +32,11 @@ const formSchema = z.object({
     .max(20, "Phone number must be at most 20 characters"),
   address: z.string().trim().min(5, "Please enter an address (at least 5 characters)").max(255),
 });
+
+function revealSuccess(node: HTMLDivElement | null) {
+  node?.scrollIntoView?.({ behavior: "smooth", block: "center" });
+  node?.focus();
+}
 
 export interface BrandRegisterFormProps {
   isAuthenticated: boolean;
@@ -151,16 +157,31 @@ export function BrandRegisterForm({
 
   if (successMessage) {
     return (
-      <div className="rounded-[var(--radius-card)] border border-[var(--color-recovery)]/40 bg-[var(--color-surface)] p-8 space-y-4">
-        <div className="flex items-center gap-2 text-[var(--color-recovery)] font-semibold">
-          <CheckCircle2 className="size-5" />
-          <span>Application Submitted</span>
+      <div
+        className="rounded-[var(--radius-card)] border-2 border-[var(--color-recovery)] bg-[var(--color-recovery)]/10 p-8 space-y-5 outline-none"
+        ref={revealSuccess}
+        role="status"
+        tabIndex={-1}
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex size-12 items-center justify-center rounded-full bg-[var(--color-recovery)] text-white">
+            <CheckCircle2 aria-hidden="true" className="size-7" />
+          </div>
+          <div>
+            <h3 className="text-2xl font-bold font-display text-[var(--color-text)]">
+              Application submitted
+            </h3>
+            <p className="text-sm text-[var(--color-text-muted)]">{successMessage}</p>
+          </div>
         </div>
-        <p className="text-sm text-[var(--color-text)]">{successMessage}</p>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          Our operations team will review your request in the Brand Partners console. Once approved,
-          please sign in again to refresh your Brand role.
-        </p>
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-[var(--color-text)]">What happens next</p>
+          <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--color-text-muted)]">
+            <li>Our team reviews your brand details.</li>
+            <li>You are notified once the application is approved or rejected.</li>
+            <li>After approval, sign in again to open the Brand Dashboard.</li>
+          </ol>
+        </div>
       </div>
     );
   }
@@ -178,6 +199,7 @@ export function BrandRegisterForm({
         return;
       }
       setSuccessMessage(result.message);
+      toast.success("Brand Partner application submitted");
       reset();
     });
   };
