@@ -2,7 +2,7 @@
 import { ArrowLeft, Loader2, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import {
   countActiveFilters,
@@ -22,6 +22,9 @@ import { ExerciseCard } from "@/features/exercise/ui/exercise-card";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { NAV_BACK } from "@/shared/ui/transition-types";
+
+/** Typing filters the loaded results at once; the server search runs after this pause. */
+const QUERY_DEBOUNCE_MS = 300;
 
 interface SearchExperienceProps {
   initialExercises: ExerciseSummary[];
@@ -49,6 +52,16 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
   const [panelOpen, setPanelOpen] = useState(false);
   const rawExercises = initialExercises;
 
+  // The input owns what the user types, so keystrokes never wait on a server round trip.
+  const [query, setQueryState] = useState(filters.q);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Ref-callback cleanup: a pending search must not navigate back here after the page unmounts.
+  const cancelPendingSearchOnUnmount = useCallback(
+    () => () => clearTimeout(debounceRef.current),
+    [],
+  );
+  const currentFilters = useMemo(() => ({ ...filters, q: query }), [filters, query]);
+
   const syncUrl = useCallback(
     (next: ExerciseFilters) => {
       const qs = toFilterSearchString(next);
@@ -62,6 +75,8 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
   const updateFilters = useCallback(
     (next: ExerciseFilters) => {
+      clearTimeout(debounceRef.current);
+      setQueryState(next.q);
       syncUrl(next);
     },
     [syncUrl],
@@ -69,17 +84,21 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
   const setQuery = useCallback(
     (q: string) => {
-      updateFilters({ ...filters, q });
+      setQueryState(q);
+      clearTimeout(debounceRef.current);
+      debounceRef.current = setTimeout(() => {
+        syncUrl({ ...filters, q });
+      }, QUERY_DEBOUNCE_MS);
     },
-    [filters, updateFilters],
+    [filters, syncUrl],
   );
 
   const clearQuery = useCallback(() => setQuery(""), [setQuery]);
 
   /** Drops every facet but keeps what the user typed. */
   const clearFacets = useCallback(() => {
-    updateFilters({ ...EMPTY_FILTERS, q: filters.q });
-  }, [filters.q, updateFilters]);
+    updateFilters({ ...EMPTY_FILTERS, q: query });
+  }, [query, updateFilters]);
 
   const resetSearch = useCallback(() => {
     updateFilters(EMPTY_FILTERS);
@@ -89,8 +108,8 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
   const closePanel = useCallback(() => setPanelOpen(false), []);
 
   const results = useMemo(
-    () => sortExercises(filterExercises(rawExercises, filters), "relevance"),
-    [rawExercises, filters],
+    () => sortExercises(filterExercises(rawExercises, currentFilters), "relevance"),
+    [rawExercises, currentFilters],
   );
 
   const activeCount = countActiveFilters(filters);
@@ -112,19 +131,19 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
   const removeChip = useCallback(
     (facet: ActiveChip["facet"], value: number) => {
       if (facet === "aiOnly") {
-        updateFilters({ ...filters, aiOnly: false });
+        updateFilters({ ...currentFilters, aiOnly: false });
         return;
       }
       updateFilters({
-        ...filters,
-        [facet]: (filters[facet] as number[]).filter((entry) => entry !== value),
+        ...currentFilters,
+        [facet]: (currentFilters[facet] as number[]).filter((entry) => entry !== value),
       });
     },
-    [filters, updateFilters],
+    [currentFilters, updateFilters],
   );
 
   return (
-    <div className="focused-page search-focus">
+    <div className="focused-page search-focus" ref={cancelPendingSearchOnUnmount}>
       <header className="focused-header search-header">
         <Link
           aria-label="Back"
@@ -142,13 +161,13 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             type="search"
             inputMode="search"
             placeholder="Find movements, muscles, equipment"
-            value={filters.q}
+            value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label="Search exercises"
           />
           {isSearching ? (
             <Loader2 className="animate-spin text-[var(--color-text-muted)]" size={16} />
-          ) : filters.q ? (
+          ) : query ? (
             <button
               aria-label="Clear search"
               className="search-field__clear"
@@ -246,7 +265,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
       <FilterPanel
         open={panelOpen}
-        filters={filters}
+        filters={currentFilters}
         resultCount={results.length}
         onChange={updateFilters}
         onClear={clearFacets}

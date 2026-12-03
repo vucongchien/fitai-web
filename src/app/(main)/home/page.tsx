@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 
 import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
-import { getHomePageData } from "@/features/home/server/get-home-page-data";
+import { getCachedHomePageData } from "@/features/home/server/get-home-page-data";
 import { HomeView } from "@/features/home/ui/home-view";
 import { TodayHeader } from "@/features/home/ui/today-header";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Home — Today" };
+export const prefetch = "partial";
 
 async function HomeContent() {
-  const data = await getHomePageData();
+  const data = await getCachedHomePageData();
   return (
     <>
       <HeaderGamificationChips
