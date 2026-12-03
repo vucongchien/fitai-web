@@ -103,6 +103,29 @@ export function PartnerLanding({ isAuthenticated, isBrandAccount, userName }: Pa
           </div>
 
           <div className="flex items-center gap-3">
+            {isAuthenticated ? (
+              <>
+                <span className="hidden text-xs text-[var(--color-text-muted)] sm:inline">
+                  Signed in as{" "}
+                  <span className="font-semibold text-[var(--color-text)]">
+                    {userName || "FITAI Member"}
+                  </span>
+                </span>
+                <Link
+                  href="/home"
+                  className="text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+                >
+                  Back to FitAI
+                </Link>
+              </>
+            ) : (
+              <Link
+                href="/partner/login"
+                className="text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
+              >
+                Partner Sign In
+              </Link>
+            )}
             {isBrandAccount ? (
               <Link
                 href="/partner/dashboard"
