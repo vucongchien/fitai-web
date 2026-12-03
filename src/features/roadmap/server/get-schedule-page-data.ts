@@ -1,12 +1,11 @@
 import "server-only";
 import { createClient } from "@connectrpc/connect";
 
-import type { SchedulePageData } from "@/features/roadmap/model/roadmap-page.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-
-import { adaptSchedulePageData } from "../model/roadmap-page.mapper";
+import { adaptSchedulePageData } from "@/shared/roadmap/roadmap-page.mapper";
+import type { SchedulePageData } from "@/shared/roadmap/roadmap-page.types";
 
 const EMPTY_SCHEDULE_DATA: SchedulePageData = {
   activeWeek: 1,

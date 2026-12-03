@@ -8,8 +8,6 @@ import {
   ensureDialogueLoaded,
   preloadMotionAssets,
 } from "@/features/workout/domain/motion-asset-loader";
-import { resolveDialogueAssetUrl } from "@/features/workout/domain/motion-asset-url";
-import { extractLocalizedStyleEntry } from "@/features/workout/domain/rule-parser";
 import type {
   AppLocale,
   CoachingStyle,
@@ -23,6 +21,8 @@ import type { useCameraStream } from "@/features/workout/model/use-camera-stream
 import type { LiveSessionController } from "@/features/workout/model/use-live-session";
 import type { useMotionEngine } from "@/features/workout/model/use-motion-engine";
 import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-session-sync";
+import { resolveDialogueAssetUrl } from "@/shared/motion/asset-url";
+import { extractLocalizedStyleEntry } from "@/shared/motion/rule-parser";
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {

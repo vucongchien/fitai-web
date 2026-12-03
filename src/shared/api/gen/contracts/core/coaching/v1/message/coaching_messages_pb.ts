@@ -1271,4 +1271,3 @@ export enum RoadmapGenerationStatus {
  */
 export const RoadmapGenerationStatusSchema: GenEnum<RoadmapGenerationStatus> = /*@__PURE__*/
   enumDesc(file_contracts_core_coaching_v1_message_coaching_messages, 7);
-

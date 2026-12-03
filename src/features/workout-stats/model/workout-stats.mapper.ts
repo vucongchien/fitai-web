@@ -1,7 +1,5 @@
 import { formatRangeLabel, WEEK_DAYS } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
-import type { DayKey } from "@/shared/api/bff/aggregate/day-key";
-import { dayKeyFromCalendarDate, dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import type {
   SessionHistoryRow,
   SessionPlanRow,
@@ -14,6 +12,8 @@ import {
   sumVolume,
   weeklyVolumeSeries,
 } from "@/shared/api/bff/aggregate/workout-adherence";
+import type { DayKey } from "@/shared/calendar/day-key";
+import { dayKeyFromCalendarDate, dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
 
 /** Weeks of volume history shown on the trend chart. */
 const VOLUME_WEEKS = 4;
@@ -34,13 +34,7 @@ function weekLabel(weekStart: string): string {
   return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 }
 
-/**
- * Shapes the Workout screen from `GetActiveRoadmap` + `GetWorkoutHistory`,
- * over a trailing week.
- *
- * Roadmap plans and execution history stay independent sources: the wire offers no
- * `plan_id` on `WorkoutSessionSummary`, so no row-level join is implied.
- */
+// Use the same Monday-to-Sunday window for cards and the workout history filter.
 export function adaptWorkoutStatsData(
   plans: readonly SessionPlanRow[],
   history: readonly SessionHistoryRow[],

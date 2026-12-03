@@ -45,4 +45,3 @@ export type NutritionPlanGenerated = Message<"contracts.core.nutrition.v1.event.
  */
 export const NutritionPlanGeneratedSchema: GenMessage<NutritionPlanGenerated> = /*@__PURE__*/
   messageDesc(file_contracts_core_nutrition_v1_event_nutrition_plan_generated, 0);
-

@@ -45,4 +45,3 @@ export type UpcomingWorkoutReminder = Message<"contracts.core.coaching.v1.event.
  */
 export const UpcomingWorkoutReminderSchema: GenMessage<UpcomingWorkoutReminder> = /*@__PURE__*/
   messageDesc(file_contracts_core_coaching_v1_event_upcoming_workout_reminder, 0);
-

@@ -22,7 +22,7 @@ vi.mock("@connectrpc/connect", () => ({
     verifyOTP: mockVerifyOTP,
     resetPassword: mockResetPassword,
     login: mockLogin,
-    register: mockRegister,
+    registerVerified: mockRegister,
     getProfile: mockGetProfile,
     updateProfile: mockUpdateProfile,
   })),
@@ -159,6 +159,7 @@ describe("auth-actions", () => {
 
       const res = await registerAction({
         identifier: "0901234567",
+        otpProof: "proof",
         password: "secure_pass_123",
         fullName: "Nguyen Van A",
       });
@@ -168,9 +169,12 @@ describe("auth-actions", () => {
         expect(res.data.redirectUrl).toBe("/onboarding");
       }
       expect(mockRegister).toHaveBeenCalledWith({
-        identifier: "+84901234567",
-        password: "secure_pass_123",
-        fullName: "Nguyen Van A",
+        registration: {
+          identifier: "+84901234567",
+          otpProof: "proof",
+          password: "secure_pass_123",
+          fullName: "Nguyen Van A",
+        },
       });
     });
   });

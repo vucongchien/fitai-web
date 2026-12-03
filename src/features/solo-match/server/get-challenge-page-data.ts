@@ -6,13 +6,13 @@ import type {
   ChallengePageData,
   SoloMatchSummary,
 } from "@/features/solo-match/model/solo-match.types";
-import { normalizeCoachingStyle } from "@/features/workout/domain/rule-parser";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
+import { normalizeCoachingStyle } from "@/shared/motion/rule-parser";
 
 export async function getChallengePageData(): Promise<ChallengePageData> {
   const cookieStore = await cookies();

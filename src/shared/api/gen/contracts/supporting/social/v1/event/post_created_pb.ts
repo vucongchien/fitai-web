@@ -55,4 +55,3 @@ export type PostCreated = Message<"contracts.supporting.social.v1.event.PostCrea
  */
 export const PostCreatedSchema: GenMessage<PostCreated> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_event_post_created, 0);
-

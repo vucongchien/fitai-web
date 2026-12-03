@@ -1,5 +1,9 @@
-import { toInjuryItem } from "./injury";
-import type { BestPersonalRecord, HealthMetricsDetail, ProfileViewModel } from "./profile.types";
+import { toInjuryItem } from "@/shared/profile/injury";
+import type {
+  BestPersonalRecord,
+  HealthMetricsDetail,
+  ProfileViewModel,
+} from "@/shared/profile/profile.types";
 
 export function mapGoalToEnum(goal: string): string {
   const upper = goal?.toUpperCase() || "";

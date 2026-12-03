@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
 import { generationStore } from "@/features/roadmap/model/generation-store";
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 const start = vi.fn();
 const cancel = vi.fn();

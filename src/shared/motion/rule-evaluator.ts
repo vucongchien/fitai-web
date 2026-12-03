@@ -1,10 +1,6 @@
 // 100% formula-driven biomechanical rule evaluator matching DATN(AI)/exercise_evaluator.py
 
-import {
-  computeFacingDir,
-  evaluateFormula,
-  type FormulaContext,
-} from "@/features/workout/domain/formula-engine";
+import { computeFacingDir, evaluateFormula, type FormulaContext } from "./formula-engine";
 import {
   type ChallengeType,
   type ExerciseMotionRule,
@@ -12,12 +8,8 @@ import {
   hasThresholdCondition,
   matchesThresholdCondition,
   resolveDialogue,
-} from "@/features/workout/domain/rule-parser";
-import type {
-  AppLocale,
-  CoachingStyle,
-  CueSeverity,
-} from "@/features/workout/model/live-session.types";
+} from "./rule-parser";
+import type { AppLocale, CoachingStyle, CueSeverity } from "./types";
 
 export interface SkeletonPoint {
   index: number;

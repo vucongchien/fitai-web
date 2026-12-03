@@ -3,10 +3,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { CANONICAL_EXERCISE_SLUGS } from "@/features/workout/domain/motion-asset-url";
-import { resolveDialogue, resolveDisplayName } from "@/features/workout/domain/rule-parser";
 import type { ExerciseDialogueFile } from "@/features/workout/model/live-session.types";
 import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
+import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
+import { resolveDialogue, resolveDisplayName } from "@/shared/motion/rule-parser";
 
 describe("Voice Coaching Dialogues & Bilingual Persona Engine (v2)", () => {
   const squatDialoguePath = path.resolve(

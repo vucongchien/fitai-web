@@ -9,22 +9,19 @@ import type {
 } from "@/features/workout/domain/motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
 import type { InferenceRequest } from "@/features/workout/model/inference-protocol";
+import {
+  createInferenceWorker,
+  INFERENCE_WASM_PATH,
+  supportsInferenceWorker,
+} from "@/features/workout/model/inference-worker";
 import type {
   AppLocale,
   CoachingStyle,
   MotionSpec,
 } from "@/features/workout/model/live-session.types";
 
-const WASM_PATHS = "/ort/";
+export { supportsInferenceWorker } from "@/features/workout/model/inference-worker";
 const TELEMETRY_TIMEOUT_MS = 2000;
-
-export function supportsInferenceWorker(): boolean {
-  return (
-    typeof Worker !== "undefined" &&
-    typeof OffscreenCanvas !== "undefined" &&
-    typeof createImageBitmap === "function"
-  );
-}
 
 let sharedWorker: Worker | null = null;
 let sharedWorkerInitKey = "";
@@ -32,10 +29,7 @@ let sharedWorkerInitPromise: Promise<void> | null = null;
 
 function getOrCreateSharedWorker(): Worker {
   if (!sharedWorker) {
-    sharedWorker = new Worker(
-      new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
-      { name: "fitai-inference", type: "module" },
-    );
+    sharedWorker = createInferenceWorker("fitai-inference");
   }
   return sharedWorker;
 }
@@ -81,7 +75,7 @@ export class WorkerMotionEngine implements MotionEngine {
     const worker = getOrCreateSharedWorker();
     this.worker = worker;
 
-    const initKey = `${effectiveSpec.onnxPoseUrl}:${WASM_PATHS}`;
+    const initKey = `${effectiveSpec.onnxPoseUrl}:${INFERENCE_WASM_PATH}`;
     if (sharedWorkerInitKey !== initKey) {
       if (sharedWorkerInitPromise) {
         await sharedWorkerInitPromise.catch(() => {});
@@ -120,7 +114,7 @@ export class WorkerMotionEngine implements MotionEngine {
             spec: effectiveSpec,
             style: this.style,
             type: "init",
-            wasmPaths: WASM_PATHS,
+            wasmPaths: INFERENCE_WASM_PATH,
           });
         });
         await sharedWorkerInitPromise;

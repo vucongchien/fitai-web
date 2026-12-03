@@ -57,4 +57,3 @@ export type NotificationSent = Message<"contracts.generic.notification.v1.event.
  */
 export const NotificationSentSchema: GenMessage<NotificationSent> = /*@__PURE__*/
   messageDesc(file_contracts_generic_notification_v1_event_notification_sent, 0);
-

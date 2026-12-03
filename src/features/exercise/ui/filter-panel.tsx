@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 
 import { countActiveFilters, FILTER_FACETS } from "@/features/exercise/domain/exercise";
 import type { ExerciseFilters, FilterFacet } from "@/features/exercise/domain/exercise";
-import type { EnumOption } from "@/shared/lib/taxonomy";
+import type { EnumOption } from "@/shared/exercise/taxonomy";
 
 interface FilterPanelProps {
   open: boolean;

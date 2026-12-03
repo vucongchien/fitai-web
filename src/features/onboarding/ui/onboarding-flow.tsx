@@ -22,8 +22,12 @@ import { InjuryFields } from "@/features/profile/components/injury-fields";
 import { calculateBMI } from "@/features/profile/model/profile.mapper";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import { startRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
+import {
+  equipmentLabel,
+  EQUIPMENT_OPTIONS,
+  MUSCLE_GROUP_OPTIONS,
+} from "@/shared/exercise/taxonomy";
 import { browserTimeZone } from "@/shared/lib/browser-timezone";
-import { equipmentLabel, EQUIPMENT_OPTIONS, MUSCLE_GROUP_OPTIONS } from "@/shared/lib/taxonomy";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 

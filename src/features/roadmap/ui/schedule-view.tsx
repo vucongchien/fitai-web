@@ -1,6 +1,6 @@
-import type { SchedulePageData } from "@/features/roadmap/model/roadmap-page.types";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
 import { WeekRoute } from "@/features/roadmap/ui/week-route";
+import type { SchedulePageData } from "@/shared/roadmap/roadmap-page.types";
 
 interface ScheduleViewProps {
   data: SchedulePageData;

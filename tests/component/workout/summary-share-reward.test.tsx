@@ -39,14 +39,16 @@ describe("WorkoutSummaryView share reward", () => {
     vi.clearAllMocks();
   });
 
-  it("shows the +5 FitCoins chip on the share button while today's reward is open", () => {
+  it("shows the +5 FitCoins chip in the share dialog while today's reward is open", () => {
     const button = renderSummary(true);
-    expect(within(button).getByText("+5 FitCoins")).toBeInTheDocument();
+    expect(button.textContent).toBe("");
+    fireEvent.click(button);
+    expect(within(screen.getByRole("dialog")).getByText("+5 FitCoins")).toBeInTheDocument();
   });
 
-  it("hides the chip once today's reward is claimed", () => {
-    const button = renderSummary(false);
-    expect(within(button).queryByText("+5 FitCoins")).not.toBeInTheDocument();
+  it("hides the chip in the share dialog once today's reward is claimed", () => {
+    fireEvent.click(renderSummary(false));
+    expect(within(screen.getByRole("dialog")).queryByText("+5 FitCoins")).not.toBeInTheDocument();
   });
 
   it("mentions the coins in the success toast only when they were earned", async () => {

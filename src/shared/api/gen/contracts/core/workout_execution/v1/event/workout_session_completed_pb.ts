@@ -69,4 +69,3 @@ export type WorkoutSessionCompleted = Message<"contracts.core.workout_execution.
  */
 export const WorkoutSessionCompletedSchema: GenMessage<WorkoutSessionCompleted> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_workout_session_completed, 0);
-

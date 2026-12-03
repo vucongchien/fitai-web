@@ -6,15 +6,14 @@ import {
   InjurySeverity,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { cn } from "@/shared/lib/cn";
 import {
   BODY_SIDE_OPTIONS,
   INJURY_SEVERITY_OPTIONS,
   JOINT_REGION_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
-} from "@/shared/lib/taxonomy";
-
-import type { InjuryDraft } from "../model/injury";
+} from "@/shared/exercise/taxonomy";
+import { cn } from "@/shared/lib/cn";
+import type { InjuryDraft } from "@/shared/profile/injury";
 
 const SEVERITY_HINT: Record<InjurySeverity, string> = {
   [InjurySeverity.UNSPECIFIED]: "",

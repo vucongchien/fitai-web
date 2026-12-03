@@ -3,9 +3,9 @@
 import { useCallback, useRef, useState } from "react";
 
 import { playSyntheticCueTone } from "@/features/workout/domain/audio-cues";
-import { resolveCanonicalExerciseSlug } from "@/features/workout/domain/motion-asset-url";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
+import { resolveCanonicalExerciseSlug } from "@/shared/motion/asset-url";
 
 export interface PoseStencilOverlayProps {
   exerciseId: string;

@@ -70,4 +70,3 @@ export type MealLogged = Message<"contracts.core.nutrition.v1.event.MealLogged">
  */
 export const MealLoggedSchema: GenMessage<MealLogged> = /*@__PURE__*/
   messageDesc(file_contracts_core_nutrition_v1_event_meal_logged, 0);
-

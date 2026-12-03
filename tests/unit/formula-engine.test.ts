@@ -3,13 +3,13 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
 import {
   computeFacingDir,
   evaluateFormula,
   type FormulaComputeConfig,
   type KeypointLike,
-} from "@/features/workout/domain/formula-engine";
-import { CANONICAL_EXERCISE_SLUGS } from "@/features/workout/domain/motion-asset-url";
+} from "@/shared/motion/formula-engine";
 
 function makeStandingKeypoints(
   overrides: Record<number, Partial<KeypointLike>> = {},

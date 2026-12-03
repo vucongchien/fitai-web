@@ -48,4 +48,3 @@ export type CheckInProposed = Message<"contracts.core.coaching.v1.event.CheckInP
  */
 export const CheckInProposedSchema: GenMessage<CheckInProposed> = /*@__PURE__*/
   messageDesc(file_contracts_core_coaching_v1_event_check_in_proposed, 0);
-

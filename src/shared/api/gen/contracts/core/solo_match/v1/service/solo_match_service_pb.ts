@@ -113,4 +113,3 @@ export const SoloMatchService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_core_solo_match_v1_service_solo_match_service, 0);
-

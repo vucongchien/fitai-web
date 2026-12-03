@@ -1,5 +1,8 @@
-import type { RoadmapGenerationStatusView, RoadmapGenerationView } from "./roadmap-generation";
-import { isGenerationUnfinished } from "./roadmap-generation";
+import type {
+  RoadmapGenerationStatusView,
+  RoadmapGenerationView,
+} from "@/shared/roadmap/roadmap-generation";
+import { isGenerationUnfinished } from "@/shared/roadmap/roadmap-generation";
 
 type Listener = () => void;
 

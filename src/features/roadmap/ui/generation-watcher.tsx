@@ -4,8 +4,8 @@ import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 import { finishedOutcome, generationStore } from "@/features/roadmap/model/generation-store";
-import { isGenerationUnfinished } from "@/features/roadmap/model/roadmap-generation";
 import { getRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
+import { isGenerationUnfinished } from "@/shared/roadmap/roadmap-generation";
 import { toast } from "@/shared/ui/toast";
 
 /** Poll interval while a generation is unfinished; push usually arrives first. */

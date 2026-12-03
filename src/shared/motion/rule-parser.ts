@@ -1,6 +1,6 @@
 // 100% formula-driven exercise rule & bilingual dialogue parser (schema v2.0)
 
-import type { FormulaComputeConfig } from "@/features/workout/domain/formula-engine";
+import type { FormulaComputeConfig } from "./formula-engine";
 import type {
   CoachingStyle,
   CueSeverity,
@@ -10,7 +10,7 @@ import type {
   VoiceStyleContent,
   VoiceStyleLocaleEntry,
   AppLocale,
-} from "@/features/workout/model/live-session.types";
+} from "./types";
 
 export type ChallengeType = "REPS" | "DURATION";
 

@@ -406,4 +406,3 @@ export enum MatchStreamEventType {
  */
 export const MatchStreamEventTypeSchema: GenEnum<MatchStreamEventType> = /*@__PURE__*/
   enumDesc(file_contracts_core_solo_match_v1_message_match_message, 0);
-

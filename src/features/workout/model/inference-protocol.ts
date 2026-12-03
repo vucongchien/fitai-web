@@ -19,6 +19,8 @@ export type InferenceRequest =
       style?: CoachingStyle;
     }
   | { type: "config"; lang?: AppLocale; style?: CoachingStyle }
+  | { type: "preload-runtime" }
+  | { type: "preload-model"; url: string }
   | { type: "frame"; bitmap: ImageBitmap }
   | { type: "stop-set" };
 

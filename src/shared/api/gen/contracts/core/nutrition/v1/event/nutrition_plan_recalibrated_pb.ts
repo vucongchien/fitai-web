@@ -45,4 +45,3 @@ export type NutritionPlanRecalibrated = Message<"contracts.core.nutrition.v1.eve
  */
 export const NutritionPlanRecalibratedSchema: GenMessage<NutritionPlanRecalibrated> = /*@__PURE__*/
   messageDesc(file_contracts_core_nutrition_v1_event_nutrition_plan_recalibrated, 0);
-

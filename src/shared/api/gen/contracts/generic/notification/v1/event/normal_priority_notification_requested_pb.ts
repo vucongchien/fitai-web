@@ -66,4 +66,3 @@ export type NormalPriorityNotificationRequested = Message<"contracts.generic.not
  */
 export const NormalPriorityNotificationRequestedSchema: GenMessage<NormalPriorityNotificationRequested> = /*@__PURE__*/
   messageDesc(file_contracts_generic_notification_v1_event_normal_priority_notification_requested, 0);
-

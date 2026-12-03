@@ -1,13 +1,4 @@
-/**
- * Day-key normalization.
- *
- * The wire uses two different date carriers and they are not directly comparable:
- *   - `WorkoutSessionSummary.date` is a `google.protobuf.Timestamp`
- *   - `SessionPlan.scheduled_date` / `DayPlan.scheduled_date` are `google.type.Date`
- *   - `MealLogItem.logged_at` is a plain `string` with no format declared in the proto
- *
- * Everything collapses to a `YYYY-MM-DD` key before comparison or grouping.
- */
+// Calendar-day keys keep week boundaries consistent across the app and BFF.
 
 export type DayKey = string;
 
@@ -53,12 +44,7 @@ export function dayKeyFromCalendarDate(date: CalendarDateLike | undefined): DayK
   return `${date.year}-${pad(date.month)}-${pad(date.day)}`;
 }
 
-/**
- * `MealLogItem.logged_at` → day key.
- *
- * The proto declares no format, so accept an ISO-ish timestamp and fall back to the
- * leading `YYYY-MM-DD` when the value does not parse as a date.
- */
+// Parse logged-at timestamps and fall back to an explicit calendar date.
 export function dayKeyFromLoggedAt(loggedAt: string | undefined): DayKey | null {
   if (!loggedAt) {
     return null;

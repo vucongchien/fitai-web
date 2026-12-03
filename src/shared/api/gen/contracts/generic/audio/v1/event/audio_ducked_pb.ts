@@ -38,4 +38,3 @@ export type AudioDucked = Message<"contracts.generic.audio.v1.event.AudioDucked"
  */
 export const AudioDuckedSchema: GenMessage<AudioDucked> = /*@__PURE__*/
   messageDesc(file_contracts_generic_audio_v1_event_audio_ducked, 0);
-

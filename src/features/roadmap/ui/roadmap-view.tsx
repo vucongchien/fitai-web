@@ -6,11 +6,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
-import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
 import { ExportRoadmapPdfDialog } from "@/features/roadmap/ui/export-roadmap-pdf-dialog";
 import { WeekRoute } from "@/features/roadmap/ui/week-route";
 import { ChallengeEntryCard } from "@/features/solo-match/ui/challenge-entry-card";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 import { FeedbackState } from "@/shared/ui/feedback-state";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 

@@ -4,9 +4,9 @@ import path from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
-import { EdgeRefereeSession, type EdgeFrameUpdate } from "@/features/workout/domain/edge-referee";
-import { CANONICAL_EXERCISE_SLUGS } from "@/features/workout/domain/motion-asset-url";
-import { parseMotionRule } from "@/features/workout/domain/rule-parser";
+import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
+import { EdgeRefereeSession, type EdgeFrameUpdate } from "@/shared/motion/edge-referee";
+import { parseMotionRule } from "@/shared/motion/rule-parser";
 
 interface ScenarioResult {
   exerciseId: string;

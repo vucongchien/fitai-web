@@ -1,5 +1,10 @@
-import type { DayKey } from "./day-key";
-import { clockLabel, dayKeyFromLoggedAt, dayKeyRange, minutesOfDay } from "./day-key";
+import type { DayKey } from "../../../calendar/day-key";
+import {
+  clockLabel,
+  dayKeyFromLoggedAt,
+  dayKeyRange,
+  minutesOfDay,
+} from "../../../calendar/day-key";
 
 /** Structural subset of `MealLogItem`, so callers may pass proto messages directly. */
 export interface MealLogRow {

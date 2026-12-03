@@ -1,14 +1,14 @@
 import { LAB_EXERCISES_META, type LabExerciseMeta } from "@/features/lab/model/lab-catalog";
-import {
-  extractLocalizedStyleEntry,
-  resolveDisplayName,
-  resolveLocalizedText,
-} from "@/features/workout/domain/rule-parser";
 import type {
   ExerciseDialogueFile,
   VoiceFeedbackMetric,
   AppLocale,
 } from "@/features/workout/model/live-session.types";
+import {
+  extractLocalizedStyleEntry,
+  resolveDisplayName,
+  resolveLocalizedText,
+} from "@/shared/motion/rule-parser";
 
 import chairDipsDialogue from "../../../../public/models/dialogue/chair_dips_dialogue.json";
 import gluteBridgeDialogue from "../../../../public/models/dialogue/glute_bridge_dialogue.json";

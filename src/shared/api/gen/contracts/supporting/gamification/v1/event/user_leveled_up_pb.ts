@@ -50,4 +50,3 @@ export type UserLeveledUp = Message<"contracts.supporting.gamification.v1.event.
  */
 export const UserLeveledUpSchema: GenMessage<UserLeveledUp> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_event_user_leveled_up, 0);
-

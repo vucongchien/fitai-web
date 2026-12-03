@@ -227,6 +227,32 @@ describe("/auth/callback/[provider] (callback route)", () => {
     expect(res.headers.get("location")).toContain("/login?error=invalid_state");
   });
 
+  it("returns to a validated invite and consumes the redirect cookie", async () => {
+    mockGetCookie.mockImplementation((name) => {
+      if (name === "fitai_oauth_state") return { value: STATE };
+      if (name === "fitai_post_login_redirect") return { value: "/challenge/invite/K7Q2M9XA" };
+      return undefined;
+    });
+    mockLoginWithOAuth.mockResolvedValue(
+      create(LoginWithOAuthResponseSchema, {
+        accessToken: "t",
+        refreshToken: "r",
+        userId: "user_1",
+      }),
+    );
+
+    const { GET } = await import("@/app/auth/callback/[provider]/route");
+    const res = await GET(
+      makeRequest(`${ORIGIN}/auth/callback/google?code=${CODE}&state=${STATE}`),
+      {
+        params: Promise.resolve({ provider: "google" }),
+      },
+    );
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/challenge/invite/K7Q2M9XA`);
+    expect(mockGetProfile).not.toHaveBeenCalled();
+    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_post_login_redirect");
+  });
+
   it("redirects to /onboarding when profile completion is low (<80)", async () => {
     mockGetCookie.mockReturnValue({ value: STATE });
     mockLoginWithOAuth.mockResolvedValue(

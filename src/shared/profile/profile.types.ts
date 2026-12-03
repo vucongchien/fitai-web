@@ -4,7 +4,7 @@ import type {
   InjurySeverity,
   JointRegion,
   MuscleGroup,
-} from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+} from "../api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
 export interface ProfileUser {
   id: string;

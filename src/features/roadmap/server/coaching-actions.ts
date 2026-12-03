@@ -2,11 +2,11 @@
 
 import { Code, ConnectError, createClient } from "@connectrpc/connect";
 
-import type { RoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
-import { toRoadmapGenerationView } from "@/features/roadmap/model/roadmap-generation";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
+import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 export type StartRoadmapGenerationResult =
   | { ok: true; generation: RoadmapGenerationView | null }

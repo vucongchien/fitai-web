@@ -12,7 +12,7 @@ import {
   resolveMuscleIdsForGroup,
   resolveZoneForMuscleId,
   ZONE_COLORS,
-} from "@/features/progress/model/body-muscles";
+} from "@/shared/progress/body-muscles";
 
 const LOAD_BY_SVG_ID = new Map<string, number>();
 for (const entry of Object.values(LANDING_MUSCLE_LOAD)) {

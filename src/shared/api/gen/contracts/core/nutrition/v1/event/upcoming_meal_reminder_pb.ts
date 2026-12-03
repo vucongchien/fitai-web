@@ -50,4 +50,3 @@ export type UpcomingMealReminder = Message<"contracts.core.nutrition.v1.event.Up
  */
 export const UpcomingMealReminderSchema: GenMessage<UpcomingMealReminder> = /*@__PURE__*/
   messageDesc(file_contracts_core_nutrition_v1_event_upcoming_meal_reminder, 0);
-

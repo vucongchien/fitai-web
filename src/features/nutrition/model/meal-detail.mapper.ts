@@ -3,7 +3,6 @@ import type {
   MealDetailPageData,
   PriceTier,
 } from "@/features/nutrition/model/meal-detail.types";
-import type { DayKey } from "@/shared/api/bff/aggregate/day-key";
 import type {
   MealLogRow,
   MealSlot,
@@ -14,6 +13,7 @@ import {
   MEAL_SLOT_LABELS,
   normalizeTodayMenu,
 } from "@/shared/api/bff/aggregate/nutrition-daily";
+import type { DayKey } from "@/shared/calendar/day-key";
 
 export type { MealOptionRow };
 export { normalizeTodayMenu };
@@ -96,12 +96,7 @@ function sameDish(left: string, right: string) {
   return cleanMealDisplayName(left).toLowerCase() === cleanMealDisplayName(right).toLowerCase();
 }
 
-/**
- * Shapes one meal slot from `GetTodayMenu` + `GetNutritionHistory`.
- *
- * Reshape only: pick the slot's options, round for display, and pull today's logged rows
- * for that slot out of the flat history list.
- */
+// All meal history dates use the same calendar-day keys as the meal detail view.
 export function adaptMealDetailPageData(
   menu: DailyMenuRows,
   mealRows: readonly MealLogRow[],
