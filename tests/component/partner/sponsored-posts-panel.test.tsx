@@ -158,4 +158,36 @@ describe("SponsoredPostsPanel", () => {
     await waitFor(() => expect(screen.queryByText("Old ad")).toBeNull());
     expect(screen.getByText("Keep me")).toBeInTheDocument();
   });
+
+  it("marks optional fields like onboarding and leaves required ones plain", () => {
+    render(<SponsoredPostsPanel initialItems={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
+    for (const label of ["Title", "Cover image URL", "Button label", "Button link"]) {
+      expect(screen.getByLabelText(label)).toHaveAttribute("aria-required", "true");
+    }
+    for (const label of [
+      "Description (Optional)",
+      "Promo code (Optional)",
+      "End date (Optional)",
+    ]) {
+      expect(screen.getByLabelText(label)).not.toHaveAttribute("aria-required");
+    }
+  });
+
+  it("shows every missing required field under its own input", async () => {
+    render(<SponsoredPostsPanel initialItems={[]} />);
+    fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^publish$/i }));
+
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.map((a) => a.textContent)).toEqual(
+      expect.arrayContaining(["Add a title", "Add a button label"]),
+    );
+    expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByLabelText("Description (Optional)")).not.toHaveAttribute("aria-invalid");
+    expect(create).not.toHaveBeenCalled();
+
+    fill(/^title/i, "Winter sale");
+    expect(screen.getByLabelText("Title")).not.toHaveAttribute("aria-invalid");
+  });
 });

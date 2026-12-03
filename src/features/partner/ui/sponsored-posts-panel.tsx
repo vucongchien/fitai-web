@@ -8,7 +8,10 @@ import {
   emptySponsoredForm,
   parseSponsoredForm,
 } from "@/features/partner/model/sponsored-form";
-import type { SponsoredFormValues } from "@/features/partner/model/sponsored-form";
+import type {
+  SponsoredFieldErrors,
+  SponsoredFormValues,
+} from "@/features/partner/model/sponsored-form";
 import {
   createSponsoredImageUploadAction,
   createSponsoredPostAction,
@@ -45,14 +48,42 @@ function formFromItem(item: FeedItemVM): SponsoredFormValues {
   };
 }
 
-const FIELDS: { key: keyof SponsoredFormValues; label: string; hint?: string; long?: boolean }[] = [
+interface FieldSpec {
+  key: keyof SponsoredFormValues;
+  label: string;
+  hint?: string;
+  optional?: boolean;
+  long?: boolean;
+  type?: "text" | "url" | "date";
+}
+
+const FIELDS: FieldSpec[] = [
   { key: "title", label: "Title", hint: "Up to 80 characters" },
-  { key: "coverImageUrl", label: "Cover image URL", hint: "https link, or upload below" },
+  {
+    key: "coverImageUrl",
+    label: "Cover image URL",
+    hint: "https link, or upload below",
+    type: "url",
+  },
   { key: "ctaLabel", label: "Button label", hint: "e.g. Shop now" },
-  { key: "ctaUrl", label: "Button link", hint: "https link to your site" },
-  { key: "description", label: "Description", hint: "Optional, up to 500 characters", long: true },
-  { key: "promoCode", label: "Promo code", hint: "Optional" },
+  { key: "ctaUrl", label: "Button link", hint: "https link to your site", type: "url" },
+  {
+    key: "description",
+    label: "Description",
+    hint: "Up to 500 characters",
+    optional: true,
+    long: true,
+  },
+  { key: "promoCode", label: "Promo code", hint: "Letters, digits, - or _", optional: true },
 ];
+
+const END_DATE: FieldSpec = {
+  key: "endsOn",
+  label: "End date",
+  hint: "Leave empty to run until you end it",
+  optional: true,
+  type: "date",
+};
 
 /** Where a partner creates, edits and ends its sponsored posts. */
 export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM[] }) {
@@ -61,12 +92,14 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
     null,
   );
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<SponsoredFieldErrors>({});
   const [uploading, setUploading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
   const setField = (key: keyof SponsoredFormValues, value: string) => {
     setError("");
+    setFieldErrors((cur) => ({ ...cur, [key]: undefined }));
     setEditing((cur) => (cur ? { ...cur, values: { ...cur.values, [key]: value } } : cur));
   };
 
@@ -79,7 +112,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
     }
     const parsed = parseSponsoredForm(editing.values);
     if (!parsed.ok) {
-      setError(parsed.error);
+      setFieldErrors(parsed.fieldErrors);
       return;
     }
     setError("");
@@ -150,6 +183,42 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
   const preview = editing?.values;
   const previewReady = preview && preview.title && preview.coverImageUrl && preview.ctaLabel;
 
+  const renderField = (f: FieldSpec) => {
+    if (!editing) {
+      return null;
+    }
+    const id = `sponsored-${f.key}`;
+    const problem = fieldErrors[f.key];
+    const control = {
+      "aria-describedby": `${id}-note`,
+      "aria-invalid": problem ? true : undefined,
+      "aria-required": f.optional ? undefined : true,
+      id,
+      onChange: (e: { target: { value: string } }) => setField(f.key, e.target.value),
+      value: editing.values[f.key],
+    };
+    return (
+      <div className="sponsored-panel__field" key={f.key}>
+        <label htmlFor={id}>
+          {f.label}
+          {f.optional ? " (Optional)" : ""}
+        </label>
+        {f.long ? (
+          <textarea rows={3} {...control} />
+        ) : (
+          <input type={f.type ?? "text"} {...control} />
+        )}
+        {problem ? (
+          <small className="sponsored-panel__field-error" id={`${id}-note`} role="alert">
+            {problem}
+          </small>
+        ) : (
+          <small id={`${id}-note`}>{f.hint}</small>
+        )}
+      </div>
+    );
+  };
+
   return (
     <section className="sponsored-panel" aria-labelledby="sponsored-panel-title">
       <div className="sponsored-panel__head">
@@ -167,6 +236,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
             className="sponsored-panel__primary"
             onClick={() => {
               setError("");
+              setFieldErrors({});
               setEditing({ id: null, values: emptySponsoredForm });
             }}
             type="button"
@@ -187,30 +257,13 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
         <div className="sponsored-panel__editor">
           <form
             className="sponsored-panel__form"
+            noValidate
             onSubmit={(e) => {
               e.preventDefault();
               save();
             }}
           >
-            {FIELDS.map((f) => (
-              <label className="sponsored-panel__field" key={f.key}>
-                <span>{f.label}</span>
-                {f.long ? (
-                  <textarea
-                    onChange={(e) => setField(f.key, e.target.value)}
-                    rows={3}
-                    value={editing.values[f.key]}
-                  />
-                ) : (
-                  <input
-                    onChange={(e) => setField(f.key, e.target.value)}
-                    type={f.key.endsWith("Url") ? "url" : "text"}
-                    value={editing.values[f.key]}
-                  />
-                )}
-                {f.hint ? <small>{f.hint}</small> : null}
-              </label>
-            ))}
+            {FIELDS.map(renderField)}
             <label className="sponsored-panel__upload">
               <ImageUp aria-hidden="true" size={16} />
               <span>{uploading ? "Uploading…" : "Upload cover (JPEG, PNG, WebP, ≤ 5 MB)"}</span>
@@ -222,15 +275,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                 type="file"
               />
             </label>
-            <label className="sponsored-panel__field">
-              <span>End date</span>
-              <input
-                onChange={(e) => setField("endsOn", e.target.value)}
-                type="date"
-                value={editing.values.endsOn}
-              />
-              <small>Optional; leave empty to run until you end it</small>
-            </label>
+            {renderField(END_DATE)}
             <div className="sponsored-panel__buttons">
               <button
                 className="sponsored-panel__primary"
@@ -244,6 +289,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                 disabled={pending}
                 onClick={() => {
                   setError("");
+                  setFieldErrors({});
                   setEditing(null);
                 }}
                 type="button"
@@ -306,6 +352,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                     disabled={pending}
                     onClick={() => {
                       setError("");
+                      setFieldErrors({});
                       setEditing({ id: item.id, values: formFromItem(item) });
                     }}
                     type="button"
