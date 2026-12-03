@@ -769,7 +769,10 @@ describe(DuelArenaView, () => {
   });
 
   describe("connection notices", () => {
-    function renderArena(hasStarted: boolean, connectionPhase: "connecting" | "reconnecting" | "error") {
+    function renderArena(
+      hasStarted: boolean,
+      connectionPhase: "connecting" | "reconnecting" | "error",
+    ) {
       pushMock.mockClear();
       vi.mocked(useSoloDuel).mockReturnValue({
         camera: {
