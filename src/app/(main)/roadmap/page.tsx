@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getRoadmapPageData } from "@/features/roadmap/server/get-roadmap-page-data";
@@ -8,14 +9,29 @@ import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-pan
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Workout" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+// revalidatePath / router.refresh() still render it fresh on the server.
+async function loadWorkoutStatsData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getWorkoutStatsData();
+}
+
+async function loadRoadmapPageData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getRoadmapPageData();
+}
 
 async function WorkoutStatsContent({ children }: { children?: React.ReactNode }) {
-  const data = await getWorkoutStatsData();
+  const data = await loadWorkoutStatsData();
   return <WorkoutStatsPanel data={data}>{children}</WorkoutStatsPanel>;
 }
 
 async function RoadmapContent() {
-  const data = await getRoadmapPageData();
+  const data = await loadRoadmapPageData();
   return <RoadmapView data={data} />;
 }
 

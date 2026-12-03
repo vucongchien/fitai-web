@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getProgressDashboardData } from "@/features/progress/server/get-progress-dashboard-data";
@@ -6,9 +7,18 @@ import { ProgressDashboardView } from "@/features/progress/ui/progress-dashboard
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Progress | FITAI" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+// revalidatePath / router.refresh() still render it fresh on the server.
+async function loadProgressDashboardData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getProgressDashboardData();
+}
 
 async function ProgressSection() {
-  const data = await getProgressDashboardData();
+  const data = await loadProgressDashboardData();
   return <ProgressDashboardView data={data} />;
 }
 

@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getNutritionPageData } from "@/features/nutrition/server/get-nutrition-page-data";
@@ -5,9 +6,18 @@ import { NutritionView } from "@/features/nutrition/ui/nutrition-view";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Nutrition" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+// revalidatePath / router.refresh() still render it fresh on the server.
+async function loadNutritionPageData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getNutritionPageData();
+}
 
 async function NutritionContent() {
-  const data = await getNutritionPageData();
+  const data = await loadNutritionPageData();
   return <NutritionView data={data} />;
 }
 
