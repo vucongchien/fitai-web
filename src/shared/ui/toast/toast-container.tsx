@@ -71,7 +71,11 @@ function DingToastItem({ t, i, labels }: ToastItemProps) {
         {t.progress !== undefined ? (
           <div className="tst-progress" style={{ "--pg": t.progress } as CSSProperties} />
         ) : null}
-        <div className="tst-icon">
+        <div
+          aria-hidden="true"
+          className="tst-icon"
+          key={t.image ? JSON.stringify([t.image, t.title, t.description]) : "status"}
+        >
           {t.image ? (
             <Image alt="" className="tst-media" height={28} src={t.image} unoptimized width={28} />
           ) : (

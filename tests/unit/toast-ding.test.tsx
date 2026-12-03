@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { ToastContainer, ToastProvider, toast, useToast } from "@/shared/ui/toast";
@@ -107,6 +107,53 @@ describe("Ding toast integration", () => {
     fireEvent.pointerUp(slot, { button: 0, clientX: 101, clientY: 50, pointerId: 1 });
 
     expect(onNavigate).toHaveBeenCalledTimes(1);
+  });
+
+  it("announces a notification title and description and supports keyboard activation", () => {
+    expect.hasAssertions();
+    const open = vi.fn();
+    render(<ToastContainer />);
+
+    act(() => {
+      toast.info("Achievement unlocked", {
+        description: "First Workout",
+        image: "/icons/icon-192.png",
+        onClick: open,
+      });
+    });
+
+    const notification = screen.getByRole("button", { name: "Achievement unlocked First Workout" });
+    expect(within(notification).getByText("Achievement unlocked")).toBeInTheDocument();
+    expect(within(notification).getByText("First Workout")).toBeInTheDocument();
+    expect(within(notification).queryByRole("img")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent(/Achievement unlocked.*First Workout/);
+
+    fireEvent.keyDown(notification, { key: "Enter" });
+    expect(open).toHaveBeenCalledOnce();
+  });
+
+  it("keeps event artwork decorative and clears it when the toast is reused", () => {
+    expect.hasAssertions();
+    render(<ToastContainer />);
+    act(() => {
+      toast.info("Workout reminder", {
+        image: "/images/notification-mascots/workout.webp",
+        onClick: vi.fn(),
+      });
+    });
+
+    const notification = screen.getByRole("button", { name: "Workout reminder" });
+    expect(notification.querySelector("img")).toHaveAttribute(
+      "src",
+      "/images/notification-mascots/workout.webp",
+    );
+    expect(within(notification).queryByRole("img")).not.toBeInTheDocument();
+
+    act(() => {
+      toast.success("Saved");
+    });
+    expect(notification).toHaveTextContent("Saved");
+    expect(notification.querySelector("img")).not.toBeInTheDocument();
   });
 
   it("dismisses without invoking onClick when swiping a clickable toast away", () => {

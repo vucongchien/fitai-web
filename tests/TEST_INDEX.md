@@ -44,6 +44,11 @@
 
 ## Component coverage
 
+- `unit/toast-ding.test.tsx` covers live announcements, keyboard activation, and decorative
+  mascot images that clear when the toast is reused.
+- `unit/notification-routing.test.ts` covers mascot selection from event metadata, localized
+  notification titles, and the unknown-event fallback.
+
 - `unit/gamification/gamification-views.test.tsx` covers the empty Achievements screen,
   artwork that follows each badge when the list is reordered, unlock labels, and progress values.
 

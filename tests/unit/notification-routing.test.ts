@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getNotificationArtworkKind,
   getNotificationIconType,
   mergeUniqueNotifications,
   resolveNotificationHref,
@@ -89,5 +90,30 @@ describe("getNotificationIconType", () => {
   it("detects coach notifications and falls back to plan", () => {
     expect(getNotificationIconType("Coach note", {})).toBe("coach");
     expect(getNotificationIconType("Nhắc nhở bữa ăn", {})).toBe("plan");
+  });
+});
+
+describe("getNotificationArtworkKind", () => {
+  it.each([
+    ["contracts.supporting.gamification.v1.event.BadgeUnlocked", "achievement"],
+    ["contracts.core.workout_execution.v1.newPersonalRecordAchieved", "pr"],
+    ["contracts.core.coaching.v1.event.UpcomingWorkoutReminder", "workout"],
+    ["contracts.core.nutrition.v1.event.UpcomingMealReminder", "meal"],
+    ["contracts.core.coaching.v1.event.RoadmapInitiated", "plan"],
+    ["contracts.supporting.social.v1.event.PostCommented", "comment"],
+    ["contracts.core.solo_match.v1.event.SoloMatchRoomReady", "duel"],
+  ])("uses the event artwork for %s ahead of title hints", (eventType, kind) => {
+    expect.hasAssertions();
+    expect(getNotificationArtworkKind("Coach update", { eventType })).toBe(kind);
+  });
+
+  it("supports explicit push types, localized titles, and unknown events", () => {
+    expect.hasAssertions();
+    expect(getNotificationArtworkKind("New update", { type: "USER_FOLLOWED" })).toBe("follow");
+    expect(getNotificationArtworkKind("Bạn đã mở khóa huy hiệu")).toBe("achievement");
+    expect(getNotificationArtworkKind("Coach note")).toBe("coach");
+    expect(getNotificationArtworkKind("New update", { eventType: "unknown.event" })).toBe(
+      "general",
+    );
   });
 });
