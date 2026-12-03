@@ -1,10 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { Plus, Search, X } from "lucide-react";
-import { useRef, useState, useTransition } from "react";
+import { useCallback, useState } from "react";
 
 import type { ExerciseResult } from "@/features/workout/model/workout.types";
 import { searchExercises } from "@/features/workout/server/workout-actions";
+import { useDebounce } from "@/shared/lib/use-debounce";
 
 interface ExerciseSearchSheetProps {
   isOpen: boolean;
@@ -31,45 +33,28 @@ function ExerciseSearchSheetContent({
   onAddExercise,
 }: Omit<ExerciseSearchSheetProps, "isOpen">) {
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<ExerciseResult[]>([]);
-  const [isPending, startTransition] = useTransition();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const searchTerm = useDebounce(query, 250);
+  const search = useQuery({
+    queryKey: ["workout-exercise-search", searchTerm],
+    queryFn: () => searchExercises(searchTerm),
+    retry: false,
+  });
+  const isPending = query !== searchTerm || search.isPending;
+  const results = search.data ?? [];
 
-  const containerRef = (node: HTMLDivElement | null) => {
-    if (!node) return;
+  const containerRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return;
 
-    startTransition(async () => {
-      const data = await searchExercises("");
-      setResults(data);
-    });
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onClose();
+      function handleKeyDown(event: KeyboardEvent) {
+        if (event.key === "Escape") onClose();
       }
-    };
-    window.addEventListener("keydown", handleKeyDown);
 
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
-    };
-  };
-
-  const handleQueryChange = (val: string) => {
-    setQuery(val);
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-    }
-    timerRef.current = setTimeout(() => {
-      startTransition(async () => {
-        const data = await searchExercises(val);
-        setResults(data);
-      });
-    }, 250);
-  };
+      window.addEventListener("keydown", handleKeyDown);
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    },
+    [onClose],
+  );
 
   return (
     <div ref={containerRef} className="bottom-search-sheet-container">
@@ -99,7 +84,7 @@ function ExerciseSearchSheetContent({
             aria-label="Search exercise library"
             autoFocus
             className="bottom-search-sheet__input"
-            onChange={(e) => handleQueryChange(e.target.value)}
+            onChange={(event) => setQuery(event.target.value)}
             placeholder="Search by movement or target..."
             type="text"
             value={query}
@@ -110,6 +95,10 @@ function ExerciseSearchSheetContent({
           {isPending ? (
             <p aria-live="polite" className="bottom-search-sheet__empty">
               Searching...
+            </p>
+          ) : search.isError ? (
+            <p role="alert" className="bottom-search-sheet__empty">
+              Could not load exercises. Try a different search.
             </p>
           ) : results.length === 0 ? (
             <p className="bottom-search-sheet__empty">No matching movements found.</p>
