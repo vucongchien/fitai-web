@@ -13,6 +13,18 @@ import { mapComment, mapFeedItem } from "../model/social.mapper";
 import type { ActivityFeedVM, CommentVM, FeedItemVM } from "../model/social.types";
 import { getFeedItemById } from "./get-feed-item";
 
+/** Pages that render follow state or follower counts; only a viewed one re-renders. */
+function revalidateFollowViews(followingId: string): void {
+  try {
+    revalidatePath(`/community/users/${followingId}`);
+    revalidatePath("/profile");
+    revalidatePath("/profile/friends");
+    revalidatePath("/challenge/invite");
+  } catch {
+    // Outside a request context (unit tests): the follow itself already succeeded.
+  }
+}
+
 async function getSocialClient() {
   const accessToken = await getAccessToken();
   if (!accessToken) throw new Error("Authentication required");
@@ -25,6 +37,7 @@ export async function followUserAction(
   try {
     const client = await getSocialClient();
     const res = await client.followUser({ followingId });
+    if (res.success) revalidateFollowViews(followingId);
     return { success: res.success, message: res.message };
   } catch (error: any) {
     console.error("[followUserAction]", error?.message);
@@ -38,6 +51,7 @@ export async function unfollowUserAction(
   try {
     const client = await getSocialClient();
     const res = await client.unfollowUser({ followingId });
+    if (res.success) revalidateFollowViews(followingId);
     return { success: res.success, message: res.message };
   } catch (error: any) {
     console.error("[unfollowUserAction]", error?.message);

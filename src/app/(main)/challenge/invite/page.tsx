@@ -1,4 +1,5 @@
 import { createClient } from "@connectrpc/connect";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
@@ -8,24 +9,33 @@ import { getAuthenticatedSession } from "@/shared/auth/session";
 
 export const metadata = { title: "Invite a friend | FITAI" };
 
-async function InviteLobbyContent() {
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale; follow/unfollow revalidates this path.
+async function loadInviteLobby() {
+  "use cache: private";
+  cacheLife("minutes");
   const { accessToken, userId } = await getAuthenticatedSession();
-  if (!accessToken || !userId)
+  if (!accessToken || !userId) return null;
+  const social = createClient(SocialService, createServerTransport(accessToken));
+  const following = await social
+    .getFollowing({ pageSize: 100 }, { timeoutMs: 4_000 })
+    .catch(() => null);
+  return {
+    userId,
+    following: following?.following.map(({ userId, fullName }) => ({ userId, fullName })) ?? [],
+  };
+}
+
+async function InviteLobbyContent() {
+  const lobby = await loadInviteLobby();
+  if (!lobby)
     return (
       <p role="status" className="p-5">
         Sign in to create an invitation.
       </p>
     );
-  const social = createClient(SocialService, createServerTransport(accessToken));
-  const following = await social
-    .getFollowing({ pageSize: 100 }, { timeoutMs: 4_000 })
-    .catch(() => null);
-  return (
-    <InviteLobbyView
-      userId={userId}
-      following={following?.following.map(({ userId, fullName }) => ({ userId, fullName })) ?? []}
-    />
-  );
+  return <InviteLobbyView userId={lobby.userId} following={lobby.following} />;
 }
 
 export default function InviteLobbyPage() {

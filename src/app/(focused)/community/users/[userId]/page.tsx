@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -11,20 +12,29 @@ import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Profile — FITAI" };
 
+export const prefetch = "partial";
+
+// Profile and stats load in parallel (they used to wait on each other). Private cache with a
+// 5-minute stale; follow/unfollow revalidates this path.
+async function loadPublicProfile(userId: string) {
+  "use cache: private";
+  cacheLife("minutes");
+  const currentUserId = await getAuthenticatedUserId();
+  const isOwnProfile = Boolean(currentUserId) && currentUserId === userId;
+  const [profile, gamification] = await Promise.all([
+    getPublicProfile(userId).catch(() => null),
+    getUserGamificationOverview(userId, isOwnProfile),
+  ]);
+  return { profile, currentUserId, gamification };
+}
+
 async function ProfileContent({ paramsPromise }: { paramsPromise: Promise<{ userId: string }> }) {
   const { userId } = await paramsPromise;
-
-  const [profile, currentUserId] = await Promise.all([
-    getPublicProfile(userId).catch(() => null),
-    getAuthenticatedUserId(),
-  ]);
+  const { profile, currentUserId, gamification } = await loadPublicProfile(userId);
 
   if (!profile) {
     notFound();
   }
-
-  const isOwnProfile = Boolean(currentUserId) && currentUserId === userId;
-  const gamification = await getUserGamificationOverview(userId, isOwnProfile);
 
   return (
     <PublicProfileView

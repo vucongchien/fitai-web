@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,9 +8,13 @@ import { getProfileData } from "@/features/profile/server/get-profile-data";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Settings | FITAI" };
+export const prefetch = "partial";
 
-async function SettingsContent() {
-  const [profileData, notificationSettings] = await Promise.all([
+// Private per-session cache with a 5-minute stale; profile and notification saves revalidate /settings.
+async function loadSettingsData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return Promise.all([
     getProfileData(),
     getNotificationSettingsAction().catch((error) => {
       unstable_rethrow(error);
@@ -17,6 +22,10 @@ async function SettingsContent() {
       return null;
     }),
   ]);
+}
+
+async function SettingsContent() {
+  const [profileData, notificationSettings] = await loadSettingsData();
   return (
     <ProfileSettingsView profile={profileData} initialNotificationSettings={notificationSettings} />
   );

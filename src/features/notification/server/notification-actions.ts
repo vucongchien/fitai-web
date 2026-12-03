@@ -1,6 +1,7 @@
 "use server";
 
 import { createClient } from "@connectrpc/connect";
+import { revalidatePath } from "next/cache";
 
 import type { GetNotificationSettingsResponse } from "@/shared/api/gen/contracts/generic/notification/v1/message/notification_messages_pb";
 import { NotificationService } from "@/shared/api/gen/contracts/generic/notification/v1/service/notification_service_pb";
@@ -139,6 +140,14 @@ export async function updateNotificationSettingsAction(
       quietHoursStart: input.quietHoursStart,
       quietHoursEnd: input.quietHoursEnd,
     });
+
+    if (response.success) {
+      try {
+        revalidatePath("/settings");
+      } catch {
+        // Outside a request context (unit tests): nothing to revalidate.
+      }
+    }
 
     return {
       success: response.success,
