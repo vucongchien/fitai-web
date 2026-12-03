@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getNotificationSettingsAction } from "@/features/notification/server/notification-actions";
 import { ProfileSettingsView } from "@/features/profile/components/profile-settings-view";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
+import { isBrand } from "@/shared/auth/session";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Settings | FITAI" };
@@ -25,9 +26,16 @@ async function loadSettingsData() {
 }
 
 async function SettingsContent() {
-  const [profileData, notificationSettings] = await loadSettingsData();
+  const [[profileData, notificationSettings], isBrandAccount] = await Promise.all([
+    loadSettingsData(),
+    isBrand(),
+  ]);
   return (
-    <ProfileSettingsView profile={profileData} initialNotificationSettings={notificationSettings} />
+    <ProfileSettingsView
+      initialNotificationSettings={notificationSettings}
+      isBrandAccount={isBrandAccount}
+      profile={profileData}
+    />
   );
 }
 

@@ -19,6 +19,7 @@ import { SettingsRow } from "./settings-row";
 interface ProfileSettingsViewProps {
   profile: ProfileViewModel;
   initialNotificationSettings?: NotificationSettings | null;
+  isBrandAccount?: boolean;
   onSaveProfile?: (updated: Partial<ProfileViewModel>) => void;
 }
 
@@ -34,6 +35,7 @@ export function bodySummary(weightKg: number, heightCm: number, bmi: number): st
 export function ProfileSettingsView({
   profile: initialProfile,
   initialNotificationSettings = null,
+  isBrandAccount = false,
   onSaveProfile,
 }: ProfileSettingsViewProps) {
   const [profile, setProfile] = useState<ProfileViewModel>(initialProfile);
@@ -173,6 +175,19 @@ export function ProfileSettingsView({
               value="Choose or upgrade your plan"
               href="/pricing"
             />
+            {isBrandAccount ? (
+              <SettingsRow
+                label="Brand Dashboard"
+                value="Manage your sponsored posts"
+                href="/partner/dashboard"
+              />
+            ) : (
+              <SettingsRow
+                label="Become a Brand Partner"
+                value="Apply to promote your brand on FITAI"
+                href="/partner#register"
+              />
+            )}
           </div>
         </section>
 
