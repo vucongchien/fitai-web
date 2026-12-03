@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import type { BadgeItemVM } from "@/features/gamification/model/gamification.types";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
@@ -30,12 +31,63 @@ describe("Gamification Views", () => {
   });
 
   describe("ProfileBadgesView", () => {
+    const streak = {
+      badgeCode: "STREAK_7",
+      name: "7-Day Warrior",
+      category: "STREAK",
+      description: "Maintain a 7-day discipline streak",
+      iconUrl: "",
+      isUnlocked: false,
+      progressCurrent: 1,
+      progressTarget: 7,
+    } satisfies BadgeItemVM;
+    const workout = {
+      badgeCode: "FIRST_WORKOUT",
+      name: "First Workout",
+      category: "WORKOUT",
+      description: "Complete your very first gym workout",
+      iconUrl: "",
+      isUnlocked: true,
+      progressCurrent: 10,
+      progressTarget: 10,
+    } satisfies BadgeItemVM;
+    const streakFirst = [streak, workout];
+    const workoutFirst = [workout, streak];
+
     it("renders page header and empty status without unnecessary done button", () => {
       render(<ProfileBadgesView badges={[]} totalUnlocked={0} totalAvailable={0} />);
 
       expect(screen.getByText("All Achievements")).toBeDefined();
       expect(screen.queryByText("DONE")).toBeNull();
       expect(screen.getByText("No achievements yet")).toBeDefined();
+    });
+
+    it("exposes real unlock states and progress values", () => {
+      expect.hasAssertions();
+      render(<ProfileBadgesView badges={streakFirst} totalUnlocked={1} totalAvailable={2} />);
+      expect(screen.getByText("1 of 2 unlocked")).toBeDefined();
+      expect(screen.getByRole("heading", { name: "7-Day Warrior (Locked)" })).toBeDefined();
+      expect(screen.getByRole("heading", { name: "First Workout (Unlocked)" })).toBeDefined();
+      expect(screen.getByRole("progressbar", { name: "Progress for 7-Day Warrior" })).toMatchObject(
+        { value: 1, max: 7 },
+      );
+      expect(screen.getByRole("progressbar", { name: "Achievements unlocked" })).toMatchObject({
+        value: 1,
+        max: 2,
+      });
+    });
+
+    it("keeps the same badge artwork when achievements are reordered", () => {
+      expect.hasAssertions();
+      const { rerender } = render(
+        <ProfileBadgesView badges={streakFirst} totalUnlocked={1} totalAvailable={2} />,
+      );
+      expect(screen.queryByText(/^LEVEL \d+$/u)).toBeNull();
+
+      rerender(<ProfileBadgesView badges={workoutFirst} totalUnlocked={1} totalAvailable={2} />);
+      const [first, second] = screen.getAllByRole("listitem");
+      expect(first.querySelector('[data-family="workout"]')).not.toBeNull();
+      expect(second.querySelector('[data-family="streak"]')).not.toBeNull();
     });
   });
 

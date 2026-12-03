@@ -1,0 +1,176 @@
+.row[data-state="unlocked"] {
+  --achievement-progress: var(--color-recovery-strong);
+
+  background: var(--color-recovery-soft);
+}
+
+.artwork {
+  --medal-shape: circle(50%);
+  --medal-edge: #8c999a;
+  --medal-rim: #f8faf9;
+  --medal-face: #e4ebea;
+  --medal-symbol: #43595a;
+  --medal-engraving: #a9b7b5;
+
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 4.25rem;
+  block-size: 4.25rem;
+}
+
+.artwork[data-family="streak"] {
+  --medal-shape: polygon(
+    50% 0%,
+    83% 11%,
+    95% 21%,
+    94% 55%,
+    87% 72%,
+    73% 87%,
+    50% 100%,
+    27% 87%,
+    13% 72%,
+    6% 55%,
+    5% 21%,
+    17% 11%
+  );
+  --medal-edge: #a7857b;
+  --medal-rim: #fcf8f5;
+  --medal-face: #f2e7e2;
+  --medal-symbol: #794c40;
+  --medal-engraving: #c2a49a;
+}
+
+.artwork[data-family="level"] {
+  --medal-shape: polygon(28% 3%, 72% 3%, 97% 28%, 97% 72%, 72% 97%, 28% 97%, 3% 72%, 3% 28%);
+  --medal-edge: #8b92ac;
+  --medal-rim: #f8f9ff;
+  --medal-face: #e9ecf6;
+  --medal-symbol: #4a537d;
+  --medal-engraving: #a8b0c9;
+}
+
+.artwork[data-family="record"] {
+  --medal-shape: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+.row[data-state="unlocked"] .artwork {
+  --medal-edge: #155a40;
+  --medal-rim: #a1e7c0;
+  --medal-face: #206e50;
+  --medal-symbol: #f1fff5;
+  --medal-engraving: #8ed6af;
+}
+
+.medal,
+.rim,
+.face {
+  position: absolute;
+  clip-path: var(--medal-shape);
+}
+
+.medal {
+  inset: 0.25rem;
+  background: var(--medal-edge);
+}
+
+.rim {
+  inset: 0.125rem;
+  background: var(--medal-rim);
+}
+
+.face {
+  inset: 0.375rem;
+  display: grid;
+  place-items: center;
+  background: var(--medal-face);
+  color: var(--medal-symbol);
+}
+
+.face::before,
+.face::after {
+  position: absolute;
+  inset-block-start: calc(50% - 1px);
+  inline-size: 0.25rem;
+  block-size: 2px;
+  background: var(--medal-engraving);
+  content: "";
+}
+
+.face::before {
+  inset-inline-start: 0.25rem;
+}
+
+.face::after {
+  inset-inline-end: 0.25rem;
+}
+
+.stateMark {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  display: grid;
+  place-items: center;
+  inline-size: 1.375rem;
+  block-size: 1.375rem;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: var(--color-surface-subtle);
+  color: var(--color-text-muted);
+}
+
+.row[data-state="unlocked"] .stateMark {
+  border-color: var(--color-recovery-soft);
+  background: var(--color-recovery-ink);
+  color: var(--ref-clear-white);
+}
+
+.progress {
+  display: block;
+  inline-size: 100%;
+  block-size: 0.3125rem;
+  overflow: hidden;
+  appearance: none;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: var(--color-surface-subtle);
+  color: var(--achievement-progress, var(--color-action));
+}
+
+.progress::-webkit-progress-bar {
+  border-radius: inherit;
+  background: transparent;
+}
+
+.progress::-webkit-progress-value {
+  border-radius: inherit;
+  background: currentColor;
+}
+
+.progress::-moz-progress-bar {
+  border-radius: inherit;
+  background: currentColor;
+}
+
+@media (forced-colors: active) {
+  .medal,
+  .progress {
+    forced-color-adjust: none;
+  }
+
+  .medal {
+    background: CanvasText;
+  }
+
+  .rim,
+  .face,
+  .progress {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .progress {
+    outline: 1px solid CanvasText;
+  }
+}
