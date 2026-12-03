@@ -9550,6 +9550,16 @@ details[open] > .meal-recipe__summary::after {
   color: var(--color-text-muted);
 }
 
+.sponsored-panel__field small.sponsored-panel__field-error {
+  font-weight: 600;
+  color: var(--color-danger);
+}
+
+.sponsored-panel__field input[aria-invalid="true"],
+.sponsored-panel__field textarea[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
 .sponsored-panel__upload {
   display: inline-flex;
   align-items: center;
