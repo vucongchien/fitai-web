@@ -5,7 +5,10 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { useState, useSyncExternalStore } from "react";
 
-import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
+import {
+  completeProfileHref,
+  missingFieldsSentence,
+} from "@/features/profile/model/missing-fields";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import {
   cancelRoadmapGenerationAction,
@@ -185,7 +188,7 @@ export function CoachStatusCard({
           </Link>
         }
       >
-        <p>Add {formatMissingFields(missingFields)} to get your training plan and daily menu.</p>
+        <p>{missingFieldsSentence(missingFields)}</p>
       </StatusNotice>
     );
   }

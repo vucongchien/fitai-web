@@ -8,7 +8,10 @@ import { useTransition } from "react";
 import { StatusNotice } from "@/features/home/ui/coach-status-card";
 import type { TodayMenuState } from "@/features/nutrition/model/today-menu-state";
 import { generateTodayMenuAction } from "@/features/nutrition/server/nutrition-actions";
-import { completeProfileHref, formatMissingFields } from "@/features/profile/model/missing-fields";
+import {
+  completeProfileHref,
+  missingFieldsSentence,
+} from "@/features/profile/model/missing-fields";
 import { toast } from "@/shared/ui/toast";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -43,7 +46,7 @@ export function TodayMenuStatus({
           </Link>
         }
       >
-        <p>Add {formatMissingFields(missingFields)} to get your training plan and daily menu.</p>
+        <p>{missingFieldsSentence(missingFields)}</p>
       </StatusNotice>
     );
   }
