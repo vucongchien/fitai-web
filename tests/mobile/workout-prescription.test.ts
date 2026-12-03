@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 
 import {
   containsSet,
+  measuredIn,
   prescribedExercises,
   workoutProgress,
 } from "../../apps/mobile/src/workout/prescription";
@@ -41,4 +42,22 @@ it("allocates separate sets to repeated exercises and fills gaps before recommen
     set("squat", 4),
   ]);
   expect(after.find((block) => block.next !== undefined)?.exercise.exerciseId).toBe("plank");
+});
+
+it("reads a set's unit from the plan line that owns it", () => {
+  const plan = create(WorkoutPrescriptionSchema, {
+    warmUps: [{ exerciseId: "plank", targetSets: 1, durationSeconds: 30 }],
+    mainExercises: [
+      { exerciseId: "plank", targetSets: 2, targetReps: 12 },
+      { exerciseId: "squat", targetSets: 1, targetReps: 10 },
+    ],
+  });
+  const set = (exerciseId: string, setNumber: number) =>
+    create(WorkoutSetDetailSchema, { exerciseId, setNumber });
+  const progress = workoutProgress(prescribedExercises(plan), []);
+  expect(measuredIn(progress, set("plank", 1))).toBe("seconds");
+  expect(measuredIn(progress, set("plank", 2))).toBe("reps");
+  expect(measuredIn(progress, set("plank", 4))).toBe("reps");
+  expect(measuredIn(progress, set("squat", 1))).toBe("reps");
+  expect(measuredIn(progress, set("unknown", 1))).toBe("reps");
 });

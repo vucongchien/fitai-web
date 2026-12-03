@@ -11,7 +11,12 @@ import { cameraCheckpoints } from "../../workout/camera-checkpoints";
 import { workoutDrafts } from "../../workout/drafts";
 import { ManualSession, resolveSet } from "../../workout/manual-session";
 import { PainReport } from "../../workout/pain-report";
-import { containsSet, prescribedExercises, workoutProgress } from "../../workout/prescription";
+import {
+  containsSet,
+  measuredIn,
+  prescribedExercises,
+  workoutProgress,
+} from "../../workout/prescription";
 import { RestTimer } from "../../workout/rest-timer";
 import { finishWorkout, type EndWorkout } from "../../workout/session-lifecycle";
 import { SetEditor } from "../../workout/set-editor";
@@ -249,11 +254,8 @@ function Session({
                       : "The last set has not been confirmed. Your values are kept; they will not be sent again automatically."}
                   </ErrorMessage>
                   <Body>
-                    Draft: set {data.draft!.request.setNumber},{" "}
-                    {data.draft!.request.targetDurationSeconds > 0
-                      ? `${data.draft!.request.actualDurationSeconds} seconds`
-                      : `${data.draft!.request.actualReps} reps`}
-                    , {data.draft!.request.weight} kg.
+                    Draft: set {data.draft!.request.setNumber}, {data.draft!.request.actualReps}{" "}
+                    {measuredIn(progress, data.draft!.request)}, {data.draft!.request.weight} kg.
                   </Body>
                   <Action
                     title="Check server for this set"
@@ -557,10 +559,8 @@ function Session({
                   .exerciseName || "Exercise"}
               </Text>
               <Body>
-                {set.targetDurationSeconds > 0
-                  ? `${set.actualDurationSeconds} seconds`
-                  : `${set.actualReps} reps`}{" "}
-                · {set.weight} kg · {set.rpe > 0 ? `RPE ${set.rpe}` : "Unrated"}
+                {set.actualReps} {measuredIn(progress, set)} · {set.weight} kg ·{" "}
+                {set.rpe > 0 ? `RPE ${set.rpe}` : "Unrated"}
               </Body>
               {data.detail.status === "IN_PROGRESS" &&
               !data.draft &&

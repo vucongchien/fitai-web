@@ -40,8 +40,7 @@ function trackedRequest(current: Tracker, timed: boolean) {
     throw new Error("Complete a valid movement before saving this result.");
   return create(LogWorkoutSetRequestSchema, {
     ...current.base,
-    actualReps: timed ? 0 : telemetry.countedReps,
-    actualDurationSeconds: timed ? telemetry.countedReps : 0,
+    actualReps: telemetry.countedReps,
     cameraAngle: current.referee.getRule().recommendedCameraAngle || "side",
     formScore: telemetry.formScore,
     reps: timed ? [] : telemetry.reps.map((rep) => create(RepLogSchema, rep)),
@@ -104,7 +103,7 @@ export function TrackedSet({
             if (controller.signal.aborted || accountSignal.aborted) return;
             onModeChange(Boolean(stored || tracker.current));
             if (stored) {
-              setSavedValue(stored.request.actualReps || stored.request.actualDurationSeconds);
+              setSavedValue(stored.request.actualReps);
               onRestore(stored.request);
             }
           })
@@ -174,11 +173,7 @@ export function TrackedSet({
             }
           : stored;
       const referee = new EdgeRefereeSession(rule, rule.recommendedCameraAngle);
-      if (saved) {
-        referee.restoreCheckpoint(saved.tracker);
-        if (saved.request.targetDurationSeconds > 0 !== timed)
-          throw new Error("The saved measurement does not match this workout.");
-      }
+      if (saved) referee.restoreCheckpoint(saved.tracker);
       tracker.current = {
         referee,
         gate: new FrameGate(),

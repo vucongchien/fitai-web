@@ -52,6 +52,15 @@ export function workoutProgress(blocks: ExerciseBlock[], sets: WorkoutSetDetail[
   });
 }
 
+/** A timed plan line stores its seconds in the set's repetition fields. */
+export function measuredIn(
+  blocks: { exercise: PrescribedExercise; first: number; last: number; extra?: number }[],
+  set: { exerciseId: string; setNumber: number },
+): "seconds" | "reps" {
+  const owner = blocks.find((block) => containsSet(block, set));
+  return owner && owner.exercise.durationSeconds > 0 ? "seconds" : "reps";
+}
+
 export function containsSet(
   block: { exercise: PrescribedExercise; first: number; last: number; extra?: number },
   set: { exerciseId: string; setNumber: number },

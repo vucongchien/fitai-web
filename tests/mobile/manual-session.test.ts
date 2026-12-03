@@ -279,15 +279,9 @@ describe("manual mobile workout", () => {
 });
 
 describe("timed manual sets", () => {
-  it("uses the distinct timed RPC and requires matching seconds in read-back", async () => {
-    const { request, api, draftStore, account } = setup();
-    const timed = manualSet({
-      ...request,
-      targetReps: 0,
-      actualReps: 0,
-      targetDurationSeconds: 30,
-      actualDurationSeconds: 26,
-    });
+  it("records seconds in the repetition fields through the regular RPC", async () => {
+    const { request, api, controller } = setup();
+    const timed = manualSet({ ...request, targetReps: 30, actualReps: 26, weight: 0 });
     api.getWorkoutSessionDetail
       .mockResolvedValueOnce(
         create(GetWorkoutSessionDetailResponseSchema, {
@@ -304,44 +298,11 @@ describe("timed manual sets", () => {
           sets: [{ ...timed, version: 1n }],
         }),
       );
-    const logTimedWorkoutSetVersioned = vi.fn(async () =>
-      create(LogWorkoutSetVersionedResponseSchema, { version: 1n }),
-    );
-    const controller = new ManualSession({
-      userId: "athlete-1",
-      sessionId: request.sessionId,
-      api: { ...api, logTimedWorkoutSetVersioned },
-      drafts: draftStore,
-      signal: account.signal,
-    });
     expect(await controller.save(timed)).toBe("confirmed");
-    expect(logTimedWorkoutSetVersioned).toHaveBeenCalledOnce();
-    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
-    expect(
-      resolveSet(
-        { request: timed, expectedVersion: 0n, state: "uncertain" },
-        create(GetWorkoutSessionDetailResponseSchema, {
-          sessionId: request.sessionId,
-          sets: [{ ...timed, actualDurationSeconds: 25, version: 1n }],
-        }),
-      ),
-    ).toBe("conflict");
-  });
-  it("keeps the draft on old servers and rejects mixed or invalid units", async () => {
-    const { request, controller, state, api } = setup();
-    const timed = manualSet({
-      ...request,
-      targetReps: 0,
-      actualReps: 0,
-      targetDurationSeconds: 30,
-      actualDurationSeconds: 26,
-    });
-    await expect(controller.save(timed)).rejects.toThrow("server needs an update");
-    expect(state.draft?.state).toBe("draft");
-    expect(api.logWorkoutSetVersioned).not.toHaveBeenCalled();
-    expect(() => manualSet({ ...timed, actualReps: 26 })).toThrow();
-    expect(() => manualSet({ ...timed, actualDurationSeconds: 0 })).toThrow();
-    expect(() => manualSet({ ...timed, actualDurationSeconds: 14401 })).toThrow();
+    expect(api.logWorkoutSetVersioned).toHaveBeenCalledWith(
+      expect.objectContaining({ set: expect.objectContaining({ targetReps: 30, actualReps: 26 }) }),
+      expect.anything(),
+    );
   });
 });
 

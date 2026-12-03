@@ -33,19 +33,17 @@ export function SetEditor({
   onSave: (request: ReturnType<typeof manualSet>) => Promise<void>;
   onKeep: (request: ReturnType<typeof manualSet>) => Promise<void>;
 }) {
-  const targetDuration =
-    draft?.request.targetDurationSeconds ??
-    saved?.targetDurationSeconds ??
-    exercise.durationSeconds;
-  const timed = targetDuration > 0;
+  // The plan line gives the unit; a timed set keeps its seconds in the repetition fields.
+  const timed = exercise.durationSeconds > 0;
+  const target =
+    draft?.request.targetReps ??
+    saved?.targetReps ??
+    (timed ? exercise.durationSeconds : exercise.targetReps);
   const cameraDraft = draft?.request.formScore !== undefined;
-  const [seconds, setSeconds] = useState(
-    String(draft?.request.actualDurationSeconds ?? saved?.actualDurationSeconds ?? 0),
-  );
   const [timing, setTiming] = useState(false);
   const [cameraMode, setCameraMode] = useState(false);
-  const [reps, setReps] = useState(
-    String(draft?.request.actualReps ?? saved?.actualReps ?? exercise.targetReps),
+  const [result, setResult] = useState(
+    String(draft?.request.actualReps ?? saved?.actualReps ?? (timed ? 0 : exercise.targetReps)),
   );
   const [weight, setWeight] = useState(
     String(draft?.request.weight ?? saved?.weight ?? exercise.targetWeight),
@@ -56,22 +54,17 @@ export function SetEditor({
   const restoreCamera = useCallback((request: ReturnType<typeof manualSet>) => {
     setWeight(String(request.weight));
     setRpe(String(request.rpe));
-    setReps(String(request.actualReps));
-    setSeconds(String(request.actualDurationSeconds));
+    setResult(String(request.actualReps));
   }, []);
 
-  function buildRequest(actual = Number(timed ? seconds : reps)) {
+  function buildRequest(actual = Number(result)) {
     if (!weight.trim() || !rpe.trim()) throw new Error("Enter weight and effort first.");
     const request = manualSet({
       sessionId,
       exerciseId: exercise.exerciseId,
       setNumber,
-      targetReps: timed
-        ? 0
-        : (draft?.request.targetReps ?? saved?.targetReps ?? exercise.targetReps),
-      actualReps: timed ? 0 : actual,
-      targetDurationSeconds: timed ? targetDuration : 0,
-      actualDurationSeconds: timed ? actual : 0,
+      targetReps: target,
+      actualReps: actual,
       weight: Number(weight.replace(",", ".")),
       rpe: Number(rpe.replace(",", ".")),
     });
@@ -87,7 +80,7 @@ export function SetEditor({
   async function submit(action: typeof onSave) {
     setError("");
     try {
-      if (!(timed ? seconds : reps).trim() || !weight.trim() || !rpe.trim())
+      if (!result.trim() || !weight.trim() || !rpe.trim())
         throw new Error("Enter your result, weight and effort first.");
       await action(buildRequest());
     } catch (failure) {
@@ -106,8 +99,7 @@ export function SetEditor({
         {exercise.exerciseName || "Exercise"} · Set {setNumber}
       </Text>
       <Body>
-        Target: {exercise.targetSets} sets ×{" "}
-        {timed ? `${targetDuration} seconds` : `${exercise.targetReps} reps`} ·{" "}
+        Target: {exercise.targetSets} sets × {target} {timed ? "seconds" : "reps"} ·{" "}
         {exercise.targetWeight} kg
       </Body>
       {cameraDraft ? (
@@ -119,9 +111,9 @@ export function SetEditor({
       {exercise.notes ? <Body>{exercise.notes}</Body> : null}
       {timed ? (
         <TimedSetField
-          value={seconds}
-          targetSeconds={targetDuration}
-          onChange={setSeconds}
+          value={result}
+          targetSeconds={target}
+          onChange={setResult}
           onRunning={setTiming}
           disabled={disabled || cameraDraft || cameraMode}
         />
@@ -129,8 +121,8 @@ export function SetEditor({
         <Field
           label="Actual repetitions"
           keyboardType="number-pad"
-          value={reps}
-          onChangeText={setReps}
+          value={result}
+          onChangeText={setResult}
           editable={!disabled && !cameraDraft && !cameraMode}
         />
       )}

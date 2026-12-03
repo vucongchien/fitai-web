@@ -7,7 +7,7 @@ import { Text, View } from "react-native";
 import { useAccountWrite } from "../../api/use-account-write";
 import { useAuth, useClients } from "../../auth/provider";
 import { Action, Body, ErrorMessage, Loading, Screen, styles } from "../../ui/primitives";
-import { prescribedExercises } from "../../workout/prescription";
+import { measuredIn, prescribedExercises, workoutProgress } from "../../workout/prescription";
 import {
   previousWorkouts,
   recordsFromWorkout,
@@ -46,6 +46,7 @@ export default function SummaryScreen() {
       return prescribedExercises(value.prescription);
     },
   });
+  const blocks = workoutProgress(plan.data ?? [], detail?.sets ?? []);
   const names = new Map(
     plan.data?.map(({ exercise }) => [exercise.exerciseId, exercise.exerciseName]),
   );
@@ -193,10 +194,7 @@ export default function SummaryScreen() {
                   {set.setNumber}
                 </Text>
                 <Body>
-                  {set.targetDurationSeconds > 0
-                    ? `${set.actualDurationSeconds} / ${set.targetDurationSeconds} seconds`
-                    : `${set.actualReps} / ${set.targetReps} reps`}{" "}
-                  · {set.weight} kg
+                  {set.actualReps} / {set.targetReps} {measuredIn(blocks, set)} · {set.weight} kg
                 </Body>
                 {set.formScore !== undefined ? (
                   <Body>Form score {Math.round(set.formScore)}/100</Body>
