@@ -254,6 +254,39 @@ export function resolveParticipants(
   return { me, opponent };
 }
 
+export type MatchOutcome = "cancelled" | "draw" | "win" | "loss" | "forfeited" | "completed";
+
+/** How a finished match ended for the athlete; "completed" means no result was recorded. */
+export function resolveMatchOutcome(match: SoloMatchSummary, currentUserId: string): MatchOutcome {
+  const { me, opponent } = resolveParticipants(match, currentUserId);
+  if (match.status === "CANCELLED") {
+    return "cancelled";
+  }
+  if (match.isDraw || me?.result === "DRAW") {
+    return "draw";
+  }
+  if (
+    me?.result === "WIN" ||
+    (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId === me?.userId)
+  ) {
+    return "win";
+  }
+  if (me?.result === "FORFEITED") {
+    return "forfeited";
+  }
+  if (
+    me?.result === "LOSE" ||
+    opponent?.result === "WIN" ||
+    (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId !== me?.userId)
+  ) {
+    return "loss";
+  }
+  if (match.status === "FORFEITED") {
+    return "forfeited";
+  }
+  return "completed";
+}
+
 export function formatChallengeScore(value: number, challengeType: SoloChallengeType): string {
   const rounded = Math.max(0, Math.round(value));
   if (challengeType === "DURATION") {

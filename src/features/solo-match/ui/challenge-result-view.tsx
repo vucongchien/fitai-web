@@ -16,6 +16,7 @@ import Link from "next/link";
 import {
   computeRelativeLaneProgress,
   formatChallengeScore,
+  resolveMatchOutcome,
   resolveParticipants,
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
@@ -35,10 +36,11 @@ interface OutcomePresentation {
 }
 
 function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomePresentation {
-  const { me, opponent } = resolveParticipants(match, currentUserId);
+  const { opponent } = resolveParticipants(match, currentUserId);
   const opponentName = opponent?.displayName || "Rival";
+  const result = resolveMatchOutcome(match, currentUserId);
 
-  if (match.status === "CANCELLED") {
+  if (result === "cancelled") {
     return {
       badgeLabel: "Match Cancelled",
       badgeTone: "warning",
@@ -48,7 +50,7 @@ function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomeP
     };
   }
 
-  if (match.isDraw || me?.result === "DRAW") {
+  if (result === "draw") {
     return {
       badgeLabel: "Draw",
       badgeTone: "neutral",
@@ -58,11 +60,7 @@ function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomeP
     };
   }
 
-  const isWin =
-    me?.result === "WIN" ||
-    (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId === me?.userId);
-
-  if (isWin) {
+  if (result === "win") {
     const oppForfeited = opponent?.result === "FORFEITED" || match.status === "FORFEITED";
     return {
       badgeLabel: "Victory",
@@ -75,7 +73,17 @@ function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomeP
     };
   }
 
-  if (me?.result === "FORFEITED" || match.status === "FORFEITED") {
+  if (result === "loss") {
+    return {
+      badgeLabel: "Defeat",
+      badgeTone: "neutral",
+      headline: "Defeat",
+      isVictory: false,
+      subheadline: `${opponentName} took the win this round. Keep training full ROM and run it back!`,
+    };
+  }
+
+  if (result === "forfeited") {
     return {
       badgeLabel: "Forfeited",
       badgeTone: "neutral",
@@ -90,7 +98,7 @@ function deriveOutcome(match: SoloMatchSummary, currentUserId: string): OutcomeP
     badgeTone: "neutral",
     headline: "Match Complete",
     isVictory: false,
-    subheadline: `${opponentName} took the win this round. Keep training full ROM and run it back!`,
+    subheadline: "The match ended without a recorded winner.",
   };
 }
 

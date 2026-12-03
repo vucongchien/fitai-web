@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import {
   formatChallengeScore,
+  type MatchOutcome,
+  resolveMatchOutcome,
   resolveParticipants,
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
@@ -15,41 +17,25 @@ interface ChallengeHistoryListProps {
   matches: SoloMatchSummary[];
 }
 
-function getOutcomeBadge(match: SoloMatchSummary, currentUserId: string) {
-  const { me } = resolveParticipants(match, currentUserId);
-  if (match.status === "CANCELLED") {
-    return {
-      className: "bg-neutral-100 text-[var(--color-text-muted)] border border-neutral-200/80",
-      label: "Cancelled",
-    };
-  }
-  if (match.isDraw || me?.result === "DRAW") {
-    return {
-      className: "bg-neutral-100 text-[var(--color-text)] border border-neutral-200",
-      label: "Draw",
-    };
-  }
-  const isWin =
-    me?.result === "WIN" ||
-    (Boolean(match.winnerId) && Boolean(me?.userId) && match.winnerId === me?.userId);
-  if (isWin) {
-    return {
-      className:
-        "bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[var(--color-border)]",
-      label: "Victory",
-    };
-  }
-  if (me?.result === "FORFEITED") {
-    return {
-      className: "bg-neutral-100 text-[var(--color-text-muted)] border border-neutral-200/80",
-      label: "Forfeited",
-    };
-  }
-  return {
-    className: "bg-neutral-100 text-[var(--color-text)] border border-neutral-200",
-    label: "Completed",
-  };
-}
+const MUTED = "bg-neutral-100 text-[var(--color-text-muted)] border border-neutral-200/80";
+const NEUTRAL = "bg-neutral-100 text-[var(--color-text)] border border-neutral-200";
+
+const OUTCOME_BADGES: Record<MatchOutcome, { className: string; label: string }> = {
+  cancelled: { className: MUTED, label: "Cancelled" },
+  draw: { className: NEUTRAL, label: "Draw" },
+  win: {
+    className:
+      "bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[var(--color-border)]",
+    label: "Victory",
+  },
+  loss: {
+    className:
+      "bg-[var(--color-danger-soft)] text-[var(--color-danger)] border border-[var(--color-border)]",
+    label: "Defeat",
+  },
+  forfeited: { className: MUTED, label: "Forfeited" },
+  completed: { className: NEUTRAL, label: "Completed" },
+};
 
 export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistoryListProps) {
   if (matches.length === 0) {
@@ -70,7 +56,7 @@ export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistor
     <div className="space-y-2">
       {matches.map((match) => {
         const { me, opponent } = resolveParticipants(match, currentUserId);
-        const badge = getOutcomeBadge(match, currentUserId);
+        const badge = OUTCOME_BADGES[resolveMatchOutcome(match, currentUserId)];
         const myScoreText = formatChallengeScore(me?.scoreValue ?? 0, match.challengeType);
         const oppScoreText = formatChallengeScore(opponent?.scoreValue ?? 0, match.challengeType);
         const dateLabel = match.endedAtIso || match.startedAtIso;
