@@ -149,7 +149,7 @@ export function TimeSelectPill({
         onClick={() => setOpen((prev) => !prev)}
         className={`flex h-10 w-full items-center justify-between gap-2 rounded-xl !border !border-solid px-3 transition-colors cursor-pointer disabled:opacity-50 ${
           open
-            ? "!border-sky-500 bg-white"
+            ? "!border-[var(--color-action)] bg-white"
             : "!border-neutral-200 bg-neutral-50/70 hover:bg-neutral-100/70"
         }`}
       >
@@ -165,7 +165,7 @@ export function TimeSelectPill({
           <ChevronDown
             aria-hidden="true"
             className={`h-3.5 w-3.5 text-neutral-400 transition-transform duration-150 ${
-              open ? "rotate-180 text-sky-500" : ""
+              open ? "rotate-180 text-[var(--color-action)]" : ""
             }`}
           />
         </span>
@@ -237,7 +237,7 @@ export function TimeSelectPill({
                   }
                   setOpen(false);
                 }}
-                className="rounded-lg bg-sky-500 px-3 py-1 text-[12px] font-bold text-white hover:bg-sky-600 cursor-pointer"
+                className="rounded-lg bg-[var(--color-action)] px-3 py-1 text-[12px] font-bold text-white hover:bg-[var(--color-action-hover)] cursor-pointer"
               >
                 Done
               </button>

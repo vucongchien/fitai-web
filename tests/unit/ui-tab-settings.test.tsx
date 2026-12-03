@@ -16,7 +16,7 @@ describe("Shared UI - TabButton", () => {
     const button = screen.getByRole("tab", { name: "OVERVIEW" });
     expect(button).toBeInTheDocument();
     expect(button).toHaveAttribute("aria-selected", "true");
-    expect(button.className).toContain("text-sky-500");
+    expect(button.className).toContain("text-[var(--color-action)]");
 
     fireEvent.click(button);
     expect(handleClick).toHaveBeenCalledTimes(1);

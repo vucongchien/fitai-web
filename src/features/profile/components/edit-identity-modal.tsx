@@ -170,7 +170,7 @@ export function EditIdentityModal({
       <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl">
         <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
           <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-sky-500" />
+            <User className="h-4 w-4 text-[var(--color-action)]" />
             <h3 id="edit-identity-title" className="text-[16px] font-bold text-neutral-900">
               Name &amp; Avatar
             </h3>
@@ -204,7 +204,7 @@ export function EditIdentityModal({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isBusy}
                 aria-label="Change avatar photo"
-                className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-neutral-100 transition-colors hover:border-sky-400 cursor-pointer disabled:opacity-60"
+                className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-neutral-100 transition-colors hover:border-[var(--color-action)] cursor-pointer disabled:opacity-60"
               >
                 {displayAvatarUrl ? (
                   <Image
@@ -227,7 +227,7 @@ export function EditIdentityModal({
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isBusy}
                 aria-label="Upload new photo"
-                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-sky-500 text-white shadow-xs hover:bg-sky-600 cursor-pointer disabled:opacity-60"
+                className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[var(--color-action)] text-white shadow-xs hover:bg-[var(--color-action-hover)] cursor-pointer disabled:opacity-60"
               >
                 <Camera className="h-3.5 w-3.5" />
               </button>
@@ -238,7 +238,7 @@ export function EditIdentityModal({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isBusy}
-                className="text-[13px] font-semibold text-sky-600 hover:text-sky-700 cursor-pointer disabled:opacity-50"
+                className="text-[13px] font-semibold text-[var(--color-action)] hover:text-[var(--color-action-hover)] cursor-pointer disabled:opacity-50"
               >
                 Choose Photo
               </button>
@@ -283,7 +283,7 @@ export function EditIdentityModal({
               disabled={isBusy}
               maxLength={100}
               placeholder="Enter your display name"
-              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-3 py-2.5 text-[14px] text-neutral-900 outline-none focus:border-sky-500 focus:bg-white disabled:opacity-60"
+              className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-3 py-2.5 text-[14px] text-neutral-900 outline-none focus:border-[var(--color-action)] focus:bg-white disabled:opacity-60"
             />
           </div>
 
@@ -299,7 +299,7 @@ export function EditIdentityModal({
             <button
               type="submit"
               disabled={!canSubmit}
-              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 text-[13px] font-bold text-white hover:bg-sky-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-5 text-[13px] font-bold text-white hover:bg-[var(--color-action-hover)] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             >
               {isBusy && <Loader2 className="h-4 w-4 animate-spin" />}
               {submitLabel}

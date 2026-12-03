@@ -170,7 +170,7 @@ function SelectableTile({
       className={cn(
         "w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-left transition-colors cursor-pointer border",
         selected
-          ? "border-sky-500 bg-sky-50/70"
+          ? "border-[var(--color-action)] bg-[var(--color-action-soft)]"
           : "border-neutral-200 bg-neutral-50/50 hover:bg-neutral-100/80",
       )}
     >
@@ -178,7 +178,7 @@ function SelectableTile({
         <div
           className={cn(
             "text-sm font-semibold transition-colors",
-            selected ? "text-sky-700" : "text-neutral-900",
+            selected ? "text-[var(--color-action)]" : "text-neutral-900",
           )}
         >
           {label}
@@ -189,7 +189,7 @@ function SelectableTile({
         className={cn(
           "flex h-5 w-5 shrink-0 items-center justify-center rounded-full transition-colors ml-3 border",
           selected
-            ? "border-sky-500 bg-sky-500 text-white"
+            ? "border-[var(--color-action)] bg-[var(--color-action)] text-white"
             : "border-neutral-300 bg-white text-transparent",
         )}
       >
@@ -696,7 +696,7 @@ function PersonalInfoForm({
                     className={cn(
                       "h-11 px-2 rounded-xl text-xs font-semibold text-center transition-colors cursor-pointer border",
                       isSelected
-                        ? "border-sky-500 bg-sky-50 text-sky-700"
+                        ? "border-[var(--color-action)] bg-[var(--color-action-soft)] text-[var(--color-action)]"
                         : "border-neutral-200 bg-neutral-50/70 text-neutral-700 hover:bg-neutral-100",
                     )}
                   >

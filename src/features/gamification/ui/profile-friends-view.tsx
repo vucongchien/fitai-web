@@ -58,7 +58,7 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search friends by name..."
-            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 bg-white text-[14px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-sky-500 transition-all"
+            className="w-full h-11 pl-10 pr-4 rounded-xl border border-neutral-200 bg-white text-[14px] text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-[var(--color-action)]/20 focus:border-[var(--color-action)] transition-all"
           />
         </div>
 
@@ -96,7 +96,7 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
               </p>
               <Link
                 href="/community"
-                className="inline-flex mt-4 h-9 px-4 items-center justify-center rounded-xl bg-sky-500 text-white text-xs font-bold hover:bg-sky-600 transition-colors shadow-xs"
+                className="inline-flex mt-4 h-9 px-4 items-center justify-center rounded-xl bg-[var(--color-action)] text-white text-xs font-bold hover:bg-[var(--color-action-hover)] transition-colors shadow-xs"
               >
                 Explore Community
               </Link>

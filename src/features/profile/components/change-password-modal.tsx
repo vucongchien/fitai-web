@@ -85,7 +85,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       <div className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-5 shadow-xl">
         <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
           <div className="flex items-center gap-2">
-            <Lock className="h-4 w-4 text-sky-500" />
+            <Lock className="h-4 w-4 text-[var(--color-action)]" />
             <h3 id="change-password-title" className="text-[16px] font-bold text-neutral-900">
               Change Password
             </h3>
@@ -119,7 +119,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               Current Password
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-sky-500 focus-within:bg-white">
+            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="old-password"
                 type={showOld ? "text" : "password"}
@@ -147,7 +147,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               New Password
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-sky-500 focus-within:bg-white">
+            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="new-password"
                 type={showNew ? "text" : "password"}
@@ -175,7 +175,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               Confirm New Password
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-sky-500 focus-within:bg-white">
+            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="confirm-password"
                 type={showConfirm ? "text" : "password"}
@@ -208,7 +208,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             <button
               type="submit"
               disabled={isSubmitting}
-              className="rounded-xl bg-sky-500 px-4 py-2 text-[14px] font-semibold text-white hover:bg-sky-600 cursor-pointer disabled:opacity-50"
+              className="rounded-xl bg-[var(--color-action)] px-4 py-2 text-[14px] font-semibold text-white hover:bg-[var(--color-action-hover)] cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? "Saving..." : "Update Password"}
             </button>
