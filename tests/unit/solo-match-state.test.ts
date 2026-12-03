@@ -12,9 +12,13 @@ import {
   formatSecondsClock,
   mapProtoMatchToSummary,
   reduceMatchmakingState,
+  resolveMatchOutcome,
   resolveParticipants,
 } from "@/features/solo-match/domain/match-state";
-import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import type {
+  SoloMatchSummary,
+  SoloParticipantResult,
+} from "@/features/solo-match/model/solo-match.types";
 import {
   ParticipantViewSchema,
   SoloMatchViewSchema,
@@ -315,5 +319,53 @@ describe(checkInDeadlineMs, () => {
   it("falls back to the server deadline without a window", () => {
     const match = makeMockMatch();
     expect(checkInDeadlineMs(match, 1_000)).toBe(Date.parse(match.readyDeadlineIso ?? ""));
+  });
+});
+
+describe(resolveMatchOutcome, () => {
+  function finished(
+    me: SoloParticipantResult,
+    opponent: SoloParticipantResult,
+    overrides: Partial<SoloMatchSummary> = {},
+  ): SoloMatchSummary {
+    const base = makeMockMatch({ status: "COMPLETED", ...overrides });
+    return {
+      ...base,
+      participants: [
+        { ...base.participants[0]!, result: me },
+        { ...base.participants[1]!, result: opponent },
+      ],
+    };
+  }
+
+  it("is a forfeit for the athlete who gave up", () => {
+    const match = finished("FORFEITED", "WIN", { status: "FORFEITED", winnerId: "usr-opp" });
+    expect(resolveMatchOutcome(match, "usr-me")).toBe("forfeited");
+  });
+
+  it("is a win for the athlete whose rival gave up", () => {
+    const match = finished("FORFEITED", "WIN", { status: "FORFEITED", winnerId: "usr-opp" });
+    expect(resolveMatchOutcome(match, "usr-opp")).toBe("win");
+  });
+
+  it("is a loss when the rival won on score", () => {
+    expect(resolveMatchOutcome(finished("LOSE", "WIN"), "usr-me")).toBe("loss");
+    expect(
+      resolveMatchOutcome(finished("PENDING", "PENDING", { winnerId: "usr-opp" }), "usr-me"),
+    ).toBe("loss");
+  });
+
+  it("is a draw before any win or loss", () => {
+    expect(resolveMatchOutcome(finished("DRAW", "DRAW", { isDraw: true }), "usr-me")).toBe("draw");
+  });
+
+  it("is cancelled whatever the participants recorded", () => {
+    expect(
+      resolveMatchOutcome(finished("PENDING", "PENDING", { status: "CANCELLED" }), "usr-me"),
+    ).toBe("cancelled");
+  });
+
+  it("is only completed when nobody has a result", () => {
+    expect(resolveMatchOutcome(finished("PENDING", "PENDING"), "usr-me")).toBe("completed");
   });
 });
