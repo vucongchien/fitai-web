@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -7,6 +8,14 @@ import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Achievements | FITAI" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+async function loadGamificationOverview(userId: string) {
+  "use cache: private";
+  cacheLife("minutes");
+  return getUserGamificationOverview(userId, true);
+}
 
 async function BadgesContent() {
   const userId = await getAuthenticatedUserId();
@@ -14,7 +23,7 @@ async function BadgesContent() {
     redirect("/login");
   }
 
-  const gamification = await getUserGamificationOverview(userId, true);
+  const gamification = await loadGamificationOverview(userId);
 
   return (
     <ProfileBadgesView

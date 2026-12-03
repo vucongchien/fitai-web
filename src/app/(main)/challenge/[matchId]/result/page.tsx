@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getSoloMatchResultData } from "@/features/solo-match/server/get-challenge-page-data";
@@ -5,10 +6,18 @@ import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-v
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Match Result — Solo Challenge | FITAI" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+async function loadMatchResult(matchId: string) {
+  "use cache: private";
+  cacheLife("minutes");
+  return getSoloMatchResultData(matchId);
+}
 
 async function ChallengeResultContent({ params }: { params: Promise<{ matchId: string }> }) {
   const { matchId } = await params;
-  const data = await getSoloMatchResultData(matchId);
+  const data = await loadMatchResult(matchId);
   return <ChallengeResultView currentUserId={data.currentUserId} match={data.match} />;
 }
 

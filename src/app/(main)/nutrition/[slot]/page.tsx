@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -17,6 +18,15 @@ const SLOT_BY_SLUG: Record<string, MealSlot> = {
   "snack-morning": "snack",
   snacks: "snack",
 };
+
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+async function loadMealDetailData(slot: MealSlot) {
+  "use cache: private";
+  cacheLife("minutes");
+  return getMealDetailData(slot);
+}
 
 export function generateStaticParams() {
   return Object.keys(SLOT_BY_SLUG).map((slot) => ({ slot }));
@@ -38,7 +48,7 @@ async function MealContent({ paramsPromise }: { paramsPromise: Promise<{ slot: s
     notFound();
   }
 
-  const data = await getMealDetailData(resolved);
+  const data = await loadMealDetailData(resolved);
   return <MealDetailView data={data} />;
 }
 
