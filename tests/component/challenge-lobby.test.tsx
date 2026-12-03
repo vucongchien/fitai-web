@@ -6,6 +6,7 @@ import {
   fetchActiveMatchClient,
   streamJoinQueue,
 } from "@/features/solo-match/api/solo-match-client";
+import { checkDuelCamera } from "@/features/solo-match/model/duel-readiness";
 import type {
   ChallengePageData,
   SoloMatchSummary,
@@ -35,6 +36,16 @@ vi.mock<typeof import("@/features/solo-match/api/solo-match-client")>(
     streamJoinQueue: vi.fn(),
   }),
 );
+
+vi.mock(import("@/features/solo-match/model/duel-readiness"), async (load) => ({
+  ...(await load()),
+  checkDuelCamera: vi.fn(),
+}));
+
+vi.mock(import("@/features/solo-match/model/preload-duel-inference"), () => ({
+  preloadDuelModel: vi.fn().mockResolvedValue(undefined),
+  preloadDuelRuntime: vi.fn().mockResolvedValue(undefined),
+}));
 
 function buildSampleMatch(overrides: Partial<SoloMatchSummary> = {}): SoloMatchSummary {
   return {
@@ -91,6 +102,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   });
 
   it("transitions to queued card when Find Match is clicked and cancels cleanly", async () => {
+    vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: true });
     vi.mocked(streamJoinQueue).mockImplementation(async (options) => {
       options.onQueued(4, "Searching for a challenger at your level...");
       await new Promise<void>((resolve) => {
@@ -120,6 +132,20 @@ describe("Solo Challenge Lobby & Result Views", () => {
       expect(screen.getByTestId("find-match-button")).toBeInTheDocument();
     });
     expect(cancelMatchQueueClient).toHaveBeenCalled();
+  });
+
+  it("keeps the player out of the queue when camera permission is denied", async () => {
+    vi.mocked(streamJoinQueue).mockClear();
+    vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: false, reason: "permission" });
+
+    render(
+      <ChallengeLobbyView data={{ activeMatch: null, currentUserId: "user-me", history: [] }} />,
+    );
+
+    fireEvent.click(screen.getByTestId("find-match-button"));
+
+    expect(await screen.findByText(/Allow camera access/)).toBeInTheDocument();
+    expect(streamJoinQueue).not.toHaveBeenCalled();
   });
 
   it("recovers an active PENDING_READY match with check-in countdown and Enter Arena link", () => {

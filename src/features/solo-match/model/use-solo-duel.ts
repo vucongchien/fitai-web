@@ -7,13 +7,20 @@ import {
   createInitialComboState,
 } from "@/features/solo-match/domain/combo-tracker";
 import type { ComboState } from "@/features/solo-match/domain/combo-tracker";
+import { checkInDeadlineMs } from "@/features/solo-match/domain/match-state";
 import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
 import { SoloRefereeClient } from "@/features/solo-match/domain/solo-referee-client";
+import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outcome";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
-import { supportsInferenceWorker } from "@/features/workout/domain/worker-motion-engine";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
+import {
+  createInferenceWorker,
+  INFERENCE_WASM_PATH,
+  supportsInferenceWorker,
+} from "@/features/workout/model/inference-worker";
 import type {
   AppLocale,
   CoachingStyle,
@@ -43,6 +50,7 @@ export interface SoloDuelLiveState {
   connectionPhase: "connecting" | "connected" | "reconnecting" | "ended" | "error";
   currentAngle: number;
   detectedErrors: string[];
+  hasStarted: boolean;
   isSettling: boolean;
   lastCoachCue: string;
   lastMilestone?: number | null;
@@ -62,7 +70,6 @@ export interface SoloDuelLiveState {
 
 const FRAME_STREAM_INTERVAL_MS = 50;
 const HEARTBEAT_INTERVAL_MS = 1000;
-const WASM_PATHS = "/ort/";
 
 function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel {
   switch (status) {
@@ -105,6 +112,7 @@ export function useSoloDuel({
   recommendedCameraAngle,
 }: UseSoloDuelOptions) {
   const camera = useCameraStream();
+  const [cameraAttempt, setCameraAttempt] = useState(0);
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
 
@@ -128,6 +136,7 @@ export function useSoloDuel({
     connectionPhase: "connecting",
     currentAngle: 0,
     detectedErrors: [],
+    hasStarted: match?.status === "IN_PROGRESS",
     isSettling: false,
     lastCoachCue: "",
     lastMilestone: null,
@@ -144,7 +153,16 @@ export function useSoloDuel({
     remainingCeilingSeconds: match?.ceilingSeconds ?? 300,
     repPhase: "idle",
   }));
-
+  const [initialCheckInDeadline] = useState(() => checkInDeadlineMs(match));
+  const checkInDeadline = liveState.hasStarted ? 0 : initialCheckInDeadline;
+  const checkInSeconds = useInviteSeconds(
+    checkInDeadline,
+    match?.readyWindowMs === undefined
+      ? (match?.checkInSeconds ?? 0)
+      : Math.ceil(match.readyWindowMs / 1000),
+  );
+  const [expiredMatchId, setExpiredMatchId] = useState<string>();
+  const checkInExpired = !liveState.hasStarted && !!match && expiredMatchId === match.matchId;
   const refereeClientRef = useRef<SoloRefereeClient | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const rafIdRef = useRef<number | null>(null);
@@ -179,11 +197,28 @@ export function useSoloDuel({
 
   // Connect Referee Stream & Camera + Pose Worker
   const subscribeSession = useCallback(() => {
-    if (!match || match.status === "COMPLETED" || match.status === "CANCELLED") {
+    if (!match || match.status === "COMPLETED" || match.status === "CANCELLED" || checkInExpired) {
+      return () => {};
+    }
+
+    if (!supportsInferenceWorker()) {
+      setLiveState((previous) => ({ ...previous, connectionPhase: "error" }));
       return () => {};
     }
 
     let cancelled = false;
+    const checkInRequest = new AbortController();
+    if (match.status === "PENDING_READY" && initialCheckInDeadline > 0) {
+      void waitForCheckInOutcome({
+        deadlineMs: initialCheckInDeadline,
+        matchId: match.matchId,
+        signal: checkInRequest.signal,
+      }).then((outcome) => {
+        if (outcome === "cancelled" || outcome === "expired") setExpiredMatchId(match.matchId);
+        if (outcome === "started") setLiveState((previous) => ({ ...previous, hasStarted: true }));
+        if (outcome === "completed") onMatchEndedRef.current?.(match.matchId);
+      });
+    }
     matchEndedHandledRef.current = false;
     isSpectatingOrDoneRef.current = false;
     prevMyValueRef.current = 0;
@@ -272,6 +307,8 @@ export function useSoloDuel({
         connectionPhase: resp.matchEnded ? "ended" : "connected",
         currentAngle: Math.round(resp.currentAngle || 0),
         detectedErrors,
+        hasStarted:
+          prev.hasStarted || mappedMyStatus === "ACTIVE" || mappedMyStatus === "SPECTATING",
         isSettling: prev.isSettling || resp.matchEnded,
         lastCoachCue: resolvedCue || prev.lastCoachCue,
         lastMilestone: comboStateRef.current.lastMilestone,
@@ -341,6 +378,11 @@ export function useSoloDuel({
     });
 
     void (async () => {
+      const started = await cameraRef.current.start("user");
+      if (!started || cancelled || !supportsInferenceWorker()) {
+        return;
+      }
+
       void client
         .connect({
           cameraAngle: recommendedCameraAngle || "side",
@@ -384,16 +426,8 @@ export function useSoloDuel({
           // Initial failure triggers SoloRefereeClient auto-reconnect via onReconnecting/onClose
         });
 
-      const started = await cameraRef.current.start("user");
-      if (!started || cancelled || !supportsInferenceWorker()) {
-        return;
-      }
-
       try {
-        const worker = new Worker(
-          new URL("@/features/workout/model/inference.worker.ts", import.meta.url),
-          { name: "fitai-solo-inference", type: "module" },
-        );
+        const worker = createInferenceWorker("fitai-solo-inference");
         workerRef.current = worker;
 
         // REAL FLOW: Use 100% backend model URLs, commented out local fallback
@@ -505,7 +539,7 @@ export function useSoloDuel({
           spec,
           style: resolveCoachingStyle(coachingStyleRef.current),
           type: "init",
-          wasmPaths: WASM_PATHS,
+          wasmPaths: INFERENCE_WASM_PATH,
         });
       } catch {
         // Worker unavailable in environment; camera and referee connection remain active
@@ -514,6 +548,7 @@ export function useSoloDuel({
 
     return () => {
       cancelled = true;
+      checkInRequest.abort();
       clearInterval(heartbeatTimer);
       if (settlementTimerRef.current) {
         clearTimeout(settlementTimerRef.current);
@@ -529,7 +564,10 @@ export function useSoloDuel({
       refereeClientRef.current = null;
     };
   }, [
+    cameraAttempt,
+    checkInExpired,
     match?.matchId,
+    initialCheckInDeadline,
     match?.status,
     match?.exerciseId,
     match?.exerciseName,
@@ -549,7 +587,8 @@ export function useSoloDuel({
   );
 
   // Second-by-second countdown interval for match ceiling timer
-  const isCeilingTicking = !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
+  const isCeilingTicking =
+    liveState.hasStarted && !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
   const subscribeCeilingTimer = useCallback(() => {
     if (!isCeilingTicking) {
       return () => {};
@@ -598,9 +637,15 @@ export function useSoloDuel({
 
   return {
     camera,
+    checkInExpired,
+    checkInSeconds,
     forfeitMatch,
     liveState,
     pose,
+    retryCamera: () => {
+      setLiveState((prev) => ({ ...prev, connectionPhase: "connecting", reconnectAttempt: 0 }));
+      setCameraAttempt((attempt) => attempt + 1);
+    },
     submitScore,
   };
 }

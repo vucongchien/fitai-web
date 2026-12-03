@@ -51,6 +51,7 @@ export class SoloRefereeClient {
   private matchEnded = false;
   private options: SoloRefereeClientOptions | null = null;
   private reconnectAttempt = 0;
+  private transportAttempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 
   get kind(): "webtransport" | "websocket" | "disconnected" {
@@ -68,20 +69,24 @@ export class SoloRefereeClient {
     this.reconnectAttempt = 0;
     this.clearReconnectTimer();
 
+    await this.openAttempt(options);
+  }
+
+  private async openAttempt(options: SoloRefereeClientOptions): Promise<void> {
+    const attempt = ++this.transportAttempt;
     try {
-      await this.openTransportAndInit(options);
-    } catch (err) {
-      const error = err instanceof Error ? err : new Error(String(err));
-      console.warn(
-        "[SoloRefereeClient] Initial connection failed, scheduling reconnect:",
-        error.message,
-      );
-      options.onError?.(error);
-      if (!this.closed && !this.matchEnded) {
-        this.handleUnexpectedDisconnect();
-      }
-      throw error;
+      await this.openTransportAndInit(options, attempt);
+    } catch (error) {
+      if (!this.isCurrentAttempt(attempt)) return;
+      const connectionError = error instanceof Error ? error : new Error(String(error));
+      options.onError?.(connectionError);
+      this.handleUnexpectedDisconnect(attempt);
+      throw connectionError;
     }
+  }
+
+  private isCurrentAttempt(attempt: number): boolean {
+    return !this.closed && this.transportAttempt === attempt;
   }
 
   private async fetchConfig(): Promise<WtServerConfig> {
@@ -129,13 +134,16 @@ export class SoloRefereeClient {
     }
   }
 
-  private async openTransportAndInit(options: SoloRefereeClientOptions): Promise<void> {
-    if (this.closed || this.matchEnded) {
+  private async openTransportAndInit(
+    options: SoloRefereeClientOptions,
+    attempt: number,
+  ): Promise<void> {
+    if (!this.isCurrentAttempt(attempt) || this.matchEnded) {
       return;
     }
 
     const config = await this.fetchConfig();
-    if (this.closed || this.matchEnded) {
+    if (!this.isCurrentAttempt(attempt) || this.matchEnded) {
       return;
     }
 
@@ -152,17 +160,13 @@ export class SoloRefereeClient {
 
     if (isWebTransportAvailable && config.soloUrl) {
       try {
-        console.info(
-          `[SoloRefereeClient] Connecting WebTransport (UDP/HTTP3) -> ${config.soloUrl}`,
-        );
-        await this.connectWebTransport(config, options);
+        await this.connectWebTransport(config, options, attempt);
+        if (!this.isCurrentAttempt(attempt)) return;
         this.transportKind = "webtransport";
         connected = true;
-      } catch (err) {
-        console.warn(
-          "[SoloRefereeClient] WebTransport (UDP/HTTP3) failed, falling back to WebSocket:",
-          err instanceof Error ? err.message : err,
-        );
+      } catch {
+        if (!this.isCurrentAttempt(attempt)) return;
+        this.cleanupActiveTransportOnly();
       }
     } else if (!isWebTransportAvailable) {
       console.info(
@@ -171,11 +175,13 @@ export class SoloRefereeClient {
     }
 
     if (!connected) {
-      await this.connectWebSocket(config, options);
+      await this.connectWebSocket(config, options, attempt);
+      if (!this.isCurrentAttempt(attempt)) return;
       this.transportKind = "websocket";
     }
 
     await this.sendConfig();
+    if (!this.isCurrentAttempt(attempt)) return;
     console.info(
       `[SoloRefereeClient] Connected via ${this.transportKind} for match=${options.matchId}`,
     );
@@ -185,6 +191,7 @@ export class SoloRefereeClient {
   private async connectWebTransport(
     config: WtServerConfig,
     options: SoloRefereeClientOptions,
+    attempt: number,
   ): Promise<void> {
     const certHashStr = config.certHashBase64 || "";
     const targetUrl = config.soloUrl || "https://localhost:8443/api/v1/execution/solo-wt";
@@ -210,28 +217,19 @@ export class SoloRefereeClient {
     Promise.resolve(transport.ready).catch(() => {});
     Promise.resolve(transport.closed).catch(() => {});
 
-    let wtTimer: ReturnType<typeof setTimeout> | null = null;
-    try {
-      const timeout = new Promise<never>((_, reject) => {
-        wtTimer = setTimeout(() => {
-          try {
-            transport.close();
-          } catch {
-            // ignore
-          }
-          reject(new Error("Solo WebTransport handshake timeout"));
-        }, 3000);
-      });
-      await Promise.race([transport.ready, timeout]);
-    } finally {
-      if (wtTimer !== null) {
-        clearTimeout(wtTimer);
-        wtTimer = null;
-      }
-    }
-
-    const bidiStream = await transport.createBidirectionalStream();
     this.transport = transport;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error("Solo WebTransport handshake timeout")), 3000);
+    });
+    const handshake = async () => {
+      await transport.ready;
+      return this.isCurrentAttempt(attempt) ? transport.createBidirectionalStream() : null;
+    };
+    const bidiStream = await Promise.race([handshake(), timeout]).finally(() =>
+      clearTimeout(timer),
+    );
+    if (!bidiStream || !this.isCurrentAttempt(attempt)) return;
     this.wtWriter = bidiStream.writable.getWriter();
 
     const reader = bidiStream.readable.getReader();
@@ -239,10 +237,9 @@ export class SoloRefereeClient {
 
     void (async () => {
       try {
-        while (!this.closed) {
+        while (this.isCurrentAttempt(attempt)) {
           const { done, value } = await reader.read();
-          if (done) {
-            console.warn("[SoloRefereeClient] WebTransport bidi stream closed by server (EOF)");
+          if (done || !this.isCurrentAttempt(attempt)) {
             break;
           }
           if (value) {
@@ -265,15 +262,11 @@ export class SoloRefereeClient {
           }
         }
       } catch (err) {
-        if (!this.closed) {
-          const error = err instanceof Error ? err : new Error(String(err));
-          console.warn("[SoloRefereeClient] WebTransport reader error:", error.message);
-          options.onError?.(error);
+        if (this.isCurrentAttempt(attempt)) {
+          options.onError?.(err instanceof Error ? err : new Error(String(err)));
         }
       } finally {
-        if (!this.closed) {
-          this.handleUnexpectedDisconnect();
-        }
+        this.handleUnexpectedDisconnect(attempt);
       }
     })();
   }
@@ -281,6 +274,7 @@ export class SoloRefereeClient {
   private async connectWebSocket(
     config: WtServerConfig,
     options: SoloRefereeClientOptions,
+    attempt: number,
   ): Promise<void> {
     const loc = typeof window !== "undefined" ? window.location : undefined;
     const wsProto = loc?.protocol === "https:" ? "wss:" : "ws:";
@@ -319,60 +313,32 @@ export class SoloRefereeClient {
     console.info(`[SoloRefereeClient] Connecting WebSocket -> ${wsUrl.origin}${wsUrl.pathname}`);
     await new Promise<void>((resolve, reject) => {
       const ws = new WebSocket(wsUrl.toString());
+      this.ws = ws;
       ws.binaryType = "arraybuffer";
-      let settled = false;
+      let opened = false;
 
       const timer = setTimeout(() => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        ws.onopen = null;
-        ws.onerror = null;
-        ws.onclose = null;
-        try {
-          ws.close();
-        } catch {
-          // ignore
-        }
-        reject(new Error(`Solo WebSocket connection timeout (${wsUrl.origin}${wsUrl.pathname})`));
+        reject(new Error("Solo WebSocket connection timeout"));
       }, 4000);
 
       ws.onopen = () => {
-        if (settled) {
-          return;
-        }
-        settled = true;
         clearTimeout(timer);
-        if (this.closed) {
+        if (!this.isCurrentAttempt(attempt)) {
           ws.close();
           resolve();
           return;
         }
-        this.ws = ws;
-        ws.onclose = (evt?: CloseEvent) => {
-          if (!this.closed) {
-            console.warn(
-              `[SoloRefereeClient] WebSocket closed (code=${evt?.code ?? "?"}, reason="${evt?.reason || ""}", wasClean=${evt?.wasClean ?? false})`,
-            );
-            this.handleUnexpectedDisconnect();
-          }
-        };
+        opened = true;
         resolve();
       };
 
-      ws.onerror = (evt) => {
-        if (settled) {
-          return;
-        }
-        settled = true;
+      ws.onerror = () => {
         clearTimeout(timer);
-        ws.onopen = null;
-        ws.onclose = null;
-        reject(new Error(`Solo WebSocket connection error: ${JSON.stringify(evt)}`));
+        if (!opened) reject(new Error("Solo WebSocket connection error"));
       };
 
       ws.onmessage = (evt) => {
+        if (!this.isCurrentAttempt(attempt)) return;
         try {
           const buf = new Uint8Array(evt.data as ArrayBuffer);
           const resp = fromBinary(StreamSoloMatchTrackingResponseSchema, buf);
@@ -383,11 +349,9 @@ export class SoloRefereeClient {
       };
 
       ws.onclose = () => {
-        if (!settled) {
-          settled = true;
-          clearTimeout(timer);
-          reject(new Error(`Solo WebSocket closed before open (${wsUrl.origin}${wsUrl.pathname})`));
-        }
+        clearTimeout(timer);
+        if (opened) this.handleUnexpectedDisconnect(attempt);
+        else reject(new Error("Solo WebSocket closed during handshake"));
       };
     });
   }
@@ -404,7 +368,9 @@ export class SoloRefereeClient {
     options.onResponse(resp);
   }
 
-  private handleUnexpectedDisconnect(): void {
+  private handleUnexpectedDisconnect(attempt: number): void {
+    if (!this.isCurrentAttempt(attempt)) return;
+    this.transportAttempt += 1;
     this.cleanupActiveTransportOnly();
     const options = this.options;
     if (!options || this.closed || this.matchEnded || this.reconnectTimer !== null) {
@@ -429,10 +395,7 @@ export class SoloRefereeClient {
       if (this.closed || this.matchEnded || !this.options) {
         return;
       }
-      this.openTransportAndInit(this.options).catch((err) => {
-        this.options?.onError?.(err instanceof Error ? err : new Error(String(err)));
-        this.handleUnexpectedDisconnect();
-      });
+      void this.openAttempt(this.options).catch(() => undefined);
     }, delay);
   }
 

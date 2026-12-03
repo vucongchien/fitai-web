@@ -1,0 +1,104 @@
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+
+import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outcome";
+import type {
+  SoloMatchStatus,
+  SoloMatchSummary,
+} from "@/features/solo-match/model/solo-match.types";
+
+const deadlineMs = Date.parse("2026-12-03T12:01:00Z");
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date("2026-12-03T12:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+function matchWith(status: SoloMatchStatus) {
+  return { matchId: "match-1", status } as SoloMatchSummary;
+}
+
+function sequence(...statuses: SoloMatchStatus[]) {
+  const calls: number[] = [];
+  const fetchMatch = vi.fn(async () => {
+    calls.push(Date.now());
+    return matchWith(statuses[Math.min(calls.length, statuses.length) - 1]);
+  });
+  return { calls, fetchMatch };
+}
+
+it("reports a cancellation found after the deadline", async () => {
+  const { calls, fetchMatch } = sequence("PENDING_READY", "PENDING_READY", "CANCELLED");
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(70_000);
+  await expect(outcome).resolves.toBe("cancelled");
+  expect(calls).toEqual([deadlineMs, deadlineMs + 1_000, deadlineMs + 3_000]);
+});
+
+it("reports a started match", async () => {
+  const { fetchMatch } = sequence("IN_PROGRESS");
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(60_000);
+  await expect(outcome).resolves.toBe("started");
+});
+
+it("expires after the grace period", async () => {
+  const { calls, fetchMatch } = sequence("PENDING_READY");
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(90_000);
+  await expect(outcome).resolves.toBe("expired");
+  const settledCalls = calls.length;
+  expect(Math.max(...calls)).toBeLessThanOrEqual(deadlineMs + 30_000);
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls).toHaveLength(settledCalls);
+});
+
+it("treats a failed fetch as still pending", async () => {
+  const fetchMatch = vi
+    .fn()
+    .mockRejectedValueOnce(new Error("offline"))
+    .mockResolvedValueOnce(matchWith("COMPLETED"));
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(62_000);
+  await expect(outcome).resolves.toBe("completed");
+});
+
+it("stops when aborted", async () => {
+  const { calls, fetchMatch } = sequence("PENDING_READY");
+  const controller = new AbortController();
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: controller.signal,
+  });
+  await vi.advanceTimersByTimeAsync(60_000);
+  controller.abort();
+  await expect(outcome).resolves.toBeNull();
+  const settledCalls = calls.length;
+  await vi.advanceTimersByTimeAsync(60_000);
+  expect(calls).toHaveLength(settledCalls);
+});

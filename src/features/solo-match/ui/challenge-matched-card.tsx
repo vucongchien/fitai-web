@@ -2,11 +2,13 @@
 
 import { ArrowRight, Clock, Dumbbell, Swords, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useCallback } from "react";
 
 import {
   CHECKIN_WINDOW_SECONDS,
   resolveParticipants,
 } from "@/features/solo-match/domain/match-state";
+import { preloadDuelModel } from "@/features/solo-match/model/preload-duel-inference";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -21,15 +23,25 @@ export function ChallengeMatchedCard({
   match,
   remainingReadySeconds,
 }: ChallengeMatchedCardProps) {
+  const preloadModelOnMount = useCallback(
+    (card: HTMLElement | null) => {
+      if (card && match.exerciseId) void preloadDuelModel(match.exerciseId).catch(() => undefined);
+    },
+    [match.exerciseId],
+  );
   const { me, opponent } = resolveParticipants(match, currentUserId);
   const isInProgress = match.status === "IN_PROGRESS";
   const progressRatio = Math.max(
     0,
-    Math.min(100, Math.round((remainingReadySeconds / CHECKIN_WINDOW_SECONDS) * 100)),
+    Math.min(
+      100,
+      Math.round((remainingReadySeconds / (match.checkInSeconds ?? CHECKIN_WINDOW_SECONDS)) * 100),
+    ),
   );
 
   return (
     <section
+      ref={preloadModelOnMount}
       aria-live="assertive"
       className="rounded-2xl border border-neutral-200/90 bg-white p-4 sm:p-6 shadow-xs"
     >
@@ -109,7 +121,7 @@ export function ChallengeMatchedCard({
         </div>
       </div>
 
-      {/* 60-Second Check-in Progress Bar */}
+      {/* Check-in progress */}
       {!isInProgress ? (
         <div className="mt-4">
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--color-surface-subtle)]">

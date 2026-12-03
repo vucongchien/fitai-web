@@ -767,4 +767,81 @@ describe(DuelArenaView, () => {
       vi.useRealTimers();
     }
   });
+
+  describe("connection notices", () => {
+    function renderArena(hasStarted: boolean, connectionPhase: "connecting" | "reconnecting" | "error") {
+      pushMock.mockClear();
+      vi.mocked(useSoloDuel).mockReturnValue({
+        camera: {
+          clearCustomVideo: vi.fn(),
+          customVideoSrc: null,
+          facingMode: "user",
+          flip: vi.fn(),
+          isCustomVideo: false,
+          loadVideoFile: vi.fn(),
+          start: vi.fn(),
+          state: "idle",
+          stop: vi.fn(),
+          videoRef: { current: null },
+        },
+        checkInExpired: false,
+        checkInSeconds: 30,
+        forfeitMatch: vi.fn(),
+        liveState: {
+          connectionPhase,
+          currentAngle: 0,
+          detectedErrors: [],
+          hasStarted,
+          isSettling: false,
+          lastCoachCue: "",
+          matchEnded: false,
+          myFormScore: 0,
+          myStatus: "ACTIVE",
+          myValue: 4,
+          opponentFormScore: 0,
+          opponentStatus: "ACTIVE",
+          opponentValue: 3,
+          personDetected: true,
+          reconnectAttempt: 1,
+          remainingCeilingSeconds: 200,
+          repPhase: "idle",
+        },
+        pose: null,
+        retryCamera: vi.fn(),
+        submitScore: vi.fn(),
+      } as unknown as ReturnType<typeof useSoloDuel>);
+      render(
+        <DuelArenaView
+          currentUserId="user-me"
+          match={buildLiveMatch()}
+          onnxPoseUrl="/models/yolo11n-pose.onnx"
+          recommendedCameraAngle="side"
+        />,
+      );
+    }
+
+    it("keeps the scoreboard during a mid-match reconnect", () => {
+      renderArena(true, "reconnecting");
+      expect(screen.getByTestId("arena-reconnecting-badge")).toBeInTheDocument();
+      expect(screen.queryByTestId("duel-check-in")).not.toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(screen.getByText("Confirm Forfeit")).toBeInTheDocument();
+      expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it("shows the connection-lost notice mid-match", () => {
+      renderArena(true, "error");
+      expect(screen.getByTestId("duel-check-in")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(screen.getByText("Confirm Forfeit")).toBeInTheDocument();
+      expect(pushMock).not.toHaveBeenCalled();
+    });
+
+    it("leaves freely while connecting before the start", () => {
+      renderArena(false, "connecting");
+      expect(screen.getByTestId("duel-check-in")).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Back" }));
+      expect(pushMock).toHaveBeenCalledWith("/challenge");
+    });
+  });
 });

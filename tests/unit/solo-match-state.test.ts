@@ -2,6 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 
 import {
+  checkInDeadlineMs,
   computeRelativeLaneProgress,
   computeRemainingReadySeconds,
   computeSoloRepProgressPercent,
@@ -174,6 +175,19 @@ describe("Solo Match Domain State & Invariants", () => {
     expect(computeRemainingReadySeconds(null, 1000, 60)).toBe(60);
   });
 
+  it("preserves the full invitation check-in window", () => {
+    const nowMs = Date.parse("2026-11-30T10:00:00Z");
+    const match = {
+      ...makeMockMatch(),
+      checkInSeconds: 180,
+      readyDeadlineIso: "2026-11-30T10:03:00Z",
+    };
+    const initial = createInitialMatchmakingState(match, nowMs);
+    expect(initial.remainingReadySeconds).toBe(180);
+    const next = reduceMatchmakingState(initial, { type: "READY_TICK", nowMs: nowMs + 1_000 });
+    expect(next.remainingReadySeconds).toBe(179);
+  });
+
   it("computes tug-of-war split with 50/50 tie and clamped [12, 88] bounds", () => {
     expect(computeTugOfWarSplit(0, 0)).toEqual({
       delta: 0,
@@ -286,5 +300,20 @@ describe("Solo Match Domain State & Invariants", () => {
     const summary = mapProtoMatchToSummary(view);
     expect(summary.participants[0]?.xp).toBe(1250);
     expect(summary.participants[1]?.xp).toBe(0);
+  });
+});
+
+describe(checkInDeadlineMs, () => {
+  it("has no check-in deadline once the match started", () => {
+    expect(checkInDeadlineMs(makeMockMatch({ status: "IN_PROGRESS" }), 1_000)).toBe(0);
+  });
+
+  it("counts the server-reported window from the local clock", () => {
+    expect(checkInDeadlineMs(makeMockMatch({ readyWindowMs: 60_000 }), 1_000)).toBe(61_000);
+  });
+
+  it("falls back to the server deadline without a window", () => {
+    const match = makeMockMatch();
+    expect(checkInDeadlineMs(match, 1_000)).toBe(Date.parse(match.readyDeadlineIso ?? ""));
   });
 });
