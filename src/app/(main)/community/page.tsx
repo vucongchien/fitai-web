@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getActivityFeed, getCurrentSocialUser } from "@/features/social/server/get-activity-feed";
@@ -7,13 +8,23 @@ import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Community — FITAI" };
+export const prefetch = "partial";
 
-async function CommunityContent() {
+// Private per-session cache with a 5-minute stale. Reactions stay current through the
+// client post cache (useCachedFeedItem); createPostAction revalidates /community.
+async function loadCommunityData() {
+  "use cache: private";
+  cacheLife("minutes");
   const currentUserId = await getAuthenticatedUserId();
   const [data, currentUser] = await Promise.all([
     getActivityFeed(),
     getCurrentSocialUser(currentUserId),
   ]);
+  return { currentUserId, data, currentUser };
+}
+
+async function CommunityContent() {
+  const { currentUserId, data, currentUser } = await loadCommunityData();
   return (
     <CommunityView
       data={data}

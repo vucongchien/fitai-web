@@ -96,6 +96,7 @@ export async function updateProfileServerAction(
 
     if (res.success) {
       safeRevalidatePath("/profile");
+      safeRevalidatePath("/settings");
       safeRevalidatePath("/home");
     }
 
@@ -125,6 +126,8 @@ export async function logBodyMetricsServerAction(metrics: {
     });
 
     safeRevalidatePath("/profile");
+
+    safeRevalidatePath("/settings");
     safeRevalidatePath("/home");
     safeRevalidatePath("/progress");
 
@@ -155,6 +158,7 @@ export async function reportInjuryServerAction(
 
     if (res.success) {
       safeRevalidatePath("/profile");
+      safeRevalidatePath("/settings");
       safeRevalidatePath("/home");
     }
 
@@ -274,6 +278,7 @@ export async function recoverInjuryServerAction(
 
     if (res.success) {
       safeRevalidatePath("/profile");
+      safeRevalidatePath("/settings");
       safeRevalidatePath("/home");
     }
 

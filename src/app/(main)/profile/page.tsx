@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -11,20 +12,26 @@ import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Profile | FITAI" };
+export const prefetch = "partial";
 
-async function ProfileSection() {
-  const userId = await getAuthenticatedUserId();
-  if (!userId) {
-    redirect("/login");
-  }
-
-  const [profileData, publicProfileRes, gamification] = await Promise.all([
-    getProfileData(),
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+async function loadOwnProfile(userId: string): Promise<{
+  profile: PublicProfileVM;
+  gamification: Awaited<ReturnType<typeof getUserGamificationOverview>>;
+}> {
+  "use cache: private";
+  cacheLife("minutes");
+  const [publicProfileRes, gamification] = await Promise.all([
     getPublicProfile(userId).catch(() => null),
     getUserGamificationOverview(userId, true),
   ]);
+  if (publicProfileRes) {
+    return { profile: publicProfileRes, gamification };
+  }
 
-  const profile: PublicProfileVM = publicProfileRes || {
+  // Fallback only: getProfileData costs 4 RPCs plus one per personal record.
+  const profileData = await getProfileData();
+  const profile: PublicProfileVM = {
     userId,
     authorName: profileData.user.name,
     authorAvatarUrl: profileData.user.avatarUrl,
@@ -41,7 +48,16 @@ async function ProfileSection() {
     feedItems: [],
     feedNextCursor: "",
   };
+  return { profile, gamification };
+}
 
+async function ProfileSection() {
+  const userId = await getAuthenticatedUserId();
+  if (!userId) {
+    redirect("/login");
+  }
+
+  const { profile, gamification } = await loadOwnProfile(userId);
   return <PublicProfileView profile={profile} currentUserId={userId} gamification={gamification} />;
 }
 
