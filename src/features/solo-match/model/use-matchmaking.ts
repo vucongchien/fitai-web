@@ -1,5 +1,6 @@
 "use client";
 
+import { Code, ConnectError } from "@connectrpc/connect";
 import { useCallback, useReducer, useRef, useSyncExternalStore } from "react";
 
 import {
@@ -27,8 +28,9 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
       if (active) {
         dispatch({ activeMatch: active, type: "HYDRATE_ACTIVE_MATCH" });
       }
+      return Boolean(active);
     } catch {
-      // Ignore background revalidation errors when offline/preview
+      return false;
     }
   }, []);
 
@@ -39,7 +41,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     void refreshActiveMatch();
   }
 
-  // Tick the 60s check-in countdown when in "matched" phase
+  // Tick the server check-in window while the match is waiting.
   const isTicking =
     state.phase === "matched" &&
     Boolean(state.activeMatch) &&
@@ -118,13 +120,12 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
       if (controller.signal.aborted) {
         return;
       }
-      const rawMessage = err instanceof Error ? err.message : String(err);
-
-      // If server reports an active match already exists, immediately recover it
-      if (rawMessage.toLowerCase().includes("active match")) {
-        await refreshActiveMatch();
+      const code = ConnectError.from(err).code;
+      if (code === Code.AlreadyExists) {
+        dispatch({ type: "OPEN_INVITE" });
         return;
       }
+      if (code === Code.FailedPrecondition && (await refreshActiveMatch())) return;
 
       dispatch({
         errorMessage: "Unable to connect to matchmaking right now. Please try again.",

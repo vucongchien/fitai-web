@@ -14,6 +14,7 @@ class FakeWebSocket {
   static OPEN = 1;
   static CLOSED = 3;
   static instances: FakeWebSocket[] = [];
+  static failNext = false;
 
   binaryType = "blob";
   readyState = FakeWebSocket.OPEN;
@@ -28,7 +29,14 @@ class FakeWebSocket {
   constructor(url: string) {
     this.url = url;
     FakeWebSocket.instances.push(this);
+    const fail = FakeWebSocket.failNext;
+    FakeWebSocket.failNext = false;
     queueMicrotask(() => {
+      if (fail) {
+        this.onerror?.({});
+        this.simulateUnexpectedDrop();
+        return;
+      }
       if (this.readyState === FakeWebSocket.OPEN) {
         this.onopen?.();
       }
@@ -61,6 +69,7 @@ describe(SoloRefereeClient, () => {
 
   beforeEach(() => {
     FakeWebSocket.instances = [];
+    FakeWebSocket.failNext = false;
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (globalThis as any).WebSocket = FakeWebSocket;
     globalThis.fetch = vi.fn().mockResolvedValue({
@@ -77,8 +86,59 @@ describe(SoloRefereeClient, () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     globalThis.WebSocket = originalWebSocket;
     globalThis.fetch = originalFetch;
+  });
+
+  it("uses one retry when the first handshake emits both error and close", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    FakeWebSocket.failNext = true;
+    const client = new SoloRefereeClient();
+    const reconnect = vi.fn();
+    const close = vi.fn();
+
+    await expect(
+      client.connect({
+        exerciseId: "ex-squat",
+        matchId: "initial-failure",
+        onClose: close,
+        onReconnecting: reconnect,
+        onResponse: vi.fn(),
+        reconnectDelaysMs: [10],
+      }),
+    ).rejects.toThrow("Solo WebSocket connection error");
+
+    await vi.advanceTimersByTimeAsync(10);
+    expect(reconnect).toHaveBeenCalledExactlyOnceWith(1);
+    expect(close).not.toHaveBeenCalled();
+    expect(FakeWebSocket.instances).toHaveLength(2);
+    expect(FakeWebSocket.instances[1]?.sentPayloads).toHaveLength(1);
+    client.close();
+  });
+
+  it("ignores late close and response callbacks from the replaced socket", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const client = new SoloRefereeClient();
+    const onResponse = vi.fn();
+    await client.connect({
+      exerciseId: "ex-squat",
+      matchId: "replace-socket",
+      onResponse,
+      reconnectDelaysMs: [10],
+    });
+    const oldSocket = FakeWebSocket.instances[0]!;
+    const close = oldSocket.onclose;
+    const message = oldSocket.onmessage;
+    oldSocket.simulateUnexpectedDrop();
+    await vi.advanceTimersByTimeAsync(10);
+
+    close?.();
+    message?.({ data: new ArrayBuffer(0) });
+
+    expect(client.isConnected).toBe(true);
+    expect(onResponse).not.toHaveBeenCalled();
+    client.close();
   });
 
   it("sends SoloTrackingConfig on connect and exchanges binary frame, submit, and abort payloads", async () => {

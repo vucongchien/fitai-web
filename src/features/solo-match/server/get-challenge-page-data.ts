@@ -139,7 +139,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     } catch {
       // Optional profile lookup; fall back to normal style
     }
-    const match = mapProtoMatchToSummary(matchRes.match);
+    const match = mapProtoMatchToSummary(matchRes.match, Date.now());
     let dialogueEngineUrl = "";
     let onnxPoseUrl = "";
     let onnxReidUrl = "";

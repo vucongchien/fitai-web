@@ -14,6 +14,24 @@ export function createSoloMatchBrowserClient() {
   return createClient(SoloMatchService, transport);
 }
 
+export function createSoloInvite(inviteeUserId = "", force = false) {
+  return createSoloMatchBrowserClient().createInvite({ inviteeUserId, force });
+}
+
+export function watchSoloInvite(code: string, signal: AbortSignal) {
+  return createSoloMatchBrowserClient().watchInvite({ code }, { signal });
+}
+
+export async function acceptSoloInvite(code: string) {
+  const { match } = await createSoloMatchBrowserClient().acceptInvite({ code });
+  if (!match?.matchId) throw new Error("The invitation did not return a match.");
+  return mapProtoMatchToSummary(match);
+}
+
+export function cancelSoloInvite(code: string) {
+  return createSoloMatchBrowserClient().cancelInvite({ code });
+}
+
 export interface StreamJoinQueueCallbacks {
   onCancelled: (message: string) => void;
   onMatched: (match: SoloMatchSummary) => void;
@@ -68,9 +86,12 @@ export async function fetchActiveMatchClient(): Promise<SoloMatchSummary | null>
   return response.match ? mapProtoMatchToSummary(response.match) : null;
 }
 
-export async function fetchMatchByIdClient(matchId: string): Promise<SoloMatchSummary | null> {
+export async function fetchMatchByIdClient(
+  matchId: string,
+  signal?: AbortSignal,
+): Promise<SoloMatchSummary | null> {
   const client = createSoloMatchBrowserClient();
-  const response = await client.getMatch({ matchId });
+  const response = await client.getMatch({ matchId }, { signal });
   return response.match ? mapProtoMatchToSummary(response.match) : null;
 }
 
