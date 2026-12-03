@@ -105,7 +105,8 @@ const MY_BAR_CLASSES: Record<TugBarSideState, string> = {
     "z-[2] bg-[var(--color-action)] bg-linear-to-r from-[var(--color-action)] to-[var(--color-action-hover)] brightness-110 saturate-125 shadow-[inset_-10px_0_16px_-4px_rgba(255,255,255,0.55),0_0_12px_rgba(56,189,248,0.45)]",
   "tie-active":
     "bg-[var(--color-action)] bg-linear-to-r from-[var(--color-action)] to-[var(--color-action-hover)] brightness-110 saturate-125 shadow-[inset_-8px_0_14px_-4px_rgba(255,255,255,0.5)]",
-  "tie-idle": "bg-[var(--color-action)] bg-linear-to-r from-[var(--color-action)] to-[var(--color-action-hover)]",
+  "tie-idle":
+    "bg-[var(--color-action)] bg-linear-to-r from-[var(--color-action)] to-[var(--color-action-hover)]",
   trailing:
     "bg-[var(--color-action)] bg-linear-to-r from-[var(--color-action)] to-[var(--color-action-hover)] brightness-75 saturate-75",
 };
