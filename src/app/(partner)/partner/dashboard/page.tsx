@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";
+import { PartnerLogoutButton } from "@/features/partner/ui/partner-logout-button";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
@@ -99,6 +100,7 @@ async function PartnerDashboardGate() {
           >
             Partner Overview
           </Link>
+          <PartnerLogoutButton />
         </div>
       </header>
 
