@@ -8,7 +8,7 @@ import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image"
 import { Button } from "@/shared/ui/button";
 
 import type { FeedItemVM } from "../model/social.types";
-import { createPostAction, createPostImageUploadAction } from "../server/social-actions";
+import { createImageUploadAction, createPostAction } from "../server/social-actions";
 
 const MAX_POST_IMAGES = 4;
 
@@ -54,7 +54,7 @@ export function CreatePostModal({
     setUploadingCount((n) => n + picked.length);
     await Promise.all(
       picked.map(async (file) => {
-        const res = await uploadImage(file, createPostImageUploadAction);
+        const res = await uploadImage(file, createImageUploadAction);
         if (res.ok) {
           setMediaUrls((prev) => [...prev, res.url]);
         } else {

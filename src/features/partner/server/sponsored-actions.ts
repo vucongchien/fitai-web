@@ -114,7 +114,7 @@ export async function createSponsoredImageUploadAction(
   contentType: string,
 ): Promise<{ ok: true; uploadUrl: string; publicUrl: string } | { ok: false; error: string }> {
   try {
-    const res = await (await socialClient()).createSponsoredImageUpload({ fileName, contentType });
+    const res = await (await socialClient()).createImageUpload({ fileName, contentType });
     return { ok: true, uploadUrl: res.uploadUrl, publicUrl: res.publicUrl };
   } catch (error) {
     return { ok: false, error: errorText(error, "Could not start the upload.") };

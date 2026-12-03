@@ -195,14 +195,14 @@ export async function fetchMoreProfileFeedAction(
   }
 }
 
-/** Signs a post photo upload; shares the sponsored cover RPC (social/<userId>/). */
-export async function createPostImageUploadAction(input: {
+/** Signs an image upload (post photos, ad covers), stored under social/<userId>/. */
+export async function createImageUploadAction(input: {
   fileName: string;
   contentType: string;
 }): Promise<{ success: boolean; uploadUrl?: string; publicUrl?: string; message?: string }> {
   try {
     const client = await getSocialClient();
-    const res = await client.createSponsoredImageUpload({
+    const res = await client.createImageUpload({
       fileName: input.fileName,
       contentType: input.contentType,
     });
@@ -212,7 +212,7 @@ export async function createPostImageUploadAction(input: {
     return { success: true, uploadUrl: res.uploadUrl, publicUrl: res.publicUrl };
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : "Could not start the upload.";
-    console.error("[createPostImageUploadAction]", message);
+    console.error("[createImageUploadAction]", message);
     return { success: false, message };
   }
 }
