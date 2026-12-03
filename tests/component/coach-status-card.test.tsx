@@ -42,16 +42,22 @@ describe("CoachStatusCard: the one notice on Home", () => {
     generationStore.reset();
   });
 
-  it("an incomplete profile shows one card listing everything still missing", () => {
+  it("an incomplete profile with many gaps asks for a few quick answers on one card", () => {
     render(card({ missingFields: ["weight", "equipment", "height"] }));
     expect(screen.getAllByRole("heading")).toHaveLength(1);
     expect(screen.getByText(/complete your profile/i)).toBeInTheDocument();
-    expect(screen.getByText(/your weight, your equipment and your height/i)).toBeInTheDocument();
+    expect(screen.getByText(/answer a few quick questions/i)).toBeInTheDocument();
+    expect(screen.queryByText(/your weight, your equipment/i)).not.toBeInTheDocument();
     expect(screen.getByText(/training plan and daily menu/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /complete profile/i })).toHaveAttribute(
       "href",
       "/onboarding?resume=1&from=%2Fhome",
     );
+  });
+
+  it("names up to two missing fields", () => {
+    render(card({ missingFields: ["weight", "height"] }));
+    expect(screen.getByText(/add your weight and your height/i)).toBeInTheDocument();
   });
 
   it("a plan that lost a field still asks for it", () => {
