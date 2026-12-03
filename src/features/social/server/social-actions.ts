@@ -195,6 +195,28 @@ export async function fetchMoreProfileFeedAction(
   }
 }
 
+/** Signs an image upload (post photos, ad covers), stored under social/<userId>/. */
+export async function createImageUploadAction(input: {
+  fileName: string;
+  contentType: string;
+}): Promise<{ success: boolean; uploadUrl?: string; publicUrl?: string; message?: string }> {
+  try {
+    const client = await getSocialClient();
+    const res = await client.createImageUpload({
+      fileName: input.fileName,
+      contentType: input.contentType,
+    });
+    if (!res.uploadUrl || !res.publicUrl) {
+      return { success: false, message: "Upload URL was not returned by server." };
+    }
+    return { success: true, uploadUrl: res.uploadUrl, publicUrl: res.publicUrl };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Could not start the upload.";
+    console.error("[createImageUploadAction]", message);
+    return { success: false, message };
+  }
+}
+
 export async function createPostAction(input: {
   caption: string;
   mediaUrls?: string[];
