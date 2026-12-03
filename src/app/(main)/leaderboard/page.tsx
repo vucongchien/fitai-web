@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getLeaderboardData } from "@/features/leaderboard/server/get-leaderboard";
@@ -11,8 +12,18 @@ export const metadata: Metadata = {
   description: "View top global athletes and track your ranking across the FITAI community.",
 };
 
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+// revalidatePath / router.refresh() still render it fresh on the server.
+async function loadLeaderboardData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getLeaderboardData(50);
+}
+
 async function LeaderboardContent() {
-  const data = await getLeaderboardData(50);
+  const data = await loadLeaderboardData();
   return <LeaderboardView initialData={data} />;
 }
 

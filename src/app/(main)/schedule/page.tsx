@@ -1,3 +1,4 @@
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getSchedulePageData } from "@/features/roadmap/server/get-schedule-page-data";
@@ -6,9 +7,18 @@ import { LaneSkeleton } from "@/shared/ui/lane-skeleton";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Four-week schedule" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+// revalidatePath / router.refresh() still render it fresh on the server.
+async function loadSchedulePageData() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getSchedulePageData();
+}
 
 async function ScheduleContent() {
-  const data = await getSchedulePageData();
+  const data = await loadSchedulePageData();
   return <ScheduleView data={data} />;
 }
 
