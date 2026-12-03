@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import type { LandingViewer } from "@/features/landing/model/landing-viewer";
 import { cn } from "@/shared/lib/cn";
 import { FitAiMascotSvg } from "@/shared/ui/fitai-mascot-svg";
 
@@ -24,7 +25,7 @@ const GOAL_DATA: Record<GoalKey, { label: string; mascotLine: string }> = {
   },
 };
 
-export function TrialConsultSection() {
+export function TrialConsultSection({ viewer }: { viewer: LandingViewer }) {
   const [goal, setGoal] = useState<GoalKey>("build_muscle");
 
   return (
@@ -66,11 +67,15 @@ export function TrialConsultSection() {
             </div>
 
             <div className="fl-hero-actions">
-              <Link className="fl-btn fl-btn-primary fl-duo-btn" href="/login">
-                Start 4-week trial <ArrowRight size={16} aria-hidden="true" />
+              <Link className="fl-btn fl-btn-primary fl-duo-btn" href={viewer ? "/home" : "/login"}>
+                {viewer ? "Go to Today" : "Start 4-week trial"}{" "}
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
-              <Link className="fl-btn fl-btn-secondary fl-duo-btn" href="/home">
-                Preview Today
+              <Link
+                className="fl-btn fl-btn-secondary fl-duo-btn"
+                href={viewer ? "/roadmap" : "/home"}
+              >
+                {viewer ? "Open my roadmap" : "Preview Today"}
               </Link>
             </div>
           </div>
