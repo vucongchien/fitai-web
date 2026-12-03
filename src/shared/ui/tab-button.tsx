@@ -24,7 +24,7 @@ export function TabButton({
       className={cn(
         "flex-1 py-3 text-center text-[13.5px] font-bold transition-colors cursor-pointer relative",
         uppercase && "uppercase tracking-wider text-[13px]",
-        active ? "text-sky-500" : "text-neutral-400 hover:text-neutral-600",
+        active ? "text-[var(--color-action)]" : "text-neutral-400 hover:text-neutral-600",
         className,
       )}
       {...props}
@@ -33,7 +33,7 @@ export function TabButton({
       {active && (
         <span
           aria-hidden="true"
-          className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-sky-500 rounded-t-sm"
+          className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[var(--color-action)] rounded-t-sm"
         />
       )}
     </button>

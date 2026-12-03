@@ -31,12 +31,12 @@ export function ProfileTabbedSkeleton() {
             key={t}
             className={[
               "flex-1 py-3 text-center text-[14.5px] font-bold relative",
-              idx === 0 ? "text-sky-500" : "text-neutral-400",
+              idx === 0 ? "text-[var(--color-action)]" : "text-neutral-400",
             ].join(" ")}
           >
             {t}
             {idx === 0 && (
-              <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-sky-500" />
+              <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[var(--color-action)]" />
             )}
           </div>
         ))}

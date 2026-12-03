@@ -288,7 +288,7 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
                 type="button"
                 disabled={isSavingQuietHours}
                 onClick={() => void handleSaveQuietHours()}
-                className="h-9 w-full sm:w-auto rounded-xl bg-sky-500 px-4 text-[13px] font-bold text-white hover:bg-sky-600 active:scale-98 disabled:opacity-50 cursor-pointer transition-all"
+                className="h-9 w-full sm:w-auto rounded-xl bg-[var(--color-action)] px-4 text-[13px] font-bold text-white hover:bg-[var(--color-action-hover)] active:scale-98 disabled:opacity-50 cursor-pointer transition-all"
               >
                 {isSavingQuietHours ? "Saving..." : "Apply"}
               </button>

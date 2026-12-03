@@ -108,7 +108,7 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
         );
       default:
         return (
-          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200/60">
+          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[var(--color-border)]">
             {reason || "ADMIN_ADJUST"}
           </span>
         );

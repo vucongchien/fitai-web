@@ -35,7 +35,7 @@ export function ProfileFriendsCard({
         <h2 className="text-[20px] font-extrabold text-neutral-800">Friends</h2>
         <Link
           href="/community"
-          className="text-[13px] font-bold text-sky-500 hover:text-sky-600 uppercase tracking-wide cursor-pointer transition-colors"
+          className="text-[13px] font-bold text-[var(--color-action)] hover:text-[var(--color-action-hover)] uppercase tracking-wide cursor-pointer transition-colors"
         >
           ADD FRIENDS
         </Link>

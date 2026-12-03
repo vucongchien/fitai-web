@@ -35,7 +35,7 @@ export function DuelRepGauge({
       ? "bg-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.85)]"
       : percent >= 50
         ? "bg-[var(--color-action)]"
-        : "bg-sky-400";
+        : "bg-[var(--color-action)]/70";
 
   const label = challengeType === "DURATION" ? "FORM" : "REP";
 

@@ -225,7 +225,7 @@ export function ProfileSettingsView({
             type="button"
             onClick={handleLogout}
             disabled={isLoggingOut}
-            className="w-full h-12 rounded-2xl !border-2 !border-solid !border-neutral-200 bg-neutral-100/60 text-[15px] font-bold text-sky-500 hover:bg-neutral-100 hover:text-sky-600 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center uppercase tracking-wider disabled:opacity-50"
+            className="w-full h-12 rounded-2xl !border-2 !border-solid !border-neutral-200 bg-neutral-100/60 text-[15px] font-bold text-[var(--color-action)] hover:bg-neutral-100 hover:text-[var(--color-action-hover)] active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center uppercase tracking-wider disabled:opacity-50"
           >
             {isLoggingOut ? "Logging out..." : "LOG OUT"}
           </button>

@@ -29,6 +29,8 @@
   --color-action-pressed: #2e38bd;
   --color-action-soft: var(--ref-blue-tint);
   --color-action-ink: #11154a;
+  --color-action-contrast: var(--ref-clear-white);
+  --color-action-strong: var(--color-action-hover);
   --color-effort: var(--ref-sprint-coral);
   --color-effort-soft: var(--ref-coral-tint);
   --color-effort-ink: #84271e;
