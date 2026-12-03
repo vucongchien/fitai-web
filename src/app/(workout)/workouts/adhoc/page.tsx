@@ -1,4 +1,5 @@
 import { ArrowLeft } from "lucide-react";
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -9,12 +10,20 @@ import { HeaderActions } from "@/shared/ui/header-actions";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Adhoc Workout — Custom Plan" };
+export const prefetch = "partial";
+
+// Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
+async function loadAdhocConfig() {
+  "use cache: private";
+  cacheLife("minutes");
+  return getAdhocConfig();
+}
 
 /** Hoisted so the array identity is stable across renders. */
 const NAV_BACK = ["nav-back"];
 
 async function AdhocWorkoutContent() {
-  const config = await getAdhocConfig();
+  const config = await loadAdhocConfig();
   return <AdhocWorkoutBuilder initialConfig={config} />;
 }
 

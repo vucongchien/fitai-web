@@ -1,17 +1,27 @@
+import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
 import { ExerciseDetail } from "@/features/exercise/ui/exercise-detail";
 
+export const prefetch = "partial";
+
+// The catalog rarely changes; metadata and content share this cached lookup.
+async function getExerciseCached(exerciseId: string) {
+  "use cache: private";
+  cacheLife("hours");
+  return exerciseSearchRepository.getById(exerciseId);
+}
+
 export async function generateMetadata({ params }: { params: Promise<{ exerciseId: string }> }) {
   const { exerciseId } = await params;
-  const exercise = await exerciseSearchRepository.getById(exerciseId);
+  const exercise = await getExerciseCached(exerciseId);
   return { title: exercise?.name ?? "Exercise" };
 }
 
 async function ExerciseDetailContent({ exerciseId }: { exerciseId: string }) {
-  const exercise = await exerciseSearchRepository.getById(exerciseId);
+  const exercise = await getExerciseCached(exerciseId);
 
   if (!exercise) {
     notFound();
