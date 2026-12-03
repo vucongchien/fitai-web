@@ -1,12 +1,17 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LiveExercise, SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
+import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { ActiveExerciseScreen } from "@/features/workout/ui/live/active-exercise-screen";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+vi.mock("@/features/workout/server/workout-actions", () => ({
+  shareWorkoutSessionAction: vi.fn(),
+}));
 
 type ActiveScreenProps = ComponentProps<typeof ActiveExerciseScreen>;
 
@@ -55,9 +60,13 @@ describe("workoutSummaryView Component", () => {
 
     sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
 
-    render(<WorkoutSummaryView sessionId={sessionId} />);
+    const { container } = render(<WorkoutSummaryView sessionId={sessionId} />);
 
     expect(screen.getByText(/session complete/i)).toBeInTheDocument();
+    expect(container.querySelector('img[src="/workout-mascot/complete.webp"]')).toHaveAttribute(
+      "alt",
+      "",
+    );
     // Time and volume are the two numbers the summary keeps; set count, RPE and
     // Form score were dropped so the page has a focus.
     expect(screen.getByText("30 min")).toBeInTheDocument();
@@ -66,6 +75,12 @@ describe("workoutSummaryView Component", () => {
     expect(screen.getByText(/barbell squat/i)).toBeInTheDocument();
     // 1500 vs a 1200 average is +25%.
     expect(screen.getByText("25% more volume than your recent average.")).toBeInTheDocument();
+    expect(screen.queryByText("Workout XP")).not.toBeInTheDocument();
+    const done = screen.getByRole("link", { name: "Done" });
+    const share = screen.getByRole("button", { name: "Share to Community" });
+    expect(done).toHaveAttribute("href", `/workouts/live/${sessionId}/rewards`);
+    expect(done.nextElementSibling).toBe(share);
+    expect(share.textContent).toBe("");
   });
 
   it("offers a way back out of the summary", () => {
@@ -109,6 +124,43 @@ describe("workoutSummaryView Component", () => {
 
     expect(screen.queryByText(/recent average/i)).not.toBeInTheDocument();
   });
+
+  it.each([true, false])(
+    "confirms sharing on the icon and keeps the rewards link (%s)",
+    async (shareRewardAvailable) => {
+      const sessionId = "session_shared";
+      const report: SessionReport = {
+        averageFormScore: null,
+        averageRpe: null,
+        durationMin: 20,
+        estimatedCalories: 100,
+        hasUnverifiedSets: false,
+        personalRecords: [],
+        recentAvgVolumeKg: 0,
+        sessionId,
+        totalSets: 2,
+        totalVolumeKg: 400,
+      };
+      sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
+      vi.mocked(shareWorkoutSessionAction).mockResolvedValueOnce({
+        success: true,
+        isShared: true,
+      });
+
+      render(
+        <WorkoutSummaryView sessionId={sessionId} shareRewardAvailable={shareRewardAvailable} />,
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "Share to Community" }));
+      expect(screen.getByRole("dialog", { name: "Share to Community" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: /share post/i }));
+      expect(await screen.findByRole("button", { name: "Shared to Community" })).toBeDisabled();
+      expect(screen.getByRole("link", { name: "Done" })).toHaveAttribute(
+        "href",
+        `/workouts/live/${sessionId}/rewards`,
+      );
+    },
+  );
 
   it("renders Error State cleanly when sessionStorage has no data (no fake 2160kg report)", () => {
     render(<WorkoutSummaryView sessionId="non_existent_session" />);

@@ -6,8 +6,10 @@ import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import { parseMobileOAuthReturn } from "@/shared/auth/mobile-oauth-return";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
-import { resolveEntryRoute } from "@/shared/auth/route-decision";
+import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
+import { INVITE_REDIRECT_COOKIE, safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 
 const VALID_PROVIDERS = new Set(["google", "facebook"]);
 
@@ -19,23 +21,32 @@ async function resolvePostLoginRoute(accessToken: string, userId: string): Promi
   try {
     const client = createClient(ProfileService, createServerTransport(accessToken));
     const profile = await client.getProfile({ userId });
-    return resolveEntryRoute({
-      hasActiveRoadmap: false,
-      hasValidSession: true,
-      profileCompletionRate: profile.completionRate,
-    });
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(profile) });
   } catch (error) {
     console.warn(`[oauth/callback] getProfile failed userId=${userId}`, error);
-    return "/onboarding";
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(null, error) });
   }
 }
 
 export async function GET(request: Request, context: { params: Promise<{ provider: string }> }) {
   const { provider } = await context.params;
-  const { origin } = new URL(request.url);
+  const callback = new URL(request.url);
+  const { origin } = callback;
+  const mobile = parseMobileOAuthReturn(provider, callback.searchParams);
+  if (mobile.kind !== "web") {
+    const response =
+      mobile.kind === "mobile" && VALID_PROVIDERS.has(provider)
+        ? NextResponse.redirect(mobile.url)
+        : new NextResponse("Invalid mobile sign-in callback", { status: 400 });
+    response.headers.set("Cache-Control", "no-store");
+    response.headers.set("Referrer-Policy", "no-referrer");
+    return response;
+  }
   const cookieStore = await cookies();
   const storedState = cookieStore.get("fitai_oauth_state")?.value;
   const isPopup = cookieStore.get("fitai_oauth_popup")?.value === "1";
+  const inviteCookie = cookieStore.get(INVITE_REDIRECT_COOKIE);
+  const inviteDestination = safeInternalRedirect(inviteCookie?.value);
 
   const code = new URL(request.url).searchParams.get("code");
   const state = new URL(request.url).searchParams.get("state");
@@ -66,7 +77,8 @@ export async function GET(request: Request, context: { params: Promise<{ provide
 
     console.info(`[oauth/callback] login ok userId=${result.userId}`);
 
-    const dest = await resolvePostLoginRoute(result.accessToken, result.userId);
+    const dest =
+      inviteDestination ?? (await resolvePostLoginRoute(result.accessToken, result.userId));
     const response = isPopup
       ? buildPopupHtml(dest, origin)
       : NextResponse.redirect(new URL(dest, origin));
@@ -88,6 +100,9 @@ export async function GET(request: Request, context: { params: Promise<{ provide
     );
     response.cookies.delete("fitai_oauth_state");
     response.cookies.delete("fitai_oauth_popup");
+    if (inviteCookie) {
+      response.cookies.delete(INVITE_REDIRECT_COOKIE);
+    }
 
     return response;
   } catch (error) {

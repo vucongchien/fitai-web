@@ -55,4 +55,3 @@ export type CoinsEarned = Message<"contracts.supporting.gamification.v1.event.Co
  */
 export const CoinsEarnedSchema: GenMessage<CoinsEarned> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_event_coins_earned, 0);
-

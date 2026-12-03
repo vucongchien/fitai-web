@@ -22,7 +22,7 @@ vi.mock("@connectrpc/connect", () => ({
     verifyOTP: mockVerifyOTP,
     resetPassword: mockResetPassword,
     login: mockLogin,
-    register: mockRegister,
+    registerVerified: mockRegister,
     getProfile: mockGetProfile,
     updateProfile: mockUpdateProfile,
   })),
@@ -39,7 +39,6 @@ import {
   sendOtpAction,
   verifyOtpAction,
 } from "@/features/auth/server/auth-actions";
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 
 describe("auth-actions", () => {
   beforeEach(() => {
@@ -131,7 +130,10 @@ describe("auth-actions", () => {
         refreshToken: "refresh_token_xyz",
         userId: "usr_1",
       });
-      mockGetProfile.mockResolvedValueOnce({ completionRate: 90 });
+      mockGetProfile.mockResolvedValueOnce({
+        completionRate: 40,
+        onboardingFinishedAt: "2026-11-29T08:00:00Z",
+      });
 
       const res = await loginWithPasswordAction("0901234567", "password123");
       expect(res.success).toBe(true);
@@ -147,7 +149,7 @@ describe("auth-actions", () => {
   });
 
   describe("registerAction", () => {
-    it("registers user, logs in automatically, and redirects to onboarding", async () => {
+    it("registers user without gender or birth date, logs in, and redirects to onboarding", async () => {
       mockRegister.mockResolvedValueOnce({ message: "Registered" });
       mockLogin.mockResolvedValueOnce({
         accessToken: "access_new",
@@ -157,10 +159,9 @@ describe("auth-actions", () => {
 
       const res = await registerAction({
         identifier: "0901234567",
+        otpProof: "proof",
         password: "secure_pass_123",
         fullName: "Nguyen Van A",
-        gender: Gender.MALE,
-        dateOfBirth: "1995-01-01",
       });
 
       expect(res.success).toBe(true);
@@ -168,11 +169,12 @@ describe("auth-actions", () => {
         expect(res.data.redirectUrl).toBe("/onboarding");
       }
       expect(mockRegister).toHaveBeenCalledWith({
-        identifier: "+84901234567",
-        password: "secure_pass_123",
-        fullName: "Nguyen Van A",
-        gender: Gender.MALE,
-        dateOfBirth: "1995-01-01",
+        registration: {
+          identifier: "+84901234567",
+          otpProof: "proof",
+          password: "secure_pass_123",
+          fullName: "Nguyen Van A",
+        },
       });
     });
   });

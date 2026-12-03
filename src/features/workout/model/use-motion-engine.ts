@@ -15,7 +15,12 @@ import type {
   Pose,
 } from "@/features/workout/domain/pose-metrics";
 import { resolveMotionEngine } from "@/features/workout/domain/resolve-motion-engine";
-import type { CueSeverity, MotionSpec } from "@/features/workout/model/live-session.types";
+import type {
+  CoachingStyle,
+  CueSeverity,
+  MotionSpec,
+  AppLocale,
+} from "@/features/workout/model/live-session.types";
 
 export interface CalibrationStatus {
   distance: CalibrationDistance;
@@ -162,7 +167,11 @@ export function useMotionEngine(options: MotionEngineOptions = {}) {
 
   /** Load the engine for `spec`. Resolves to the engine kind that was picked. */
   const prepare = useCallback(
-    async (spec: MotionSpec | null, video: HTMLVideoElement | null): Promise<MotionEngineKind> => {
+    async (
+      spec: MotionSpec | null,
+      video: HTMLVideoElement | null,
+      config?: { lang?: AppLocale; style?: CoachingStyle },
+    ): Promise<MotionEngineKind> => {
       dispose();
       const myPrepareId = prepareIdRef.current;
       setPreparing(true);
@@ -173,7 +182,7 @@ export function useMotionEngine(options: MotionEngineOptions = {}) {
           engine.dispose();
           return "manual";
         }
-        await engine.prepare({ spec, video });
+        await engine.prepare({ lang: config?.lang, spec, style: config?.style, video });
         if (myPrepareId !== prepareIdRef.current) {
           engine.dispose();
           return "manual";
@@ -225,6 +234,10 @@ export function useMotionEngine(options: MotionEngineOptions = {}) {
     return (await engineRef.current?.stopSet()) ?? EMPTY_TELEMETRY;
   }, []);
 
+  const updateConfig = useCallback((config: { lang?: AppLocale; style?: CoachingStyle }) => {
+    engineRef.current?.updateConfig?.(config);
+  }, []);
+
   return {
     activeErrors,
     kind,
@@ -240,6 +253,7 @@ export function useMotionEngine(options: MotionEngineOptions = {}) {
     stopCalibration,
     startSet,
     stopSet,
+    updateConfig,
     dispose,
   };
 }

@@ -49,11 +49,15 @@ export type UserRegistered = Message<"contracts.generic.auth.v1.event.UserRegist
   avatarUrl: string;
 
   /**
+   * Deprecated: onboarding asks for gender and date of birth; kept for wire compatibility.
+   *
    * @generated from field: string gender = 7;
    */
   gender: string;
 
   /**
+   * Deprecated: see gender.
+   *
    * @generated from field: string date_of_birth = 8;
    */
   dateOfBirth: string;
@@ -70,4 +74,3 @@ export type UserRegistered = Message<"contracts.generic.auth.v1.event.UserRegist
  */
 export const UserRegisteredSchema: GenMessage<UserRegistered> = /*@__PURE__*/
   messageDesc(file_contracts_generic_auth_v1_event_user_registered, 0);
-

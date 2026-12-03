@@ -70,4 +70,3 @@ export type PostCommented = Message<"contracts.supporting.social.v1.event.PostCo
  */
 export const PostCommentedSchema: GenMessage<PostCommented> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_event_post_commented, 0);
-

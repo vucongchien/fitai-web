@@ -9,10 +9,11 @@ import { RegisterProfileSubform } from "@/features/auth/ui/register-profile-subf
 import { Button } from "@/shared/ui/button";
 
 interface RegisterFormProps {
+  destination?: string;
   onSwitchToLogin: () => void;
 }
 
-export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
+export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps) {
   const {
     subStep,
     isOtpSent,
@@ -27,7 +28,7 @@ export function RegisterForm({ onSwitchToLogin }: RegisterFormProps) {
     handleVerifyOtp,
     handleProfileSubmit,
     resetToIdentifier,
-  } = useRegisterFlow();
+  } = useRegisterFlow(destination);
 
   const isEmail = identifier.includes("@");
   const emailDomain = isEmail ? identifier.split("@")[1]?.trim() : "";

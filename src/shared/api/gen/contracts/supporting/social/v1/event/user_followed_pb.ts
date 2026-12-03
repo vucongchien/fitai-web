@@ -50,4 +50,3 @@ export type UserFollowed = Message<"contracts.supporting.social.v1.event.UserFol
  */
 export const UserFollowedSchema: GenMessage<UserFollowed> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_event_user_followed, 0);
-

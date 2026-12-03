@@ -402,10 +402,7 @@ export function formatWorkoutTimesToProto(map: PreferredWorkoutTimesMap): string
     }
   }
 
-  if (result.length === 0) {
-    return ["mon:17:30-19:00", "wed:17:30-19:00", "fri:17:30-19:00"];
-  }
-
+  // Nothing selected stays nothing: the profile reports the schedule as missing.
   return result;
 }
 

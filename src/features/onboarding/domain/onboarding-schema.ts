@@ -36,22 +36,17 @@ export const onboardingMuscleGroupEnum = specified(MuscleGroup);
 
 export const onboardingGoalEnum = z.enum(["build-muscle", "fat-loss", "strength", "endurance"]);
 
+// Every field may be skipped and completed later; a value the user enters must be valid.
 const onboardingObjectSchema = z.object({
-  goals: z.array(onboardingGoalEnum).min(1, "Choose at least one goal."),
-  experienceLevel: z.enum(["beginner", "intermediate", "advanced"]),
-  heightCm: z
-    .number({ error: "Enter your height." })
-    .min(120, "Enter a height from 120 to 230 cm.")
-    .max(230),
-  weightKg: z
-    .number({ error: "Enter your current weight." })
-    .min(35, "Enter a weight from 35 to 300 kg.")
-    .max(300),
+  goals: z.array(onboardingGoalEnum),
+  experienceLevel: z.enum(["beginner", "intermediate", "advanced"]).optional(),
+  heightCm: z.number().min(120, "Enter a height from 120 to 230 cm.").max(230).optional(),
+  weightKg: z.number().min(35, "Enter a weight from 35 to 300 kg.").max(300).optional(),
   targetWeightKg: z
-    .number({ error: "Enter your target weight." })
+    .number()
     .min(35, "Enter a target weight from 35 to 300 kg.")
-    .max(300),
-  // Optional: most people do not know it. Left empty, nothing is sent and the backend keeps it unset.
+    .max(300)
+    .optional(),
   bodyFatPercent: z
     .number()
     .min(5, "Body fat must be at least 5%.")
@@ -62,37 +57,22 @@ const onboardingObjectSchema = z.object({
     .min(5, "Target body fat must be at least 5%.")
     .max(60, "Target body fat must not exceed 60%.")
     .optional(),
-  gender: z.enum(["female", "male", "other"], { error: "Choose your gender." }),
-  dateOfBirth: z
-    .string()
-    .min(1, "Enter your date of birth.")
-    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date format (YYYY-MM-DD).")
-    .refine((dob) => validateAgeBetween(dob, 14, 90), {
-      message: "Age must be between 14 and 90 years old.",
-    }),
+  gender: z.enum(["female", "male", "other"]).optional(),
+  dateOfBirth: z.union([
+    z.literal(""),
+    z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date format (YYYY-MM-DD).")
+      .refine((dob) => validateAgeBetween(dob, 14, 90), {
+        message: "Age must be between 14 and 90 years old.",
+      }),
+  ]),
   preferredWorkoutTimes: z
     .union([z.record(z.string(), z.array(z.string())), z.array(z.string())])
-    .refine(
-      (val) => {
-        if (!val) {
-          return false;
-        }
-        if (Array.isArray(val)) {
-          return val.length > 0;
-        }
-        if (typeof val === "object") {
-          return Object.values(val).some((slots) => Array.isArray(slots) && slots.length > 0);
-        }
-        return false;
-      },
-      {
-        message: "Choose at least one preferred workout time window.",
-      },
-    )
     .refine((val) => countWorkoutSlots(val) <= MAX_WEEKLY_SLOTS, {
       message: `Choose at most ${MAX_WEEKLY_SLOTS} weekly slots.`,
     }),
-  equipment: z.array(onboardingEquipmentEnum).min(1, "Choose the equipment you can use."),
+  equipment: z.array(onboardingEquipmentEnum),
   muscleFocus: z.array(onboardingMuscleGroupEnum),
   injuryStatus: z.enum(["none", "active"]),
   injuryRegion: z.enum(JointRegion),
@@ -100,7 +80,7 @@ const onboardingObjectSchema = z.object({
   injurySide: z.enum(BodySide),
   injurySeverity: z.enum(InjurySeverity),
   injuryNotes: z.string().optional(),
-  coachStyle: z.enum(["motivational", "strict", "scientific"]),
+  coachStyle: z.enum(["motivational", "strict", "scientific"]).optional(),
 });
 
 export const onboardingSchema = onboardingObjectSchema.refine(
@@ -113,22 +93,13 @@ export const onboardingDraftSchema = onboardingObjectSchema.partial();
 
 export type OnboardingValues = z.infer<typeof onboardingSchema>;
 
-/** Start state: the user enters their own body measurements, gender and date of birth. */
-export type OnboardingFormValues = Omit<
-  OnboardingValues,
-  "gender" | "heightCm" | "weightKg" | "targetWeightKg"
-> &
-  Partial<Pick<OnboardingValues, "gender" | "heightCm" | "weightKg" | "targetWeightKg">>;
+/** The form holds what the user entered so far; nothing is chosen for them. */
+export type OnboardingFormValues = OnboardingValues;
 
 export const onboardingDefaults: OnboardingFormValues = {
-  goals: ["build-muscle"],
-  experienceLevel: "intermediate",
+  goals: [],
   dateOfBirth: "",
-  preferredWorkoutTimes: {
-    mon: ["17:30-19:00"],
-    wed: ["17:30-19:00"],
-    fri: ["17:30-19:00"],
-  },
+  preferredWorkoutTimes: {},
   equipment: [],
   muscleFocus: [],
   injuryStatus: "none",
@@ -137,5 +108,4 @@ export const onboardingDefaults: OnboardingFormValues = {
   injurySide: BodySide.BOTH,
   injurySeverity: InjurySeverity.MILD,
   injuryNotes: "",
-  coachStyle: "motivational",
 };

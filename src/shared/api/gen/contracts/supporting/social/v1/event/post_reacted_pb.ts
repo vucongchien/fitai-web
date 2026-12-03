@@ -62,4 +62,3 @@ export type PostReacted = Message<"contracts.supporting.social.v1.event.PostReac
  */
 export const PostReactedSchema: GenMessage<PostReacted> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_social_v1_event_post_reacted, 0);
-

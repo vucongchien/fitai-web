@@ -1,6 +1,6 @@
 import { createClient } from "@connectrpc/connect";
-import "server-only";
 import { redirect } from "next/navigation";
+import "server-only";
 
 import { toCheckInView } from "@/features/check-in/model/check-in.mapper";
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
@@ -23,9 +23,7 @@ import {
   cleanMealDisplayName,
   normalizeTodayMenu,
 } from "@/features/nutrition/model/meal-detail.mapper";
-import type { ProfileViewModel } from "@/features/profile/model/profile.types";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
-import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows, toMealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import {
   SessionKind,
@@ -42,7 +40,10 @@ import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/lib/taxonomy";
+import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
+import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 // Home waits at most this long for today's menu: a cache miss makes the backend generate it
@@ -153,46 +154,18 @@ function toFeaturedExercise(ex: ExerciseSummary): FeaturedExerciseItem {
   };
 }
 
-function computeProfileCompletion(profileVm: ProfileViewModel): {
-  rate: number;
-  missingFields: string[];
-} {
-  let score = 0;
-  const missing: string[] = [];
-
-  if (profileVm.highlights.currentWeightKg > 0) {
-    score += 20;
-  } else {
-    missing.push("Weight");
-  }
-  if (profileVm.healthMetrics.heightCm > 0) {
-    score += 20;
-  } else {
-    missing.push("Height");
-  }
-  if (
-    profileVm.user.dateOfBirth ||
-    (profileVm.user.gender && profileVm.user.gender !== "Not set")
-  ) {
-    score += 20;
-  } else {
-    missing.push("Personal Details");
-  }
-  if (profileVm.healthMetrics.goals && profileVm.healthMetrics.goals.length > 0) {
-    score += 20;
-  } else {
-    missing.push("Training Goals");
-  }
-  if (
-    profileVm.user.experienceLevel ||
-    (profileVm.settings.availableEquipment && profileVm.settings.availableEquipment.length > 0)
-  ) {
-    score += 20;
-  } else {
-    missing.push("Equipment & Setup");
-  }
-
-  return { rate: score, missingFields: missing };
+/** A rough completion score for the progress ring when the profile service gives none. */
+function computeProfileCompletion(profileVm: ProfileViewModel): number {
+  const filled = [
+    profileVm.highlights.currentWeightKg > 0,
+    profileVm.healthMetrics.heightCm > 0,
+    Boolean(profileVm.user.dateOfBirth) ||
+      Boolean(profileVm.user.gender && profileVm.user.gender !== "Not set"),
+    (profileVm.healthMetrics.goals?.length ?? 0) > 0,
+    Boolean(profileVm.user.experienceLevel) ||
+      (profileVm.settings.availableEquipment?.length ?? 0) > 0,
+  ];
+  return filled.filter(Boolean).length * 20;
 }
 
 export async function getHomePageData(): Promise<HomePageData> {
@@ -202,8 +175,7 @@ export async function getHomePageData(): Promise<HomePageData> {
   }
 
   const profileVm = await getProfileData();
-  const { rate: computedRate, missingFields: computedMissing } =
-    computeProfileCompletion(profileVm);
+  const computedRate = computeProfileCompletion(profileVm);
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
@@ -226,6 +198,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         nutHistoryRes,
         gamificationRes,
         checkInRes,
+        generationRes,
       ] = await Promise.allSettled([
         coachingClient.getActiveRoadmap({}),
         nutritionClient.getNutritionSummary({}),
@@ -241,6 +214,7 @@ export async function getHomePageData(): Promise<HomePageData> {
           : Promise.resolve({ meals: [] }),
         getHomeGamificationData(),
         coachingClient.getActiveCheckIn({}),
+        coachingClient.getRoadmapGeneration({}),
       ]);
 
       const roadmap = roadmapRes.status === "fulfilled" ? roadmapRes.value.roadmap : undefined;
@@ -250,6 +224,10 @@ export async function getHomePageData(): Promise<HomePageData> {
       const menu = menuRes.status === "fulfilled" ? menuRes.value : undefined;
       const history = historyRes.status === "fulfilled" ? historyRes.value.sessions : [];
       const profileProto = profileRes.status === "fulfilled" ? profileRes.value : undefined;
+      const generation =
+        generationRes.status === "fulfilled"
+          ? toRoadmapGenerationView(generationRes.value.generation)
+          : null;
 
       const nutHistoryMeals =
         nutHistoryRes.status === "fulfilled" && nutHistoryRes.value?.meals
@@ -272,7 +250,6 @@ export async function getHomePageData(): Promise<HomePageData> {
           : (await exerciseSearchRepository.search(EMPTY_FILTERS, 4)).map(toFeaturedExercise);
 
       let completionRate = computedRate;
-      let missingFields = computedMissing;
 
       if (
         profileProto &&
@@ -284,7 +261,6 @@ export async function getHomePageData(): Promise<HomePageData> {
             ? profileProto.completionRate * 100
             : profileProto.completionRate,
         );
-        missingFields = completionRate >= 100 ? [] : computedMissing;
       }
 
       const todayTimeline: TodayTimelineItem[] = [];
@@ -466,7 +442,8 @@ export async function getHomePageData(): Promise<HomePageData> {
         coachStyle: profileVm.settings.coachStyle.toUpperCase(),
         userName,
         profileCompletionRate: completionRate,
-        missingFields,
+        generation,
+        missingFields: [...(profileProto?.missingFields ?? [])],
         todayTimeline,
         evidenceItems,
         nutritionSummary: {
@@ -547,7 +524,8 @@ export async function getHomePageData(): Promise<HomePageData> {
     coachNote: null,
     userName,
     profileCompletionRate: computedRate,
-    missingFields: computedMissing,
+    generation: null,
+    missingFields: [],
     todayTimeline: fallbackTodayTimeline,
     evidenceItems: [],
     nutritionSummary: {

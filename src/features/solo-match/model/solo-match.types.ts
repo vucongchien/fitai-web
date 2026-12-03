@@ -25,6 +25,8 @@ export interface SoloMatchSummary {
   exerciseId: string;
   exerciseName: string;
   challengeType: SoloChallengeType;
+  checkInSeconds?: number;
+  readyWindowMs?: number;
   ceilingSeconds?: number;
   status: SoloMatchStatus;
   participants: SoloParticipant[];
@@ -36,7 +38,13 @@ export interface SoloMatchSummary {
   readyDeadlineIso: string | null;
 }
 
-export type SoloMatchLobbyPhase = "idle" | "queued" | "matched" | "expired" | "error";
+export type SoloMatchLobbyPhase =
+  | "idle"
+  | "queued"
+  | "matched"
+  | "expired"
+  | "error"
+  | "open-invite";
 
 export interface SoloMatchmakingState {
   phase: SoloMatchLobbyPhase;

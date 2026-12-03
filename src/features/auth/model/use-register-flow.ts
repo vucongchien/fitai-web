@@ -4,7 +4,6 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { detectIdentifierType, getEmailProviderUrl } from "@/features/auth/model/auth-validation";
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 export type RegisterSubStep = "VERIFY_IDENTIFIER" | "PROFILE_DETAILS";
 import {
   registerAction,
@@ -12,12 +11,13 @@ import {
   verifyOtpAction,
 } from "@/features/auth/server/auth-actions";
 
-export function useRegisterFlow() {
+export function useRegisterFlow(destination?: string) {
   const router = useRouter();
   const [subStep, setSubStep] = useState<RegisterSubStep>("VERIFY_IDENTIFIER");
   const [isOtpSent, setIsOtpSent] = useState(false);
   const [identifier, setIdentifier] = useState("");
   const [otpToken, setOtpToken] = useState("");
+  const [registrationProof, setRegistrationProof] = useState("");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isPending, setIsPending] = useState(false);
 
@@ -51,10 +51,13 @@ export function useRegisterFlow() {
     setIsPending(true);
     try {
       const result = await verifyOtpAction(otpToken, code);
-      if (result.success) {
+      if (result.success && result.data.registrationProof) {
+        setRegistrationProof(result.data.registrationProof);
         setSubStep("PROFILE_DETAILS");
       } else {
-        setErrorMessage(result.error);
+        setErrorMessage(
+          result.success ? "Request a new code to verify registration." : result.error,
+        );
       }
     } finally {
       setIsPending(false);
@@ -66,14 +69,12 @@ export function useRegisterFlow() {
     data: {
       fullName: string;
       password: string;
-      gender: Gender;
-      dateOfBirth: string;
       avatarUrl: string;
     },
   ) => {
     e.preventDefault();
-    if (!data.fullName.trim() || !data.password || !data.dateOfBirth) {
-      setErrorMessage("Please fill in your full name, password, and date of birth.");
+    if (!data.fullName.trim() || !data.password) {
+      setErrorMessage("Please fill in your full name and password.");
       return;
     }
     if (data.password.length < 8) {
@@ -85,15 +86,15 @@ export function useRegisterFlow() {
     try {
       const result = await registerAction({
         identifier,
+        otpProof: registrationProof,
         password: data.password,
         fullName: data.fullName.trim(),
-        gender: data.gender,
-        dateOfBirth: data.dateOfBirth,
         avatarUrl: data.avatarUrl || undefined,
+        destination,
       });
 
       if (result.success) {
-        router.push(result.data.redirectUrl);
+        router.push(destination ?? result.data.redirectUrl);
       } else {
         setErrorMessage(result.error);
       }
@@ -104,6 +105,7 @@ export function useRegisterFlow() {
 
   const resetToIdentifier = () => {
     setIsOtpSent(false);
+    setRegistrationProof("");
     setErrorMessage(null);
   };
 

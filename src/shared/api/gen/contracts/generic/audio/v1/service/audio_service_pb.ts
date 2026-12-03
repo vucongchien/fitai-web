@@ -31,4 +31,3 @@ export const AudioService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_contracts_generic_audio_v1_service_audio_service, 0);
-

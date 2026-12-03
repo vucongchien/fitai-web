@@ -1,0 +1,19 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'expo.modules.fitaigrpc'
+version = '0.1.0'
+
+android {
+  namespace 'expo.modules.fitaigrpc'
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+}
+
+dependencies {
+  implementation 'io.grpc:grpc-okhttp:1.86.0'
+}

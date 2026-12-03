@@ -1,8 +1,15 @@
-import { toInjuryItem } from "./injury";
-import type { BestPersonalRecord, HealthMetricsDetail, ProfileViewModel } from "./profile.types";
+import { toInjuryItem } from "@/shared/profile/injury";
+import type {
+  BestPersonalRecord,
+  HealthMetricsDetail,
+  ProfileViewModel,
+} from "@/shared/profile/profile.types";
 
 export function mapGoalToEnum(goal: string): string {
   const upper = goal?.toUpperCase() || "";
+  if (!upper) {
+    return "";
+  }
   if (upper.includes("FAT") || upper.includes("LOSE") || upper === "FAT_LOSS") {
     return "FAT_LOSS";
   }
@@ -23,8 +30,11 @@ export function mapCoachStyleToEnum(style: string): string {
     case "scientific": {
       return "SCIENTIFIC";
     }
-    default: {
+    case "motivational": {
       return "MOTIVATIONAL";
+    }
+    default: {
+      return "";
     }
   }
 }

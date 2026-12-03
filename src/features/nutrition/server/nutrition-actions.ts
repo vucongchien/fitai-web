@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@connectrpc/connect";
+import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { revalidatePath } from "next/cache";
 
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
@@ -225,5 +225,26 @@ export async function recalibratePantryAction(
   } catch (error: any) {
     console.error("[recalibratePantryAction] Error:", error);
     return { message: error?.message || "Failed to recalibrate menu", success: false };
+  }
+}
+
+export type GenerateTodayMenuResult = { ok: true } | { ok: false; message: string };
+
+/** Builds today's menu from the profile; refused while the profile lacks what calories need. */
+export async function generateTodayMenuAction(): Promise<GenerateTodayMenuResult> {
+  try {
+    const client = createClient(NutritionService, createServerTransport(await getAccessToken()));
+    await client.generateTodayMenu({});
+    revalidatePath("/nutrition");
+    return { ok: true };
+  } catch (error) {
+    if (ConnectError.from(error).code === Code.FailedPrecondition) {
+      return { ok: false, message: "Add your height, weight, birth date and gender first." };
+    }
+    console.error(
+      "[gRPC NutritionService.GenerateTodayMenu] Error:",
+      ConnectError.from(error).message,
+    );
+    return { ok: false, message: "We couldn't build today's menu. Please try again." };
   }
 }

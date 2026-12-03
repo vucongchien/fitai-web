@@ -179,6 +179,36 @@ describe("Middleware Proxy Auto-refresh (src/proxy.ts)", () => {
     }
   });
 
+  it.each([
+    ["http://localhost:3000", "/partner/dashboard"],
+    ["http://partner.localhost:3000", "/dashboard"],
+  ])(
+    "redirects an unauthenticated partner dashboard on %s to the partner login",
+    async (origin, pathname) => {
+      const { proxy } = await import("@/proxy");
+      const headers = { host: new URL(origin).host };
+      const response = await proxy(new NextRequest(origin + pathname, { headers }));
+
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe(origin + "/partner/login");
+
+      const login = await proxy(new NextRequest(origin + "/partner/login?next=apply", { headers }));
+      expect(login.status).toBe(200);
+      expect(login.headers.get("location")).toBeNull();
+    },
+  );
+
+  it("redirects a partner with an expired refresh token to the partner login", async () => {
+    mockRefreshToken.mockRejectedValue(new Error("Refresh token expired"));
+    const { proxy } = await import("@/proxy");
+    const request = makeNextRequest("/partner/dashboard", { fitai_refresh_token: "expired" });
+    const response = await proxy(request);
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe("http://localhost:3000/partner/login");
+    expect(response.headers.get("set-cookie")).toContain("fitai_refresh_token=;");
+  });
+
   it("allows /admin/login without authentication and redirects unauthenticated /admin/* to /admin/login", async () => {
     const { proxy } = await import("@/proxy");
 

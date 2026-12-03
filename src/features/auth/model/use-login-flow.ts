@@ -7,7 +7,7 @@ import { detectIdentifierType } from "@/features/auth/model/auth-validation";
 import { loginWithPasswordAction } from "@/features/auth/server/auth-actions";
 import { openOAuthPopup } from "@/features/auth/ui/login-actions";
 
-export function useLoginFlow(defaultIdentifier: string = "") {
+export function useLoginFlow(defaultIdentifier = "", destination?: string) {
   const router = useRouter();
   const [identifier, setIdentifier] = useState(defaultIdentifier);
   const [password, setPassword] = useState("");
@@ -39,9 +39,13 @@ export function useLoginFlow(defaultIdentifier: string = "") {
     setErrorMessage(null);
     setIsPending(true);
     try {
-      const result = await loginWithPasswordAction(effectiveIdentifier, effectivePassword);
+      const result = await loginWithPasswordAction(
+        effectiveIdentifier,
+        effectivePassword,
+        destination,
+      );
       if (result.success) {
-        router.push(result.data.redirectUrl);
+        router.push(destination ?? result.data.redirectUrl);
       } else {
         setErrorMessage(result.error);
       }
@@ -50,58 +54,61 @@ export function useLoginFlow(defaultIdentifier: string = "") {
     }
   };
 
-  const triggerOAuth = useCallback((provider: "google" | "facebook") => {
-    setIsPending(true);
-    setErrorMessage(null);
-    const popup = openOAuthPopup(provider);
-    if (!popup) {
-      setIsPending(false);
-      return;
-    }
-
-    let cleanedUp = false;
-    const cleanup = () => {
-      if (cleanedUp) return;
-      cleanedUp = true;
-      clearInterval(pollClosed);
-      setIsPending(false);
-    };
-
-    const onMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.data?.type === "OAUTH_COMPLETE") {
-        window.removeEventListener("message", onMessage);
-        try {
-          popup.close();
-        } catch {}
-        cleanup();
-        const dest =
-          typeof event.data.dest === "string" && event.data.dest.startsWith("/")
-            ? event.data.dest
-            : "/home";
-        window.location.assign(dest);
+  const triggerOAuth = useCallback(
+    (provider: "google" | "facebook") => {
+      setIsPending(true);
+      setErrorMessage(null);
+      const popup = openOAuthPopup(provider, destination);
+      if (!popup) {
+        setIsPending(false);
         return;
       }
 
-      if (event.data?.type === "OAUTH_ERROR") {
-        window.removeEventListener("message", onMessage);
-        try {
-          popup.close();
-        } catch {}
-        cleanup();
-        setErrorMessage(event.data.message || "OAuth login failed");
-      }
-    };
+      let cleanedUp = false;
+      const cleanup = () => {
+        if (cleanedUp) return;
+        cleanedUp = true;
+        clearInterval(pollClosed);
+        setIsPending(false);
+      };
 
-    window.addEventListener("message", onMessage);
+      const onMessage = (event: MessageEvent) => {
+        if (event.origin !== window.location.origin || event.source !== popup) return;
+        if (event.data?.type === "OAUTH_COMPLETE") {
+          window.removeEventListener("message", onMessage);
+          try {
+            popup.close();
+          } catch {}
+          cleanup();
+          const dest =
+            typeof event.data.dest === "string" && event.data.dest.startsWith("/")
+              ? event.data.dest
+              : "/home";
+          window.location.assign(destination ?? dest);
+          return;
+        }
 
-    const pollClosed = window.setInterval(() => {
-      if (popup.closed) {
-        window.removeEventListener("message", onMessage);
-        cleanup();
-      }
-    }, 300);
-  }, []);
+        if (event.data?.type === "OAUTH_ERROR") {
+          window.removeEventListener("message", onMessage);
+          try {
+            popup.close();
+          } catch {}
+          cleanup();
+          setErrorMessage(event.data.message || "OAuth login failed");
+        }
+      };
+
+      window.addEventListener("message", onMessage);
+
+      const pollClosed = window.setInterval(() => {
+        if (popup.closed) {
+          window.removeEventListener("message", onMessage);
+          cleanup();
+        }
+      }, 300);
+    },
+    [destination],
+  );
 
   const handleGoogleLogin = useCallback(() => {
     triggerOAuth("google");

@@ -55,4 +55,3 @@ export type XpEarned = Message<"contracts.supporting.gamification.v1.event.XpEar
  */
 export const XpEarnedSchema: GenMessage<XpEarned> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_event_xp_earned, 0);
-

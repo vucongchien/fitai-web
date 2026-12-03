@@ -50,7 +50,8 @@ const mockGetOAuthLoginURL = vi.fn<AuthClient["getOAuthLoginURL"]>();
 const mockLoginWithOAuth = vi.fn<AuthClient["loginWithOAuth"]>();
 const mockGetProfile = vi.fn<ProfileClient["getProfile"]>();
 
-vi.mock<typeof import("@connectrpc/connect")>(import("@connectrpc/connect"), () => ({
+vi.mock<typeof import("@connectrpc/connect")>(import("@connectrpc/connect"), async (orig) => ({
+  ...(await orig()),
   createClient: (_service: unknown, _transport: unknown) => ({
     getOAuthLoginURL: mockGetOAuthLoginURL,
     loginWithOAuth: mockLoginWithOAuth,
@@ -226,6 +227,32 @@ describe("/auth/callback/[provider] (callback route)", () => {
     expect(res.headers.get("location")).toContain("/login?error=invalid_state");
   });
 
+  it("returns to a validated invite and consumes the redirect cookie", async () => {
+    mockGetCookie.mockImplementation((name) => {
+      if (name === "fitai_oauth_state") return { value: STATE };
+      if (name === "fitai_post_login_redirect") return { value: "/challenge/invite/K7Q2M9XA" };
+      return undefined;
+    });
+    mockLoginWithOAuth.mockResolvedValue(
+      create(LoginWithOAuthResponseSchema, {
+        accessToken: "t",
+        refreshToken: "r",
+        userId: "user_1",
+      }),
+    );
+
+    const { GET } = await import("@/app/auth/callback/[provider]/route");
+    const res = await GET(
+      makeRequest(`${ORIGIN}/auth/callback/google?code=${CODE}&state=${STATE}`),
+      {
+        params: Promise.resolve({ provider: "google" }),
+      },
+    );
+    expect(res.headers.get("location")).toBe(`${ORIGIN}/challenge/invite/K7Q2M9XA`);
+    expect(mockGetProfile).not.toHaveBeenCalled();
+    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_post_login_redirect");
+  });
+
   it("redirects to /onboarding when profile completion is low (<80)", async () => {
     mockGetCookie.mockReturnValue({ value: STATE });
     mockLoginWithOAuth.mockResolvedValue(
@@ -247,7 +274,7 @@ describe("/auth/callback/[provider] (callback route)", () => {
     expect(res.headers.get("location")).toContain("/onboarding");
   });
 
-  it("redirects to /home when profile completion ≥80 but no active roadmap", async () => {
+  it("redirects to /home once onboarding is finished, whatever the completion", async () => {
     mockGetCookie.mockReturnValue({ value: STATE });
     mockLoginWithOAuth.mockResolvedValue(
       create(LoginWithOAuthResponseSchema, {
@@ -256,7 +283,12 @@ describe("/auth/callback/[provider] (callback route)", () => {
         userId: "user_1",
       }),
     );
-    mockGetProfile.mockResolvedValue(create(GetProfileResponseSchema, { completionRate: 85 }));
+    mockGetProfile.mockResolvedValue(
+      create(GetProfileResponseSchema, {
+        completionRate: 40,
+        onboardingFinishedAt: "2026-11-29T08:00:00Z",
+      }),
+    );
 
     const { GET } = await import("@/app/auth/callback/[provider]/route");
     const res = await GET(
@@ -305,7 +337,7 @@ describe("/auth/callback/[provider] (callback route)", () => {
     expect(res.headers.get("location")).toContain("/login?error=callback_failed");
   });
 
-  it("falls back to /onboarding when Profile API throws", async () => {
+  it("goes home when the profile cannot be read, so a finished athlete is not trapped", async () => {
     mockGetCookie.mockReturnValue({ value: STATE });
     mockLoginWithOAuth.mockResolvedValue(
       create(LoginWithOAuthResponseSchema, {
@@ -323,6 +355,6 @@ describe("/auth/callback/[provider] (callback route)", () => {
         params: Promise.resolve({ provider: "google" }),
       },
     );
-    expect(res.headers.get("location")).toContain("/onboarding");
+    expect(res.headers.get("location")).toContain("/home");
   });
 });

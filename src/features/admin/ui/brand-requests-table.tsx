@@ -65,7 +65,7 @@ export function BrandRequestsTable() {
     if (!rejectingItem) return;
     await rejectMutation.mutateAsync({
       requestId: rejectingItem.id,
-      reason: rejectReason || "Yêu cầu không đáp ứng tiêu chuẩn đối tác FITAI",
+      reason: rejectReason || "The application does not meet the FITAI partner requirements",
     });
   };
 
@@ -186,10 +186,10 @@ export function BrandRequestsTable() {
 
                     <td className="py-3 px-4">
                       <div className="font-medium text-[var(--color-text)]">
-                        {req.contactPhone || "Chưa có SĐT"}
+                        {req.contactPhone || "No phone number"}
                       </div>
                       <div className="text-[11px] text-[var(--color-text-muted)] truncate max-w-xs">
-                        {req.address || "Chưa có địa chỉ"}
+                        {req.address || "No address"}
                       </div>
                     </td>
 
@@ -197,24 +197,24 @@ export function BrandRequestsTable() {
                       {req.status === "pending" && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
                           <Clock className="size-3" />
-                          <span>Chờ duyệt</span>
+                          <span>Pending</span>
                         </span>
                       )}
                       {req.status === "approved" && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                           <CheckCircle2 className="size-3" />
-                          <span>Đã phê duyệt</span>
+                          <span>Approved</span>
                         </span>
                       )}
                       {req.status === "rejected" && (
                         <div>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20">
                             <XCircle className="size-3" />
-                            <span>Bị từ chối</span>
+                            <span>Rejected</span>
                           </span>
                           {req.rejectionReason && (
                             <p className="text-[10px] text-rose-600/80 mt-1 italic max-w-xs">
-                              Lý do: {req.rejectionReason}
+                              Reason: {req.rejectionReason}
                             </p>
                           )}
                         </div>
@@ -232,7 +232,7 @@ export function BrandRequestsTable() {
                             className="px-2.5 py-1 text-xs font-bold gap-1"
                           >
                             <Check className="size-3.5" />
-                            <span>Phê duyệt</span>
+                            <span>Approve</span>
                           </Button>
                           <Button
                             type="button"
@@ -241,11 +241,11 @@ export function BrandRequestsTable() {
                             className="px-2.5 py-1 text-xs font-bold gap-1 text-[var(--color-effort)] hover:bg-[var(--color-effort-soft)]"
                           >
                             <X className="size-3.5" />
-                            <span>Từ chối</span>
+                            <span>Reject</span>
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[var(--color-text-dim)]">Đã xử lý</span>
+                        <span className="text-[11px] text-[var(--color-text-dim)]">Reviewed</span>
                       )}
                     </td>
                   </tr>
@@ -320,7 +320,7 @@ export function BrandRequestsTable() {
           <div className="w-full max-w-md bg-[var(--color-surface)] rounded-[var(--radius-card)] shadow-xl border border-[var(--color-border)] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-[var(--color-text)] text-sm">
-                Từ chối yêu cầu: {rejectingItem.brandName}
+                Reject application: {rejectingItem.brandName}
               </h3>
               <button
                 type="button"
@@ -333,13 +333,13 @@ export function BrandRequestsTable() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[var(--color-text)]">
-                Lý do từ chối đơn đăng ký:
+                Reason for rejecting this application:
               </label>
               <textarea
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Nhập lý do (ví dụ: Thiếu hồ sơ pháp lý, số điện thoại không liên lạc được...)"
+                placeholder="Enter a reason (e.g. missing business documents, invalid phone number)"
                 className="w-full p-2.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] focus:border-[var(--color-action)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)]"
               />
             </div>
@@ -351,7 +351,7 @@ export function BrandRequestsTable() {
                 onClick={() => setRejectingItem(null)}
                 className="text-xs"
               >
-                Hủy
+                Cancel
               </Button>
               <Button
                 type="button"
@@ -360,7 +360,7 @@ export function BrandRequestsTable() {
                 onClick={() => void handleConfirmReject()}
                 className="text-xs font-bold"
               >
-                Xác nhận từ chối
+                Confirm rejection
               </Button>
             </div>
           </div>

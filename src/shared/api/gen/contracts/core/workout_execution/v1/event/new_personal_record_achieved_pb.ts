@@ -55,4 +55,3 @@ export type NewPersonalRecordAchieved = Message<"contracts.core.workout_executio
  */
 export const NewPersonalRecordAchievedSchema: GenMessage<NewPersonalRecordAchieved> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_new_personal_record_achieved, 0);
-

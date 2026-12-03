@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/core/coaching/v1/event/coaching_events.proto.
  */
 export const file_contracts_core_coaching_v1_event_coaching_events: GenFile = /*@__PURE__*/
-  fileDesc("CjZjb250cmFjdHMvY29yZS9jb2FjaGluZy92MS9ldmVudC9jb2FjaGluZ19ldmVudHMucHJvdG8SIGNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLmV2ZW50IqcBChBSb2FkbWFwSW5pdGlhdGVkEhIKCnJvYWRtYXBfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIwCgxpbml0aWF0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjwKB3JvYWRtYXAYBCABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXAitQEKD1JvYWRtYXBBZGp1c3RlZBISCgpyb2FkbWFwX2lkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDgoGcmVhc29uGAMgASgJEi8KC2FkanVzdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI8Cgdyb2FkbWFwGAUgASgLMisuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Sb2FkbWFwIs0BChNTZXNzaW9uUGxhbkV4ZWN1dGVkEhcKD3Nlc3Npb25fcGxhbl9pZBgBIAEoCRISCgpyb2FkbWFwX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSLwoLZXhlY3V0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhMKC3Nlc3Npb25fc2NyGAUgASgCEhkKEXNlc3Npb25fZGVsdGFfcnBlGAYgASgCEhcKD2VmZm9ydF9yZXBvcnRlZBgHIAEoCEJnWmVnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9jb3JlL2NvYWNoaW5nL3YxL2V2ZW50O2NvYWNoaW5ndjFldmVudGIGcHJvdG8z", [file_google_protobuf_timestamp, file_contracts_core_coaching_v1_message_coaching_messages]);
+  fileDesc("CjZjb250cmFjdHMvY29yZS9jb2FjaGluZy92MS9ldmVudC9jb2FjaGluZ19ldmVudHMucHJvdG8SIGNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLmV2ZW50Ir4BChBSb2FkbWFwSW5pdGlhdGVkEhIKCnJvYWRtYXBfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIwCgxpbml0aWF0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjwKB3JvYWRtYXAYBCABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXASFQoNZ2VuZXJhdGlvbl9pZBgFIAEoCSKAAQoXUm9hZG1hcEdlbmVyYXRpb25GYWlsZWQSDwoHdXNlcl9pZBgBIAEoCRIVCg1nZW5lcmF0aW9uX2lkGAIgASgJEg4KBnJlYXNvbhgDIAEoCRItCglmYWlsZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrUBCg9Sb2FkbWFwQWRqdXN0ZWQSEgoKcm9hZG1hcF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg4KBnJlYXNvbhgDIAEoCRIvCgthZGp1c3RlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPAoHcm9hZG1hcBgFIAEoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcCLNAQoTU2Vzc2lvblBsYW5FeGVjdXRlZBIXCg9zZXNzaW9uX3BsYW5faWQYASABKAkSEgoKcm9hZG1hcF9pZBgCIAEoCRIPCgd1c2VyX2lkGAMgASgJEi8KC2V4ZWN1dGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBITCgtzZXNzaW9uX3NjchgFIAEoAhIZChFzZXNzaW9uX2RlbHRhX3JwZRgGIAEoAhIXCg9lZmZvcnRfcmVwb3J0ZWQYByABKAhCZ1plZ2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvY29yZS9jb2FjaGluZy92MS9ldmVudDtjb2FjaGluZ3YxZXZlbnRiBnByb3RvMw", [file_google_protobuf_timestamp, file_contracts_core_coaching_v1_message_coaching_messages]);
 
 /**
  * @generated from message contracts.core.coaching.v1.event.RoadmapInitiated
@@ -39,6 +39,13 @@ export type RoadmapInitiated = Message<"contracts.core.coaching.v1.event.Roadmap
    * @generated from field: contracts.core.coaching.v1.message.Roadmap roadmap = 4;
    */
   roadmap?: Roadmap | undefined;
+
+  /**
+   * The generation job that produced it; empty when a planned block was rolled over.
+   *
+   * @generated from field: string generation_id = 5;
+   */
+  generationId: string;
 };
 
 /**
@@ -47,6 +54,41 @@ export type RoadmapInitiated = Message<"contracts.core.coaching.v1.event.Roadmap
  */
 export const RoadmapInitiatedSchema: GenMessage<RoadmapInitiated> = /*@__PURE__*/
   messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 0);
+
+/**
+ * RoadmapGenerationFailed is published when a queued roadmap generation ends
+ * without a roadmap (not when the athlete cancels it).
+ *
+ * @generated from message contracts.core.coaching.v1.event.RoadmapGenerationFailed
+ */
+export type RoadmapGenerationFailed = Message<"contracts.core.coaching.v1.event.RoadmapGenerationFailed"> & {
+  /**
+   * @generated from field: string user_id = 1;
+   */
+  userId: string;
+
+  /**
+   * @generated from field: string generation_id = 2;
+   */
+  generationId: string;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp failed_at = 4;
+   */
+  failedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message contracts.core.coaching.v1.event.RoadmapGenerationFailed.
+ * Use `create(RoadmapGenerationFailedSchema)` to create a new message.
+ */
+export const RoadmapGenerationFailedSchema: GenMessage<RoadmapGenerationFailed> = /*@__PURE__*/
+  messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 1);
 
 /**
  * @generated from message contracts.core.coaching.v1.event.RoadmapAdjusted
@@ -83,7 +125,7 @@ export type RoadmapAdjusted = Message<"contracts.core.coaching.v1.event.RoadmapA
  * Use `create(RoadmapAdjustedSchema)` to create a new message.
  */
 export const RoadmapAdjustedSchema: GenMessage<RoadmapAdjusted> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 1);
+  messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 2);
 
 /**
  * @generated from message contracts.core.coaching.v1.event.SessionPlanExecuted
@@ -132,5 +174,4 @@ export type SessionPlanExecuted = Message<"contracts.core.coaching.v1.event.Sess
  * Use `create(SessionPlanExecutedSchema)` to create a new message.
  */
 export const SessionPlanExecutedSchema: GenMessage<SessionPlanExecuted> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 2);
-
+  messageDesc(file_contracts_core_coaching_v1_event_coaching_events, 3);

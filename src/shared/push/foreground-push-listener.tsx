@@ -7,6 +7,7 @@ import { useRef, useSyncExternalStore } from "react";
 
 import { resolveNotificationHref } from "@/features/notification/model/notification-routing";
 import { markNotificationAsReadAction } from "@/features/notification/server/notification-actions";
+import { generationStore } from "@/features/roadmap/model/generation-store";
 import { invalidateCachedThread, socialQueryKeys } from "@/features/social/lib/post-cache";
 import { getMessagingIfSupported } from "@/shared/push/firebase-app";
 import { usePushRegistration } from "@/shared/push/use-push-registration";
@@ -118,6 +119,25 @@ function navigateFromPushToast(href: string, data?: Record<string, string>) {
   }
 }
 
+const GENERATION_OUTCOMES: Record<string, "succeeded" | "failed"> = {
+  "contracts.core.coaching.v1.event.RoadmapInitiated": "succeeded",
+  "contracts.core.coaching.v1.event.RoadmapGenerationFailed": "failed",
+};
+
+/** False when the watcher already announced this generation outcome. */
+export function noteRoadmapGeneration(data?: Record<string, string>): boolean {
+  const outcome = data?.eventType ? GENERATION_OUTCOMES[data.eventType] : undefined;
+  const generationId = data?.generationId;
+  if (!outcome || !generationId) {
+    return true;
+  }
+  const current = generationStore.get();
+  if (current?.id === generationId) {
+    generationStore.set({ ...current, status: outcome });
+  }
+  return generationStore.announce(generationId, outcome);
+}
+
 function dispatchPush(title: string, body: string, data?: Record<string, string>) {
   const key = `${title}|${body}`;
   const now = Date.now();
@@ -129,6 +149,12 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
 
   if (data?.feedItemId) {
     invalidateCachedThread(data.feedItemId);
+  }
+
+  if (!noteRoadmapGeneration(data)) {
+    // The status watcher already showed this outcome: refresh only.
+    pushRefreshCoalescer.schedule(data?.feedItemId);
+    return;
   }
 
   playNotificationChime();

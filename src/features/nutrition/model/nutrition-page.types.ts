@@ -1,13 +1,7 @@
+import type { TodayMenuState } from "@/features/nutrition/model/today-menu-state";
 import type { DailyCalories, MealSlotGroup } from "@/shared/api/bff/aggregate/nutrition-daily";
 
-/**
- * A macro's mean daily intake across logged days.
- *
- * No target is carried. `target_macros` is a daily figure the proto never labels as a floor
- * or a ceiling, and the two need opposite readings — protein is a floor to reach, fat and
- * carbs are allowances not to exceed. Showing one progress bar for all three would state
- * something the wire does not support.
- */
+/** A macro's mean daily intake; no target, as the proto gives no floor or ceiling. */
 export interface MacroReading {
   gramsPerDay: number;
   label: string;
@@ -40,4 +34,7 @@ export interface NutritionPageData {
   slots: MealSlotGroup[];
   /** Today's actual consumed nutrition summary. */
   todayStats: TodayNutritionStats;
+  /** Whether today's menu exists, is being prepared, or what it still needs. */
+  menuState?: TodayMenuState;
+  missingFields?: string[];
 }

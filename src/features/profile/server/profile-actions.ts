@@ -7,11 +7,11 @@ import { formatWorkoutTimesToProto } from "@/features/onboarding/domain/workout-
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken } from "@/shared/auth/session";
+import type { InjuryDraft } from "@/shared/profile/injury";
+import { toInjuryInput } from "@/shared/profile/injury";
+import type { ProfileViewModel } from "@/shared/profile/profile.types";
 
-import type { InjuryDraft } from "../model/injury";
-import { toInjuryInput } from "../model/injury";
 import { mapCoachStyleToEnum, mapGoalToEnum } from "../model/profile.mapper";
-import type { ProfileViewModel } from "../model/profile.types";
 import { getProfileData } from "./get-profile-data";
 
 function safeRevalidatePath(path: string): void {
@@ -41,27 +41,26 @@ export async function updateProfileServerAction(
     }
 
     const weightKg =
-      updated.highlights?.currentWeightKg ?? current?.highlights.currentWeightKg ?? 70;
-    const heightCm = updated.healthMetrics?.heightCm ?? current?.healthMetrics.heightCm ?? 175;
+      updated.highlights?.currentWeightKg ?? current?.highlights.currentWeightKg ?? 0;
+    const heightCm = updated.healthMetrics?.heightCm ?? current?.healthMetrics.heightCm ?? 0;
     const targetWeightKg =
-      updated.highlights?.targetWeightKg ?? current?.highlights.targetWeightKg ?? 68;
+      updated.highlights?.targetWeightKg ?? current?.highlights.targetWeightKg ?? 0;
     const bodyFatPercent =
-      updated.highlights?.bodyFatPercent ?? current?.highlights.bodyFatPercent ?? 18.5;
+      updated.highlights?.bodyFatPercent ?? current?.highlights.bodyFatPercent ?? 0;
     const targetBodyFatPercent =
       updated.healthMetrics?.targetBodyFatPercent ??
       current?.healthMetrics.targetBodyFatPercent ??
-      15;
-    const dateOfBirth = updated.user?.dateOfBirth ?? current?.user.dateOfBirth ?? "1998-05-15";
-    const gender = (updated.user?.gender ?? current?.user.gender ?? "FEMALE").toUpperCase();
+      0;
+    const dateOfBirth = updated.user?.dateOfBirth ?? current?.user.dateOfBirth ?? "";
+    const gender = (updated.user?.gender ?? current?.user.gender ?? "").toUpperCase();
     const experienceLevel = (
       updated.user?.experienceLevel ??
       current?.user.experienceLevel ??
-      "INTERMEDIATE"
+      ""
     ).toUpperCase();
 
-    const rawGoals = updated.healthMetrics?.goals ??
-      current?.healthMetrics.goals ?? ["BUILD_MUSCLE"];
-    const goalsEnum = await Promise.all(rawGoals.map(mapGoalToEnum));
+    const rawGoals = updated.healthMetrics?.goals ?? current?.healthMetrics.goals ?? [];
+    const goalsEnum = rawGoals.map(mapGoalToEnum).filter(Boolean);
 
     const rawEquipment =
       updated.settings?.availableEquipment ?? current?.settings.availableEquipment ?? [];
@@ -71,12 +70,11 @@ export async function updateProfileServerAction(
       current?.healthMetrics.preferredMuscleGroups ??
       [];
 
-    const coachStyleStr =
-      updated.settings?.coachStyle ?? current?.settings.coachStyle ?? "MOTIVATIONAL";
-    const coachStyleEnum = await mapCoachStyleToEnum(coachStyleStr);
+    const coachStyleStr = updated.settings?.coachStyle ?? current?.settings.coachStyle ?? "";
+    const coachStyleEnum = mapCoachStyleToEnum(coachStyleStr);
 
-    const rawPreferredTimes = updated.settings?.preferredWorkoutTimes ??
-      current?.settings.preferredWorkoutTimes ?? ["Mon PM", "Wed PM", "Fri PM"];
+    const rawPreferredTimes =
+      updated.settings?.preferredWorkoutTimes ?? current?.settings.preferredWorkoutTimes ?? [];
     const preferredWorkoutTimes = formatWorkoutTimesToProto(rawPreferredTimes as any);
 
     const res = await client.updateProfile({
@@ -171,6 +169,96 @@ export async function reportInjuryServerAction(
       };
     }
     return { success: false, message: error?.message || "Failed to report injury" };
+  }
+}
+
+const ALLOWED_PROFILE_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+export async function createProfileImageUploadServerAction(input: {
+  fileName: string;
+  contentType: string;
+}): Promise<{ success: boolean; uploadUrl?: string; publicUrl?: string; message?: string }> {
+  const fileName = input.fileName.trim();
+  const contentType = input.contentType.trim().toLowerCase();
+
+  if (!fileName) {
+    return { success: false, message: "File name is required." };
+  }
+  if (!ALLOWED_PROFILE_IMAGE_TYPES.has(contentType)) {
+    return {
+      success: false,
+      message: "Unsupported image format. Please choose a JPEG, PNG, or WebP image.",
+    };
+  }
+
+  try {
+    const accessToken = await getAccessToken();
+    const transport = createServerTransport(accessToken);
+    const client = createClient(ProfileService, transport);
+
+    const res = await client.createProfileImageUpload({ fileName, contentType });
+    if (!res.uploadUrl || !res.publicUrl) {
+      return { success: false, message: "Upload URL was not returned by server." };
+    }
+
+    return {
+      success: true,
+      uploadUrl: res.uploadUrl,
+      publicUrl: res.publicUrl,
+    };
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to prepare image upload.";
+    console.error("[gRPC ProfileService.CreateProfileImageUpload] Error:", message);
+    return { success: false, message };
+  }
+}
+
+export async function updateIdentityServerAction(input: {
+  fullName?: string;
+  avatarUrl?: string;
+}): Promise<{
+  success: boolean;
+  fullName?: string;
+  avatarUrl?: string;
+  message: string;
+}> {
+  const fullName = input.fullName !== undefined ? input.fullName.trim() : undefined;
+  const avatarUrl = input.avatarUrl !== undefined ? input.avatarUrl.trim() : undefined;
+
+  if (fullName !== undefined && fullName.length === 0) {
+    return { success: false, message: "Display name cannot be empty." };
+  }
+  if (fullName === undefined && avatarUrl === undefined) {
+    return { success: false, message: "No identity changes provided." };
+  }
+
+  try {
+    const accessToken = await getAccessToken();
+    const transport = createServerTransport(accessToken);
+    const client = createClient(ProfileService, transport);
+
+    const res = await client.updateIdentity({
+      ...(fullName !== undefined ? { fullName } : {}),
+      ...(avatarUrl !== undefined ? { avatarUrl } : {}),
+    });
+
+    safeRevalidatePath("/profile");
+    safeRevalidatePath("/settings");
+    safeRevalidatePath("/home");
+    safeRevalidatePath("/community");
+    safeRevalidatePath("/leaderboard");
+
+    return {
+      success: true,
+      fullName: res.fullName,
+      avatarUrl: res.avatarUrl,
+      message: res.message || "Profile identity updated successfully",
+    };
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Failed to update profile identity on server";
+    console.error("[gRPC ProfileService.UpdateIdentity] Error:", message);
+    return { success: false, message };
   }
 }
 

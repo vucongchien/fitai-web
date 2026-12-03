@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildRoadmapPrintHtml } from "@/features/roadmap/model/print-plan";
-import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 
 describe("buildRoadmapPrintHtml", () => {
   it("escapes user-controlled text and includes page-break protection", () => {
@@ -23,6 +23,10 @@ describe("buildRoadmapPrintHtml", () => {
           muscles: ["Chest", "Triceps"],
           status: "next",
           reasoning: "Focus on progressive overload",
+          exercises: [
+            { phase: "warmup", name: "Hold", sets: 2, reps: 0, durationSeconds: 45, restSec: 0 },
+            { phase: "main", name: "Squat", sets: 3, reps: 8, weightKg: 22.5, restSec: 45 },
+          ],
         },
       ],
     };
@@ -32,5 +36,8 @@ describe("buildRoadmapPrintHtml", () => {
     expect(html).toContain("break-inside: avoid");
     expect(html).not.toContain("<script>alert(1)</script>");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+    expect(html).toContain("2 × 45 sec");
+    expect(html).toContain("3 × 8 · 22.5 kg");
+    expect(buildRoadmapPrintHtml(data, { language: "vi" })).toContain("2 × 45 giây");
   });
 });

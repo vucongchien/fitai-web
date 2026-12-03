@@ -79,4 +79,3 @@ export type Date = Message<"google.type.Date"> & {
  */
 export const DateSchema: GenMessage<Date> = /*@__PURE__*/
   messageDesc(file_google_type_date, 0);
-

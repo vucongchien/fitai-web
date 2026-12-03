@@ -7,12 +7,14 @@ import { FacebookMark, GoogleMark } from "@/features/auth/ui/provider-marks";
 
 interface LoginFormProps {
   defaultIdentifier?: string;
+  destination?: string;
   onForgotPassword?: () => void;
   onSwitchToRegister: () => void;
 }
 
 export function LoginForm({
   defaultIdentifier = "",
+  destination,
   onForgotPassword,
   onSwitchToRegister,
 }: LoginFormProps) {
@@ -29,7 +31,7 @@ export function LoginForm({
     handlePasswordSubmit,
     handleGoogleLogin,
     handleFacebookLogin,
-  } = useLoginFlow(defaultIdentifier);
+  } = useLoginFlow(defaultIdentifier, destination);
 
   const isDev = process.env.NODE_ENV === "development";
 

@@ -1,4 +1,5 @@
 import type { CheckInView } from "@/features/check-in/model/check-in.types";
+import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 export type TodayItemCategory = "meal" | "snack" | "workout";
 
@@ -74,6 +75,9 @@ export interface HomePageData {
   coachStyle?: string;
   userName?: string;
   profileCompletionRate: number;
+  /** The latest background roadmap generation (null when none). */
+  generation?: RoadmapGenerationView | null;
+  /** Profile field codes still missing; the plan and the menu start once it is empty. */
   missingFields?: string[];
   todayTimeline: TodayTimelineItem[];
   evidenceItems: EvidenceItem[];

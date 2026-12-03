@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/supporting/profile/v1/event/profile_updated.proto.
  */
 export const file_contracts_supporting_profile_v1_event_profile_updated: GenFile = /*@__PURE__*/
-  fileDesc("Cjtjb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL2V2ZW50L3Byb2ZpbGVfdXBkYXRlZC5wcm90bxIlY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5ldmVudCLGAQoOUHJvZmlsZVVwZGF0ZWQSDwoHdXNlcl9pZBgBIAEoCRIRCgl3ZWlnaHRfa2cYAiABKAISEQoJaGVpZ2h0X2NtGAMgASgCEhUKDWRhdGVfb2ZfYmlydGgYBCABKAkSDgoGZ2VuZGVyGAUgASgJEg0KBWdvYWxzGAYgAygJEhcKD2NvbXBsZXRpb25fcmF0ZRgHIAEoAhIuCgp1cGRhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEJrWmlnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9zdXBwb3J0aW5nL3Byb2ZpbGUvdjEvZXZlbnQ7cHJvZmlsZXYxZXZlbnRiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Cjtjb250cmFjdHMvc3VwcG9ydGluZy9wcm9maWxlL3YxL2V2ZW50L3Byb2ZpbGVfdXBkYXRlZC5wcm90bxIlY29udHJhY3RzLnN1cHBvcnRpbmcucHJvZmlsZS52MS5ldmVudCL4AQoOUHJvZmlsZVVwZGF0ZWQSDwoHdXNlcl9pZBgBIAEoCRIRCgl3ZWlnaHRfa2cYAiABKAISEQoJaGVpZ2h0X2NtGAMgASgCEhUKDWRhdGVfb2ZfYmlydGgYBCABKAkSDgoGZ2VuZGVyGAUgASgJEg0KBWdvYWxzGAYgAygJEhcKD2NvbXBsZXRpb25fcmF0ZRgHIAEoAhIuCgp1cGRhdGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCg5jaGFuZ2VkX2ZpZWxkcxgJIAMoCRIYChBwcmVmZXJyZWRfbG9jYWxlGAogASgJQmtaaWdpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvcHJvZmlsZS92MS9ldmVudDtwcm9maWxldjFldmVudGIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * @generated from message contracts.supporting.profile.v1.event.ProfileUpdated
@@ -57,6 +57,20 @@ export type ProfileUpdated = Message<"contracts.supporting.profile.v1.event.Prof
    * @generated from field: google.protobuf.Timestamp updated_at = 8;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Codes of the fields this update changed: weight, height, date_of_birth, gender, goals,
+   * experience_level, workout_times, equipment, muscle_groups, coach_style, target_weight,
+   * target_body_fat, body_fat.
+   *
+   * @generated from field: repeated string changed_fields = 9;
+   */
+  changedFields: string[];
+
+  /**
+   * @generated from field: string preferred_locale = 10;
+   */
+  preferredLocale: string;
 };
 
 /**
@@ -65,4 +79,3 @@ export type ProfileUpdated = Message<"contracts.supporting.profile.v1.event.Prof
  */
 export const ProfileUpdatedSchema: GenMessage<ProfileUpdated> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_profile_updated, 0);
-

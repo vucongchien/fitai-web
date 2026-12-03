@@ -15,23 +15,25 @@ import React, { useState } from "react";
 import type { PreferredWorkoutTimesMap } from "@/features/onboarding/domain/workout-times-normalizer";
 import { WorkoutSchedulePicker } from "@/features/onboarding/ui/components/workout-schedule-picker";
 import { startAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";
+import { generationStore } from "@/features/roadmap/model/generation-store";
+import { startRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
 import {
   Equipment,
   JointRegion,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { browserTimeZone } from "@/shared/lib/browser-timezone";
-import { cn } from "@/shared/lib/cn";
 import {
   EQUIPMENT_OPTIONS,
   injurySeverityLabel,
   MUSCLE_GROUP_OPTIONS,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
+import { browserTimeZone } from "@/shared/lib/browser-timezone";
+import { cn } from "@/shared/lib/cn";
+import type { InjuryDraft } from "@/shared/profile/injury";
+import { describeInjury, EMPTY_INJURY_DRAFT } from "@/shared/profile/injury";
+import type { InjuryItem, ProfileViewModel } from "@/shared/profile/profile.types";
 
-import type { InjuryDraft } from "../model/injury";
-import { describeInjury, EMPTY_INJURY_DRAFT } from "../model/injury";
 import { calculateBMI } from "../model/profile.mapper";
-import type { InjuryItem, ProfileViewModel } from "../model/profile.types";
 import {
   recoverInjuryServerAction,
   reportInjuryServerAction,
@@ -53,6 +55,15 @@ interface ProfileDetailsModalProps {
   onClose: () => void;
   profile: ProfileViewModel;
   onSaveProfile: (updated: Partial<ProfileViewModel>) => void;
+}
+
+/** Saves, then starts a plan when the profile is ready for one. */
+async function saveProfile(payload: Partial<ProfileViewModel>) {
+  await updateProfileServerAction(payload, browserTimeZone());
+  const started = await startRoadmapGenerationAction();
+  if (started.ok) {
+    generationStore.set(started.generation);
+  }
 }
 
 export function ProfileDetailsModal({
@@ -233,7 +244,7 @@ function BodyMetricsForm({
     };
 
     onSave(updatedPayload);
-    await updateProfileServerAction(updatedPayload, browserTimeZone());
+    await saveProfile(updatedPayload);
     startAIAdjustment({
       reason: "profile_updated",
       targetWeightKg: Number(data.targetWeightKg) || undefined,
@@ -366,7 +377,7 @@ function GoalsForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
-  const [experience, setExperience] = useState(profile.user.experienceLevel || "Intermediate");
+  const [experience, setExperience] = useState(profile.user.experienceLevel || "");
   const [goals, setGoals] = useState<string[]>(profile.healthMetrics.goals || ["Build Muscle"]);
   const [muscles, setMuscles] = useState<MuscleGroup[]>(
     profile.healthMetrics.preferredMuscleGroups,
@@ -400,7 +411,7 @@ function GoalsForm({
     };
 
     onSave(updatedPayload);
-    await updateProfileServerAction(updatedPayload, browserTimeZone());
+    await saveProfile(updatedPayload);
     startAIAdjustment({
       reason: "profile_updated",
     });
@@ -535,12 +546,7 @@ function EquipmentForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
-  // BODY_ONLY is always available (spec §8.3), so it is the safe starting pick.
-  const [equipment, setEquipment] = useState<Equipment[]>(
-    profile.settings.availableEquipment.length > 0
-      ? profile.settings.availableEquipment
-      : [Equipment.BODY_ONLY],
-  );
+  const [equipment, setEquipment] = useState<Equipment[]>(profile.settings.availableEquipment);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -561,7 +567,7 @@ function EquipmentForm({
     };
 
     onSave(updatedPayload);
-    await updateProfileServerAction(updatedPayload, browserTimeZone());
+    await saveProfile(updatedPayload);
     startAIAdjustment({
       reason: "profile_updated",
     });
@@ -641,7 +647,7 @@ function PersonalInfoForm({
     };
 
     onSave(updatedPayload);
-    await updateProfileServerAction(updatedPayload, browserTimeZone());
+    await saveProfile(updatedPayload);
     startAIAdjustment({
       reason: "profile_updated",
     });

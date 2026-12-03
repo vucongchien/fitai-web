@@ -9,8 +9,8 @@ import type {
   SoloParticipant,
   SoloParticipantResult,
 } from "@/features/solo-match/model/solo-match.types";
-import { computeAngleRomPercent } from "@/features/workout/domain/edge-referee";
 import type { SoloMatchView } from "@/shared/api/gen/contracts/core/solo_match/v1/message/match_message_pb";
+import { computeAngleRomPercent } from "@/shared/motion/edge-referee";
 
 export const CHECKIN_WINDOW_SECONDS = 60;
 export const BOT_FALLBACK_NOTICE_SECONDS = 240;
@@ -64,7 +64,18 @@ export function normalizeParticipantResult(raw: string): SoloParticipantResult {
   }
 }
 
-export function mapProtoMatchToSummary(view: SoloMatchView): SoloMatchSummary {
+export function checkInDeadlineMs(match: SoloMatchSummary | null, nowMs = Date.now()): number {
+  if (match?.status !== "PENDING_READY" || !match.readyDeadlineIso) return 0;
+  return match.readyWindowMs === undefined
+    ? Date.parse(match.readyDeadlineIso)
+    : nowMs + match.readyWindowMs;
+}
+
+export function mapProtoMatchToSummary(
+  view: SoloMatchView,
+  serverNowMs?: number,
+): SoloMatchSummary {
+  const readyDeadlineIso = timestampToIso(view.readyDeadline);
   const participants: SoloParticipant[] = (view.participants ?? []).map((p) => ({
     avatarUrl: p.user?.avatarUrl ?? "",
     displayName: p.user?.displayName || "Challenger",
@@ -77,13 +88,18 @@ export function mapProtoMatchToSummary(view: SoloMatchView): SoloMatchSummary {
 
   return {
     challengeType: normalizeChallengeType(view.challengeType ?? "REPS"),
+    checkInSeconds: view.checkInSeconds > 0 ? view.checkInSeconds : CHECKIN_WINDOW_SECONDS,
     endedAtIso: timestampToIso(view.endedAt),
     exerciseId: view.exerciseId ?? "",
     exerciseName: view.exerciseName || "Solo Challenge",
     isDraw: Boolean(view.isDraw),
     matchId: view.matchId ?? "",
     participants,
-    readyDeadlineIso: timestampToIso(view.readyDeadline),
+    readyDeadlineIso,
+    readyWindowMs:
+      readyDeadlineIso && serverNowMs !== undefined
+        ? Math.max(0, Date.parse(readyDeadlineIso) - serverNowMs)
+        : undefined,
     startedAtIso: timestampToIso(view.startedAt),
     status: normalizeMatchStatus(view.status ?? "PENDING_READY"),
     timeoutAtIso: timestampToIso(view.timeoutAt),
@@ -104,7 +120,7 @@ export function computeRemainingReadySeconds(
     return fallbackSeconds;
   }
   const diffSeconds = Math.ceil((deadlineMs - nowMs) / 1000);
-  return Math.max(0, Math.min(CHECKIN_WINDOW_SECONDS, diffSeconds));
+  return Math.max(0, Math.min(fallbackSeconds, diffSeconds));
 }
 
 export function computeRelativeLaneProgress(
@@ -262,6 +278,7 @@ export type MatchmakingAction =
   | { message?: string; type: "STREAM_CANCELLED" }
   | { message?: string; type: "STREAM_TIMEOUT" }
   | { errorMessage: string; type: "STREAM_ERROR" }
+  | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
   | { type: "RESET_TO_IDLE" };
@@ -275,7 +292,11 @@ export function createInitialMatchmakingState(
     (activeMatch.status === "PENDING_READY" || activeMatch.status === "IN_PROGRESS")
   ) {
     if (activeMatch.status === "PENDING_READY") {
-      const remaining = computeRemainingReadySeconds(activeMatch.readyDeadlineIso, nowMs);
+      const remaining = computeRemainingReadySeconds(
+        activeMatch.readyDeadlineIso,
+        nowMs,
+        activeMatch.checkInSeconds,
+      );
       if (remaining <= 0) {
         return {
           activeMatch,
@@ -362,6 +383,7 @@ export function reduceMatchmakingState(
       const remaining = computeRemainingReadySeconds(
         action.match.readyDeadlineIso,
         action.nowMs ?? Date.now(),
+        action.match.checkInSeconds,
       );
       const nextPhase: SoloMatchLobbyPhase = remaining <= 0 ? "expired" : "matched";
       return {
@@ -376,7 +398,7 @@ export function reduceMatchmakingState(
         statusMessage:
           nextPhase === "expired"
             ? "Match check-in expired"
-            : "Opponent found! Enter the arena within 60 seconds.",
+            : "Opponent found! Enter the arena before check-in expires.",
       };
     }
 
@@ -391,6 +413,7 @@ export function reduceMatchmakingState(
         ? computeRemainingReadySeconds(
             state.activeMatch.readyDeadlineIso,
             action.nowMs ?? Date.now(),
+            state.activeMatch.checkInSeconds,
           )
         : Math.max(0, state.remainingReadySeconds - 1);
 
@@ -431,6 +454,8 @@ export function reduceMatchmakingState(
       };
     }
 
+    case "OPEN_INVITE":
+      return { ...state, phase: "open-invite", errorMessage: "You have an open invite." };
     case "STREAM_ERROR": {
       return {
         ...state,

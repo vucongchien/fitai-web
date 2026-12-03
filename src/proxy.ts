@@ -3,10 +3,22 @@ import type { NextRequest } from "next/server";
 
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
+import { isPublicSoloInvitePath } from "@/shared/auth/solo-invite-redirect";
 import { detectSubdomain, resolveSubdomainRewrite } from "@/shared/routing/subdomain";
 
 const STATIC_EXT_REGEX =
   /\.(ico|png|jpg|jpeg|svg|webp|gif|woff2?|ttf|css|m?js|map|wasm|onnx|webmanifest|mp4)$/i;
+
+function getLoginUrl(request: NextRequest, effectivePathname: string) {
+  if (effectivePathname === "/partner/dashboard") {
+    return new URL("/partner/login", request.url);
+  }
+
+  const isAdminRoute = effectivePathname === "/admin" || effectivePathname.startsWith("/admin/");
+  const loginUrl = new URL(isAdminRoute ? "/admin/login" : "/login", request.url);
+  loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+  return loginUrl;
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -21,6 +33,8 @@ export async function proxy(request: NextRequest) {
   const isPublicRoute =
     (subdomain === "main" && effectivePathname === "/") ||
     effectivePathname === "/partner" ||
+    effectivePathname === "/partner/login" ||
+    isPublicSoloInvitePath(effectivePathname) ||
     effectivePathname === "/lab" ||
     effectivePathname.startsWith("/lab/") ||
     (process.env.NODE_ENV !== "production" &&
@@ -125,11 +139,7 @@ export async function proxy(request: NextRequest) {
           return apiResponse;
         }
 
-        const isAdminRoute =
-          effectivePathname === "/admin" || effectivePathname.startsWith("/admin/");
-        const loginUrl = new URL(isAdminRoute ? "/admin/login" : "/login", request.url);
-        loginUrl.searchParams.set("redirect", pathname);
-        const response = NextResponse.redirect(loginUrl);
+        const response = NextResponse.redirect(getLoginUrl(request, effectivePathname));
         response.cookies.delete("fitai_access_token");
         response.cookies.delete("fitai_refresh_token");
         response.cookies.delete("fitai_user_id");
@@ -144,10 +154,7 @@ export async function proxy(request: NextRequest) {
       );
     }
 
-    const isAdminRoute = effectivePathname === "/admin" || effectivePathname.startsWith("/admin/");
-    const loginUrl = new URL(isAdminRoute ? "/admin/login" : "/login", request.url);
-    loginUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(getLoginUrl(request, effectivePathname));
   }
 
   if (rewritePath) {
@@ -158,5 +165,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|\\.well-known/assetlinks\\.json$).*)"],
 };

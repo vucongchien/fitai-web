@@ -45,4 +45,3 @@ export type UserIdentityUpdated = Message<"contracts.supporting.profile.v1.event
  */
 export const UserIdentityUpdatedSchema: GenMessage<UserIdentityUpdated> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_user_identity_updated, 0);
-

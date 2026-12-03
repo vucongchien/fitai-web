@@ -59,4 +59,3 @@ export type StreakAdvanced = Message<"contracts.supporting.gamification.v1.event
  */
 export const StreakAdvancedSchema: GenMessage<StreakAdvanced> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_event_streak_advanced, 0);
-

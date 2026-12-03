@@ -8,13 +8,13 @@ import {
   detectIdentifierType,
   normalizePhoneNumber,
 } from "@/features/auth/model/auth-validation";
-import { Gender } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
-import { resolveEntryRoute } from "@/shared/auth/route-decision";
+import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
 import { getAccessToken, isAdminRole, parseJWTRole } from "@/shared/auth/session";
+import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 
 export type AuthActionResult<T = void> =
   | { success: true; data: T }
@@ -35,13 +35,9 @@ async function resolvePostLoginRoute(accessToken: string, userId: string): Promi
   try {
     const client = createClient(ProfileService, createServerTransport(accessToken));
     const profile = await client.getProfile({ userId });
-    return resolveEntryRoute({
-      hasActiveRoadmap: false,
-      hasValidSession: true,
-      profileCompletionRate: profile.completionRate,
-    });
-  } catch {
-    return "/onboarding";
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(profile) });
+  } catch (error) {
+    return resolveEntryRoute({ hasValidSession: true, profile: onboardingStateOf(null, error) });
   }
 }
 
@@ -104,13 +100,13 @@ export async function sendOtpAction(
 export async function verifyOtpAction(
   otpToken: string,
   code: string,
-): Promise<AuthActionResult<{ valid: boolean; resetToken?: string }>> {
+): Promise<AuthActionResult<{ valid: boolean; resetToken?: string; registrationProof?: string }>> {
   if (!otpToken || !code || code.length !== 6) {
     return { success: false, error: "Verification code must be 6 digits." };
   }
 
   if (!process.env.FITAI_RPC_URL) {
-    return { success: true, data: { valid: true } };
+    return { success: true, data: { valid: true, registrationProof: "local-mock-proof" } };
   }
 
   try {
@@ -127,6 +123,7 @@ export async function verifyOtpAction(
       data: {
         valid: true,
         resetToken: response.resetToken,
+        ...(response.registrationProof ? { registrationProof: response.registrationProof } : {}),
       },
     };
   } catch (error) {
@@ -140,6 +137,7 @@ export async function verifyOtpAction(
 export async function loginWithPasswordAction(
   rawIdentifier: string,
   password: string,
+  destination?: string,
 ): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(rawIdentifier);
   if (!identifier || !password) {
@@ -148,14 +146,16 @@ export async function loginWithPasswordAction(
 
   if (!process.env.FITAI_RPC_URL) {
     await persistSessionCookies("mock_access_token", "mock_refresh_token", "mock_user_id");
-    return { success: true, data: { redirectUrl: "/home" } };
+    return { success: true, data: { redirectUrl: safeInternalRedirect(destination) ?? "/home" } };
   }
 
   try {
     const client = createClient(AuthService, createServerTransport());
     const response = await client.login({ identifier, password });
     await persistSessionCookies(response.accessToken, response.refreshToken, response.userId);
-    const redirectUrl = await resolvePostLoginRoute(response.accessToken, response.userId);
+    const redirectUrl =
+      safeInternalRedirect(destination) ??
+      (await resolvePostLoginRoute(response.accessToken, response.userId));
     return { success: true, data: { redirectUrl } };
   } catch {
     // Security: Mask login errors to generic message to prevent account enumeration
@@ -245,31 +245,36 @@ export async function adminLoginAction(
 }
 
 export async function registerAction(payload: {
+  otpProof: string;
   identifier: string;
   password: string;
   fullName: string;
-  gender: Gender;
-  dateOfBirth: string;
   avatarUrl?: string;
+  destination?: string;
 }): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(payload.identifier);
-  if (!identifier || !payload.password || !payload.fullName) {
+  if (!identifier || !payload.password || !payload.fullName || !payload.otpProof) {
     return { success: false, error: "Please fill in all required fields." };
   }
 
   if (!process.env.FITAI_RPC_URL) {
     await persistSessionCookies("mock_access_token", "mock_refresh_token", "mock_user_id");
-    return { success: true, data: { redirectUrl: "/onboarding" } };
+    return {
+      success: true,
+      data: { redirectUrl: safeInternalRedirect(payload.destination) ?? "/onboarding" },
+    };
   }
 
   try {
     const client = createClient(AuthService, createServerTransport());
-    await client.register({
-      identifier,
-      password: payload.password,
-      fullName: payload.fullName,
-      gender: payload.gender,
-      dateOfBirth: payload.dateOfBirth,
+    await client.registerVerified({
+      registration: {
+        identifier,
+        otpProof: payload.otpProof,
+        password: payload.password,
+        // Gender and date of birth are asked in onboarding.
+        fullName: payload.fullName,
+      },
     });
 
     const loginRes = await client.login({ identifier, password: payload.password });
@@ -287,7 +292,10 @@ export async function registerAction(payload: {
       }
     }
 
-    return { success: true, data: { redirectUrl: "/onboarding" } };
+    return {
+      success: true,
+      data: { redirectUrl: safeInternalRedirect(payload.destination) ?? "/onboarding" },
+    };
   } catch (error) {
     return {
       success: false,

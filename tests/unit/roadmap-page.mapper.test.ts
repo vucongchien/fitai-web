@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  adaptRoadmapPageData,
-  countPlanned,
-  formatDate,
-  formatPrescriptionLine,
-  formatWeekDateRange,
-  mapSessionStatus,
-  recoveryLine,
-} from "@/features/roadmap/model/roadmap-page.mapper";
 import { adaptWorkoutStatsData } from "@/features/workout-stats/model/workout-stats.mapper";
 import type {
   Roadmap,
@@ -19,6 +10,15 @@ import {
   SessionPlanSource,
   SessionPlanStatus,
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import {
+  adaptRoadmapPageData,
+  countPlanned,
+  formatDate,
+  formatPrescriptionLine,
+  formatWeekDateRange,
+  mapSessionStatus,
+  recoveryLine,
+} from "@/shared/roadmap/roadmap-page.mapper";
 
 describe("formatWeekDateRange", () => {
   it("calculates a standard 7-day range (Mon to Sun) from start date", () => {

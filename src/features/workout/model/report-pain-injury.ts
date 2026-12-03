@@ -1,8 +1,8 @@
-import { describeInjury } from "@/features/profile/model/injury";
 import { reportInjuryServerAction } from "@/features/profile/server/profile-actions";
 import { startAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";
 import type { PainReport } from "@/features/workout/domain/pain-report";
 import { toPainInjuryDraft } from "@/features/workout/domain/pain-report";
+import { describeInjury } from "@/shared/profile/injury";
 import { toast } from "@/shared/ui/toast";
 
 export const PAIN_INJURY_SAVE_FAILED = "Couldn't save the injury — add it in Profile.";

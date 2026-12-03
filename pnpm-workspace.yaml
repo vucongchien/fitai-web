@@ -1,5 +1,8 @@
 packages:
   - "."
+  - "apps/mobile"
+
+virtualStoreDirMaxLength: 32
 
 overrides:
   browserslist: "4.28.1"

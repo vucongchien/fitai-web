@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import "server-only";
 
 import { adaptWorkoutStatsData } from "@/features/workout-stats/model/workout-stats.mapper";
-import { dayKeyRange, toDayKey } from "@/shared/api/bff/aggregate/day-key";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { flattenSessionPlans, historyInWindow } from "@/shared/api/bff/aggregate/workout-adherence";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
@@ -12,12 +11,13 @@ import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
 import {
   injurySeverityLabel,
   jointRegionLabel,
   MUSCLE_GROUP_OPTIONS,
   muscleGroupLabel,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 import {

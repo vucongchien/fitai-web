@@ -44,25 +44,6 @@ describe("planning & Coaching gRPC Actions", () => {
     vi.unstubAllEnvs();
   });
 
-  it("initiateRoadmapServerAction calls gRPC InitiateRoadmap with userId", async () => {
-    mockInitiateRoadmap.mockResolvedValue(
-      create(InitiateRoadmapResponseSchema, {
-        roadmap: {
-          roadmapId: "rdm-999",
-          userId: "usr-plan-456",
-        },
-      }),
-    );
-
-    const { initiateRoadmapServerAction } =
-      await import("@/features/roadmap/server/coaching-actions");
-    const res = await initiateRoadmapServerAction();
-
-    expect(mockInitiateRoadmap).toHaveBeenCalledWith({});
-    expect(res.success).toBe(true);
-    expect(res.roadmapId).toBe("rdm-999");
-  });
-
   it("regenerateScheduleServerAction triggers schedule adaptation on backend", async () => {
     mockRegenerateSchedule.mockResolvedValue(
       create(RegenerateScheduleResponseSchema, {

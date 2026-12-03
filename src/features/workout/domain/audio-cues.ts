@@ -121,7 +121,25 @@ export function formatVietnameseRepCount(count: number): string {
   return formatVietnameseSecond(count);
 }
 
+export function formatSpokenSecond(count: number, locale: "vi" | "en" = "vi"): string {
+  if (locale === "vi") {
+    return formatVietnameseSecond(count);
+  }
+  return count === 1 ? "1 second" : `${count} seconds`;
+}
+
+export function formatSpokenRepCount(count: number, locale: "vi" | "en" = "vi"): string {
+  if (locale === "vi") {
+    return formatVietnameseRepCount(count);
+  }
+  return String(count);
+}
+
 export type SupportedLanguage = "vi-VN" | "en-US";
+
+export function localeToSpeechLang(locale: "vi" | "en" = "vi"): SupportedLanguage {
+  return locale === "en" ? "en-US" : "vi-VN";
+}
 
 const VIETNAMESE_DIACRITICS_REGEX =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -186,6 +204,15 @@ export function detectLanguage(text: string): SupportedLanguage {
 }
 
 const TECHNICAL_CUE_MAP: Record<string, string> = {
+  err_no_person_detected: "Không thấy bạn trong khung hình, hãy đứng vào giữa camera",
+  err_low_keypoint_visibility:
+    "Thiếu khớp vai hoặc hông, hãy lùi ra xa để camera thấy rõ toàn thân",
+  err_missing_landmarks:
+    "Thiếu các khớp quan trọng, hãy lùi ra xa để toàn thân nằm gọn trong khung hình",
+  err_rule_not_configured: "Đang tải quy tắc bài tập, vui lòng chờ trong giây lát",
+  err_insufficient_rep_travel: "Biên độ động tác chưa đủ, hãy thực hiện hết tầm chuyển động",
+  err_incorrect_depth: "Độ sâu chưa đủ, hãy hạ thấp thêm một chút",
+  err_prereq_violation: "Tư thế chuẩn bị chưa đúng, hãy vào đúng tư thế trước khi tập",
   signed_hip_y_diff: "Võng lưng hoặc chổng mông quá cao, hãy siết chặt cơ bụng",
   knee_angle: "Đầu gối chưa đạt độ sâu chuẩn, hãy hạ thấp thêm một chút",
   elbow_angle: "Góc khuỷu tay chưa chuẩn, hãy điều chỉnh góc gập tay",
@@ -223,6 +250,34 @@ const ENGLISH_PHRASE_TRANSLATIONS: Record<string, string> = {
   "take a rest": "Hãy nghỉ ngơi",
 };
 
+const TECHNICAL_CUE_MAP_EN: Record<string, string> = {
+  err_no_person_detected: "No person detected, please step into the camera frame",
+  err_low_keypoint_visibility:
+    "Shoulders or hips are not visible, please step back so your full body is in frame",
+  err_missing_landmarks:
+    "Key body joints are out of view, please step back to keep your full body in frame",
+  err_rule_not_configured: "Exercise rules are loading, please wait a moment",
+  err_insufficient_rep_travel: "Range of motion is too short, complete the full movement",
+  err_incorrect_depth: "Not deep enough, lower a little further",
+  err_prereq_violation: "Starting posture is off, get into the proper setup position",
+  signed_hip_y_diff: "Keep your hips aligned and engage your core",
+  knee_angle: "Lower a little deeper to reach full depth",
+  elbow_angle: "Adjust your elbow angle for proper alignment",
+  hip_angle: "Adjust your hip hinge and keep your body aligned",
+  torso_angle: "Keep your chest open and your back straight",
+  spine_alignment: "Keep your spine neutral and avoid rounding your back",
+  knee_valgus: "Your knees are caving in, push them out over your toes",
+  err_knee_valgus: "Your knees are caving in, push them out over your toes",
+  knee_over_toe: "Push your hips back to keep your knees behind your toes",
+  err_knee_over_toe: "Push your hips back to keep your knees behind your toes",
+  incomplete_rom: "Complete the full range of motion",
+  fast_eccentric: "Slow down and control the lowering phase",
+  asymmetry: "Keep both sides balanced and even",
+  alignment: "Realign your posture",
+  head_position: "Keep your neck neutral and aligned with your spine",
+  foot_placement: "Adjust your foot stance for better stability",
+};
+
 // Maps or translates raw BE codes/phrases to natural spoken feedback
 export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"): string {
   if (!raw || typeof raw !== "string") {
@@ -242,6 +297,9 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
   const lowerKey = sanitized.toLowerCase().replace(/\s+/g, "_");
   if (targetLang === "vi" && TECHNICAL_CUE_MAP[lowerKey]) {
     return TECHNICAL_CUE_MAP[lowerKey];
+  }
+  if (targetLang === "en" && TECHNICAL_CUE_MAP_EN[lowerKey]) {
+    return TECHNICAL_CUE_MAP_EN[lowerKey];
   }
 
   const lowerSentence = sanitized.toLowerCase().replace(/[.,!?;:]+$/, "");

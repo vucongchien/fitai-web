@@ -5,6 +5,7 @@ import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/
 import { createServerTransport } from "@/shared/api/server/transport";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
+import { INVITE_REDIRECT_COOKIE, safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 
 const VALID_PROVIDERS = new Set(["google", "facebook"]);
 const STATE_MAX_AGE = 60 * 10;
@@ -14,6 +15,7 @@ export async function GET(request: Request, context: { params: Promise<{ provide
   const { provider } = await context.params;
   const { origin, searchParams } = new URL(request.url);
   const isPopup = searchParams.get("popup") === "1";
+  const destination = safeInternalRedirect(searchParams.get("redirect"));
 
   function fail(code: string): NextResponse {
     if (isPopup) {
@@ -50,6 +52,15 @@ export async function GET(request: Request, context: { params: Promise<{ provide
         state,
         createAuthCookieOptions({ maxAge: STATE_MAX_AGE }),
       );
+    }
+    if (state && destination) {
+      response.cookies.set(
+        INVITE_REDIRECT_COOKIE,
+        destination,
+        createAuthCookieOptions({ domain: "", maxAge: 60 * 15 }),
+      );
+    } else if (request.headers.get("cookie")?.includes(`${INVITE_REDIRECT_COOKIE}=`)) {
+      response.cookies.delete(INVITE_REDIRECT_COOKIE);
     }
     if (isPopup) {
       response.cookies.set(

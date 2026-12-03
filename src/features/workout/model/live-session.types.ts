@@ -3,6 +3,8 @@
 
 import type { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
+export type AppLocale = "vi" | "en";
+
 /** The three blocks of a session — ux-flow-spec §5.1, FR-AC-07. */
 export type SessionPhase = "warmup" | "main" | "cooldown";
 
@@ -92,9 +94,25 @@ export interface RomRange {
 
 export type CoachingStyle = "normal" | "strict" | "gentle";
 
-export interface VoiceStyleContent {
+export type LocalizedText =
+  | string
+  | {
+      vi?: string;
+      en?: string;
+      [lang: string]: string | undefined;
+    };
+
+export interface VoiceStyleLocaleEntry {
   text: string;
   url?: string;
+}
+
+export interface VoiceStyleContent {
+  text?: string;
+  url?: string;
+  vi?: VoiceStyleLocaleEntry;
+  en?: VoiceStyleLocaleEntry;
+  [lang: string]: VoiceStyleLocaleEntry | string | undefined;
 }
 
 export interface VoiceSeverityItem {
@@ -104,13 +122,22 @@ export interface VoiceSeverityItem {
 }
 
 export interface VoiceFeedbackMetric {
-  metric_name: string;
-  description?: string;
+  error_code?: string;
+  metric_name?: string;
+  description?: LocalizedText;
   severities: {
     warning?: VoiceSeverityItem;
     danger?: VoiceSeverityItem;
     [key: string]: VoiceSeverityItem | undefined;
   };
+}
+
+export interface ExerciseDialogueFile {
+  schema_version?: string;
+  exercise?: string;
+  display_name?: LocalizedText;
+  description?: LocalizedText;
+  voice_feedbacks?: Record<string, VoiceFeedbackMetric>;
 }
 
 export interface MotionSpec {
@@ -143,6 +170,7 @@ export interface LiveSessionPlan {
   sessionId: string;
   sessionPlanId: string;
   title: string;
+  coachingStyle?: CoachingStyle;
   targetRpe: number;
   estimatedDurationMin: number;
   warmUps: LiveExercise[];

@@ -7,7 +7,7 @@ import {
   BodySide,
   JointRegion,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
-import { BODY_SIDE_OPTIONS, JOINT_REGION_OPTIONS } from "@/shared/lib/taxonomy";
+import { BODY_SIDE_OPTIONS, JOINT_REGION_OPTIONS } from "@/shared/exercise/taxonomy";
 import { Button } from "@/shared/ui/button";
 
 /** Free-text is a courtesy, not an interrogation — keep it short. */

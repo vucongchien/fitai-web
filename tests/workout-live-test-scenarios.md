@@ -19,6 +19,14 @@ Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành
   3. `renders Restart button with RotateCcw icon instead of confusing +10s label`:
      - _Mô tả_: Render component `SetTimer`.
      - _Kỳ vọng_: Nút bấm Reset timer hiển thị nhãn "Restart" đồng bộ với hành vi `onRestart()`.
+  4. Màn hoàn thành và hành động sau buổi tập.
+     - Báo cáo hợp lệ hiển thị hình trang trí với `alt` rỗng. Màn hình lỗi giữ lối về trang chủ.
+     - Màn hoàn thành hiển thị chỉ số tập luyện. Nút `Done` mở màn thưởng của cùng buổi tập.
+     - Nút chia sẻ dạng biểu tượng nằm sau `Done` và mở hộp thoại chia sẻ. Khi chia sẻ thành công, biểu tượng xác nhận và liên kết `Done` vẫn mở màn thưởng.
+  5. Thưởng khi hoàn thành buổi tập, kiểm tra trong `tests/unit/workout-completion-rewards.test.ts`.
+     - XP và FitCoin lấy theo mã buổi tập. Giao dịch chia sẻ hoặc giao dịch của buổi khác không cộng vào số thưởng của buổi hiện tại.
+     - Buổi ngắn có thể nhận FitCoin dù chưa đủ số set để nhận XP. Nếu đã nhận thưởng tập luyện trong ngày từ buổi khác, FitCoin của buổi này là 0.
+     - Chuỗi chưa cập nhật và sổ cái tạm thời không truy cập được giữ trạng thái chưa xác nhận. Buổi bị hủy không có bản ghi thưởng.
 
 ---
 

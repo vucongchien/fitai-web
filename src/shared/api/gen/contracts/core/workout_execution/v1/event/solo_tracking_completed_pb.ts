@@ -70,4 +70,3 @@ export type SoloTrackingCompleted = Message<"contracts.core.workout_execution.v1
  */
 export const SoloTrackingCompletedSchema: GenMessage<SoloTrackingCompleted> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_solo_tracking_completed, 0);
-

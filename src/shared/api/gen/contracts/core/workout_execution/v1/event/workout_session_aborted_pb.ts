@@ -54,4 +54,3 @@ export type WorkoutSessionAborted = Message<"contracts.core.workout_execution.v1
  */
 export const WorkoutSessionAbortedSchema: GenMessage<WorkoutSessionAborted> = /*@__PURE__*/
   messageDesc(file_contracts_core_workout_execution_v1_event_workout_session_aborted, 0);
-

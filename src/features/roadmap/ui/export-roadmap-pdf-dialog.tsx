@@ -11,7 +11,7 @@ import {
   type PrintScope,
   type RoadmapPrintOptions,
 } from "@/features/roadmap/model/print-plan";
-import type { RoadmapPageData } from "@/features/roadmap/model/roadmap-page.types";
+import type { RoadmapPageData } from "@/shared/roadmap/roadmap-page.types";
 
 interface ExportRoadmapPdfDialogProps {
   data: RoadmapPageData;

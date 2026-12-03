@@ -11,7 +11,7 @@ import {
   levelLabel,
   mechanicLabel,
   muscleGroupLabel,
-} from "@/shared/lib/taxonomy";
+} from "@/shared/exercise/taxonomy";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { HeaderActions } from "@/shared/ui/header-actions";
 import { NAV_BACK } from "@/shared/ui/transition-types";

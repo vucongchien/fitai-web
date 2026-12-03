@@ -1,0 +1,220 @@
+{
+  "schema_version": "2.0",
+  "exercise": "tree_pose",
+  "display_name": {
+    "vi": "Tư thế cái cây (Tree Pose)",
+    "en": "Tree Pose (Vrkshasana)"
+  },
+  "voice_feedbacks": {
+    "ERR_STANDING_LEG_KNEE_ANGLE": {
+      "error_code": "ERR_STANDING_LEG_KNEE_ANGLE",
+      "metric_name": "standing_leg_knee_angle",
+      "description": {
+        "vi": "Chân trụ bị chùng gối khi giữ thăng bằng",
+        "en": "Standing Leg Buckling / Bent Knee"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Gối chân trụ hơi chùng nhẹ. Hãy siết cơ đùi giữ chân trụ thẳng vững.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your standing knee is slightly bent. Engage your quad to straighten your standing leg.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Thẳng chân trụ lên! Đừng để chùng gối mất thăng bằng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Straighten your standing leg! Don't let that knee buckle!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn siết nhẹ đùi để chân trụ đứng thẳng và vững chãi hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Gently firm up your standing thigh to keep your base leg tall and steady.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Chân trụ khuỵu gập quá nhiều làm mất thăng bằng. Hãy duỗi thẳng chân trụ để giữ tư thế.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your standing leg is buckling too much. Straighten your supporting leg to regain balance.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Chân trụ khuỵu quá rồi! Duỗi thẳng chân trụ đứng vững lên ngay!",
+                "url": ""
+              },
+              "en": {
+                "text": "Standing leg is collapsing! Straighten it out right now!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Chân trụ đang hơi khuỵu xuống rồi, bạn hít sâu và duỗi thẳng chân trụ lên nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your supporting knee is bending quite a bit—take a breath and stand tall on that leg.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_TORSO_LATERAL_TILT": {
+      "error_code": "ERR_TORSO_LATERAL_TILT",
+      "metric_name": "torso_lateral_tilt",
+      "description": {
+        "vi": "Thân người nghiêng lệch sang một bên",
+        "en": "Lateral Torso Tilt / Losing Balance"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân người hơi nghiêng sang một bên. Hãy siết nhẹ cơ lõi và giữ cột sống thẳng đứng.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is tilting slightly to one side. Engage your core and keep your spine vertical.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Giữ thẳng trục cơ thể! Đừng nghiêng người sang một bên!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stay upright! Stop leaning to the side!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn tập trung nhìn vào một điểm cố định và giữ lưng thẳng đứng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Focus your gaze on a fixed point ahead and keep your spine tall and centered.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Thân người nghiêng lệch quá mức, dễ mất thăng bằng ngã. Hãy kéo trọng tâm về trục giữa ngay.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your torso is leaning too far to the side. Pull your center of gravity back to midline.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nghiêng quá mức rồi! Kéo thẳng người về trục giữa ngay kẻo ngã!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too much lean! Bring your torso back to center before you fall!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Người đang nghiêng hơi nhiều rồi, bạn nhẹ nhàng đưa trọng tâm về giữa để giữ thăng bằng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "You're leaning quite far off center—gently bring your torso back upright to steady yourself.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_STANDING_UPRIGHT": {
+      "error_code": "ERR_PREREQ_STANDING_UPRIGHT",
+      "metric_name": "standing_upright",
+      "description": {
+        "vi": "Tiền điều kiện: Cơ thể phải ở tư thế đứng thẳng",
+        "en": "Prerequisite: Body must be standing upright"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
+                "url": ""
+              },
+              "en": {
+                "text": "This exercise requires standing upright. Please stand up in frame before starting.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stand straight up now! Get into a proper standing stance first!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please stand upright and center yourself in the frame so we can begin.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

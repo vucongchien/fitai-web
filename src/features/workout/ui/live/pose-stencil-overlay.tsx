@@ -3,9 +3,9 @@
 import { useCallback, useRef, useState } from "react";
 
 import { playSyntheticCueTone } from "@/features/workout/domain/audio-cues";
-import { resolveCanonicalExerciseSlug } from "@/features/workout/domain/motion-asset-url";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
+import { resolveCanonicalExerciseSlug } from "@/shared/motion/asset-url";
 
 export interface PoseStencilOverlayProps {
   exerciseId: string;
@@ -78,7 +78,14 @@ export function isPoseMatchingStencil(
 
   const canonicalId =
     resolveCanonicalExerciseSlug(exerciseId, exerciseName, rulesUrl) ?? exerciseId;
-  const floorExercises = new Set(["push_up", "plank", "sit_up", "bench_press"]);
+  const floorExercises = new Set([
+    "push_up",
+    "plank",
+    "sit_up",
+    "glute_bridge",
+    "leg_raise",
+    "side_plank",
+  ]);
   const isFloor = floorExercises.has(canonicalId);
 
   if (isFloor) {

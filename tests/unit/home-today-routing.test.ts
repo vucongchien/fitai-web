@@ -16,6 +16,7 @@ vi.mock("@connectrpc/connect", () => ({
     getActiveRoadmap: mockGetActiveRoadmap,
     getTodayMenu: mockGetTodayMenu,
     getActiveCheckIn: mockGetActiveCheckIn,
+    getRoadmapGeneration: vi.fn().mockResolvedValue({}),
     getNutritionSummary: vi.fn().mockResolvedValue({ consumedCalories: 0, targetCalories: 2000 }),
     getNutritionHistory: vi.fn().mockResolvedValue({ meals: [] }),
     getProfile: vi.fn().mockResolvedValue({ profile: {} }),

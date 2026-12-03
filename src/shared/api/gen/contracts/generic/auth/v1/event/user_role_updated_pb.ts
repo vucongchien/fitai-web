@@ -47,4 +47,3 @@ export type UserRoleUpdated = Message<"contracts.generic.auth.v1.event.UserRoleU
  */
 export const UserRoleUpdatedSchema: GenMessage<UserRoleUpdated> = /*@__PURE__*/
   messageDesc(file_contracts_generic_auth_v1_event_user_role_updated, 0);
-

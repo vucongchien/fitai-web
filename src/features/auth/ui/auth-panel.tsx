@@ -9,7 +9,7 @@ import { RegisterForm } from "@/features/auth/ui/register-form";
 
 export type AuthMode = "login" | "register" | "forgot-password";
 
-export function AuthPanel() {
+export function AuthPanel({ destination }: { destination?: string }) {
   const [mode, setMode] = useState<AuthMode>("login");
   const [prefillIdentifier, setPrefillIdentifier] = useState("");
 
@@ -28,11 +28,14 @@ export function AuthPanel() {
       {mode === "login" && (
         <LoginForm
           defaultIdentifier={prefillIdentifier}
+          destination={destination}
           onForgotPassword={() => setMode("forgot-password")}
           onSwitchToRegister={() => setMode("register")}
         />
       )}
-      {mode === "register" && <RegisterForm onSwitchToLogin={() => setMode("login")} />}
+      {mode === "register" && (
+        <RegisterForm destination={destination} onSwitchToLogin={() => setMode("login")} />
+      )}
       {mode === "forgot-password" && <ForgotPasswordForm onBackToLogin={handleResetSuccess} />}
     </div>
   );

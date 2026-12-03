@@ -52,4 +52,3 @@ export type InjuryRecoveredData = Message<"contracts.supporting.profile.v1.event
  */
 export const InjuryRecoveredDataSchema: GenMessage<InjuryRecoveredData> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_profile_v1_event_injury_recovered, 0);
-

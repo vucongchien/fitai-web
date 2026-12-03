@@ -1,9 +1,12 @@
-import { ArrowLeft, Award, Building2, Clock, ShieldAlert, Sparkles } from "lucide-react";
+import { ArrowLeft, Award, Building2, Clock, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";
+import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
+import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
@@ -25,10 +28,14 @@ function PartnerDashboardSkeleton() {
 }
 
 async function PartnerDashboardGate() {
-  const [session, isBrandAccount] = await Promise.all([getAuthenticatedSession(), isBrand()]);
+  const [session, isBrandAccount, displayName] = await Promise.all([
+    getAuthenticatedSession(),
+    isBrand(),
+    getDisplayName(),
+  ]);
 
   if (!session.accessToken) {
-    redirect("/login?redirect=/partner/dashboard");
+    redirect("/partner/login");
   }
 
   if (!isBrandAccount) {
@@ -40,7 +47,7 @@ async function PartnerDashboardGate() {
           </div>
           <h1 className="text-xl font-bold font-display">Brand Partner Access Required</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Your current account ({session.userName || "Member"}, role:{" "}
+            Your current account ({displayName || "Member"}, role:{" "}
             <span className="font-semibold text-[var(--color-text)]">{session.role || "USER"}</span>
             ) does not have Brand Partner permissions yet.
           </p>
@@ -64,12 +71,8 @@ async function PartnerDashboardGate() {
     );
   }
 
+  const sponsoredPosts = await listMySponsoredPostsAction();
   const upcomingModules = [
-    {
-      icon: Sparkles,
-      title: "Sponsored Feed Campaigns",
-      description: "Create and manage promotional posts in the FITAI Community feed.",
-    },
     {
       icon: Award,
       title: "FitCoins Voucher Rewards",
@@ -88,7 +91,7 @@ async function PartnerDashboardGate() {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-            {session.userName || "Brand Partner"}
+            {displayName || "Brand Partner"}
           </span>
           <Link
             href="/partner"
@@ -107,7 +110,7 @@ async function PartnerDashboardGate() {
             </div>
             <div>
               <h1 className="text-xl font-bold font-display">
-                Welcome, {session.userName || "Brand Partner"}
+                Welcome, {displayName || "Brand Partner"}
               </h1>
               <p className="text-sm text-[var(--color-text-muted)]">
                 Account status:{" "}
@@ -122,8 +125,10 @@ async function PartnerDashboardGate() {
           </span>
         </div>
 
+        <SponsoredPostsPanel initialItems={sponsoredPosts} />
+
         <section className="space-y-4">
-          <h2 className="text-lg font-bold font-display">Campaign Management Modules</h2>
+          <h2 className="text-lg font-bold font-display">Coming soon</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {upcomingModules.map((mod) => {
               const Icon = mod.icon;

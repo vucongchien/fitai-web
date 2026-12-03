@@ -109,4 +109,3 @@ export type ExerciseRestoredEvent = Message<"contracts.supporting.exercise.v1.ev
  */
 export const ExerciseRestoredEventSchema: GenMessage<ExerciseRestoredEvent> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_exercise_v1_event_exercise_events, 3);
-

@@ -848,4 +848,3 @@ export type AdminAdjustCoinsResponse = Message<"contracts.supporting.gamificatio
  */
 export const AdminAdjustCoinsResponseSchema: GenMessage<AdminAdjustCoinsResponse> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 26);
-

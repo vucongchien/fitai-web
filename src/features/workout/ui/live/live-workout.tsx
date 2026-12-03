@@ -21,6 +21,7 @@ import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { LiveWorkoutModals } from "@/features/workout/ui/live/live-workout-modals";
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
+import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 import { useFullscreenScope } from "@/shared/lib/use-fullscreen-scope";
 import { useWakeLock } from "@/shared/lib/use-wake-lock";
@@ -68,14 +69,26 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       if (!listening || confirmSetOpen || session.status !== "working") {
         return;
       }
-      const cueText = workoutEffects.getCueTextForError(
+      const cue = workoutEffects.getCueForError(
         error.code,
         error.severity,
         error.message,
         error.metric,
       );
       const gapSec = error.severity === 2 ? 1.5 : 3.0;
-      audio.speakText(cueText, undefined, { cooldownGapSec: gapSec, priority: "error" });
+      if (cue.url) {
+        audio.playCue(
+          {
+            audioUrl: cue.url,
+            code: error.code,
+            severity: error.severity,
+            text: cue.text,
+          },
+          gapSec,
+        );
+      } else {
+        audio.speakText(cue.text, "vi-VN", { cooldownGapSec: gapSec, priority: "error" });
+      }
     },
     onRep: (rep) => {
       if (rep.counted && session.status === "working") {
@@ -374,6 +387,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     return (
       <div className="live-workout-root contents" ref={stageRef}>
         <RestScreen
+          coach={session.loggedSets.length === 1 ? <WorkoutMascot moment="rest" /> : undefined}
           exerciseNumber={next.sessionPosition}
           nextExercise={next.exercise}
           onAddTime={() => session.actions.addRest(ADD_SECONDS)}

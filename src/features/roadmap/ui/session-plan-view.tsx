@@ -13,7 +13,7 @@ import {
 import Link from "next/link";
 
 import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-sync";
-import type { SessionPlanPageData } from "@/features/roadmap/model/roadmap-page.types";
+import type { SessionPlanPageData } from "@/shared/roadmap/roadmap-page.types";
 import { buttonVariants } from "@/shared/ui/button";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 import { TripleLane } from "@/shared/ui/triple-lane";

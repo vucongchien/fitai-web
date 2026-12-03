@@ -1,6 +1,6 @@
 "use client";
 
-import { MoreHorizontal } from "lucide-react";
+import { BadgeCheck, MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -15,6 +15,7 @@ import {
 import type { FeedItemVM } from "../model/social.types";
 import { listCommentsAction } from "../server/social-actions";
 import { ReactionBar } from "./reaction-bar";
+import { SponsoredCardBody } from "./sponsored-card-body";
 import { WorkoutSummaryCard } from "./workout-summary-card";
 
 interface Props {
@@ -45,6 +46,7 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
     `https://ui-avatars.com/api/?name=${encodeURIComponent(effectiveItem.authorName)}&background=random`;
 
   const isSelf = currentUserId === effectiveItem.userId;
+  const sponsored = item.itemType === "SPONSORED" ? item.sponsored : undefined;
 
   function preloadThread() {
     if (!effectiveItem.id) return;
@@ -70,7 +72,7 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
 
   return (
     <article
-      className="flex gap-3.5 px-4 sm:px-6 py-4 bg-white transition-colors"
+      className={`flex gap-3.5 px-4 sm:px-6 py-4 transition-colors ${sponsored ? "sponsored-post" : "bg-white"}`}
       onMouseEnter={preloadThread}
       onTouchStart={preloadThread}
     >
@@ -113,9 +115,21 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
             >
               {item.authorName}
             </Link>
-            <span className="text-xs text-neutral-400 font-normal select-none">
-              {timeAgo(item.createdAt)}
-            </span>
+            {sponsored ? (
+              <>
+                <BadgeCheck
+                  aria-label="Verified partner"
+                  className="sponsored-post__badge"
+                  role="img"
+                  size={15}
+                />
+                <span className="sponsored-post__label">Sponsored</span>
+              </>
+            ) : (
+              <span className="text-xs text-neutral-400 font-normal select-none">
+                {timeAgo(item.createdAt)}
+              </span>
+            )}
           </div>
 
           <button
@@ -127,8 +141,12 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
           </button>
         </div>
 
+        {sponsored ? (
+          <SponsoredCardBody onOpen={handleNavigateToThread} sponsored={sponsored} />
+        ) : null}
+
         {/* Caption — clicking takes you to thread */}
-        {item.caption && (
+        {!sponsored && item.caption && (
           <p
             onClick={handleNavigateToThread}
             className="mt-1 text-[14.5px] text-neutral-900 leading-relaxed whitespace-pre-line cursor-pointer"

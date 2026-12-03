@@ -1,6 +1,6 @@
 # FITAI Frontend
 
-Next.js frontend theo feature boundary, hiện được giữ trong **một ứng dụng và một `src/` duy nhất**.
+Next.js frontend theo feature boundary tại `src/`; ứng dụng Android React Native + Expo đang được phát triển riêng tại `apps/mobile/` trong cùng pnpm workspace.
 
 ## Chạy local
 
@@ -35,4 +35,4 @@ src/
 tests/
 ```
 
-Quy tắc phụ thuộc và kế hoạch tách phần dùng chung khi bắt đầu Expo được mô tả tại [docs/FRONTEND_ARCHITECTURE.md](docs/FRONTEND_ARCHITECTURE.md).
+Mobile dùng lại các hợp đồng Protobuf tại `src/shared/api/gen/` và logic TypeScript thuần phù hợp; UI, đăng nhập thiết bị và camera có adapter riêng. Phạm vi đầy đủ và tiêu chí nghiệm thu ở [docs/MOBILE_ACCEPTANCE.md](docs/MOBILE_ACCEPTANCE.md).

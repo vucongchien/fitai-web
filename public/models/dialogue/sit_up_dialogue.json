@@ -1,19 +1,216 @@
 {
+  "schema_version": "2.0",
   "exercise": "sit_up",
-  "display_name": "Sit-up",
-  "description": "Kịch bản nhắc lỗi giọng nói cho bài tập Sit-up",
+  "display_name": {
+    "vi": "Gập bụng ngồi dậy (Sit-up)",
+    "en": "Sit-up"
+  },
   "voice_feedbacks": {
-    "ankle_lift": {
-      "metric_name": "ankle_lift",
-      "description": "Nhấc chân khỏi sàn khi gập bụng",
+    "ERR_SITUP_PEAK_ANGLE": {
+      "error_code": "ERR_SITUP_PEAK_ANGLE",
+      "metric_name": "situp_peak_angle",
+      "description": {
+        "vi": "Ngồi dậy chưa đủ cao khi gập bụng",
+        "en": "Incomplete Sit-up Ascent"
+      },
       "severities": {
         "warning": {
           "severity_level": 1,
           "status": "Warning",
           "styles": {
             "normal": {
-              "text": "Giữ chặt hai bàn chân chạm sàn, dùng cơ bụng để cuộn người lên!",
-              "url": ""
+              "vi": {
+                "text": "Ngồi dậy hơi nông. Hãy siết bụng cuộn người lên cao thêm một chút để hoàn thành trọn rep.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your sit-up is slightly shallow. Curl up a bit higher to complete the full range.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Ngồi dậy cao hơn nữa! Chưa đủ biên độ Sit-up!",
+                "url": ""
+              },
+              "en": {
+                "text": "Come all the way up! That's not high enough for a full sit-up!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn cố gắng ngồi dậy cao thêm một chút nữa để cơ bụng co trọn vẹn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Try curling up just a little higher to get the full sit-up contraction.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Bạn mới chỉ nhấc nhẹ vai, chưa đạt biên độ Sit-up chuẩn. Hãy siết bụng ngồi hẳn người dậy.",
+                "url": ""
+              },
+              "en": {
+                "text": "You are only lifting your shoulders slightly. Engage your abs and sit all the way up.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Quá nông, không tính rep! Siết bụng ngồi hẳn dậy lên!",
+                "url": ""
+              },
+              "en": {
+                "text": "Way too shallow—no rep! Engage your abs and sit all the way up!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Động tác đang hơi thấp giống crunch, bạn thử siết bụng ngồi lên cao hơn nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "That's more of a mini crunch—try using your core to sit up a bit taller.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_NECK_STRAIN_ANGLE": {
+      "error_code": "ERR_NECK_STRAIN_ANGLE",
+      "metric_name": "neck_strain_angle",
+      "description": {
+        "vi": "Ghì kéo cổ về trước gây mỏi đốt sống cổ",
+        "en": "Neck Pulling / Excessive Cervical Flexion"
+      },
+      "severities": {
+        "warning": {
+          "severity_level": 1,
+          "status": "Warning",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Cổ hơi gập về trước. Hãy thả lỏng tay sau gáy và giữ cằm cách ngực một khoảng tự nhiên.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your neck is flexing forward slightly. Relax your hands and keep space between your chin and chest.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Thả lỏng cổ ra! Đừng dùng tay kéo đầu về trước!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stop pulling your neck! Keep your chin off your chest!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn đặt tay chạm nhẹ thái dương và giữ cổ thẳng tự nhiên khi gập bụng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Keep your fingertips light behind your ears and your chin lifted naturally.",
+                "url": ""
+              }
+            }
+          }
+        },
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Cổ bị gập quá mạnh, cằm ép sát ngực gây áp lực lên đốt sống cổ. Hãy dùng cơ bụng nâng người thay vì kéo cổ.",
+                "url": ""
+              },
+              "en": {
+                "text": "Severe neck flexion detected—chin pressed to chest. Lift with your abs, not by pulling your head.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Kéo cổ quá nguy hiểm! Bỏ lực tay sau gáy ngay kẻo chấn thương đốt sống cổ!",
+                "url": ""
+              },
+              "en": {
+                "text": "Stop yanking your neck! You'll injure your cervical spine—use your abs!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Cằm đang hơi ép sát ngực quá rồi, bạn mở nhẹ cổ và để cơ bụng kéo người lên nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Your chin is tucked tightly to your chest—relax your neck and let your abs do the lifting.",
+                "url": ""
+              }
+            }
+          }
+        }
+      }
+    },
+    "ERR_PREREQ_SEATED_OR_LYING": {
+      "error_code": "ERR_PREREQ_SEATED_OR_LYING",
+      "metric_name": "seated_or_lying",
+      "description": {
+        "vi": "Tiền điều kiện: Phải nằm hoặc ngồi trên sàn",
+        "en": "Prerequisite: Must start seated or lying on the floor"
+      },
+      "severities": {
+        "danger": {
+          "severity_level": 2,
+          "status": "Danger",
+          "styles": {
+            "normal": {
+              "vi": {
+                "text": "Sit-up phải bắt đầu từ tư thế nằm ngửa hoặc ngồi trên sàn. Hãy nằm xuống thảm.",
+                "url": ""
+              },
+              "en": {
+                "text": "Sit-ups must start from a lying or seated position on the floor. Lie down on your mat.",
+                "url": ""
+              }
+            },
+            "strict": {
+              "vi": {
+                "text": "Nằm xuống sàn ngay! Không thể tập gập bụng khi đang đứng!",
+                "url": ""
+              },
+              "en": {
+                "text": "Get down on the floor right now! You can't do sit-ups standing up!",
+                "url": ""
+              }
+            },
+            "gentle": {
+              "vi": {
+                "text": "Bạn hãy nằm ngửa co nhẹ gối trên thảm để bắt đầu bài gập bụng nhé.",
+                "url": ""
+              },
+              "en": {
+                "text": "Please lie back on your mat with your knees bent to start your sit-ups.",
+                "url": ""
+              }
             }
           }
         }
