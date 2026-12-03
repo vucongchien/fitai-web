@@ -1,3 +1,4 @@
+import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 
 import {
@@ -20,6 +21,7 @@ async function NotificationsContent() {
     initialNotifications = result.notifications.map(mapNotificationDtoToViewModel);
     initialTotalCount = result.totalCount;
   } catch (error) {
+    unstable_rethrow(error);
     console.error("[NotificationsPage] failed to load notifications on server:", error);
   }
 
