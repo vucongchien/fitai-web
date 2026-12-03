@@ -1,7 +1,7 @@
 "use server";
 
 import { create } from "@bufbuild/protobuf";
-import { ConnectError, createClient } from "@connectrpc/connect";
+import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { z } from "zod";
 
 import { RegisterBrandRequestSchema } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
@@ -22,7 +22,12 @@ const registerBrandInputSchema = z.object({
 
 export type RegisterBrandInput = z.infer<typeof registerBrandInputSchema>;
 
-export type RegisterBrandResult = { ok: true; message: string } | { ok: false; error: string };
+/** Why an application was refused when the page should show a state rather than an error. */
+export type RegisterBrandRefusal = "pending" | "already_brand";
+
+export type RegisterBrandResult =
+  | { ok: true; message: string }
+  | { ok: false; error: string; reason?: RegisterBrandRefusal };
 
 export async function registerBrandAction(
   rawInput: RegisterBrandInput,
@@ -67,6 +72,12 @@ export async function registerBrandAction(
     };
   } catch (error) {
     const connectError = ConnectError.from(error);
+    if (connectError.code === Code.AlreadyExists) {
+      return { ok: false, reason: "pending", error: connectError.rawMessage };
+    }
+    if (connectError.code === Code.FailedPrecondition) {
+      return { ok: false, reason: "already_brand", error: connectError.rawMessage };
+    }
     console.warn("[registerBrandAction] RPC failed:", connectError.message);
     return {
       ok: false,
