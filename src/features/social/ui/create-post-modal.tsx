@@ -1,13 +1,16 @@
 "use client";
 
-import { Globe, ImagePlus, Loader2, Users, X } from "lucide-react";
+import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
 import Image from "next/image";
-import { useState, useTransition } from "react";
+import { type ChangeEvent, useRef, useState, useTransition } from "react";
 
+import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
 import { Button } from "@/shared/ui/button";
 
 import type { FeedItemVM } from "../model/social.types";
-import { createPostAction } from "../server/social-actions";
+import { createPostAction, createPostImageUploadAction } from "../server/social-actions";
+
+const MAX_POST_IMAGES = 4;
 
 interface CreatePostModalProps {
   isOpen: boolean;
@@ -31,11 +34,43 @@ export function CreatePostModal({
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [uploadingCount, setUploadingCount] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   if (!isOpen) return null;
 
+  const isUploading = uploadingCount > 0;
+  const roomLeft = MAX_POST_IMAGES - mediaUrls.length - uploadingCount;
+
+  const handlePickPhotos = async (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    e.target.value = "";
+    if (files.length === 0) return;
+    setErrorMsg(null);
+    if (files.length > roomLeft) {
+      setErrorMsg(`A post can have up to ${MAX_POST_IMAGES} images.`);
+    }
+    const picked = files.slice(0, Math.max(0, roomLeft));
+    setUploadingCount((n) => n + picked.length);
+    await Promise.all(
+      picked.map(async (file) => {
+        const res = await uploadImage(file, createPostImageUploadAction);
+        if (res.ok) {
+          setMediaUrls((prev) => [...prev, res.url]);
+        } else {
+          setErrorMsg(res.error);
+        }
+        setUploadingCount((n) => n - 1);
+      }),
+    );
+  };
+
   const handleAddMedia = () => {
     if (!mediaUrlInput.trim()) return;
+    if (roomLeft <= 0) {
+      setErrorMsg(`A post can have up to ${MAX_POST_IMAGES} images.`);
+      return;
+    }
     try {
       new URL(mediaUrlInput.trim());
       setMediaUrls((prev) => [...prev, mediaUrlInput.trim()]);
@@ -164,7 +199,7 @@ export function CreatePostModal({
         </div>
 
         {/* Media Preview */}
-        {mediaUrls.length > 0 && (
+        {(mediaUrls.length > 0 || isUploading) && (
           <div className="mt-2 grid grid-cols-2 gap-2 max-h-48 overflow-y-auto rounded-xl p-1 bg-neutral-50 border border-neutral-100">
             {mediaUrls.map((url, idx) => (
               <div
@@ -181,10 +216,20 @@ export function CreatePostModal({
                 <button
                   type="button"
                   onClick={() => handleRemoveMedia(idx)}
+                  aria-label={`Remove image ${idx + 1}`}
                   className="absolute top-1.5 right-1.5 rounded-full bg-black/60 p-1 text-white hover:bg-black/80 transition-colors"
                 >
                   <X size={13} />
                 </button>
+              </div>
+            ))}
+            {Array.from({ length: uploadingCount }, (_, i) => (
+              <div
+                key={`uploading-${i}`}
+                className="flex h-28 w-full items-center justify-center rounded-lg border border-dashed border-neutral-300 text-neutral-500"
+              >
+                <Loader2 aria-hidden="true" size={18} className="animate-spin" />
+                <span className="sr-only">Uploading image</span>
               </div>
             ))}
           </div>
@@ -223,12 +268,30 @@ export function CreatePostModal({
           <div className="flex items-center gap-1 text-neutral-500">
             <button
               type="button"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={roomLeft <= 0}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors disabled:opacity-50"
+            >
+              <ImagePlus aria-hidden="true" size={16} className="text-neutral-500" />
+              <span>Photo</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept={UPLOADABLE_IMAGE_ACCEPT}
+              multiple
+              className="sr-only"
+              tabIndex={-1}
+              aria-hidden="true"
+              onChange={handlePickPhotos}
+            />
+            <button
+              type="button"
               onClick={() => setShowMediaInput((prev) => !prev)}
-              aria-label="Add image"
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
             >
-              <ImagePlus size={16} className="text-neutral-500" />
-              <span>Image</span>
+              <Link2 aria-hidden="true" size={16} className="text-neutral-500" />
+              <span>Image link</span>
             </button>
           </div>
 
@@ -238,7 +301,7 @@ export function CreatePostModal({
               type="button"
               size="medium"
               variant="primary"
-              disabled={isPending || (!caption.trim() && mediaUrls.length === 0)}
+              disabled={isPending || isUploading || (!caption.trim() && mediaUrls.length === 0)}
               onClick={handleCreatePost}
               className="min-w-20"
             >

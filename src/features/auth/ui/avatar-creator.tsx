@@ -5,15 +5,18 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import { generateMultiavatarSvg } from "@/features/auth/model/use-multiavatar";
+import { UPLOADABLE_IMAGE_ACCEPT, imageFileProblem } from "@/shared/lib/upload-image";
 
 interface AvatarCreatorProps {
   name: string;
-  onAvatarChange: (avatarUrl: string) => void;
+  /** The photo the athlete picked; it is uploaded once the account exists. */
+  onAvatarChange: (file: File) => void;
   disabled?: boolean;
 }
 
 export function AvatarCreator({ name, onAvatarChange, disabled = false }: AvatarCreatorProps) {
   const [customImage, setCustomImage] = useState<string | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const effectiveSeed = name.trim() || "FitAI-Athlete";
@@ -21,23 +24,21 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) {
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      alert("Image size cannot exceed 5MB.");
+    const reason = imageFileProblem(file);
+    setProblem(reason);
+    if (reason) {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const result = event.target?.result as string;
-      if (result) {
-        setCustomImage(result);
-        onAvatarChange(result);
-      }
-    };
-    reader.readAsDataURL(file);
+    if (customImage) {
+      URL.revokeObjectURL(customImage);
+    }
+    setCustomImage(URL.createObjectURL(file));
+    onAvatarChange(file);
   };
 
   return (
@@ -75,12 +76,17 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
 
       <input
         ref={fileInputRef}
-        accept="image/*"
+        accept={UPLOADABLE_IMAGE_ACCEPT}
         className="sr-only"
         disabled={disabled}
         onChange={handleFileChange}
         type="file"
       />
+      {problem ? (
+        <p className="auth-alert auth-alert--error" role="alert">
+          {problem}
+        </p>
+      ) : null}
     </div>
   );
 }

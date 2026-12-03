@@ -4,13 +4,12 @@ import { Camera, Loader2, RotateCcw, User, X } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
+import { imageFileProblem, uploadImage } from "@/shared/lib/upload-image";
+
 import {
   createProfileImageUploadServerAction,
   updateIdentityServerAction,
 } from "../server/profile-actions";
-
-const ALLOWED_IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
-const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 const SUBMIT_LABELS = {
   idle: "Save Changes",
   uploading: "Uploading photo...",
@@ -67,12 +66,9 @@ export function EditIdentityModal({
       return;
     }
 
-    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-      setError("Please select a JPEG, PNG, or WebP image.");
-      return;
-    }
-    if (file.size > MAX_AVATAR_BYTES) {
-      setError("Image size must be 5 MB or smaller.");
+    const problem = imageFileProblem(file);
+    if (problem) {
+      setError(problem);
       return;
     }
 
@@ -108,30 +104,13 @@ export function EditIdentityModal({
 
       if (pendingFile) {
         setStatus("uploading");
-        const presigned = await createProfileImageUploadServerAction({
-          fileName: pendingFile.name,
-          contentType: pendingFile.type,
-        });
-
-        if (!presigned.success || !presigned.uploadUrl || !presigned.publicUrl) {
-          setError(presigned.message || "Failed to initialize avatar upload.");
+        const uploaded = await uploadImage(pendingFile, createProfileImageUploadServerAction);
+        if (!uploaded.ok) {
+          setError(uploaded.error);
           setStatus("idle");
           return;
         }
-
-        const uploadResponse = await fetch(presigned.uploadUrl, {
-          method: "PUT",
-          headers: { "Content-Type": pendingFile.type },
-          body: pendingFile,
-        });
-
-        if (!uploadResponse.ok) {
-          setError("Failed to upload avatar image. Please try again.");
-          setStatus("idle");
-          return;
-        }
-
-        nextAvatarUrl = presigned.publicUrl;
+        nextAvatarUrl = uploaded.url;
       }
 
       setStatus("saving");

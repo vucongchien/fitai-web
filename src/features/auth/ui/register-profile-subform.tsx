@@ -27,7 +27,7 @@ interface RegisterProfileSubformProps {
     data: {
       fullName: string;
       password: string;
-      avatarUrl: string;
+      avatarFile: File | null;
     },
   ) => void;
 }
@@ -36,19 +36,19 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [avatarUrl, setAvatarUrl] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
   const handleSubmit = (e: React.FormEvent) => {
     onSubmit(e, {
       fullName,
       password,
-      avatarUrl,
+      avatarFile,
     });
   };
 
   return (
     <form className="auth-step-profile-details" onSubmit={handleSubmit}>
-      <AvatarCreator disabled={isPending} name={fullName} onAvatarChange={setAvatarUrl} />
+      <AvatarCreator disabled={isPending} name={fullName} onAvatarChange={setAvatarFile} />
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="register-fullname">

@@ -249,7 +249,6 @@ export async function registerAction(payload: {
   identifier: string;
   password: string;
   fullName: string;
-  avatarUrl?: string;
   destination?: string;
 }): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(payload.identifier);
@@ -279,18 +278,6 @@ export async function registerAction(payload: {
 
     const loginRes = await client.login({ identifier, password: payload.password });
     await persistSessionCookies(loginRes.accessToken, loginRes.refreshToken, loginRes.userId);
-
-    if (payload.avatarUrl) {
-      try {
-        const profileClient = createClient(
-          ProfileService,
-          createServerTransport(loginRes.accessToken),
-        );
-        await profileClient.updateIdentity({ avatarUrl: payload.avatarUrl });
-      } catch {
-        // Non-blocking avatar update
-      }
-    }
 
     return {
       success: true,

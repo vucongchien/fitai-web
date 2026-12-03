@@ -1,11 +1,15 @@
 "use client";
 
-import { Camera, X } from "lucide-react";
+import { Camera, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { type FormEvent, useCallback, useState } from "react";
+import { type ChangeEvent, type FormEvent, useCallback, useState } from "react";
 
-import { logBodyMetricsServerAction } from "@/features/profile/server/profile-actions";
+import {
+  createProfileImageUploadServerAction,
+  logBodyMetricsServerAction,
+} from "@/features/profile/server/profile-actions";
+import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
 import { useToast } from "@/shared/ui/toast/toast-context";
 
 import { isSafePhotoUrl } from "../model/progress-aggregator";
@@ -48,6 +52,25 @@ function LogMetricsModalContent({
   const [photoUrlInput, setPhotoUrlInput] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
+
+  // Progress photos share the profile image upload (stored under the user's profile folder).
+  const handlePhotoFile = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) {
+      return;
+    }
+    setErrorMsg(null);
+    setIsUploadingPhoto(true);
+    const res = await uploadImage(file, createProfileImageUploadServerAction);
+    setIsUploadingPhoto(false);
+    if (res.ok) {
+      setPhotoUrlInput(res.url);
+    } else {
+      setErrorMsg(res.error);
+    }
+  };
 
   const escapeListenerRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -209,19 +232,44 @@ function LogMetricsModalContent({
             />
           </label>
 
-          <label className="block">
-            <span className="text-xs font-semibold text-neutral-700 flex items-center gap-1">
+          <div>
+            <label
+              htmlFor="progress-photo-url"
+              className="text-xs font-semibold text-neutral-700 flex items-center gap-1"
+            >
               <Camera size={13} />
-              Progress Photo URL (optional)
-            </span>
-            <input
-              type="url"
-              value={photoUrlInput}
-              onChange={(e) => setPhotoUrlInput(e.target.value)}
-              placeholder="https://..."
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
-            />
-          </label>
+              Progress Photo (optional)
+            </label>
+            <div className="mt-1 flex items-center gap-2">
+              <label
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-neutral-300 px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 ${isUploadingPhoto ? "opacity-60" : "cursor-pointer"}`}
+              >
+                {isUploadingPhoto ? (
+                  <Loader2 aria-hidden="true" size={15} className="animate-spin" />
+                ) : (
+                  <Upload aria-hidden="true" size={15} />
+                )}
+                <span>{isUploadingPhoto ? "Uploading..." : "Upload"}</span>
+                <input
+                  type="file"
+                  accept={UPLOADABLE_IMAGE_ACCEPT}
+                  aria-label="Upload progress photo"
+                  className="sr-only"
+                  disabled={isUploadingPhoto || isSubmitting}
+                  onChange={handlePhotoFile}
+                />
+              </label>
+              <input
+                id="progress-photo-url"
+                aria-label="Progress photo URL"
+                type="url"
+                value={photoUrlInput}
+                onChange={(e) => setPhotoUrlInput(e.target.value)}
+                placeholder="or paste https://..."
+                className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
+              />
+            </div>
+          </div>
 
           {hasValidPhotoPreview && (
             <div className="relative h-28 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
@@ -255,7 +303,7 @@ function LogMetricsModalContent({
             </button>
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || isUploadingPhoto}
               className="flex-1 rounded-xl bg-[var(--color-action)] py-2.5 text-sm font-bold text-white hover:bg-[var(--color-action-hover)] disabled:opacity-60 cursor-pointer"
             >
               {isSubmitting ? "Saving..." : "Save Check-in"}
