@@ -3,12 +3,16 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
   fetchAdminUserPersonalRecords,
   fetchAdminUserWorkoutHistory,
 } from "@/features/admin/api/admin-user-training-service";
+import { fetchAdminWorkoutCoinLedger } from "@/features/admin/api/admin-workout-coins-service";
+import type { UserAdminFilters } from "@/features/admin/domain/admin-types";
+import { memberHref } from "@/features/admin/model/member-navigation";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
 
@@ -93,12 +97,31 @@ async function copyWorkoutId(sessionId: string) {
   }
 }
 
-export function UserWorkoutHistoryPanel({ userId }: { userId: string }) {
+export function UserWorkoutHistoryPanel({
+  userId,
+  filters,
+}: {
+  userId: string;
+  filters: UserAdminFilters;
+}) {
   const history = useInfiniteQuery({
     queryKey: ["admin-user-workout-history", userId],
     queryFn: ({ pageParam }) => fetchAdminUserWorkoutHistory(userId, pageParam),
     initialPageParam: 0,
     getNextPageParam: (page) => page.nextOffset,
+    retry: false,
+  });
+  const ledger = useInfiniteQuery({
+    queryKey: ["admin-workout-coin-ledger", userId],
+    queryFn: ({ pageParam }) => fetchAdminWorkoutCoinLedger(userId, pageParam),
+    initialPageParam: "",
+    getNextPageParam: (lastPage, _pages, _cursor, cursors) =>
+      lastPage.nextCursor && !cursors.includes(lastPage.nextCursor)
+        ? lastPage.nextCursor
+        : undefined,
+    enabled: Boolean(
+      history.data?.pages.some((page) => page.sessions.some((session) => session.sessionId)),
+    ),
     retry: false,
   });
 
@@ -123,11 +146,47 @@ export function UserWorkoutHistoryPanel({ userId }: { userId: string }) {
     return <p>Người dùng chưa có buổi tập nào.</p>;
   }
 
+  const creditList = ledger.data?.pages.flatMap((page) => page.credits) ?? [];
+  const creditsBySession = new Map(
+    creditList.toReversed().map((credit) => [credit.transaction.referenceId, credit]),
+  );
+  const hasUnmatchedSessions = [...sessions.keys()].some(
+    (sessionId) => sessionId && !creditsBySession.has(sessionId),
+  );
+  const hasUnscannedLedger = Boolean(ledger.data?.pages.at(-1)?.nextCursor);
+
+  function renderWorkoutCoins(sessionId: string) {
+    if (!sessionId) return "—";
+    const credit = creditsBySession.get(sessionId);
+    if (credit) {
+      const href = memberHref(filters, userId, "wallet", {
+        transactionId: credit.transaction.id,
+        cursor: credit.cursor,
+      });
+      return (
+        <Link
+          href={href}
+          prefetch={false}
+          onNavigate={(event) => {
+            event.preventDefault();
+            window.history.pushState(null, "", href);
+          }}
+          className="inline-flex min-h-9 items-center rounded-[var(--radius-input)] font-semibold whitespace-nowrap text-[var(--color-action)] hover:underline"
+        >
+          +{numberFormat.format(credit.transaction.amount)} FC
+        </Link>
+      );
+    }
+    if (ledger.isFetching || ledger.isPending) return "Đang tải…";
+    if (ledger.isError) return "Lỗi tải ví";
+    return hasUnscannedLedger ? "Chưa thấy trong phần đã tải" : "Chưa thấy giao dịch";
+  }
+
   return (
     <div className="space-y-3 text-sm">
       <TrainingTable
         title="Lịch sử tập"
-        columns={["Ngày tập", "Số set", "Tổng khối lượng", "Điểm form", "Mã buổi tập"]}
+        columns={["Ngày tập", "Số set", "Tổng khối lượng", "Điểm form", "FitCoins", "Mã buổi tập"]}
         rows={Array.from(sessions.values(), (session) => ({
           id: session.sessionId,
           cells: [
@@ -137,6 +196,7 @@ export function UserWorkoutHistoryPanel({ userId }: { userId: string }) {
             session.averageFormScore === undefined
               ? "—"
               : numberFormat.format(session.averageFormScore),
+            renderWorkoutCoins(session.sessionId),
             session.sessionId ? (
               <div className="flex flex-wrap items-center gap-x-2">
                 <span className="font-mono text-xs wrap-anywhere">{session.sessionId}</span>
@@ -156,6 +216,24 @@ export function UserWorkoutHistoryPanel({ userId }: { userId: string }) {
           ],
         }))}
       />
+      {hasUnmatchedSessions && ledger.isError && (
+        <TrainingLoadError
+          message="Không tải được dữ liệu FitCoins cho một số buổi tập."
+          onRetry={() =>
+            ledger.isFetchNextPageError ? void ledger.fetchNextPage() : void ledger.refetch()
+          }
+        />
+      )}
+      {hasUnmatchedSessions && ledger.hasNextPage && !ledger.isError && (
+        <Button
+          type="button"
+          variant="secondary"
+          loading={ledger.isFetching}
+          onClick={() => void ledger.fetchNextPage()}
+        >
+          Tải giao dịch FitCoins cũ hơn
+        </Button>
+      )}
       {history.isFetchNextPageError ? (
         <TrainingLoadError
           message="Không tải được các buổi tập tiếp theo."
