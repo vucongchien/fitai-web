@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useState } from "react";
 
@@ -39,6 +40,7 @@ export function RegisterProfileSubform({
   errorMessage,
   onSubmit,
 }: RegisterProfileSubformProps) {
+  const t = useTranslations("auth");
   const feedbackId = useId();
   const [passwordVisited, setPasswordVisited] = useState(false);
   const [fullName, setFullName] = useState("");
@@ -48,7 +50,7 @@ export function RegisterProfileSubform({
 
   const passwordError =
     passwordVisited && password && password.length < 8
-      ? "Password must be at least 8 characters."
+      ? t("forgotPassword.passwordMinLength")
       : null;
   const handleSubmit = (e: React.FormEvent) => {
     if (password.length < 8) {
@@ -70,7 +72,7 @@ export function RegisterProfileSubform({
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="register-fullname">
-          Full name
+          {t("register.fullName")}
         </label>
         <input
           id="register-fullname"
@@ -78,7 +80,7 @@ export function RegisterProfileSubform({
           className="auth-input"
           disabled={isPending}
           onChange={(e) => setFullName(e.target.value)}
-          placeholder="e.g. Alex Morgan"
+          placeholder={t("register.fullNamePlaceholder")}
           type="text"
           value={fullName}
         />
@@ -86,7 +88,7 @@ export function RegisterProfileSubform({
 
       <div className="auth-field">
         <label className="auth-label" htmlFor="register-password">
-          Password
+          {t("common.password")}
         </label>
         <div className="auth-input-wrapper">
           <input
@@ -97,12 +99,12 @@ export function RegisterProfileSubform({
             className="auth-input"
             disabled={isPending}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="At least 8 characters"
+            placeholder={t("register.passwordPlaceholder")}
             type={showPassword ? "text" : "password"}
             value={password}
           />
           <button
-            aria-label={showPassword ? "Hide password" : "Show password"}
+            aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
             className="auth-input-adornment"
             onClick={() => setShowPassword(!showPassword)}
             type="button"
@@ -119,7 +121,7 @@ export function RegisterProfileSubform({
         size="large"
         type="submit"
       >
-        Complete registration
+        {t("register.completeRegistration")}
       </Button>
     </form>
   );

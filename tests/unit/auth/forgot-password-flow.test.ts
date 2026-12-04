@@ -13,13 +13,15 @@ vi.mock("@/features/auth/server/auth-actions", () => ({
 
 import { useForgotPasswordFlow } from "@/features/auth/model/use-forgot-password-flow";
 
+import { IntlTestProvider } from "../../support/intl";
+
 describe("useForgotPasswordFlow hook", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("initializes in IDENTIFIER step with empty state", () => {
-    const { result } = renderHook(() => useForgotPasswordFlow());
+    const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
     expect(result.current.step).toBe("IDENTIFIER");
     expect(result.current.identifier).toBe("");
@@ -30,7 +32,7 @@ describe("useForgotPasswordFlow hook", () => {
 
   describe("handleSendOtp", () => {
     it("sets error when identifier is invalid and does not advance", async () => {
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("invalid-input");
@@ -51,7 +53,7 @@ describe("useForgotPasswordFlow hook", () => {
         data: { otpToken: "tok_otp_123", expiresInSeconds: 60 },
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("test@example.com");
@@ -73,7 +75,7 @@ describe("useForgotPasswordFlow hook", () => {
         error: "Account not found",
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("0912345678");
@@ -100,7 +102,7 @@ describe("useForgotPasswordFlow hook", () => {
         data: { valid: true, resetToken: "tok_reset_abc" },
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("test@example.com");
@@ -129,7 +131,7 @@ describe("useForgotPasswordFlow hook", () => {
         error: "Invalid verification code",
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("test@example.com");
@@ -150,7 +152,7 @@ describe("useForgotPasswordFlow hook", () => {
 
   describe("handleResetPassword", () => {
     it("validates minimum password length before calling server action", async () => {
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       await act(async () => {
         await result.current.handleResetPassword("short", "short");
@@ -161,7 +163,7 @@ describe("useForgotPasswordFlow hook", () => {
     });
 
     it("validates password confirmation match before calling server action", async () => {
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       await act(async () => {
         await result.current.handleResetPassword("password123", "mismatch123");
@@ -177,7 +179,7 @@ describe("useForgotPasswordFlow hook", () => {
         data: { message: "Password reset successful" },
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       await act(async () => {
         await result.current.handleResetPassword("newPassword123", "newPassword123");
@@ -193,7 +195,7 @@ describe("useForgotPasswordFlow hook", () => {
         error: "Token has expired",
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       await act(async () => {
         await result.current.handleResetPassword("newPassword123", "newPassword123");
@@ -213,7 +215,7 @@ describe("useForgotPasswordFlow hook", () => {
         data: { otpToken: "tok_123", expiresInSeconds: 60 },
       });
 
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("user@test.com");
@@ -234,7 +236,7 @@ describe("useForgotPasswordFlow hook", () => {
     });
 
     it("reset clears all state completely", () => {
-      const { result } = renderHook(() => useForgotPasswordFlow());
+      const { result } = renderHook(() => useForgotPasswordFlow(), { wrapper: IntlTestProvider });
 
       act(() => {
         result.current.setIdentifier("user@test.com");

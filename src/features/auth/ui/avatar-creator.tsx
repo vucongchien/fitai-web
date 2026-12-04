@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useId, useRef, useState } from "react";
 
@@ -16,6 +17,7 @@ interface AvatarCreatorProps {
 }
 
 export function AvatarCreator({ name, onAvatarChange, disabled = false }: AvatarCreatorProps) {
+  const t = useTranslations("auth.avatar");
   const feedbackId = useId();
   const [customImage, setCustomImage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -46,18 +48,18 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
   return (
     <div className="avatar-creator">
       <button
-        aria-label="Upload custom photo"
+        aria-label={t("uploadPhoto")}
         className="avatar-creator__stage validation-group"
         {...invalidField(problem, feedbackId)}
         disabled={disabled}
         onClick={() => fileInputRef.current?.click()}
-        title="Upload custom photo"
+        title={t("uploadPhoto")}
         type="button"
       >
         <div className="avatar-creator__circle">
           {customImage ? (
             <Image
-              alt="Profile photo"
+              alt={t("profilePhotoAlt")}
               className="avatar-creator__custom-img"
               height={88}
               src={customImage}
@@ -66,7 +68,7 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
             />
           ) : (
             <div
-              aria-label="Profile avatar"
+              aria-label={t("profileAvatarLabel")}
               className="avatar-creator__svg-wrap"
               dangerouslySetInnerHTML={{ __html: currentSvg }}
             />

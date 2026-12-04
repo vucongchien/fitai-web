@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/shared/lib/cn";
 
 interface TripleLaneProps {
@@ -14,9 +16,10 @@ export function TripleLane({
   compact = false,
   labelled = false,
 }: TripleLaneProps) {
+  const t = useTranslations("common.tripleLane");
   return (
     <div
-      aria-label={labelled ? "Plan, move, recover" : undefined}
+      aria-label={labelled ? t("ariaLabel") : undefined}
       aria-hidden={labelled ? undefined : true}
       className={cn("triple-lane", compact && "triple-lane--compact", className)}
       data-active={active}
@@ -29,7 +32,7 @@ export function TripleLane({
           !labelled && "triple-lane__row--plain",
         )}
       >
-        {labelled ? <span className="triple-lane__label">Plan</span> : null}
+        {labelled ? <span className="triple-lane__label">{t("plan")}</span> : null}
         <span className="triple-lane__track" />
       </span>
       <span
@@ -38,7 +41,7 @@ export function TripleLane({
           !labelled && "triple-lane__row--plain",
         )}
       >
-        {labelled ? <span className="triple-lane__label">Move</span> : null}
+        {labelled ? <span className="triple-lane__label">{t("move")}</span> : null}
         <span className="triple-lane__track" />
       </span>
       <span
@@ -47,7 +50,7 @@ export function TripleLane({
           !labelled && "triple-lane__row--plain",
         )}
       >
-        {labelled ? <span className="triple-lane__label">Recover</span> : null}
+        {labelled ? <span className="triple-lane__label">{t("recover")}</span> : null}
         <span className="triple-lane__track" />
       </span>
       <span className="triple-lane__join" />

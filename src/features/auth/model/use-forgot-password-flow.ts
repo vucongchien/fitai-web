@@ -4,9 +4,12 @@ import { useCallback, useState } from "react";
 
 import {
   detectIdentifierType,
+  feedbackOf,
   getEmailProviderUrl,
   maskIdentifier,
 } from "@/features/auth/model/auth-validation";
+import type { AuthFeedback } from "@/features/auth/model/auth-validation";
+import { useAuthFeedbackText } from "@/features/auth/model/use-auth-feedback";
 import {
   resetPasswordAction,
   sendOtpAction,
@@ -20,7 +23,8 @@ export function useForgotPasswordFlow() {
   const [identifier, setIdentifier] = useState("");
   const [otpToken, setOtpToken] = useState("");
   const [resetToken, setResetToken] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const feedbackText = useAuthFeedbackText();
+  const [feedback, setFeedback] = useState<AuthFeedback | null>(null);
   const [isPending, setIsPending] = useState(false);
 
   const identifierType = detectIdentifierType(identifier);
@@ -30,10 +34,10 @@ export function useForgotPasswordFlow() {
 
   const handleSendOtp = useCallback(async () => {
     if (!isIdentifierValid) {
-      setErrorMessage("Please enter a valid email or phone number.");
+      setFeedback({ code: "identifierInvalid" });
       return;
     }
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(true);
     try {
       const result = await sendOtpAction(identifier, "reset_password");
@@ -44,7 +48,7 @@ export function useForgotPasswordFlow() {
       // If identifier doesn't exist, backend may return error but we swallow it.
       setStep("VERIFY_OTP");
     } catch {
-      setErrorMessage("Something went wrong. Please try again.");
+      setFeedback({ code: "somethingWentWrong" });
     } finally {
       setIsPending(false);
     }
@@ -52,7 +56,7 @@ export function useForgotPasswordFlow() {
 
   const handleVerifyOtp = useCallback(
     async (code: string) => {
-      setErrorMessage(null);
+      setFeedback(null);
       setIsPending(true);
       try {
         const result = await verifyOtpAction(otpToken, code);
@@ -61,7 +65,7 @@ export function useForgotPasswordFlow() {
           setStep("NEW_PASSWORD");
           return;
         }
-        setErrorMessage(result.success ? "Verification failed. Please try again." : result.error);
+        setFeedback(result.success ? { code: "verificationFailed" } : feedbackOf(result));
       } finally {
         setIsPending(false);
       }
@@ -72,14 +76,14 @@ export function useForgotPasswordFlow() {
   const handleResetPassword = useCallback(
     async (newPassword: string, confirmPassword: string) => {
       if (newPassword.length < 8) {
-        setErrorMessage("Password must be at least 8 characters.");
+        setFeedback({ code: "passwordTooShort" });
         return;
       }
       if (newPassword !== confirmPassword) {
-        setErrorMessage("Passwords do not match.");
+        setFeedback({ code: "passwordMismatch" });
         return;
       }
-      setErrorMessage(null);
+      setFeedback(null);
       setIsPending(true);
       try {
         const result = await resetPasswordAction(resetToken, newPassword, confirmPassword);
@@ -92,10 +96,10 @@ export function useForgotPasswordFlow() {
           result.error.toLowerCase().includes("expired") ||
           result.error.toLowerCase().includes("invalid")
         ) {
-          setErrorMessage("Reset session has expired. Please start over.");
+          setFeedback({ code: "resetSessionExpired" });
           return;
         }
-        setErrorMessage(result.error);
+        setFeedback(feedbackOf(result));
       } finally {
         setIsPending(false);
       }
@@ -104,7 +108,7 @@ export function useForgotPasswordFlow() {
   );
 
   const handleResendOtp = useCallback(async () => {
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(true);
     try {
       const result = await sendOtpAction(identifier, "reset_password");
@@ -112,7 +116,7 @@ export function useForgotPasswordFlow() {
         setOtpToken(result.data.otpToken);
       }
     } catch {
-      setErrorMessage("Something went wrong. Please try again.");
+      setFeedback({ code: "somethingWentWrong" });
     } finally {
       setIsPending(false);
     }
@@ -120,7 +124,7 @@ export function useForgotPasswordFlow() {
 
   const goToIdentifierStep = useCallback(() => {
     setStep("IDENTIFIER");
-    setErrorMessage(null);
+    setFeedback(null);
     setOtpToken("");
     setResetToken("");
   }, []);
@@ -130,7 +134,7 @@ export function useForgotPasswordFlow() {
     setIdentifier("");
     setOtpToken("");
     setResetToken("");
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(false);
   }, []);
 
@@ -143,8 +147,10 @@ export function useForgotPasswordFlow() {
     maskedIdentifier,
     emailProviderUrl,
     otpToken,
-    errorMessage,
-    setErrorMessage,
+    errorMessage: feedbackText(feedback),
+    isSessionExpired:
+      feedback !== null && "code" in feedback && feedback.code === "resetSessionExpired",
+    clearError: () => setFeedback(null),
     isPending,
     handleSendOtp,
     handleVerifyOtp,

@@ -3,7 +3,13 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { detectIdentifierType, getEmailProviderUrl } from "@/features/auth/model/auth-validation";
+import {
+  detectIdentifierType,
+  feedbackOf,
+  getEmailProviderUrl,
+} from "@/features/auth/model/auth-validation";
+import type { AuthFeedback } from "@/features/auth/model/auth-validation";
+import { useAuthFeedbackText } from "@/features/auth/model/use-auth-feedback";
 export type RegisterSubStep = "VERIFY_IDENTIFIER" | "PROFILE_DETAILS";
 import {
   registerAction,
@@ -23,7 +29,8 @@ export function useRegisterFlow(destination?: string) {
   const [identifier, setIdentifier] = useState("");
   const [otpToken, setOtpToken] = useState("");
   const [registrationProof, setRegistrationProof] = useState("");
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const feedbackText = useAuthFeedbackText();
+  const [feedback, setFeedback] = useState<AuthFeedback | null>(null);
   const [isPending, setIsPending] = useState(false);
 
   const identifierType = detectIdentifierType(identifier);
@@ -32,10 +39,10 @@ export function useRegisterFlow(destination?: string) {
 
   const handleSendOtp = async (): Promise<boolean> => {
     if (!isIdentifierValid) {
-      setErrorMessage("Please enter a valid email or phone number to register.");
+      setFeedback({ code: "registerIdentifierInvalid" });
       return false;
     }
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(true);
     try {
       const result = await sendOtpAction(identifier, "register");
@@ -44,7 +51,7 @@ export function useRegisterFlow(destination?: string) {
         setIsOtpSent(true);
         return true;
       }
-      setErrorMessage(result.error);
+      setFeedback(feedbackOf(result));
       return false;
     } finally {
       setIsPending(false);
@@ -52,7 +59,7 @@ export function useRegisterFlow(destination?: string) {
   };
 
   const handleVerifyOtp = async (code: string) => {
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(true);
     try {
       const result = await verifyOtpAction(otpToken, code);
@@ -60,9 +67,7 @@ export function useRegisterFlow(destination?: string) {
         setRegistrationProof(result.data.registrationProof);
         setSubStep("PROFILE_DETAILS");
       } else {
-        setErrorMessage(
-          result.success ? "Request a new code to verify registration." : result.error,
-        );
+        setFeedback(result.success ? { code: "registerCodeRequired" } : feedbackOf(result));
       }
     } finally {
       setIsPending(false);
@@ -79,14 +84,14 @@ export function useRegisterFlow(destination?: string) {
   ) => {
     e.preventDefault();
     if (!data.fullName.trim() || !data.password) {
-      setErrorMessage("Please fill in your full name and password.");
+      setFeedback({ code: "nameAndPasswordRequired" });
       return;
     }
     if (data.password.length < 8) {
-      setErrorMessage("Password must be at least 8 characters.");
+      setFeedback({ code: "passwordTooShort" });
       return;
     }
-    setErrorMessage(null);
+    setFeedback(null);
     setIsPending(true);
     try {
       const result = await registerAction({
@@ -108,7 +113,7 @@ export function useRegisterFlow(destination?: string) {
         }
         router.push(destination ?? result.data.redirectUrl);
       } else {
-        setErrorMessage(result.error);
+        setFeedback(feedbackOf(result));
       }
     } finally {
       setIsPending(false);
@@ -118,7 +123,7 @@ export function useRegisterFlow(destination?: string) {
   const resetToIdentifier = () => {
     setIsOtpSent(false);
     setRegistrationProof("");
-    setErrorMessage(null);
+    setFeedback(null);
   };
 
   return {
@@ -126,8 +131,8 @@ export function useRegisterFlow(destination?: string) {
     isOtpSent,
     identifier,
     setIdentifier,
-    errorMessage,
-    setErrorMessage,
+    errorMessage: feedbackText(feedback),
+    clearError: () => setFeedback(null),
     isPending,
     identifierType,
     isIdentifierValid,

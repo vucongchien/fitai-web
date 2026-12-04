@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 
-import { detectIdentifierType } from "@/features/auth/model/auth-validation";
+import { detectIdentifierType, feedbackOf } from "@/features/auth/model/auth-validation";
+import type { AuthErrorCode, AuthFeedback } from "@/features/auth/model/auth-validation";
+import { useAuthFeedbackText } from "@/features/auth/model/use-auth-feedback";
 import { loginWithPasswordAction } from "@/features/auth/server/auth-actions";
 import { openOAuthPopup } from "@/features/auth/ui/login-actions";
 
@@ -12,10 +14,12 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
   const [identifier, setIdentifier] = useState(defaultIdentifier);
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [invalidFields, setInvalidFields] = useState<{ identifier?: string; password?: string }>(
-    {},
-  );
+  const feedbackText = useAuthFeedbackText();
+  const [feedback, setFeedback] = useState<AuthFeedback | null>(null);
+  const [invalidFields, setInvalidFields] = useState<{
+    identifier?: AuthErrorCode;
+    password?: AuthErrorCode;
+  }>({});
   const [isPending, setIsPending] = useState(false);
 
   const identifierType = detectIdentifierType(identifier);
@@ -30,14 +34,16 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     const effectiveIdentifier = (idInput?.value || identifier).trim();
     const effectivePassword = pwdInput?.value || password;
 
-    const identifierError = !effectiveIdentifier
-      ? "Enter your email or phone number."
+    const identifierError: AuthErrorCode | undefined = !effectiveIdentifier
+      ? "identifierMissing"
       : detectIdentifierType(effectiveIdentifier) === "invalid"
-        ? "Enter a valid email or 10-digit phone number."
+        ? "identifierFormat"
         : undefined;
-    const passwordError = effectivePassword ? undefined : "Enter your password.";
+    const passwordError: AuthErrorCode | undefined = effectivePassword
+      ? undefined
+      : "passwordMissing";
     setInvalidFields({ identifier: identifierError, password: passwordError });
-    setErrorMessage(null);
+    setFeedback(null);
     if (identifierError || passwordError) {
       (identifierError ? idInput : pwdInput)?.focus();
       return;
@@ -52,7 +58,7 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
       if (result.success) {
         router.push(destination ?? result.data.redirectUrl);
       } else {
-        setErrorMessage(result.error);
+        setFeedback(feedbackOf(result));
       }
     } finally {
       setIsPending(false);
@@ -62,7 +68,7 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
   const triggerOAuth = useCallback(
     (provider: "google" | "facebook") => {
       setIsPending(true);
-      setErrorMessage(null);
+      setFeedback(null);
       setInvalidFields({});
       const popup = openOAuthPopup(provider, destination);
       if (!popup) {
@@ -100,7 +106,9 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
             popup.close();
           } catch {}
           cleanup();
-          setErrorMessage(event.data.message || "OAuth login failed");
+          setFeedback(
+            event.data.message ? { message: event.data.message } : { code: "oauthFailed" },
+          );
         }
       };
 
@@ -131,11 +139,14 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     setPassword,
     showPassword,
     setShowPassword,
-    errorMessage,
-    setErrorMessage,
+    errorMessage: feedbackText(feedback),
+    clearError: () => setFeedback(null),
     isPending,
     isIdentifierValid,
-    invalidFields,
+    invalidFields: {
+      identifier: feedbackText(invalidFields.identifier && { code: invalidFields.identifier }),
+      password: feedbackText(invalidFields.password && { code: invalidFields.password }),
+    },
     clearInvalidField: (field: "identifier" | "password") =>
       setInvalidFields((current) => ({ ...current, [field]: undefined })),
     handlePasswordSubmit,
