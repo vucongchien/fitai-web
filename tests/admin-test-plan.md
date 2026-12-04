@@ -9,6 +9,7 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 1. [Admin Exercise Service Unit Tests (`tests/unit/admin-exercise-service.test.ts`)](#1-admin-exercise-service-unit-tests)
 2. [Admin User Service Unit Tests (`tests/unit/admin-user-service.test.ts`)](#2-admin-user-service-unit-tests)
 3. [Admin UI Component Tests (`tests/component/admin-table.test.tsx`)](#3-admin-ui-component-tests)
+4. [Lịch sử tập và kỷ lục của người dùng](#4-lịch-sử-tập-và-kỷ-lục-của-người-dùng)
 
 ---
 
@@ -66,3 +67,11 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
    - [x] Hiển thị Empty State khi danh sách trả về rỗng.
    - [x] Trigger callback nạp trang tiếp theo khi element Sentinel đi vào viewport.
    - [x] Do not trigger another page while the sentinel remains in the viewport after a page load; wait for it to leave and re-enter.
+
+## 4. Lịch sử tập và kỷ lục của người dùng
+
+- `tests/unit/admin-user-training-service.test.ts` kiểm tra từ chối phiên thiếu quyền, chuyển đúng token và mã người dùng vào RPC, phân trang 20 buổi và truyền lỗi RPC cho giao diện.
+- Test service kiểm tra tra tên bài, dùng mã bài khi danh mục không còn dữ liệu và sắp kỷ lục có ngày theo thứ tự mới nhất.
+- `tests/component/admin-user-training.test.tsx` kiểm tra liên kết sang trang riêng có giữ bộ lọc, mở trực tiếp URL theo tab, chuyển tab bằng bàn phím, sao chép mã buổi tập và giữ danh sách khi tải thêm lỗi. Khi mở người dùng khác, tab Tài khoản được chọn và dữ liệu kỷ lục tải theo mã người mới.
+- `tests/unit/admin-user-service.test.ts` kiểm tra mở thẳng theo ID khi tìm kiếm backend chỉ khớp tên/email, đối chiếu đúng ID qua các trang và trả rỗng cho ID không tồn tại.
+- Trên staging, thử cả hai RPC với phiên admin và một tài khoản thường. Xác nhận admin đọc đúng tài khoản đích và tài khoản thường nhận từ chối từ Gateway/Core.
