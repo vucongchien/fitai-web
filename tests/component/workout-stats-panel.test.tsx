@@ -21,16 +21,18 @@ describe(WorkoutStatsPanel, () => {
     ],
   };
 
-  it("renders with action tone (blue) and Dumbbell icon for workout stats", () => {
-    const { container } = render(<WorkoutStatsPanel data={mockData} />);
-
-    const ring = container.querySelector(".progress-ring");
-    expect(ring).toHaveClass("progress-ring--action");
-
-    // Dumbbell icon in progress ring center
-    const iconSpan = container.querySelector(".progress-ring__icon");
-    expect(iconSpan).not.toBeNull();
-    expect(iconSpan?.querySelector("svg")).not.toBeNull();
+  it.each([
+    [0, 0, "ready"],
+    [0, 4, "ready"],
+    [3, 4, "in-progress"],
+    [4, 4, "complete"],
+  ])("chooses the mascot for %i of %i completed sessions", (completed, scheduled, stage) => {
+    const { container } = render(
+      <WorkoutStatsPanel data={{ ...mockData, adherence: { completed, scheduled } }} />,
+    );
+    const mascot = container.querySelector(".progress-ring--action .progress-ring__artwork");
+    expect(mascot).toHaveAttribute("src", `/images/progress-mascot/workout-${stage}.webp`);
+    expect(mascot).toHaveAttribute("alt", "");
   });
 
   it("renders children between WorkoutMetricHero and TrainingVolumeSection", () => {

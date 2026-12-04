@@ -63,6 +63,24 @@ const mockComments: CommentVM[] = [
 ];
 
 describe("Thread Comments Flow (Threads-style)", () => {
+  it("links to the same Solo invite from the feed and the post thread", () => {
+    vi.mocked(useRouter).mockReturnValue({ push: vi.fn() } as any);
+    const post = {
+      ...mockPost,
+      caption: "Who’s up for a workout?\n\n/challenge/invite/ABCDEFGH",
+    };
+    render(
+      <>
+        <FeedCard item={post} />
+        <ThreadView post={post} initialComments={[]} />
+      </>,
+    );
+
+    const links = screen.getAllByRole("link", { name: "Join Solo Challenge" });
+    expect(links).toHaveLength(2);
+    for (const link of links) expect(link).toHaveAttribute("href", "/challenge/invite/ABCDEFGH");
+  });
+
   it("FeedCard comment button navigates to /community/posts/[postId]", () => {
     const pushMock = vi.fn();
     vi.mocked(useRouter).mockReturnValue({ push: pushMock } as any);

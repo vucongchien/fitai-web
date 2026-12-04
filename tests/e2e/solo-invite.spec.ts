@@ -89,7 +89,7 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
     await logIn(page, host);
     await linkFollowing(request, page, guest);
     await page.goto(`${app}/challenge`);
-    await page.getByRole("link", { name: "Invite a friend" }).click();
+    await page.getByRole("link", { name: "Play with a Friend" }).click();
     await page.getByLabel("Send in FITAI (optional)").selectOption({ label: "Solo Guest" });
     const createResponse = page.waitForResponse((response) =>
       response.url().endsWith("/CreateInvite"),
@@ -97,7 +97,7 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
     const runtimeResponse = page.waitForResponse((response) =>
       response.url().endsWith("/ort/ort-wasm-simd-threaded.jsep.wasm"),
     );
-    await page.getByRole("button", { name: "Create invitation" }).click();
+    await page.getByRole("button", { name: "Create invite link" }).click();
     expect((await runtimeResponse).ok()).toBe(true);
     const created = await createResponse;
     const headers = created.headers();

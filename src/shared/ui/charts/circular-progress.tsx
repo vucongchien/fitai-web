@@ -1,4 +1,4 @@
-import type { LucideIcon } from "lucide-react";
+import Image from "next/image";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -8,7 +8,7 @@ interface CircularProgressProps {
   /** Accessible sentence carrying the real reading, e.g. "1,420 of 2,050 kcal logged". */
   ariaLabel: string;
   /** Sits at the centre of the ring. The value itself reads below it. */
-  Icon: LucideIcon;
+  artworkSrc: string;
   max: number;
   tone?: CircularProgressTone;
   value: number;
@@ -18,18 +18,10 @@ import { DEFAULT_RADIUS, computeCircularProgress, toPercentage } from "./use-cir
 
 export { toPercentage };
 
-/**
- * The dominant reading on Nutrition and Workout: an arc carrying the ratio, with the
- * subject's icon at the centre. The value reads below the ring, so the arc is never
- * duplicated by a percentage caption.
- *
- * Authored as inline SVG on purpose: `@tanstack/charts` ships a cartesian mark set
- * (lineY / barY / areaY / dot / rect / hexagon / link / arrow / frame) with no arc,
- * radial or gauge mark, so a ring cannot be expressed in that grammar.
- */
+// Use an SVG arc because the chart library only provides Cartesian marks.
 export function CircularProgress({
   ariaLabel,
-  Icon,
+  artworkSrc,
   max,
   tone = "action",
   value,
@@ -56,9 +48,15 @@ export function CircularProgress({
         ) : null}
       </svg>
 
-      <span aria-hidden="true" className="progress-ring__icon">
-        <Icon size={34} strokeWidth={1.9} />
-      </span>
+      <Image
+        alt=""
+        className="progress-ring__artwork"
+        height={192}
+        loading="eager"
+        src={artworkSrc}
+        unoptimized
+        width={192}
+      />
     </div>
   );
 }

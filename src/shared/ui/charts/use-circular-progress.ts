@@ -1,6 +1,12 @@
 export const DEFAULT_RADIUS = 52;
 export const DEFAULT_CIRCUMFERENCE = 2 * Math.PI * DEFAULT_RADIUS;
 
+export function progressStage(value: number, max: number) {
+  if (value <= 0 || !Number.isFinite(value)) return "ready";
+  if (Number.isFinite(max) && max > 0 && value >= max) return "complete";
+  return "in-progress";
+}
+
 export function toPercentage(value: number, max: number): number {
   if (!Number.isFinite(value) || !Number.isFinite(max) || max <= 0) {
     return 0;

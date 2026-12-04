@@ -7549,25 +7549,10 @@ fieldset.pain-dialog__field {
   stroke: var(--color-recovery);
 }
 
-.progress-ring__icon {
-  display: grid;
+.progress-ring__artwork {
   position: absolute;
-  width: 4.9rem;
-  height: 4.9rem;
-  color: var(--color-action);
-  background: var(--color-action-soft);
-  border-radius: var(--radius-round);
-  place-items: center;
-}
-
-.progress-ring--effort .progress-ring__icon {
-  color: var(--color-effort);
-  background: var(--color-effort-soft);
-}
-
-.progress-ring--recovery .progress-ring__icon {
-  color: var(--color-recovery-strong);
-  background: var(--color-recovery-soft);
+  inline-size: 72%;
+  block-size: auto;
 }
 
 /* == Metric hero =========================================================== */

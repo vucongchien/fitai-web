@@ -1,10 +1,15 @@
+import { create } from "@bufbuild/protobuf";
+import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError } from "@connectrpc/connect";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { createSoloInvite } from "@/features/solo-match/api/solo-match-client";
+import { createPostAction } from "@/features/social/server/social-actions";
+import { createSoloInvite, watchSoloInvite } from "@/features/solo-match/api/solo-match-client";
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
+import { CreateInviteResponseSchema } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
 
+vi.mock("@/features/social/server/social-actions", () => ({ createPostAction: vi.fn() }));
 vi.mock("@/features/solo-match/api/solo-match-client", () => ({
   cancelSoloInvite: vi.fn(),
   createSoloInvite: vi.fn(),
@@ -15,6 +20,7 @@ vi.mock("@/features/solo-match/model/use-duel-camera-gate", () => ({
 }));
 
 afterEach(() => {
+  localStorage.clear();
   vi.resetAllMocks();
 });
 
@@ -22,7 +28,7 @@ async function createWithOpenLink(recipient: string) {
   vi.mocked(createSoloInvite).mockRejectedValue(new ConnectError("open", Code.AlreadyExists));
   render(<InviteLobbyView following={[{ fullName: "Minjun", userId: "friend-1" }]} userId="me" />);
   fireEvent.change(screen.getByRole("combobox"), { target: { value: recipient } });
-  fireEvent.click(screen.getByRole("button", { name: /Create invitation/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Create invite link" }));
   return screen.findByRole("status");
 }
 
@@ -36,4 +42,51 @@ it("asks to replace an open link for another friend", async () => {
   expect(await createWithOpenLink("friend-1")).toHaveTextContent(
     "Confirm the replacement to send a link to the selected recipient.",
   );
+});
+
+it("publishes a confirmed invitation with the selected Community audience", async () => {
+  vi.mocked(watchSoloInvite).mockImplementation(async function* (_code, signal) {
+    if (signal.aborted) return;
+    await new Promise<void>((resolve) =>
+      signal.addEventListener("abort", () => resolve(), { once: true }),
+    );
+  });
+  vi.mocked(createSoloInvite).mockResolvedValue(
+    create(CreateInviteResponseSchema, {
+      code: "ABCDEFGH",
+      expiresAt: timestampFromDate(new Date(Date.now() + 60_000)),
+      serverTime: timestampFromDate(new Date()),
+    }),
+  );
+  vi.mocked(createPostAction).mockResolvedValueOnce({
+    success: true,
+    item: {
+      id: "invite-post",
+      userId: "me",
+      authorName: "Host",
+      authorAvatarUrl: "",
+      itemType: "POST",
+      caption: "Squats tonight?\n\n/challenge/invite/ABCDEFGH",
+      reactionCount: 0,
+      commentCount: 0,
+      userReaction: "",
+      createdAt: new Date().toISOString(),
+    },
+  });
+  render(<InviteLobbyView following={[]} userId="me" />);
+  fireEvent.click(screen.getByRole("button", { name: "Create invite link" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Share to Community" }));
+  expect(createPostAction).not.toHaveBeenCalled();
+  fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Squats tonight?" } });
+  fireEvent.change(screen.getByLabelText("Audience"), { target: { value: "FOLLOWERS_ONLY" } });
+  fireEvent.click(screen.getByRole("button", { name: "Post invitation" }));
+
+  expect(await screen.findByRole("link", { name: "View post" })).toHaveAttribute(
+    "href",
+    "/community/posts/invite-post",
+  );
+  expect(createPostAction).toHaveBeenCalledWith({
+    caption: "Squats tonight?\n\n/challenge/invite/ABCDEFGH",
+    visibility: "FOLLOWERS_ONLY",
+  });
 });
