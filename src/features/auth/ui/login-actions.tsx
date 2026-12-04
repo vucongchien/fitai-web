@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
@@ -45,6 +46,7 @@ const devLoginAsNew = () => window.location.assign("/api/auth/dev-login?target=n
 const devLoginAsExisting = () => window.location.assign("/api/auth/dev-login?target=existing");
 
 export function LoginActions() {
+  const t = useTranslations("auth");
   const [pending, setPending] = useState(false);
   const isDev = process.env.NODE_ENV === "development";
 
@@ -127,7 +129,7 @@ export function LoginActions() {
         <span aria-hidden="true" className="login-provider__mark login-provider__mark--google">
           <GoogleMark />
         </span>
-        Continue with Google
+        {t("common.continueWithGoogle")}
       </Button>
       <Button
         className="login-provider"
@@ -141,18 +143,18 @@ export function LoginActions() {
         <span aria-hidden="true" className="login-provider__mark login-provider__mark--facebook">
           <FacebookMark />
         </span>
-        Continue with Facebook
+        {t("common.continueWithFacebook")}
       </Button>
 
       {isDev && (
         <div style={DEV_PANEL_STYLE}>
-          <small style={DEV_LABEL_STYLE}>🛠️ DEV MODE SHORTCUTS</small>
+          <small style={DEV_LABEL_STYLE}>{t("dev.shortcutsTitle")}</small>
           <div style={DEV_ROW_STYLE}>
             <Button onClick={devLoginAsNew} size="medium" type="button" variant="secondary">
-              ⚡ Dev: New User
+              {t("dev.newUserShort")}
             </Button>
             <Button onClick={devLoginAsExisting} size="medium" type="button" variant="secondary">
-              ⚡ Dev: Existing User
+              {t("dev.existingUserShort")}
             </Button>
           </div>
         </div>

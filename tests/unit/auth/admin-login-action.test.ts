@@ -59,6 +59,7 @@ describe("adminLoginAction", () => {
       success: false,
       code: "FORBIDDEN",
       error: "This account does not have administrator privileges.",
+      errorCode: "adminForbidden",
     });
     expect(mockCookieSet).not.toHaveBeenCalled();
     expect(mockLogout).toHaveBeenCalledWith({ refreshToken: "rt-user" });

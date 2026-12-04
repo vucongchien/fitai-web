@@ -1,6 +1,7 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
 import { useOtpCountdown } from "@/features/auth/model/use-otp-countdown";
@@ -24,6 +25,7 @@ export function OtpInputGroup({
   onResend,
   errorMessage,
 }: OtpInputGroupProps) {
+  const t = useTranslations("auth.otp");
   const feedbackId = useId();
   const [digits, setDigits] = useState<string[]>(() => Array(length).fill(""));
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
@@ -99,7 +101,7 @@ export function OtpInputGroup({
             ref={(el) => {
               inputsRef.current[index] = el;
             }}
-            aria-label={`OTP digit ${index + 1}`}
+            aria-label={t("digitLabel", { index: index + 1 })}
             autoComplete="one-time-code"
             className="otp-box"
             {...invalidField(errorMessage, feedbackId)}
@@ -118,7 +120,7 @@ export function OtpInputGroup({
       <div className="otp-footer">
         {canResend ? (
           <div className="otp-resend-action">
-            <span className="otp-resend-tip">Didn&apos;t receive code?</span>
+            <span className="otp-resend-tip">{t("didNotReceive")}</span>
             <Button
               className="otp-resend-btn"
               disabled={disabled}
@@ -129,12 +131,15 @@ export function OtpInputGroup({
               variant="quiet"
             >
               <RotateCcw aria-hidden="true" size={13} />
-              <span>Resend code</span>
+              <span>{t("resendCode")}</span>
             </Button>
           </div>
         ) : (
           <span className="otp-countdown-text">
-            Didn&apos;t receive code? Resend in <strong>{remainingSeconds}s</strong>
+            {t.rich("resendCountdown", {
+              seconds: remainingSeconds,
+              strong: (chunks) => <strong>{chunks}</strong>,
+            })}
           </span>
         )}
       </div>

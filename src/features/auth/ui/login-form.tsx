@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import { useLoginFlow } from "@/features/auth/model/use-login-flow";
@@ -28,7 +29,7 @@ export function LoginForm({
     showPassword,
     setShowPassword,
     errorMessage,
-    setErrorMessage,
+    clearError,
     isPending,
     invalidFields,
     clearInvalidField,
@@ -37,13 +38,14 @@ export function LoginForm({
     handleFacebookLogin,
   } = useLoginFlow(defaultIdentifier, destination);
 
+  const t = useTranslations("auth");
   const feedbackId = useId();
   const isDev = process.env.NODE_ENV === "development";
 
   return (
     <div className="login-form-container">
       <div className="login-form-header">
-        <h2 id="sign-in-title">Log in</h2>
+        <h2 id="sign-in-title">{t("login.title")}</h2>
       </div>
 
       <div className="auth-social-stack">
@@ -57,7 +59,7 @@ export function LoginForm({
           <span aria-hidden="true" className="auth-provider-icon">
             <GoogleMark />
           </span>
-          <span>Continue with Google</span>
+          <span>{t("common.continueWithGoogle")}</span>
         </button>
 
         <button
@@ -70,13 +72,13 @@ export function LoginForm({
           <span aria-hidden="true" className="auth-provider-icon">
             <FacebookMark />
           </span>
-          <span>Continue with Facebook</span>
+          <span>{t("common.continueWithFacebook")}</span>
         </button>
       </div>
 
       <div className="auth-divider">
         <span className="auth-divider__line" />
-        <span className="auth-divider__text">OR</span>
+        <span className="auth-divider__text">{t("common.or")}</span>
         <span className="auth-divider__line" />
       </div>
 
@@ -87,7 +89,7 @@ export function LoginForm({
         />
         <div className="auth-field">
           <label className="auth-label" htmlFor="login-identifier">
-            Email or phone
+            {t("common.emailOrPhone")}
           </label>
           <input
             autoComplete="username"
@@ -99,9 +101,9 @@ export function LoginForm({
             onChange={(e) => {
               setIdentifier(e.target.value);
               clearInvalidField("identifier");
-              setErrorMessage(null);
+              clearError();
             }}
-            placeholder="name@example.com or 09..."
+            placeholder={t("common.emailOrPhonePlaceholder")}
             type="text"
             value={identifier}
           />
@@ -110,10 +112,10 @@ export function LoginForm({
         <div className="auth-field">
           <div className="auth-label-row">
             <label className="auth-label" htmlFor="login-password">
-              Password
+              {t("common.password")}
             </label>
             <button className="auth-forgot-link" onClick={onForgotPassword} type="button">
-              Forgot password?
+              {t("login.forgotPassword")}
             </button>
           </div>
           <div className="auth-input-wrapper">
@@ -127,14 +129,14 @@ export function LoginForm({
               onChange={(e) => {
                 setPassword(e.target.value);
                 clearInvalidField("password");
-                setErrorMessage(null);
+                clearError();
               }}
               placeholder="••••••••"
               type={showPassword ? "text" : "password"}
               value={password}
             />
             <button
-              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
               className="auth-input-adornment"
               onClick={() => setShowPassword(!showPassword)}
               type="button"
@@ -150,33 +152,33 @@ export function LoginForm({
             disabled={isPending}
             type="submit"
           >
-            {isPending ? "Logging in..." : "Log in"}
+            {isPending ? t("login.submitting") : t("login.submit")}
           </button>
         </div>
 
         <div className="auth-switch-footer">
-          <span>Don&apos;t have an account?</span>
+          <span>{t("login.noAccount")}</span>
           <button className="auth-switch-link" onClick={onSwitchToRegister} type="button">
-            Create your account
+            {t("login.createAccountLink")}
           </button>
         </div>
 
         {isDev && (
           <div className="auth-dev-strip">
-            <span className="auth-dev-label">DEV BYPASS:</span>
+            <span className="auth-dev-label">{t("dev.bypassLabel")}</span>
             <button
               className="auth-dev-chip"
               onClick={() => window.location.assign("/api/auth/dev-login?target=new")}
               type="button"
             >
-              ⚡ New User (/onboarding)
+              {t("dev.newUserOnboarding")}
             </button>
             <button
               className="auth-dev-chip"
               onClick={() => window.location.assign("/api/auth/dev-login?target=existing")}
               type="button"
             >
-              ⚡ Existing User (/home)
+              {t("dev.existingUserHome")}
             </button>
           </div>
         )}

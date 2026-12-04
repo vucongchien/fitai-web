@@ -1,3 +1,7 @@
 {
-  "pages": ["src/app/[locale]/page.tsx"]
+  "pages": [
+    "src/app/[locale]/page.tsx",
+    "src/app/[locale]/(public)/login/page.tsx",
+    "src/app/[locale]/(public)/admin/login/page.tsx"
+  ]
 }

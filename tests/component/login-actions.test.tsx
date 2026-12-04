@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, act } from "@testing-library/react";
+import { cleanup, fireEvent, screen, act } from "@testing-library/react";
 /**
  * Component tests: LoginActions
  *
@@ -14,6 +14,8 @@ import { it, afterEach, describe, expect, beforeEach } from "vitest";
 import type { Mock } from "vitest";
 
 import { LoginActions } from "@/features/auth/ui/login-actions";
+
+import { renderWithIntl } from "../support/intl";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -63,7 +65,7 @@ describe(LoginActions, () => {
   // ─── Render ─────────────────────────────────────────────────────────────────
 
   it("renders Google and Facebook buttons", () => {
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     expect(screen.getByRole("button", { name: /Continue with Google/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Continue with Facebook/i })).toBeInTheDocument();
   });
@@ -74,7 +76,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     expect(mockWindowOpen).toHaveBeenCalledWith(
@@ -88,7 +90,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Facebook/i }));
 
     expect(mockWindowOpen).toHaveBeenCalledWith(
@@ -103,7 +105,7 @@ describe(LoginActions, () => {
   it("falls back to window.location.assign when popup is blocked", () => {
     mockWindowOpen.mockReturnValue(null); // Simula popup blocker
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     expect(mockLocationAssign).toHaveBeenCalledWith("/api/auth/oauth/google?popup=1");
@@ -115,7 +117,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     // Simulate message from popup
@@ -134,7 +136,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     act(() => {
@@ -152,7 +154,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     act(() => {
@@ -170,7 +172,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     fireEvent.click(screen.getByRole("button", { name: /Continue with Google/i }));
 
     act(() => {
@@ -190,7 +192,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     const googleButton = screen.getByRole("button", { name: /Continue with Google/i });
     fireEvent.click(googleButton);
 
@@ -216,7 +218,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub(false);
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     const googleButton = screen.getByRole("button", { name: /Continue with Google/i });
     fireEvent.click(googleButton);
     expect(googleButton).toBeDisabled();
@@ -236,7 +238,7 @@ describe(LoginActions, () => {
     const fakePopup = makePopupStub();
     mockWindowOpen.mockReturnValue(fakePopup);
 
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     const googleButton = screen.getByRole("button", { name: /Continue with Google/i });
     fireEvent.click(googleButton);
     // Second click is blocked by disabled state
@@ -249,7 +251,7 @@ describe(LoginActions, () => {
 
   it("triggers dev login for new user when clicked in dev mode", () => {
     vi.stubEnv("NODE_ENV", "development");
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     const devNewButton = screen.getByRole("button", { name: /⚡ Dev: New User/i });
     fireEvent.click(devNewButton);
 
@@ -258,7 +260,7 @@ describe(LoginActions, () => {
 
   it("triggers dev login for existing user when clicked in dev mode", () => {
     vi.stubEnv("NODE_ENV", "development");
-    render(<LoginActions />);
+    renderWithIntl(<LoginActions />);
     const devExistingButton = screen.getByRole("button", { name: /⚡ Dev: Existing User/i });
     fireEvent.click(devExistingButton);
 

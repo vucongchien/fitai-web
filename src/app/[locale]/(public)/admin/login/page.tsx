@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AdminLoginForm } from "@/features/admin/ui/admin-login-form";
 import { getAuthenticatedSession, isAdmin } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 
 export const metadata: Metadata = {
@@ -26,12 +28,13 @@ interface AdminLoginPageProps {
   searchParams: Promise<{ redirect?: string | string[] }>;
 }
 
-function AdminLoginFallback() {
+async function AdminLoginFallback() {
+  const t = await getTranslations("auth.adminLogin");
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center font-sans antialiased text-[var(--color-text-muted)] text-sm">
       <div className="flex items-center gap-3">
         <span className="size-3 rounded-full bg-[var(--color-action)] animate-ping" />
-        <span>Loading admin sign in...</span>
+        <span>{t("loading")}</span>
       </div>
     </div>
   );
@@ -52,11 +55,11 @@ async function AdminLoginGate({ searchParams }: AdminLoginPageProps) {
 
 export default function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
   return (
-    <>
+    <I18nClientProvider namespaces={["auth"]}>
       <LocaleToggle className="fixed top-4 right-4 z-10" />
       <Suspense fallback={<AdminLoginFallback />}>
         <AdminLoginGate searchParams={searchParams} />
       </Suspense>
-    </>
+    </I18nClientProvider>
   );
 }

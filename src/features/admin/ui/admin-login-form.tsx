@@ -1,10 +1,14 @@
 "use client";
 
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useId, useState } from "react";
 
+import { feedbackOf } from "@/features/auth/model/auth-validation";
+import type { AuthErrorCode, AuthFeedback } from "@/features/auth/model/auth-validation";
+import { useAuthFeedbackText } from "@/features/auth/model/use-auth-feedback";
 import { adminLoginAction } from "@/features/auth/server/auth-actions";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
@@ -14,25 +18,30 @@ interface AdminLoginFormProps {
 
 export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
   const router = useRouter();
+  const t = useTranslations("auth");
+  const feedbackText = useAuthFeedbackText();
   const feedbackId = useId();
-  const [emailError, setEmailError] = useState<string>();
-  const [passwordError, setPasswordError] = useState<string>();
+  const [emailErrorCode, setEmailError] = useState<AuthErrorCode>();
+  const [passwordErrorCode, setPasswordError] = useState<AuthErrorCode>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [feedback, setErrorMessage] = useState<AuthFeedback | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const emailError = feedbackText(emailErrorCode && { code: emailErrorCode });
+  const passwordError = feedbackText(passwordErrorCode && { code: passwordErrorCode });
+  const errorMessage = feedbackText(feedback);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmedEmail = email.trim();
     const emailInput = e.currentTarget.elements.namedItem("email");
     const passwordInput = e.currentTarget.elements.namedItem("password");
-    const addressError =
+    const addressError: AuthErrorCode | undefined =
       !trimmedEmail || (emailInput instanceof HTMLInputElement && emailInput.validity.typeMismatch)
-        ? "Enter a valid admin email address."
+        ? "adminEmailInvalid"
         : undefined;
-    const missingPassword = password ? undefined : "Enter your password.";
+    const missingPassword: AuthErrorCode | undefined = password ? undefined : "passwordMissing";
     setEmailError(addressError);
     setPasswordError(missingPassword);
     setErrorMessage(null);
@@ -49,10 +58,10 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
         router.push(result.data.redirectUrl);
         router.refresh();
       } else {
-        setErrorMessage(result.error);
+        setErrorMessage(feedbackOf(result));
       }
     } catch {
-      setErrorMessage("Unexpected error occurred while signing in. Please try again.");
+      setErrorMessage({ code: "adminUnexpected" });
     } finally {
       setIsPending(false);
     }
@@ -68,14 +77,12 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
           </div>
           <div className="space-y-1">
             <span className="inline-block text-[11px] font-bold tracking-widest text-[var(--color-action)] uppercase bg-[var(--color-action-soft)] px-3 py-1 rounded-full border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
-              Control Panel
+              {t("adminLogin.badge")}
             </span>
             <h1 className="text-2xl font-black font-display tracking-tight text-[var(--color-text)] pt-1">
-              FITAI Admin Sign In
+              {t("adminLogin.title")}
             </h1>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Sign in with an administrator account to access the management console.
-            </p>
+            <p className="text-xs text-[var(--color-text-muted)]">{t("adminLogin.subtitle")}</p>
           </div>
         </div>
 
@@ -88,7 +95,7 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
               className="block text-xs font-semibold text-[var(--color-text)]"
               htmlFor="admin-email"
             >
-              Admin email
+              {t("adminLogin.emailLabel")}
             </label>
             <div className="relative">
               <Mail
@@ -108,7 +115,7 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
                   setEmailError(undefined);
                   setErrorMessage(null);
                 }}
-                placeholder="admin@fitai.local"
+                placeholder={t("adminLogin.emailPlaceholder")}
                 required
                 type="email"
                 value={email}
@@ -121,7 +128,7 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
               className="block text-xs font-semibold text-[var(--color-text)]"
               htmlFor="admin-password"
             >
-              Password
+              {t("common.password")}
             </label>
             <div className="relative">
               <Lock
@@ -146,7 +153,7 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
                 value={password}
               />
               <button
-                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-label={showPassword ? t("common.hidePassword") : t("common.showPassword")}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
                 onClick={() => setShowPassword((prev) => !prev)}
                 type="button"
@@ -161,7 +168,7 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
             disabled={isPending}
             type="submit"
           >
-            {isPending ? "Signing in..." : "Sign in to Admin Panel"}
+            {isPending ? t("adminLogin.submitting") : t("adminLogin.submit")}
           </button>
         </form>
 
@@ -172,9 +179,9 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
             href="/login"
           >
             <ArrowLeft className="size-3.5" />
-            <span>Athlete Login</span>
+            <span>{t("adminLogin.athleteLogin")}</span>
           </Link>
-          <span>Restricted access</span>
+          <span>{t("adminLogin.restricted")}</span>
         </div>
       </div>
     </div>

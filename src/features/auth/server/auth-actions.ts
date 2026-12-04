@@ -4,10 +4,13 @@ import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { cookies } from "next/headers";
 
 import {
+  AUTH_BACKEND_ERROR_TEXT,
+  classifyAuthError,
   cleanAuthErrorMessage,
   detectIdentifierType,
   normalizePhoneNumber,
 } from "@/features/auth/model/auth-validation";
+import type { AuthErrorCode } from "@/features/auth/model/auth-validation";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
@@ -18,10 +21,24 @@ import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 
 export type AuthActionResult<T = void> =
   | { success: true; data: T }
-  | { success: false; error: string; code?: string };
+  | { success: false; error: string; errorCode?: AuthErrorCode; code?: string };
 
 const ACCESS_TOKEN_MAX_AGE = 60 * 15;
 const REFRESH_TOKEN_MAX_AGE = 60 * 60 * 24 * 30;
+
+function failure(errorCode: AuthErrorCode, error: string) {
+  return { success: false as const, error, errorCode };
+}
+
+function backendFailure(cause: unknown, fallbackCode: AuthErrorCode, fallbackText: string) {
+  const classified = classifyAuthError(cause);
+  if (!classified) {
+    return failure(fallbackCode, fallbackText);
+  }
+  return "code" in classified
+    ? failure(classified.code, AUTH_BACKEND_ERROR_TEXT[classified.code])
+    : { success: false as const, error: classified.message };
+}
 
 function formatIdentifier(raw: string): string {
   const type = detectIdentifierType(raw);
@@ -66,7 +83,7 @@ export async function sendOtpAction(
 ): Promise<AuthActionResult<{ otpToken: string; expiresInSeconds: number }>> {
   const identifier = formatIdentifier(rawIdentifier);
   if (!identifier) {
-    return { success: false, error: "Please enter a valid email or phone number." };
+    return failure("identifierInvalid", "Please enter a valid email or phone number.");
   }
 
   if (!process.env.FITAI_RPC_URL) {
@@ -90,10 +107,11 @@ export async function sendOtpAction(
       },
     };
   } catch (error) {
-    return {
-      success: false,
-      error: cleanAuthErrorMessage(error, "Failed to send verification code. Please try again."),
-    };
+    return backendFailure(
+      error,
+      "sendOtpFailed",
+      "Failed to send verification code. Please try again.",
+    );
   }
 }
 
@@ -102,7 +120,7 @@ export async function verifyOtpAction(
   code: string,
 ): Promise<AuthActionResult<{ valid: boolean; resetToken?: string; registrationProof?: string }>> {
   if (!otpToken || !code || code.length !== 6) {
-    return { success: false, error: "Verification code must be 6 digits." };
+    return failure("codeLength", "Verification code must be 6 digits.");
   }
 
   if (!process.env.FITAI_RPC_URL) {
@@ -113,10 +131,11 @@ export async function verifyOtpAction(
     const client = createClient(AuthService, createServerTransport());
     const response = await client.verifyOTP({ otpToken, code });
     if (!response.valid) {
-      return {
-        success: false,
-        error: cleanAuthErrorMessage(response.message, "Invalid or expired verification code."),
-      };
+      return backendFailure(
+        response.message,
+        "codeRejected",
+        "Invalid or expired verification code.",
+      );
     }
     return {
       success: true,
@@ -127,10 +146,7 @@ export async function verifyOtpAction(
       },
     };
   } catch (error) {
-    return {
-      success: false,
-      error: cleanAuthErrorMessage(error, "Invalid or expired verification code."),
-    };
+    return backendFailure(error, "codeRejected", "Invalid or expired verification code.");
   }
 }
 
@@ -141,7 +157,7 @@ export async function loginWithPasswordAction(
 ): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(rawIdentifier);
   if (!identifier || !password) {
-    return { success: false, error: "Please enter your email or phone number and password." };
+    return failure("credentialsRequired", "Please enter your email or phone number and password.");
   }
 
   if (!process.env.FITAI_RPC_URL) {
@@ -159,7 +175,7 @@ export async function loginWithPasswordAction(
     return { success: true, data: { redirectUrl } };
   } catch {
     // Security: Mask login errors to generic message to prevent account enumeration
-    return { success: false, error: "Invalid email, phone number, or password. Please try again." };
+    return failure("invalidCredentials", AUTH_BACKEND_ERROR_TEXT.invalidCredentials);
   }
 }
 
@@ -182,7 +198,7 @@ export async function adminLoginAction(
 ): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = rawIdentifier.trim();
   if (!identifier || !password) {
-    return { success: false, error: "Please enter your admin email and password." };
+    return failure("adminCredentialsRequired", "Please enter your admin email and password.");
   }
 
   const redirectUrl = resolveSafeAdminRedirect(redirectTarget);
@@ -206,9 +222,8 @@ export async function adminLoginAction(
         await client.logout({ refreshToken: response.refreshToken }).catch(() => {});
       }
       return {
-        success: false,
+        ...failure("adminForbidden", "This account does not have administrator privileges."),
         code: "FORBIDDEN",
-        error: "This account does not have administrator privileges.",
       };
     }
 
@@ -228,18 +243,18 @@ export async function adminLoginAction(
         /fetch failed|ECONNREFUSED|ENOTFOUND|network/i.test(causeMsg)
       ) {
         return {
-          success: false,
-          code: "SERVICE_UNAVAILABLE",
-          error:
+          ...failure(
+            "adminServiceUnavailable",
             "Cannot reach authentication server. Please verify the backend service is running.",
+          ),
+          code: "SERVICE_UNAVAILABLE",
         };
       }
     }
 
     return {
-      success: false,
+      ...failure("adminInvalidCredentials", "Invalid email or password. Please try again."),
       code: "UNAUTHENTICATED",
-      error: "Invalid email or password. Please try again.",
     };
   }
 }
@@ -253,7 +268,7 @@ export async function registerAction(payload: {
 }): Promise<AuthActionResult<{ redirectUrl: string }>> {
   const identifier = formatIdentifier(payload.identifier);
   if (!identifier || !payload.password || !payload.fullName || !payload.otpProof) {
-    return { success: false, error: "Please fill in all required fields." };
+    return failure("requiredFields", "Please fill in all required fields.");
   }
 
   if (!process.env.FITAI_RPC_URL) {
@@ -284,10 +299,7 @@ export async function registerAction(payload: {
       data: { redirectUrl: safeInternalRedirect(payload.destination) ?? "/onboarding" },
     };
   } catch (error) {
-    return {
-      success: false,
-      error: cleanAuthErrorMessage(error, "Registration failed. Please try again."),
-    };
+    return backendFailure(error, "registerFailed", "Registration failed. Please try again.");
   }
 }
 
@@ -297,13 +309,13 @@ export async function resetPasswordAction(
   confirmPassword: string,
 ): Promise<AuthActionResult<{ message: string }>> {
   if (!resetToken) {
-    return { success: false, error: "Reset session is invalid. Please start over." };
+    return failure("resetSessionInvalid", "Reset session is invalid. Please start over.");
   }
   if (newPassword.length < 8) {
-    return { success: false, error: "Password must be at least 8 characters." };
+    return failure("passwordTooShort", "Password must be at least 8 characters.");
   }
   if (newPassword !== confirmPassword) {
-    return { success: false, error: "Passwords do not match." };
+    return failure("passwordMismatch", "Passwords do not match.");
   }
 
   if (!process.env.FITAI_RPC_URL) {
@@ -315,10 +327,7 @@ export async function resetPasswordAction(
     const response = await client.resetPassword({ resetToken, newPassword, confirmPassword });
     return { success: true, data: { message: response.message || "Password reset successful." } };
   } catch (error) {
-    return {
-      success: false,
-      error: cleanAuthErrorMessage(error, "Failed to reset password. Please try again."),
-    };
+    return backendFailure(error, "resetFailed", "Failed to reset password. Please try again.");
   }
 }
 

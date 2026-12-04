@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 export const metadata: Metadata = {
@@ -43,9 +44,11 @@ export default function PartnerLoginPage({ searchParams }: PartnerLoginProps) {
             Use your FITAI account to access your dashboard or apply to become a partner.
           </p>
           <section aria-label="FITAI account">
-            <Suspense fallback={<p role="status">Loading sign-in options…</p>}>
-              <PartnerAuthPanel searchParams={searchParams} />
-            </Suspense>
+            <I18nClientProvider namespaces={["auth"]}>
+              <Suspense fallback={<p role="status">Loading sign-in options…</p>}>
+                <PartnerAuthPanel searchParams={searchParams} />
+              </Suspense>
+            </I18nClientProvider>
           </section>
         </div>
         <p className="mt-5 text-center text-sm text-[var(--color-text-muted)]">

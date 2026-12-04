@@ -81,12 +81,66 @@ export function getEmailProviderUrl(email: string): string | null {
   return null;
 }
 
-export function cleanAuthErrorMessage(
+export type AuthErrorCode =
+  | "identifierInvalid"
+  | "identifierMissing"
+  | "identifierFormat"
+  | "passwordMissing"
+  | "credentialsRequired"
+  | "invalidCredentials"
+  | "oauthFailed"
+  | "sendOtpFailed"
+  | "codeLength"
+  | "codeRejected"
+  | "maxAttempts"
+  | "codeExpired"
+  | "invalidCode"
+  | "accountExists"
+  | "accountNotFound"
+  | "rateLimited"
+  | "registerIdentifierInvalid"
+  | "registerCodeRequired"
+  | "nameAndPasswordRequired"
+  | "requiredFields"
+  | "registerFailed"
+  | "passwordTooShort"
+  | "passwordMismatch"
+  | "somethingWentWrong"
+  | "verificationFailed"
+  | "resetSessionInvalid"
+  | "resetSessionExpired"
+  | "resetFailed"
+  | "adminEmailInvalid"
+  | "adminCredentialsRequired"
+  | "adminForbidden"
+  | "adminServiceUnavailable"
+  | "adminInvalidCredentials"
+  | "adminUnexpected";
+
+/** An auth error to show: a code the UI translates, or backend text shown as it came. */
+export type AuthFeedback = { code: AuthErrorCode } | { message: string };
+
+export function feedbackOf(failure: { error: string; errorCode?: AuthErrorCode }): AuthFeedback {
+  return failure.errorCode ? { code: failure.errorCode } : { message: failure.error };
+}
+
+export const AUTH_BACKEND_ERROR_TEXT = {
+  maxAttempts: "Maximum verification attempts exceeded. Please request a new code.",
+  codeExpired: "Verification code has expired. Please request a new code.",
+  invalidCode: "Invalid verification code. Please check and try again.",
+  accountExists: "An account with this email or phone number already exists.",
+  accountNotFound: "Account not found. Please check your credentials.",
+  invalidCredentials: "Invalid email, phone number, or password. Please try again.",
+  rateLimited: "Too many attempts. Please wait a moment and try again.",
+} satisfies Partial<Record<AuthErrorCode, string>>;
+
+type BackendAuthErrorCode = keyof typeof AUTH_BACKEND_ERROR_TEXT;
+
+export function classifyAuthError(
   error: unknown,
-  fallback = "An error occurred. Please try again.",
-): string {
+): { code: BackendAuthErrorCode } | { message: string } | null {
   if (!error) {
-    return fallback;
+    return null;
   }
 
   let raw = "";
@@ -101,7 +155,7 @@ export function cleanAuthErrorMessage(
   }
 
   if (!raw) {
-    return fallback;
+    return null;
   }
 
   // Strip gRPC/ConnectRPC status code e.g. "[invalid_argument] ", "[not_found] "
@@ -115,7 +169,7 @@ export function cleanAuthErrorMessage(
     lower.includes("maximum attempts") ||
     lower.includes("quá số lần")
   ) {
-    return "Maximum verification attempts exceeded. Please request a new code.";
+    return { code: "maxAttempts" };
   }
 
   // Expired code / token
@@ -124,7 +178,7 @@ export function cleanAuthErrorMessage(
     lower.includes("hết hạn") ||
     lower.includes("verification code has expired")
   ) {
-    return "Verification code has expired. Please request a new code.";
+    return { code: "codeExpired" };
   }
 
   // Invalid OTP code from Vietnamese backend
@@ -135,7 +189,7 @@ export function cleanAuthErrorMessage(
     lower.includes("mã xác thực không hợp lệ") ||
     lower.includes("mã sai")
   ) {
-    return "Invalid verification code. Please check and try again.";
+    return { code: "invalidCode" };
   }
 
   // Account already exists
@@ -144,12 +198,12 @@ export function cleanAuthErrorMessage(
     lower.includes("đã tồn tại") ||
     lower.includes("tài khoản đã có")
   ) {
-    return "An account with this email or phone number already exists.";
+    return { code: "accountExists" };
   }
 
   // Account / user not found
   if (lower.includes("not found") || lower.includes("không tìm thấy")) {
-    return "Account not found. Please check your credentials.";
+    return { code: "accountNotFound" };
   }
 
   // Incorrect password
@@ -159,7 +213,7 @@ export function cleanAuthErrorMessage(
     lower.includes("sai mật khẩu") ||
     lower.includes("mật khẩu không đúng")
   ) {
-    return "Invalid email, phone number, or password. Please try again.";
+    return { code: "invalidCredentials" };
   }
 
   // Rate limiting
@@ -168,15 +222,26 @@ export function cleanAuthErrorMessage(
     lower.includes("too many requests") ||
     lower.includes("resource_exhausted")
   ) {
-    return "Too many attempts. Please wait a moment and try again.";
+    return { code: "rateLimited" };
   }
 
   // If there are still Vietnamese diacritics in the message, fallback to English fallback
   const hasVietnamese =
     /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(raw);
   if (hasVietnamese) {
-    return fallback;
+    return null;
   }
 
-  return raw;
+  return { message: raw };
+}
+
+export function cleanAuthErrorMessage(
+  error: unknown,
+  fallback = "An error occurred. Please try again.",
+): string {
+  const classified = classifyAuthError(error);
+  if (!classified) {
+    return fallback;
+  }
+  return "code" in classified ? AUTH_BACKEND_ERROR_TEXT[classified.code] : classified.message;
 }
