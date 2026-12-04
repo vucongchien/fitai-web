@@ -1,8 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import LandingPage from "@/app/[locale]/page";
 
+import { renderServerWithIntl } from "../support/intl";
+
+vi.mock("next-intl/server", async () => (await import("../support/intl")).nextIntlServerMock);
+vi.mock(
+  "@/shared/i18n/client-provider",
+  async () => (await import("../support/intl")).i18nClientProviderMock,
+);
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn() }),
 }));
@@ -10,14 +17,14 @@ vi.mock("@/features/landing/server/viewer-sections", async () => {
   const { LandingHeader } = await import("@/features/landing/ui/landing-header");
   const { TrialConsultSection } = await import("@/features/landing/ui/trial-consult-section");
   return {
-    ViewerLandingHeader: () => <LandingHeader viewer={null} />,
-    ViewerTrialConsultSection: () => <TrialConsultSection viewer={null} />,
+    ViewerLandingHeader: async () => <LandingHeader viewer={null} />,
+    ViewerTrialConsultSection: async () => <TrialConsultSection viewer={null} />,
   };
 });
 
 describe("LandingPage", () => {
-  it("renders the mascot 4-week hero and primary CTAs", () => {
-    render(<LandingPage />);
+  it("renders the mascot 4-week hero and primary CTAs", async () => {
+    await renderServerWithIntl(LandingPage());
     expect(
       screen.getByRole("heading", { level: 1, name: /Ready for your 4-week plan\?/i }),
     ).toBeTruthy();
@@ -32,23 +39,23 @@ describe("LandingPage", () => {
     ).toBeGreaterThan(0);
   });
 
-  it("renders compact user-group cards", () => {
-    render(<LandingPage />);
+  it("renders compact user-group cards", async () => {
+    await renderServerWithIntl(LandingPage());
     expect(screen.getByText("Beginners")).toBeTruthy();
     expect(screen.getByText("Fat Loss")).toBeTruthy();
     expect(screen.getByText("Muscle & Strength")).toBeTruthy();
     expect(screen.getByText("Busy Schedule")).toBeTruthy();
   });
 
-  it("renders form assessment with exercise toggles", () => {
-    render(<LandingPage />);
+  it("renders form assessment with exercise toggles", async () => {
+    await renderServerWithIntl(LandingPage());
     expect(screen.getByRole("img", { name: /Squat biomechanical pose/i })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Push-up" }));
     expect(screen.getByRole("img", { name: /Push-up biomechanical pose/i })).toBeTruthy();
   });
 
-  it("renders real Solo Match DuelVersusHud and Community FeedCard", () => {
-    render(<LandingPage />);
+  it("renders real Solo Match DuelVersusHud and Community FeedCard", async () => {
+    await renderServerWithIntl(LandingPage());
     expect(screen.getByText("Train solo. Compete together.")).toBeTruthy();
     expect(screen.getByText("Minh K.")).toBeTruthy();
     expect(screen.getByText("Linh T.")).toBeTruthy();
@@ -56,8 +63,8 @@ describe("LandingPage", () => {
     expect(screen.getByText("24")).toBeTruthy();
   });
 
-  it("renders interactive muscle map, PhotoComparisonSlider, and mascot 4-week CTA", () => {
-    render(<LandingPage />);
+  it("renders interactive muscle map, PhotoComparisonSlider, and mascot 4-week CTA", async () => {
+    await renderServerWithIntl(LandingPage());
     expect(screen.getByText("Track every muscle and milestone.")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Interactive human body muscle anatomy" })).toBeTruthy();
     expect(screen.getByText("Transformation Gallery")).toBeTruthy();

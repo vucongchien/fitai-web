@@ -5,6 +5,7 @@ import { getActivityFeed, getCurrentSocialUser } from "@/features/social/server/
 import { CommunityView } from "@/features/social/ui/community-view";
 import { FeedSkeleton } from "@/features/social/ui/feed-skeleton";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Community — FITAI" };
@@ -39,10 +40,12 @@ const FEED_FALLBACK = <FeedSkeleton />;
 
 export default function CommunityPage() {
   return (
-    <PageTransition className="w-full">
-      <Suspense fallback={FEED_FALLBACK}>
-        <CommunityContent />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["social"]}>
+      <PageTransition className="w-full">
+        <Suspense fallback={FEED_FALLBACK}>
+          <CommunityContent />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

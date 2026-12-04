@@ -21,7 +21,8 @@
     "timeJustNow": "vừa xong",
     "timeMinutes": "{count} phút",
     "timeHours": "{count} giờ",
-    "timeDays": "{count} ngày"
+    "timeDays": "{count} ngày",
+    "joinSoloChallenge": "Tham gia thử thách đấu đơn"
   },
   "createPost": {
     "title": "Tạo bài viết",

@@ -158,5 +158,8 @@
     "adhocWorkout": "Adhoc Workout — Custom Plan",
     "sessionPrepare": "Prepare for your session",
     "liveArena": "1v1 Live Arena — Solo Challenge"
+  },
+  "brand": {
+    "homeAria": "FITAI home"
   }
 }

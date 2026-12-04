@@ -9,6 +9,7 @@ import { PartnerLogoutButton } from "@/features/partner/ui/partner-logout-button
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 export const metadata: Metadata = {
@@ -162,8 +163,10 @@ async function PartnerDashboardGate() {
 
 export default function PartnerDashboardPage() {
   return (
-    <Suspense fallback={<PartnerDashboardSkeleton />}>
-      <PartnerDashboardGate />
-    </Suspense>
+    <I18nClientProvider namespaces={["social"]}>
+      <Suspense fallback={<PartnerDashboardSkeleton />}>
+        <PartnerDashboardGate />
+      </Suspense>
+    </I18nClientProvider>
   );
 }

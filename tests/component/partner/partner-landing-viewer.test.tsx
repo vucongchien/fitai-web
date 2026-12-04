@@ -1,5 +1,7 @@
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { renderWithIntl } from "../../support/intl";
 
 const registerBrand = vi.fn();
 vi.mock("@/features/partner/api/partner-brand-service", () => ({
@@ -22,14 +24,14 @@ describe("Partner portal knows who is looking", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("a signed-in member sees their account in the header and a way back to the app", () => {
-    render(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
+    renderWithIntl(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
     const header = screen.getByRole("banner");
     expect(header).toHaveTextContent(/signed in as chien/i);
     expect(screen.getByRole("link", { name: /back to fitai/i })).toHaveAttribute("href", "/home");
   });
 
   it("a visitor can sign in from the header", () => {
-    render(<PartnerLanding isAuthenticated={false} isBrandAccount={false} />);
+    renderWithIntl(<PartnerLanding isAuthenticated={false} isBrandAccount={false} />);
     const header = screen.getByRole("banner");
     expect(within(header).getByRole("link", { name: /partner sign in/i })).toHaveAttribute(
       "href",
@@ -40,7 +42,7 @@ describe("Partner portal knows who is looking", () => {
 
   it("a second application shows that the first one is under review", async () => {
     registerBrand.mockResolvedValue({ ok: false, reason: "pending", error: "pending" });
-    render(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
+    renderWithIntl(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
     fillAndSubmit();
     await waitFor(() => expect(screen.getByText(/application under review/i)).toBeInTheDocument());
     expect(screen.queryByRole("alert")).toBeNull();
@@ -48,7 +50,7 @@ describe("Partner portal knows who is looking", () => {
 
   it("an account approved since sign-in is told to sign in again", async () => {
     registerBrand.mockResolvedValue({ ok: false, reason: "already_brand", error: "brand" });
-    render(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
+    renderWithIntl(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
     fillAndSubmit();
     await waitFor(() => expect(screen.getByText(/already approved/i)).toBeInTheDocument());
     expect(screen.getByRole("link", { name: /sign in again/i })).toHaveAttribute(

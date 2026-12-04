@@ -7,7 +7,9 @@
       "bodyMap": "Bản đồ cơ bắp"
     },
     "signIn": "Đăng nhập",
-    "startTraining": "Bắt đầu"
+    "startTraining": "Bắt đầu",
+    "greeting": "Chào {name}",
+    "openApp": "Mở FitAI"
   },
   "trialConsult": {
     "heading": "Sẵn sàng cho lộ trình 4 tuần của bạn?",
@@ -27,7 +29,9 @@
       }
     },
     "ctaStart": "Dùng thử 4 tuần",
-    "ctaPreview": "Xem Hôm nay"
+    "ctaPreview": "Xem Hôm nay",
+    "ctaGoToday": "Đến Hôm nay",
+    "ctaOpenRoadmap": "Mở lộ trình của tôi"
   },
   "adaptiveRoadmap": {
     "kicker": "TẬP LUYỆN & DINH DƯỠNG AI",

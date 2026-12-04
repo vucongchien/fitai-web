@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { checkCoverFile, parseSponsoredForm } from "@/features/partner/model/sponsored-form";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import type { FeedItemVM } from "@/features/social/model/social.types";
 import { toast } from "@/shared/ui/toast";
+
+import { renderWithIntl } from "../../support/intl";
 
 const create = vi.fn();
 const end = vi.fn();
@@ -82,7 +84,7 @@ describe("SponsoredPostsPanel", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("lists the partner's ads with their status", () => {
-    render(
+    renderWithIntl(
       <SponsoredPostsPanel
         initialItems={[adItem("ad-1", "Running ad"), adItem("ad-2", "Old ad", false)]}
       />,
@@ -93,7 +95,7 @@ describe("SponsoredPostsPanel", () => {
   });
 
   it("refuses an unsafe link before calling the server", () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fill(/^title/i, "Winter sale");
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
@@ -106,7 +108,7 @@ describe("SponsoredPostsPanel", () => {
 
   it("publishes with a live preview and shows the new ad", async () => {
     create.mockResolvedValue({ ok: true, item: adItem("ad-9", "Winter sale") });
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fill(/^title/i, "Winter sale");
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
@@ -124,14 +126,14 @@ describe("SponsoredPostsPanel", () => {
 
   it("ends a running ad", async () => {
     end.mockResolvedValue({ ok: true, item: adItem("ad-1", "Running ad", false) });
-    render(<SponsoredPostsPanel initialItems={[adItem("ad-1", "Running ad")]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[adItem("ad-1", "Running ad")]} />);
     fireEvent.click(screen.getByRole("button", { name: /^end$/i }));
     await waitFor(() => expect(end).toHaveBeenCalledWith("ad-1"));
     expect(await screen.findByText("Ended")).toBeInTheDocument();
   });
 
   it("rejects a cover over 5 MB without asking for an upload URL", () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
@@ -140,7 +142,7 @@ describe("SponsoredPostsPanel", () => {
   });
 
   it("clears an old error once the partner edits the form", () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
@@ -151,7 +153,7 @@ describe("SponsoredPostsPanel", () => {
 
   it("deletes a post only after confirming", async () => {
     remove.mockResolvedValue({ ok: true });
-    render(
+    renderWithIntl(
       <SponsoredPostsPanel
         initialItems={[adItem("ad-1", "Old ad", false), adItem("ad-2", "Keep me")]}
       />,
@@ -165,7 +167,7 @@ describe("SponsoredPostsPanel", () => {
   });
 
   it("marks optional fields like onboarding and leaves required ones plain", () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     for (const label of ["Title", "Cover image URL", "Button label", "Button link"]) {
       expect(screen.getByLabelText(label)).toHaveAttribute("aria-required", "true");
@@ -180,7 +182,7 @@ describe("SponsoredPostsPanel", () => {
   });
 
   it("marks every missing field and shows one notification without adding rows", () => {
-    render(<SponsoredPostsPanel initialItems={[]} />);
+    renderWithIntl(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fireEvent.click(screen.getByRole("button", { name: /^publish$/i }));
 

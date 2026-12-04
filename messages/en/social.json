@@ -21,7 +21,8 @@
     "timeJustNow": "just now",
     "timeMinutes": "{count}m",
     "timeHours": "{count}h",
-    "timeDays": "{count}d"
+    "timeDays": "{count}d",
+    "joinSoloChallenge": "Join Solo Challenge"
   },
   "createPost": {
     "title": "Create Post",

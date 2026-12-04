@@ -1,31 +1,9 @@
-const USER_GROUP_PLANS = [
-  {
-    id: "beginners",
-    group: "Beginners",
-    workout: "3x/wk · Guided form",
-    nutrition: "2,000 kcal · Balanced",
-  },
-  {
-    id: "fat-loss",
-    group: "Fat Loss",
-    workout: "4x/wk · Metabolic",
-    nutrition: "1,850 kcal · 150g P",
-  },
-  {
-    id: "muscle-gain",
-    group: "Muscle & Strength",
-    workout: "4–5x/wk · Hypertrophy",
-    nutrition: "2,450 kcal · 175g P",
-  },
-  {
-    id: "busy",
-    group: "Busy Schedule",
-    workout: "3x/wk · 30m express",
-    nutrition: "Quick 3-meal plan",
-  },
-] as const;
+import { getTranslations } from "next-intl/server";
 
-export function AdaptiveRoadmapSection() {
+const USER_GROUP_PLANS = ["beginners", "fatLoss", "muscleGain", "busy"] as const;
+
+export async function AdaptiveRoadmapSection() {
+  const t = await getTranslations("landing.adaptiveRoadmap");
   return (
     <section
       aria-labelledby="roadmap-heading"
@@ -34,19 +12,19 @@ export function AdaptiveRoadmapSection() {
     >
       <div className="fl-container fl-stack-lg">
         <div className="fl-section-head">
-          <span className="fl-kicker">AI WORKOUT & NUTRITION</span>
+          <span className="fl-kicker">{t("kicker")}</span>
           <h2 className="fl-h2" id="roadmap-heading">
-            Built for your goal and lifestyle.
+            {t("heading")}
           </h2>
         </div>
 
         <div className="fl-week-grid">
-          {USER_GROUP_PLANS.map((item) => (
-            <article className="fl-feature-card" key={item.id}>
-              <h3 className="fl-week-title">{item.group}</h3>
-              <span className="fl-snapshot-label">{item.workout}</span>
+          {USER_GROUP_PLANS.map((plan) => (
+            <article className="fl-feature-card" key={plan}>
+              <h3 className="fl-week-title">{t(`plans.${plan}.group`)}</h3>
+              <span className="fl-snapshot-label">{t(`plans.${plan}.workout`)}</span>
               <span className="fl-mono text-xs font-bold text-[var(--color-action)]">
-                {item.nutrition}
+                {t(`plans.${plan}.nutrition`)}
               </span>
             </article>
           ))}

@@ -9,6 +9,7 @@ import { getPublicProfile } from "@/features/social/server/get-public-profile";
 import { ProfileTabbedSkeleton } from "@/features/social/ui/profile-tabbed-skeleton";
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Profile | FITAI" };
@@ -63,10 +64,12 @@ async function ProfileSection() {
 
 export default function ProfilePage() {
   return (
-    <PageTransition className="w-full">
-      <Suspense fallback={<ProfileTabbedSkeleton />}>
-        <ProfileSection />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["social"]}>
+      <PageTransition className="w-full">
+        <Suspense fallback={<ProfileTabbedSkeleton />}>
+          <ProfileSection />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

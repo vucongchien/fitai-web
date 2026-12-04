@@ -1,6 +1,7 @@
 "use client";
 
 import { WifiOff, Zap } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import { computeTugOfWarSplit } from "@/features/solo-match/domain/match-state";
@@ -9,6 +10,18 @@ import type { SoloStreamStatusLabel } from "@/features/solo-match/model/use-solo
 import { useKamehaTugClash } from "@/features/solo-match/ui/kameha-clash-fx";
 
 const TIE_ACTIVE_PULSE_MS = 1200;
+
+const CLASH_KEYFRAMES = `
+        @keyframes soloClashBump {
+          0% { transform: scale(1.16); }
+          100% { transform: scale(1); }
+        }
+        @keyframes clashRumble {
+          0% { transform: scale(1.18) translateX(-1.5px); }
+          50% { transform: scale(1.18) translateX(1.5px); }
+          100% { transform: scale(1.18) translateX(-1.5px); }
+        }
+      `;
 
 type TugBarSideState = "leading" | "tie-active" | "tie-idle" | "trailing";
 
@@ -135,9 +148,8 @@ export interface DuelVersusHudProps {
   opponentXp?: number;
 }
 
-function formatXp(value: number): string {
-  const safe = Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
-  return safe.toLocaleString("en-US");
+function safeXp(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
 }
 
 export function DuelVersusHud({
@@ -154,6 +166,8 @@ export function DuelVersusHud({
   opponentValue,
   opponentXp = 0,
 }: DuelVersusHudProps) {
+  const t = useTranslations("challenge.arena");
+  const format = useFormatter();
   const { delta, leader, myShare, opponentShare } = computeTugOfWarSplit(myValue, opponentValue);
   const isScoreIncreasing = useScoreIncreasePulse(myValue, opponentValue, TIE_ACTIVE_PULSE_MS);
 
@@ -178,7 +192,7 @@ export function DuelVersusHud({
   const isOpponentCompleted = opponentStatus === "COMPLETED";
 
   const clashKey = `${myValue}-${opponentValue}`;
-  const leadLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : "TIED";
+  const leadLabel = delta > 0 ? `+${delta}` : delta < 0 ? `${delta}` : t("tied");
   const leadBadgeClass =
     leader === "me"
       ? "bg-[var(--color-action-soft)] text-[var(--color-action)] border-[var(--color-action)]/25"
@@ -195,7 +209,7 @@ export function DuelVersusHud({
         {/* Left: You (Relay Blue) */}
         <div className="flex items-center gap-1.5 min-w-0 flex-1">
           <span className="text-[11px] sm:text-xs font-bold tracking-wider text-[var(--color-action)] uppercase truncate">
-            {myDisplayName || "You"}
+            {myDisplayName || t("you")}
           </span>
           <span
             className="inline-flex items-center gap-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 px-1.5 py-0.5 text-[10px] sm:text-[11px] font-bold text-amber-700 tabular-nums shrink-0"
@@ -205,7 +219,7 @@ export function DuelVersusHud({
               aria-hidden="true"
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-500 fill-amber-500 shrink-0"
             />
-            {formatXp(myXp)}
+            {format.number(safeXp(myXp))}
           </span>
         </div>
 
@@ -230,7 +244,7 @@ export function DuelVersusHud({
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400 animate-ping shrink-0" />
           ) : isOpponentCompleted ? (
             <span className="text-[8px] sm:text-[9px] font-bold text-neutral-400 uppercase shrink-0">
-              [Done]
+              {t("doneTag")}
             </span>
           ) : null}
           <span
@@ -241,17 +255,17 @@ export function DuelVersusHud({
               aria-hidden="true"
               className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-amber-500 fill-amber-500 shrink-0"
             />
-            {formatXp(opponentXp)}
+            {format.number(safeXp(opponentXp))}
           </span>
           <span className="truncate text-[11px] sm:text-xs font-bold tracking-wider text-rose-600 uppercase">
-            {opponentDisplayName || "Rival"}
+            {opponentDisplayName || t("rival")}
           </span>
         </div>
       </div>
 
       {/* Full-Width Tug-of-War Clash Bar (------/----) */}
       <div
-        aria-label={`Tug of war score split: ${myShare}% vs ${opponentShare}%`}
+        aria-label={t("tugOfWarAria", { myShare, opponentShare })}
         className="relative mt-2 h-6 sm:h-7 w-full overflow-hidden rounded-full bg-neutral-100 ring-1 ring-neutral-200/80"
         data-leader={leader}
         data-my-share={myShare}
@@ -317,17 +331,7 @@ export function DuelVersusHud({
           />
         </div>
       </div>
-      <style>{`
-        @keyframes soloClashBump {
-          0% { transform: scale(1.16); }
-          100% { transform: scale(1); }
-        }
-        @keyframes clashRumble {
-          0% { transform: scale(1.18) translateX(-1.5px); }
-          50% { transform: scale(1.18) translateX(1.5px); }
-          100% { transform: scale(1.18) translateX(-1.5px); }
-        }
-      `}</style>
+      <style>{CLASH_KEYFRAMES}</style>
 
       {/* Kameha VFX Overlay Canvas */}
       <canvas
@@ -344,20 +348,22 @@ export function DuelVersusHud({
           data-testid="arena-reconnecting-badge"
         >
           <WifiOff aria-hidden="true" size={12} />
-          <span>Reconnecting to lane · 45s grace active</span>
+          <span>{t("reconnectingBanner")}</span>
         </div>
       ) : isOpponentDisconnected ? (
         <div className="mt-1 flex items-center justify-center gap-1.5 py-0.5 text-[11px] font-semibold text-amber-600 border-t border-neutral-100">
           <WifiOff aria-hidden="true" size={12} />
-          <span>{opponentDisplayName || "Rival"} disconnected · 45s grace</span>
+          <span>
+            {t("opponentDisconnectedBanner", { opponent: opponentDisplayName || t("rival") })}
+          </span>
         </div>
       ) : null}
 
       {/* Optional debug info only when requested via ?debug=1 */}
       {isDebug ? (
         <div className="mt-1 flex items-center justify-between text-[10px] text-neutral-400 pt-1 border-t border-neutral-100 tabular-nums">
-          <span>Angle: {currentAngle}°</span>
-          <span>Lane: Sync</span>
+          <span>{t("debugAngle", { angle: currentAngle })}</span>
+          <span>{t("debugLaneSync")}</span>
         </div>
       ) : null}
     </div>
