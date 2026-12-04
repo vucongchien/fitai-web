@@ -9,6 +9,7 @@ const CWD = process.cwd();
 const VITEST_OUTPUT_FILE = path.join(CWD, ".vitest-precommit-temp.json");
 const isAll = process.argv.includes("--all");
 let stepIndex = 0;
+let filesFromIndex = false;
 let totalSteps = 0;
 
 function cleanAnsi(str) {
@@ -52,6 +53,8 @@ function getChangedFiles() {
     .split("\n")
     .map((f) => f.trim().replace(/\\/g, "/"))
     .filter(Boolean);
+
+  filesFromIndex = files.length > 0;
 
   // If no staged files (e.g. running `pnpm precommit` directly in terminal), check working tree
   if (files.length === 0) {
@@ -124,6 +127,63 @@ function runI18nAudit() {
   }
 
   printPass("i18n-audit", Date.now() - start);
+}
+
+// 0d. FORMAT CHECK (same oxfmt rules as CI, on staged content so CRLF checkouts pass)
+const FORMAT_EXT = /\.(c|m)?(j|t)sx?$|\.(jsonc?|css|md|ya?ml)$/;
+
+function isFormatIgnored(file) {
+  const patterns = fs
+    .readFileSync(path.join(CWD, ".oxfmtignore"), "utf-8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith("#"));
+  return patterns.some((pattern) => {
+    const source = pattern.replace(/[.+^${}()|[\]\\]/g, "\\$&").replaceAll("*", "[^/]+");
+    return pattern.endsWith("/") ? new RegExp(`^${source}`).test(file) : file === pattern;
+  });
+}
+
+function runFormatCheck(changedFiles) {
+  printHeader("Running Format Check (oxfmt)");
+  const start = Date.now();
+
+  if (isAll) {
+    printSkip("format", "--all relies on `pnpm format:check` in CI");
+    return;
+  }
+  const files = changedFiles.filter(
+    (f) =>
+      FORMAT_EXT.test(f) &&
+      !f.endsWith("pnpm-lock.yaml") &&
+      fs.existsSync(path.join(CWD, f)) &&
+      !isFormatIgnored(f),
+  );
+  if (files.length === 0) {
+    printSkip("format", "no staged formattable files");
+    return;
+  }
+
+  const unformatted = files.filter((file) => {
+    const source = filesFromIndex
+      ? spawnSync("git", ["show", `:${file}`], { cwd: CWD, encoding: "utf-8" }).stdout
+      : fs.readFileSync(path.join(CWD, file), "utf-8").replace(/\r\n/g, "\n");
+    const res = spawnSync("pnpm", ["exec", "oxfmt", "--stdin-filepath", file], {
+      shell: false,
+      cwd: CWD,
+      encoding: "utf-8",
+      input: source,
+    });
+    return res.status !== 0 || res.stdout !== source;
+  });
+
+  if (unformatted.length > 0) {
+    printFailAndExit(
+      "format",
+      `${unformatted.map((f) => `  ${f}`).join("\n")}\n\nRun: pnpm exec oxfmt ${unformatted.join(" ")}`,
+    );
+  }
+  printPass("format", Date.now() - start);
 }
 
 // 1. LINT STEP (Runs only on changed JS/TS files)
@@ -465,6 +525,7 @@ function main() {
     runSkillsAudit,
     runCommentsAudit,
     runI18nAudit,
+    () => runFormatCheck(changedFiles),
     () => runLint(changedFiles),
     () => runTest(changedFiles),
     () => runTypecheck(changedFiles),

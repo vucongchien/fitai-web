@@ -107,12 +107,18 @@ importers:
         specifier: 4.4.3
         version: 4.4.3
     devDependencies:
+      '@babel/parser':
+        specifier: 7.29.15
+        version: 7.29.15
       '@bufbuild/buf':
         specifier: 1.72.0
         version: 1.72.0
       '@bufbuild/protoc-gen-es':
         specifier: 2.13.0
         version: 2.13.0(@bufbuild/protobuf@2.13.0)
+      '@formatjs/icu-messageformat-parser':
+        specifier: 3.5.23
+        version: 3.5.23
       '@google/genai':
         specifier: ^3.3.0
         version: 3.3.0
@@ -414,11 +420,6 @@ packages:
 
   '@babel/parser@7.29.15':
     resolution: {integrity: sha512-RpKWyisHoP81twtSCgmE02iU0RnPcq1DN5bBEbpUePrjA9Q3wXhufnCJrrayPpoZieqFh3zyZQqwtSK0gGccRA==}
-    engines: {node: '>=6.0.0'}
-    hasBin: true
-
-  '@babel/parser@7.29.8':
-    resolution: {integrity: sha512-E8lTAYNB1KW+FH+VGJuZM1ioAx2E6oVlvQFRrf5P8ZZmsiJXYAD9vTFV7yyEURNzgh1dFqMZuO6tUwcARbqFCA==}
     engines: {node: '>=6.0.0'}
     hasBin: true
 
@@ -6110,10 +6111,6 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.15
 
-  '@babel/parser@7.29.8':
-    dependencies:
-      '@babel/types': 7.29.15
-
   '@babel/plugin-proposal-decorators@7.29.7(@babel/core@7.29.16)':
     dependencies:
       '@babel/core': 7.29.16
@@ -8287,7 +8284,7 @@ snapshots:
   '@react-native/codegen@0.86.3(@babel/core@7.29.16)':
     dependencies:
       '@babel/core': 7.29.16
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.15
       hermes-parser: 0.36.0
       invariant: 2.2.4
       nullthrows: 1.1.1
@@ -10215,7 +10212,7 @@ snapshots:
 
   magicast@0.5.4:
     dependencies:
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
       source-map-js: 1.2.1
 
@@ -10457,7 +10454,7 @@ snapshots:
     dependencies:
       '@babel/core': 7.29.16
       '@babel/generator': 7.29.16
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.15
       '@babel/types': 7.29.15
       flow-enums-runtime: 0.0.6
       metro: 0.84.5
@@ -10498,7 +10495,7 @@ snapshots:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.16
       '@babel/generator': 7.29.16
-      '@babel/parser': 7.29.8
+      '@babel/parser': 7.29.15
       '@babel/template': 7.29.7
       '@babel/traverse': 7.29.16
       '@babel/types': 7.29.15

@@ -67,8 +67,10 @@
     "zod": "4.4.3"
   },
   "devDependencies": {
+    "@babel/parser": "7.29.15",
     "@bufbuild/buf": "1.72.0",
     "@bufbuild/protoc-gen-es": "2.13.0",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@google/genai": "^3.3.0",
     "@next/bundle-analyzer": "^16.5.0",
     "@playwright/test": "1.62.1",

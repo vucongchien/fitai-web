@@ -1,252 +1,570 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const ROOT_DIR = process.cwd();
-const MESSAGES_DIR = path.resolve(ROOT_DIR, "messages");
-const SRC_DIR = path.resolve(ROOT_DIR, "src");
-const APP_DIR = path.resolve(SRC_DIR, "app");
+import { parse as parseCode } from "@babel/parser";
+import { parse as parseIcu, TYPE } from "@formatjs/icu-messageformat-parser";
+
+const ROOT = process.cwd();
+const MESSAGES_DIR = path.join(ROOT, "messages");
+const SRC_DIR = path.join(ROOT, "src");
+const APP_DIR = path.join(SRC_DIR, "app");
+const LOADER_FILE = path.join(SRC_DIR, "shared", "i18n", "messages.ts");
+const BASELINE_FILE = path.join(ROOT, "scripts", "i18n-baseline.json");
 const BASE_LOCALE = "vi";
+const ROOT_PROVIDED = ["common"];
+const UPDATE = process.argv.includes("--update");
 
-function flattenKeys(obj, prefix = "") {
-  return Object.entries(obj).reduce((acc, [key, value]) => {
-    const fullKey = prefix ? `${prefix}.${key}` : key;
-    if (value && typeof value === "object" && !Array.isArray(value)) {
-      Object.assign(acc, flattenKeys(value, fullKey));
-    } else {
-      acc[fullKey] = String(value);
-    }
-    return acc;
-  }, {});
-}
+const USER_FACING_ATTRS = new Set([
+  "alt",
+  "aria-description",
+  "aria-label",
+  "aria-placeholder",
+  "aria-roledescription",
+  "aria-valuetext",
+  "label",
+  "placeholder",
+  "title",
+]);
+const LANGUAGE_NEUTRAL = new Set([
+  "AI",
+  "BMI",
+  "cm",
+  "FITAI",
+  "FitAI",
+  "kcal",
+  "kg",
+  "min",
+  "PR",
+  "RPE",
+  "VS",
+  "XP",
+]);
+const TOAST_METHODS = new Set(["error", "info", "loading", "success", "warning"]);
+const HARDCODED_IGNORED_DIRS = [
+  path.join(SRC_DIR, "shared", "api", "gen"),
+  path.join(APP_DIR, "[locale]", "test-ui"),
+];
 
-function extractPlaceholders(text) {
-  return [...text.matchAll(/\{([a-zA-Z0-9_]+)\}/g)].map((m) => m[1]).sort();
-}
+const errors = [];
+const warnings = [];
+const rel = (file) => path.relative(ROOT, file).replaceAll("\\", "/");
 
-function walkFiles(dir, predicate, results = []) {
+function walk(dir, predicate, out = []) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    const fullPath = path.join(dir, entry.name);
+    const full = path.join(dir, entry.name);
     if (entry.isDirectory()) {
-      walkFiles(fullPath, predicate, results);
-    } else if (predicate(fullPath)) {
-      results.push(fullPath);
+      walk(full, predicate, out);
+    } else if (predicate(full)) {
+      out.push(full);
     }
   }
-  return results;
+  return out;
 }
 
-function resolveImportPath(fromFile, specifier) {
-  let base;
-  if (specifier.startsWith("@/")) {
-    base = path.join(SRC_DIR, specifier.slice(2));
-  } else if (specifier.startsWith(".")) {
-    base = path.resolve(path.dirname(fromFile), specifier);
-  } else {
+/* ---------------------------------- messages --------------------------------- */
+
+/** Duplicate object keys, which JSON.parse silently collapses. Runs on JSON that already parsed. */
+function findDuplicateKeys(text) {
+  const duplicates = [];
+  let i = 0;
+  const skipSpace = () => {
+    while (/\s/.test(text[i])) i += 1;
+  };
+  const readString = () => {
+    const start = i;
+    i += 1;
+    while (text[i] !== '"') i += text[i] === "\\" ? 2 : 1;
+    i += 1;
+    return JSON.parse(text.slice(start, i));
+  };
+  const readValue = (trail) => {
+    skipSpace();
+    const open = text[i];
+    if (open === "{" || open === "[") {
+      i += 1;
+      const keys = new Set();
+      skipSpace();
+      if (text[i] === (open === "{" ? "}" : "]")) {
+        i += 1;
+        return;
+      }
+      for (;;) {
+        skipSpace();
+        let next = trail;
+        if (open === "{") {
+          const key = readString();
+          if (keys.has(key)) duplicates.push([...trail, key].join("."));
+          keys.add(key);
+          next = [...trail, key];
+          skipSpace();
+          i += 1;
+        }
+        readValue(next);
+        skipSpace();
+        const sep = text[i];
+        i += 1;
+        if (sep !== ",") return;
+      }
+    }
+    if (open === '"') {
+      readString();
+      return;
+    }
+    while (i < text.length && !/[,}\]\s]/.test(text[i])) i += 1;
+  };
+  readValue([]);
+  return duplicates;
+}
+
+function flatten(node, prefix, file, out) {
+  for (const [key, value] of Object.entries(node)) {
+    const full = prefix ? `${prefix}.${key}` : key;
+    if (key.includes(".")) {
+      errors.push(`${file}: key "${full}" contains "." (next-intl reads dots as nesting)`);
+    }
+    if (value !== null && typeof value === "object" && !Array.isArray(value)) {
+      flatten(value, full, file, out);
+    } else if (typeof value !== "string") {
+      errors.push(`${file}: ${full} must be a string, got ${JSON.stringify(value)}`);
+    } else {
+      out.set(full, value);
+    }
+  }
+  return out;
+}
+
+function icuSignature(elements, args = new Map()) {
+  for (const el of elements) {
+    if (el.type === TYPE.argument) args.set(el.value, args.get(el.value) ?? "argument");
+    if (el.type === TYPE.number) args.set(el.value, "number");
+    if (el.type === TYPE.date) args.set(el.value, "date");
+    if (el.type === TYPE.time) args.set(el.value, "time");
+    if (el.type === TYPE.tag) {
+      args.set(`<${el.value}>`, "tag");
+      icuSignature(el.children, args);
+    }
+    if (el.type === TYPE.plural || el.type === TYPE.select) {
+      args.set(el.value, el.type === TYPE.plural ? `plural:${el.pluralType}` : "select");
+      for (const option of Object.values(el.options)) icuSignature(option.value, args);
+    }
+  }
+  return args;
+}
+
+function describeSignature(sig) {
+  return (
+    [...sig.entries()]
+      .map(([name, kind]) => `${name}:${kind}`)
+      .sort()
+      .join(", ") || "none"
+  );
+}
+
+function loadMessages() {
+  const locales = readdirSync(MESSAGES_DIR, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+  if (!locales.includes(BASE_LOCALE)) {
+    errors.push(`messages/${BASE_LOCALE} is missing`);
+    return { locales, namespaces: [], catalog: new Map() };
+  }
+
+  const namespaces = readdirSync(path.join(MESSAGES_DIR, BASE_LOCALE))
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => file.slice(0, -5))
+    .sort();
+  const loader = readFileSync(LOADER_FILE, "utf8");
+  const catalog = new Map();
+
+  for (const locale of locales) {
+    const files = readdirSync(path.join(MESSAGES_DIR, locale)).filter((f) => f.endsWith(".json"));
+    for (const file of files) {
+      if (!namespaces.includes(file.slice(0, -5))) {
+        errors.push(`messages/${locale}/${file} has no messages/${BASE_LOCALE}/${file}`);
+      }
+    }
+    for (const ns of namespaces) {
+      const file = `messages/${locale}/${ns}.json`;
+      if (!loader.includes(`messages/${locale}/${ns}.json`)) {
+        errors.push(`${file} is not imported by ${rel(LOADER_FILE)}`);
+      }
+      const full = path.join(ROOT, file);
+      if (!existsSync(full)) {
+        errors.push(`${file} is missing`);
+        continue;
+      }
+      const text = readFileSync(full, "utf8");
+      let json;
+      try {
+        json = JSON.parse(text);
+      } catch (error) {
+        errors.push(`${file}: invalid JSON (${error.message})`);
+        continue;
+      }
+      for (const dup of findDuplicateKeys(text)) errors.push(`${file}: duplicate key ${dup}`);
+      for (const [key, value] of flatten(json, "", file, new Map())) {
+        catalog.set(`${locale}:${ns}.${key}`, value);
+      }
+    }
+  }
+  return { locales, namespaces, catalog };
+}
+
+function auditMessages({ locales, catalog }) {
+  const keysOf = (locale) =>
+    new Set(
+      [...catalog.keys()]
+        .filter((k) => k.startsWith(`${locale}:`))
+        .map((k) => k.slice(locale.length + 1)),
+    );
+  const baseKeys = keysOf(BASE_LOCALE);
+  let identical = 0;
+
+  for (const locale of locales) {
+    const keys = keysOf(locale);
+    for (const key of baseKeys)
+      if (!keys.has(key)) errors.push(`messages/${locale}: missing ${key}`);
+    for (const key of keys) if (!baseKeys.has(key)) errors.push(`messages/${locale}: extra ${key}`);
+  }
+
+  for (const key of baseKeys) {
+    const signatures = new Map();
+    for (const locale of locales) {
+      const value = catalog.get(`${locale}:${key}`);
+      if (value === undefined) continue;
+      const where = `messages/${locale}: ${key}`;
+      if (value.trim() === "") {
+        errors.push(`${where} is empty`);
+        continue;
+      }
+      try {
+        const ast = parseIcu(value);
+        signatures.set(locale, icuSignature(ast));
+      } catch (error) {
+        errors.push(`${where} is not valid ICU (${error.message})`);
+      }
+    }
+    const base = signatures.get(BASE_LOCALE);
+    for (const [locale, sig] of signatures) {
+      if (base && describeSignature(sig) !== describeSignature(base)) {
+        errors.push(
+          `messages/${locale}: ${key} arguments {${describeSignature(sig)}} differ from ${BASE_LOCALE} {${describeSignature(base)}}`,
+        );
+      }
+    }
+    const values = locales.map((locale) => catalog.get(`${locale}:${key}`));
+    if (values.every((v) => v === values[0]) && /\p{L}{3,}/u.test(values[0] ?? "")) identical += 1;
+  }
+  if (identical > 0) {
+    warnings.push(
+      `${identical} keys have the same text in every locale (brand names, or not translated yet)`,
+    );
+  }
+  return baseKeys;
+}
+
+/* ------------------------------------ code ----------------------------------- */
+
+function parseSource(file) {
+  try {
+    return parseCode(readFileSync(file, "utf8"), {
+      sourceType: "module",
+      plugins: ["typescript", "jsx", "importAttributes"],
+      errorRecovery: true,
+    });
+  } catch (error) {
+    errors.push(`${rel(file)}: cannot parse (${error.message})`);
     return null;
   }
+}
 
-  const candidates = [
+function visit(node, fn, parent = null) {
+  if (!node || typeof node.type !== "string") return;
+  fn(node, parent);
+  for (const key of Object.keys(node)) {
+    if (key === "loc" || key === "start" || key === "end") continue;
+    const child = node[key];
+    if (Array.isArray(child)) {
+      for (const item of child) visit(item, fn, node);
+    } else if (child && typeof child.type === "string") {
+      visit(child, fn, node);
+    }
+  }
+}
+
+const literalOf = (node) =>
+  node?.type === "StringLiteral"
+    ? node.value
+    : node?.type === "TemplateLiteral" && node.expressions.length === 0
+      ? node.quasis[0].value.cooked
+      : null;
+
+function namespaceArg(call) {
+  const [arg] = call.arguments;
+  const literal = literalOf(arg);
+  if (literal !== null) return literal;
+  if (arg?.type === "ObjectExpression") {
+    const prop = arg.properties.find(
+      (p) => p.key?.name === "namespace" || p.key?.value === "namespace",
+    );
+    return prop ? literalOf(prop.value) : null;
+  }
+  return arg === undefined ? "" : null;
+}
+
+function auditUsage(file, ast, namespaces, baseKeys, usedKeys) {
+  const translators = new Map();
+  const namespacesUsed = new Set();
+  visit(ast, (node) => {
+    if (node.type !== "VariableDeclarator" || node.id.type !== "Identifier") return;
+    let call = node.init;
+    if (call?.type === "AwaitExpression") call = call.argument;
+    const callee = call?.type === "CallExpression" ? call.callee : null;
+    if (
+      callee?.type !== "Identifier" ||
+      !["useTranslations", "getTranslations"].includes(callee.name)
+    )
+      return;
+    const ns = namespaceArg(call);
+    if (ns === null) {
+      errors.push(`${rel(file)}:${node.loc.start.line}: ${callee.name} needs a literal namespace`);
+      return;
+    }
+    const root = ns.split(".")[0];
+    if (root && !namespaces.includes(root)) {
+      errors.push(`${rel(file)}:${node.loc.start.line}: unknown namespace "${ns}"`);
+      return;
+    }
+    if (root) namespacesUsed.add(root);
+    translators.set(node.id.name, ns);
+  });
+
+  visit(ast, (node) => {
+    if (node.type !== "CallExpression") return;
+    const { callee } = node;
+    const name =
+      callee.type === "Identifier"
+        ? callee.name
+        : callee.type === "MemberExpression" && callee.object.type === "Identifier"
+          ? callee.object.name
+          : null;
+    if (!translators.has(name)) return;
+    const method = callee.type === "MemberExpression" ? callee.property.name : "call";
+    if (!["call", "rich", "markup", "raw", "has"].includes(method)) return;
+    const key = literalOf(node.arguments[0]);
+    if (key === null) return;
+    const full = [translators.get(name), key].filter(Boolean).join(".");
+    usedKeys.add(full);
+    if (method !== "has" && !baseKeys.has(full)) {
+      errors.push(`${rel(file)}:${node.loc.start.line}: missing message "${full}"`);
+    }
+  });
+  return namespacesUsed;
+}
+
+function hardcodedStrings(ast) {
+  const found = [];
+  const add = (text, node) => {
+    const value = text.replace(/\s+/g, " ").trim();
+    const words = value.match(/\p{L}+/gu) ?? [];
+    if (/\p{L}{2,}/u.test(value) && !words.every((word) => LANGUAGE_NEUTRAL.has(word))) {
+      found.push({ line: node.loc.start.line, value });
+    }
+  };
+  visit(ast, (node, parent) => {
+    if (node.type === "JSXText") add(node.value, node);
+    if (node.type === "JSXAttribute" && USER_FACING_ATTRS.has(node.name.name)) {
+      const value =
+        node.value?.type === "JSXExpressionContainer" ? node.value.expression : node.value;
+      const literal = literalOf(value);
+      if (literal !== null) add(literal, node);
+    }
+    if (node.type === "JSXExpressionContainer" && parent?.type === "JSXElement") {
+      const literal = literalOf(node.expression);
+      if (literal !== null) add(literal, node);
+    }
+    if (
+      node.type === "CallExpression" &&
+      node.callee.type === "MemberExpression" &&
+      node.callee.object.name === "toast" &&
+      TOAST_METHODS.has(node.callee.property.name)
+    ) {
+      const literal = literalOf(node.arguments[0]);
+      if (literal !== null) add(literal, node);
+    }
+  });
+  return found;
+}
+
+/* ------------------------------ provider coverage ----------------------------- */
+
+function resolveImport(from, spec) {
+  let base;
+  if (spec.startsWith("@/")) base = path.join(SRC_DIR, spec.slice(2));
+  else if (spec.startsWith(".")) base = path.resolve(path.dirname(from), spec);
+  else return null;
+  for (const candidate of [
     base,
     `${base}.ts`,
     `${base}.tsx`,
     path.join(base, "index.ts"),
     path.join(base, "index.tsx"),
-  ];
-  for (const candidate of candidates) {
-    if (existsSync(candidate) && statSync(candidate).isFile()) {
-      return candidate;
-    }
+  ]) {
+    if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
   }
   return null;
 }
 
-function extractNamespacesUsed(source) {
-  const namespaces = new Set();
-  for (const match of source.matchAll(/\buseTranslations\(\s*["']([^"']+)["']\s*\)/g)) {
-    const rootNs = match[1].split(".")[0];
-    if (rootNs) {
-      namespaces.add(rootNs);
-    }
-  }
-  return namespaces;
-}
-
-function extractProvidedNamespaces(source) {
-  const provided = new Set(["common"]);
-  let hasProvider = false;
-  for (const match of source.matchAll(/<I18nClientProvider[^>]*namespaces=\{\[([^\]]*)\]\}/gs)) {
-    hasProvider = true;
-    for (const nsMatch of match[1].matchAll(/["']([^"']+)["']/g)) {
-      provided.add(nsMatch[1]);
-    }
-  }
-  return { hasProvider, provided };
-}
-
-function collectTransitiveNamespaces(entryFile, maxDepth = 5) {
-  const visited = new Set();
-  const used = new Map();
-
-  function visit(filePath, depth) {
-    if (depth > maxDepth || visited.has(filePath)) {
+function providedNamespaces(ast) {
+  const provided = new Set();
+  visit(ast, (node) => {
+    if (node.type !== "JSXOpeningElement" || node.name.name !== "I18nClientProvider") return;
+    const attr = node.attributes.find((a) => a.name?.name === "namespaces");
+    const array = attr?.value?.expression;
+    if (array?.type !== "ArrayExpression") {
+      errors.push(
+        `I18nClientProvider at line ${node.loc.start.line} needs a literal namespaces array`,
+      );
       return;
     }
-    visited.add(filePath);
-    let source;
-    try {
-      source = readFileSync(filePath, "utf8");
-    } catch {
-      return;
+    for (const el of array.elements) {
+      const ns = literalOf(el);
+      if (ns !== null) provided.add(ns);
     }
-
-    for (const ns of extractNamespacesUsed(source)) {
-      if (!used.has(ns)) {
-        used.set(ns, path.relative(ROOT_DIR, filePath));
-      }
-    }
-
-    for (const match of source.matchAll(
-      /(?:import|export)\s+(?:type\s+)?[\s\S]*?from\s+["']([^"']+)["']/g,
-    )) {
-      if (/^import\s+type\b|^export\s+type\b/.test(match[0])) {
-        continue;
-      }
-      const resolved = resolveImportPath(filePath, match[1]);
-      if (resolved && !resolved.includes(`${path.sep}api${path.sep}gen${path.sep}`)) {
-        visit(resolved, depth + 1);
-      }
-    }
-  }
-
-  visit(entryFile, 0);
-  return used;
+  });
+  return provided;
 }
 
-function auditLocales() {
-  const locales = readdirSync(MESSAGES_DIR, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-
-  if (!locales.includes(BASE_LOCALE)) {
-    console.error(`[audit:i18n] Missing base locale directory: messages/${BASE_LOCALE}`);
-    process.exit(1);
-  }
-
-  const baseFiles = readdirSync(path.join(MESSAGES_DIR, BASE_LOCALE))
-    .filter((file) => file.endsWith(".json"))
-    .sort();
-  const baseFileSet = new Set(baseFiles);
-  const baseNamespaces = new Set(baseFiles.map((f) => f.replace(/\.json$/, "")));
-
-  const errors = [];
-
-  for (const file of baseFiles) {
-    const basePath = path.join(MESSAGES_DIR, BASE_LOCALE, file);
-    const baseKeys = flattenKeys(JSON.parse(readFileSync(basePath, "utf8")));
-    for (const [key, value] of Object.entries(baseKeys)) {
-      if (value.trim().length === 0) {
-        errors.push(`Empty translation value in messages/${BASE_LOCALE}/${file}: ${key}`);
-      }
+function auditProviders(info) {
+  const pages = walk(APP_DIR, (f) => /[\\/]page\.tsx$/.test(f));
+  for (const page of pages) {
+    const provided = new Set(ROOT_PROVIDED);
+    const entries = [page];
+    for (let dir = path.dirname(page); dir.startsWith(APP_DIR); dir = path.dirname(dir)) {
+      const layout = path.join(dir, "layout.tsx");
+      if (existsSync(layout)) entries.push(layout);
     }
-  }
+    for (const entry of entries) for (const ns of info.get(entry)?.provided ?? []) provided.add(ns);
 
-  for (const locale of locales) {
-    if (locale === BASE_LOCALE) {
-      continue;
-    }
-
-    const targetFiles = readdirSync(path.join(MESSAGES_DIR, locale))
-      .filter((file) => file.endsWith(".json"))
-      .sort();
-
-    for (const file of targetFiles) {
-      if (!baseFileSet.has(file)) {
-        errors.push(
-          `Extra JSON file in messages/${locale}/${file} (missing in messages/${BASE_LOCALE}/)`,
-        );
-      }
-    }
-
-    for (const file of baseFiles) {
-      const basePath = path.join(MESSAGES_DIR, BASE_LOCALE, file);
-      const targetPath = path.join(MESSAGES_DIR, locale, file);
-
-      let targetJson;
-      try {
-        targetJson = JSON.parse(readFileSync(targetPath, "utf8"));
-      } catch {
-        errors.push(`Missing or invalid JSON file: messages/${locale}/${file}`);
-        continue;
-      }
-
-      const baseKeys = flattenKeys(JSON.parse(readFileSync(basePath, "utf8")));
-      const targetKeys = flattenKeys(targetJson);
-
-      for (const [key, baseValue] of Object.entries(baseKeys)) {
-        if (!(key in targetKeys)) {
-          errors.push(`Missing key in messages/${locale}/${file}: ${key}`);
-          continue;
-        }
-        if (targetKeys[key].trim().length === 0) {
-          errors.push(`Empty translation value in messages/${locale}/${file}: ${key}`);
-        }
-        const baseVars = extractPlaceholders(baseValue);
-        const targetVars = extractPlaceholders(targetKeys[key]);
-        if (baseVars.join(",") !== targetVars.join(",")) {
-          errors.push(
-            `Placeholder mismatch in messages/${locale}/${file} (${key}): expected {${baseVars.join(", ")}}, got {${targetVars.join(", ")}}`,
-          );
+    const seen = new Set();
+    const queue = [...entries];
+    while (queue.length > 0) {
+      const file = queue.pop();
+      if (seen.has(file)) continue;
+      seen.add(file);
+      const fileInfo = info.get(file);
+      if (!fileInfo) continue;
+      if (fileInfo.isClient) {
+        for (const ns of fileInfo.clientNamespaces) {
+          if (!provided.has(ns)) {
+            errors.push(
+              `${rel(page)}: client ${rel(file)} uses "${ns}" but no I18nClientProvider above it provides it`,
+            );
+          }
         }
       }
-
-      for (const key of Object.keys(targetKeys)) {
-        if (!(key in baseKeys)) {
-          errors.push(`Extra key in messages/${locale}/${file}: ${key}`);
-        }
-      }
+      for (const dep of fileInfo.imports) queue.push(dep);
     }
   }
+  return pages.length;
+}
 
-  const sourceFiles = walkFiles(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f));
-  for (const file of sourceFiles) {
-    const source = readFileSync(file, "utf8");
-    for (const ns of extractNamespacesUsed(source)) {
-      if (!baseNamespaces.has(ns)) {
-        errors.push(
-          `Unknown i18n namespace "${ns}" used in ${path.relative(ROOT_DIR, file)} (no messages/${BASE_LOCALE}/${ns}.json)`,
-        );
-      }
+/* ------------------------------------ main ------------------------------------ */
+
+const messages = loadMessages();
+const baseKeys = new Set([...auditMessages(messages)]);
+
+const bootstrap = UPDATE && !existsSync(BASELINE_FILE);
+const baseline = bootstrap
+  ? { hardcoded: {} }
+  : existsSync(BASELINE_FILE)
+    ? JSON.parse(readFileSync(BASELINE_FILE, "utf8"))
+    : { hardcoded: {} };
+const nextBaseline = {};
+const usedKeys = new Set();
+const info = new Map();
+let hardcodedTotal = 0;
+
+for (const file of walk(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts"))) {
+  if (file.includes(`${path.sep}gen${path.sep}`)) continue;
+  const ast = parseSource(file);
+  if (!ast) continue;
+  const isClient = ast.program.directives.some((d) => d.value.value === "use client");
+  const namespacesUsed = auditUsage(file, ast, messages.namespaces, baseKeys, usedKeys);
+  const imports = [];
+  for (const stmt of ast.program.body) {
+    if (
+      (stmt.type === "ImportDeclaration" ||
+        stmt.type === "ExportNamedDeclaration" ||
+        stmt.type === "ExportAllDeclaration") &&
+      stmt.source &&
+      stmt.importKind !== "type" &&
+      stmt.exportKind !== "type"
+    ) {
+      const resolved = resolveImport(file, stmt.source.value);
+      if (resolved) imports.push(resolved);
     }
   }
+  info.set(file, {
+    isClient,
+    clientNamespaces: namespacesUsed,
+    imports,
+    provided: providedNamespaces(ast),
+  });
 
-  const pageFiles = walkFiles(APP_DIR, (f) => path.basename(f) === "page.tsx");
-  for (const pageFile of pageFiles) {
-    const pageSource = readFileSync(pageFile, "utf8");
-    const { hasProvider, provided } = extractProvidedNamespaces(pageSource);
-    const used = collectTransitiveNamespaces(pageFile);
-
-    for (const [ns, origin] of used.entries()) {
-      if (!provided.has(ns)) {
-        const hint = hasProvider
-          ? `missing "${ns}" in I18nClientProvider`
-          : `missing I18nClientProvider for "${ns}"`;
-        errors.push(`Route ${path.relative(ROOT_DIR, pageFile)}: ${hint} (required by ${origin})`);
-      }
-    }
+  if (!file.endsWith(".tsx") || HARDCODED_IGNORED_DIRS.some((dir) => file.startsWith(dir)))
+    continue;
+  const strings = hardcodedStrings(ast);
+  const key = rel(file);
+  const allowed = bootstrap ? strings.length : (baseline.hardcoded[key] ?? 0);
+  hardcodedTotal += strings.length;
+  if (strings.length > allowed) {
+    const sample = strings.map((s) => `      ${s.line}: "${s.value.slice(0, 60)}"`).join("\n");
+    errors.push(
+      `${key}: ${strings.length} hardcoded UI strings, baseline allows ${allowed}. Use t() instead:\n${sample}`,
+    );
+    nextBaseline[key] = allowed;
+  } else if (strings.length > 0) {
+    nextBaseline[key] = strings.length;
   }
-
-  if (errors.length > 0) {
-    console.error("[audit:i18n] Failed with errors:");
-    for (const error of errors) {
-      console.error(`  - ${error}`);
-    }
-    process.exit(1);
+  if (strings.length < allowed && !UPDATE) {
+    errors.push(
+      `${key}: ${allowed - strings.length} strings moved to messages; run "pnpm audit:i18n --update" to lower the baseline`,
+    );
   }
+}
+for (const key of Object.keys(baseline.hardcoded)) {
+  if (!existsSync(path.join(ROOT, key)) && !UPDATE) {
+    errors.push(`${key} is in the baseline but no longer exists; run "pnpm audit:i18n --update"`);
+  }
+}
 
+const routes = auditProviders(info);
+const unused = [...baseKeys].filter(
+  (key) => ![...usedKeys].some((u) => u === key || key.startsWith(`${u}.`)),
+).length;
+if (unused > 0)
+  warnings.push(
+    `${unused}/${baseKeys.size} message keys are not referenced by a literal t() call yet`,
+  );
+
+if (UPDATE) {
+  const sorted = Object.fromEntries(
+    Object.entries(nextBaseline).sort(([a], [b]) => a.localeCompare(b)),
+  );
+  writeFileSync(BASELINE_FILE, `${JSON.stringify({ hardcoded: sorted }, null, 2)}\n`);
   console.log(
-    `[audit:i18n] PASS: ${locales.length} locales (${locales.join(", ")}) x ${baseFiles.length} namespaces + ${pageFiles.length} routes verified.`,
+    `[audit:i18n] baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} strings (increases are never accepted)`,
   );
 }
 
-auditLocales();
+for (const warning of warnings) console.warn(`[audit:i18n] warn: ${warning}`);
+if (errors.length > 0) {
+  console.error(`[audit:i18n] FAIL (${errors.length}):`);
+  for (const error of errors) console.error(`  - ${error}`);
+  process.exit(1);
+}
+console.log(
+  `[audit:i18n] PASS: ${messages.locales.join(", ")} x ${messages.namespaces.length} namespaces, ${baseKeys.size} keys (ICU checked), ${routes} routes, ${hardcodedTotal} hardcoded strings within baseline.`,
+);
