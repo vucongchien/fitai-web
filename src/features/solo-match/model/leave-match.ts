@@ -1,11 +1,20 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 
-import { leaveMatchClient } from "@/features/solo-match/api/solo-match-client";
+import {
+  fetchMatchByIdClient,
+  leaveMatchClient,
+} from "@/features/solo-match/api/solo-match-client";
+import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+
+interface LeaveMatchDeps {
+  leave?: (matchId: string) => Promise<void>;
+  fetchMatch?: (matchId: string) => Promise<SoloMatchSummary | null>;
+}
 
 /** Resolves to a message for the player, or null once they are out of the match. */
 export async function leaveSoloMatch(
   matchId: string,
-  leave: (matchId: string) => Promise<void> = leaveMatchClient,
+  { leave = leaveMatchClient, fetchMatch = fetchMatchByIdClient }: LeaveMatchDeps = {},
 ): Promise<string | null> {
   try {
     await leave(matchId);
@@ -13,7 +22,10 @@ export async function leaveSoloMatch(
   } catch (error) {
     const code = ConnectError.from(error).code;
     if (code === Code.NotFound) return null;
-    if (code === Code.FailedPrecondition) return "The duel has already started.";
+    if (code === Code.FailedPrecondition) {
+      const current = await fetchMatch(matchId).catch(() => null);
+      return current?.status === "IN_PROGRESS" ? "The duel has already started." : null;
+    }
     return "Could not leave the match. Please try again.";
   }
 }

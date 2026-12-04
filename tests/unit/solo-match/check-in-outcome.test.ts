@@ -30,11 +30,19 @@ function sequence(...statuses: SoloMatchStatus[]) {
   return { calls, fetchMatch };
 }
 
-function cancelledFrom(atMs: number) {
+const serverDeadlineIso = new Date(deadlineMs).toISOString();
+
+/** From `atMs` the server reports the match cancelled, stamped with when it ended. */
+function cancelledFrom(atMs: number, endedAtMs = atMs) {
   const calls: number[] = [];
   const fetchMatch = vi.fn(async () => {
     calls.push(Date.now());
-    return matchWith(Date.now() >= atMs ? "CANCELLED" : "PENDING_READY");
+    if (Date.now() < atMs) return matchWith("PENDING_READY");
+    return {
+      ...matchWith("CANCELLED"),
+      endedAtIso: new Date(endedAtMs).toISOString(),
+      readyDeadlineIso: serverDeadlineIso,
+    } as SoloMatchSummary;
   });
   return { calls, fetchMatch };
 }
@@ -128,4 +136,16 @@ it("stops when aborted", async () => {
   const settledCalls = calls.length;
   await vi.advanceTimersByTimeAsync(60_000);
   expect(calls).toHaveLength(settledCalls);
+});
+
+it("trusts the server clock: a no-show cancellation seen early is not an opponent leaving", async () => {
+  const { fetchMatch } = cancelledFrom(Date.now() + 3_000, deadlineMs + 2_000);
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(4_000);
+  await expect(outcome).resolves.toBe("cancelled");
 });

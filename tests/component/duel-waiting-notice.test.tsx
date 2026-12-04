@@ -45,4 +45,10 @@ describe("DuelWaitingNotice", () => {
     );
     expect(screen.queryByRole("button", { name: "Leave match" })).toBeNull();
   });
+
+  it("offers no way to leave once the duel has started", () => {
+    render(<DuelWaitingNotice {...base} state="error" />);
+    expect(screen.getByRole("button", { name: "Reconnect" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Leave match" })).toBeNull();
+  });
 });

@@ -226,7 +226,7 @@ export function DuelArenaView({
               : waitingNoticeState
           }
           onRetry={retryCamera}
-          onLeave={handleLeave}
+          onLeave={liveState.hasStarted ? undefined : handleLeave}
         />
       ) : null}
 

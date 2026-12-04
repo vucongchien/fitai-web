@@ -11,8 +11,8 @@ interface DuelWaitingNoticeProps {
   state: "waiting" | "connecting" | "reconnecting" | "error" | "expired" | "left" | "camera";
   seconds: number;
   onRetry: () => void;
-  /** Resolves to a message when leaving failed, or null once the player is out. */
-  onLeave: () => Promise<string | null>;
+  /** Present only before the duel starts; resolves to a message when leaving failed. */
+  onLeave?: () => Promise<string | null>;
 }
 
 export function DuelWaitingNotice({
@@ -78,11 +78,11 @@ export function DuelWaitingNotice({
           <Link href="/challenge" className={buttonVariants({ className: "mt-2" })}>
             Return to Solo Challenge
           </Link>
-        ) : (
+        ) : onLeave ? (
           <div className="pt-2">
             <LeaveMatchButton onLeave={onLeave} />
           </div>
-        )}
+        ) : null}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 import { fetchMatchByIdClient } from "@/features/solo-match/api/solo-match-client";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 
-/** "left" means the match was cancelled before the deadline, so a player backed out. */
+/** "left" means the server cancelled the match before its own deadline, so a player backed out. */
 export type CheckInOutcome = "started" | "left" | "cancelled" | "completed" | "expired";
 
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000];
@@ -27,6 +27,11 @@ function delay(ms: number, signal: AbortSignal): Promise<boolean> {
     }
     signal.addEventListener("abort", onAbort, { once: true });
   });
+}
+
+function endedBeforeDeadline(match: SoloMatchSummary) {
+  if (!match.endedAtIso || !match.readyDeadlineIso) return false;
+  return Date.parse(match.endedAtIso) < Date.parse(match.readyDeadlineIso);
 }
 
 function nextPollDelay(nowMs: number, deadlineMs: number, pollsAfterDeadline: number) {
@@ -57,12 +62,12 @@ export async function waitForCheckInOutcome({
     const wait = nextPollDelay(Date.now(), deadlineMs, pollsAfterDeadline);
     if (wait === null) return "expired";
     if (!(await delay(wait, signal))) return null;
-    const polledAt = Date.now();
-    if (polledAt >= deadlineMs) pollsAfterDeadline += 1;
+    if (Date.now() >= deadlineMs) pollsAfterDeadline += 1;
     const current = await fetchMatch(matchId, signal).catch(() => null);
     if (signal.aborted) return null;
-    const outcome = current ? OUTCOMES[current.status] : undefined;
-    if (outcome === "cancelled" && polledAt < deadlineMs) return "left";
+    if (!current) continue;
+    const outcome = OUTCOMES[current.status];
+    if (outcome === "cancelled" && endedBeforeDeadline(current)) return "left";
     if (outcome) return outcome;
   }
 }
