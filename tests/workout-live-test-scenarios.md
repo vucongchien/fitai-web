@@ -8,6 +8,8 @@ Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành
 
 ### 1. `tests/component/workout-summary-flow.test.tsx`
 
+- The completion summary renders the decorative six-pose mascot sprite.
+
 - **Mục tiêu**: Kiểm thử các trạng thái UI và logic dữ liệu của `WorkoutSummaryView` và `SetTimer`.
 - **Chi tiết kịch bản**:
   1. `renders report successfully when sessionStorage has report data`:

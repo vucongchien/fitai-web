@@ -23,14 +23,10 @@ async function ChallengeResultContent({ params }: { params: Promise<{ matchId: s
 
 function ChallengeResultSkeleton() {
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading match result"
-      className="min-h-screen bg-white px-5 pt-6 pb-12 sm:px-7"
-    >
-      <div className="mx-auto max-w-[680px] space-y-6">
-        <div className="h-12 w-1/3 rounded-[12px] bg-neutral-50" />
-        <div className="h-80 w-full rounded-[20px] border border-neutral-200 bg-neutral-50" />
+    <div aria-busy="true" aria-label="Loading match result" className="px-4 pt-4 pb-8 sm:px-8">
+      <div aria-hidden="true">
+        <div className="h-60 rounded-xl bg-surface-subtle" />
+        <div className="mt-6 h-32 rounded-xl border border-border" />
       </div>
     </div>
   );

@@ -1,24 +1,16 @@
-import Image from "next/image";
+import { MascotSprite } from "@/shared/ui/mascot-sprite";
 
 import styles from "./workout-mascot.module.css";
 
 type MascotMoment = "rest" | "complete" | "reward";
 
 export function WorkoutMascot({ moment }: { moment: MascotMoment }) {
-  const size = moment === "rest" ? 192 : 320;
-
   return (
-    <span aria-hidden="true" className={`${styles.scene} ${styles[moment]}`}>
-      {moment !== "rest" ? <span className={styles.accent} /> : null}
-      <Image
-        alt=""
-        className={styles.sprite}
-        height={size}
-        loading="eager"
-        src={`/workout-mascot/${moment}.webp`}
-        unoptimized
-        width={size}
-      />
-    </span>
+    <MascotSprite
+      className={`${styles.scene} ${styles[moment]}`}
+      src={`/workout-mascot/${moment}-sprites.webp`}
+    >
+      {moment === "rest" ? null : <span className={styles.accent} />}
+    </MascotSprite>
   );
 }
