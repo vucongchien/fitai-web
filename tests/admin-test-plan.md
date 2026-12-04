@@ -74,4 +74,6 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 - Test service kiểm tra tra tên bài, dùng mã bài khi danh mục không còn dữ liệu và sắp kỷ lục có ngày theo thứ tự mới nhất.
 - `tests/component/admin-user-training.test.tsx` kiểm tra liên kết sang trang riêng có giữ bộ lọc, mở trực tiếp URL theo tab, chuyển tab bằng bàn phím, sao chép mã buổi tập và giữ danh sách khi tải thêm lỗi. Khi mở người dùng khác, tab Tài khoản được chọn và dữ liệu kỷ lục tải theo mã người mới.
 - `tests/unit/admin-user-service.test.ts` kiểm tra mở thẳng theo ID khi tìm kiếm backend chỉ khớp tên/email, đối chiếu đúng ID qua các trang và trả rỗng cho ID không tồn tại.
+- `tests/unit/admin-workout-coins-service.test.ts` kiểm tra lọc giao dịch thưởng theo mã buổi và đúng chủ ví, tiếp tục phân trang, mở đúng giao dịch cũ và giữ lỗi RPC khác với sổ cái rỗng.
+- Test giao diện kiểm tra số FitCoins xuất hiện ngay ở buổi tập, liên kết mở chi tiết trong Ví, và các trạng thái giao dịch chưa tìm thấy hoặc lỗi tải.
 - Trên staging, thử cả hai RPC với phiên admin và một tài khoản thường. Xác nhận admin đọc đúng tài khoản đích và tài khoản thường nhận từ chối từ Gateway/Core.

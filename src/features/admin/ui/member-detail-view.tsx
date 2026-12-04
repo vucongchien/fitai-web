@@ -18,6 +18,7 @@ import {
   UserWorkoutHistoryPanel,
 } from "@/features/admin/ui/user-training-panels";
 import { UserWalletPanel } from "@/features/admin/ui/user-wallet-panel";
+import { WorkoutCoinTransaction } from "@/features/admin/ui/workout-coin-transaction";
 import { cn } from "@/shared/lib/cn";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
@@ -35,6 +36,7 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
   const params = useSearchParams();
   const filters = readMemberFilters(params);
   const activeTab = tabs.find((tab) => tab.id === params.get("tab"))?.id ?? "account";
+  const transactionId = params.get("transaction");
   const [focusedTab, setFocusedTab] = useState<MemberTab | null>(null);
   const [status, setStatus] = useState(user.status);
   const tabId = useId();
@@ -168,9 +170,28 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
               }}
             />
           )}
-          {activeTab === "history" && <UserWorkoutHistoryPanel userId={user.userId} />}
+          {activeTab === "history" && (
+            <UserWorkoutHistoryPanel userId={user.userId} filters={filters} />
+          )}
           {activeTab === "records" && <UserPersonalRecordsPanel userId={user.userId} />}
-          {activeTab === "wallet" && <UserWalletPanel userId={user.userId} />}
+          {activeTab === "wallet" && (
+            <div className="space-y-4">
+              {transactionId && (
+                <WorkoutCoinTransaction
+                  userId={user.userId}
+                  selection={{ transactionId, cursor: params.get("ledgerCursor") ?? "" }}
+                  onClose={() =>
+                    window.history.replaceState(
+                      null,
+                      "",
+                      memberHref(filters, user.userId, "wallet"),
+                    )
+                  }
+                />
+              )}
+              <UserWalletPanel userId={user.userId} />
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -7,6 +7,10 @@ import {
   fetchAdminUserPersonalRecords,
   fetchAdminUserWorkoutHistory,
 } from "@/features/admin/api/admin-user-training-service";
+import {
+  fetchAdminWorkoutCoinLedger,
+  fetchAdminWorkoutCoinTransaction,
+} from "@/features/admin/api/admin-workout-coins-service";
 import type { AdminUser } from "@/features/admin/domain/admin-types";
 import { AccountManagementView } from "@/features/admin/ui/account-management-view";
 import { AdminQueryProvider } from "@/features/admin/ui/admin-query-provider";
@@ -36,6 +40,10 @@ vi.mock("@/features/admin/api/admin-user-service", () => ({
 vi.mock("@/features/admin/api/admin-user-training-service", () => ({
   fetchAdminUserPersonalRecords: vi.fn(),
   fetchAdminUserWorkoutHistory: vi.fn(),
+}));
+vi.mock("@/features/admin/api/admin-workout-coins-service", () => ({
+  fetchAdminWorkoutCoinLedger: vi.fn(),
+  fetchAdminWorkoutCoinTransaction: vi.fn(),
 }));
 vi.mock("@/features/admin/ui/user-wallet-panel", () => ({
   UserWalletPanel: () => <p>Existing wallet</p>,
@@ -88,6 +96,7 @@ function openTab(name: string) {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(fetchAdminWorkoutCoinLedger).mockResolvedValue({ credits: [], nextCursor: undefined });
   vi.mocked(fetchAdminUsers).mockResolvedValue({
     items: [member("member-a", "Member A"), member("member-b", "Member B")],
     totalCount: 2,
@@ -96,6 +105,58 @@ beforeEach(() => {
 });
 
 describe("admin user training tabs", () => {
+  it("shows earned FitCoins inline and opens the exact older ledger transaction in the wallet tab", async () => {
+    vi.mocked(fetchAdminUserWorkoutHistory).mockResolvedValue({
+      sessions: ["workout-1", "workout-2"].map((sessionId) =>
+        create(WorkoutSessionSummarySchema, { sessionId }),
+      ),
+      nextOffset: undefined,
+    });
+    vi.mocked(fetchAdminWorkoutCoinLedger).mockResolvedValue({
+      credits: [
+        { transaction: { id: "credit-1", amount: 20n, referenceId: "workout-1" }, cursor: "older" },
+      ],
+      nextCursor: undefined,
+    });
+    vi.mocked(fetchAdminWorkoutCoinTransaction).mockResolvedValue({
+      id: "credit-1",
+      referenceId: "workout-1",
+      amount: 20n,
+      balanceAfter: 120n,
+      createdAt: undefined,
+    });
+
+    renderDetail(member("member-a", "Member A"), "/admin/users/member-a?q=Member&tab=history");
+    const creditLink = await screen.findByRole("link", { name: "+20 FC" });
+    expect(creditLink).toHaveAttribute(
+      "href",
+      "/admin/users/member-a?q=Member&tab=wallet&transaction=credit-1&ledgerCursor=older",
+    );
+    expect(screen.getByText("Chưa thấy giao dịch")).toBeInTheDocument();
+    expect(screen.queryByText("0 FC")).not.toBeInTheDocument();
+
+    window.history.pushState(null, "", creditLink.getAttribute("href"));
+    fireEvent.popState(window);
+    expect(await screen.findByText("credit-1")).toBeInTheDocument();
+    expect(screen.getByText("120 FC")).toBeInTheDocument();
+    expect(fetchAdminWorkoutCoinTransaction).toHaveBeenCalledWith("member-a", "credit-1", "older");
+  });
+
+  it("distinguishes a partial ledger from a failed request while keeping the workout rows visible", async () => {
+    vi.mocked(fetchAdminUserWorkoutHistory).mockResolvedValue({
+      sessions: [create(WorkoutSessionSummarySchema, { sessionId: "workout-1" })],
+      nextOffset: undefined,
+    });
+    vi.mocked(fetchAdminWorkoutCoinLedger)
+      .mockResolvedValueOnce({ credits: [], nextCursor: "older" })
+      .mockRejectedValueOnce(new Error("Unavailable"));
+
+    renderDetail(member("member-a", "Member A"), "/admin/users/member-a?tab=history");
+    expect(await screen.findByText("Chưa thấy trong phần đã tải")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tải giao dịch FitCoins cũ hơn" }));
+    expect(await screen.findByText("Lỗi tải ví")).toBeInTheDocument();
+    expect(screen.getByText("workout-1")).toBeInTheDocument();
+  });
   it("links to the selected member and carries the list filters", async () => {
     window.history.replaceState(null, "", "/admin/users?q=Member&status=active&hideBots=1");
     renderMembers();
