@@ -20,7 +20,7 @@ export function AdminObservabilityLinks() {
 
   return (
     <nav className="space-y-1.5">
-      <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
+      <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] max-md:sr-only">
         Observability
       </div>
       {OBSERVABILITY_LINKS.map((item) => (
@@ -29,13 +29,14 @@ export function AdminObservabilityLinks() {
           href={item.href}
           target="_blank"
           rel="noopener noreferrer"
-          className="group flex items-center justify-between px-3.5 py-2.5 rounded-[var(--radius-input)] text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+          title={item.label}
+          className="group flex min-h-11 items-center justify-center px-2 py-2.5 rounded-[var(--radius-input)] text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] md:justify-between md:px-3.5"
         >
           <div className="flex items-center gap-3">
             <Activity className="size-4.5 text-[var(--color-text-muted)] group-hover:text-[var(--color-text)]" />
-            <span>{item.label}</span>
+            <span className="max-md:sr-only">{item.label}</span>
           </div>
-          <ExternalLink className="size-3.5 opacity-0 group-hover:opacity-100 text-[var(--color-text-muted)]" />
+          <ExternalLink className="hidden size-3.5 opacity-0 group-hover:opacity-100 text-[var(--color-text-muted)] md:block" />
         </a>
       ))}
     </nav>

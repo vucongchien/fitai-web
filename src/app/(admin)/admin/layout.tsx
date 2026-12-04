@@ -71,7 +71,7 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <header className="h-16 border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30 shadow-xs">
+        <header className="min-h-16 border-b border-[var(--color-border)] bg-[var(--color-surface)]/90 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-30 shadow-xs">
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[var(--color-recovery)] animate-pulse" />
             <span className="text-xs font-semibold text-[var(--color-text-muted)]">
@@ -87,7 +87,9 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <main className="flex-1 p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">{children}</main>
+        <main className="flex-1 p-3 sm:p-6 md:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {children}
+        </main>
       </div>
     </div>
   );

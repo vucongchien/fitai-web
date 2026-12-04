@@ -15,7 +15,8 @@ const mockListUsers = vi.fn<AuthClient["listUsers"]>();
 const mockLockUser = vi.fn<AuthClient["lockUser"]>();
 const mockUnlockUser = vi.fn<AuthClient["unlockUser"]>();
 
-vi.mock("@connectrpc/connect", () => ({
+vi.mock("@connectrpc/connect", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@connectrpc/connect")>()),
   createClient: (_service: unknown, _transport: unknown) => ({
     listUsers: mockListUsers,
     lockUser: mockLockUser,
@@ -27,10 +28,12 @@ vi.mock("@/shared/api/server/transport", () => ({
   createServerTransport: vi.fn<() => Transport>(() => ({}) as Transport),
 }));
 
-vi.mock("@/shared/auth/session", () => ({
+vi.mock("@/shared/auth/session", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/shared/auth/session")>()),
   getAuthenticatedSession: vi.fn(async () => ({
     accessToken: "test-admin-token",
     userId: "usr-admin",
+    role: "admin",
   })),
 }));
 
@@ -45,6 +48,49 @@ describe("admin User Service (ConnectRPC Aligned)", () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
+  });
+
+  it("finds the exact member on a later page when search does not index user IDs", async () => {
+    mockListUsers
+      .mockResolvedValueOnce(
+        create(ListUsersResponseSchema, { items: [{ id: "similar-id" }], total: 1 }),
+      )
+      .mockResolvedValueOnce(
+        create(ListUsersResponseSchema, { items: [{ id: "other-member" }], total: 2 }),
+      )
+      .mockResolvedValueOnce(
+        create(ListUsersResponseSchema, {
+          items: [
+            {
+              id: "member-2",
+              fullName: "Correct member",
+              identifier: "correct@example.test",
+              status: "locked",
+            },
+          ],
+          total: 2,
+        }),
+      );
+
+    const { fetchAdminMemberById } = await import("@/features/admin/api/admin-user-service");
+    await expect(fetchAdminMemberById("member-2")).resolves.toMatchObject({
+      userId: "member-2",
+      displayName: "Correct member",
+      status: "banned",
+    });
+    expect(mockListUsers.mock.calls.map(([request]) => request)).toMatchObject([
+      { page: 1, role: "user", search: "member-2" },
+      { page: 1, role: "user", search: "" },
+      { page: 2, role: "user", search: "" },
+    ]);
+  });
+
+  it("returns null for an unknown ID even when search returns another member", async () => {
+    mockListUsers.mockResolvedValue(
+      create(ListUsersResponseSchema, { items: [{ id: "other" }], total: 1 }),
+    );
+    const { fetchAdminMemberById } = await import("@/features/admin/api/admin-user-service");
+    await expect(fetchAdminMemberById("unknown-id")).resolves.toBeNull();
   });
 
   it("should return paginated users using ConnectRPC AuthService.listUsers", async () => {

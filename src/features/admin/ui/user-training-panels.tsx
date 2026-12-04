@@ -1,0 +1,212 @@
+"use client";
+
+import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { Copy } from "lucide-react";
+import type { ReactNode } from "react";
+
+import {
+  fetchAdminUserPersonalRecords,
+  fetchAdminUserWorkoutHistory,
+} from "@/features/admin/api/admin-user-training-service";
+import { Button } from "@/shared/ui/button";
+import { toast } from "@/shared/ui/toast";
+
+const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
+const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+
+function TrainingTable({
+  title,
+  columns,
+  rows,
+}: {
+  title: string;
+  columns: string[];
+  rows: { id: string; cells: ReactNode[] }[];
+}) {
+  return (
+    <div className="@container overflow-hidden rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)]">
+      <table aria-label={title} role="table" className="block w-full text-sm @min-[38rem]:table">
+        <thead role="rowgroup" className="bg-[var(--color-surface-subtle)] @max-[38rem]:sr-only">
+          <tr role="row">
+            {columns.map((column) => (
+              <th
+                key={column}
+                role="columnheader"
+                scope="col"
+                className="px-4 py-3 text-left text-xs font-semibold whitespace-nowrap text-[var(--color-text-muted)]"
+              >
+                {column}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody
+          role="rowgroup"
+          className="block divide-y divide-[var(--color-border)] @min-[38rem]:table-row-group"
+        >
+          {rows.map(({ id, cells }) => (
+            <tr key={id} role="row" className="grid grid-cols-2 gap-3 p-4 @min-[38rem]:table-row">
+              {cells.map((cell, index) => (
+                <td
+                  key={columns[index]}
+                  role="cell"
+                  className="min-w-0 align-middle first:font-semibold @min-[38rem]:px-4 @min-[38rem]:py-3"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="mb-1 block text-xs font-normal text-[var(--color-text-muted)] @min-[38rem]:hidden"
+                  >
+                    {columns[index]}
+                  </span>
+                  {cell}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function TrainingLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div
+      role="alert"
+      className="space-y-2 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm"
+    >
+      <p>{message}</p>
+      <Button type="button" variant="secondary" onClick={onRetry}>
+        Thử lại
+      </Button>
+    </div>
+  );
+}
+
+async function copyWorkoutId(sessionId: string) {
+  try {
+    await navigator.clipboard.writeText(sessionId);
+    toast.success("Đã sao chép mã buổi tập");
+  } catch {
+    toast.error("Không thể sao chép. Hãy chọn mã buổi tập để sao chép thủ công.");
+  }
+}
+
+export function UserWorkoutHistoryPanel({ userId }: { userId: string }) {
+  const history = useInfiniteQuery({
+    queryKey: ["admin-user-workout-history", userId],
+    queryFn: ({ pageParam }) => fetchAdminUserWorkoutHistory(userId, pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (page) => page.nextOffset,
+    retry: false,
+  });
+
+  if (history.isPending) {
+    return <p role="status">Đang tải lịch sử tập…</p>;
+  }
+  if (!history.data) {
+    return (
+      <TrainingLoadError
+        message="Không tải được lịch sử tập."
+        onRetry={() => void history.refetch()}
+      />
+    );
+  }
+
+  const sessions = new Map(
+    history.data.pages.flatMap((page) =>
+      page.sessions.map((session) => [session.sessionId, session]),
+    ),
+  );
+  if (sessions.size === 0) {
+    return <p>Người dùng chưa có buổi tập nào.</p>;
+  }
+
+  return (
+    <div className="space-y-3 text-sm">
+      <TrainingTable
+        title="Lịch sử tập"
+        columns={["Ngày tập", "Số set", "Tổng khối lượng", "Điểm form", "Mã buổi tập"]}
+        rows={Array.from(sessions.values(), (session) => ({
+          id: session.sessionId,
+          cells: [
+            session.date ? dateFormat.format(timestampDate(session.date)) : "—",
+            numberFormat.format(session.totalSets),
+            `${numberFormat.format(session.totalVolume)} kg`,
+            session.averageFormScore === undefined
+              ? "—"
+              : numberFormat.format(session.averageFormScore),
+            session.sessionId ? (
+              <div className="flex flex-wrap items-center gap-x-2">
+                <span className="font-mono text-xs wrap-anywhere">{session.sessionId}</span>
+                <button
+                  type="button"
+                  aria-label="Sao chép mã buổi tập"
+                  title="Sao chép mã buổi tập"
+                  className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-[var(--radius-input)] text-[var(--color-action)] hover:bg-[var(--color-action-soft)]"
+                  onClick={() => void copyWorkoutId(session.sessionId)}
+                >
+                  <Copy aria-hidden="true" className="size-4" />
+                </button>
+              </div>
+            ) : (
+              "—"
+            ),
+          ],
+        }))}
+      />
+      {history.isFetchNextPageError ? (
+        <TrainingLoadError
+          message="Không tải được các buổi tập tiếp theo."
+          onRetry={() => void history.fetchNextPage()}
+        />
+      ) : history.hasNextPage ? (
+        <Button
+          type="button"
+          variant="secondary"
+          loading={history.isFetchingNextPage}
+          onClick={() => void history.fetchNextPage()}
+        >
+          {history.isFetchingNextPage ? "Đang tải…" : "Xem thêm"}
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
+export function UserPersonalRecordsPanel({ userId }: { userId: string }) {
+  const records = useQuery({
+    queryKey: ["admin-user-personal-records", userId],
+    queryFn: () => fetchAdminUserPersonalRecords(userId),
+    retry: false,
+  });
+
+  if (records.isPending) {
+    return <p role="status">Đang tải kỷ lục…</p>;
+  }
+  if (!records.data) {
+    return (
+      <TrainingLoadError message="Không tải được kỷ lục." onRetry={() => void records.refetch()} />
+    );
+  }
+  if (records.data.length === 0) {
+    return <p>Người dùng chưa có kỷ lục nào.</p>;
+  }
+
+  return (
+    <TrainingTable
+      title="Kỷ lục cá nhân"
+      columns={["Bài tập", "Mức tạ × số rep", "1RM", "Ngày đạt"]}
+      rows={records.data.map(({ record, exerciseName, achievedAt }) => ({
+        id: record.exerciseId,
+        cells: [
+          <span className="wrap-anywhere">{exerciseName}</span>,
+          `${numberFormat.format(record.weight)} kg × ${numberFormat.format(record.reps)} rep`,
+          `${numberFormat.format(record.oneRepMax)} kg`,
+          achievedAt === null ? "—" : dateFormat.format(achievedAt),
+        ],
+      }))}
+    />
+  );
+}

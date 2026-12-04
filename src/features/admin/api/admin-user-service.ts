@@ -1,6 +1,6 @@
 "use server";
 
-import { createClient } from "@connectrpc/connect";
+import { Code, ConnectError, createClient } from "@connectrpc/connect";
 
 import type {
   AdminUser,
@@ -9,14 +9,72 @@ import type {
   PaginatedResponse,
   UserAdminFilters,
 } from "@/features/admin/domain/admin-types";
+import type { UserInfo } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
-import { getAuthenticatedSession } from "@/shared/auth/session";
+import { getAuthenticatedSession, isAdminRole } from "@/shared/auth/session";
 
 export interface FetchUsersParams {
   cursor?: string | null;
   limit?: number;
   filters?: Partial<UserAdminFilters>;
+}
+
+function toAdminUser(user: UserInfo): AdminUser {
+  const rawRole = (user.role || "").toLowerCase();
+  const role: AdminUserRole =
+    rawRole === "admin" ? "admin" : rawRole === "brand" ? "brand" : "user";
+  const email = user.identifier || "";
+  const now = new Date().toISOString();
+  const createdAt = user.createdAt || now;
+
+  return {
+    userId: user.id,
+    email,
+    displayName: user.fullName || (email.includes("@") ? email.split("@")[0] : email) || "User",
+    role,
+    status: user.status === "locked" ? "banned" : "active",
+    provider: (user.identityType as AdminUser["provider"]) || "email",
+    isBot: email.endsWith("@fitai.bot"),
+    createdAt,
+    updatedAt: user.updatedAt || now,
+    lastActiveAt: user.updatedAt || createdAt,
+  };
+}
+
+export async function fetchAdminMemberById(userId: string): Promise<AdminUser | null> {
+  const { accessToken, role } = await getAuthenticatedSession();
+  if (!accessToken) {
+    throw new ConnectError("Authentication required", Code.Unauthenticated);
+  }
+  if (!isAdminRole(role)) {
+    throw new ConnectError("Administrator access required", Code.PermissionDenied);
+  }
+  if (typeof userId !== "string" || !userId.trim()) {
+    return null;
+  }
+
+  const client = createClient(AuthService, createServerTransport(accessToken));
+  const params = { role: "user", pageSize: 100 };
+  const matchesId = (user: UserInfo) => user.id === userId;
+  const search = await client.listUsers({ ...params, page: 1, search: userId });
+  const searchedMember = search.items.find(matchesId);
+  if (searchedMember) {
+    return toAdminUser(searchedMember);
+  }
+
+  // Some deployments support search only by name or identifier.
+  for (let page = 1, checked = 0; ; page += 1) {
+    const result = await client.listUsers({ ...params, page, search: "" });
+    const member = result.items.find(matchesId);
+    if (member) {
+      return toAdminUser(member);
+    }
+    checked += result.items.length;
+    if (result.items.length === 0 || checked >= result.total) {
+      return null;
+    }
+  }
 }
 
 export async function fetchAdminUsers({
@@ -50,29 +108,7 @@ export async function fetchAdminUsers({
           : "",
     });
 
-    const items: AdminUser[] = (res.items || []).map((u) => {
-      const isLocked = u.status === "locked";
-      const rawRole = (u.role || "").toLowerCase();
-      const role: AdminUserRole =
-        rawRole === "admin" ? "admin" : rawRole === "brand" ? "brand" : "user";
-      const email = u.identifier || "";
-      const isBot = email.endsWith("@fitai.bot");
-      const displayName =
-        u.fullName || (email.includes("@") ? email.split("@")[0] : email) || "User";
-
-      return {
-        userId: u.id,
-        email,
-        displayName,
-        role,
-        status: isLocked ? "banned" : "active",
-        provider: (u.identityType as "google" | "facebook" | "email") || "email",
-        isBot,
-        createdAt: u.createdAt || new Date().toISOString(),
-        updatedAt: u.updatedAt || new Date().toISOString(),
-        lastActiveAt: u.updatedAt || u.createdAt || new Date().toISOString(),
-      };
-    });
+    const items = res.items.map(toAdminUser);
 
     const displayItems = filters?.hideBots ? items.filter((u) => !u.isBot) : items;
     const totalCount = res.total || items.length;

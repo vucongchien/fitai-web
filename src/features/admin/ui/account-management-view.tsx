@@ -2,6 +2,8 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, CheckCircle, Eye, Shield, type LucideIcon } from "lucide-react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import { fetchAdminUsers, toggleUserStatus } from "@/features/admin/api/admin-user-service";
@@ -11,6 +13,7 @@ import type {
   UserAdminFilters,
 } from "@/features/admin/domain/admin-types";
 import { USER_ROLE_LABEL, USER_STATUS_LABEL } from "@/features/admin/domain/admin-types";
+import { memberHref, readMemberFilters } from "@/features/admin/model/member-navigation";
 import { AdminTable, type Column } from "@/features/admin/ui/admin-table";
 import { UserAvatar } from "@/features/admin/ui/user-avatar";
 import { UserDialog } from "@/features/admin/ui/user-dialog";
@@ -20,15 +23,20 @@ const userKey = (user: AdminUser) => user.userId;
 
 interface UserColumnHandlers {
   onView: (user: AdminUser) => void;
+  getDetailHref?: (user: AdminUser) => string;
   onToggleStatus: (userId: string, currentStatus?: AdminUser["status"]) => void;
   isToggling: boolean;
   infoColumnHeader?: string;
 }
 
+const detailActionClass =
+  "p-1.5 rounded-[var(--radius-input)] hover:bg-[var(--color-action-soft)] text-[var(--color-text-muted)] hover:text-[var(--color-action)] transition-colors cursor-pointer";
+
 function buildUserColumns({
   isToggling,
   onToggleStatus,
   onView,
+  getDetailHref,
   infoColumnHeader = "Account Info",
 }: UserColumnHandlers): Column<AdminUser>[] {
   return [
@@ -41,9 +49,20 @@ function buildUserColumns({
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h4 className="font-bold text-[var(--color-text)] text-sm truncate">
-                {u.displayName}
-              </h4>
+              {getDetailHref ? (
+                <Link
+                  href={getDetailHref(u)}
+                  prefetch={false}
+                  onClick={(event) => event.stopPropagation()}
+                  className="truncate text-sm font-bold text-[var(--color-text)] hover:text-[var(--color-action)] hover:underline"
+                >
+                  {u.displayName}
+                </Link>
+              ) : (
+                <h4 className="font-bold text-[var(--color-text)] text-sm truncate">
+                  {u.displayName}
+                </h4>
+              )}
               {u.isBot && (
                 <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 shrink-0">
                   AI Bot
@@ -102,17 +121,29 @@ function buildUserColumns({
         const isActive = u.status === "active";
         return (
           <div className="flex items-center justify-end gap-1.5">
-            <button
-              type="button"
-              title="View Account Details"
-              onClick={(e) => {
-                e.stopPropagation();
-                onView(u);
-              }}
-              className="p-1.5 rounded-[var(--radius-input)] hover:bg-[var(--color-action-soft)] text-[var(--color-text-muted)] hover:text-[var(--color-action)] transition-colors cursor-pointer"
-            >
-              <Eye className="size-4" />
-            </button>
+            {getDetailHref ? (
+              <Link
+                href={getDetailHref(u)}
+                prefetch={false}
+                aria-label={`Xem chi tiết ${u.displayName}`}
+                onClick={(event) => event.stopPropagation()}
+                className={detailActionClass}
+              >
+                <Eye aria-hidden="true" className="size-4" />
+              </Link>
+            ) : (
+              <button
+                type="button"
+                title="View Account Details"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onView(u);
+                }}
+                className={detailActionClass}
+              >
+                <Eye className="size-4" />
+              </button>
+            )}
             <button
               type="button"
               title={isActive ? "Ban Account" : "Unban Account"}
@@ -172,11 +203,29 @@ export function AccountManagementView({
   icon: HeaderIcon,
 }: AccountManagementViewProps) {
   const queryClient = useQueryClient();
-  const [filters, setFilters] = useState<UserAdminFilters>({
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [localFilters, setLocalFilters] = useState<UserAdminFilters>({
     q: "",
     status: "all",
     role: accountRole,
   });
+  const isMemberList = accountRole === "user";
+  const filters = useMemo(
+    () => (isMemberList ? readMemberFilters(searchParams) : localFilters),
+    [isMemberList, localFilters, searchParams],
+  );
+
+  const setFilters = useCallback(
+    (nextFilters: UserAdminFilters) => {
+      if (isMemberList) {
+        window.history.replaceState(null, "", memberHref(nextFilters));
+        return;
+      }
+      setLocalFilters(nextFilters);
+    },
+    [isMemberList],
+  );
 
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -231,16 +280,27 @@ export function AccountManagementView({
     },
   });
 
-  const handleOpenView = useCallback((user: AdminUser) => {
-    setSelectedUser(user);
-    setIsDialogOpen(true);
-  }, []);
+  const getDetailHref = useCallback(
+    (user: AdminUser) => memberHref(filters, user.userId),
+    [filters],
+  );
+  const handleOpenView = useCallback(
+    (user: AdminUser) => {
+      if (isMemberList) {
+        router.push(getDetailHref(user));
+        return;
+      }
+      setSelectedUser(user);
+      setIsDialogOpen(true);
+    },
+    [getDetailHref, isMemberList, router],
+  );
 
   const handleCloseDialog = useCallback(() => setIsDialogOpen(false), []);
 
   const handleResetFilters = useCallback(() => {
     setFilters({ q: "", status: "all", role: accountRole });
-  }, [accountRole]);
+  }, [accountRole, setFilters]);
 
   const handleRetry = useCallback(() => {
     void refetch();
@@ -259,9 +319,17 @@ export function AccountManagementView({
         isToggling: toggleMutation.isPending,
         onToggleStatus: handleToggleStatus,
         onView: handleOpenView,
+        getDetailHref: isMemberList ? getDetailHref : undefined,
         infoColumnHeader,
       }),
-    [handleOpenView, handleToggleStatus, toggleMutation.isPending, infoColumnHeader],
+    [
+      getDetailHref,
+      handleOpenView,
+      handleToggleStatus,
+      infoColumnHeader,
+      isMemberList,
+      toggleMutation.isPending,
+    ],
   );
 
   return (
@@ -302,12 +370,14 @@ export function AccountManagementView({
         emptyDescription={emptyDescription}
       />
 
-      <UserDialog
-        isOpen={isDialogOpen}
-        user={activeSelectedUser}
-        onClose={handleCloseDialog}
-        onToggleStatus={handleToggleStatus}
-      />
+      {isDialogOpen && activeSelectedUser && (
+        <UserDialog
+          key={activeSelectedUser.userId}
+          user={activeSelectedUser}
+          onClose={handleCloseDialog}
+          onToggleStatus={handleToggleStatus}
+        />
+      )}
     </div>
   );
 }
