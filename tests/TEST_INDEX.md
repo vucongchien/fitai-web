@@ -44,6 +44,10 @@
 
 ## Component coverage
 
+- `component/challenge-lobby.test.tsx` covers the Solo result summary for rep and hold matches,
+  elapsed time, a single score per athlete, missing telemetry, cancelled matches, result navigation,
+  and the victory sprite sheet.
+
 - `unit/toast-ding.test.tsx` covers live announcements, keyboard activation, and decorative
   mascot images that clear when the toast is reused.
 - `unit/notification-routing.test.ts` covers mascot selection from event metadata, localized

@@ -63,10 +63,9 @@ describe("workoutSummaryView Component", () => {
     const { container } = render(<WorkoutSummaryView sessionId={sessionId} />);
 
     expect(screen.getByText(/session complete/i)).toBeInTheDocument();
-    expect(container.querySelector('img[src="/workout-mascot/complete.webp"]')).toHaveAttribute(
-      "alt",
-      "",
-    );
+    const mascot = container.querySelector('img[src="/workout-mascot/complete-sprites.webp"]');
+    expect(mascot).toHaveAttribute("alt", "");
+    expect(mascot?.closest('[aria-hidden="true"]')).not.toBeNull();
     // Time and volume are the two numbers the summary keeps; set count, RPE and
     // Form score were dropped so the page has a focus.
     expect(screen.getByText("30 min")).toBeInTheDocument();
