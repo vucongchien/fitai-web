@@ -23,7 +23,7 @@ export async function getSoloInviteView(code: string | undefined) {
     return {
       status: "open",
       invite: {
-        name: response.inviterDisplayName || "Challenger",
+        name: response.inviterDisplayName,
         avatarUrl: /^https?:\/\//i.test(response.inviterAvatarUrl) ? response.inviterAvatarUrl : "",
         remainingSeconds: Math.max(
           0,

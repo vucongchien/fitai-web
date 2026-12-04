@@ -1,9 +1,8 @@
 "use client";
 
-export function DuelHeroAnimation() {
-  return (
-    <div className="relative mx-auto w-full max-w-[420px] select-none py-1">
-      <style>{`
+import { useTranslations } from "next-intl";
+
+const HERO_KEYFRAMES = `
         @keyframes pushup-left {
           0%, 100% {
             /* Lockout / Up position */
@@ -51,7 +50,13 @@ export function DuelHeroAnimation() {
         .animate-vs-badge {
           animation: pulse-vs 2.4s ease-in-out infinite;
         }
-      `}</style>
+      `;
+
+export function DuelHeroAnimation() {
+  const t = useTranslations("challenge.hero");
+  return (
+    <div className="relative mx-auto w-full max-w-[420px] select-none py-1">
+      <style>{HERO_KEYFRAMES}</style>
 
       {/* Duel Arena Vector Canvas */}
       <div className="relative flex items-center justify-between">
@@ -113,8 +118,8 @@ export function DuelHeroAnimation() {
 
       {/* Subtext under graphic */}
       <div className="mt-1 flex items-center justify-between px-2 text-[11px] font-semibold">
-        <span className="text-[var(--color-action)]">You (Live Lane)</span>
-        <span className="text-[var(--color-text-muted)]">Rival (Real-Time)</span>
+        <span className="text-[var(--color-action)]">{t("you")}</span>
+        <span className="text-[var(--color-text-muted)]">{t("rival")}</span>
       </div>
     </div>
   );

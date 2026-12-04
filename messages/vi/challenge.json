@@ -163,5 +163,43 @@
     "milestone15": "15x ÁP ĐẢO!",
     "milestone20": "20x THẦN THÁNH!",
     "milestoneLegendary": "{count}x HUYỀN THOẠI!"
+  },
+  "invite": {
+    "unavailableTitle": "Lời mời không khả dụng",
+    "signInToReopen": "Hãy đăng nhập rồi mở lại lời mời.",
+    "loadFailed": "Không thể tải liên kết này. Hãy tải lại trang để thử lại.",
+    "loading": "Đang tải lời mời…",
+    "invitedYou": "{name} đã mời bạn",
+    "heading": "Thử thách đối đầu 1v1",
+    "cameraRequired": "Cần có camera",
+    "timeLeft": "Còn {time} để chấp nhận",
+    "closedTitle": "Lời mời này đã đóng",
+    "openInBrowser": "Mở liên kết này bằng Chrome hoặc Safari để bật camera.",
+    "linkCopied": "Đã sao chép liên kết",
+    "copyLink": "Sao chép liên kết",
+    "linkLabel": "Liên kết lời mời",
+    "holdToCopy": "Chạm và giữ liên kết để sao chép.",
+    "accept": "Nhận lời thách đấu",
+    "recover": "Khôi phục trận đấu",
+    "signInToAccept": "Đăng nhập để nhận lời",
+    "expired": "Liên kết đã hết hạn hoặc đã được sử dụng. Hãy nhờ bạn bè gửi lời mời mới.",
+    "acceptErrors": {
+      "expired": "Liên kết này đã hết hạn hoặc đã được sử dụng. Hãy nhờ bạn bè gửi liên kết mới.",
+      "ownInvite": "Bạn không thể nhận lời mời của chính mình.",
+      "busy": "Một trong hai người đang có trận đấu, lượt tìm trận hoặc lời mời đang mở. Hãy đóng lại rồi thử lại.",
+      "unconfirmed": "Không thể xác nhận trận đấu. Hãy thử lại để khôi phục nếu trận đấu đã được tạo."
+    }
+  },
+  "cameraErrors": {
+    "permission": "Hãy cho phép truy cập camera trong cài đặt trình duyệt hoặc thiết bị, rồi thử lại.",
+    "missing": "Không tìm thấy camera. Hãy kết nối hoặc bật camera, rồi thử lại.",
+    "busy": "Camera có thể đang được sử dụng. Hãy đóng các tab hoặc ứng dụng khác đang dùng camera, rồi thử lại.",
+    "unsupported": "Hãy mở FITAI bằng trình duyệt mới như Chrome hoặc Safari để dùng camera.",
+    "unknown": "Không thể khởi động camera. Hãy kiểm tra cài đặt thiết bị rồi thử lại.",
+    "loadFailed": "Không thể tải công cụ camera. Hãy kiểm tra kết nối rồi thử lại."
+  },
+  "hero": {
+    "you": "Bạn (Làn trực tiếp)",
+    "rival": "Đối thủ (Thời gian thực)"
   }
 }

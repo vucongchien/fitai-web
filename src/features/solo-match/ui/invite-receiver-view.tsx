@@ -2,6 +2,7 @@
 
 import { ConnectError, Code } from "@connectrpc/connect";
 import { ArrowLeft, Camera, Copy, Swords } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -25,27 +26,30 @@ interface InviteReceiverViewProps {
   invite: { name: string; avatarUrl: string; remainingSeconds: number } | null;
 }
 
-function acceptError(error: unknown): string {
-  const rpc = ConnectError.from(error);
-  switch (rpc.code) {
+type AcceptErrorCode = "expired" | "ownInvite" | "busy" | "unconfirmed";
+
+function acceptError(error: unknown): AcceptErrorCode {
+  switch (ConnectError.from(error).code) {
     case Code.NotFound:
-      return "This link has expired or was already used. Ask your friend for a new one.";
+      return "expired";
     case Code.InvalidArgument:
-      return "You can’t accept your own invitation.";
+      return "ownInvite";
     case Code.FailedPrecondition:
-      return "One of you already has a match, search, or invitation open. Close it, then try again.";
+      return "busy";
     default:
-      return "We couldn’t confirm the match. Try again to recover it if it was created.";
+      return "unconfirmed";
   }
 }
 
 export function InviteReceiverView({ code, userId, embedded, invite }: InviteReceiverViewProps) {
+  const t = useTranslations("challenge");
+  const tErrors = useTranslations("common.errors");
   const router = useRouter();
   const camera = useDuelCameraGate();
   const inFlight = useRef(false);
   const [working, setWorking] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<AcceptErrorCode | null>(null);
   const [copied, setCopied] = useState(false);
   const [manualCopyUrl, setManualCopyUrl] = useState("");
   const [confirmedIntent, setConfirmedIntent] = useState(false);
@@ -69,11 +73,15 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
   const destination = invitePath(code);
   const login = `/login?redirect=${encodeURIComponent(destination)}`;
 
+  const inviterName = invite ? invite.name || t("matched.challenger") : "";
+  const acceptErrorText = error ? t(`invite.acceptErrors.${error}`) : "";
+  const alertText = camera.cameraIssue ? t(`cameraErrors.${camera.cameraIssue}`) : acceptErrorText;
+
   async function handleAccept() {
     if (inFlight.current) return;
     inFlight.current = true;
     setWorking(true);
-    setError("");
+    setError(null);
     try {
       if (!(await camera.ensureReady())) return;
       setConfirmedIntent(true);
@@ -124,7 +132,7 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
             href="/challenge"
             className="inline-flex min-h-12 items-center gap-1.5 text-sm font-semibold"
           >
-            <ArrowLeft aria-hidden="true" size={16} /> Solo Challenge
+            <ArrowLeft aria-hidden="true" size={16} /> {t("lobby.title")}
           </Link>
         ) : null}
       </header>
@@ -147,47 +155,50 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
                   aria-hidden="true"
                   className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[var(--color-action-soft)] font-bold text-[var(--color-action)]"
                 >
-                  {invite.name.slice(0, 2).toUpperCase()}
+                  {inviterName.slice(0, 2).toUpperCase()}
                 </span>
               )}
-              <p className="min-w-0 break-words font-semibold">{invite.name} invited you</p>
+              <p className="min-w-0 break-words font-semibold">
+                {t("invite.invitedYou", { name: inviterName })}
+              </p>
             </div>
             <h1 id="invite-heading" className="text-4xl font-bold tracking-tight">
-              A one-on-one challenge
+              {t("invite.heading")}
             </h1>
             <DuelHeroAnimation />
             <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-[var(--color-text-muted)]">
               <span className="inline-flex items-center gap-2">
-                <Camera aria-hidden="true" size={18} /> Camera required
+                <Camera aria-hidden="true" size={18} /> {t("invite.cameraRequired")}
               </span>
               {isOpen ? (
                 <span className="font-semibold tabular-nums">
-                  {formatSecondsClock(seconds)} left to accept
+                  {t("invite.timeLeft", { time: formatSecondsClock(seconds) })}
                 </span>
               ) : null}
             </div>
           </>
         ) : (
           <h1 id="invite-heading" className="text-3xl font-bold tracking-tight">
-            This invitation is closed
+            {t("invite.closedTitle")}
           </h1>
         )}
 
         {embedded ? (
           <div className="space-y-3 border-t border-[var(--color-border)] pt-4">
-            <p>Open this link in Chrome or Safari to enable the camera.</p>
+            <p>{t("invite.openInBrowser")}</p>
             <Button
               size="large"
               variant="secondary"
               className="w-full sm:w-auto"
               onClick={copyLink}
             >
-              <Copy aria-hidden="true" size={17} /> {copied ? "Link copied" : "Copy link"}
+              <Copy aria-hidden="true" size={17} />{" "}
+              {copied ? t("invite.linkCopied") : t("invite.copyLink")}
             </Button>
             {manualCopyUrl ? (
               <div className="space-y-2">
                 <label className="block space-y-2">
-                  <span className="block text-sm font-semibold">Invitation link</span>
+                  <span className="block text-sm font-semibold">{t("invite.linkLabel")}</span>
                   <input
                     readOnly
                     value={manualCopyUrl}
@@ -196,7 +207,7 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
                   />
                 </label>
                 <p className="text-sm text-[var(--color-text-muted)]" role="status">
-                  Touch and hold the link to copy it.
+                  {t("invite.holdToCopy")}
                 </p>
               </div>
             ) : null}
@@ -210,25 +221,19 @@ export function InviteReceiverView({ code, userId, embedded, invite }: InviteRec
               onClick={handleAccept}
             >
               <Swords aria-hidden="true" size={19} />{" "}
-              {error || camera.cameraError
-                ? "Try again"
-                : isOpen
-                  ? "Accept challenge"
-                  : "Recover match"}
+              {alertText ? tErrors("tryAgain") : isOpen ? t("invite.accept") : t("invite.recover")}
             </Button>
           ) : (
             <Link className={buttonVariants({ size: "large", className: "w-full" })} href={login}>
-              Sign in to accept
+              {t("invite.signInToAccept")}
             </Link>
           )
         ) : (
-          <p className="text-[var(--color-text-muted)]">
-            The link has expired or already been used. Ask your friend for a new invitation.
-          </p>
+          <p className="text-[var(--color-text-muted)]">{t("invite.expired")}</p>
         )}
-        {camera.cameraError || error ? (
+        {alertText ? (
           <p role="alert" className="text-sm">
-            {camera.cameraError || error}
+            {alertText}
           </p>
         ) : null}
       </section>
