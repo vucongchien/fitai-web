@@ -178,6 +178,8 @@ export function useSoloDuel({
   const prevAudioCueRef = useRef("");
   const voiceFeedbacksRef = useRef<Record<string, VoiceFeedbackMetric> | null>(null);
   const matchEndedHandledRef = useRef(false);
+  const hasStartedRef = useRef(liveState.hasStarted);
+  hasStartedRef.current = liveState.hasStarted;
   const isSpectatingOrDoneRef = useRef(false);
   const settlementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -339,9 +341,14 @@ export function useSoloDuel({
 
       if (resp.matchEnded && !matchEndedHandledRef.current) {
         matchEndedHandledRef.current = true;
-        triggerSoloHaptic([60, 40, 100]);
         stopPoseWorkerLoop();
         cameraRef.current.stop();
+        // Cancelled before it started: the check-in poll shows why, so there is no result page.
+        if (!hasStartedRef.current) {
+          setLiveState((prev) => ({ ...prev, connectionPhase: "ended", matchEnded: true }));
+          return;
+        }
+        triggerSoloHaptic([60, 40, 100]);
         setLiveState((prev) => ({
           ...prev,
           connectionPhase: "ended",
