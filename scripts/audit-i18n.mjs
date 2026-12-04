@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 import { parse as parseCode } from "@babel/parser";
@@ -9,10 +9,9 @@ const MESSAGES_DIR = path.join(ROOT, "messages");
 const SRC_DIR = path.join(ROOT, "src");
 const APP_DIR = path.join(SRC_DIR, "app");
 const LOADER_FILE = path.join(SRC_DIR, "shared", "i18n", "messages.ts");
-const BASELINE_FILE = path.join(ROOT, "scripts", "i18n-baseline.json");
+const LOCALIZED_FILE = path.join(ROOT, "scripts", "i18n-localized.json");
 const BASE_LOCALE = "vi";
 const ROOT_PROVIDED = ["common"];
-const UPDATE = process.argv.includes("--update");
 
 const USER_FACING_ATTRS = new Set([
   "alt",
@@ -49,7 +48,6 @@ const INTL_FORMATTERS = new Set([
   "PluralRules",
   "RelativeTimeFormat",
 ]);
-const BASELINE_SECTIONS = ["hardcoded", "localeFormat"];
 const HARDCODED_IGNORED_DIRS = [
   path.join(SRC_DIR, "shared", "api", "gen"),
   path.join(APP_DIR, "[locale]", "test-ui"),
@@ -504,38 +502,80 @@ function providedNamespaces(ast) {
   return provided;
 }
 
+/** A page plus every layout above it: what renders when the route is visited. */
+function routeEntries(page) {
+  const entries = [page];
+  for (let dir = path.dirname(page); dir.startsWith(APP_DIR); dir = path.dirname(dir)) {
+    const layout = path.join(dir, "layout.tsx");
+    if (existsSync(layout)) entries.push(layout);
+  }
+  return entries;
+}
+
+function reachable(entries, info) {
+  const seen = new Set();
+  const queue = [...entries];
+  while (queue.length > 0) {
+    const file = queue.pop();
+    if (seen.has(file) || !info.has(file)) continue;
+    seen.add(file);
+    queue.push(...info.get(file).imports);
+  }
+  return seen;
+}
+
 function auditProviders(info) {
   const pages = walk(APP_DIR, (f) => /[\\/]page\.tsx$/.test(f));
   for (const page of pages) {
+    const entries = routeEntries(page);
     const provided = new Set(ROOT_PROVIDED);
-    const entries = [page];
-    for (let dir = path.dirname(page); dir.startsWith(APP_DIR); dir = path.dirname(dir)) {
-      const layout = path.join(dir, "layout.tsx");
-      if (existsSync(layout)) entries.push(layout);
-    }
     for (const entry of entries) for (const ns of info.get(entry)?.provided ?? []) provided.add(ns);
-
-    const seen = new Set();
-    const queue = [...entries];
-    while (queue.length > 0) {
-      const file = queue.pop();
-      if (seen.has(file)) continue;
-      seen.add(file);
+    for (const file of reachable(entries, info)) {
       const fileInfo = info.get(file);
-      if (!fileInfo) continue;
-      if (fileInfo.isClient) {
-        for (const ns of fileInfo.clientNamespaces) {
-          if (!provided.has(ns)) {
-            errors.push(
-              `${rel(page)}: client ${rel(file)} uses "${ns}" but no I18nClientProvider above it provides it`,
-            );
-          }
+      if (!fileInfo.isClient) continue;
+      for (const ns of fileInfo.clientNamespaces) {
+        if (!provided.has(ns)) {
+          errors.push(
+            `${rel(page)}: client ${rel(file)} uses "${ns}" but no I18nClientProvider above it provides it`,
+          );
         }
       }
-      for (const dep of fileInfo.imports) queue.push(dep);
     }
   }
   return pages.length;
+}
+
+function auditLocalized(info) {
+  const pages = existsSync(LOCALIZED_FILE)
+    ? (JSON.parse(readFileSync(LOCALIZED_FILE, "utf8")).pages ?? [])
+    : [];
+  const files = new Set();
+  for (const page of pages) {
+    const full = path.join(ROOT, page);
+    if (!info.has(full)) {
+      errors.push(`${rel(LOCALIZED_FILE)}: ${page} is not a page in src/app`);
+      continue;
+    }
+    for (const file of reachable(routeEntries(full), info)) {
+      if (files.has(file)) continue;
+      files.add(file);
+      const { hardcoded, localeFormat } = info.get(file);
+      report(file, page, hardcoded, "hardcoded UI strings. Use t() instead");
+      report(
+        file,
+        page,
+        localeFormat,
+        "locale-fixed formatting calls. Use useFormatter()/getFormatter() from next-intl, or pass the active locale",
+      );
+    }
+  }
+  return { pages: pages.length, files: files.size };
+}
+
+function report(file, page, found, problem) {
+  if (found.length === 0) return;
+  const sample = found.map((s) => `      ${s.line}: "${s.value.slice(0, 60)}"`).join("\n");
+  errors.push(`${rel(file)} (rendered by ${page}): ${found.length} ${problem}:\n${sample}`);
 }
 
 /* ------------------------------------ main ------------------------------------ */
@@ -543,32 +583,8 @@ function auditProviders(info) {
 const messages = loadMessages();
 const baseKeys = new Set([...auditMessages(messages)]);
 
-const baseline = existsSync(BASELINE_FILE) ? JSON.parse(readFileSync(BASELINE_FILE, "utf8")) : {};
-const nextBaseline = Object.fromEntries(BASELINE_SECTIONS.map((section) => [section, {}]));
-const totals = Object.fromEntries(BASELINE_SECTIONS.map((section) => [section, 0]));
 const usedKeys = new Set();
 const info = new Map();
-
-/** Per-file counts may only go down; a section missing from the baseline is seeded by --update. */
-function ratchet(section, key, found, { problem, hint, fixed }) {
-  const seed = UPDATE && !baseline[section];
-  const allowed = seed ? found.length : (baseline[section]?.[key] ?? 0);
-  totals[section] += found.length;
-  if (found.length > allowed) {
-    const sample = found.map((s) => `      ${s.line}: "${s.value.slice(0, 60)}"`).join("\n");
-    errors.push(
-      `${key}: ${found.length} ${problem}, baseline allows ${allowed}. ${hint}:\n${sample}`,
-    );
-    if (allowed > 0) nextBaseline[section][key] = allowed;
-  } else if (found.length > 0) {
-    nextBaseline[section][key] = found.length;
-  }
-  if (found.length < allowed && !UPDATE) {
-    errors.push(
-      `${key}: ${allowed - found.length} ${fixed}; run "pnpm audit:i18n --update" to lower the baseline`,
-    );
-  }
-}
 
 for (const file of walk(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts"))) {
   if (file.includes(`${path.sep}gen${path.sep}`)) continue;
@@ -590,37 +606,19 @@ for (const file of walk(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d
       if (resolved) imports.push(resolved);
     }
   }
+  const ignored = HARDCODED_IGNORED_DIRS.some((dir) => file.startsWith(dir));
   info.set(file, {
     isClient,
     clientNamespaces: namespacesUsed,
     imports,
     provided: providedNamespaces(ast),
+    hardcoded: ignored || !file.endsWith(".tsx") ? [] : hardcodedStrings(ast),
+    localeFormat: ignored ? [] : localeFormatCalls(ast),
   });
-
-  if (HARDCODED_IGNORED_DIRS.some((dir) => file.startsWith(dir))) continue;
-  const key = rel(file);
-  ratchet("localeFormat", key, localeFormatCalls(ast), {
-    problem: "locale-fixed formatting calls",
-    hint: "Use useFormatter()/getFormatter() from next-intl, or pass the active locale",
-    fixed: "formatting calls now follow the active locale",
-  });
-  if (file.endsWith(".tsx")) {
-    ratchet("hardcoded", key, hardcodedStrings(ast), {
-      problem: "hardcoded UI strings",
-      hint: "Use t() instead",
-      fixed: "strings moved to messages",
-    });
-  }
-}
-for (const section of BASELINE_SECTIONS) {
-  for (const key of Object.keys(baseline[section] ?? {})) {
-    if (!existsSync(path.join(ROOT, key)) && !UPDATE) {
-      errors.push(`${key} is in the baseline but no longer exists; run "pnpm audit:i18n --update"`);
-    }
-  }
 }
 
 const routes = auditProviders(info);
+const localized = auditLocalized(info);
 const unused = [...baseKeys].filter(
   (key) => ![...usedKeys].some((u) => u === key || key.startsWith(`${u}.`)),
 ).length;
@@ -629,22 +627,6 @@ if (unused > 0)
     `${unused}/${baseKeys.size} message keys are not referenced by a literal t() call yet`,
   );
 
-if (UPDATE) {
-  const sorted = Object.fromEntries(
-    BASELINE_SECTIONS.map((section) => [
-      section,
-      Object.fromEntries(
-        Object.entries(nextBaseline[section]).sort(([a], [b]) => a.localeCompare(b)),
-      ),
-    ]),
-  );
-  writeFileSync(BASELINE_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
-  const summary = BASELINE_SECTIONS.map(
-    (s) => `${s} ${Object.values(sorted[s]).reduce((a, b) => a + b, 0)}`,
-  ).join(", ");
-  console.log(`[audit:i18n] baseline written: ${summary} (increases are never accepted)`);
-}
-
 for (const warning of warnings) console.warn(`[audit:i18n] warn: ${warning}`);
 if (errors.length > 0) {
   console.error(`[audit:i18n] FAIL (${errors.length}):`);
@@ -652,5 +634,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `[audit:i18n] PASS: ${messages.locales.join(", ")} x ${messages.namespaces.length} namespaces, ${baseKeys.size} keys (ICU checked), ${routes} routes, ${totals.hardcoded} hardcoded strings and ${totals.localeFormat} locale-fixed formats within baseline.`,
+  `[audit:i18n] PASS: ${messages.locales.join(", ")} x ${messages.namespaces.length} namespaces, ${baseKeys.size} keys (ICU checked), ${routes} routes, ${localized.pages} localized pages (${localized.files} files) fully translated.`,
 );

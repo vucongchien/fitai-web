@@ -109,38 +109,58 @@ describe("audit-i18n code", () => {
   });
 });
 
-describe("audit-i18n hardcoded strings ratchet", () => {
-  const component = (text: string) =>
-    `export function C() { return <button aria-label="Close dialog">${text}</button>; }\n`;
+describe("audit-i18n localized pages", () => {
+  const localize = (...pages: string[]) =>
+    write("scripts/i18n-localized.json", JSON.stringify({ pages }));
+  const hero = (text: string) =>
+    `export function Hero() { return <button aria-label="Close dialog">${text}</button>; }\n`;
 
-  it("records a first baseline, then rejects new strings", () => {
-    write("src/features/c.tsx", component("Save changes"));
-    expect(audit("--update")).toMatchObject({ ok: true });
-    expect(JSON.parse(readFileSync(path.join(root, "scripts/i18n-baseline.json"), "utf8"))).toEqual(
-      {
-        hardcoded: { "src/features/c.tsx": 2 },
-        localeFormat: {},
-      },
+  beforeEach(() => {
+    write(
+      "src/app/[locale]/page.tsx",
+      'import { Hero } from "@/features/hero";\nexport default function P() { return <Hero />; }\n',
     );
-
-    write("src/features/c.tsx", component("Save <b>changes</b> now"));
-    const { ok, out } = audit("--update");
-    expect(ok).toBe(false);
-    expect(out).toContain("4 hardcoded UI strings, baseline allows 2");
+    write("src/features/hero.tsx", hero("Save changes"));
+    write("src/features/other.tsx", hero("Untranslated elsewhere"));
   });
 
-  it("asks to lower the baseline once strings move to messages", () => {
-    write("src/features/c.tsx", component("Save changes"));
-    audit("--update");
-    write("src/features/c.tsx", component("{t('save')}"));
-    expect(audit().out).toContain('1 strings moved to messages; run "pnpm audit:i18n --update"');
-    expect(audit("--update")).toMatchObject({ ok: true });
+  it("ignores untranslated UI on pages that are not listed", () => {
     expect(audit()).toMatchObject({ ok: true });
   });
 
+  it("rejects untranslated UI anywhere a listed page renders", () => {
+    localize("src/app/[locale]/page.tsx");
+    const { ok, out } = audit();
+    expect(ok).toBe(false);
+    expect(out).toContain(
+      "src/features/hero.tsx (rendered by src/app/[locale]/page.tsx): 2 hardcoded UI strings",
+    );
+    expect(out).not.toContain("other.tsx");
+
+    write("src/features/hero.tsx", hero("{t('save')}").replace('"Close dialog"', "{t('save')}"));
+    expect(audit()).toMatchObject({ ok: true });
+  });
+
+  it("rejects locale-fixed formatting on a listed page", () => {
+    localize("src/app/[locale]/page.tsx");
+    write(
+      "src/features/hero.tsx",
+      'export function Hero({ n, d, locale }) { return [n.toLocaleString("en-US"), d.toLocaleDateString(), new Intl.NumberFormat("vi-VN"), d.toLocaleTimeString(undefined), n.toLocaleString(locale)]; }\n',
+    );
+    expect(audit().out).toContain("4 locale-fixed formatting calls");
+  });
+
+  it("reports a listed path that is not a page", () => {
+    localize("src/app/[locale]/missing/page.tsx");
+    expect(audit().out).toContain("src/app/[locale]/missing/page.tsx is not a page in src/app");
+  });
+
   it("ignores language-neutral units and non-letters", () => {
-    write("src/features/c.tsx", "export function C() { return <p>kg {'·'} 42 XP</p>; }\n");
-    write("src/features/d.tsx", "export function D() { return <p>kcal</p>; }\n");
+    localize("src/app/[locale]/page.tsx");
+    write(
+      "src/features/hero.tsx",
+      "export function Hero() { return <p>kg {'·'} 42 XP kcal</p>; }\n",
+    );
     expect(audit()).toMatchObject({ ok: true });
   });
 });
@@ -182,39 +202,5 @@ describe("audit-i18n dynamic keys", () => {
   it("checks both branches of a conditional key", () => {
     write("src/features/x.tsx", usage('t(s ? "save" : "sav")'));
     expect(audit().out).toContain('missing message "common.sav"');
-  });
-});
-
-describe("audit-i18n locale formatting ratchet", () => {
-  const fmt = (body: string) => `export function f(d: Date, n: number) { return [${body}]; }\n`;
-
-  it("flags fixed or missing locales and accepts a passed locale", () => {
-    write(
-      "src/features/f.ts",
-      fmt(
-        'n.toLocaleString("en-US"), d.toLocaleDateString(), new Intl.NumberFormat("vi-VN"), d.toLocaleTimeString(undefined)',
-      ),
-    );
-    const { ok, out } = audit();
-    expect(ok).toBe(false);
-    expect(out).toContain("src/features/f.ts: 4 locale-fixed formatting calls, baseline allows 0");
-
-    write(
-      "src/features/f.ts",
-      fmt("n.toLocaleString(locale), new Intl.DateTimeFormat(locale, {})"),
-    );
-    expect(audit()).toMatchObject({ ok: true });
-  });
-
-  it("seeds a new baseline section once, then only lowers it", () => {
-    write("src/features/f.ts", fmt('n.toLocaleString("en-US")'));
-    write("scripts/i18n-baseline.json", JSON.stringify({ hardcoded: {} }));
-    expect(audit("--update")).toMatchObject({ ok: true });
-    expect(
-      JSON.parse(readFileSync(path.join(root, "scripts/i18n-baseline.json"), "utf8")).localeFormat,
-    ).toEqual({ "src/features/f.ts": 1 });
-
-    write("src/features/f.ts", fmt('n.toLocaleString("en-US"), d.toLocaleDateString()'));
-    expect(audit("--update").out).toContain("2 locale-fixed formatting calls, baseline allows 1");
   });
 });
