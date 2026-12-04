@@ -2,6 +2,16 @@ import type { NotificationItemDTO } from "@/features/notification/server/notific
 
 export type NotificationIconType = "coach" | "pr" | "plan";
 
+export type NotificationArtworkKind =
+  | NotificationIconType
+  | "achievement"
+  | "workout"
+  | "meal"
+  | "comment"
+  | "follow"
+  | "duel"
+  | "general";
+
 export interface NotificationItemViewModel {
   id: string;
   icon: NotificationIconType;
@@ -128,6 +138,60 @@ export function getNotificationIconType(
   }
 
   return "plan";
+}
+
+const ARTWORK_BY_EVENT = new Map<string, NotificationArtworkKind>([
+  ["badgeunlocked", "achievement"],
+  ["achievementunlocked", "achievement"],
+  ["newpersonalrecordachieved", "pr"],
+  ["pr", "pr"],
+  ["upcomingworkoutreminder", "workout"],
+  ["workoutreminder", "workout"],
+  ["upcomingmealreminder", "meal"],
+  ["mealreminder", "meal"],
+  ["roadmapinitiated", "plan"],
+  ["roadmapgenerationfailed", "plan"],
+  ["coach", "coach"],
+  ["postcommented", "comment"],
+  ["userfollowed", "follow"],
+  ["solomatchroomready", "duel"],
+  ["solomatchstarted", "duel"],
+  ["solomatchcompleted", "duel"],
+  ["solomatchcancelled", "duel"],
+  ["solomatchforfeited", "duel"],
+]);
+
+function normalizeEventName(value?: string) {
+  return (
+    value
+      ?.split(".")
+      .at(-1)
+      ?.toLowerCase()
+      .replace(/[^a-z0-9]/gu, "") ?? ""
+  );
+}
+
+export function getNotificationArtworkKind(
+  title: string,
+  data?: Record<string, string>,
+): NotificationArtworkKind {
+  const eventKind =
+    ARTWORK_BY_EVENT.get(normalizeEventName(data?.eventType)) ??
+    ARTWORK_BY_EVENT.get(normalizeEventName(data?.type));
+  if (eventKind) return eventKind;
+  if (data?.badgeCode) return "achievement";
+
+  const label = title.toLowerCase();
+  if (/(?:achievement unlocked|badge unlocked|huy hiệu)/u.test(label)) return "achievement";
+  if (/(?:workout reminder|nhắc.*tập)/u.test(label)) return "workout";
+  if (/(?:meal reminder|bữa ăn)/u.test(label)) return "meal";
+  if (/(?:comment|bình luận)/u.test(label)) return "comment";
+  if (/(?:new follower|followed you|theo dõi)/u.test(label)) return "follow";
+  if (/(?:solo match|duel|đối kháng)/u.test(label)) return "duel";
+  if (/(?:roadmap|training plan|lộ trình)/u.test(label)) return "plan";
+
+  const icon = getNotificationIconType(title, data);
+  return icon === "plan" ? "general" : icon;
 }
 
 export function mapNotificationDtoToViewModel(

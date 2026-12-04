@@ -5,7 +5,10 @@ import { onMessage } from "firebase/messaging";
 import { useRouter } from "next/navigation";
 import { useRef, useSyncExternalStore } from "react";
 
-import { resolveNotificationHref } from "@/features/notification/model/notification-routing";
+import {
+  getNotificationArtworkKind,
+  resolveNotificationHref,
+} from "@/features/notification/model/notification-routing";
 import { markNotificationAsReadAction } from "@/features/notification/server/notification-actions";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import { invalidateCachedThread, socialQueryKeys } from "@/features/social/lib/post-cache";
@@ -14,6 +17,8 @@ import { usePushRegistration } from "@/shared/push/use-push-registration";
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
 import { notificationListStore } from "@/shared/ui/side-panel/quick-notifications-pane";
 import { toast } from "@/shared/ui/toast";
+
+import styles from "./foreground-push-notification.module.css";
 
 const CHIME_COOLDOWN_MS = 1500;
 const PUSH_REFRESH_THROTTLE_MS = 2500;
@@ -159,7 +164,14 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
 
   playNotificationChime();
   const targetHref = resolveNotificationHref(data) ?? "/notifications";
-  toast.info(body ? `${title}: ${body}` : title, {
+  const artworkKind = getNotificationArtworkKind(title, data);
+  toast.info(title, {
+    className: styles.notification,
+    description: body || undefined,
+    image:
+      artworkKind === "general"
+        ? "/icons/icon-192.png"
+        : `/images/notification-mascots/${artworkKind}.webp`,
     onClick: () => navigateFromPushToast(targetHref, data),
   });
   pushRefreshCoalescer.schedule(data?.feedItemId);
