@@ -196,8 +196,8 @@ export function ProfileSettingsView({
         <NotificationSettingsSection initialSettings={initialNotificationSettings} />
 
         {LOCALE_SWITCHING_ENABLED && (
-          <section className="flex items-center justify-between px-1">
-            <h2 className="text-[15px] font-bold text-neutral-500 tracking-tight">Language</h2>
+          <section className="space-y-2">
+            <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">Language</h2>
             <LocaleSwitcher />
           </section>
         )}
