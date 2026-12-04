@@ -139,6 +139,26 @@ describe("admin Motion Specification Service (ConnectRPC Aligned)", () => {
     expect(res.items[1].isReady).toBe(false);
   });
 
+  it("should request the selected page and keep the backend total", async () => {
+    mockListMotionSpecifications.mockResolvedValue(
+      create(ListMotionSpecificationsResponseSchema, {
+        motionSpecifications: [
+          { exerciseId: "ex-lunge", exerciseName: "Lunge", localRulesUrl: "rules.json" },
+        ],
+        totalCount: 45,
+        nextPageToken: "",
+      }),
+    );
+
+    const { fetchMotionSpecifications } =
+      await import("@/features/admin/api/admin-motion-spec-service");
+    const res = await fetchMotionSpecifications({ page: 3, pageSize: 20 });
+
+    expect(mockListMotionSpecifications).toHaveBeenCalledWith({ pageSize: 20, pageToken: "3" });
+    expect(res.items.map((item) => item.exerciseId)).toEqual(["ex-lunge"]);
+    expect(res.totalCount).toBe(45);
+  });
+
   it("should search motion specifications using SearchMotionSpecifications", async () => {
     mockSearchMotionSpecifications.mockResolvedValue(
       create(SearchMotionSpecificationsResponseSchema, {

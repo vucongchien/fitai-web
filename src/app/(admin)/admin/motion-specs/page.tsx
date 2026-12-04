@@ -34,7 +34,6 @@ export default function AdminMotionSpecsPage() {
   // Pagination state (default 10 items per page for clear pagination)
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [filterConfiguredOnly, setFilterConfiguredOnly] = useState(true);
 
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
   const [selectedExerciseName, setSelectedExerciseName] = useState<string>("");
@@ -67,13 +66,7 @@ export default function AdminMotionSpecsPage() {
 
   // Specs query
   const { data: listRes, isLoading } = useQuery({
-    queryKey: [
-      "admin-motion-specs",
-      currentPage,
-      pageSize,
-      debouncedSearchQuery,
-      filterConfiguredOnly,
-    ],
+    queryKey: ["admin-motion-specs", currentPage, pageSize, debouncedSearchQuery],
     queryFn: async () => {
       const isSearching = Boolean(debouncedSearchQuery.trim());
       return isSearching
@@ -81,12 +74,10 @@ export default function AdminMotionSpecsPage() {
             keyword: debouncedSearchQuery.trim(),
             page: currentPage,
             pageSize,
-            configuredOnly: filterConfiguredOnly,
           })
         : await fetchMotionSpecifications({
             page: currentPage,
             pageSize,
-            configuredOnly: filterConfiguredOnly,
           });
     },
   });
@@ -189,58 +180,12 @@ export default function AdminMotionSpecsPage() {
 
       {/* Search & Header Pagination Toolbar */}
       <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs flex items-center justify-between gap-4 flex-wrap">
-        <div className="flex items-center gap-2 flex-wrap">
-          <div className="inline-flex p-1 bg-[var(--color-surface-subtle)] rounded-[var(--radius-input)] border border-[var(--color-border)] text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => {
-                setFilterConfiguredOnly(true);
-                setCurrentPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-[var(--radius-input)] transition-all cursor-pointer ${
-                filterConfiguredOnly
-                  ? "bg-[var(--color-surface)] text-[var(--color-text)] font-bold shadow-2xs"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
-            >
-              Đang có AI Rules / Voice ({stats.activePoseRules})
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFilterConfiguredOnly(false);
-                setCurrentPage(1);
-              }}
-              className={`px-3 py-1.5 rounded-[var(--radius-input)] transition-all cursor-pointer ${
-                !filterConfiguredOnly
-                  ? "bg-[var(--color-surface)] text-[var(--color-text)] font-bold shadow-2xs"
-                  : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
-              }`}
-            >
-              Tất cả bài tập ({stats.totalExercises})
-            </button>
-          </div>
-
-          {filterConfiguredOnly && (
-            <button
-              type="button"
-              onClick={() => {
-                setFilterConfiguredOnly(false);
-                setCurrentPage(1);
-              }}
-              className="px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-action)] text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-xs hover:bg-[var(--color-action-hover)] transition-colors"
-            >
-              <span>+ Thêm cấu hình bài tập</span>
-            </button>
-          )}
-        </div>
-
         <div className="relative flex-1 min-w-[240px]">
           <Search className="size-4 text-[var(--color-text-dim)] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             id={`${fieldIdBase}-searchQuery`}
             type="text"
-            placeholder="Search exercises by name or ID via Workout Service..."
+            placeholder="Search configured exercises by name..."
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -328,15 +273,11 @@ export default function AdminMotionSpecsPage() {
         ) : displayedSpecs.length === 0 ? (
           <div className="py-16 text-center text-xs text-[var(--color-text-dim)] space-y-2">
             <p className="font-bold text-[var(--color-text)]">
-              {filterConfiguredOnly
-                ? "Chưa có bài tập nào được cấu hình AI Motion Rules / Voice."
-                : `Không tìm thấy bài tập nào khớp với "${searchQuery}"`}
+              {searchQuery.trim()
+                ? `Không có bài tập đã cấu hình nào khớp với "${searchQuery}"`
+                : "Chưa có bài tập nào được cấu hình AI Motion Rules / Voice."}
             </p>
-            <p>
-              {filterConfiguredOnly
-                ? "Bấm '+ Thêm cấu hình bài tập' để xem toàn bộ danh mục bài tập và thiết lập cấu hình mới."
-                : "Thử tìm kiếm với từ khóa khác hoặc xóa bộ lọc."}
-            </p>
+            <p>Cấu hình bài tập mới bằng nút "AI Rules & Voice" trong trang chỉnh sửa bài tập.</p>
           </div>
         ) : (
           <div>
