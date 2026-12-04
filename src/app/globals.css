@@ -8495,7 +8495,6 @@ details[open] > .meal-recipe__summary::after {
   color: var(--color-text-muted);
 }
 
-
 .log-open {
   display: flex;
   width: 100%;
@@ -9465,7 +9464,6 @@ details[open] > .meal-recipe__summary::after {
   font-weight: 400;
   color: var(--color-text-muted);
 }
-
 
 .sponsored-panel__field input[aria-invalid="true"],
 .sponsored-panel__field textarea[aria-invalid="true"] {
