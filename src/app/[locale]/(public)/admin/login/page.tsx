@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AdminLoginForm } from "@/features/admin/ui/admin-login-form";
 import { getAuthenticatedSession, isAdmin } from "@/shared/auth/session";
+import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 
 export const metadata: Metadata = {
   title: "FITAI Admin Sign In",
@@ -51,8 +52,11 @@ async function AdminLoginGate({ searchParams }: AdminLoginPageProps) {
 
 export default function AdminLoginPage({ searchParams }: AdminLoginPageProps) {
   return (
-    <Suspense fallback={<AdminLoginFallback />}>
-      <AdminLoginGate searchParams={searchParams} />
-    </Suspense>
+    <>
+      <LocaleToggle className="fixed top-4 right-4 z-10" />
+      <Suspense fallback={<AdminLoginFallback />}>
+        <AdminLoginGate searchParams={searchParams} />
+      </Suspense>
+    </>
   );
 }

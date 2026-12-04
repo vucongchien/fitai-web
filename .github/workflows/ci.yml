@@ -80,6 +80,9 @@ jobs:
       - name: Run Comment Policy Audit (AGENTS.md Rule 5)
         run: pnpm audit:comments
 
+      - name: Run i18n Messages Audit
+        run: pnpm audit:i18n
+
       - name: Run Typecheck
         run: pnpm typecheck
 

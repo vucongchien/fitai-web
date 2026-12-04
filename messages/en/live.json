@@ -1,0 +1,429 @@
+{
+  "meta": {
+    "adhocTitle": "Adhoc Workout — Custom Plan",
+    "liveTitle": "Live workout",
+    "stoppedTitle": "Session stopped | FITAI",
+    "summaryTitle": "Workout Summary | FITAI",
+    "backToHome": "Back to home",
+    "loadingBuilder": "Loading workout builder...",
+    "loadingSession": "Loading your session",
+    "loadingSummary": "Loading workout summary"
+  },
+  "adhoc": {
+    "hero": {
+      "eyebrow": "Adhoc Session · Custom Workout",
+      "title": "Custom Workout Plan",
+      "subtitle": "Build capacity and strength with movements selected for today."
+    },
+    "builder": {
+      "sectionTitle": "Today’s exercises",
+      "sectionSubtitle": "{count} movements · Hold handle to reorder",
+      "emptyTitle": "No exercises selected yet",
+      "emptyDescription": "Add movements manually from the library or let AI Coach build a tailored workout for you.",
+      "addMovement": "Add movement",
+      "aiRecommend": "AI Recommend",
+      "aiRecommendAria": "AI Recommend custom workout",
+      "generating": "Generating...",
+      "holdToReorder": "Hold handle to reorder",
+      "restSuffix": "{rest} rest",
+      "editAria": "Edit {name}",
+      "deleteAria": "Delete {name}",
+      "flexibilityTitle": "Adhoc Flexibility",
+      "flexibilityBody": "Adhoc sessions do not alter your main 4-week roadmap progression.",
+      "addAtLeastOneTitle": "Add at least one movement to begin",
+      "starting": "Starting…",
+      "beginSession": "Begin session"
+    },
+    "estimates": {
+      "zeroDuration": "0 min estimated",
+      "zeroMovements": "0 movements",
+      "emptyRpe": "Target -- RPE",
+      "duration": "~{minutes} min estimated",
+      "movementSingular": "{count} movement",
+      "movementPlural": "{count} movements",
+      "targetRpe": "Target {rpe} RPE"
+    },
+    "editModal": {
+      "closeScrim": "Close editor",
+      "title": "Configure {name}",
+      "closeAria": "Close edit modal",
+      "sets": "Sets",
+      "reps": "Reps",
+      "weightKg": "Weight (kg)",
+      "weightPlaceholder": "e.g. 14",
+      "restPeriod": "Rest Period",
+      "restSecondsOption": "{seconds} sec",
+      "cancel": "Cancel",
+      "saveChanges": "Save changes"
+    },
+    "searchSheet": {
+      "title": "Add movement",
+      "closeAria": "Close search sheet",
+      "inputAria": "Search exercise library",
+      "placeholder": "Search by movement or target...",
+      "searching": "Searching...",
+      "empty": "No matching movements found.",
+      "addAria": "Add {name}",
+      "add": "Add"
+    },
+    "toasts": {
+      "selectedMovementFallback": "Selected Movement",
+      "removed": "Removed \"{name}\"",
+      "undo": "Undo",
+      "appliedReplace": "Applied AI workout ({count} movements)",
+      "appliedAppend": "Added {count} AI movements",
+      "selectAtLeastOne": "Please select at least 1 exercise before starting the workout session.",
+      "startFailed": "Failed to start session. Please try again."
+    }
+  },
+  "aiGenerator": {
+    "closeScrim": "Close AI Generator",
+    "dialogAria": "AI Coach Workout Generator",
+    "brand": "AI Coach",
+    "closeModal": "Close modal",
+    "emptyTitle": "What are we training today?",
+    "emptySubtitle": "Pick a template or ask me to build your workout.",
+    "generatingAria": "Generating workout plan",
+    "defaultPrompt": "Balanced full body workout",
+    "prescribedNote": "AI Coach Prescribed",
+    "generatedToast": "AI Coach built your {minutes}-min workout ({count} exercises)!",
+    "errorFallback": "Unable to generate workout recommendations right now. Please try again.",
+    "errorToast": "Could not generate workout. Tap Replay to try again.",
+    "replay": "Replay",
+    "replaceCount": "Replace ({count})",
+    "applyCount": "Apply ({count})",
+    "addCount": "Add ({count})",
+    "placeholder": "Ask AI Coach to build or adjust your workout...",
+    "durationOption": "{minutes} min",
+    "sendAria": "Send prompt",
+    "sendTitle": "Send (Enter)",
+    "equipment": {
+      "any": "Full Gym",
+      "dumbbells": "Dumbbells",
+      "bodyweight": "Bodyweight"
+    },
+    "presets": {
+      "push": {
+        "title": "Push Day",
+        "prompt": "Chest, front delts, and triceps hypertrophy focus"
+      },
+      "pull": {
+        "title": "Pull & Core",
+        "prompt": "Back, biceps, and core strength session"
+      },
+      "legs": {
+        "title": "Leg Day",
+        "prompt": "Lower body hypertrophy targeting quads, hamstrings, and calves"
+      },
+      "express": {
+        "title": "Full Body",
+        "prompt": "Full body compound movements for maximum efficiency"
+      }
+    },
+    "trace": {
+      "header": "Plan: build {minutes}m workout",
+      "progress": "{done} of {total} done",
+      "step1": "Analyze target muscles & equipment",
+      "step2": "Balance sets, reps & rest for {minutes} min",
+      "step3": "Select & order biomechanically safe exercises"
+    },
+    "preview": {
+      "strategy": "Coach Strategy",
+      "rpeBadge": "RPE ~{rpe}",
+      "durationBadge": "~{minutes} min",
+      "exercisesCount": "Exercises ({selected}/{total} selected)",
+      "deselectAll": "Deselect all",
+      "selectAll": "Select all",
+      "toggleExercise": "Toggle {name}",
+      "warmup": "Warm-up",
+      "cooldown": "Cool-down",
+      "sets": "Sets",
+      "setsAria": "{name} sets",
+      "duration": "Duration",
+      "durationAria": "{name} duration seconds",
+      "reps": "Reps",
+      "repsAria": "{name} reps",
+      "rest": "Rest",
+      "restAria": "{name} rest seconds",
+      "secondsUnit": "s"
+    }
+  },
+  "live": {
+    "wrappingUp": "Wrapping up…",
+    "countdownSkipTitle": "Tap anywhere to start immediately",
+    "header": {
+      "back": "Back",
+      "reportPain": "Report pain",
+      "exerciseGuide": "Exercise guide",
+      "voiceGuide": "Voice guide",
+      "fullscreen": "Fullscreen",
+      "volume": "Volume: {volume} kg"
+    },
+    "active": {
+      "targetSeconds": "{seconds} sec",
+      "targetReps": "{reps} reps",
+      "targetRepsWeighted": "{reps} reps · {weight} kg",
+      "ringTimeRemaining": "Time remaining in this set",
+      "ringRepsCompleted": "Reps completed in this set",
+      "completeSetAria": "Complete this set",
+      "addSecondsAria": "Add {seconds} seconds",
+      "done": "Done",
+      "openAiCamera": "Open AI camera",
+      "coachingInstructionsAria": "Coaching instructions"
+    },
+    "meta": {
+      "sideView": "Side view",
+      "frontView": "Front view",
+      "angle45View": "45° view",
+      "customView": "{angle} view",
+      "setSingular": "Set",
+      "setPlural": "Sets"
+    },
+    "rest": {
+      "next": "Next",
+      "prescriptionSeconds": "{seconds} Seconds",
+      "prescriptionReps": "{reps} Reps",
+      "addTenSecondsAria": "+10 Seconds",
+      "timeRemainingAria": "Rest time remaining",
+      "skipRestAria": "Skip Rest",
+      "skip": "Skip",
+      "autoStartNote": "Next exercise starts automatically at zero."
+    },
+    "camera": {
+      "uploadAria": "Upload video for tracking",
+      "uploadTitle": "Upload video file from your device for AI tracking & rep counting",
+      "changeVideo": "Change Video",
+      "uploadVideo": "Upload Video",
+      "trackingFromVideo": "Tracking from Video",
+      "removeVideoAria": "Remove custom video",
+      "removeVideoTitle": "Cancel video and return to webcam",
+      "waiting": "Waiting for camera…",
+      "denied": "Camera access denied.",
+      "noCamera": "No camera detected.",
+      "disableMirrorAria": "Disable camera mirror",
+      "enableMirrorAria": "Enable camera mirror",
+      "mirrorOnTitle": "Mirror enabled (click to disable)",
+      "mirrorOffTitle": "Mirror disabled (click to enable)",
+      "switchCameraAria": "Switch camera",
+      "switchCameraTitle": "Switch front / rear camera"
+    },
+    "stencil": {
+      "ariaLabel": "Pose alignment stencil",
+      "title": "Step into the cutout, or tap anywhere to start immediately",
+      "sideAngle": "Place phone to your side (Side view)",
+      "frontAngle": "Place phone in front of you (Front view)",
+      "defaultAngle": "Point camera toward your body"
+    },
+    "instructions": {
+      "dialogAria": "How to do {name}",
+      "eyebrow": "How to do it",
+      "muteAudio": "Mute audio (Playing)",
+      "readAloud": "Read instructions aloud",
+      "watchTutorialAria": "Watch tutorial video",
+      "watchDemoTitle": "Watch demo video",
+      "closeAria": "Close",
+      "startPosition": "{name} – start position",
+      "endPosition": "{name} – end position",
+      "aiTrackingAria": "AI form tracking",
+      "executionSteps": "Execution Steps",
+      "coachNote": "Coach note for today",
+      "breathing": "Breathing",
+      "formCues": "Form cues",
+      "commonMistakes": "Common mistakes",
+      "speechIntro": "Exercise {name}.",
+      "speechStep": "Step {number}: {text}",
+      "speechInstructions": "Instructions: {steps}",
+      "speechBreathing": "Breathing: {cue}",
+      "speechFormCues": "Form cues: {cues}"
+    },
+    "demoVideo": {
+      "dialogAria": "{name} demo",
+      "iframeTitle": "{name} Demo Video",
+      "closeAria": "Close video"
+    },
+    "setConfirm": {
+      "dialogAria": "Confirm completed set",
+      "eyebrow": "Companion · Set {current}/{total}",
+      "closeAria": "Close dialog",
+      "aiCounted": "AI counted: {count} reps",
+      "actualReps": "Actual Completed Reps",
+      "decreaseReps": "Decrease reps",
+      "increaseReps": "Increase reps",
+      "actualDuration": "Actual Duration (seconds)",
+      "decreaseSeconds": "Decrease seconds",
+      "increaseSeconds": "Increase seconds",
+      "weightKg": "Weight (kg)",
+      "decreaseWeight": "Decrease weight",
+      "increaseWeight": "Increase weight",
+      "perceivedExertion": "Perceived Exertion",
+      "presetLight": "Light (40%)",
+      "presetModerate": "Moderate (60%)",
+      "presetHigh": "High (80%)",
+      "presetMax": "Max (100%)",
+      "retrySet": "Retry Set",
+      "confirmSave": "Confirm & Save Set"
+    },
+    "fatigue": {
+      "light": "Light",
+      "moderate": "Moderate",
+      "high": "High",
+      "exhausted": "Exhausted"
+    },
+    "endDialog": {
+      "overloadAria": "Confirm this session",
+      "overloadTitle": "That was a much bigger session than usual",
+      "overloadBody": "Today is about {percent}% of your recent average. We can save it, and we will add a rest day for this muscle group afterwards.",
+      "overloadSave": "Save it and add a rest day",
+      "keepTraining": "Keep training",
+      "emptyAria": "Cancel this workout?",
+      "emptyTitle": "Nothing logged yet",
+      "emptyBody": "There is no set to save. Do you want to cancel this workout instead?",
+      "cancelWorkout": "Cancel the workout",
+      "backToSession": "Back to the session",
+      "reasonAria": "Stop the session",
+      "reasonTitle": "Let’s stop here",
+      "reasonBody": "What is going on? It changes what the coach does next — nothing more.",
+      "reasons": {
+        "pain": {
+          "label": "Pain or discomfort",
+          "blurb": "Something hurts — stop now."
+        },
+        "outOfTime": {
+          "label": "Out of time",
+          "blurb": "No time left today."
+        },
+        "uncomfortable": {
+          "label": "Doesn't feel right",
+          "blurb": "Not feeling it — that is fine."
+        }
+      },
+      "painNote": "Do not push through new or sharp pain. Today stays out of your completed load and the next plan review will avoid this area.",
+      "restNote": "Rest today and try again tomorrow. Some easy stretching is plenty.",
+      "endSession": "End the session",
+      "finishAria": "Finish this session?",
+      "finishTitle": "Finish here?",
+      "finishBodySingular": "1 set is logged. We’ll save the session and show you the summary.",
+      "finishBodyPlural": "{count} sets are logged. We’ll save the session and show you the summary.",
+      "finishAndSave": "Finish and save",
+      "stopWithoutSaving": "Stop without saving"
+    },
+    "painDialog": {
+      "title": "Stop the workout?",
+      "body": "Never push through new or sharp pain. We’ll end today here and keep it out of your completed load.",
+      "regionLegend": "Where does it hurt? (optional)",
+      "sideLegend": "Side",
+      "noteLabel": "What hurts? (optional)",
+      "notePlaceholder": "e.g. sharp pain in left knee",
+      "confirmStop": "Yes, stop now",
+      "keepTraining": "No, keep training"
+    },
+    "ruleVoice": {
+      "title": "Configure Rule & TTS Voice",
+      "closeAria": "Close modal",
+      "loadRuleTitle": "Load Rule File (Rule JSON)",
+      "uploadJson": "Upload .JSON",
+      "loadRuleDesc": "Upload a JSON rule file to redefine joint thresholds (`thresholdDeg`), pose check types, and cue alerts.",
+      "ttsSettingsTitle": "TTS Voice Settings (Text-To-Speech)",
+      "speechRate": "Speech Rate",
+      "pitch": "Pitch",
+      "testTts": "Test TTS Voice",
+      "testTtsSample": "FitAI pose verification and rep counting system is ready!",
+      "updatedTtsSample": "Updated with new pose evaluation rules!",
+      "loadedSuccess": "Rule and Voice configuration loaded successfully!",
+      "invalidJson": "Invalid JSON file. Please check the format!",
+      "activeRulesHeading": "Active Rules ({rules}) & Cues ({cues})",
+      "noCustomRules": "No custom rules configured. Using default AI model rules.",
+      "closeApply": "Close & Apply"
+    },
+    "toasts": {
+      "lowLightFallback": "Not enough light to track — switching to manual logging.",
+      "cameraStoppedFallback": "Camera tracking stopped — switching to manual logging.",
+      "cameraUnavailable": "Camera is unavailable — this set is logged by hand.",
+      "aiModelUnavailable": "AI pose model unavailable — camera preview active with manual logging.",
+      "offlineMode": "Offline Mode: You're offline. Sets are saved locally.",
+      "durationWarning": "This session has run long. Want to wrap it up?",
+      "sessionDurationPrefix": "Session Duration: {message}",
+      "setCompleted": "Set completed!",
+      "saveReportFailed": "Could not save session report. Please try again.",
+      "endSessionFailed": "Could not end the session. Please try again."
+    },
+    "speech": {
+      "setStart": "Start set {setNum} of {exerciseName}, target {target}",
+      "targetSeconds": "{seconds} seconds",
+      "targetReps": "{reps} reps",
+      "setEnd": "Completed set {setNum}! Take a rest.",
+      "exerciseFallback": "exercise"
+    }
+  },
+  "painStop": {
+    "title": "You made the right call.",
+    "body": "Stopping when something hurts is training well, not giving up. Today is set aside — it won’t count against your streak or your load.",
+    "care1": "Rest the area today. Ice it if it is swollen or sore to touch.",
+    "care2": "If the pain is sharp, spreading, or still there tomorrow, see a professional.",
+    "note": "Your next plan review will work around this. Nothing to do now.",
+    "backToHome": "Back to home"
+  },
+  "summary": {
+    "loading": "Loading session summary...",
+    "unavailableTitle": "Session Summary Unavailable",
+    "unavailableBody": "This session data could not be loaded.",
+    "returnHome": "Return Home",
+    "backToHome": "Back to home",
+    "niceWork": "Nice work",
+    "completeTitle": "Session complete.",
+    "stats": {
+      "time": "Time",
+      "timeValue": "{minutes} min",
+      "volume": "Volume",
+      "volumeValue": "{volume} kg",
+      "bodyweight": "Bodyweight",
+      "completedSets": "Completed Sets",
+      "setsValue": "{count} sets",
+      "fatigueLevel": "Fatigue Level",
+      "exertionIndex": "Physical Exertion Index"
+    },
+    "comparison": {
+      "level": "Right in line with your recent average.",
+      "up": "{percent}% more volume than your recent average.",
+      "down": "{percent}% less volume than your recent average."
+    },
+    "records": {
+      "singular": "New record",
+      "plural": "New records"
+    },
+    "actions": {
+      "shared": "Shared to Community",
+      "share": "Share to Community",
+      "done": "Done"
+    },
+    "toasts": {
+      "sharedWithReward": "Shared to Community · +{amount} FitCoins",
+      "shared": "Shared to Community"
+    },
+    "shareModal": {
+      "title": "Share to Community",
+      "subtitle": "Post your workout achievements to the Activity Feed",
+      "closeAria": "Close dialog",
+      "badge": "Workout Summary",
+      "sessionDuration": "{minutes}m session",
+      "sets": "Sets",
+      "volume": "Volume",
+      "duration": "Duration",
+      "durationShort": "{minutes}m",
+      "prSingular": "1 New PR: ",
+      "prPlural": "{count} PRs: ",
+      "captionLabel": "Caption (optional)",
+      "captionPlaceholder": "How did this workout feel? Add notes, thoughts, or celebrate milestones...",
+      "visibleNote": "Visible to members in the community",
+      "audience": "Audience:",
+      "public": "Public",
+      "followersOnly": "Followers only",
+      "failed": "Failed to share workout to community",
+      "rewardAvailable": "for your first share today",
+      "rewardClaimed": "Today's share reward is already claimed.",
+      "cancel": "Cancel",
+      "sharing": "Sharing...",
+      "sharePost": "Share Post"
+    }
+  }
+}

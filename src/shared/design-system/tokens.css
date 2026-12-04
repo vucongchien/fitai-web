@@ -71,6 +71,12 @@
   --shadow-float: 0 14px 38px rgb(16 18 20 / 9%);
 }
 
+:root:lang(vi) {
+  --font-display: var(--font-anybody-vi), "Arial Narrow", sans-serif;
+  --font-body: var(--font-inter), Arial, sans-serif;
+  --font-data: var(--font-jetbrains-mono), "SFMono-Regular", Consolas, monospace;
+}
+
 @theme inline {
   --color-canvas: var(--color-canvas);
   --color-surface: var(--color-surface);

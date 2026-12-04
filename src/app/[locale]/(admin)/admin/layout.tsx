@@ -8,6 +8,7 @@ import { AdminForbiddenView } from "@/features/admin/ui/admin-forbidden-view";
 import { AdminSidebar } from "@/features/admin/ui/admin-sidebar";
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isAdmin } from "@/shared/auth/session";
+import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 
 export const metadata: Metadata = {
   title: "FITAI Admin Dashboard",
@@ -80,6 +81,7 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
+            <LocaleToggle />
             <div className="px-3 py-1 rounded-full bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)] text-[var(--color-action)] text-xs font-bold">
               Admin Mode Active ({displayName || "Admin"})
             </div>

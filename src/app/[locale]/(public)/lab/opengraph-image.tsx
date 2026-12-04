@@ -1,3 +1,4 @@
+import { localeStaticParams } from "@/shared/i18n/config";
 import { createBrandedOgResponse, OG_IMAGE_SIZE } from "@/shared/seo/og-card";
 
 const alt = "FITAI Movement Lab — 12 Biomechanical Exercise Rule Specs";
@@ -14,4 +15,8 @@ function OpenGraphImage() {
   });
 }
 
-export { alt, contentType, OpenGraphImage as default, size };
+function generateStaticParams() {
+  return localeStaticParams();
+}
+
+export { alt, contentType, OpenGraphImage as default, generateStaticParams, size };
