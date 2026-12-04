@@ -7,7 +7,9 @@
       "bodyMap": "Body Map"
     },
     "signIn": "Sign in",
-    "startTraining": "Start training"
+    "startTraining": "Start training",
+    "greeting": "Hi, {name}",
+    "openApp": "Open FitAI"
   },
   "trialConsult": {
     "heading": "Ready for your 4-week plan?",
@@ -27,7 +29,9 @@
       }
     },
     "ctaStart": "Start 4-week trial",
-    "ctaPreview": "Preview Today"
+    "ctaPreview": "Preview Today",
+    "ctaGoToday": "Go to Today",
+    "ctaOpenRoadmap": "Open my roadmap"
   },
   "adaptiveRoadmap": {
     "kicker": "AI WORKOUT & NUTRITION",

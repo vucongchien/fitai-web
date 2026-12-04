@@ -1,4 +1,5 @@
 import { ArrowUpRight } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
@@ -13,6 +14,7 @@ export function PostCaption({
   className: string;
   onOpen?: () => void;
 }) {
+  const t = useTranslations("social.feed");
   const content = caption.trimEnd();
   const lastLine = content.lastIndexOf("\n") + 1;
   const invite = safeInternalRedirect(content.slice(lastLine));
@@ -31,7 +33,7 @@ export function PostCaption({
           href={invite}
           prefetch={false}
         >
-          Join Solo Challenge <ArrowUpRight aria-hidden="true" size={17} />
+          {t("joinSoloChallenge")} <ArrowUpRight aria-hidden="true" size={17} />
         </Link>
       ) : null}
     </>

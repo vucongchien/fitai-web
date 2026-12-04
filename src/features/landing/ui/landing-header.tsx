@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import type { LandingViewer } from "@/features/landing/model/landing-viewer";
@@ -9,21 +10,22 @@ import { buttonVariants } from "@/shared/ui/button";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 const HEADER_NAV_LINKS = [
-  { href: "#movement-lab", label: "Movement Lab" },
-  { href: "#adaptive-roadmap", label: "4-Week Route" },
-  { href: "#body-evidence", label: "Body Map" },
+  { href: "#movement-lab", key: "movementLab" },
+  { href: "#adaptive-roadmap", key: "roadmap" },
+  { href: "#body-evidence", key: "bodyMap" },
 ] as const;
 
-export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
+export async function LandingHeader({ viewer }: { viewer: LandingViewer }) {
+  const t = await getTranslations("landing.header");
   return (
     <header className="fl-header">
       <div className="fl-container fl-header__inner">
         <BrandMark href="/" />
 
-        <nav aria-label="Landing sections" className="fl-header__nav">
+        <nav aria-label={t("navAriaLabel")} className="fl-header__nav">
           {HEADER_NAV_LINKS.map((item) => (
             <a className="fl-header__link min-h-12" href={item.href} key={item.href}>
-              {item.label}
+              {t(`nav.${item.key}`)}
             </a>
           ))}
         </nav>
@@ -34,7 +36,7 @@ export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
             <>
               {viewer.name ? (
                 <span className="hidden text-sm text-[var(--color-text-muted)] sm:inline">
-                  Hi, {viewer.name}
+                  {t("greeting", { name: viewer.name })}
                 </span>
               ) : null}
               <Link
@@ -46,7 +48,7 @@ export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
                 transitionTypes={NAV_FORWARD}
               >
                 <span className="ui-button__label">
-                  <span>Open FitAI</span>
+                  <span>{t("openApp")}</span>
                   <ArrowRight aria-hidden="true" size={16} />
                 </span>
               </Link>
@@ -61,7 +63,7 @@ export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
                 href="/login"
                 transitionTypes={NAV_FORWARD}
               >
-                <span className="ui-button__label">Sign in</span>
+                <span className="ui-button__label">{t("signIn")}</span>
               </Link>
               <Link
                 className={cn(
@@ -72,7 +74,7 @@ export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
                 transitionTypes={NAV_FORWARD}
               >
                 <span className="ui-button__label">
-                  <span>Start training</span>
+                  <span>{t("startTraining")}</span>
                   <ArrowRight aria-hidden="true" size={16} />
                 </span>
               </Link>

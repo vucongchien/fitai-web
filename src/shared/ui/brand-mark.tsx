@@ -1,7 +1,10 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { cn } from "@/shared/lib/cn";
 import { FitAiMascotSvg } from "@/shared/ui/fitai-mascot-svg";
+
+const WORDMARK_PREFIX = "FIT";
 
 interface BrandMarkProps {
   className?: string;
@@ -9,11 +12,12 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ className, href = "/home" }: BrandMarkProps) {
+  const t = useTranslations("common.brand");
   return (
-    <Link aria-label="FITAI home" className={cn("brand-mark", className)} href={href}>
+    <Link aria-label={t("homeAria")} className={cn("brand-mark", className)} href={href}>
       <FitAiMascotSvg className="brand-mark__icon" decorative />
       <span className="brand-mark__wordmark">
-        <span>FIT</span>
+        <span>{WORDMARK_PREFIX}</span>
         <span className="brand-mark__ai">AI</span>
       </span>
     </Link>

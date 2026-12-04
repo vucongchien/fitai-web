@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { useRouter } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 
@@ -7,6 +7,8 @@ import type { CommentVM, FeedItemVM } from "@/features/social/model/social.types
 import * as socialActions from "@/features/social/server/social-actions";
 import { FeedCard } from "@/features/social/ui/feed-card";
 import { ThreadView } from "@/features/social/ui/thread-view";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
   useRouter: vi.fn(),
@@ -69,7 +71,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       ...mockPost,
       caption: "Who’s up for a workout?\n\n/challenge/invite/ABCDEFGH",
     };
-    render(
+    renderWithIntl(
       <>
         <FeedCard item={post} />
         <ThreadView post={post} initialComments={[]} />
@@ -85,7 +87,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     const pushMock = vi.fn();
     vi.mocked(useRouter).mockReturnValue({ push: pushMock } as any);
 
-    render(<FeedCard item={mockPost} currentUserId="author-1" />);
+    renderWithIntl(<FeedCard item={mockPost} currentUserId="author-1" />);
 
     const commentButton = screen.getByRole("button", { name: /comments/i });
     fireEvent.click(commentButton);
@@ -94,7 +96,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
   });
 
   it("renders post card and nested threaded replies with Author badge", () => {
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -121,7 +123,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
 
   it("renders user's own avatar in chat box and active focus border on capsule", () => {
     const customAvatar = "https://images.unsplash.com/photo-my-avatar";
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -140,7 +142,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
   });
 
   it("pre-fills @authorName in FB style when clicking reply on a comment", () => {
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -174,7 +176,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       },
     });
 
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={mockComments}
@@ -231,7 +233,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       },
     });
 
-    render(
+    renderWithIntl(
       <ThreadView
         post={mockPost}
         initialComments={nestedInitial}
@@ -263,7 +265,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     vi.mocked(useRouter).mockReturnValue({ push: pushMock } as any);
     invalidateCachedThread(mockPost.id);
 
-    render(<FeedCard item={mockPost} currentUserId="author-1" />);
+    renderWithIntl(<FeedCard item={mockPost} currentUserId="author-1" />);
 
     expect(screen.getByText("41")).toBeInTheDocument();
     expect(screen.getByText("8")).toBeInTheDocument();

@@ -7,6 +7,7 @@ import { getPublicProfile } from "@/features/social/server/get-public-profile";
 import { ProfileTabbedSkeleton } from "@/features/social/ui/profile-tabbed-skeleton";
 import { PublicProfileView } from "@/features/social/ui/public-profile-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { BackButton } from "@/shared/ui/back-button";
 import { PageTransition } from "@/shared/ui/page-transition";
 
@@ -49,22 +50,24 @@ const PROFILE_FALLBACK = <ProfileTabbedSkeleton />;
 
 export default function PublicProfilePage({ params }: { params: Promise<{ userId: string }> }) {
   return (
-    <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-0 sm:pt-4 pb-8">
-      <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300">
-        <header className="focused-header border-b border-neutral-200/80">
-          <BackButton
-            ariaLabel="Back to community"
-            className="focused-header__back"
-            fallbackHref="/community"
-          />
-          <span className="font-bold text-sm text-neutral-800">Athlete Profile</span>
-          <span className="focused-header__spacer" />
-        </header>
+    <I18nClientProvider namespaces={["social"]}>
+      <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-0 sm:pt-4 pb-8">
+        <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300">
+          <header className="focused-header border-b border-neutral-200/80">
+            <BackButton
+              ariaLabel="Back to community"
+              className="focused-header__back"
+              fallbackHref="/community"
+            />
+            <span className="font-bold text-sm text-neutral-800">Athlete Profile</span>
+            <span className="focused-header__spacer" />
+          </header>
 
-        <Suspense fallback={PROFILE_FALLBACK}>
-          <ProfileContent paramsPromise={params} />
-        </Suspense>
-      </div>
-    </PageTransition>
+          <Suspense fallback={PROFILE_FALLBACK}>
+            <ProfileContent paramsPromise={params} />
+          </Suspense>
+        </div>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

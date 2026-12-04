@@ -14,6 +14,7 @@ import { CommunitySoloSection } from "@/features/landing/ui/community-solo-secti
 import { LandingHeader } from "@/features/landing/ui/landing-header";
 import { MovementLabSection } from "@/features/landing/ui/movement-lab-section";
 import { TrialConsultSection } from "@/features/landing/ui/trial-consult-section";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { SITE_DESCRIPTION } from "@/shared/seo/site-config";
 import {
   buildFaqPageJsonLd,
@@ -43,25 +44,27 @@ const LANDING_FAQ_JSON_LD = { __html: serializeJsonLd(buildFaqPageJsonLd(LANDING
 
 export default function LandingPage() {
   return (
-    <div className="fl-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={WEBSITE_JSON_LD} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={SOFTWARE_APP_JSON_LD} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={LANDING_FAQ_JSON_LD} />
-      <Suspense fallback={<LandingHeader viewer={null} />}>
-        <ViewerLandingHeader />
-      </Suspense>
-      <main id="main-content">
-        <Suspense fallback={<TrialConsultSection viewer={null} />}>
-          <ViewerTrialConsultSection />
+    <I18nClientProvider namespaces={["landing", "social", "challenge"]}>
+      <div className="fl-page">
+        <script type="application/ld+json" dangerouslySetInnerHTML={WEBSITE_JSON_LD} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={SOFTWARE_APP_JSON_LD} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={LANDING_FAQ_JSON_LD} />
+        <Suspense fallback={<LandingHeader viewer={null} />}>
+          <ViewerLandingHeader />
         </Suspense>
-        <AdaptiveRoadmapSection />
-        <MovementLabSection />
-        <Suspense fallback={null}>
-          <CommunitySoloSection />
-        </Suspense>
-        <BodyEvidenceSection />
-      </main>
-      <LandingKnowledgeFooter />
-    </div>
+        <main id="main-content">
+          <Suspense fallback={<TrialConsultSection viewer={null} />}>
+            <ViewerTrialConsultSection />
+          </Suspense>
+          <AdaptiveRoadmapSection />
+          <MovementLabSection />
+          <Suspense fallback={null}>
+            <CommunitySoloSection />
+          </Suspense>
+          <BodyEvidenceSection />
+        </main>
+        <LandingKnowledgeFooter />
+      </div>
+    </I18nClientProvider>
   );
 }
