@@ -425,6 +425,7 @@ export async function completeWorkoutSession(
       }
     }
 
+    revalidatePath("/roadmap");
     return {
       sessionId: res.sessionId,
       totalSets: res.totalSets || localTotals.totalSets,

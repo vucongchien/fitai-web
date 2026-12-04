@@ -7,7 +7,7 @@ import { SocialService } from "@/shared/api/gen/contracts/supporting/social/v1/s
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
 
-export const metadata = { title: "Invite a friend | FITAI" };
+export const metadata = { title: "Play with a Friend | FITAI" };
 
 export const prefetch = "partial";
 

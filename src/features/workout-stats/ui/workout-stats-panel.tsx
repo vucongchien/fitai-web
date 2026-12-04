@@ -1,8 +1,9 @@
-import { Check, Dumbbell, Timer, Weight } from "lucide-react";
+import { Check, Timer, Weight } from "lucide-react";
 
 import { formatVolume } from "@/features/workout-stats/model/workout-stats.mapper";
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
+import { progressStage } from "@/shared/ui/charts/use-circular-progress";
 import { VolumeBarChart } from "@/shared/ui/charts/volume-bar-chart";
 
 interface WorkoutStatsPanelProps {
@@ -16,12 +17,13 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
   }
 
   const { adherence } = data;
+  const stage = progressStage(adherence.completed, adherence.scheduled);
 
   return (
     <MetricHero
       ariaLabel={`${adherence.scheduled} sessions planned this week, ${adherence.completed} completed`}
+      artworkSrc={`/images/progress-mascot/workout-${stage}.webp`}
       dateLabel={data.dateLabel}
-      Icon={Dumbbell}
       max={adherence.scheduled}
       stats={[
         { Icon: Check, label: "Completed", value: String(adherence.completed) },

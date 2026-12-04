@@ -10,9 +10,9 @@ export interface HeroStat {
 
 interface MetricHeroProps {
   ariaLabel: string;
+  artworkSrc: string;
   /** Context line above the value, e.g. "Thursday 6 August" or "3 – 9 August". */
   dateLabel: string;
-  Icon: LucideIcon;
   max: number;
   /** Sits under the value, e.g. "of 2,050 kcal target". */
   note?: string;
@@ -24,16 +24,10 @@ interface MetricHeroProps {
   unit?: string;
 }
 
-/**
- * Ring, date, headline value and a divided stat strip.
- *
- * The arc alone carries the ratio, so no percentage is printed — the figure below the ring
- * is the actual measurement.
- */
 export function MetricHero({
   ariaLabel,
+  artworkSrc,
   dateLabel,
-  Icon,
   max,
   note,
   stats,
@@ -44,7 +38,13 @@ export function MetricHero({
 }: MetricHeroProps) {
   return (
     <section className="metric-hero">
-      <CircularProgress ariaLabel={ariaLabel} Icon={Icon} max={max} tone={tone} value={value} />
+      <CircularProgress
+        ariaLabel={ariaLabel}
+        artworkSrc={artworkSrc}
+        max={max}
+        tone={tone}
+        value={value}
+      />
 
       <p className="metric-hero__date">{dateLabel}</p>
 
