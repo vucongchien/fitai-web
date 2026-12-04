@@ -41,7 +41,7 @@ Tách riêng download size, installed size, model/cache, RAM, latency, FPS và p
 ## Kiểm chứng cục bộ và CI
 
 1. Dùng checkout backend khớp revision trong [contracts.lock.json](../contracts.lock.json). Chạy `pnpm proto:check` để đối chiếu Protobuf.
-2. Stage thay đổi cần review rồi chạy `pnpm precommit`. Lệnh `pnpm check:mobile` dùng chung với [workflow kiểm tra Android](../.github/workflows/mobile.yml).
+2. Stage thay đổi cần review rồi chạy `pnpm precommit` và `pnpm check:mobile`. `pnpm precommit` không chạy kiểm tra mobile; `pnpm check:mobile` dùng chung với [workflow kiểm tra Android](../.github/workflows/mobile.yml).
 3. Dùng JDK 21 để build APK release preview. Chạy `scripts/check-android-artifact.py` để kiểm tra căn chỉnh 16 KB, sau đó cài APK vào emulator Android API 35 và mở app.
 4. Dùng variant e2e cùng CA cục bộ để chạy `scripts/run-mobile-native-check.py`. Fixture kiểm TLS/HTTP/2, gRPC native, UTF-8, bidi, hủy stream và khôi phục SecureStore/SQLite. Workflow Android có cách khởi động fixture.
 

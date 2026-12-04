@@ -10,9 +10,6 @@ const VITEST_OUTPUT_FILE = path.join(CWD, ".vitest-precommit-temp.json");
 const isAll = process.argv.includes("--all");
 let stepIndex = 0;
 let totalSteps = 0;
-const mobileScope = JSON.parse(
-  fs.readFileSync(new URL("./mobile-scope.json", import.meta.url), "utf8"),
-);
 
 function cleanAnsi(str) {
   return str ? str.replace(/\u001B\[[0-9;]*[a-zA-Z]/g, "") : "";
@@ -373,23 +370,6 @@ function runTypecheck(changedFiles) {
   printPass("type-check", Date.now() - start);
 }
 
-function runMobileChecks() {
-  printHeader("Running mobile checks");
-  const start = Date.now();
-  const result = spawnSync(process.execPath, ["scripts/check-mobile.mjs"], {
-    shell: false,
-    cwd: CWD,
-    encoding: "utf8",
-  });
-  if (result.status !== 0) {
-    printFailAndExit(
-      "mobile",
-      cleanAnsi((result.stdout || "") + (result.stderr || "") + (result.error ?? "")),
-    );
-  }
-  printPass("mobile", Date.now() - start);
-}
-
 // 4. BUILD STEP (Runs only when production app files or build configs change)
 function runBuild(changedFiles) {
   printHeader("Running Production Build (next build)");
@@ -462,18 +442,12 @@ function main() {
     process.exit(0);
   }
 
-  const affectsMobile =
-    isAll ||
-    changedFiles.some((file) =>
-      mobileScope.check.some((pattern) => path.posix.matchesGlob(file, pattern)),
-    );
   const checks = [
     runSkillsAudit,
     runCommentsAudit,
     () => runLint(changedFiles),
     () => runTest(changedFiles),
     () => runTypecheck(changedFiles),
-    ...(affectsMobile ? [runMobileChecks] : []),
     () => runBuild(changedFiles),
   ];
   totalSteps = checks.length;
