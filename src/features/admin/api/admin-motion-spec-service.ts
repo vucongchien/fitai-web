@@ -12,7 +12,10 @@ import type {
   DialogueEngineConfig,
   PresignedUploadUrlResponse,
 } from "@/features/admin/domain/admin-motion-spec-types";
-import { MotionAssetType as MotionAssetTypeEnum } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import {
+  type GetMotionSpecificationResponse,
+  MotionAssetType as MotionAssetTypeEnum,
+} from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import {
   AdminWorkoutExecutionService,
   WorkoutExecutionService,
@@ -31,14 +34,12 @@ export interface MotionSpecStats {
 export interface FetchPaginatedMotionSpecsParams {
   page?: number;
   pageSize?: number;
-  configuredOnly?: boolean;
 }
 
 export interface SearchMotionSpecsParams {
   keyword: string;
   page?: number;
   pageSize?: number;
-  configuredOnly?: boolean;
 }
 
 export interface PaginatedMotionSpecsResponse {
@@ -206,10 +207,36 @@ async function loadJsonAsset<T>(assetUrl: string): Promise<T | undefined> {
   return (await resp.json()) as T;
 }
 
+// Maps a List/Search item; both RPCs return only configured specs (pose rules or voice), paginated by the backend.
+function toAdminMotionSpecification(
+  item: GetMotionSpecificationResponse,
+): AdminMotionSpecification {
+  const hasRules = Boolean(item.localRulesUrl && item.localRulesUrl.trim().length > 0);
+  const hasVoice = Boolean(item.dialogueEngineUrl && item.dialogueEngineUrl.trim().length > 0);
+  const poseUrl = item.onnxPoseUrl || "";
+  const reidUrl = item.onnxReidUrl || "";
+  const hasOnnx = Boolean(poseUrl.trim().length > 0);
+
+  return {
+    exerciseId: item.exerciseId || "",
+    exerciseName: item.exerciseName || "",
+    onnxPoseUrl: poseUrl,
+    onnxReidUrl: reidUrl,
+    localRulesUrl: hasRules
+      ? resolveRulesAssetUrl(item.localRulesUrl, item.exerciseId, item.exerciseName)
+      : "",
+    dialogueEngineUrl: hasVoice
+      ? resolveDialogueAssetUrl(item.dialogueEngineUrl, item.exerciseId, item.exerciseName)
+      : "",
+    recommendedCameraAngle: item.recommendedCameraAngle || "",
+    isReady: hasRules && hasVoice && hasOnnx,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export async function fetchMotionSpecifications({
   page = 1,
   pageSize = 20,
-  configuredOnly = false,
 }: FetchPaginatedMotionSpecsParams = {}): Promise<PaginatedMotionSpecsResponse> {
   if (!process.env.FITAI_RPC_URL) {
     return {
@@ -224,47 +251,11 @@ export async function fetchMotionSpecifications({
     const { accessToken } = await getAuthenticatedSession();
     const client = createClient(AdminWorkoutExecutionService, createServerTransport(accessToken));
 
-    // Backend orders configured specs first (limit capped at 100), so fetching 100
-    // captures all configured specs in one RPC while normal pagination uses pageToken.
-    const requestSize = configuredOnly ? 100 : pageSize;
-    const res = await client.listMotionSpecifications({
-      pageSize: requestSize,
-      pageToken: configuredOnly ? "1" : String(page),
-    });
-
-    const mapped: AdminMotionSpecification[] = (res.motionSpecifications || []).map((item) => {
-      const hasRules = Boolean(item.localRulesUrl && item.localRulesUrl.trim().length > 0);
-      const hasVoice = Boolean(item.dialogueEngineUrl && item.dialogueEngineUrl.trim().length > 0);
-      const poseUrl = item.onnxPoseUrl || "";
-      const reidUrl = item.onnxReidUrl || "";
-      const hasOnnx = Boolean(poseUrl.trim().length > 0);
-
-      return {
-        exerciseId: item.exerciseId || "",
-        exerciseName: item.exerciseName || "",
-        onnxPoseUrl: poseUrl,
-        onnxReidUrl: reidUrl,
-        localRulesUrl: hasRules
-          ? resolveRulesAssetUrl(item.localRulesUrl, item.exerciseId, item.exerciseName)
-          : "",
-        dialogueEngineUrl: hasVoice
-          ? resolveDialogueAssetUrl(item.dialogueEngineUrl, item.exerciseId, item.exerciseName)
-          : "",
-        recommendedCameraAngle: item.recommendedCameraAngle || "",
-        isReady: hasRules && hasVoice && hasOnnx,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-
-    const filtered = configuredOnly
-      ? mapped.filter((item) => Boolean(item.localRulesUrl || item.dialogueEngineUrl))
-      : mapped;
-    const start = Math.max(0, (page - 1) * pageSize);
-    const items = configuredOnly ? filtered.slice(start, start + pageSize) : filtered;
+    const res = await client.listMotionSpecifications({ pageSize, pageToken: String(page) });
 
     return {
-      items,
-      totalCount: configuredOnly ? filtered.length : res.totalCount || filtered.length,
+      items: res.motionSpecifications.map(toAdminMotionSpecification),
+      totalCount: res.totalCount,
       page,
       pageSize,
     };
@@ -283,7 +274,6 @@ export async function searchMotionSpecifications({
   keyword,
   page = 1,
   pageSize = 20,
-  configuredOnly = false,
 }: SearchMotionSpecsParams): Promise<PaginatedMotionSpecsResponse> {
   if (!process.env.FITAI_RPC_URL) {
     return {
@@ -298,46 +288,15 @@ export async function searchMotionSpecifications({
     const { accessToken } = await getAuthenticatedSession();
     const client = createClient(AdminWorkoutExecutionService, createServerTransport(accessToken));
 
-    const requestSize = configuredOnly ? 100 : pageSize;
     const res = await client.searchMotionSpecifications({
       keyword,
-      pageSize: requestSize,
-      pageToken: configuredOnly ? "1" : String(page),
+      pageSize,
+      pageToken: String(page),
     });
-
-    const mapped: AdminMotionSpecification[] = (res.motionSpecifications || []).map((item) => {
-      const hasRules = Boolean(item.localRulesUrl && item.localRulesUrl.trim().length > 0);
-      const hasVoice = Boolean(item.dialogueEngineUrl && item.dialogueEngineUrl.trim().length > 0);
-      const poseUrl = item.onnxPoseUrl || "";
-      const reidUrl = item.onnxReidUrl || "";
-      const hasOnnx = Boolean(poseUrl.trim().length > 0);
-
-      return {
-        exerciseId: item.exerciseId || "",
-        exerciseName: item.exerciseName || "",
-        onnxPoseUrl: poseUrl,
-        onnxReidUrl: reidUrl,
-        localRulesUrl: hasRules
-          ? resolveRulesAssetUrl(item.localRulesUrl, item.exerciseId, item.exerciseName)
-          : "",
-        dialogueEngineUrl: hasVoice
-          ? resolveDialogueAssetUrl(item.dialogueEngineUrl, item.exerciseId, item.exerciseName)
-          : "",
-        recommendedCameraAngle: item.recommendedCameraAngle || "",
-        isReady: hasRules && hasVoice && hasOnnx,
-        updatedAt: new Date().toISOString(),
-      };
-    });
-
-    const filtered = configuredOnly
-      ? mapped.filter((item) => Boolean(item.localRulesUrl || item.dialogueEngineUrl))
-      : mapped;
-    const start = Math.max(0, (page - 1) * pageSize);
-    const items = configuredOnly ? filtered.slice(start, start + pageSize) : filtered;
 
     return {
-      items,
-      totalCount: configuredOnly ? filtered.length : res.totalCount || filtered.length,
+      items: res.motionSpecifications.map(toAdminMotionSpecification),
+      totalCount: res.totalCount,
       page,
       pageSize,
     };
