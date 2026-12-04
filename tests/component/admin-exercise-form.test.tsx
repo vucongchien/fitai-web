@@ -109,7 +109,8 @@ describe("AdminExerciseForm (saved exercise)", () => {
 describe("admin exercise list", () => {
   it("opens the new-exercise form instead of creating a draft", async () => {
     mocks.fetchAdminExercises.mockResolvedValue({ items: [], nextCursor: null, totalCount: 0 });
-    const { default: AdminExercisesPage } = await import("@/app/[locale]/(admin)/admin/exercises/page");
+    const { default: AdminExercisesPage } =
+      await import("@/app/[locale]/(admin)/admin/exercises/page");
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => (
       <QueryClientProvider client={client}>{children}</QueryClientProvider>
