@@ -1,10 +1,11 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { useOtpCountdown } from "@/features/auth/model/use-otp-countdown";
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface OtpInputGroupProps {
   length?: number;
@@ -23,6 +24,7 @@ export function OtpInputGroup({
   onResend,
   errorMessage,
 }: OtpInputGroupProps) {
+  const feedbackId = useId();
   const [digits, setDigits] = useState<string[]>(() => Array(length).fill(""));
   const inputsRef = useRef<(HTMLInputElement | null)[]>([]);
   const { remainingSeconds, canResend, restart } = useOtpCountdown(expiresInSeconds);
@@ -89,6 +91,7 @@ export function OtpInputGroup({
 
   return (
     <div className="otp-container">
+      <FormFeedback id={feedbackId} messages={[errorMessage]} />
       <div className="otp-boxes" onPaste={handlePaste}>
         {Array.from({ length }).map((_, index) => (
           <input
@@ -98,7 +101,8 @@ export function OtpInputGroup({
             }}
             aria-label={`OTP digit ${index + 1}`}
             autoComplete="one-time-code"
-            className={`otp-box ${errorMessage ? "otp-box--error" : ""}`}
+            className="otp-box"
+            {...invalidField(errorMessage, feedbackId)}
             disabled={disabled}
             inputMode="numeric"
             maxLength={1}
@@ -110,8 +114,6 @@ export function OtpInputGroup({
           />
         ))}
       </div>
-
-      {errorMessage ? <p className="otp-error-msg">{errorMessage}</p> : null}
 
       <div className="otp-footer">
         {canResend ? (

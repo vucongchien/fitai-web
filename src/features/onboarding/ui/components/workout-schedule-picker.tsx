@@ -15,7 +15,8 @@ import type { WeekAvailability } from "./scheduler/types";
 interface WorkoutSchedulePickerProps {
   value: Partial<Record<DayOfWeekKey, string[]>> | string[] | Record<string, string[]> | undefined;
   onChange: (updated: PreferredWorkoutTimesMap) => void;
-  error?: string;
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
   disabled?: boolean;
   className?: string;
   showTitle?: boolean;
@@ -25,7 +26,8 @@ interface WorkoutSchedulePickerProps {
 export function WorkoutSchedulePicker({
   value,
   onChange,
-  error,
+  "aria-invalid": invalid,
+  "aria-describedby": describedBy,
   disabled = false,
   className = "",
 }: WorkoutSchedulePickerProps) {
@@ -57,7 +59,14 @@ export function WorkoutSchedulePicker({
   };
 
   return (
-    <div className={`space-y-3 font-body ${className}`} data-testid="workout-schedule-picker">
+    <div
+      role="group"
+      aria-label="Workout schedule"
+      aria-invalid={invalid}
+      aria-describedby={describedBy}
+      className={`space-y-3 font-body validation-group ${className}`}
+      data-testid="workout-schedule-picker"
+    >
       {/* Row-by-Row Availability Scheduler */}
       <AvailabilityScheduler value={weekState} onChange={handleSchedulerChange} step={30} />
 
@@ -100,13 +109,6 @@ export function WorkoutSchedulePicker({
       {limitHit && (
         <p className="text-xs font-medium text-amber-700" role="status">
           You can pick at most {MAX_WEEKLY_SLOTS} slots a week. Remove one to add another.
-        </p>
-      )}
-
-      {/* Error Message */}
-      {error && (
-        <p className="text-xs font-medium text-[var(--color-effort)] mt-1" role="alert">
-          {error}
         </p>
       )}
     </div>

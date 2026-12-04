@@ -31,16 +31,16 @@ const CHIP_OFF =
 interface InjuryFieldsProps {
   value: InjuryDraft;
   onChange: (next: InjuryDraft) => void;
-  regionError?: string;
+  regionFeedback?: { "aria-invalid"?: boolean; "aria-describedby"?: string };
 }
 
 /** Region, optional muscle, side and severity picker for onboarding and profile. */
-export function InjuryFields({ value, onChange, regionError }: InjuryFieldsProps) {
+export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsProps) {
   const muscleId = useId();
 
   return (
     <div className="space-y-3 text-left">
-      <fieldset>
+      <fieldset className="validation-group" {...regionFeedback}>
         <legend className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1.5">
           Painful area *
         </legend>
@@ -60,11 +60,6 @@ export function InjuryFields({ value, onChange, regionError }: InjuryFieldsProps
             );
           })}
         </div>
-        {regionError ? (
-          <p className="mt-1.5 text-xs font-semibold text-[var(--color-danger)]" role="alert">
-            {regionError}
-          </p>
-        ) : null}
       </fieldset>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

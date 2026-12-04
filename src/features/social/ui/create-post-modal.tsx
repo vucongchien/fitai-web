@@ -2,10 +2,11 @@
 
 import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
 import Image from "next/image";
-import { type ChangeEvent, useRef, useState, useTransition } from "react";
+import { type ChangeEvent, useId, useRef, useState, useTransition } from "react";
 
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 import type { FeedItemVM } from "../model/social.types";
 import { createImageUploadAction, createPostAction } from "../server/social-actions";
@@ -27,6 +28,8 @@ export function CreatePostModal({
   userAvatarUrl = "",
   userName = "You",
 }: CreatePostModalProps) {
+  const feedbackId = useId();
+  const [invalid, setInvalid] = useState<"caption" | "url" | null>(null);
   const [caption, setCaption] = useState("");
   const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
@@ -47,6 +50,7 @@ export function CreatePostModal({
     e.target.value = "";
     if (files.length === 0) return;
     setErrorMsg(null);
+    setInvalid(null);
     if (files.length > roomLeft) {
       setErrorMsg(`A post can have up to ${MAX_POST_IMAGES} images.`);
     }
@@ -76,7 +80,10 @@ export function CreatePostModal({
       setMediaUrls((prev) => [...prev, mediaUrlInput.trim()]);
       setMediaUrlInput("");
       setShowMediaInput(false);
+      setErrorMsg(null);
+      setInvalid(null);
     } catch {
+      setInvalid("url");
       setErrorMsg("Please enter a valid image URL");
     }
   };
@@ -87,11 +94,13 @@ export function CreatePostModal({
 
   const handleCreatePost = () => {
     if (!caption.trim() && mediaUrls.length === 0) {
+      setInvalid("caption");
       setErrorMsg("Please write something or attach an image.");
       return;
     }
 
     setErrorMsg(null);
+    setInvalid(null);
     startTransition(async () => {
       const res = await createPostAction({
         caption: caption.trim(),
@@ -182,15 +191,21 @@ export function CreatePostModal({
           </div>
         </div>
 
+        <FormFeedback id={feedbackId} messages={[errorMsg]} />
+
         {/* Post Text Input */}
         <div className="mt-3.5">
           <textarea
             autoFocus
             rows={4}
             value={caption}
+            {...invalidField(invalid === "caption", feedbackId)}
             onChange={(e) => {
               setCaption(e.target.value);
-              if (errorMsg) setErrorMsg(null);
+              if (invalid === "caption") {
+                setInvalid(null);
+                setErrorMsg(null);
+              }
             }}
             placeholder="Share your training journey, questions, or achievements..."
             maxLength={1000}
@@ -242,7 +257,14 @@ export function CreatePostModal({
               type="url"
               placeholder="Paste image URL (https://...)"
               value={mediaUrlInput}
-              onChange={(e) => setMediaUrlInput(e.target.value)}
+              {...invalidField(invalid === "url", feedbackId)}
+              onChange={(e) => {
+                setMediaUrlInput(e.target.value);
+                if (invalid === "url") {
+                  setInvalid(null);
+                  setErrorMsg(null);
+                }
+              }}
               className="flex-1 rounded-xl border border-neutral-300 px-3 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-hidden"
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -254,12 +276,6 @@ export function CreatePostModal({
             <Button size="medium" variant="secondary" onClick={handleAddMedia}>
               Add
             </Button>
-          </div>
-        )}
-
-        {errorMsg && (
-          <div className="mt-3 rounded-lg bg-red-50 p-2.5 text-xs text-red-600 border border-red-200">
-            {errorMsg}
           </div>
         )}
 

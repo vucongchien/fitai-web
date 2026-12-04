@@ -3,13 +3,14 @@
 import { Camera, Loader2, Upload, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, type FormEvent, useCallback, useState } from "react";
+import { useId, type ChangeEvent, type FormEvent, useCallback, useState } from "react";
 
 import {
   createProfileImageUploadServerAction,
   logBodyMetricsServerAction,
 } from "@/features/profile/server/profile-actions";
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { useToast } from "@/shared/ui/toast/toast-context";
 
 import { isSafePhotoUrl } from "../model/progress-aggregator";
@@ -40,6 +41,8 @@ function LogMetricsModalContent({
   const router = useRouter();
   const { showToast } = useToast();
 
+  const feedbackId = useId();
+  const [invalid, setInvalid] = useState<"weight" | "bodyFat" | "height" | "photo" | null>(null);
   const [weightInput, setWeightInput] = useState(
     defaultWeightKg >= 20 ? String(defaultWeightKg) : "",
   );
@@ -91,13 +94,20 @@ function LogMetricsModalContent({
   const trimmedPhoto = photoUrlInput.trim();
   const hasValidPhotoPreview = trimmedPhoto.length > 0 && isSafePhotoUrl(trimmedPhoto);
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setErrorMsg(null);
+    setInvalid(null);
+
+    function report(field: NonNullable<typeof invalid>, message: string) {
+      setInvalid(field);
+      setErrorMsg(message);
+      e.currentTarget.querySelector<HTMLInputElement>(`[name="${field}"]`)?.focus();
+    }
 
     const weightKg = Number(weightInput);
     if (!Number.isFinite(weightKg) || weightKg < 20 || weightKg > 350) {
-      setErrorMsg("Please enter a valid weight between 20 and 350 kg.");
+      report("weight", "Please enter a valid weight between 20 and 350 kg.");
       return;
     }
 
@@ -106,7 +116,7 @@ function LogMetricsModalContent({
       bodyFatInput.trim() !== "" &&
       (!Number.isFinite(bodyFatPercent) || bodyFatPercent < 3 || bodyFatPercent > 65)
     ) {
-      setErrorMsg("Body fat % should be between 3% and 65% (or leave blank).");
+      report("bodyFat", "Body fat % should be between 3% and 65% (or leave blank).");
       return;
     }
 
@@ -115,12 +125,12 @@ function LogMetricsModalContent({
       heightInput.trim() !== "" &&
       (!Number.isFinite(heightCm) || heightCm < 100 || heightCm > 250)
     ) {
-      setErrorMsg("Height should be between 100 and 250 cm.");
+      report("height", "Height should be between 100 and 250 cm.");
       return;
     }
 
     if (trimmedPhoto && !isSafePhotoUrl(trimmedPhoto)) {
-      setErrorMsg("Photo URL must start with https:// or http://.");
+      report("photo", "Photo URL must start with https:// or http://.");
       return;
     }
 
@@ -135,7 +145,6 @@ function LogMetricsModalContent({
 
       if (!res.success) {
         setErrorMsg(res.message || "Could not save check-in. Please try again.");
-        showToast({ message: res.message || "Failed to save check-in", type: "error" });
         return;
       }
 
@@ -145,7 +154,6 @@ function LogMetricsModalContent({
       router.refresh();
     } catch {
       setErrorMsg("Unexpected error while saving check-in.");
-      showToast({ message: "Unexpected error while saving check-in.", type: "error" });
     } finally {
       setIsSubmitting(false);
     }
@@ -185,6 +193,7 @@ function LogMetricsModalContent({
         </div>
 
         <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
+          <FormFeedback id={feedbackId} messages={[errorMsg]} />
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
               <span className="text-xs font-semibold text-neutral-700">Weight (kg) *</span>
@@ -195,7 +204,15 @@ function LogMetricsModalContent({
                 max="350"
                 required
                 value={weightInput}
-                onChange={(e) => setWeightInput(e.target.value)}
+                name="weight"
+                {...invalidField(invalid === "weight", feedbackId)}
+                onChange={(e) => {
+                  setWeightInput(e.target.value);
+                  if (invalid === "weight") {
+                    setInvalid(null);
+                    setErrorMsg(null);
+                  }
+                }}
                 placeholder="e.g. 72.5"
                 className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
@@ -211,7 +228,15 @@ function LogMetricsModalContent({
                 min="3"
                 max="65"
                 value={bodyFatInput}
-                onChange={(e) => setBodyFatInput(e.target.value)}
+                name="bodyFat"
+                {...invalidField(invalid === "bodyFat", feedbackId)}
+                onChange={(e) => {
+                  setBodyFatInput(e.target.value);
+                  if (invalid === "bodyFat") {
+                    setInvalid(null);
+                    setErrorMsg(null);
+                  }
+                }}
                 placeholder="Skip if unknown"
                 className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
@@ -226,7 +251,15 @@ function LogMetricsModalContent({
               min="100"
               max="250"
               value={heightInput}
-              onChange={(e) => setHeightInput(e.target.value)}
+              name="height"
+              {...invalidField(invalid === "height", feedbackId)}
+              onChange={(e) => {
+                setHeightInput(e.target.value);
+                if (invalid === "height") {
+                  setInvalid(null);
+                  setErrorMsg(null);
+                }
+              }}
               placeholder="e.g. 175"
               className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
             />
@@ -264,7 +297,15 @@ function LogMetricsModalContent({
                 aria-label="Progress photo URL"
                 type="url"
                 value={photoUrlInput}
-                onChange={(e) => setPhotoUrlInput(e.target.value)}
+                name="photo"
+                {...invalidField(invalid === "photo", feedbackId)}
+                onChange={(e) => {
+                  setPhotoUrlInput(e.target.value);
+                  if (invalid === "photo") {
+                    setInvalid(null);
+                    setErrorMsg(null);
+                  }
+                }}
                 placeholder="or paste https://..."
                 className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
@@ -282,15 +323,6 @@ function LogMetricsModalContent({
                 className="object-cover"
               />
             </div>
-          )}
-
-          {errorMsg && (
-            <p
-              role="alert"
-              className="rounded-xl bg-[var(--color-danger-soft)] px-3 py-2 text-xs font-medium text-[var(--color-danger)]"
-            >
-              {errorMsg}
-            </p>
           )}
 
           <div className="flex items-center gap-2.5 pt-2">

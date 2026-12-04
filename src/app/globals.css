@@ -1740,16 +1740,6 @@ a.week-route__row:hover {
   color: var(--color-text-secondary);
 }
 
-.auth-field-hint {
-  font-size: var(--text-xs);
-  margin: 0.25rem 0 0;
-  color: var(--color-text-muted);
-}
-
-.auth-field-hint--error {
-  color: var(--color-danger);
-}
-
 /* Modern Auth (Mobbin-style) Extensions */
 .auth-social-stack {
   display: flex;
@@ -1885,21 +1875,12 @@ a.week-route__row:hover {
   padding-right: 2.5rem;
 }
 
-.auth-input:hover:not(:focus):not(.auth-input--invalid) {
+.auth-input:hover:not(:focus):not([aria-invalid="true"]) {
   border-color: var(--color-border-strong, #9ca2a8);
 }
 
 .auth-input:focus {
   border-color: var(--color-action, #4b57f2);
-  outline: none;
-}
-
-.auth-input.auth-input--invalid {
-  border-color: var(--color-danger, #c92f42);
-}
-
-.auth-input.auth-input--invalid:focus {
-  border-color: var(--color-danger, #c92f42);
   outline: none;
 }
 
@@ -2240,7 +2221,7 @@ a.week-route__row:hover {
     background-color var(--duration-fast, 0.15s) ease;
 }
 
-.otp-box:hover:not(:focus):not(.otp-box--error) {
+.otp-box:hover:not(:focus):not([aria-invalid="true"]) {
   border-color: var(--color-border-strong, #9ca2a8);
 }
 
@@ -2248,23 +2229,6 @@ a.week-route__row:hover {
   border-color: var(--color-action, #4b57f2);
   background: var(--color-surface, #ffffff);
   outline: none;
-}
-
-.otp-box--error {
-  border-color: var(--color-danger);
-  background: var(--color-surface, #ffffff);
-}
-
-.otp-box--error:focus {
-  border-color: var(--color-danger);
-  outline: none;
-}
-
-.otp-error-msg {
-  color: var(--color-danger);
-  font-size: var(--text-xs);
-  margin: 0;
-  text-align: center;
 }
 
 .otp-footer {
@@ -2739,12 +2703,6 @@ a.week-route__row:hover {
   font-size: 0.78rem;
 }
 
-.form-field small,
-.onboarding-error {
-  color: var(--color-danger);
-  font-size: 0.78rem;
-}
-
 .day-picker {
   margin-bottom: 1.5rem;
   grid-template-columns: repeat(4, 1fr);
@@ -2794,13 +2752,6 @@ a.week-route__row:hover {
   font-size: 0.86rem;
   font-weight: 650;
   text-transform: capitalize;
-}
-
-.onboarding-error {
-  margin: 1rem 0 0;
-  padding: 0.75rem 0.9rem;
-  background: var(--color-danger-soft);
-  border-radius: var(--radius-input);
 }
 
 .onboarding-actions {
@@ -7598,25 +7549,10 @@ fieldset.pain-dialog__field {
   stroke: var(--color-recovery);
 }
 
-.progress-ring__icon {
-  display: grid;
+.progress-ring__artwork {
   position: absolute;
-  width: 4.9rem;
-  height: 4.9rem;
-  color: var(--color-action);
-  background: var(--color-action-soft);
-  border-radius: var(--radius-round);
-  place-items: center;
-}
-
-.progress-ring--effort .progress-ring__icon {
-  color: var(--color-effort);
-  background: var(--color-effort-soft);
-}
-
-.progress-ring--recovery .progress-ring__icon {
-  color: var(--color-recovery-strong);
-  background: var(--color-recovery-soft);
+  inline-size: 72%;
+  block-size: auto;
 }
 
 /* == Metric hero =========================================================== */
@@ -8542,33 +8478,6 @@ details[open] > .meal-recipe__summary::after {
 
 .log-form__field input::placeholder {
   color: var(--color-text-muted);
-}
-
-.log-form__field input.log-form__input--error {
-  border-color: #ef4444;
-  background-color: rgba(239, 68, 68, 0.05);
-}
-
-.log-form__field input.log-form__input--error:focus-visible {
-  outline-color: #ef4444;
-  border-color: #ef4444;
-}
-
-.log-form__field-error {
-  margin: 0;
-  color: #ef4444;
-  font-size: 0.78rem;
-  font-weight: 500;
-}
-
-.log-form__error {
-  margin: 0;
-  padding: 0.7rem 0.85rem;
-  color: var(--color-danger);
-  background: var(--color-danger-soft);
-  border-radius: var(--radius-input);
-  font-size: 0.86rem;
-  line-height: 1.4;
 }
 
 .log-open {
@@ -9501,15 +9410,6 @@ details[open] > .meal-recipe__summary::after {
   opacity: 0.6;
 }
 
-.sponsored-panel__error {
-  margin: 0;
-  padding: 0.6rem 0.85rem;
-  font-size: 0.85rem;
-  color: var(--color-danger);
-  background: color-mix(in srgb, var(--color-danger) 10%, transparent);
-  border-radius: var(--radius-input, 0.5rem);
-}
-
 .sponsored-panel__editor {
   display: grid;
   gap: 1.5rem;
@@ -9548,11 +9448,6 @@ details[open] > .meal-recipe__summary::after {
 .sponsored-panel__field small {
   font-weight: 400;
   color: var(--color-text-muted);
-}
-
-.sponsored-panel__field small.sponsored-panel__field-error {
-  font-weight: 600;
-  color: var(--color-danger);
 }
 
 .sponsored-panel__field input[aria-invalid="true"],
@@ -9640,4 +9535,36 @@ details[open] > .meal-recipe__summary::after {
 .sponsored-panel__status--off {
   color: var(--color-text-muted);
   background: var(--color-surface-subtle);
+}
+
+:is(input, select, textarea)[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  outline: 1px solid var(--color-danger);
+  outline-offset: -1px;
+}
+
+:is(input, select, textarea)[aria-invalid="true"]:focus-visible {
+  border-color: var(--color-danger);
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.validation-group[aria-invalid="true"] {
+  border-radius: var(--radius-input);
+  outline: 1px solid var(--color-danger);
+  outline-offset: 4px;
+}
+
+.input-with-unit:has(> input[aria-invalid="true"]) {
+  border-color: var(--color-danger);
+}
+
+.input-with-unit:has(> input:focus-visible[aria-invalid="true"]) {
+  outline: 2px solid var(--color-danger);
+  outline-offset: 2px;
+}
+
+.input-with-unit > input[aria-invalid="true"],
+.input-with-unit > input[aria-invalid="true"]:focus-visible {
+  outline: none;
 }

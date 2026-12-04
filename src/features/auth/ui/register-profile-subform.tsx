@@ -2,9 +2,10 @@
 
 import { Eye, EyeOff } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 const AvatarCreator = dynamic(
   () => import("@/features/auth/ui/avatar-creator").then((mod) => mod.AvatarCreator),
@@ -22,6 +23,7 @@ const AvatarCreator = dynamic(
 
 interface RegisterProfileSubformProps {
   isPending: boolean;
+  errorMessage: string | null;
   onSubmit: (
     e: React.FormEvent,
     data: {
@@ -32,13 +34,28 @@ interface RegisterProfileSubformProps {
   ) => void;
 }
 
-export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileSubformProps) {
+export function RegisterProfileSubform({
+  isPending,
+  errorMessage,
+  onSubmit,
+}: RegisterProfileSubformProps) {
+  const feedbackId = useId();
+  const [passwordVisited, setPasswordVisited] = useState(false);
   const [fullName, setFullName] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [avatarFile, setAvatarFile] = useState<File | null>(null);
 
+  const passwordError =
+    passwordVisited && password && password.length < 8
+      ? "Password must be at least 8 characters."
+      : null;
   const handleSubmit = (e: React.FormEvent) => {
+    if (password.length < 8) {
+      e.preventDefault();
+      setPasswordVisited(true);
+      return;
+    }
     onSubmit(e, {
       fullName,
       password,
@@ -48,6 +65,7 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
 
   return (
     <form className="auth-step-profile-details" onSubmit={handleSubmit}>
+      <FormFeedback id={feedbackId} messages={[passwordError ?? errorMessage]} />
       <AvatarCreator disabled={isPending} name={fullName} onAvatarChange={setAvatarFile} />
 
       <div className="auth-field">
@@ -73,6 +91,8 @@ export function RegisterProfileSubform({ isPending, onSubmit }: RegisterProfileS
         <div className="auth-input-wrapper">
           <input
             id="register-password"
+            onBlur={() => setPasswordVisited(true)}
+            {...invalidField(passwordError, feedbackId)}
             autoComplete="new-password"
             className="auth-input"
             disabled={isPending}

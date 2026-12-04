@@ -59,6 +59,7 @@
   flex: none;
   width: var(--scene-size);
   height: var(--scene-size);
+  color: var(--color-recovery-strong);
   pointer-events: none;
 }
 
@@ -72,114 +73,99 @@
   content: "";
 }
 
-.sprite {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: auto;
-  transform-origin: 50% 88%;
-}
-
 .complete {
   --scene-size: clamp(4.625rem, 27vw, 9rem);
-
-  color: var(--color-recovery-strong);
+  --mascot-duration: 1240ms;
+  --accent-color: var(--color-recovery-strong);
 }
 
 .rest {
   --scene-size: clamp(3.25rem, 18vw, 4.5rem);
-
-  color: var(--color-recovery-strong);
+  --mascot-duration: 760ms;
 }
 
 .reward {
   --scene-size: clamp(7rem, 38vw, 10rem);
-
-  color: var(--color-recovery-strong);
+  --mascot-duration: 1120ms;
+  --accent-color: var(--ref-warning-text);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .complete .sprite {
-    animation: jump-in 730ms both;
+  .complete[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
+    animation: jump-in var(--mascot-duration) both;
   }
 
-  .complete::before {
-    animation: jump-shadow 730ms both;
+  .complete[data-ready]::before {
+    animation: jump-shadow var(--mascot-duration) both;
   }
 
-  .rest .sprite {
-    animation: peek-in 520ms cubic-bezier(0.22, 0.82, 0.28, 1) both;
+  .rest[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
+    animation: sip var(--mascot-duration) ease-in-out both;
   }
 
-  .reward .sprite {
-    animation: present-coin 630ms both;
+  .reward[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
+    animation: present-coin var(--mascot-duration) both;
   }
 
   .accent {
     position: absolute;
-    z-index: 1;
     inset: 0;
   }
 
-  .accent::before,
-  .accent::after {
+  .scene[data-ready] .accent::before,
+  .scene[data-ready] .accent::after {
     position: absolute;
-    top: 9%;
+    top: 12%;
     width: 3%;
     height: 10%;
     border-radius: var(--radius-round);
     background: var(--accent-color);
     content: "";
-    animation: accent-pop 460ms 140ms cubic-bezier(0.18, 0.7, 0.3, 1) both;
+    animation: accent-pop 460ms var(--ease-out) calc(var(--mascot-duration) * 0.26) both;
   }
 
   .accent::before {
     --accent-angle: -37deg;
 
-    left: 12%;
+    left: 10%;
   }
 
-  .accent::after {
+  .scene[data-ready] .accent::after {
     --accent-angle: 35deg;
 
-    right: 12%;
-    animation-delay: 175ms;
+    right: 10%;
+    animation-delay: calc(var(--mascot-duration) * 0.26 + 50ms);
   }
 
-  .complete .accent {
-    --accent-color: var(--color-recovery-strong);
-  }
-
-  .reward .accent {
-    --accent-color: var(--ref-warning-text);
+  .reward[data-ready] .accent::before {
+    display: none;
   }
 }
 
 @keyframes jump-in {
   0% {
-    opacity: 0;
-    transform: translateY(10%) rotate(-8deg) scale(0.84, 0.8);
-    animation-timing-function: cubic-bezier(0.4, 0, 0.8, 0.6);
+    transform: none;
+    animation-timing-function: ease-in;
   }
 
-  19% {
-    opacity: 1;
-    transform: translateY(3%) rotate(-5deg) scale(1.09, 0.85);
-    animation-timing-function: cubic-bezier(0.15, 0.7, 0.3, 1);
+  14% {
+    transform: translateY(2%) scale(1.055, 0.92);
+    animation-timing-function: var(--ease-out);
   }
 
-  42% {
-    transform: translateY(-15%) rotate(5deg) scale(0.97, 1.08);
-    animation-timing-function: cubic-bezier(0.55, 0, 0.8, 0.55);
+  36% {
+    transform: translateY(-12%) rotate(4deg) scale(1.025, 1.08);
+    animation-timing-function: ease-in;
   }
 
-  66% {
-    transform: translateY(0) rotate(-2deg) scale(1.075, 0.93);
-    animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+  68% {
+    transform: translateY(1%) rotate(-3deg) scale(1.055, 0.95);
+    animation-timing-function: var(--ease-out);
   }
 
-  83% {
-    transform: translateY(-2%) rotate(1deg) scale(0.99, 1.025);
+  84% {
+    transform: translateY(-1%) scale(1, 1.02);
+    animation-timing-function: var(--ease-out);
   }
 
   100% {
@@ -189,49 +175,49 @@
 
 @keyframes jump-shadow {
   0%,
-  66%,
+  68%,
   100% {
     transform: none;
     opacity: 0.12;
   }
 
-  42% {
+  36% {
     transform: scaleX(0.72);
     opacity: 0.05;
   }
 }
 
-@keyframes peek-in {
-  0% {
-    opacity: 0;
-    transform: translate(17%, 14%) rotate(12deg) scale(0.92);
-  }
-
-  64% {
-    opacity: 1;
-    transform: translate(-3%, -2%) rotate(-4deg);
-  }
-
+@keyframes sip {
+  0%,
   100% {
     transform: none;
+  }
+
+  40%,
+  62% {
+    transform: translateY(-2%) rotate(3deg) scale(1.025);
   }
 }
 
 @keyframes present-coin {
   0% {
-    opacity: 0;
-    transform: translateY(12%) rotate(-15deg) scale(0.72);
-    animation-timing-function: cubic-bezier(0.15, 0.78, 0.22, 1);
+    transform: none;
+    animation-timing-function: ease-in;
   }
 
-  48% {
-    opacity: 1;
-    transform: translateY(-9%) rotate(9deg) scale(1.13);
-    animation-timing-function: cubic-bezier(0.35, 0, 0.4, 1);
+  14% {
+    transform: translateY(2%) rotate(-3deg) scale(0.98);
+    animation-timing-function: var(--ease-out);
   }
 
-  76% {
-    transform: rotate(-3deg) scale(0.97);
+  38% {
+    transform: translateY(-6%) rotate(3deg) scale(1.07);
+    animation-timing-function: ease-in-out;
+  }
+
+  68% {
+    transform: translateY(1%) rotate(-1deg) scale(0.99);
+    animation-timing-function: var(--ease-out);
   }
 
   100% {

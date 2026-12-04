@@ -31,7 +31,9 @@ import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation"
 
 const INTERRUPTION_HEADINGS: Partial<Record<SoloMatchLobbyPhase, string>> = {
   cancelled: "Opponent Left",
+  error: "Matchmaking Interrupted",
   expired: "Check-in Window Expired",
+  "open-invite": "Your invitation is open",
 };
 
 interface ChallengeLobbyViewProps {
@@ -96,11 +98,13 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-[var(--color-text)]">
-                  {INTERRUPTION_HEADINGS[state.phase] ?? "Matchmaking Interrupted"}
+                  {INTERRUPTION_HEADINGS[state.phase]}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
-                  {state.errorMessage ||
-                    "The match could not be started in time. You can jump right back into the queue whenever you are ready."}
+                  {hasOpenInvite
+                    ? "Share your link or check whether someone has accepted."
+                    : state.errorMessage ||
+                      "The match could not be started in time. You can jump right back into the queue whenever you are ready."}
                 </p>
               </div>
             </div>
@@ -111,7 +115,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                   className="ui-button ui-button--primary ui-button--medium"
                   href="/challenge/invite"
                 >
-                  Go to invite
+                  Play with a Friend
                 </Link>
               ) : (
                 <button
@@ -277,7 +281,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 className="ui-button ui-button--secondary ui-button--large mt-3 w-full"
               >
                 <UsersRound aria-hidden="true" size={18} />
-                Invite a friend
+                Play with a Friend
               </Link>
             ) : null}
           </section>

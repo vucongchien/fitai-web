@@ -1,12 +1,14 @@
 "use client";
 
 import { Pencil } from "lucide-react";
+import { useId, useState } from "react";
 
 import { maskIdentifier } from "@/features/auth/model/auth-validation";
 import { useRegisterFlow } from "@/features/auth/model/use-register-flow";
 import { OtpInputGroup } from "@/features/auth/ui/otp-input-group";
 import { RegisterProfileSubform } from "@/features/auth/ui/register-profile-subform";
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface RegisterFormProps {
   destination?: string;
@@ -30,9 +32,23 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
     resetToIdentifier,
   } = useRegisterFlow(destination);
 
+  const feedbackId = useId();
+  const [identifierVisited, setIdentifierVisited] = useState(false);
+  const identifierError =
+    identifierVisited && identifier.trim() && !isIdentifierValid
+      ? "Please enter a valid email or 10-digit phone number."
+      : null;
+
   const isEmail = identifier.includes("@");
   const emailDomain = isEmail ? identifier.split("@")[1]?.trim() : "";
   const mailTargetUrl = mailUrl || (isEmail && emailDomain ? `https://${emailDomain}` : null);
+
+  function submitIdentifier() {
+    setIdentifierVisited(true);
+    if (isIdentifierValid) {
+      void handleSendOtp();
+    }
+  }
 
   return (
     <div className="register-form-container">
@@ -96,12 +112,7 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                 <h2 id="sign-in-title">Create your account</h2>
               </div>
 
-              {errorMessage && (
-                <div className="auth-alert auth-alert--error" role="alert">
-                  <span>{errorMessage}</span>
-                </div>
-              )}
-
+              <FormFeedback id={feedbackId} messages={[identifierError, errorMessage]} />
               <div className="auth-field">
                 <label className="auth-label" htmlFor="register-identifier">
                   Email or phone
@@ -109,32 +120,29 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
                 <input
                   id="register-identifier"
                   autoComplete="username"
-                  className={`auth-input ${identifier && !isIdentifierValid ? "auth-input--invalid" : ""}`}
+                  className="auth-input"
+                  onBlur={() => setIdentifierVisited(true)}
+                  {...invalidField(identifierError, feedbackId)}
                   disabled={isPending}
                   onChange={(e) => {
                     setIdentifier(e.target.value);
                     setErrorMessage(null);
                   }}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && isIdentifierValid) {
-                      handleSendOtp();
+                    if (e.key === "Enter") {
+                      submitIdentifier();
                     }
                   }}
                   placeholder="name@example.com or 09..."
                   type="text"
                   value={identifier}
                 />
-                {identifier && !isIdentifierValid && (
-                  <p className="auth-field-hint auth-field-hint--error">
-                    Please enter a valid email or 10-digit phone number.
-                  </p>
-                )}
 
                 <Button
                   className="auth-submit-btn auth-submit-btn--primary"
-                  disabled={!isIdentifierValid || isPending}
+                  disabled={!identifier.trim() || isPending}
                   loading={isPending}
-                  onClick={handleSendOtp}
+                  onClick={submitIdentifier}
                   size="large"
                   type="button"
                 >
@@ -156,7 +164,11 @@ export function RegisterForm({ destination, onSwitchToLogin }: RegisterFormProps
               <div className="login-form-header">
                 <h2 id="sign-in-title">Complete your profile</h2>
               </div>
-              <RegisterProfileSubform isPending={isPending} onSubmit={handleProfileSubmit} />
+              <RegisterProfileSubform
+                isPending={isPending}
+                errorMessage={errorMessage}
+                onSubmit={handleProfileSubmit}
+              />
             </>
           )}
         </>

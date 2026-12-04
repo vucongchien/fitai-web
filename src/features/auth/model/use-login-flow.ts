@@ -13,6 +13,9 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [invalidFields, setInvalidFields] = useState<{ identifier?: string; password?: string }>(
+    {},
+  );
   const [isPending, setIsPending] = useState(false);
 
   const identifierType = detectIdentifierType(identifier);
@@ -27,16 +30,18 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     const effectiveIdentifier = (idInput?.value || identifier).trim();
     const effectivePassword = pwdInput?.value || password;
 
-    if (!effectiveIdentifier || !effectivePassword) {
-      setErrorMessage("Please enter your email or phone number and password.");
-      return;
-    }
-    const idType = detectIdentifierType(effectiveIdentifier);
-    if (idType === "invalid") {
-      setErrorMessage("Please enter a valid email or 10-digit phone number.");
-      return;
-    }
+    const identifierError = !effectiveIdentifier
+      ? "Enter your email or phone number."
+      : detectIdentifierType(effectiveIdentifier) === "invalid"
+        ? "Enter a valid email or 10-digit phone number."
+        : undefined;
+    const passwordError = effectivePassword ? undefined : "Enter your password.";
+    setInvalidFields({ identifier: identifierError, password: passwordError });
     setErrorMessage(null);
+    if (identifierError || passwordError) {
+      (identifierError ? idInput : pwdInput)?.focus();
+      return;
+    }
     setIsPending(true);
     try {
       const result = await loginWithPasswordAction(
@@ -58,6 +63,7 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     (provider: "google" | "facebook") => {
       setIsPending(true);
       setErrorMessage(null);
+      setInvalidFields({});
       const popup = openOAuthPopup(provider, destination);
       if (!popup) {
         setIsPending(false);
@@ -129,6 +135,9 @@ export function useLoginFlow(defaultIdentifier = "", destination?: string) {
     setErrorMessage,
     isPending,
     isIdentifierValid,
+    invalidFields,
+    clearInvalidField: (field: "identifier" | "password") =>
+      setInvalidFields((current) => ({ ...current, [field]: undefined })),
     handlePasswordSubmit,
     handleGoogleLogin,
     handleFacebookLogin,

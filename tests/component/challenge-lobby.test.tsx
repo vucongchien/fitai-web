@@ -223,4 +223,64 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(screen.getByText("89%")).toBeInTheDocument();
     expect(screen.getByTestId("play-again-link")).toHaveAttribute("href", "/challenge");
   });
+
+  it("shows recorded match time and each athlete's score once", () => {
+    expect.hasAssertions();
+    render(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
+
+    expect(screen.getByRole("region", { name: "Match summary" })).toHaveTextContent("5m 00s");
+    expect(screen.getAllByText("44 reps")).toHaveLength(1);
+    expect(screen.getAllByText("37 reps")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "Community" })).toHaveAttribute("href", "/community");
+  });
+
+  it("shows hold time and leaves missing match time and form unavailable", () => {
+    expect.hasAssertions();
+    const match = buildSampleMatch({
+      challengeType: "DURATION",
+      startedAtIso: null,
+      participants: buildSampleMatch().participants.map((participant, i) => ({
+        ...participant,
+        formScore: undefined,
+        scoreValue: i === 0 ? 77 : 58,
+      })),
+    });
+    render(<ChallengeResultView currentUserId="user-me" match={match} />);
+
+    expect(screen.getByText(/Hold challenge/)).toBeInTheDocument();
+    expect(screen.getByTestId("result-my-score")).toHaveTextContent("1m 17s");
+    expect(screen.queryByText("Match time")).not.toBeInTheDocument();
+    expect(screen.queryByText(/Form/u)).not.toBeInTheDocument();
+  });
+
+  it("shows cancellation without fabricated scores and offers a rematch", () => {
+    expect.hasAssertions();
+    const match = buildSampleMatch({ status: "CANCELLED" });
+    render(<ChallengeResultView currentUserId="user-me" match={match} />);
+
+    expect(screen.getByRole("heading", { name: "Match cancelled" })).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Match summary" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Find another match" })).toHaveAttribute(
+      "href",
+      "/challenge",
+    );
+  });
+
+  it("uses the trophy sprite sheet only for a victory", () => {
+    expect.hasAssertions();
+    const match = buildSampleMatch();
+    const { container, rerender } = render(
+      <ChallengeResultView currentUserId="user-me" match={match} />,
+    );
+
+    expect(
+      container.querySelector('img[src="/images/solo-match/victory-sprites.webp"]'),
+    ).toHaveAttribute("alt", "");
+
+    rerender(<ChallengeResultView currentUserId="user-rival" match={match} />);
+    expect(
+      container.querySelector('img[src="/images/solo-match/victory-sprites.webp"]'),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Defeat" })).toBeInTheDocument();
+  });
 });

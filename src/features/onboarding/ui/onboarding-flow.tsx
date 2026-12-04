@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Scale, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import {
@@ -29,6 +29,7 @@ import {
 } from "@/shared/exercise/taxonomy";
 import { browserTimeZone } from "@/shared/lib/browser-timezone";
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { toast } from "@/shared/ui/toast";
 
 // v5: drafts belong to one account and only fill what the server does not hold.
@@ -346,7 +347,7 @@ export function OnboardingFlow({
   }
 
   async function continueFlow() {
-    if (!(await trigger(current.fields as never))) {
+    if (!(await trigger(current.fields as never, { shouldFocus: true }))) {
       return;
     }
     await advance(current.fields);
@@ -363,7 +364,8 @@ export function OnboardingFlow({
     }
   }
 
-  const errorMessage = Object.values(errors)[0]?.message;
+  const feedbackId = useId();
+  const validationMessages = current.fields.map((field) => errors[field]?.message);
 
   if (left) {
     return (
@@ -400,6 +402,8 @@ export function OnboardingFlow({
         </div>
       </header>
 
+      <FormFeedback id={feedbackId} messages={validationMessages} />
+
       <div className="onboarding-stage">
         {/* STEP 1: GOALS (Multi-select) */}
         {stepID === "goals" ? (
@@ -408,7 +412,12 @@ export function OnboardingFlow({
             <p>
               Select one or more goals. Your AI coach will optimize training volume accordingly.
             </p>
-            <div className="choice-grid">
+            <div
+              role="group"
+              aria-labelledby="goal-heading"
+              className="choice-grid validation-group"
+              {...invalidField(errors.goals?.message, feedbackId)}
+            >
               {goalOptions.map(([value, label, description]) => {
                 const isSelected = (goals || []).includes(value);
                 return (
@@ -421,11 +430,6 @@ export function OnboardingFlow({
                 );
               })}
             </div>
-            {errors.goals ? (
-              <p className="mt-3 text-xs font-semibold text-[var(--color-effort)]" role="alert">
-                {errors.goals.message}
-              </p>
-            ) : null}
           </section>
         ) : null}
 
@@ -456,10 +460,10 @@ export function OnboardingFlow({
                         onInvalid={(e) => e.preventDefault()}
                         placeholder="e.g. 170"
                         {...register("heightCm", { setValueAs: emptyAsUnset })}
+                        {...invalidField(errors.heightCm?.message, feedbackId)}
                       />
                       <span>cm</span>
                     </span>
-                    {errors.heightCm ? <small role="alert">{errors.heightCm.message}</small> : null}
                   </label>
                 </>
               ) : null}
@@ -476,10 +480,10 @@ export function OnboardingFlow({
                       onInvalid={(e) => e.preventDefault()}
                       placeholder="e.g. 65"
                       {...register("weightKg", { setValueAs: emptyAsUnset })}
+                      {...invalidField(errors.weightKg?.message, feedbackId)}
                     />
                     <span>kg</span>
                   </span>
-                  {errors.weightKg ? <small role="alert">{errors.weightKg.message}</small> : null}
                 </label>
               ) : null}
 
@@ -496,12 +500,10 @@ export function OnboardingFlow({
                         onInvalid={(e) => e.preventDefault()}
                         placeholder="e.g. 62"
                         {...register("targetWeightKg", { setValueAs: emptyAsUnset })}
+                        {...invalidField(errors.targetWeightKg?.message, feedbackId)}
                       />
                       <span>kg</span>
                     </span>
-                    {errors.targetWeightKg ? (
-                      <small role="alert">{errors.targetWeightKg.message}</small>
-                    ) : null}
                   </label>
 
                   {/* Body Fat (%) */}
@@ -515,12 +517,10 @@ export function OnboardingFlow({
                         placeholder="e.g. 18.5"
                         onInvalid={(e) => e.preventDefault()}
                         {...register("bodyFatPercent", { setValueAs: emptyAsUnset })}
+                        {...invalidField(errors.bodyFatPercent?.message, feedbackId)}
                       />
                       <span>%</span>
                     </span>
-                    {errors.bodyFatPercent ? (
-                      <small role="alert">{errors.bodyFatPercent.message}</small>
-                    ) : null}
                   </label>
 
                   {/* Date of Birth */}
@@ -531,10 +531,8 @@ export function OnboardingFlow({
                       className="w-full h-11 px-3.5 text-sm rounded-xl border border-neutral-200 bg-white"
                       onInvalid={(e) => e.preventDefault()}
                       {...register("dateOfBirth")}
+                      {...invalidField(errors.dateOfBirth?.message, feedbackId)}
                     />
-                    {errors.dateOfBirth ? (
-                      <small role="alert">{errors.dateOfBirth.message}</small>
-                    ) : null}
                   </label>
                 </>
               ) : null}
@@ -562,7 +560,10 @@ export function OnboardingFlow({
 
             {/* Experience Level */}
             {stepID === "training" ? (
-              <fieldset className="form-fieldset mt-4">
+              <fieldset
+                className="form-fieldset mt-4 validation-group"
+                {...invalidField(errors.experienceLevel?.message, feedbackId)}
+              >
                 <legend>Experience Level</legend>
                 <div className="segmented-options">
                   {[
@@ -588,7 +589,10 @@ export function OnboardingFlow({
 
             {/* Gender */}
             {stepID === "body" ? (
-              <fieldset className="form-fieldset mt-4">
+              <fieldset
+                className="form-fieldset mt-4 validation-group"
+                {...invalidField(errors.gender?.message, feedbackId)}
+              >
                 <legend>Gender</legend>
                 <div className="segmented-options">
                   {[
@@ -608,14 +612,6 @@ export function OnboardingFlow({
                     </ChoiceButton>
                   ))}
                 </div>
-                {errors.gender ? (
-                  <small
-                    className="mt-2 block text-[0.78rem] text-[var(--color-danger)]"
-                    role="alert"
-                  >
-                    {errors.gender.message}
-                  </small>
-                ) : null}
               </fieldset>
             ) : null}
           </section>
@@ -637,7 +633,7 @@ export function OnboardingFlow({
                   shouldValidate: true,
                 })
               }
-              error={errors.preferredWorkoutTimes?.message}
+              {...invalidField(errors.preferredWorkoutTimes?.message, feedbackId)}
             />
           </section>
         ) : null}
@@ -648,7 +644,10 @@ export function OnboardingFlow({
             <h1 id="setup-heading">Build around what you have.</h1>
             <p>The plan will only prescribe exercises matching your equipment setup.</p>
 
-            <fieldset className="form-fieldset">
+            <fieldset
+              className="form-fieldset validation-group"
+              {...invalidField(errors.equipment?.message, feedbackId)}
+            >
               <legend>Available equipment</legend>
               <div className="chip-options">
                 {EQUIPMENT_OPTIONS.map((eq) => (
@@ -661,11 +660,6 @@ export function OnboardingFlow({
                   </ChoiceButton>
                 ))}
               </div>
-              {errors.equipment ? (
-                <p className="mt-2 text-xs font-semibold text-[var(--color-danger)]" role="alert">
-                  {errors.equipment.message}
-                </p>
-              ) : null}
             </fieldset>
 
             <fieldset className="form-fieldset mt-6">
@@ -735,7 +729,7 @@ export function OnboardingFlow({
                     setValue("injurySide", next.side);
                     setValue("injurySeverity", next.severity);
                   }}
-                  regionError={errors.injuryRegion?.message}
+                  regionFeedback={invalidField(errors.injuryRegion?.message, feedbackId)}
                 />
                 <label className="block text-xs font-semibold text-[var(--color-danger)]">
                   Notes for AI Coach
@@ -833,12 +827,6 @@ export function OnboardingFlow({
           </section>
         ) : null}
       </div>
-
-      {errorMessage ? (
-        <p className="onboarding-error" role="alert">
-          {errorMessage}
-        </p>
-      ) : null}
 
       <footer className="onboarding-actions">
         <Button

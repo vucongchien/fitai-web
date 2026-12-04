@@ -1,6 +1,7 @@
 import { create } from "@bufbuild/protobuf";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Client, Transport } from "@connectrpc/connect";
+import { revalidatePath } from "next/cache";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -38,6 +39,8 @@ const mockCompleteWorkoutSession = vi.fn<WorkoutClient["completeWorkoutSession"]
 const mockGetPersonalRecords = vi.fn<WorkoutClient["getPersonalRecords"]>();
 
 const mockSearchExercises = vi.fn<ExerciseClient["searchExercises"]>();
+
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 
 vi.mock<typeof import("@connectrpc/connect")>(
   import("@connectrpc/connect"),
@@ -268,6 +271,7 @@ describe("workout Execution gRPC Actions", () => {
     expect(res.sessionId).toBe("sess-live-888");
     expect(res.totalSets).toBe(3);
     expect(res.totalVolumeKg).toBe(2400);
+    expect(revalidatePath).toHaveBeenCalledWith("/roadmap");
   });
 
   it("getPersonalRecords maps gRPC records to dictionary", async () => {

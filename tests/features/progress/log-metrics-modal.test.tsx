@@ -20,13 +20,18 @@ vi.mock("@/features/profile/server/profile-actions", () => ({
 }));
 
 import { LogMetricsModal } from "@/features/progress/ui/log-metrics-modal";
+import { toast } from "@/shared/ui/toast";
+
+vi.mock("@/shared/ui/toast", () => ({
+  toast: { error: vi.fn(() => "metrics-validation"), dismiss: vi.fn() },
+}));
 
 describe("LogMetricsModal", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("validates weight and body fat before calling server action", async () => {
+  it("marks an invalid weight and notifies before calling the server action", () => {
     render(
       <LogMetricsModal
         isOpen
@@ -41,9 +46,11 @@ describe("LogMetricsModal", () => {
     fireEvent.change(weightInput, { target: { value: "10" } });
     fireEvent.submit(weightInput.closest("form")!);
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Please enter a valid weight between 20 and 350 kg.",
-    );
+    const message = "Please enter a valid weight between 20 and 350 kg.";
+    expect(toast.error).toHaveBeenCalledWith(message);
+    expect(weightInput).toHaveAttribute("aria-invalid", "true");
+    expect(weightInput).toHaveAccessibleDescription(message);
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(mockLogBodyMetrics).not.toHaveBeenCalled();
   });
 

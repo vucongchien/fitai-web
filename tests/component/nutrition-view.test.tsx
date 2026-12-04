@@ -20,16 +20,28 @@ describe(NutritionView, () => {
     ],
     mealsLogged: 12,
     slots: [],
+    todayStats: { calories: 0, carbs: 0, fat: 0, protein: 0, targetCalories: 2000 },
   };
 
-  it("renders with recovery tone (green) for nutrition view", () => {
-    const { container } = render(<NutritionView data={mockData} />);
-
-    const ring = container.querySelector(".progress-ring");
-    expect(ring).toHaveClass("progress-ring--recovery");
-
-    const iconSpan = container.querySelector(".progress-ring__icon");
-    expect(iconSpan).not.toBeNull();
-    expect(iconSpan?.querySelector("svg")).not.toBeNull();
+  it.each([
+    [0, 2000, "ready"],
+    [1450, 2000, "in-progress"],
+    [1999, 2000, "in-progress"],
+    [2000, 2000, "complete"],
+    [2100, 2000, "complete"],
+    [2100, 0, "in-progress"],
+  ])("chooses the mascot for %i kcal against a %i kcal target", (calories, target, stage) => {
+    const { container } = render(
+      <NutritionView
+        data={{
+          ...mockData,
+          caloriesTargetPerDay: target,
+          todayStats: { ...mockData.todayStats, calories, targetCalories: target },
+        }}
+      />,
+    );
+    const mascot = container.querySelector(".progress-ring--recovery .progress-ring__artwork");
+    expect(mascot).toHaveAttribute("src", `/images/progress-mascot/nutrition-${stage}.webp`);
+    expect(mascot).toHaveAttribute("alt", "");
   });
 });

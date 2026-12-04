@@ -2,9 +2,10 @@
 
 import { Camera, Loader2, RotateCcw, User, X } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { imageFileProblem, uploadImage } from "@/shared/lib/upload-image";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 import {
   createProfileImageUploadServerAction,
@@ -35,6 +36,8 @@ export function EditIdentityModal({
   onClose,
   onSaved,
 }: EditIdentityModalProps) {
+  const feedbackId = useId();
+  const [nameVisited, setNameVisited] = useState(false);
   const [fullName, setFullName] = useState(initialName);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -44,6 +47,7 @@ export function EditIdentityModal({
 
   const isBusy = status !== "idle";
   const trimmedName = fullName.trim();
+  const nameError = nameVisited && !trimmedName ? "Display name is required." : null;
   const hasNameChange = trimmedName !== initialName.trim();
   const hasAvatarChange = pendingFile !== null;
   const canSubmit = !isBusy && trimmedName.length > 0 && (hasNameChange || hasAvatarChange);
@@ -92,7 +96,7 @@ export function EditIdentityModal({
     setError(null);
 
     if (!trimmedName) {
-      setError("Display name is required.");
+      setNameVisited(true);
       return;
     }
     if (!hasNameChange && !hasAvatarChange) {
@@ -166,14 +170,7 @@ export function EditIdentityModal({
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-5">
-          {error && (
-            <div
-              role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700"
-            >
-              {error}
-            </div>
-          )}
+          <FormFeedback id={feedbackId} messages={[nameError, error]} />
 
           {/* Avatar Picker */}
           <div className="flex flex-col items-center gap-2.5">
@@ -256,6 +253,8 @@ export function EditIdentityModal({
             </label>
             <input
               id="identity-full-name"
+              onBlur={() => setNameVisited(true)}
+              {...invalidField(nameError, feedbackId)}
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}

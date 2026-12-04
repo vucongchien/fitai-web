@@ -26,7 +26,9 @@ vi.mock("@/features/admin/api/admin-exercise-service", () => ({
   updateExercise: mocks.updateExercise,
 }));
 vi.mock("@/features/admin/ui/motion-spec-dialog", () => ({ MotionSpecDialog: () => null }));
-vi.mock("@/shared/ui/toast", () => ({ toast: { error: vi.fn(), success: vi.fn() } }));
+vi.mock("@/shared/ui/toast", () => ({
+  toast: { error: vi.fn(() => "exercise-validation"), success: vi.fn(), dismiss: vi.fn() },
+}));
 
 const SAVED: AdminExercise = {
   ...NEW_ADMIN_EXERCISE,

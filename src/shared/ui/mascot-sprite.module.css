@@ -1,0 +1,52 @@
+.viewport {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: hidden;
+  transform-origin: 50% 90%;
+}
+
+.atlas {
+  display: block;
+  inline-size: 600%;
+  max-inline-size: none;
+  block-size: 100%;
+  transform: translateX(-83.333333%);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .atlas {
+    transform: none;
+  }
+
+  [data-ready] > .viewport > .atlas {
+    animation: poses var(--mascot-duration) steps(1, end) both;
+  }
+}
+
+@keyframes poses {
+  0% {
+    transform: none;
+  }
+
+  14% {
+    transform: translateX(-16.666667%);
+  }
+
+  26% {
+    transform: translateX(-33.333333%);
+  }
+
+  43% {
+    transform: translateX(-50%);
+  }
+
+  68% {
+    transform: translateX(-66.666667%);
+  }
+
+  84%,
+  100% {
+    transform: translateX(-83.333333%);
+  }
+}
