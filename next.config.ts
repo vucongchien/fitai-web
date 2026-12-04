@@ -8,6 +8,7 @@ const withBundleAnalyzer = bundleAnalyzer({
 const nextConfig: NextConfig = {
   output: process.env.VERCEL ? undefined : "standalone",
   cacheComponents: true,
+  partialPrefetching: false,
   allowedDevOrigins: ["127.0.0.1"],
 
   images: {
