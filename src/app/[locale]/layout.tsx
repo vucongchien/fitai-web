@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Anybody, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
 import { AdminQueryProvider } from "@/features/admin/ui/admin-query-provider";
@@ -14,27 +15,60 @@ import { ToastProvider } from "@/shared/ui/toast/toast-context";
 
 import "../globals.css";
 
-const display = Anybody({
-  axes: ["wdth"],
+const display = localFont({
+  adjustFontFallback: false,
   display: "swap",
   fallback: ["Arial Narrow", "Arial", "sans-serif"],
-  subsets: ["latin", "vietnamese"],
+  src: "../../assets/fonts/anybody-latin-variable.woff2",
   variable: "--font-anybody",
+  weight: "100 900",
 });
 
-const body = Inter({
+const body = localFont({
+  adjustFontFallback: false,
   display: "swap",
   fallback: ["Arial", "sans-serif"],
+  src: "../../assets/fonts/atkinson-hyperlegible-next-latin-variable.woff2",
+  variable: "--font-atkinson",
+  weight: "200 800",
+});
+
+const data = localFont({
+  adjustFontFallback: false,
+  display: "swap",
+  fallback: ["Consolas", "monospace"],
+  src: "../../assets/fonts/atkinson-hyperlegible-mono-latin-variable.woff2",
+  variable: "--font-atkinson-mono",
+  weight: "200 800",
+});
+
+// The brand fonts above are Latin-only; Vietnamese pages swap to these in tokens.css.
+const displayVi = Anybody({
+  axes: ["wdth"],
+  display: "swap",
+  preload: false,
+  subsets: ["latin", "vietnamese"],
+  variable: "--font-anybody-vi",
+});
+
+const bodyVi = Inter({
+  display: "swap",
+  preload: false,
   subsets: ["latin", "vietnamese"],
   variable: "--font-inter",
 });
 
-const data = JetBrains_Mono({
+const dataVi = JetBrains_Mono({
   display: "swap",
-  fallback: ["Consolas", "monospace"],
+  preload: false,
   subsets: ["latin", "vietnamese"],
   variable: "--font-jetbrains-mono",
 });
+
+const FONT_CLASSES = {
+  en: `${display.variable} ${body.variable} ${data.variable}`,
+  vi: `${display.variable} ${body.variable} ${data.variable} ${displayVi.variable} ${bodyVi.variable} ${dataVi.variable}`,
+};
 
 export function generateStaticParams() {
   return localeStaticParams();
@@ -98,11 +132,9 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
+  const locale = await currentLocale();
   return (
-    <html
-      className={`${display.variable} ${body.variable} ${data.variable}`}
-      lang={await currentLocale()}
-    >
+    <html className={FONT_CLASSES[locale]} lang={locale}>
       <body data-design-direction="triple-lane" data-design-seed="4ff89157">
         <AdminQueryProvider>
           <I18nClientProvider namespaces={[]}>

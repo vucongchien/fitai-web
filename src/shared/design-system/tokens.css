@@ -43,8 +43,8 @@
   --color-focus: var(--ref-relay-blue);
 
   --font-display: var(--font-anybody), "Arial Narrow", sans-serif;
-  --font-body: var(--font-inter), Arial, sans-serif;
-  --font-data: var(--font-jetbrains-mono), "SFMono-Regular", Consolas, monospace;
+  --font-body: var(--font-atkinson), Arial, sans-serif;
+  --font-data: var(--font-atkinson-mono), "SFMono-Regular", Consolas, monospace;
 
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -69,6 +69,12 @@
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   --shadow-float: 0 14px 38px rgb(16 18 20 / 9%);
+}
+
+:root:lang(vi) {
+  --font-display: var(--font-anybody-vi), "Arial Narrow", sans-serif;
+  --font-body: var(--font-inter), Arial, sans-serif;
+  --font-data: var(--font-jetbrains-mono), "SFMono-Regular", Consolas, monospace;
 }
 
 @theme inline {

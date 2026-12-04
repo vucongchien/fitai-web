@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
+vi.mock("next/font/local", () => ({ default: () => ({ variable: "--font-mock" }) }));
+
 vi.mock("next/font/google", () => {
   const font = () => ({ variable: "--font-mock" });
   return { Anybody: font, Inter: font, JetBrains_Mono: font };
