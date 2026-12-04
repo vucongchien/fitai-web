@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
 import type { LandingViewer } from "@/features/landing/model/landing-viewer";
+import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 import { cn } from "@/shared/lib/cn";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { buttonVariants } from "@/shared/ui/button";
@@ -28,6 +29,7 @@ export function LandingHeader({ viewer }: { viewer: LandingViewer }) {
         </nav>
 
         <div className="fl-header__actions">
+          <LocaleToggle />
           {viewer ? (
             <>
               {viewer.name ? (

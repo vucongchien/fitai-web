@@ -10,9 +10,14 @@ vi.mock("@/shared/i18n/actions", () => ({
   setLocaleAction: (locale: string) => setLocaleAction(locale),
 }));
 
+const MESSAGES = {
+  en: { common: { language: { label: "Language", name: { en: "English", vi: "Vietnamese" } } } },
+  vi: { common: { language: { label: "Ngôn ngữ", name: { en: "Tiếng Anh", vi: "Tiếng Việt" } } } },
+};
+
 function renderIn(locale: "en" | "vi") {
   return render(
-    <NextIntlClientProvider locale={locale} messages={{}}>
+    <NextIntlClientProvider locale={locale} messages={MESSAGES[locale]}>
       <LocaleSwitcher />
     </NextIntlClientProvider>,
   );
@@ -29,6 +34,9 @@ describe("LocaleSwitcher", () => {
 
   it("lists each language by its native name with the current one checked", () => {
     renderIn("vi");
+
+    expect(screen.getByRole("group", { name: "Ngôn ngữ" })).toBeTruthy();
+    expect(screen.getByText("Tiếng Anh")).toBeTruthy();
 
     expect(screen.getByRole("radio", { name: /Tiếng Việt/ })).toHaveProperty("checked", true);
     expect(screen.getByRole("radio", { name: /English/ })).toHaveProperty("checked", false);

@@ -11,13 +11,12 @@ export const LOCALE_SWITCHING_ENABLED = false;
 
 interface LocaleMeta {
   nativeLabel: string;
-  englishLabel: string;
   ogLocale: string;
 }
 
 export const LOCALE_METADATA: Record<AppLocale, LocaleMeta> = {
-  en: { nativeLabel: "English", englishLabel: "English", ogLocale: "en_US" },
-  vi: { nativeLabel: "Tiếng Việt", englishLabel: "Vietnamese", ogLocale: "vi_VN" },
+  en: { nativeLabel: "English", ogLocale: "en_US" },
+  vi: { nativeLabel: "Tiếng Việt", ogLocale: "vi_VN" },
 };
 
 /** One static render per locale for routes under app/[locale]. */

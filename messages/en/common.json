@@ -1,7 +1,12 @@
 {
   "language": {
     "vi": "Tiếng Việt",
-    "en": "English"
+    "en": "English",
+    "label": "Language",
+    "name": {
+      "en": "English",
+      "vi": "Vietnamese"
+    }
   },
   "actions": {
     "back": "Back",

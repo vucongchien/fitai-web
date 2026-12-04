@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
 import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
+import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { TripleLane } from "@/shared/ui/triple-lane";
@@ -29,7 +30,10 @@ export default function LoginPage({ searchParams }: LoginPageProps) {
     <PageTransition className="login-page">
       <header className="login-header">
         <BrandMark href="/login" />
-        <span>Training, made clear</span>
+        <div className="flex items-center gap-3">
+          <span>Training, made clear</span>
+          <LocaleToggle />
+        </div>
       </header>
 
       <main className="login-main">

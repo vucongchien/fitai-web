@@ -1,29 +1,17 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useLocale } from "next-intl";
-import { useTransition } from "react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/shared/lib/cn";
 
-import { setLocaleAction } from "./actions";
-import { LOCALE_METADATA, SUPPORTED_LOCALES, type AppLocale } from "./config";
+import { LOCALE_METADATA, SUPPORTED_LOCALES } from "./config";
+import { useLocaleSwitch } from "./use-locale-switch";
 
-/** Settings radio list; reloads because the locale is the root layout's segment. */
+/** Language list for the Settings page. */
 export function LocaleSwitcher() {
-  const current = useLocale();
-  const [isPending, startTransition] = useTransition();
-
-  const select = (locale: AppLocale) => {
-    if (isPending || locale === current) {
-      return;
-    }
-    startTransition(async () => {
-      if (await setLocaleAction(locale)) {
-        window.location.reload();
-      }
-    });
-  };
+  const t = useTranslations("common.language");
+  const { current, isPending, select } = useLocaleSwitch();
 
   return (
     <fieldset
@@ -31,9 +19,10 @@ export function LocaleSwitcher() {
       aria-busy={isPending}
       className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80 overflow-hidden disabled:opacity-60"
     >
-      <legend className="sr-only">Language</legend>
+      <legend className="sr-only">{t("label")}</legend>
       {SUPPORTED_LOCALES.map((locale) => {
-        const { nativeLabel, englishLabel } = LOCALE_METADATA[locale];
+        const { nativeLabel } = LOCALE_METADATA[locale];
+        const localName = t(`name.${locale}`);
         const selected = current === locale;
         return (
           <label
@@ -44,9 +33,9 @@ export function LocaleSwitcher() {
               <span lang={locale} className="block text-[16px] font-bold text-neutral-800 truncate">
                 {nativeLabel}
               </span>
-              {englishLabel !== nativeLabel && (
+              {localName !== nativeLabel && (
                 <span className="block text-[13px] font-medium text-neutral-400 mt-0.5 truncate">
-                  {englishLabel}
+                  {localName}
                 </span>
               )}
             </span>

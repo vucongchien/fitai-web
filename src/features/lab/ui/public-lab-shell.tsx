@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { KNOWLEDGE_GUIDES } from "@/features/lab/model/guides-data";
 import { LAB_EXERCISES_META } from "@/features/lab/model/lab-catalog";
+import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 interface PublicLabShellProps {
@@ -49,6 +50,7 @@ function PublicLabShell({ children }: PublicLabShellProps) {
           </div>
 
           <div className="flex items-center gap-2">
+            <LocaleToggle />
             <Link
               className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
               href="/login"
