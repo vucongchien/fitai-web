@@ -163,5 +163,43 @@
     "milestone15": "15x DOMINATING!",
     "milestone20": "20x GODLIKE!",
     "milestoneLegendary": "{count}x LEGENDARY!"
+  },
+  "invite": {
+    "unavailableTitle": "Invitation unavailable",
+    "signInToReopen": "Sign in and reopen the invitation.",
+    "loadFailed": "We couldn’t load this link. Refresh the page to try again.",
+    "loading": "Loading invitation…",
+    "invitedYou": "{name} invited you",
+    "heading": "A one-on-one challenge",
+    "cameraRequired": "Camera required",
+    "timeLeft": "{time} left to accept",
+    "closedTitle": "This invitation is closed",
+    "openInBrowser": "Open this link in Chrome or Safari to enable the camera.",
+    "linkCopied": "Link copied",
+    "copyLink": "Copy link",
+    "linkLabel": "Invitation link",
+    "holdToCopy": "Touch and hold the link to copy it.",
+    "accept": "Accept challenge",
+    "recover": "Recover match",
+    "signInToAccept": "Sign in to accept",
+    "expired": "The link has expired or already been used. Ask your friend for a new invitation.",
+    "acceptErrors": {
+      "expired": "This link has expired or was already used. Ask your friend for a new one.",
+      "ownInvite": "You can’t accept your own invitation.",
+      "busy": "One of you already has a match, search, or invitation open. Close it, then try again.",
+      "unconfirmed": "We couldn’t confirm the match. Try again to recover it if it was created."
+    }
+  },
+  "cameraErrors": {
+    "permission": "Allow camera access in your browser or device settings, then try again.",
+    "missing": "No camera was found. Connect or enable a camera, then try again.",
+    "busy": "Your camera may be in use. Close any other tab or app using it, then try again.",
+    "unsupported": "Open FITAI in an up-to-date browser such as Chrome or Safari to use the camera.",
+    "unknown": "The camera could not start. Check your device settings and try again.",
+    "loadFailed": "The camera tools couldn’t load. Check your connection and try again."
+  },
+  "hero": {
+    "you": "You (Live Lane)",
+    "rival": "Rival (Real-Time)"
   }
 }

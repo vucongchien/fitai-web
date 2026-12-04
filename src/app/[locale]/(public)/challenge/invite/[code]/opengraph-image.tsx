@@ -10,7 +10,7 @@ export const contentType = "image/png";
 export default async function InviteImage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const view = await getSoloInviteView(parseInviteCode(code));
-  const name = view.status === "open" ? view.invite.name : "";
+  const name = view.status === "open" ? view.invite.name || "Challenger" : "";
 
   return new ImageResponse(
     <div

@@ -16,6 +16,8 @@ import type {
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
 
+import { renderWithIntl } from "../support/intl";
+
 vi.mock<typeof import("next/link")>(import("next/link"), () => ({
   default: ({
     children,
@@ -102,7 +104,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     expect(screen.getByTestId("find-match-button")).toBeInTheDocument();
     expect(screen.getByText("Push-up")).toBeInTheDocument();
@@ -125,7 +127,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     fireEvent.click(screen.getByTestId("find-match-button"));
 
@@ -146,7 +148,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
     vi.mocked(streamJoinQueue).mockClear();
     vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: false, reason: "permission" });
 
-    render(
+    renderWithIntl(
       <ChallengeLobbyView data={{ activeMatch: null, currentUserId: "user-me", history: [] }} />,
     );
 
@@ -170,7 +172,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       isPreview: false,
     };
 
-    render(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView data={pageData} />);
 
     const enterLink = screen.getByTestId("enter-arena-link");
     expect(enterLink).toBeInTheDocument();
@@ -180,7 +182,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
 
   it("lets the player leave a matched duel only after confirming", async () => {
     const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
-    render(
+    renderWithIntl(
       <ChallengeLobbyView
         data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
       />,
@@ -198,7 +200,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
     vi.mocked(fetchMatchByIdClient).mockResolvedValue({ ...activeMatch, status: "CANCELLED" });
-    render(
+    renderWithIntl(
       <ChallengeLobbyView
         data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
       />,

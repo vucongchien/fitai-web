@@ -2,29 +2,43 @@
 
 import { useRef, useState } from "react";
 
-import { checkDuelCamera, DUEL_CAMERA_HELP } from "@/features/solo-match/model/duel-readiness";
+import {
+  checkDuelCamera,
+  DUEL_CAMERA_HELP,
+  type DuelCameraIssue,
+} from "@/features/solo-match/model/duel-readiness";
 import { preloadDuelRuntime } from "@/features/solo-match/model/preload-duel-inference";
+
+export type DuelCameraGateIssue = DuelCameraIssue | "loadFailed";
+
+const CAMERA_LOAD_FAILED = "The camera tools couldn’t load. Check your connection and try again.";
 
 export function useDuelCameraGate() {
   const checking = useRef(false);
   const [pending, setPending] = useState(false);
-  const [cameraError, setCameraError] = useState("");
+  const [cameraIssue, setCameraIssue] = useState<DuelCameraGateIssue | null>(null);
+  const cameraError =
+    cameraIssue === null
+      ? ""
+      : cameraIssue === "loadFailed"
+        ? CAMERA_LOAD_FAILED
+        : DUEL_CAMERA_HELP[cameraIssue];
 
   async function ensureReady(): Promise<boolean> {
     if (checking.current) return false;
     checking.current = true;
     setPending(true);
-    setCameraError("");
+    setCameraIssue(null);
     try {
       const result = await checkDuelCamera();
       if (!result.ready) {
-        setCameraError(DUEL_CAMERA_HELP[result.reason]);
+        setCameraIssue(result.reason);
         return false;
       }
       void preloadDuelRuntime().catch(() => undefined);
       return true;
     } catch {
-      setCameraError("The camera tools couldn’t load. Check your connection and try again.");
+      setCameraIssue("loadFailed");
       return false;
     } finally {
       checking.current = false;
@@ -32,5 +46,5 @@ export function useDuelCameraGate() {
     }
   }
 
-  return { cameraError, ensureReady, pending };
+  return { cameraError, cameraIssue, ensureReady, pending };
 }
