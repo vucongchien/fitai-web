@@ -119,6 +119,7 @@ describe("audit-i18n hardcoded strings ratchet", () => {
     expect(JSON.parse(readFileSync(path.join(root, "scripts/i18n-baseline.json"), "utf8"))).toEqual(
       {
         hardcoded: { "src/features/c.tsx": 2 },
+        localeFormat: {},
       },
     );
 
@@ -141,5 +142,79 @@ describe("audit-i18n hardcoded strings ratchet", () => {
     write("src/features/c.tsx", "export function C() { return <p>kg {'·'} 42 XP</p>; }\n");
     write("src/features/d.tsx", "export function D() { return <p>kcal</p>; }\n");
     expect(audit()).toMatchObject({ ok: true });
+  });
+});
+
+describe("audit-i18n dynamic keys", () => {
+  const usage = (call: string) =>
+    `import { useTranslations } from "next-intl";\nexport function X({ s, k }) { const t = useTranslations("common"); return ${call}; }\n`;
+
+  beforeEach(() => {
+    messages("vi", "common", {
+      save: "Lưu",
+      greet: "Chào {name}",
+      status: { on: "Bật", off: "Tắt" },
+    });
+    messages("en", "common", {
+      save: "Save",
+      greet: "Hi {name}",
+      status: { on: "On", off: "Off" },
+    });
+  });
+
+  it("accepts a template key under an existing group", () => {
+    write("src/features/x.tsx", usage("t(`status.${s}`)"));
+    expect(audit()).toMatchObject({ ok: true });
+  });
+
+  it("reports a template key whose group has no messages", () => {
+    write("src/features/x.tsx", usage("t(`state.${s}`)"));
+    expect(audit().out).toContain('dynamic key group "common.state" has no messages');
+  });
+
+  it("reports keys without a literal group", () => {
+    write("src/features/x.tsx", usage("t(k)"));
+    expect(audit().out).toContain("t() key must be a literal");
+    write("src/features/x.tsx", usage("t(`${s}.on`)"));
+    expect(audit().out).toContain("t() key must be a literal");
+  });
+
+  it("checks both branches of a conditional key", () => {
+    write("src/features/x.tsx", usage('t(s ? "save" : "sav")'));
+    expect(audit().out).toContain('missing message "common.sav"');
+  });
+});
+
+describe("audit-i18n locale formatting ratchet", () => {
+  const fmt = (body: string) => `export function f(d: Date, n: number) { return [${body}]; }\n`;
+
+  it("flags fixed or missing locales and accepts a passed locale", () => {
+    write(
+      "src/features/f.ts",
+      fmt(
+        'n.toLocaleString("en-US"), d.toLocaleDateString(), new Intl.NumberFormat("vi-VN"), d.toLocaleTimeString(undefined)',
+      ),
+    );
+    const { ok, out } = audit();
+    expect(ok).toBe(false);
+    expect(out).toContain("src/features/f.ts: 4 locale-fixed formatting calls, baseline allows 0");
+
+    write(
+      "src/features/f.ts",
+      fmt("n.toLocaleString(locale), new Intl.DateTimeFormat(locale, {})"),
+    );
+    expect(audit()).toMatchObject({ ok: true });
+  });
+
+  it("seeds a new baseline section once, then only lowers it", () => {
+    write("src/features/f.ts", fmt('n.toLocaleString("en-US")'));
+    write("scripts/i18n-baseline.json", JSON.stringify({ hardcoded: {} }));
+    expect(audit("--update")).toMatchObject({ ok: true });
+    expect(
+      JSON.parse(readFileSync(path.join(root, "scripts/i18n-baseline.json"), "utf8")).localeFormat,
+    ).toEqual({ "src/features/f.ts": 1 });
+
+    write("src/features/f.ts", fmt('n.toLocaleString("en-US"), d.toLocaleDateString()'));
+    expect(audit("--update").out).toContain("2 locale-fixed formatting calls, baseline allows 1");
   });
 });

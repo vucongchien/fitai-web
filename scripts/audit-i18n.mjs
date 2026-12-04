@@ -40,6 +40,16 @@ const LANGUAGE_NEUTRAL = new Set([
   "XP",
 ]);
 const TOAST_METHODS = new Set(["error", "info", "loading", "success", "warning"]);
+const LOCALE_METHODS = new Set(["toLocaleString", "toLocaleDateString", "toLocaleTimeString"]);
+const INTL_FORMATTERS = new Set([
+  "DateTimeFormat",
+  "DisplayNames",
+  "ListFormat",
+  "NumberFormat",
+  "PluralRules",
+  "RelativeTimeFormat",
+]);
+const BASELINE_SECTIONS = ["hardcoded", "localeFormat"];
 const HARDCODED_IGNORED_DIRS = [
   path.join(SRC_DIR, "shared", "api", "gen"),
   path.join(APP_DIR, "[locale]", "test-ui"),
@@ -313,6 +323,13 @@ function namespaceArg(call) {
   return arg === undefined ? "" : null;
 }
 
+function dynamicKeyGroup(node) {
+  if (node?.type !== "TemplateLiteral" || node.expressions.length === 0) return null;
+  const head = node.quasis[0].value.cooked;
+  if (!head.endsWith(".") || head.length < 2) return null;
+  return head.slice(0, -1);
+}
+
 function auditUsage(file, ast, namespaces, baseKeys, usedKeys) {
   const translators = new Map();
   const namespacesUsed = new Set();
@@ -352,12 +369,34 @@ function auditUsage(file, ast, namespaces, baseKeys, usedKeys) {
     if (!translators.has(name)) return;
     const method = callee.type === "MemberExpression" ? callee.property.name : "call";
     if (!["call", "rich", "markup", "raw", "has"].includes(method)) return;
-    const key = literalOf(node.arguments[0]);
-    if (key === null) return;
-    const full = [translators.get(name), key].filter(Boolean).join(".");
-    usedKeys.add(full);
-    if (method !== "has" && !baseKeys.has(full)) {
-      errors.push(`${rel(file)}:${node.loc.start.line}: missing message "${full}"`);
+    const ns = translators.get(name);
+    const where = `${rel(file)}:${node.loc.start.line}`;
+    const arg = node.arguments[0];
+    const candidates =
+      arg?.type === "ConditionalExpression" ? [arg.consequent, arg.alternate] : [arg];
+    for (const candidate of candidates) {
+      const key = literalOf(candidate);
+      if (key !== null) {
+        const full = [ns, key].filter(Boolean).join(".");
+        usedKeys.add(full);
+        if (method !== "has" && !baseKeys.has(full)) {
+          errors.push(`${where}: missing message "${full}"`);
+        }
+        continue;
+      }
+      if (method === "has") continue;
+      const group = dynamicKeyGroup(candidate);
+      if (group === null) {
+        errors.push(
+          `${where}: t() key must be a literal or a template under a literal group, e.g. t(\`status.\${value}\`)`,
+        );
+        continue;
+      }
+      const full = [ns, group].filter(Boolean).join(".");
+      usedKeys.add(full);
+      if (![...baseKeys].some((k) => k.startsWith(`${full}.`))) {
+        errors.push(`${where}: dynamic key group "${full}" has no messages`);
+      }
     }
   });
   return namespacesUsed;
@@ -392,6 +431,35 @@ function hardcodedStrings(ast) {
     ) {
       const literal = literalOf(node.arguments[0]);
       if (literal !== null) add(literal, node);
+    }
+  });
+  return found;
+}
+
+/** Formatting calls that pin a locale or fall back to the runtime's, instead of the active one. */
+function localeFormatCalls(ast) {
+  const found = [];
+  const fixed = (arg) =>
+    arg === undefined ||
+    (arg.type === "Identifier" && arg.name === "undefined") ||
+    literalOf(arg) !== null ||
+    (arg.type === "ArrayExpression" && arg.elements.every((el) => literalOf(el) !== null));
+  visit(ast, (node) => {
+    const { callee } = node;
+    if (callee?.type !== "MemberExpression" || callee.property.type !== "Identifier") return;
+    const isLocaleMethod =
+      node.type === "CallExpression" && LOCALE_METHODS.has(callee.property.name);
+    const isIntl =
+      (node.type === "NewExpression" || node.type === "CallExpression") &&
+      callee.object.type === "Identifier" &&
+      callee.object.name === "Intl" &&
+      INTL_FORMATTERS.has(callee.property.name);
+    if ((isLocaleMethod || isIntl) && fixed(node.arguments[0])) {
+      const arg = literalOf(node.arguments[0]);
+      found.push({
+        line: node.loc.start.line,
+        value: `${callee.property.name}(${arg === null ? "" : JSON.stringify(arg)})`,
+      });
     }
   });
   return found;
@@ -475,16 +543,32 @@ function auditProviders(info) {
 const messages = loadMessages();
 const baseKeys = new Set([...auditMessages(messages)]);
 
-const bootstrap = UPDATE && !existsSync(BASELINE_FILE);
-const baseline = bootstrap
-  ? { hardcoded: {} }
-  : existsSync(BASELINE_FILE)
-    ? JSON.parse(readFileSync(BASELINE_FILE, "utf8"))
-    : { hardcoded: {} };
-const nextBaseline = {};
+const baseline = existsSync(BASELINE_FILE) ? JSON.parse(readFileSync(BASELINE_FILE, "utf8")) : {};
+const nextBaseline = Object.fromEntries(BASELINE_SECTIONS.map((section) => [section, {}]));
+const totals = Object.fromEntries(BASELINE_SECTIONS.map((section) => [section, 0]));
 const usedKeys = new Set();
 const info = new Map();
-let hardcodedTotal = 0;
+
+/** Per-file counts may only go down; a section missing from the baseline is seeded by --update. */
+function ratchet(section, key, found, { problem, hint, fixed }) {
+  const seed = UPDATE && !baseline[section];
+  const allowed = seed ? found.length : (baseline[section]?.[key] ?? 0);
+  totals[section] += found.length;
+  if (found.length > allowed) {
+    const sample = found.map((s) => `      ${s.line}: "${s.value.slice(0, 60)}"`).join("\n");
+    errors.push(
+      `${key}: ${found.length} ${problem}, baseline allows ${allowed}. ${hint}:\n${sample}`,
+    );
+    if (allowed > 0) nextBaseline[section][key] = allowed;
+  } else if (found.length > 0) {
+    nextBaseline[section][key] = found.length;
+  }
+  if (found.length < allowed && !UPDATE) {
+    errors.push(
+      `${key}: ${allowed - found.length} ${fixed}; run "pnpm audit:i18n --update" to lower the baseline`,
+    );
+  }
+}
 
 for (const file of walk(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts"))) {
   if (file.includes(`${path.sep}gen${path.sep}`)) continue;
@@ -513,30 +597,26 @@ for (const file of walk(SRC_DIR, (f) => /\.(ts|tsx)$/.test(f) && !f.endsWith(".d
     provided: providedNamespaces(ast),
   });
 
-  if (!file.endsWith(".tsx") || HARDCODED_IGNORED_DIRS.some((dir) => file.startsWith(dir)))
-    continue;
-  const strings = hardcodedStrings(ast);
+  if (HARDCODED_IGNORED_DIRS.some((dir) => file.startsWith(dir))) continue;
   const key = rel(file);
-  const allowed = bootstrap ? strings.length : (baseline.hardcoded[key] ?? 0);
-  hardcodedTotal += strings.length;
-  if (strings.length > allowed) {
-    const sample = strings.map((s) => `      ${s.line}: "${s.value.slice(0, 60)}"`).join("\n");
-    errors.push(
-      `${key}: ${strings.length} hardcoded UI strings, baseline allows ${allowed}. Use t() instead:\n${sample}`,
-    );
-    nextBaseline[key] = allowed;
-  } else if (strings.length > 0) {
-    nextBaseline[key] = strings.length;
-  }
-  if (strings.length < allowed && !UPDATE) {
-    errors.push(
-      `${key}: ${allowed - strings.length} strings moved to messages; run "pnpm audit:i18n --update" to lower the baseline`,
-    );
+  ratchet("localeFormat", key, localeFormatCalls(ast), {
+    problem: "locale-fixed formatting calls",
+    hint: "Use useFormatter()/getFormatter() from next-intl, or pass the active locale",
+    fixed: "formatting calls now follow the active locale",
+  });
+  if (file.endsWith(".tsx")) {
+    ratchet("hardcoded", key, hardcodedStrings(ast), {
+      problem: "hardcoded UI strings",
+      hint: "Use t() instead",
+      fixed: "strings moved to messages",
+    });
   }
 }
-for (const key of Object.keys(baseline.hardcoded)) {
-  if (!existsSync(path.join(ROOT, key)) && !UPDATE) {
-    errors.push(`${key} is in the baseline but no longer exists; run "pnpm audit:i18n --update"`);
+for (const section of BASELINE_SECTIONS) {
+  for (const key of Object.keys(baseline[section] ?? {})) {
+    if (!existsSync(path.join(ROOT, key)) && !UPDATE) {
+      errors.push(`${key} is in the baseline but no longer exists; run "pnpm audit:i18n --update"`);
+    }
   }
 }
 
@@ -551,12 +631,18 @@ if (unused > 0)
 
 if (UPDATE) {
   const sorted = Object.fromEntries(
-    Object.entries(nextBaseline).sort(([a], [b]) => a.localeCompare(b)),
+    BASELINE_SECTIONS.map((section) => [
+      section,
+      Object.fromEntries(
+        Object.entries(nextBaseline[section]).sort(([a], [b]) => a.localeCompare(b)),
+      ),
+    ]),
   );
-  writeFileSync(BASELINE_FILE, `${JSON.stringify({ hardcoded: sorted }, null, 2)}\n`);
-  console.log(
-    `[audit:i18n] baseline written: ${Object.keys(sorted).length} files, ${Object.values(sorted).reduce((a, b) => a + b, 0)} strings (increases are never accepted)`,
-  );
+  writeFileSync(BASELINE_FILE, `${JSON.stringify(sorted, null, 2)}\n`);
+  const summary = BASELINE_SECTIONS.map(
+    (s) => `${s} ${Object.values(sorted[s]).reduce((a, b) => a + b, 0)}`,
+  ).join(", ");
+  console.log(`[audit:i18n] baseline written: ${summary} (increases are never accepted)`);
 }
 
 for (const warning of warnings) console.warn(`[audit:i18n] warn: ${warning}`);
@@ -566,5 +652,5 @@ if (errors.length > 0) {
   process.exit(1);
 }
 console.log(
-  `[audit:i18n] PASS: ${messages.locales.join(", ")} x ${messages.namespaces.length} namespaces, ${baseKeys.size} keys (ICU checked), ${routes} routes, ${hardcodedTotal} hardcoded strings within baseline.`,
+  `[audit:i18n] PASS: ${messages.locales.join(", ")} x ${messages.namespaces.length} namespaces, ${baseKeys.size} keys (ICU checked), ${routes} routes, ${totals.hardcoded} hardcoded strings and ${totals.localeFormat} locale-fixed formats within baseline.`,
 );
