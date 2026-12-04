@@ -30,18 +30,23 @@ describe("LocaleToggle", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("marks the current locale and switches on click", async () => {
+  it("shows the current flag and switches from the menu", async () => {
     const reload = vi.fn();
     vi.stubGlobal("location", { ...window.location, reload });
     setLocaleAction.mockResolvedValue(true);
     await renderToggle(true);
 
-    expect(screen.getByRole("group", { name: "Language" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /English/ }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
+    const trigger = screen.getByRole("button", { name: "Language: English" });
+    const menu = screen.getByRole("menu", { hidden: true });
+    expect(trigger.getAttribute("popovertarget")).toBe(menu.id);
+    expect(menu.getAttribute("aria-label")).toBe("Language");
+    expect(
+      screen
+        .getByRole("menuitemradio", { hidden: true, name: /English/ })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: /Tiếng Việt/ }));
+    fireEvent.click(screen.getByRole("menuitemradio", { hidden: true, name: /Tiếng Việt/ }));
     await waitFor(() => expect(reload).toHaveBeenCalledOnce());
     expect(setLocaleAction).toHaveBeenCalledWith("vi");
   });
