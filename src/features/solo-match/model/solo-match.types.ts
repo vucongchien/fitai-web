@@ -44,7 +44,8 @@ export type SoloMatchLobbyPhase =
   | "matched"
   | "expired"
   | "error"
-  | "open-invite";
+  | "open-invite"
+  | "cancelled";
 
 export interface SoloMatchmakingState {
   phase: SoloMatchLobbyPhase;

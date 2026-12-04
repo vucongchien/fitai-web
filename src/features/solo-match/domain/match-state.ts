@@ -314,6 +314,7 @@ export type MatchmakingAction =
   | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
+  | { type: "OPPONENT_LEFT" }
   | { type: "RESET_TO_IDLE" };
 
 export function createInitialMatchmakingState(
@@ -495,6 +496,21 @@ export function reduceMatchmakingState(
         errorMessage: action.errorMessage,
         phase: "error",
         statusMessage: "Connection interrupted",
+      };
+    }
+
+    case "OPPONENT_LEFT": {
+      if (state.phase !== "matched") {
+        return state;
+      }
+      return {
+        activeMatch: null,
+        elapsedSeconds: 0,
+        errorMessage:
+          "Your opponent left before the duel started. Nobody wins or loses — find a new opponent whenever you are ready.",
+        phase: "cancelled",
+        remainingReadySeconds: CHECKIN_WINDOW_SECONDS,
+        statusMessage: "Opponent left the match",
       };
     }
 

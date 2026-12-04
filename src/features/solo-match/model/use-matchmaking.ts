@@ -9,10 +9,13 @@ import {
   streamJoinQueue,
 } from "@/features/solo-match/api/solo-match-client";
 import {
+  checkInDeadlineMs,
   createInitialMatchmakingState,
   reduceMatchmakingState,
 } from "@/features/solo-match/domain/match-state";
 import { triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
+import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outcome";
+import { leaveSoloMatch } from "@/features/solo-match/model/leave-match";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 
 export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
@@ -145,6 +148,46 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     }
   }, []);
 
+  const waitingMatch =
+    state.phase === "matched" && state.activeMatch?.status === "PENDING_READY"
+      ? state.activeMatch
+      : null;
+  const waitingMatchRef = useRef(waitingMatch);
+  waitingMatchRef.current = waitingMatch;
+  const waitingMatchId = waitingMatch?.matchId ?? null;
+
+  // While the check-in runs, notice at once when the opponent backs out.
+  const subscribeOpponentLeft = useCallback(() => {
+    const match = waitingMatchRef.current;
+    if (!waitingMatchId || !match) {
+      return () => {};
+    }
+    const controller = new AbortController();
+    void waitForCheckInOutcome({
+      deadlineMs: checkInDeadlineMs(match),
+      matchId: waitingMatchId,
+      signal: controller.signal,
+    }).then((outcome) => {
+      if (outcome === "left") dispatch({ type: "OPPONENT_LEFT" });
+    });
+    return () => controller.abort();
+  }, [waitingMatchId]);
+
+  useSyncExternalStore(
+    subscribeOpponentLeft,
+    () => waitingMatchId,
+    () => null,
+  );
+
+  const leaveMatch = useCallback(async () => {
+    if (!waitingMatchId) {
+      return null;
+    }
+    const error = await leaveSoloMatch(waitingMatchId);
+    if (!error) dispatch({ type: "RESET_TO_IDLE" });
+    return error;
+  }, [waitingMatchId]);
+
   const resetToIdle = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
@@ -153,6 +196,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
 
   return {
     cancelQueue,
+    leaveMatch,
     refreshActiveMatch,
     resetToIdle,
     startQueue,

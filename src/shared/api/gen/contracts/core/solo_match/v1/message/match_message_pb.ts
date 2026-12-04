@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/core/solo_match/v1/message/match_message.proto.
  */
 export const file_contracts_core_solo_match_v1_message_match_message: GenFile = /*@__PURE__*/
-  fileDesc("Cjhjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL21lc3NhZ2UvbWF0Y2hfbWVzc2FnZS5wcm90bxIkY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlIhIKEEpvaW5RdWV1ZVJlcXVlc3QiJwoSQ2FuY2VsUXVldWVSZXF1ZXN0EhEKCXRpY2tldF9pZBgBIAEoCSImChNDYW5jZWxRdWV1ZVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiywEKEUpvaW5RdWV1ZVJlc3BvbnNlEkgKBHR5cGUYASABKA4yOi5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuTWF0Y2hTdHJlYW1FdmVudFR5cGUSDwoHbWVzc2FnZRgCIAEoCRIXCg9lbGFwc2VkX3NlY29uZHMYAyABKAUSQgoFbWF0Y2gYBCABKAsyMy5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuU29sb01hdGNoVmlldyJZChBVc2VyU25hcHNob3RWaWV3Eg8KB3VzZXJfaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEhIKCmF2YXRhcl91cmwYAyABKAkSCgoCeHAYBCABKAMikgEKD1BhcnRpY2lwYW50VmlldxJECgR1c2VyGAEgASgLMjYuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlVzZXJTbmFwc2hvdFZpZXcSEwoLc2NvcmVfdmFsdWUYAiABKAISFAoMaXNfY29tcGxldGVkGAMgASgIEg4KBnJlc3VsdBgEIAEoCSLSAwoNU29sb01hdGNoVmlldxIQCghtYXRjaF9pZBgBIAEoCRITCgtleGVyY2lzZV9pZBgCIAEoCRIVCg1leGVyY2lzZV9uYW1lGAMgASgJEhYKDmNoYWxsZW5nZV90eXBlGAQgASgJEg4KBnN0YXR1cxgFIAEoCRJLCgxwYXJ0aWNpcGFudHMYBiADKAsyNS5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuUGFydGljaXBhbnRWaWV3EhEKCXdpbm5lcl9pZBgHIAEoCRIPCgdpc19kcmF3GAggASgIEi4KCnN0YXJ0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnRpbWVvdXRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiwKCGVuZGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIyCg5yZWFkeV9kZWFkbGluZRgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDgoGc291cmNlGA0gASgJEhgKEGNoZWNrX2luX3NlY29uZHMYDiABKAUiFwoVR2V0QWN0aXZlTWF0Y2hSZXF1ZXN0IlwKFkdldEFjdGl2ZU1hdGNoUmVzcG9uc2USQgoFbWF0Y2gYASABKAsyMy5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuU29sb01hdGNoVmlldyIjCg9HZXRNYXRjaFJlcXVlc3QSEAoIbWF0Y2hfaWQYASABKAkiVgoQR2V0TWF0Y2hSZXNwb25zZRJCCgVtYXRjaBgBIAEoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Tb2xvTWF0Y2hWaWV3Ij8KFkdldE1hdGNoSGlzdG9yeVJlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkieAoXR2V0TWF0Y2hIaXN0b3J5UmVzcG9uc2USRAoHbWF0Y2hlcxgBIAMoCzIzLmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Tb2xvTWF0Y2hWaWV3EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSrUAQoUTWF0Y2hTdHJlYW1FdmVudFR5cGUSJwojTUFUQ0hfU1RSRUFNX0VWRU5UX1RZUEVfVU5TUEVDSUZJRUQQABIiCh5NQVRDSF9TVFJFQU1fRVZFTlRfVFlQRV9RVUVVRUQQARIjCh9NQVRDSF9TVFJFQU1fRVZFTlRfVFlQRV9NQVRDSEVEEAISJQohTUFUQ0hfU1RSRUFNX0VWRU5UX1RZUEVfQ0FOQ0VMTEVEEAMSIwofTUFUQ0hfU1RSRUFNX0VWRU5UX1RZUEVfVElNRU9VVBAEQm5abGdpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvc29sb19tYXRjaC92MS9tZXNzYWdlO3NvbG9tYXRjaHYxbWVzc2FnZWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cjhjb250cmFjdHMvY29yZS9zb2xvX21hdGNoL3YxL21lc3NhZ2UvbWF0Y2hfbWVzc2FnZS5wcm90bxIkY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlIhIKEEpvaW5RdWV1ZVJlcXVlc3QiJwoSQ2FuY2VsUXVldWVSZXF1ZXN0EhEKCXRpY2tldF9pZBgBIAEoCSImChNDYW5jZWxRdWV1ZVJlc3BvbnNlEg8KB3N1Y2Nlc3MYASABKAgiJQoRTGVhdmVNYXRjaFJlcXVlc3QSEAoIbWF0Y2hfaWQYASABKAkiFAoSTGVhdmVNYXRjaFJlc3BvbnNlIssBChFKb2luUXVldWVSZXNwb25zZRJICgR0eXBlGAEgASgOMjouY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLk1hdGNoU3RyZWFtRXZlbnRUeXBlEg8KB21lc3NhZ2UYAiABKAkSFwoPZWxhcHNlZF9zZWNvbmRzGAMgASgFEkIKBW1hdGNoGAQgASgLMjMuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlNvbG9NYXRjaFZpZXciWQoQVXNlclNuYXBzaG90VmlldxIPCgd1c2VyX2lkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRISCgphdmF0YXJfdXJsGAMgASgJEgoKAnhwGAQgASgDIpIBCg9QYXJ0aWNpcGFudFZpZXcSRAoEdXNlchgBIAEoCzI2LmNvbnRyYWN0cy5jb3JlLnNvbG9fbWF0Y2gudjEubWVzc2FnZS5Vc2VyU25hcHNob3RWaWV3EhMKC3Njb3JlX3ZhbHVlGAIgASgCEhQKDGlzX2NvbXBsZXRlZBgDIAEoCBIOCgZyZXN1bHQYBCABKAki0gMKDVNvbG9NYXRjaFZpZXcSEAoIbWF0Y2hfaWQYASABKAkSEwoLZXhlcmNpc2VfaWQYAiABKAkSFQoNZXhlcmNpc2VfbmFtZRgDIAEoCRIWCg5jaGFsbGVuZ2VfdHlwZRgEIAEoCRIOCgZzdGF0dXMYBSABKAkSSwoMcGFydGljaXBhbnRzGAYgAygLMjUuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlBhcnRpY2lwYW50VmlldxIRCgl3aW5uZXJfaWQYByABKAkSDwoHaXNfZHJhdxgIIAEoCBIuCgpzdGFydGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp0aW1lb3V0X2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIsCghlbmRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMgoOcmVhZHlfZGVhZGxpbmUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg4KBnNvdXJjZRgNIAEoCRIYChBjaGVja19pbl9zZWNvbmRzGA4gASgFIhcKFUdldEFjdGl2ZU1hdGNoUmVxdWVzdCJcChZHZXRBY3RpdmVNYXRjaFJlc3BvbnNlEkIKBW1hdGNoGAEgASgLMjMuY29udHJhY3RzLmNvcmUuc29sb19tYXRjaC52MS5tZXNzYWdlLlNvbG9NYXRjaFZpZXciIwoPR2V0TWF0Y2hSZXF1ZXN0EhAKCG1hdGNoX2lkGAEgASgJIlYKEEdldE1hdGNoUmVzcG9uc2USQgoFbWF0Y2gYASABKAsyMy5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuU29sb01hdGNoVmlldyI/ChZHZXRNYXRjaEhpc3RvcnlSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJIngKF0dldE1hdGNoSGlzdG9yeVJlc3BvbnNlEkQKB21hdGNoZXMYASADKAsyMy5jb250cmFjdHMuY29yZS5zb2xvX21hdGNoLnYxLm1lc3NhZ2UuU29sb01hdGNoVmlldxIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkq1AEKFE1hdGNoU3RyZWFtRXZlbnRUeXBlEicKI01BVENIX1NUUkVBTV9FVkVOVF9UWVBFX1VOU1BFQ0lGSUVEEAASIgoeTUFUQ0hfU1RSRUFNX0VWRU5UX1RZUEVfUVVFVUVEEAESIwofTUFUQ0hfU1RSRUFNX0VWRU5UX1RZUEVfTUFUQ0hFRBACEiUKIU1BVENIX1NUUkVBTV9FVkVOVF9UWVBFX0NBTkNFTExFRBADEiMKH01BVENIX1NUUkVBTV9FVkVOVF9UWVBFX1RJTUVPVVQQBEJuWmxnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9jb3JlL3NvbG9fbWF0Y2gvdjEvbWVzc2FnZTtzb2xvbWF0Y2h2MW1lc3NhZ2ViBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * Token Bearer xác thực người dùng trong metadata gRPC
@@ -64,6 +64,36 @@ export const CancelQueueResponseSchema: GenMessage<CancelQueueResponse> = /*@__P
   messageDesc(file_contracts_core_solo_match_v1_message_match_message, 2);
 
 /**
+ * @generated from message contracts.core.solo_match.v1.message.LeaveMatchRequest
+ */
+export type LeaveMatchRequest = Message<"contracts.core.solo_match.v1.message.LeaveMatchRequest"> & {
+  /**
+   * @generated from field: string match_id = 1;
+   */
+  matchId: string;
+};
+
+/**
+ * Describes the message contracts.core.solo_match.v1.message.LeaveMatchRequest.
+ * Use `create(LeaveMatchRequestSchema)` to create a new message.
+ */
+export const LeaveMatchRequestSchema: GenMessage<LeaveMatchRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 3);
+
+/**
+ * @generated from message contracts.core.solo_match.v1.message.LeaveMatchResponse
+ */
+export type LeaveMatchResponse = Message<"contracts.core.solo_match.v1.message.LeaveMatchResponse"> & {
+};
+
+/**
+ * Describes the message contracts.core.solo_match.v1.message.LeaveMatchResponse.
+ * Use `create(LeaveMatchResponseSchema)` to create a new message.
+ */
+export const LeaveMatchResponseSchema: GenMessage<LeaveMatchResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 4);
+
+/**
  * @generated from message contracts.core.solo_match.v1.message.JoinQueueResponse
  */
 export type JoinQueueResponse = Message<"contracts.core.solo_match.v1.message.JoinQueueResponse"> & {
@@ -97,7 +127,7 @@ export type JoinQueueResponse = Message<"contracts.core.solo_match.v1.message.Jo
  * Use `create(JoinQueueResponseSchema)` to create a new message.
  */
 export const JoinQueueResponseSchema: GenMessage<JoinQueueResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 3);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 5);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.UserSnapshotView
@@ -129,7 +159,7 @@ export type UserSnapshotView = Message<"contracts.core.solo_match.v1.message.Use
  * Use `create(UserSnapshotViewSchema)` to create a new message.
  */
 export const UserSnapshotViewSchema: GenMessage<UserSnapshotView> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 4);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 6);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.ParticipantView
@@ -163,7 +193,7 @@ export type ParticipantView = Message<"contracts.core.solo_match.v1.message.Part
  * Use `create(ParticipantViewSchema)` to create a new message.
  */
 export const ParticipantViewSchema: GenMessage<ParticipantView> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 5);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 7);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.SoloMatchView
@@ -253,7 +283,7 @@ export type SoloMatchView = Message<"contracts.core.solo_match.v1.message.SoloMa
  * Use `create(SoloMatchViewSchema)` to create a new message.
  */
 export const SoloMatchViewSchema: GenMessage<SoloMatchView> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 6);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 8);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetActiveMatchRequest
@@ -266,7 +296,7 @@ export type GetActiveMatchRequest = Message<"contracts.core.solo_match.v1.messag
  * Use `create(GetActiveMatchRequestSchema)` to create a new message.
  */
 export const GetActiveMatchRequestSchema: GenMessage<GetActiveMatchRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 7);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 9);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetActiveMatchResponse
@@ -283,7 +313,7 @@ export type GetActiveMatchResponse = Message<"contracts.core.solo_match.v1.messa
  * Use `create(GetActiveMatchResponseSchema)` to create a new message.
  */
 export const GetActiveMatchResponseSchema: GenMessage<GetActiveMatchResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 8);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 10);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetMatchRequest
@@ -300,7 +330,7 @@ export type GetMatchRequest = Message<"contracts.core.solo_match.v1.message.GetM
  * Use `create(GetMatchRequestSchema)` to create a new message.
  */
 export const GetMatchRequestSchema: GenMessage<GetMatchRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 9);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 11);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetMatchResponse
@@ -317,7 +347,7 @@ export type GetMatchResponse = Message<"contracts.core.solo_match.v1.message.Get
  * Use `create(GetMatchResponseSchema)` to create a new message.
  */
 export const GetMatchResponseSchema: GenMessage<GetMatchResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 10);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 12);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetMatchHistoryRequest
@@ -339,7 +369,7 @@ export type GetMatchHistoryRequest = Message<"contracts.core.solo_match.v1.messa
  * Use `create(GetMatchHistoryRequestSchema)` to create a new message.
  */
 export const GetMatchHistoryRequestSchema: GenMessage<GetMatchHistoryRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 11);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 13);
 
 /**
  * @generated from message contracts.core.solo_match.v1.message.GetMatchHistoryResponse
@@ -361,7 +391,7 @@ export type GetMatchHistoryResponse = Message<"contracts.core.solo_match.v1.mess
  * Use `create(GetMatchHistoryResponseSchema)` to create a new message.
  */
 export const GetMatchHistoryResponseSchema: GenMessage<GetMatchHistoryResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 12);
+  messageDesc(file_contracts_core_solo_match_v1_message_match_message, 14);
 
 /**
  * @generated from enum contracts.core.solo_match.v1.message.MatchStreamEventType

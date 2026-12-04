@@ -1,10 +1,12 @@
 import { fetchMatchByIdClient } from "@/features/solo-match/api/solo-match-client";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 
-export type CheckInOutcome = "started" | "cancelled" | "completed" | "expired";
+/** "left" means the match was cancelled before the deadline, so a player backed out. */
+export type CheckInOutcome = "started" | "left" | "cancelled" | "completed" | "expired";
 
 const RETRY_DELAYS_MS = [1_000, 2_000, 4_000, 8_000];
 const GRACE_MS = 30_000;
+const POLL_MS = 3_000;
 
 const OUTCOMES: Partial<Record<SoloMatchSummary["status"], CheckInOutcome>> = {
   CANCELLED: "cancelled",
@@ -27,8 +29,19 @@ function delay(ms: number, signal: AbortSignal): Promise<boolean> {
   });
 }
 
-// Asks the server after the check-in deadline until the match leaves PENDING_READY,
-// because the server may settle the check-in a little after the local deadline.
+function nextPollDelay(nowMs: number, deadlineMs: number, pollsAfterDeadline: number) {
+  if (nowMs < deadlineMs) return Math.min(POLL_MS, deadlineMs - nowMs);
+  if (pollsAfterDeadline === 0) return 0;
+  const remaining = deadlineMs + GRACE_MS - nowMs;
+  if (remaining <= 0) return null;
+  return Math.min(
+    RETRY_DELAYS_MS[Math.min(pollsAfterDeadline - 1, RETRY_DELAYS_MS.length - 1)],
+    remaining,
+  );
+}
+
+// Polls during the check-in window so a player who leaves is noticed at once, then keeps
+// asking past the deadline because the server may settle the check-in a little late.
 export async function waitForCheckInOutcome({
   matchId,
   deadlineMs,
@@ -40,16 +53,16 @@ export async function waitForCheckInOutcome({
   signal: AbortSignal;
   fetchMatch?: (matchId: string, signal: AbortSignal) => Promise<SoloMatchSummary | null>;
 }): Promise<CheckInOutcome | null> {
-  const giveUpAt = deadlineMs + GRACE_MS;
-  let wait = Math.max(0, deadlineMs - Date.now());
-  for (let attempt = 0; ; attempt += 1) {
+  for (let pollsAfterDeadline = 0; ;) {
+    const wait = nextPollDelay(Date.now(), deadlineMs, pollsAfterDeadline);
+    if (wait === null) return "expired";
     if (!(await delay(wait, signal))) return null;
+    const polledAt = Date.now();
+    if (polledAt >= deadlineMs) pollsAfterDeadline += 1;
     const current = await fetchMatch(matchId, signal).catch(() => null);
     if (signal.aborted) return null;
     const outcome = current ? OUTCOMES[current.status] : undefined;
+    if (outcome === "cancelled" && polledAt < deadlineMs) return "left";
     if (outcome) return outcome;
-    const remaining = giveUpAt - Date.now();
-    if (remaining <= 0) return "expired";
-    wait = Math.min(RETRY_DELAYS_MS[Math.min(attempt, RETRY_DELAYS_MS.length - 1)], remaining);
   }
 }

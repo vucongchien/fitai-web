@@ -30,8 +30,17 @@ function sequence(...statuses: SoloMatchStatus[]) {
   return { calls, fetchMatch };
 }
 
+function cancelledFrom(atMs: number) {
+  const calls: number[] = [];
+  const fetchMatch = vi.fn(async () => {
+    calls.push(Date.now());
+    return matchWith(Date.now() >= atMs ? "CANCELLED" : "PENDING_READY");
+  });
+  return { calls, fetchMatch };
+}
+
 it("reports a cancellation found after the deadline", async () => {
-  const { calls, fetchMatch } = sequence("PENDING_READY", "PENDING_READY", "CANCELLED");
+  const { calls, fetchMatch } = cancelledFrom(deadlineMs + 3_000);
   const outcome = waitForCheckInOutcome({
     deadlineMs,
     fetchMatch,
@@ -40,7 +49,25 @@ it("reports a cancellation found after the deadline", async () => {
   });
   await vi.advanceTimersByTimeAsync(70_000);
   await expect(outcome).resolves.toBe("cancelled");
-  expect(calls).toEqual([deadlineMs, deadlineMs + 1_000, deadlineMs + 3_000]);
+  expect(calls.filter((at) => at >= deadlineMs)).toEqual([
+    deadlineMs,
+    deadlineMs + 1_000,
+    deadlineMs + 3_000,
+  ]);
+});
+
+it("checks every 3 seconds while waiting and reports an opponent who left as left", async () => {
+  const start = Date.now();
+  const { calls, fetchMatch } = cancelledFrom(start + 6_000);
+  const outcome = waitForCheckInOutcome({
+    deadlineMs,
+    fetchMatch,
+    matchId: "match-1",
+    signal: new AbortController().signal,
+  });
+  await vi.advanceTimersByTimeAsync(10_000);
+  await expect(outcome).resolves.toBe("left");
+  expect(calls).toEqual([start + 3_000, start + 6_000]);
 });
 
 it("reports a started match", async () => {
