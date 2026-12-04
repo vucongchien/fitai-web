@@ -76,4 +76,5 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 - `tests/unit/admin-user-service.test.ts` kiểm tra mở thẳng theo ID khi tìm kiếm backend chỉ khớp tên/email, đối chiếu đúng ID qua các trang và trả rỗng cho ID không tồn tại.
 - `tests/unit/admin-workout-coins-service.test.ts` kiểm tra lọc giao dịch thưởng theo mã buổi và đúng chủ ví, tiếp tục phân trang, mở đúng giao dịch cũ và giữ lỗi RPC khác với sổ cái rỗng.
 - Test giao diện kiểm tra số FitCoins xuất hiện ngay ở buổi tập, liên kết mở chi tiết trong Ví, và các trạng thái giao dịch chưa tìm thấy hoặc lỗi tải.
+- `tests/unit/admin-gamification-service.test.ts` và `tests/component/admin-user-wallet.test.tsx` phân biệt lỗi RPC với số dư 0 và sổ cái rỗng, kiểm tra thử lại từng khối và số dư cũ khi làm mới bị lỗi.
 - Trên staging, thử cả hai RPC với phiên admin và một tài khoản thường. Xác nhận admin đọc đúng tài khoản đích và tài khoản thường nhận từ chối từ Gateway/Core.

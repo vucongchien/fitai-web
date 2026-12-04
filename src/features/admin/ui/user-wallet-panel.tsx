@@ -19,9 +19,40 @@ import {
   fetchUserWallet,
 } from "@/features/admin/api/admin-gamification-service";
 import { AdjustCoinsSheet } from "@/features/admin/ui/adjust-coins-sheet";
+import { Button } from "@/shared/ui/button";
 
 interface UserWalletPanelProps {
   userId: string;
+}
+
+function WalletReadError({
+  message,
+  retryLabel,
+  isRetrying,
+  onRetry,
+}: {
+  message: string;
+  retryLabel: string;
+  isRetrying: boolean;
+  onRetry: () => void;
+}) {
+  return (
+    <div
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-2 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] p-3 text-sm"
+    >
+      <p className="text-[var(--color-danger)]">{message}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        aria-label={retryLabel}
+        loading={isRetrying}
+        onClick={onRetry}
+      >
+        {isRetrying ? "Đang thử lại…" : "Thử lại"}
+      </Button>
+    </div>
+  );
 }
 
 export function UserWalletPanel({ userId }: UserWalletPanelProps) {
@@ -32,25 +63,28 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
     text: string;
   } | null>(null);
 
-  const {
-    data: wallet,
-    isLoading: isWalletLoading,
-    refetch: refetchWallet,
-  } = useQuery({
+  const wallet = useQuery({
     queryKey: ["user-wallet", userId],
-    queryFn: () => fetchUserWallet(userId),
+    queryFn: async () => {
+      const data = await fetchUserWallet(userId);
+      if (!data) throw new Error("Không tải được số dư FitCoins.");
+      return data;
+    },
     enabled: !!userId,
+    retry: false,
   });
 
-  const {
-    data: txResponse,
-    isLoading: isTxLoading,
-    refetch: refetchTx,
-  } = useQuery({
+  const ledger = useQuery({
     queryKey: ["user-transactions", userId],
-    queryFn: () => fetchUserTransactions(userId, 50),
+    queryFn: async () => {
+      const data = await fetchUserTransactions(userId, 50);
+      if (!data) throw new Error("Không tải được lịch sử giao dịch FitCoins.");
+      return data;
+    },
     enabled: !!userId,
+    retry: false,
   });
+  const canAdjust = wallet.isSuccess && !wallet.isFetching;
 
   const adjustMutation = useMutation({
     mutationFn: adminAdjustUserCoins,
@@ -72,6 +106,10 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
   });
 
   const handleAdjustSubmit = (amount: number, reason: string, note?: string) => {
+    if (!canAdjust) {
+      setFeedbackMsg({ type: "error", text: "Hãy tải lại số dư trước khi điều chỉnh." });
+      return;
+    }
     setFeedbackMsg(null);
     adjustMutation.mutate({
       targetUserId: userId,
@@ -82,8 +120,8 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
   };
 
   const handleRefreshAll = () => {
-    refetchWallet();
-    refetchTx();
+    void wallet.refetch();
+    void ledger.refetch();
   };
 
   const renderReasonBadge = (reason: string) => {
@@ -129,49 +167,65 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
           <button
             type="button"
             title="Làm mới sổ cái"
+            aria-label="Làm mới số dư và sổ cái"
+            disabled={wallet.isFetching || ledger.isFetching}
             onClick={handleRefreshAll}
-            className="size-6 rounded-md bg-white border border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer"
+            className="size-6 rounded-md bg-white border border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50"
           >
             <RefreshCw className="size-3" />
           </button>
         </div>
 
-        <div className="flex items-baseline justify-between pt-0.5">
-          <div>
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-2xl font-black text-neutral-900 tracking-tight font-sans">
-                {isWalletLoading ? (
-                  <Loader2 className="size-5 animate-spin text-amber-500 inline-block" />
-                ) : (
-                  (wallet?.balance || 0).toLocaleString()
-                )}
-              </span>
-              <span className="text-xs font-semibold text-amber-800">FitCoins</span>
+        {wallet.isError ? (
+          <WalletReadError
+            message="Không tải được số dư FitCoins."
+            retryLabel="Thử lại số dư FitCoins"
+            isRetrying={wallet.isFetching}
+            onRetry={() => void wallet.refetch()}
+          />
+        ) : wallet.data ? (
+          <div className="flex items-baseline justify-between gap-2 pt-0.5">
+            <div>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-2xl font-black text-neutral-900 tracking-tight font-sans">
+                  {wallet.data.balance.toLocaleString("vi-VN")}
+                </span>
+                <span className="text-xs font-semibold text-amber-800">FitCoins</span>
+              </div>
+              {wallet.data.updatedAt && (
+                <p className="text-[10px] text-neutral-400 pt-0.5">
+                  Cập nhật:{" "}
+                  {new Date(wallet.data.updatedAt).toLocaleTimeString("vi-VN", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  })}{" "}
+                  · {new Date(wallet.data.updatedAt).toLocaleDateString("vi-VN")}
+                </p>
+              )}
             </div>
-            {wallet?.updatedAt && (
-              <p className="text-[10px] text-neutral-400 pt-0.5">
-                Cập nhật:{" "}
-                {new Date(wallet.updatedAt).toLocaleTimeString("vi-VN", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })}{" "}
-                · {new Date(wallet.updatedAt).toLocaleDateString("vi-VN")}
-              </p>
-            )}
-          </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setFeedbackMsg(null);
-              setIsAdjustOpen((prev) => !prev);
-            }}
-            className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
+            <button
+              type="button"
+              disabled={!canAdjust}
+              onClick={() => {
+                setFeedbackMsg(null);
+                setIsAdjustOpen((prev) => !prev);
+              }}
+              className="px-3 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white font-semibold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs disabled:cursor-default disabled:opacity-50"
+            >
+              <Sliders className="size-3 text-neutral-300" />
+              <span>{isAdjustOpen ? "Đóng form" : "Điều chỉnh"}</span>
+            </button>
+          </div>
+        ) : (
+          <p
+            role="status"
+            className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]"
           >
-            <Sliders className="size-3 text-neutral-300" />
-            <span>{isAdjustOpen ? "Đóng form" : "Điều chỉnh"}</span>
-          </button>
-        </div>
+            <Loader2 aria-hidden="true" className="size-4 animate-spin text-amber-500" />
+            Đang tải số dư FitCoins…
+          </p>
+        )}
       </div>
 
       {/* Feedback Toast Alert */}
@@ -211,17 +265,29 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
               Lịch sử biến động xu
             </h4>
           </div>
-          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-100 text-neutral-600">
-            {txResponse?.entries?.length || 0} bản ghi
-          </span>
+          {ledger.isSuccess && (
+            <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-100 text-neutral-600">
+              {ledger.data.entries.length} bản ghi
+            </span>
+          )}
         </div>
 
-        {isTxLoading ? (
-          <div className="p-8 text-center text-xs text-neutral-400 flex items-center justify-center gap-2 bg-neutral-50/50 rounded-xl border border-neutral-200/60">
-            <Loader2 className="size-4 animate-spin text-amber-500" />
+        {ledger.isError ? (
+          <WalletReadError
+            message="Không tải được lịch sử giao dịch FitCoins."
+            retryLabel="Thử lại lịch sử giao dịch FitCoins"
+            isRetrying={ledger.isFetching}
+            onRetry={() => void ledger.refetch()}
+          />
+        ) : !ledger.data ? (
+          <div
+            role="status"
+            className="p-8 text-center text-xs text-neutral-400 flex items-center justify-center gap-2 bg-neutral-50/50 rounded-xl border border-neutral-200/60"
+          >
+            <Loader2 aria-hidden="true" className="size-4 animate-spin text-amber-500" />
             <span>Đang tải sổ cái...</span>
           </div>
-        ) : !txResponse?.entries || txResponse.entries.length === 0 ? (
+        ) : ledger.data.entries.length === 0 ? (
           <div className="p-6 text-center space-y-1 bg-neutral-50/50 rounded-xl border border-neutral-200/60">
             <Coins className="size-5 text-amber-400 mx-auto" />
             <p className="text-xs font-semibold text-neutral-700">Chưa có giao dịch</p>
@@ -231,7 +297,7 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
           </div>
         ) : (
           <div className="max-h-[260px] overflow-y-auto space-y-1.5 pr-0.5">
-            {txResponse.entries.map((tx) => {
+            {ledger.data.entries.map((tx) => {
               const isPositive = tx.amount > 0;
               return (
                 <div

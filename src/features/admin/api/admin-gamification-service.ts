@@ -43,13 +43,9 @@ export interface AdjustCoinsResult {
   transactionId: string;
 }
 
-export async function fetchUserWallet(userId: string): Promise<UserWalletSummary> {
+export async function fetchUserWallet(userId: string): Promise<UserWalletSummary | null> {
   if (!process.env.FITAI_RPC_URL) {
-    return {
-      userId,
-      balance: 0,
-      updatedAt: new Date().toISOString(),
-    };
+    return null;
   }
 
   try {
@@ -66,11 +62,7 @@ export async function fetchUserWallet(userId: string): Promise<UserWalletSummary
     };
   } catch (error) {
     console.warn(`[fetchUserWallet] RPC failed for ${userId}:`, error);
-    return {
-      userId,
-      balance: 0,
-      updatedAt: new Date().toISOString(),
-    };
+    return null;
   }
 }
 
@@ -78,12 +70,9 @@ export async function fetchUserTransactions(
   userId: string,
   limit: number = 20,
   cursor: string = "",
-): Promise<UserTransactionsResponse> {
+): Promise<UserTransactionsResponse | null> {
   if (!process.env.FITAI_RPC_URL) {
-    return {
-      entries: [],
-      nextCursor: undefined,
-    };
+    return null;
   }
 
   try {
@@ -117,10 +106,7 @@ export async function fetchUserTransactions(
     };
   } catch (error) {
     console.warn(`[fetchUserTransactions] RPC failed for ${userId}:`, error);
-    return {
-      entries: [],
-      nextCursor: undefined,
-    };
+    return null;
   }
 }
 
