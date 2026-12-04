@@ -2,7 +2,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AdminGate } from "@/app/(admin)/admin/layout";
+import { AdminGate } from "@/app/[locale]/(admin)/admin/layout";
 import * as exerciseService from "@/features/admin/api/admin-exercise-service";
 import * as sessionModule from "@/shared/auth/session";
 

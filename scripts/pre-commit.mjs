@@ -107,6 +107,25 @@ function runCommentsAudit() {
   printPass("comments-audit", Date.now() - start);
 }
 
+// 0c. I18N AUDIT (message parity, placeholders, provided namespaces)
+function runI18nAudit() {
+  printHeader("Running i18n Messages Audit");
+  const start = Date.now();
+
+  const res = spawnSync("node", ["scripts/audit-i18n.mjs"], {
+    shell: false,
+    cwd: CWD,
+    encoding: "utf-8",
+  });
+
+  if (res.status !== 0) {
+    const raw = cleanAnsi((res.stderr || "") + (res.stdout || ""));
+    printFailAndExit("i18n-audit", raw || "i18n messages audit failed.");
+  }
+
+  printPass("i18n-audit", Date.now() - start);
+}
+
 // 1. LINT STEP (Runs only on changed JS/TS files)
 function runLint(changedFiles) {
   printHeader("Running Lint (oxlint)");
@@ -445,6 +464,7 @@ function main() {
   const checks = [
     runSkillsAudit,
     runCommentsAudit,
+    runI18nAudit,
     () => runLint(changedFiles),
     () => runTest(changedFiles),
     () => runTypecheck(changedFiles),

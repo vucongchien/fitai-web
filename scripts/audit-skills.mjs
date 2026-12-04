@@ -138,17 +138,17 @@ function auditReact19Standards() {
 // 3. RSC Boundary & Root Layout (Skill: next-best-practices)
 function auditRscBoundaries() {
   printHeader("Checking Next.js RSC Boundary Hygiene");
-  const rootLayoutPath = path.join(SRC_DIR, "app", "layout.tsx");
+  const rootLayoutPath = path.join(SRC_DIR, "app", "[locale]", "layout.tsx");
   if (fs.existsSync(rootLayoutPath)) {
     const content = fs.readFileSync(rootLayoutPath, "utf-8");
     if (/^["']use client["']/m.test(content)) {
       hasErrors = true;
       process.stderr.write(
-        `❌ [FAIL] src/app/layout.tsx MUST NOT have 'use client'. Root layout must be a Server Component for streaming & metadata.\n\n`,
+        `❌ [FAIL] src/app/[locale]/layout.tsx MUST NOT have 'use client'. Root layout must be a Server Component for streaming & metadata.\n\n`,
       );
     } else {
       process.stdout.write(
-        `✅ [PASS] Root layout (src/app/layout.tsx) is a clean Server Component.\n`,
+        `✅ [PASS] Root layout (src/app/[locale]/layout.tsx) is a clean Server Component.\n`,
       );
     }
   }

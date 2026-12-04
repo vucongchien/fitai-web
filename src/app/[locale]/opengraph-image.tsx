@@ -1,5 +1,7 @@
 import { ImageResponse } from "next/og";
 
+import { localeStaticParams } from "@/shared/i18n/config";
+
 export const alt = "FITAI — Evidence-Based Adaptive Fitness & Form Coaching";
 
 export const size = {
@@ -116,6 +118,10 @@ const LANE_RECOVER_STYLE = {
   fontWeight: 700,
   color: "#15803d",
 } as const;
+
+export function generateStaticParams() {
+  return localeStaticParams();
+}
 
 export default function OpenGraphImage() {
   return new ImageResponse(

@@ -1,0 +1,66 @@
+{
+  "gamification": {
+    "streakDays": "Chuỗi {count} ngày",
+    "fitCoins": "{count} FitCoins"
+  },
+  "schedule": {
+    "title": "Lịch trình hôm nay",
+    "openRoadmap": "Mở lộ trình 4 tuần"
+  },
+  "coachNote": {
+    "title": "Ghi chú từ AI Coach",
+    "dismiss": "Đóng ghi chú"
+  },
+  "coachStatus": {
+    "queuedTitle": "Đang chờ đến lượt tạo kế hoạch của bạn…",
+    "buildingTitle": "Huấn luyện viên đang xây dựng kế hoạch của bạn…",
+    "stopQuestion": "Dừng tạo kế hoạch?",
+    "yesStop": "Có, dừng lại",
+    "keepGoing": "Tiếp tục",
+    "cancel": "Hủy",
+    "buildingBody": "Bạn có thể tiếp tục dùng ứng dụng; chúng tôi sẽ báo khi kế hoạch sẵn sàng.",
+    "pendingProfileChange": "Các thay đổi mới nhất của bạn sẽ được áp dụng.",
+    "startedMinutesAgo": "Bắt đầu cách đây {minutes} phút.",
+    "completeProfileTitle": "Hoàn thiện hồ sơ của bạn",
+    "completeProfileCta": "Hoàn thiện hồ sơ",
+    "completeProfileBody": "Thêm {fields} để nhận kế hoạch tập luyện và thực đơn hằng ngày.",
+    "failedTitle": "Không thể tạo kế hoạch của bạn.",
+    "cancelledTitle": "Bạn đã hủy tạo kế hoạch.",
+    "readyTitle": "Huấn luyện viên đã sẵn sàng tạo kế hoạch cho bạn.",
+    "tryAgain": "Thử lại",
+    "createPlan": "Tạo kế hoạch",
+    "failedBody": "Đây không phải lỗi của bạn. Vui lòng thử lại sau ít phút.",
+    "readyBody": "Quá trình này chỉ mất một hai phút ở chế độ nền."
+  },
+  "timeline": {
+    "planPending": "Các buổi tập của bạn sẽ hiển thị ở đây khi kế hoạch sẵn sàng.",
+    "restDayTitle": "Ngày nghỉ & Phục hồi chủ động",
+    "restDayBody": "Không có buổi tập hay bữa ăn nào được lên lịch hôm nay. Hãy tận hưởng phục hồi chủ động hoặc xem lại lịch trong Lộ trình.",
+    "viewRoadmap": "Xem lộ trình tuần",
+    "startExtraWorkout": "Bắt đầu bài tập bổ sung",
+    "nextUp": "Tiếp theo",
+    "beginSession": "Bắt đầu buổi tập",
+    "viewItem": "Xem {title}"
+  },
+  "evidence": {
+    "title": "Minh chứng gần đây"
+  },
+  "muscleGroups": {
+    "title": "Nhóm cơ mục tiêu",
+    "exploreAria": "Khám phá bài tập {name}"
+  },
+  "exercises": {
+    "title": "Bài tập nổi bật",
+    "seeAllAria": "Xem tất cả bài tập",
+    "seeAll": "Xem tất cả",
+    "fullBody": "TOÀN THÂN",
+    "durationMins": "{mins} phút",
+    "aiTrackingAria": "Theo dõi kỹ thuật bằng AI",
+    "startExercise": "Bắt đầu tập"
+  },
+  "quickActions": {
+    "menuAria": "Tùy chọn thao tác nhanh",
+    "closeAria": "Đóng thao tác nhanh",
+    "openAria": "Mở thao tác nhanh"
+  }
+}

@@ -52,6 +52,32 @@ describe("Middleware Proxy Auto-refresh (src/proxy.ts)", () => {
     expect(res.headers.get("location")).toBeNull();
   });
 
+  it("serves page URLs from the internal locale tree", async () => {
+    const { proxy } = await import("@/proxy");
+
+    const english = await proxy(makeNextRequest("/guides"));
+    expect(english.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/en/guides");
+
+    const vietnamese = await proxy(makeNextRequest("/", { NEXT_LOCALE: "vi" }));
+    expect(vietnamese.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/vi");
+  });
+
+  it("redirects a typed locale prefix to the unprefixed URL", async () => {
+    const { proxy } = await import("@/proxy");
+    const res = await proxy(makeNextRequest("/vi/guides?ref=x"));
+
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("http://localhost:3000/guides?ref=x");
+  });
+
+  it("serves locale-prefixed metadata images of public pages without auth", async () => {
+    const { proxy } = await import("@/proxy");
+    const res = await proxy(makeNextRequest("/en/guides/opengraph-image-kdwujv"));
+
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull();
+  });
+
   it("allows crawler, public lab, and guide routes without auth", async () => {
     const { proxy } = await import("@/proxy");
 

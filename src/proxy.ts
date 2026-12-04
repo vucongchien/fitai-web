@@ -4,6 +4,8 @@ import type { NextRequest } from "next/server";
 import { createAuthCookieOptions } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
 import { isPublicSoloInvitePath } from "@/shared/auth/solo-invite-redirect";
+import { LOCALE_COOKIE_NAME, resolveLocale } from "@/shared/i18n/config";
+import { isLocalizedPagePath, stripLocalePrefix, toLocalizedPath } from "@/shared/i18n/routing";
 import { detectSubdomain, resolveSubdomainRewrite } from "@/shared/routing/subdomain";
 
 const STATIC_EXT_REGEX =
@@ -20,12 +22,34 @@ function getLoginUrl(request: NextRequest, effectivePathname: string) {
   return loginUrl;
 }
 
+/** Page URLs carry no locale; the proxy maps them onto the internal app/[locale] tree. */
+function localizedRewrite(request: NextRequest, pathname: string): string | null {
+  if (!isLocalizedPagePath(pathname)) {
+    return null;
+  }
+  const locale = resolveLocale(
+    request.cookies.get(LOCALE_COOKIE_NAME)?.value,
+    request.headers.get("accept-language"),
+  );
+  return toLocalizedPath(pathname, locale);
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const unprefixed = isLocalizedPagePath(pathname) ? stripLocalePrefix(pathname) : null;
+  if (unprefixed !== null) {
+    const url = request.nextUrl.clone();
+    url.pathname = unprefixed;
+    return NextResponse.redirect(url);
+  }
+
   const host = request.headers.get("host");
   const subdomain = detectSubdomain(host);
-  const rewritePath = resolveSubdomainRewrite(host, pathname);
-  const effectivePathname = rewritePath ?? pathname;
+  const subdomainPath = resolveSubdomainRewrite(host, pathname);
+  const routePath = subdomainPath ?? pathname;
+  // Metadata image URLs keep the internal locale prefix; auth rules use the public path.
+  const effectivePathname = stripLocalePrefix(routePath) ?? routePath;
+  const rewritePath = localizedRewrite(request, routePath) ?? subdomainPath;
 
   let accessToken = request.cookies.get("fitai_access_token")?.value;
   const refreshToken = request.cookies.get("fitai_refresh_token")?.value;

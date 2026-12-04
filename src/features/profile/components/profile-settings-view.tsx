@@ -7,6 +7,8 @@ import { useState } from "react";
 import type { NotificationSettings } from "@/features/notification/server/notification-actions";
 import { NotificationSettingsSection } from "@/features/notification/ui/notification-settings-section";
 import { equipmentLabel } from "@/shared/exercise/taxonomy";
+import { LOCALE_SWITCHING_ENABLED } from "@/shared/i18n/config";
+import { LocaleSwitcher } from "@/shared/i18n/locale-switcher";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { PageHeader } from "@/shared/ui/page-header";
 
@@ -192,6 +194,13 @@ export function ProfileSettingsView({
         </section>
 
         <NotificationSettingsSection initialSettings={initialNotificationSettings} />
+
+        {LOCALE_SWITCHING_ENABLED && (
+          <section className="flex items-center justify-between px-1">
+            <h2 className="text-[15px] font-bold text-neutral-500 tracking-tight">Language</h2>
+            <LocaleSwitcher />
+          </section>
+        )}
 
         {/* Group 3: Account & Security */}
         <section className="space-y-2">
