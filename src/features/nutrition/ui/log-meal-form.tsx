@@ -6,7 +6,7 @@ import { useActionState, useCallback, useId, useRef, useState } from "react";
 import { logMealAction } from "@/features/nutrition/server/nutrition-actions";
 import type { LogMealState } from "@/features/nutrition/server/nutrition-actions";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
-import { toast } from "@/shared/ui/toast";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface LogMealFormProps {
   slot: MealSlot;
@@ -14,19 +14,21 @@ interface LogMealFormProps {
 }
 
 const INITIAL: LogMealState = { status: "idle" };
+const MACROS = [
+  ["protein", "Protein"],
+  ["carbs", "Carbs"],
+  ["fat", "Fat"],
+] as const;
+type MealField = "mealName" | "calories" | (typeof MACROS)[number][0];
 
-/**
- * Manual entry, for a meal that is not on today's menu.
- *
- * Collapsed by default: picking a menu option needs no typing at all, so this is the
- * exception. Name and calories are the only fields on show — macros stay folded away
- * because `LogMealRequest` accepts 0 and a guessed number is worse than an honest zero.
- */
 export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
   const nameRef = useRef<HTMLInputElement>(null);
   const [open, setOpen] = useState(false);
   const [macrosOpen, setMacrosOpen] = useState(false);
-  const [validationError, setValidationError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<{
+    field: MealField;
+    message: string;
+  } | null>(null);
   const [state, formAction, pending] = useActionState(logMealAction, INITIAL);
   const formId = useId();
 
@@ -38,14 +40,30 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
   const showMacros = useCallback(() => setMacrosOpen(true), []);
 
   const handleSubmit = useCallback((e: React.FormEvent<HTMLFormElement>) => {
-    const mealName = nameRef.current?.value.trim();
-    if (mealName) {
-      setValidationError(null);
-    } else {
+    const fields = e.currentTarget.elements;
+    const numericFields = [["calories", "Calories"], ...MACROS] as const;
+    const badNumber = numericFields.find(([name]) => {
+      const input = fields.namedItem(name);
+      return input instanceof HTMLInputElement && !input.validity.valid;
+    });
+    const error = !nameRef.current?.value.trim()
+      ? { field: "mealName" as const, message: "Please enter a meal name" }
+      : badNumber
+        ? {
+            field: badNumber[0],
+            message:
+              badNumber[0] === "calories"
+                ? "Enter calories between 0 and 10,000."
+                : `Enter a value of zero or more for ${badNumber[1].toLowerCase()}.`,
+          }
+        : null;
+    setValidationError(error);
+    if (error) {
       e.preventDefault();
-      setValidationError("Please enter a meal name");
-      toast.error("Please enter a meal name");
-      nameRef.current?.focus();
+      const input = fields.namedItem(error.field);
+      if (input instanceof HTMLInputElement) {
+        input.focus();
+      }
     }
   }, []);
 
@@ -59,9 +77,16 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
     );
   }
 
+  const feedbackId = `${formId}-feedback`;
+  const serverError = state.status === "error" ? state.message : null;
+  function clearValidation(field: MealField) {
+    setValidationError((current) => (current?.field === field ? null : current));
+  }
+
   return (
     <form action={formAction} className="log-form" noValidate onSubmit={handleSubmit}>
       <input name="slot" type="hidden" value={slot} />
+      <FormFeedback id={feedbackId} messages={[validationError?.message ?? serverError]} />
 
       <div className="log-form__field">
         <label htmlFor={`${formId}-name`}>What did you eat?</label>
@@ -71,19 +96,10 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
           name="mealName"
           ref={nameRef}
           placeholder={`Your own ${slotLabel.toLowerCase()}`}
-          onChange={() => {
-            if (validationError) {
-              setValidationError(null);
-            }
-          }}
+          onChange={() => clearValidation("mealName")}
           type="text"
-          className={validationError ? "log-form__input--error" : undefined}
+          {...invalidField(validationError?.field === "mealName", feedbackId)}
         />
-        {validationError ? (
-          <p className="log-form__field-error" role="alert">
-            {validationError}
-          </p>
-        ) : null}
       </div>
 
       <div className="log-form__field">
@@ -94,8 +110,11 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
           id={`${formId}-calories`}
           inputMode="numeric"
           min={0}
+          max={10_000}
+          step="any"
           name="calories"
-          onInvalid={(e) => e.preventDefault()}
+          onChange={() => clearValidation("calories")}
+          {...invalidField(validationError?.field === "calories", feedbackId)}
           placeholder="0"
           type="number"
         />
@@ -103,13 +122,7 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
 
       {macrosOpen ? (
         <div className="log-form__grid">
-          {(
-            [
-              ["protein", "Protein"],
-              ["carbs", "Carbs"],
-              ["fat", "Fat"],
-            ] as const
-          ).map(([key, label]) => (
+          {MACROS.map(([key, label]) => (
             <div className="log-form__field" key={key}>
               <label htmlFor={`${formId}-${key}`}>
                 {label} <span className="log-form__unit">(g)</span>
@@ -119,7 +132,9 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
                 inputMode="numeric"
                 min={0}
                 name={key}
-                onInvalid={(e) => e.preventDefault()}
+                step="any"
+                onChange={() => clearValidation(key)}
+                {...invalidField(validationError?.field === key, feedbackId)}
                 placeholder="0"
                 type="number"
               />
@@ -131,12 +146,6 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
           Add protein, carbs and fat
         </button>
       )}
-
-      {state.status === "error" ? (
-        <p className="log-form__error" role="alert">
-          {state.message}
-        </p>
-      ) : null}
 
       <div className="log-form__actions">
         <button

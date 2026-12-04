@@ -1,7 +1,7 @@
 "use client";
 
 import { ChefHat, Plus, Refrigerator, RotateCcw, Sparkles, X } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 
 import type {
   PantryMealOption,
@@ -9,6 +9,7 @@ import type {
 } from "@/features/nutrition/server/nutrition-actions";
 import { recalibratePantryAction } from "@/features/nutrition/server/nutrition-actions";
 import { LogMealButton } from "@/features/nutrition/ui/log-meal-button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 const POPULAR_INGREDIENTS = [
   "Skinless Chicken Breast",
@@ -42,6 +43,9 @@ function isPantryOption(option: PantryMealOption, pantryIngs: string[]): boolean
 }
 
 export function PantryRecalibrateCard() {
+  const feedbackId = useId();
+  const ingredientRef = useRef<HTMLInputElement>(null);
+  const [missingIngredient, setMissingIngredient] = useState(false);
   const [ingredients, setIngredients] = useState<string[]>([
     "Skinless Chicken Breast",
     "Broccoli",
@@ -60,6 +64,7 @@ export function PantryRecalibrateCard() {
     if (trimmed && !ingredients.some((item) => item.toLowerCase() === trimmed.toLowerCase())) {
       setIngredients((prev) => [...prev, trimmed]);
       setInputVal("");
+      setMissingIngredient(false);
     }
   };
 
@@ -69,7 +74,9 @@ export function PantryRecalibrateCard() {
 
   const handleSubmitRecalibrate = () => {
     if (ingredients.length === 0) {
-      setStatusMsg({ type: "error", text: "Please enter at least 1 ingredient in your fridge!" });
+      setStatusMsg(null);
+      setMissingIngredient(true);
+      ingredientRef.current?.focus();
       return;
     }
 
@@ -323,6 +330,8 @@ export function PantryRecalibrateCard() {
           >
             <input
               type="text"
+              ref={ingredientRef}
+              {...invalidField(missingIngredient, feedbackId)}
               value={inputVal}
               onChange={(e) => setInputVal(e.target.value)}
               placeholder="Enter ingredient name (e.g. Chicken breast, Eggs, Shrimp...)"
@@ -362,6 +371,11 @@ export function PantryRecalibrateCard() {
             </div>
           )}
         </div>
+
+        <FormFeedback
+          id={feedbackId}
+          messages={[missingIngredient && "Add at least one ingredient."]}
+        />
 
         {statusMsg ? (
           <div

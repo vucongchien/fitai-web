@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { BodyMetricEntry } from "@/features/progress/model/types";
 import { LogMetricsModal } from "@/features/progress/ui/log-metrics-modal";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
+import { toast } from "@/shared/ui/toast";
 
 const mockRefresh = vi.fn();
 const mockShowToast = vi.fn();
@@ -19,6 +20,9 @@ vi.mock("@/shared/ui/toast/toast-context", () => ({
   useToast: () => ({
     showToast: mockShowToast,
   }),
+}));
+vi.mock("@/shared/ui/toast", () => ({
+  toast: { error: vi.fn(() => "metrics-validation"), dismiss: vi.fn() },
 }));
 
 vi.mock("@/features/profile/server/profile-actions", () => ({
@@ -77,7 +81,8 @@ describe("LogMetricsModal", () => {
 
     fireEvent.change(weightInput, { target: { value: "5" } });
     fireEvent.submit(screen.getByRole("button", { name: /Save Check-in/i }).closest("form")!);
-    expect(screen.getByRole("alert")).toHaveTextContent("between 20 and 350 kg");
+    expect(toast.error).toHaveBeenCalledWith(expect.stringContaining("between 20 and 350 kg"));
+    expect(weightInput).toHaveAttribute("aria-invalid", "true");
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
@@ -101,8 +106,10 @@ describe("LogMetricsModal", () => {
       />,
     );
 
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.getByLabelText(/Weight \(kg\)/i)).toHaveValue(74);
+    expect(toast.dismiss).toHaveBeenCalledWith("metrics-validation", { immediate: true });
+    const reopenedWeightInput = screen.getByLabelText(/Weight \(kg\)/i);
+    expect(reopenedWeightInput).not.toHaveAttribute("aria-invalid");
+    expect(reopenedWeightInput).toHaveValue(74);
   });
 
   it("blocks Escape dismissal while submitting and refreshes on success", async () => {

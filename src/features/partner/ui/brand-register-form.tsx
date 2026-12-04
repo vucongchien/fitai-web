@@ -11,7 +11,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -20,6 +20,7 @@ import {
   type RegisterBrandInput,
   type RegisterBrandRefusal,
 } from "@/features/partner/api/partner-brand-service";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { toast } from "@/shared/ui/toast";
 
 const formSchema = z.object({
@@ -49,6 +50,7 @@ export function BrandRegisterForm({
   isBrandAccount,
   userName,
 }: BrandRegisterFormProps) {
+  const feedbackId = useId();
   const [isPending, startTransition] = useTransition();
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -220,14 +222,16 @@ export function BrandRegisterForm({
         </p>
       </div>
 
-      {serverError ? (
-        <div
-          role="alert"
-          className="rounded-[var(--radius-input)] border border-[var(--color-danger)]/40 bg-[var(--color-danger)]/10 px-4 py-3 text-sm text-[var(--color-danger)]"
-        >
-          {serverError}
-        </div>
-      ) : null}
+      <FormFeedback
+        id={feedbackId}
+        messages={[
+          serverError,
+          errors.brandName?.message,
+          errors.contactPhone?.message,
+          errors.address?.message,
+          errors.description?.message,
+        ]}
+      />
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-1.5">
@@ -240,11 +244,9 @@ export function BrandRegisterForm({
             placeholder="e.g., FitGear Vietnam"
             disabled={isPending}
             {...register("brandName")}
+            {...invalidField(errors.brandName?.message, feedbackId)}
             className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
           />
-          {errors.brandName ? (
-            <p className="text-xs text-[var(--color-danger)]">{errors.brandName.message}</p>
-          ) : null}
         </div>
 
         <div className="space-y-1.5">
@@ -260,11 +262,9 @@ export function BrandRegisterForm({
             placeholder="e.g., +84 901 234 567"
             disabled={isPending}
             {...register("contactPhone")}
+            {...invalidField(errors.contactPhone?.message, feedbackId)}
             className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
           />
-          {errors.contactPhone ? (
-            <p className="text-xs text-[var(--color-danger)]">{errors.contactPhone.message}</p>
-          ) : null}
         </div>
       </div>
 
@@ -278,11 +278,9 @@ export function BrandRegisterForm({
           placeholder="e.g., 123 Nguyen Hue, District 1, Ho Chi Minh City"
           disabled={isPending}
           {...register("address")}
+          {...invalidField(errors.address?.message, feedbackId)}
           className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
         />
-        {errors.address ? (
-          <p className="text-xs text-[var(--color-danger)]">{errors.address.message}</p>
-        ) : null}
       </div>
 
       <div className="space-y-1.5">
@@ -295,11 +293,9 @@ export function BrandRegisterForm({
           placeholder="Describe your fitness products or services and how you want to collaborate with the FITAI community..."
           disabled={isPending}
           {...register("description")}
+          {...invalidField(errors.description?.message, feedbackId)}
           className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-canvas)] px-3.5 py-2.5 text-sm text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
         />
-        {errors.description ? (
-          <p className="text-xs text-[var(--color-danger)]">{errors.description.message}</p>
-        ) : null}
       </div>
 
       <button

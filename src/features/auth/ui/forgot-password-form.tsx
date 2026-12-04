@@ -1,12 +1,13 @@
 "use client";
 
 import { CheckCircle, Eye, EyeOff, Pencil } from "lucide-react";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { useForgotPasswordFlow } from "@/features/auth/model/use-forgot-password-flow";
 import { useOtpCountdown } from "@/features/auth/model/use-otp-countdown";
 import { OtpInputGroup } from "@/features/auth/ui/otp-input-group";
 import { Button } from "@/shared/ui/button";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface ForgotPasswordFormProps {
   onBackToLogin: (prefillIdentifier?: string) => void;
@@ -31,11 +32,25 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
     goToIdentifierStep,
   } = useForgotPasswordFlow();
 
+  const feedbackId = useId();
+  const [identifierVisited, setIdentifierVisited] = useState(false);
+  const identifierError =
+    identifierVisited && identifier.trim() && !isIdentifierValid
+      ? "Please enter a valid email or 10-digit phone number."
+      : null;
+
   const mailTargetUrl =
     emailProviderUrl ||
     (identifierType === "email" && identifier.includes("@")
       ? `https://${identifier.split("@")[1]?.trim()}`
       : null);
+
+  function submitIdentifier() {
+    setIdentifierVisited(true);
+    if (isIdentifierValid) {
+      void handleSendOtp();
+    }
+  }
 
   if (step === "SUCCESS") {
     return <SuccessScreen onBackToLogin={() => onBackToLogin(identifier)} />;
@@ -117,19 +132,16 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
         <h2 id="sign-in-title">Reset password</h2>
       </div>
 
-      {errorMessage && (
-        <div className="auth-alert auth-alert--error" role="alert">
-          <span>{errorMessage}</span>
-        </div>
-      )}
-
+      <FormFeedback id={feedbackId} messages={[identifierError, errorMessage]} />
       <div className="auth-field">
         <label className="auth-label" htmlFor="forgot-identifier">
           Email or phone
         </label>
         <input
           autoComplete="username"
-          className={`auth-input ${identifier && !isIdentifierValid ? "auth-input--invalid" : ""}`}
+          className="auth-input"
+          onBlur={() => setIdentifierVisited(true)}
+          {...invalidField(identifierError, feedbackId)}
           disabled={isPending}
           id="forgot-identifier"
           onChange={(e) => {
@@ -137,25 +149,20 @@ export function ForgotPasswordForm({ onBackToLogin }: ForgotPasswordFormProps) {
             setErrorMessage(null);
           }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && isIdentifierValid) {
-              handleSendOtp();
+            if (e.key === "Enter") {
+              submitIdentifier();
             }
           }}
           placeholder="name@example.com or 09..."
           type="text"
           value={identifier}
         />
-        {identifier && !isIdentifierValid && (
-          <p className="auth-field-hint auth-field-hint--error">
-            Please enter a valid email or 10-digit phone number.
-          </p>
-        )}
 
         <Button
           className="auth-submit-btn auth-submit-btn--primary"
-          disabled={!isIdentifierValid || isPending}
+          disabled={!identifier.trim() || isPending}
           loading={isPending}
-          onClick={handleSendOtp}
+          onClick={submitIdentifier}
           size="large"
           type="button"
         >
@@ -194,12 +201,27 @@ function NewPasswordStep({
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
   const confirmRef = useRef<HTMLInputElement>(null);
+  const feedbackId = useId();
+  const [passwordVisited, setPasswordVisited] = useState(false);
+  const [confirmationVisited, setConfirmationVisited] = useState(false);
+  const passwordError =
+    passwordVisited && newPassword && newPassword.length < 8
+      ? "Password must be at least 8 characters."
+      : null;
+  const confirmationError =
+    confirmationVisited && confirmPassword && newPassword !== confirmPassword
+      ? "Passwords do not match."
+      : null;
 
   const isSessionExpired = errorMessage?.toLowerCase().includes("expired");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit(newPassword, confirmPassword);
+    setPasswordVisited(true);
+    setConfirmationVisited(true);
+    if (newPassword === confirmPassword) {
+      void onSubmit(newPassword, confirmPassword);
+    }
   };
 
   return (
@@ -212,21 +234,12 @@ function NewPasswordStep({
         Create a new password for your account. Must be at least 8 characters.
       </p>
 
-      {errorMessage && (
-        <div className="auth-alert auth-alert--error" role="alert">
-          <span>{errorMessage}</span>
-          {isSessionExpired && (
-            <button
-              className="auth-switch-link"
-              onClick={onStartOver}
-              style={{ marginTop: "0.5rem", display: "block" }}
-              type="button"
-            >
-              Start over →
-            </button>
-          )}
-        </div>
-      )}
+      <FormFeedback id={feedbackId} messages={[passwordError, confirmationError, errorMessage]} />
+      {isSessionExpired ? (
+        <button className="auth-switch-link" onClick={onStartOver} type="button">
+          Start over →
+        </button>
+      ) : null}
 
       <form className="auth-form-body" onSubmit={handleSubmit}>
         <div className="auth-field">
@@ -239,6 +252,8 @@ function NewPasswordStep({
               className="auth-input"
               disabled={isPending}
               id="new-password"
+              onBlur={() => setPasswordVisited(true)}
+              {...invalidField(passwordError, feedbackId)}
               onChange={(e) => {
                 setNewPassword(e.target.value);
                 setErrorMessage(null);
@@ -262,11 +277,6 @@ function NewPasswordStep({
               {showNew ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {newPassword && newPassword.length < 8 && (
-            <p className="auth-field-hint auth-field-hint--error">
-              Password must be at least 8 characters.
-            </p>
-          )}
         </div>
 
         <div className="auth-field">
@@ -280,6 +290,8 @@ function NewPasswordStep({
               className="auth-input"
               disabled={isPending}
               id="confirm-password"
+              onBlur={() => setConfirmationVisited(true)}
+              {...invalidField(confirmationError, feedbackId)}
               onChange={(e) => {
                 setConfirmPassword(e.target.value);
                 setErrorMessage(null);
@@ -297,9 +309,6 @@ function NewPasswordStep({
               {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          {confirmPassword && newPassword !== confirmPassword && (
-            <p className="auth-field-hint auth-field-hint--error">Passwords do not match.</p>
-          )}
         </div>
 
         <div className="auth-submit-wrapper">

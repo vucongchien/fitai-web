@@ -1,7 +1,7 @@
 "use client";
 
 import { ImageUp, Plus } from "lucide-react";
-import { useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 
 import {
   checkCoverFile,
@@ -21,6 +21,7 @@ import {
 } from "@/features/partner/server/sponsored-actions";
 import type { FeedItemVM } from "@/features/social/model/social.types";
 import { SponsoredCardBody } from "@/features/social/ui/sponsored-card-body";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 /** yyyy-mm-dd in local time, for a date input. */
 function localDay(iso?: string): string {
@@ -87,6 +88,7 @@ const END_DATE: FieldSpec = {
 
 /** Where a partner creates, edits and ends its sponsored posts. */
 export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM[] }) {
+  const feedbackId = useId();
   const [items, setItems] = useState(initialItems);
   const [editing, setEditing] = useState<{ id: string | null; values: SponsoredFormValues } | null>(
     null,
@@ -106,16 +108,23 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
   const upsert = (item: FeedItemVM) =>
     setItems((cur) => [item, ...cur.filter((it) => it.id !== item.id)]);
 
-  const save = () => {
+  const save = (form: HTMLFormElement) => {
     if (!editing) {
       return;
     }
     const parsed = parseSponsoredForm(editing.values);
     if (!parsed.ok) {
+      setError("");
       setFieldErrors(parsed.fieldErrors);
+      const [field] = Object.keys(parsed.fieldErrors);
+      const input = field ? form.elements.namedItem(field) : null;
+      if (input instanceof HTMLElement) {
+        input.focus();
+      }
       return;
     }
     setError("");
+    setFieldErrors({});
     startTransition(async () => {
       const res = editing.id
         ? await updateSponsoredPostAction(editing.id, parsed.input)
@@ -190,8 +199,9 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
     const id = `sponsored-${f.key}`;
     const problem = fieldErrors[f.key];
     const control = {
-      "aria-describedby": `${id}-note`,
-      "aria-invalid": problem ? true : undefined,
+      ...invalidField(problem, feedbackId),
+      "aria-describedby": problem ? `${id}-note ${feedbackId}` : `${id}-note`,
+      name: f.key,
       "aria-required": f.optional ? undefined : true,
       id,
       onChange: (e: { target: { value: string } }) => setField(f.key, e.target.value),
@@ -208,13 +218,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
         ) : (
           <input type={f.type ?? "text"} {...control} />
         )}
-        {problem ? (
-          <small className="sponsored-panel__field-error" id={`${id}-note`} role="alert">
-            {problem}
-          </small>
-        ) : (
-          <small id={`${id}-note`}>{f.hint}</small>
-        )}
+        <small id={`${id}-note`}>{f.hint}</small>
       </div>
     );
   };
@@ -247,11 +251,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
         ) : null}
       </div>
 
-      {error ? (
-        <p className="sponsored-panel__error" role="alert">
-          {error}
-        </p>
-      ) : null}
+      <FormFeedback id={feedbackId} messages={[error, ...Object.values(fieldErrors)]} />
 
       {editing ? (
         <div className="sponsored-panel__editor">
@@ -260,7 +260,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
             noValidate
             onSubmit={(e) => {
               e.preventDefault();
-              save();
+              save(e.currentTarget);
             }}
           >
             {FIELDS.map(renderField)}
