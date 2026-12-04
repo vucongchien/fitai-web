@@ -15,6 +15,7 @@ import { ToastProvider } from "@/shared/ui/toast/toast-context";
 import "../globals.css";
 
 const display = Anybody({
+  axes: ["wdth"],
   display: "swap",
   fallback: ["Arial Narrow", "Arial", "sans-serif"],
   subsets: ["latin", "vietnamese"],
