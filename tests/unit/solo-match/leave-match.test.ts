@@ -41,3 +41,9 @@ it("asks to retry on any other failure", async () => {
     /try again/i,
   );
 });
+
+it("does not let the player out when it cannot tell whether the duel started", async () => {
+  const leave = failWith(Code.FailedPrecondition);
+  const fetchMatch = vi.fn().mockRejectedValue(new Error("offline"));
+  await expect(leaveSoloMatch("m-1", { fetchMatch, leave })).resolves.toMatch(/try again/i);
+});
