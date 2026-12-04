@@ -59,8 +59,7 @@ describe("admin Gamification Service (ConnectRPC Aligned)", () => {
     const res = await fetchUserWallet("user-target-1");
 
     expect(mockGetWallet).toHaveBeenCalledWith({ userId: "user-target-1" });
-    expect(res.userId).toBe("user-target-1");
-    expect(res.balance).toBe(150);
+    expect(res).toMatchObject({ userId: "user-target-1", balance: 150 });
   });
 
   it("should fetch user transactions via ConnectRPC listTransactions", async () => {
@@ -90,10 +89,41 @@ describe("admin Gamification Service (ConnectRPC Aligned)", () => {
       limit: 10,
       cursor: "",
     });
-    expect(res.entries).toHaveLength(1);
-    expect(res.entries[0].amount).toBe(50);
-    expect(res.entries[0].balanceAfter).toBe(150);
-    expect(res.nextCursor).toBe("cursor-token-2");
+    expect(res).toMatchObject({
+      entries: [{ amount: 50, balanceAfter: 150 }],
+      nextCursor: "cursor-token-2",
+    });
+    expect(res?.entries).toHaveLength(1);
+  });
+
+  it("distinguishes errors from a successful zero balance and an empty ledger", async () => {
+    const unavailable = new Error("RPC unavailable");
+    mockGetWallet
+      .mockRejectedValueOnce(unavailable)
+      .mockResolvedValueOnce(create(GetWalletResponseSchema, { userId: "member-a", balance: 0n }));
+    mockListTransactions
+      .mockRejectedValueOnce(unavailable)
+      .mockResolvedValueOnce(create(ListTransactionsResponseSchema, { entries: [] }));
+
+    const { fetchUserTransactions, fetchUserWallet } =
+      await import("@/features/admin/api/admin-gamification-service");
+    await expect(fetchUserWallet("member-a")).resolves.toBeNull();
+    await expect(fetchUserTransactions("member-a")).resolves.toBeNull();
+    await expect(fetchUserWallet("member-a")).resolves.toMatchObject({
+      userId: "member-a",
+      balance: 0,
+    });
+    await expect(fetchUserTransactions("member-a")).resolves.toMatchObject({ entries: [] });
+  });
+
+  it("reports unavailable data when the RPC endpoint is not configured", async () => {
+    vi.stubEnv("FITAI_RPC_URL", undefined);
+    const { fetchUserTransactions, fetchUserWallet } =
+      await import("@/features/admin/api/admin-gamification-service");
+    await expect(fetchUserWallet("member-a")).resolves.toBeNull();
+    await expect(fetchUserTransactions("member-a")).resolves.toBeNull();
+    expect(mockGetWallet).not.toHaveBeenCalled();
+    expect(mockListTransactions).not.toHaveBeenCalled();
   });
 
   it("should adjust user coins via ConnectRPC adminAdjustCoins", async () => {
