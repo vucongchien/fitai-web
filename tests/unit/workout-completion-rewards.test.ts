@@ -5,13 +5,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
 import { GetWorkoutSessionDetailResponseSchema } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import {
+  GetMyXpResponseSchema,
   GetStreakResponseSchema,
+  GetStreakHistoryResponseSchema,
   GetXpHistoryResponseSchema,
   ListTransactionsResponseSchema,
 } from "@/shared/api/gen/contracts/supporting/gamification/v1/message/gamification_messages_pb";
 
 const rpc = vi.hoisted(() => ({
+  getMyXp: vi.fn(),
   getStreak: vi.fn(),
+  getStreakHistory: vi.fn(),
   getWorkoutSessionDetail: vi.fn(),
   getXpHistory: vi.fn(),
   listTransactions: vi.fn(),
@@ -33,14 +37,28 @@ function completedSession(totalSets = 4, status = "COMPLETED") {
   });
 }
 
+function streakActivity(activityType = "WORKOUT", time = "23:58:01") {
+  return create(GetStreakHistoryResponseSchema, {
+    entries: [
+      {
+        activityDate: day,
+        activityType,
+        createdAt: timestampFromDate(new Date(`${day}T${time}Z`)),
+      },
+    ],
+  });
+}
+
 describe("getWorkoutCompletionRewards", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv("FITAI_RPC_URL", "http://backend:8080");
     rpc.getWorkoutSessionDetail.mockResolvedValue(completedSession());
+    rpc.getMyXp.mockResolvedValue(create(GetMyXpResponseSchema));
     rpc.getStreak.mockResolvedValue(
       create(GetStreakResponseSchema, { streakSummary: { currentStreak: 5, lastActiveDate: day } }),
     );
+    rpc.getStreakHistory.mockResolvedValue(streakActivity());
     rpc.getXpHistory.mockResolvedValue(create(GetXpHistoryResponseSchema));
     rpc.listTransactions.mockResolvedValue(create(ListTransactionsResponseSchema));
   });
@@ -48,6 +66,11 @@ describe("getWorkoutCompletionRewards", () => {
   afterEach(() => vi.unstubAllEnvs());
 
   it("matches workout XP and FitCoins by session and ignores social rewards", async () => {
+    rpc.getMyXp.mockResolvedValue(
+      create(GetMyXpResponseSchema, {
+        xpSummary: { level: 5, levelProgressPercentage: 64 },
+      }),
+    );
     rpc.getXpHistory.mockResolvedValue(
       create(GetXpHistoryResponseSchema, {
         entries: [
@@ -60,7 +83,13 @@ describe("getWorkoutCompletionRewards", () => {
       create(ListTransactionsResponseSchema, {
         entries: [
           { amount: 5n, reason: "EARN_SHARE", referenceId: sessionId, activityDate: day },
-          { amount: 10n, reason: "EARN_WORKOUT", referenceId: sessionId, activityDate: day },
+          {
+            amount: 10n,
+            balanceAfter: 135n,
+            reason: "EARN_WORKOUT",
+            referenceId: sessionId,
+            activityDate: day,
+          },
         ],
       }),
     );
@@ -69,6 +98,9 @@ describe("getWorkoutCompletionRewards", () => {
       xp: 70,
       coins: 10,
       streakDays: 5,
+      streakExtended: true,
+      walletBalance: 135,
+      xpProgress: { level: 5, percent: 64 },
     });
   });
 
@@ -90,6 +122,7 @@ describe("getWorkoutCompletionRewards", () => {
       xp: null,
       coins: 0,
       streakDays: 5,
+      streakExtended: false,
     });
   });
 
@@ -107,6 +140,7 @@ describe("getWorkoutCompletionRewards", () => {
       xp: 0,
       coins: 10,
       streakDays: 5,
+      streakExtended: true,
     });
   });
 
@@ -122,6 +156,45 @@ describe("getWorkoutCompletionRewards", () => {
       xp: null,
       coins: null,
       streakDays: null,
+      streakExtended: false,
+    });
+  });
+
+  it.each([
+    ["NUTRITION", "23:58:01"],
+    ["WORKOUT", "23:50:00"],
+  ])(
+    "keeps the ordinary reward when a %s entry belongs to an earlier activity (%s)",
+    async (type, time) => {
+      rpc.listTransactions.mockResolvedValue(
+        create(ListTransactionsResponseSchema, {
+          entries: [
+            { amount: 10n, reason: "EARN_WORKOUT", referenceId: sessionId, activityDate: day },
+          ],
+        }),
+      );
+      rpc.getStreakHistory.mockResolvedValue(streakActivity(type, time));
+
+      await expect(getWorkoutCompletionRewards(sessionId)).resolves.toMatchObject({
+        streakDays: 5,
+        streakExtended: false,
+      });
+    },
+  );
+
+  it("keeps the celebration unconfirmed while streak history syncs", async () => {
+    rpc.listTransactions.mockResolvedValue(
+      create(ListTransactionsResponseSchema, {
+        entries: [
+          { amount: 10n, reason: "EARN_WORKOUT", referenceId: sessionId, activityDate: day },
+        ],
+      }),
+    );
+    rpc.getStreakHistory.mockResolvedValue(create(GetStreakHistoryResponseSchema));
+
+    await expect(getWorkoutCompletionRewards(sessionId)).resolves.toMatchObject({
+      streakDays: 5,
+      streakExtended: null,
     });
   });
 

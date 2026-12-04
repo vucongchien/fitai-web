@@ -29,6 +29,10 @@ Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành
      - XP và FitCoin lấy theo mã buổi tập. Giao dịch chia sẻ hoặc giao dịch của buổi khác không cộng vào số thưởng của buổi hiện tại.
      - Buổi ngắn có thể nhận FitCoin dù chưa đủ số set để nhận XP. Nếu đã nhận thưởng tập luyện trong ngày từ buổi khác, FitCoin của buổi này là 0.
      - Chuỗi chưa cập nhật và sổ cái tạm thời không truy cập được giữ trạng thái chưa xác nhận. Buổi bị hủy không có bản ghi thưởng.
+     - Đối chiếu FitCoin theo buổi và lịch sử chuỗi để chỉ chúc mừng khi buổi hiện tại nối chuỗi. Lịch sử chưa đồng bộ giữ trạng thái chờ xác nhận.
+  6. Mascot màn thưởng trong `tests/component/workout-completion-rewards.test.tsx`.
+     - XP và FitCoins hiện cạnh nhau. Số dư ví và thanh XP ở đầu màn thưởng hiển thị giá trị đã xác nhận. Phần thưởng bằng 0 giữ lời giải thích và không chạy hiệu ứng gửi thưởng.
+     - Buổi nối chuỗi có nút Continue mở màn ăn mừng với mascot ngọn lửa. Khi quay về màn thưởng, hiệu ứng gửi XP và FitCoins không chạy lại.
 
 ---
 

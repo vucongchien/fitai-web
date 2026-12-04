@@ -5,6 +5,8 @@
 }
 
 .content {
+  position: relative;
+  isolation: isolate;
   display: grid;
   width: min(100%, 32rem);
   margin-inline: auto;
@@ -13,6 +15,7 @@
 
 .hero {
   display: grid;
+  grid-template-rows: clamp(7rem, 38vw, 10rem) auto;
   justify-items: center;
   gap: var(--space-2);
   padding: var(--space-6) var(--space-4);
@@ -23,36 +26,104 @@
 }
 
 .hero h1 {
+  grid-row: 2;
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(2rem, 9vw, 2.5rem);
+  font-size: clamp(1.625rem, 7.5vw, 2.5rem);
   font-weight: 680;
   letter-spacing: -0.035em;
   line-height: 1.02;
 }
 
-.metrics {
+.hero h1:focus {
+  outline: none;
+}
+
+.back {
+  justify-self: start;
+}
+
+.streakHero {
+  background: var(--color-effort-soft);
+  color: var(--color-effort-ink);
+}
+
+.streakTotal {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  line-height: 1;
+}
+
+.streakTotal strong {
+  font-family: var(--font-data);
+  font-size: clamp(3.5rem, 13vw, 5.5rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
+
+.streakTotal > span {
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.topbar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.targets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-self: end;
+  gap: var(--space-2);
+  width: min(100%, 15rem);
+}
+
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-surface);
 }
 
-.metrics > div {
+.rewardTile {
   display: grid;
   align-content: start;
+  justify-items: center;
   gap: var(--space-1);
-  padding: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3) var(--space-2);
+  text-align: center;
 }
 
-.metrics > div + div {
+.rewardTile + .rewardTile {
   border-inline-start: 1px solid var(--color-border);
 }
 
-.metrics dt {
+:is(.rewardTile, .destination, .flight) {
+  --reward-ink: var(--color-action-ink);
+  --reward-tint: var(--color-action-soft);
+  --token-face: var(--color-action);
+  --token-edge: var(--color-action-pressed);
+  --token-mark: var(--color-canvas);
+}
+
+:is(.rewardTile, .destination, .flight)[data-kind="coins"] {
+  --reward-ink: var(--ref-warning-text);
+  --reward-tint: color-mix(in srgb, gold 15%, var(--color-canvas));
+  --token-face: color-mix(in srgb, gold 64%, var(--color-canvas));
+  --token-edge: color-mix(in srgb, orange 84%, var(--ref-warning-text));
+  --token-mark: var(--ref-warning-text);
+}
+
+.rewardTile dt {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: 0.75rem;
@@ -60,29 +131,173 @@
   line-height: 1.2;
 }
 
-.metrics dt svg {
+.origin {
+  display: grid;
   flex: none;
-  color: var(--color-recovery-ink);
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+  color: var(--reward-ink);
 }
 
-.metrics dd {
+.rewardTile dd {
   margin: 0;
-  color: var(--color-recovery-ink);
+}
+
+.amount {
+  color: var(--reward-ink);
   font-family: var(--font-data);
-  font-size: 1.25rem;
+  font-size: clamp(1.25rem, 6vw, 2rem);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
 }
 
-.metrics .note,
+.note,
 .status {
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 0.75rem;
   font-weight: 400;
   line-height: 1.3;
+}
+
+.destination {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-input);
+  background: var(--reward-tint);
+  color: var(--reward-ink);
+}
+
+.receiver {
+  display: grid;
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  place-items: center;
+}
+
+.destinationCopy {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  width: 100%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.destinationCopy strong {
+  font-family: var(--font-data);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.destinationCopy progress {
+  appearance: none;
+  width: 100%;
+  height: 0.3125rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--color-action) 18%, var(--color-canvas));
+}
+
+.destinationCopy progress::-webkit-progress-bar {
+  background: color-mix(in srgb, var(--color-action) 18%, var(--color-canvas));
+}
+
+.destinationCopy progress::-webkit-progress-value {
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+}
+
+.destinationCopy progress::-moz-progress-bar {
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+}
+
+.flight {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .flight {
+    position: absolute;
+    z-index: 2;
+    display: block;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .token,
+  .impact {
+    position: absolute;
+    inset: 0 auto auto 0;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+  }
+
+  .token {
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: -0.625rem;
+    border: 1px solid var(--token-edge);
+    border-radius: 0.3rem;
+    background: var(--token-face);
+    box-shadow: 0 2px 0 var(--token-edge);
+    color: var(--token-mark);
+  }
+
+  .token::after {
+    position: absolute;
+    inset-block-start: 100%;
+    width: 0.1875rem;
+    height: 0.875rem;
+    border-radius: var(--radius-round);
+    background: var(--token-face);
+    opacity: 0.48;
+    content: "";
+  }
+
+  .flight[data-kind="coins"] .token {
+    border-radius: 50%;
+  }
+
+  .impact {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin: -0.75rem;
+    color: var(--token-edge);
+  }
+
+  .impact::before,
+  .impact::after {
+    position: absolute;
+    width: 0.5rem;
+    height: 0.125rem;
+    border-radius: var(--radius-round);
+    background: currentColor;
+    content: "";
+  }
+
+  .impact::before {
+    inset-inline-start: -0.375rem;
+    transform: translateY(0.3125rem) rotate(-16deg);
+  }
+
+  .impact::after {
+    inset-inline-end: -0.375rem;
+    transform: translateY(-0.3125rem) rotate(-27deg);
+  }
 }
 
 .status {

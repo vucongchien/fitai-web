@@ -2,7 +2,7 @@ import { MascotSprite } from "@/shared/ui/mascot-sprite";
 
 import styles from "./workout-mascot.module.css";
 
-type MascotMoment = "rest" | "complete" | "reward";
+type MascotMoment = "rest" | "complete" | "reward" | "streak";
 
 export function WorkoutMascot({ moment }: { moment: MascotMoment }) {
   return (

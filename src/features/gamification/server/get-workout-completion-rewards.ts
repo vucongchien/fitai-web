@@ -11,7 +11,10 @@ import { getAccessToken } from "@/shared/auth/session";
 export type WorkoutCompletionRewards = {
   xp: number | null;
   coins: number | null;
+  walletBalance?: number;
+  xpProgress?: { level: number; percent: number };
   streakDays: number | null;
+  streakExtended: boolean | null;
 };
 
 const RPC_OPTIONS = { timeoutMs: 3_000 };
@@ -31,11 +34,13 @@ export async function getWorkoutCompletionRewards(
   const workouts = createClient(WorkoutExecutionService, transport);
   const rewards = createClient(GamificationService, transport);
 
-  const [session, xpHistory, ledger, streak] = await Promise.allSettled([
+  const [session, xpHistory, ledger, streak, streakHistory, xpStatus] = await Promise.allSettled([
     workouts.getWorkoutSessionDetail({ sessionId }, RPC_OPTIONS),
     rewards.getXpHistory({ page: 1, pageSize: HISTORY_LIMIT }, RPC_OPTIONS),
     rewards.listTransactions({ limit: HISTORY_LIMIT }, RPC_OPTIONS),
     rewards.getStreak({}, RPC_OPTIONS),
+    rewards.getStreakHistory({ limitDays: 2 }, { timeoutMs: 1_500 }),
+    rewards.getMyXp({}, { timeoutMs: 1_500 }),
   ]);
 
   if (
@@ -46,7 +51,8 @@ export async function getWorkoutCompletionRewards(
     return null;
   }
 
-  const completedOn = timestampDate(session.value.endedAt).toISOString().slice(0, 10);
+  const endedAt = timestampDate(session.value.endedAt);
+  const completedOn = endedAt.toISOString().slice(0, 10);
   const xpEntry =
     xpHistory.status === "fulfilled"
       ? xpHistory.value.entries.find(
@@ -63,13 +69,48 @@ export async function getWorkoutCompletionRewards(
       entry.activityDate === completedOn && entry.referenceId && entry.referenceId !== sessionId,
   );
   const streakSummary = streak.status === "fulfilled" ? streak.value.streakSummary : undefined;
+  const streakDays =
+    streakSummary && streakSummary.lastActiveDate >= completedOn
+      ? streakSummary.currentStreak
+      : null;
+  const streakActivity =
+    streakHistory.status === "fulfilled"
+      ? streakHistory.value.entries.find((entry) => entry.activityDate === completedOn)
+      : undefined;
+  const mayHaveExtendedStreak =
+    coinEntry?.activityDate === completedOn &&
+    streakDays !== null &&
+    streakDays > 1 &&
+    streakSummary?.lastActiveDate === completedOn;
+  const workoutExtendedStreak = streakActivity
+    ? streakActivity.activityType === "WORKOUT" &&
+      streakActivity.createdAt !== undefined &&
+      timestampDate(streakActivity.createdAt) >= endedAt
+    : null;
+  const xpSummary = xpStatus.status === "fulfilled" ? xpStatus.value.xpSummary : undefined;
+  const progressIsCurrent =
+    !xpEntry?.createdAt ||
+    (xpSummary?.updatedAt &&
+      timestampDate(xpSummary.updatedAt) >= timestampDate(xpEntry.createdAt));
 
   return {
     xp: xpEntry?.amount ?? (session.value.totalSets < MINIMUM_XP_SETS ? 0 : null),
     coins: coinEntry ? Number(coinEntry.amount) : dailyCoinAlreadyEarned ? 0 : null,
-    streakDays:
-      streakSummary && streakSummary.lastActiveDate >= completedOn
-        ? streakSummary.currentStreak
-        : null,
+    ...(coinEntry && coinEntry.balanceAfter >= coinEntry.amount
+      ? { walletBalance: Number(coinEntry.balanceAfter) }
+      : {}),
+    ...(xpSummary &&
+    xpSummary.level > 0 &&
+    Number.isFinite(xpSummary.levelProgressPercentage) &&
+    progressIsCurrent
+      ? {
+          xpProgress: {
+            level: xpSummary.level,
+            percent: Math.max(0, Math.min(100, xpSummary.levelProgressPercentage)),
+          },
+        }
+      : {}),
+    streakDays,
+    streakExtended: mayHaveExtendedStreak ? workoutExtendedStreak : false,
   };
 }

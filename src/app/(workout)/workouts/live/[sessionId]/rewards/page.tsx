@@ -13,7 +13,7 @@ async function RewardsContent({ params }: RouteProps) {
   const id = sessionId.trim();
   if (!id) notFound();
 
-  return <WorkoutCompletionRewards sessionId={id} />;
+  return <WorkoutCompletionRewards key={id} sessionId={id} />;
 }
 
 export default function WorkoutRewardsPage({ params }: RouteProps) {

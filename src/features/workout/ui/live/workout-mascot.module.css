@@ -84,10 +84,15 @@
   --mascot-duration: 760ms;
 }
 
-.reward {
+.reward,
+.streak {
   --scene-size: clamp(7rem, 38vw, 10rem);
   --mascot-duration: 1120ms;
   --accent-color: var(--ref-warning-text);
+}
+
+.streak {
+  --mascot-duration: 1380ms;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -105,6 +110,10 @@
 
   .reward[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
     animation: present-coin var(--mascot-duration) both;
+  }
+
+  .streak[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
+    animation: light-streak var(--mascot-duration) both;
   }
 
   .accent {
@@ -137,8 +146,41 @@
     animation-delay: calc(var(--mascot-duration) * 0.26 + 50ms);
   }
 
-  .reward[data-ready] .accent::before {
+  .reward[data-ready] .accent::before,
+  .streak[data-ready] .accent::before {
     display: none;
+  }
+
+  .streak[data-ready] .accent::after {
+    top: 14%;
+    right: 4%;
+    animation-delay: calc(var(--mascot-duration) * 0.43);
+  }
+}
+
+@keyframes light-streak {
+  0% {
+    transform: none;
+    animation-timing-function: ease-in;
+  }
+
+  14% {
+    transform: translateY(2%) scale(1.025, 0.95);
+    animation-timing-function: var(--ease-out);
+  }
+
+  43% {
+    transform: translateY(-8%) rotate(-3deg) scale(1.05, 1.08);
+    animation-timing-function: ease-in;
+  }
+
+  68% {
+    transform: translateY(1%) scale(1.035, 0.96);
+    animation-timing-function: var(--ease-out);
+  }
+
+  100% {
+    transform: none;
   }
 }
 
