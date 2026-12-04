@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -43,7 +44,7 @@ async function generateMetadata({ params }: ExercisePageProps): Promise<Metadata
   };
 }
 
-function formatRangeBounds(min: number | null, max: number | null): string {
+function formatRangeBounds(min: number | null, max: number | null): string | null {
   if (min !== null && max !== null) {
     return `${min} – ${max}`;
   }
@@ -53,7 +54,7 @@ function formatRangeBounds(min: number | null, max: number | null): string {
   if (max !== null) {
     return `<= ${max}`;
   }
-  return "N/A";
+  return null;
 }
 
 export default async function LabExerciseDetailPage({ params }: ExercisePageProps) {
@@ -63,6 +64,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
     notFound();
   }
 
+  const t = await getTranslations("lab");
   const breadcrumbData = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Movement Lab", path: "/lab" },
@@ -82,12 +84,15 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
       <JsonLdScript data={faqData} />
 
       <div className="space-y-10">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-neutral-600">
+        <nav
+          aria-label={t("breadcrumbAriaLabel")}
+          className="flex items-center gap-2 text-sm text-neutral-600"
+        >
           <Link
             className="inline-flex items-center gap-1 hover:text-[var(--color-action)]"
             href="/lab"
           >
-            <ArrowLeft aria-hidden="true" size={14} /> Movement Lab
+            <ArrowLeft aria-hidden="true" size={14} /> {t("shell.nav.movementLab")}
           </Link>
           <span>/</span>
           <span className="font-medium text-neutral-900">{exercise.displayName}</span>
@@ -99,15 +104,15 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
               {exercise.category}
             </span>
             <span className="rounded-md bg-white px-2.5 py-1 text-neutral-600 border border-neutral-200">
-              Mode: {exercise.repType}
+              {t("exercise.mode", { mode: exercise.repType })}
             </span>
             <span className="rounded-md bg-white px-2.5 py-1 text-neutral-600 border border-neutral-200">
-              Camera: {exercise.cameraView}
+              {t("exercise.camera", { camera: exercise.cameraView })}
             </span>
           </div>
 
           <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            {exercise.displayName} Form Rules &amp; Joint Angles
+            {t("exercise.heading", { name: exercise.displayName })}
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-neutral-700 sm:text-lg">
             {exercise.answerSummary}
@@ -124,11 +129,14 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
           className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8"
         >
           <h2 className="font-display text-2xl font-bold" id="phase-detection-heading">
-            How does FITAI detect {exercise.displayName} rep phases?
+            {t("exercise.phaseHeading", { name: exercise.displayName })}
           </h2>
           <p className="mt-2 text-sm text-neutral-600">
-            Primary metric: <code className="font-mono font-semibold">{exercise.phaseMetric}</code>{" "}
-            using landmarks {exercise.phaseLandmarks.join(", ") || "body keypoints"}.
+            {t.rich("exercise.primaryMetric", {
+              code: (chunks) => <code className="font-mono font-semibold">{chunks}</code>,
+              metric: exercise.phaseMetric,
+              landmarks: exercise.phaseLandmarks.join(", ") || t("exercise.defaultLandmarks"),
+            })}
           </p>
           {exercise.phaseFormula ? (
             <pre className="mt-3 overflow-x-auto rounded-xl bg-neutral-100 p-3 font-mono text-xs text-neutral-800">
@@ -140,9 +148,9 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
             <table className="w-full border-collapse text-left text-sm">
               <thead>
                 <tr className="border-b border-neutral-200 font-mono text-xs uppercase text-neutral-500">
-                  <th className="py-2.5 pr-4">Phase</th>
-                  <th className="py-2.5 pr-4">Threshold</th>
-                  <th className="py-2.5">Coaching Meaning</th>
+                  <th className="py-2.5 pr-4">{t("exercise.phaseTable.phase")}</th>
+                  <th className="py-2.5 pr-4">{t("exercise.phaseTable.threshold")}</th>
+                  <th className="py-2.5">{t("exercise.phaseTable.meaning")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-100">
@@ -164,7 +172,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
 
         <section aria-labelledby="form-rules-heading" className="space-y-4">
           <h2 className="font-display text-2xl font-bold" id="form-rules-heading">
-            Biomechanical Error Guardrails ({exercise.formRules.length} rules)
+            {t("exercise.rulesHeading", { count: exercise.formRules.length })}
           </h2>
 
           <div className="grid gap-4">
@@ -176,7 +184,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3 className="font-mono text-lg font-bold text-neutral-900">{rule.metric}</h3>
                   <span className="rounded-md bg-neutral-100 px-2.5 py-0.5 font-mono text-xs text-neutral-700">
-                    View: {rule.view} · Phases: {rule.phases.join(", ")}
+                    {t("exercise.ruleScope", { view: rule.view, phases: rule.phases.join(", ") })}
                   </span>
                 </div>
                 <p className="mt-2 text-sm text-neutral-700">{rule.description}</p>
@@ -190,9 +198,9 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
                   <table className="w-full border-collapse text-left text-sm">
                     <thead>
                       <tr className="border-b border-neutral-200 font-mono text-xs uppercase text-neutral-500">
-                        <th className="py-2 pr-4">Severity</th>
-                        <th className="py-2 pr-4">Range</th>
-                        <th className="py-2">Assessment</th>
+                        <th className="py-2 pr-4">{t("exercise.rangeTable.severity")}</th>
+                        <th className="py-2 pr-4">{t("exercise.rangeTable.range")}</th>
+                        <th className="py-2">{t("exercise.rangeTable.assessment")}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-100">
@@ -200,7 +208,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
                         <tr key={`${rule.metric}-${range.status}-${range.severity}`}>
                           <td className="py-2.5 pr-4 font-mono font-semibold">{range.status}</td>
                           <td className="py-2.5 pr-4 font-mono">
-                            {formatRangeBounds(range.min, range.max)}
+                            {formatRangeBounds(range.min, range.max) ?? t("exercise.notApplicable")}
                           </td>
                           <td className="py-2.5 text-neutral-600">{range.comment ?? "—"}</td>
                         </tr>
@@ -212,7 +220,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
                 {rule.coachingCues.length > 0 ? (
                   <div className="mt-4 rounded-xl bg-neutral-50 p-3 text-sm text-neutral-700">
                     <p className="font-mono text-xs font-semibold uppercase text-neutral-500">
-                      Real-time Voice Cues
+                      {t("exercise.voiceCues")}
                     </p>
                     <ul className="mt-1.5 list-disc space-y-1 pl-5">
                       {rule.coachingCues.map((cue) => (
@@ -231,7 +239,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
           className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8"
         >
           <h2 className="font-display text-2xl font-bold" id="exercise-faq-heading">
-            {exercise.displayName} FAQ
+            {t("exercise.faqHeading", { name: exercise.displayName })}
           </h2>
           <dl className="mt-5 divide-y divide-neutral-100">
             {exercise.faqs.map((faq) => (
@@ -246,7 +254,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
         {related.length > 0 ? (
           <section aria-labelledby="related-exercises-heading" className="space-y-4">
             <h2 className="font-display text-xl font-bold" id="related-exercises-heading">
-              More {exercise.category} Specs
+              {t("exercise.relatedHeading", { category: exercise.category })}
             </h2>
             <div className="grid gap-4 sm:grid-cols-3">
               {related.map((item) => (

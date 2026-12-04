@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -49,6 +50,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
     notFound();
   }
 
+  const t = await getTranslations("lab");
   const breadcrumbData = buildBreadcrumbJsonLd([
     { name: "Home", path: "/" },
     { name: "Guides", path: "/guides" },
@@ -64,12 +66,15 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
       <JsonLdScript data={faqData} />
 
       <article className="mx-auto max-w-3xl space-y-10">
-        <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-sm text-neutral-600">
+        <nav
+          aria-label={t("breadcrumbAriaLabel")}
+          className="flex items-center gap-2 text-sm text-neutral-600"
+        >
           <Link
             className="inline-flex items-center gap-1 hover:text-[var(--color-action)]"
             href="/guides"
           >
-            <ArrowLeft aria-hidden="true" size={14} /> Guides
+            <ArrowLeft aria-hidden="true" size={14} /> {t("shell.nav.guides")}
           </Link>
           <span>/</span>
           <span className="truncate font-medium text-neutral-900">{guide.lane}</span>
@@ -88,7 +93,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
         </header>
 
         <section
-          aria-label="Key specifications"
+          aria-label={t("guideDetail.keySpecsAriaLabel")}
           className="grid gap-3 rounded-2xl border border-neutral-200 bg-white p-5 sm:grid-cols-2"
         >
           {guide.summaryPoints.map((point) => (
@@ -122,7 +127,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
           className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8"
         >
           <h2 className="font-display text-2xl font-bold" id="guide-faq-heading">
-            Frequently Asked Questions
+            {t("faqHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-neutral-100">
             {guide.faqs.map((faq) => (
@@ -136,16 +141,14 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
 
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-6">
           <div>
-            <p className="font-semibold text-neutral-900">Explore live biomechanical specs</p>
-            <p className="text-sm text-neutral-600">
-              See exact angle thresholds for all 12 supported exercises.
-            </p>
+            <p className="font-semibold text-neutral-900">{t("guideDetail.labCta.title")}</p>
+            <p className="text-sm text-neutral-600">{t("guideDetail.labCta.description")}</p>
           </div>
           <Link
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-4 text-sm font-semibold text-white hover:opacity-90"
             href="/lab"
           >
-            <span>Open Movement Lab</span>
+            <span>{t("guideDetail.labCta.action")}</span>
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
         </div>

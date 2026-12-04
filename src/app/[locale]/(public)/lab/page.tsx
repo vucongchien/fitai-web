@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { KNOWLEDGE_GUIDES } from "@/features/lab/model/guides-data";
@@ -51,6 +52,7 @@ const FAQ_DATA = buildFaqPageJsonLd(LAB_OVERVIEW_FAQS);
 
 export default async function MovementLabPage() {
   const exercises = await loadAllLabExercises();
+  const t = await getTranslations("lab");
 
   return (
     <PublicLabShell>
@@ -60,29 +62,27 @@ export default async function MovementLabPage() {
       <div className="space-y-16 sm:space-y-20">
         <section className="space-y-6">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-action)]">
-            PUBLIC BIOMECHANICAL LAB · 12 EXERCISES
+            {t("labIndex.kicker")}
           </p>
           <h1 className="max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            How FITAI measures rep phases and joint-angle safety.
+            {t("labIndex.heading")}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-            Every supported movement in FITAI runs against transparent geometric angle formulas and
-            three-tier severity bands (Correct, Warning, Danger) inside the browser—with full manual
-            logging parity whenever a camera is unavailable.
+            {t("labIndex.intro")}
           </p>
           <div className="flex flex-wrap gap-3.5 pt-2">
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-900 hover:border-[var(--color-action)]"
               href="/lab/glossary"
             >
-              <span>Inspect Formulas &amp; Glossary</span>
+              <span>{t("labIndex.glossaryLink")}</span>
               <ArrowRight aria-hidden="true" size={15} />
             </Link>
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-900 hover:border-[var(--color-action)]"
               href="/guides"
             >
-              <span>Read 5 Engineering Guides</span>
+              <span>{t("labIndex.guidesLink")}</span>
             </Link>
           </div>
         </section>
@@ -93,10 +93,10 @@ export default async function MovementLabPage() {
               className="font-display text-2xl font-bold tracking-tight"
               id="lab-exercises-heading"
             >
-              Exercise Rule Specifications
+              {t("labIndex.exercisesHeading")}
             </h2>
             <span className="font-mono text-xs text-neutral-500">
-              {exercises.length} documented rulesets
+              {t("labIndex.rulesetCount", { count: exercises.length })}
             </span>
           </div>
 
@@ -123,9 +123,9 @@ export default async function MovementLabPage() {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3 font-mono text-xs text-neutral-600">
-                  <span>Metric: {exercise.phaseMetric}</span>
+                  <span>{t("labIndex.metric", { metric: exercise.phaseMetric })}</span>
                   <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-action)]">
-                    Inspect <ArrowRight aria-hidden="true" size={13} />
+                    {t("labIndex.inspect")} <ArrowRight aria-hidden="true" size={13} />
                   </span>
                 </div>
               </Link>
@@ -135,7 +135,7 @@ export default async function MovementLabPage() {
 
         <section aria-labelledby="lab-guides-heading" className="space-y-6">
           <h2 className="font-display text-2xl font-bold tracking-tight" id="lab-guides-heading">
-            Training &amp; AI Architecture Guides
+            {t("labIndex.guidesHeading")}
           </h2>
           <div className="grid gap-5 sm:gap-6 md:grid-cols-3">
             {KNOWLEDGE_GUIDES.map((guide) => (
@@ -157,7 +157,7 @@ export default async function MovementLabPage() {
           className="rounded-2xl border border-neutral-200 bg-white p-6 sm:p-8"
         >
           <h2 className="font-display text-2xl font-bold tracking-tight" id="lab-faq-heading">
-            Frequently Asked Questions
+            {t("faqHeading")}
           </h2>
           <dl className="mt-5 divide-y divide-neutral-100">
             {LAB_OVERVIEW_FAQS.map((faq) => (

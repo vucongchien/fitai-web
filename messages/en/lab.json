@@ -1,0 +1,82 @@
+{
+  "shell": {
+    "navAriaLabel": "Public knowledge navigation",
+    "nav": {
+      "overview": "Overview",
+      "movementLab": "Movement Lab",
+      "glossary": "Glossary",
+      "guides": "Guides"
+    },
+    "signIn": "Sign in",
+    "startPlan": "Start 4-week plan",
+    "disclaimer": "FITAI provides AI-assisted training guidance, not medical diagnosis.",
+    "footer": {
+      "exercisesHeading": "Movement Lab (12 Exercises)",
+      "guidesHeading": "Training Architecture Guides",
+      "platformHeading": "Machine-Readable & Platform",
+      "labDirectory": "Public Lab Directory",
+      "glossary": "Biomechanics Glossary",
+      "guides": "Evidence & Coaching Guides",
+      "rssFeed": "RSS feed (/feed.xml)"
+    }
+  },
+  "breadcrumbAriaLabel": "Breadcrumb",
+  "faqHeading": "Frequently Asked Questions",
+  "guidesIndex": {
+    "kicker": "FITAI KNOWLEDGE BASE",
+    "heading": "Evidence-based training design and on-device coaching mechanics.",
+    "intro": "Clear explanations of how FITAI builds four-week schedules, runs 17-keypoint pose checking locally in the browser, and adapts load when injury or fatigue appears.",
+    "readGuide": "Read guide"
+  },
+  "guideDetail": {
+    "keySpecsAriaLabel": "Key specifications",
+    "labCta": {
+      "title": "Explore live biomechanical specs",
+      "description": "See exact angle thresholds for all 12 supported exercises.",
+      "action": "Open Movement Lab"
+    }
+  },
+  "labIndex": {
+    "kicker": "PUBLIC BIOMECHANICAL LAB · 12 EXERCISES",
+    "heading": "How FITAI measures rep phases and joint-angle safety.",
+    "intro": "Every supported movement in FITAI runs against transparent geometric angle formulas and three-tier severity bands (Correct, Warning, Danger) inside the browser—with full manual logging parity whenever a camera is unavailable.",
+    "glossaryLink": "Inspect Formulas & Glossary",
+    "guidesLink": "Read 5 Engineering Guides",
+    "exercisesHeading": "Exercise Rule Specifications",
+    "rulesetCount": "{count, plural, one {# documented ruleset} other {# documented rulesets}}",
+    "metric": "Metric: {metric}",
+    "inspect": "Inspect",
+    "guidesHeading": "Training & AI Architecture Guides"
+  },
+  "exercise": {
+    "mode": "Mode: {mode}",
+    "camera": "Camera: {camera}",
+    "heading": "{name} Form Rules & Joint Angles",
+    "phaseHeading": "How does FITAI detect {name} rep phases?",
+    "primaryMetric": "Primary metric: <code>{metric}</code> using landmarks {landmarks}.",
+    "defaultLandmarks": "body keypoints",
+    "phaseTable": {
+      "phase": "Phase",
+      "threshold": "Threshold",
+      "meaning": "Coaching Meaning"
+    },
+    "rulesHeading": "Biomechanical Error Guardrails ({count, plural, one {# rule} other {# rules}})",
+    "ruleScope": "View: {view} · Phases: {phases}",
+    "rangeTable": {
+      "severity": "Severity",
+      "range": "Range",
+      "assessment": "Assessment"
+    },
+    "notApplicable": "N/A",
+    "voiceCues": "Real-time Voice Cues",
+    "faqHeading": "{name} FAQ",
+    "relatedHeading": "More {category} Specs"
+  },
+  "glossary": {
+    "back": "Back to Movement Lab",
+    "kicker": "OPEN BIOMECHANICS GLOSSARY",
+    "heading": "Key terms, formulas, and guardrails behind FITAI.",
+    "intro": "Deterministic definitions shared across FITAI's browser pose referee, 4-week roadmap planner, and safety recovery rules.",
+    "termsHeading": "Defined biomechanical and training engineering terms"
+  }
+}

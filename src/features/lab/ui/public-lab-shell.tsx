@@ -1,4 +1,5 @@
 import { ArrowRight } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -7,44 +8,49 @@ import { LAB_EXERCISES_META } from "@/features/lab/model/lab-catalog";
 import { LocaleToggle } from "@/shared/i18n/locale-toggle";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
+const MACHINE_READABLE_FEEDS = [
+  { href: "/knowledge.json", label: "knowledge.json" },
+  { href: "/feed.xml", label: null },
+  { href: "/llms.txt", label: "llms.txt" },
+  { href: "/llms-full.txt", label: "llms-full.txt" },
+] as const;
+
 interface PublicLabShellProps {
   children: ReactNode;
 }
 
-function PublicLabShell({ children }: PublicLabShellProps) {
+async function PublicLabShell({ children }: PublicLabShellProps) {
+  const t = await getTranslations("lab.shell");
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text)] font-sans">
       <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex items-center gap-6">
             <BrandMark href="/" />
-            <nav
-              aria-label="Public knowledge navigation"
-              className="hidden items-center gap-5 sm:flex"
-            >
+            <nav aria-label={t("navAriaLabel")} className="hidden items-center gap-5 sm:flex">
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/"
               >
-                Overview
+                {t("nav.overview")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/lab"
               >
-                Movement Lab
+                {t("nav.movementLab")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/lab/glossary"
               >
-                Glossary
+                {t("nav.glossary")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/guides"
               >
-                Guides
+                {t("nav.guides")}
               </Link>
             </nav>
           </div>
@@ -55,13 +61,13 @@ function PublicLabShell({ children }: PublicLabShellProps) {
               className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
               href="/login"
             >
-              Sign in
+              {t("signIn")}
             </Link>
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-4 text-sm font-semibold text-white hover:opacity-90"
               href="/login"
             >
-              <span>Start 4-week plan</span>
+              <span>{t("startPlan")}</span>
               <ArrowRight aria-hidden="true" size={15} />
             </Link>
           </div>
@@ -74,15 +80,13 @@ function PublicLabShell({ children }: PublicLabShellProps) {
         <div className="mx-auto max-w-6xl space-y-6 px-4 py-10 sm:px-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <BrandMark href="/" />
-            <p className="text-xs text-neutral-600">
-              FITAI provides AI-assisted training guidance, not medical diagnosis.
-            </p>
+            <p className="text-xs text-neutral-600">{t("disclaimer")}</p>
           </div>
 
           <div className="grid gap-6 border-t border-neutral-100 pt-6 sm:grid-cols-2 lg:grid-cols-3">
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Movement Lab (12 Exercises)
+                {t("footer.exercisesHeading")}
               </h2>
               <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
                 {LAB_EXERCISES_META.map((item) => (
@@ -100,7 +104,7 @@ function PublicLabShell({ children }: PublicLabShellProps) {
 
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Training Architecture Guides
+                {t("footer.guidesHeading")}
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 {KNOWLEDGE_GUIDES.map((guide) => (
@@ -118,7 +122,7 @@ function PublicLabShell({ children }: PublicLabShellProps) {
 
             <div>
               <h2 className="text-xs font-semibold uppercase tracking-wider text-neutral-500">
-                Machine-Readable &amp; Platform
+                {t("footer.platformHeading")}
               </h2>
               <ul className="mt-3 space-y-2 text-sm">
                 <li>
@@ -126,7 +130,7 @@ function PublicLabShell({ children }: PublicLabShellProps) {
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/lab"
                   >
-                    Public Lab Directory
+                    {t("footer.labDirectory")}
                   </Link>
                 </li>
                 <li>
@@ -134,7 +138,7 @@ function PublicLabShell({ children }: PublicLabShellProps) {
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/lab/glossary"
                   >
-                    Biomechanics Glossary
+                    {t("footer.glossary")}
                   </Link>
                 </li>
                 <li>
@@ -142,45 +146,20 @@ function PublicLabShell({ children }: PublicLabShellProps) {
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/guides"
                   >
-                    Evidence &amp; Coaching Guides
+                    {t("footer.guides")}
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
-                    href="/knowledge.json"
-                    prefetch={false}
-                  >
-                    knowledge.json
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
-                    href="/feed.xml"
-                    prefetch={false}
-                  >
-                    RSS feed (/feed.xml)
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
-                    href="/llms.txt"
-                    prefetch={false}
-                  >
-                    llms.txt
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
-                    href="/llms-full.txt"
-                    prefetch={false}
-                  >
-                    llms-full.txt
-                  </Link>
-                </li>
+                {MACHINE_READABLE_FEEDS.map((feed) => (
+                  <li key={feed.href}>
+                    <Link
+                      className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
+                      href={feed.href}
+                      prefetch={false}
+                    >
+                      {feed.label ?? t("footer.rssFeed")}
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
           </div>

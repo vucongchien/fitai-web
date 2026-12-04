@@ -1,0 +1,82 @@
+{
+  "shell": {
+    "navAriaLabel": "Điều hướng tri thức công khai",
+    "nav": {
+      "overview": "Tổng quan",
+      "movementLab": "Phòng phân tích động tác",
+      "glossary": "Thuật ngữ",
+      "guides": "Hướng dẫn"
+    },
+    "signIn": "Đăng nhập",
+    "startPlan": "Bắt đầu lộ trình 4 tuần",
+    "disclaimer": "FITAI cung cấp hướng dẫn tập luyện hỗ trợ bởi AI, không thay thế chẩn đoán y tế.",
+    "footer": {
+      "exercisesHeading": "Phòng phân tích động tác (12 bài tập)",
+      "guidesHeading": "Hướng dẫn kiến trúc tập luyện",
+      "platformHeading": "Dữ liệu cho máy & Nền tảng",
+      "labDirectory": "Danh mục bài tập công khai",
+      "glossary": "Thuật ngữ Sinh cơ học",
+      "guides": "Hướng dẫn huấn luyện & Cơ sở khoa học",
+      "rssFeed": "Nguồn cấp RSS (/feed.xml)"
+    }
+  },
+  "breadcrumbAriaLabel": "Đường dẫn",
+  "faqHeading": "Câu hỏi thường gặp",
+  "guidesIndex": {
+    "kicker": "KHO TRI THỨC FITAI",
+    "heading": "Thiết kế tập luyện dựa trên bằng chứng và cơ chế huấn luyện ngay trên thiết bị.",
+    "intro": "Giải thích rõ ràng cách FITAI xây dựng lịch tập bốn tuần, kiểm tra tư thế 17 điểm khớp ngay trong trình duyệt và điều chỉnh mức tạ khi xuất hiện chấn thương hoặc mệt mỏi.",
+    "readGuide": "Đọc hướng dẫn"
+  },
+  "guideDetail": {
+    "keySpecsAriaLabel": "Thông số chính",
+    "labCta": {
+      "title": "Khám phá quy chuẩn sinh cơ học thực tế",
+      "description": "Xem chính xác ngưỡng góc khớp của cả 12 bài tập được hỗ trợ.",
+      "action": "Mở Phòng phân tích động tác"
+    }
+  },
+  "labIndex": {
+    "kicker": "PHÒNG PHÂN TÍCH SINH CƠ HỌC CÔNG KHAI · 12 BÀI TẬP",
+    "heading": "Cách FITAI đo các pha của rep và độ an toàn của góc khớp.",
+    "intro": "Mọi động tác được FITAI hỗ trợ đều được đánh giá ngay trong trình duyệt bằng công thức góc hình học minh bạch và ba mức nghiêm trọng (Correct, Warning, Danger)—đồng thời vẫn ghi chép thủ công đầy đủ khi không có camera.",
+    "glossaryLink": "Xem công thức & thuật ngữ",
+    "guidesLink": "Đọc 5 hướng dẫn kỹ thuật",
+    "exercisesHeading": "Đặc tả quy tắc bài tập",
+    "rulesetCount": "{count, plural, other {# bộ quy tắc đã công bố}}",
+    "metric": "Chỉ số: {metric}",
+    "inspect": "Xem chi tiết",
+    "guidesHeading": "Hướng dẫn tập luyện & kiến trúc AI"
+  },
+  "exercise": {
+    "mode": "Chế độ: {mode}",
+    "camera": "Góc camera: {camera}",
+    "heading": "Quy tắc kỹ thuật & góc khớp bài {name}",
+    "phaseHeading": "FITAI nhận diện các pha rep của bài {name} như thế nào?",
+    "primaryMetric": "Chỉ số chính: <code>{metric}</code>, dựa trên các điểm mốc {landmarks}.",
+    "defaultLandmarks": "điểm khớp cơ thể",
+    "phaseTable": {
+      "phase": "Pha",
+      "threshold": "Ngưỡng",
+      "meaning": "Ý nghĩa huấn luyện"
+    },
+    "rulesHeading": "Giới hạn lỗi sinh cơ học ({count, plural, other {# quy tắc}})",
+    "ruleScope": "Góc nhìn: {view} · Pha: {phases}",
+    "rangeTable": {
+      "severity": "Mức độ",
+      "range": "Khoảng",
+      "assessment": "Đánh giá"
+    },
+    "notApplicable": "Không áp dụng",
+    "voiceCues": "Nhắc nhở bằng giọng nói theo thời gian thực",
+    "faqHeading": "Câu hỏi thường gặp về bài {name}",
+    "relatedHeading": "Thêm quy chuẩn nhóm {category}"
+  },
+  "glossary": {
+    "back": "Quay lại Phòng phân tích động tác",
+    "kicker": "THUẬT NGỮ SINH CƠ HỌC MỞ",
+    "heading": "Thuật ngữ, công thức và giới hạn an toàn cốt lõi đằng sau FITAI.",
+    "intro": "Các định nghĩa tất định được dùng chung cho bộ chấm tư thế trong trình duyệt, công cụ lập lộ trình 4 tuần và các quy tắc phục hồi an toàn của FITAI.",
+    "termsHeading": "Các thuật ngữ sinh cơ học và kỹ thuật huấn luyện được định nghĩa"
+  }
+}

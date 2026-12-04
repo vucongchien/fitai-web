@@ -2,6 +2,11 @@
   "pages": [
     "src/app/[locale]/page.tsx",
     "src/app/[locale]/(public)/login/page.tsx",
-    "src/app/[locale]/(public)/admin/login/page.tsx"
+    "src/app/[locale]/(public)/admin/login/page.tsx",
+    "src/app/[locale]/(public)/guides/page.tsx",
+    "src/app/[locale]/(public)/guides/[slug]/page.tsx",
+    "src/app/[locale]/(public)/lab/page.tsx",
+    "src/app/[locale]/(public)/lab/[slug]/page.tsx",
+    "src/app/[locale]/(public)/lab/glossary/page.tsx"
   ]
 }
