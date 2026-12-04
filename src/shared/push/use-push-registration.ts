@@ -1,17 +1,34 @@
 "use client";
 
-import { getToken } from "firebase/messaging";
+import { deleteToken, getToken } from "firebase/messaging";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { getMessagingIfSupported } from "@/shared/push/firebase-app";
-import { registerDeviceToken } from "@/shared/push/push-actions";
+import { registerDeviceToken, unregisterDeviceToken } from "@/shared/push/push-actions";
 
 export interface PushSupport {
   supported: boolean;
   reason: string | null;
 }
 
+/** Relative push links open on the origin that showed them; keep local tabs out. */
+export function isLocalOrigin(hostname: string): boolean {
+  return (
+    hostname === "localhost" ||
+    hostname.endsWith(".localhost") ||
+    hostname === "127.0.0.1" ||
+    hostname === "[::1]"
+  );
+}
+
+function localPushAllowed(): boolean {
+  return process.env.NEXT_PUBLIC_ENABLE_LOCAL_PUSH === "true";
+}
+
 export function pushSupport(): PushSupport {
+  if (typeof location !== "undefined" && isLocalOrigin(location.hostname) && !localPushAllowed()) {
+    return { reason: "Notifications are only available on the live site.", supported: false };
+  }
   if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
     return { reason: "This browser does not support background notifications.", supported: false };
   }
@@ -50,6 +67,27 @@ async function mintAndRegister(): Promise<PushStatus> {
   return (await registerDeviceToken(token)) ? "granted" : "failed";
 }
 
+/** Drops a token this local origin registered earlier, so pushes stop landing here. */
+async function releaseLocalToken(): Promise<void> {
+  if (typeof Notification === "undefined" || Notification.permission !== "granted") {
+    return;
+  }
+  const registration = await navigator.serviceWorker?.getRegistration("/");
+  const messaging = registration ? await getMessagingIfSupported() : null;
+  if (!registration || !messaging) {
+    return;
+  }
+  const token = await getToken(messaging, {
+    serviceWorkerRegistration: registration,
+    vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY,
+  }).catch(() => null);
+  if (!token) {
+    return;
+  }
+  await unregisterDeviceToken(token);
+  await deleteToken(messaging).catch(() => false);
+}
+
 class PushRegistrationStore {
   private status: PushStatus = "idle";
   private initialized = false;
@@ -73,6 +111,9 @@ class PushRegistrationStore {
 
   private async init() {
     this.initialized = true;
+    if (isLocalOrigin(location.hostname) && !localPushAllowed()) {
+      void releaseLocalToken().catch(() => undefined);
+    }
     if (!pushSupport().supported) {
       this.status = "unsupported";
       this.notify();
