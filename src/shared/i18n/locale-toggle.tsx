@@ -42,12 +42,11 @@ function LocaleMenu({ className }: LocaleToggleProps) {
         disabled={isPending}
         style={{ anchorName: anchor }}
         className={cn(
-          "inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-bold uppercase tracking-wider text-[var(--color-text)] transition-colors hover:bg-neutral-50 disabled:cursor-wait disabled:opacity-60",
+          "inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] px-2 text-[var(--color-text)] transition-colors hover:bg-neutral-50 disabled:cursor-wait disabled:opacity-60",
           className,
         )}
       >
         <LocaleFlag locale={active} />
-        <span aria-hidden="true">{active}</span>
         <ChevronDown aria-hidden="true" className="h-3.5 w-3.5 text-[var(--color-text-muted)]" />
       </button>
 

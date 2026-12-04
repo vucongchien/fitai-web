@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
-import { Anybody, Inter, JetBrains_Mono } from "next/font/google";
+import { Anybody } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 
@@ -43,6 +43,7 @@ const data = localFont({
 });
 
 // The brand fonts above are Latin-only; Vietnamese pages swap to these in tokens.css.
+// size-adjust matches the Atkinson x-height (0.496 em) so text keeps its size across locales.
 const displayVi = Anybody({
   axes: ["wdth"],
   display: "swap",
@@ -51,18 +52,26 @@ const displayVi = Anybody({
   variable: "--font-anybody-vi",
 });
 
-const bodyVi = Inter({
+const bodyVi = localFont({
+  adjustFontFallback: false,
+  declarations: [{ prop: "size-adjust", value: "90.8%" }],
   display: "swap",
+  fallback: ["Arial", "sans-serif"],
   preload: false,
-  subsets: ["latin", "vietnamese"],
+  src: "../../assets/fonts/inter-latin-vietnamese-variable.woff2",
   variable: "--font-inter",
+  weight: "100 900",
 });
 
-const dataVi = JetBrains_Mono({
+const dataVi = localFont({
+  adjustFontFallback: false,
+  declarations: [{ prop: "size-adjust", value: "90.2%" }],
   display: "swap",
+  fallback: ["Consolas", "monospace"],
   preload: false,
-  subsets: ["latin", "vietnamese"],
+  src: "../../assets/fonts/jetbrains-mono-latin-vietnamese-variable.woff2",
   variable: "--font-jetbrains-mono",
+  weight: "100 800",
 });
 
 const FONT_CLASSES = {
