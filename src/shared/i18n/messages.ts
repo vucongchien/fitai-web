@@ -5,6 +5,7 @@ import enAuth from "../../../messages/en/auth.json";
 import enChallenge from "../../../messages/en/challenge.json";
 import enCommon from "../../../messages/en/common.json";
 import enHome from "../../../messages/en/home.json";
+import enLab from "../../../messages/en/lab.json";
 import enLanding from "../../../messages/en/landing.json";
 import enLive from "../../../messages/en/live.json";
 import enNutrition from "../../../messages/en/nutrition.json";
@@ -17,6 +18,7 @@ import viAuth from "../../../messages/vi/auth.json";
 import viChallenge from "../../../messages/vi/challenge.json";
 import viCommon from "../../../messages/vi/common.json";
 import viHome from "../../../messages/vi/home.json";
+import viLab from "../../../messages/vi/lab.json";
 import viLanding from "../../../messages/vi/landing.json";
 import viLive from "../../../messages/vi/live.json";
 import viNutrition from "../../../messages/vi/nutrition.json";
@@ -33,6 +35,7 @@ const MESSAGES = {
     challenge: enChallenge,
     common: enCommon,
     home: enHome,
+    lab: enLab,
     landing: enLanding,
     live: enLive,
     nutrition: enNutrition,
@@ -47,6 +50,7 @@ const MESSAGES = {
     challenge: viChallenge,
     common: viCommon,
     home: viHome,
+    lab: viLab,
     landing: viLanding,
     live: viLive,
     nutrition: viNutrition,

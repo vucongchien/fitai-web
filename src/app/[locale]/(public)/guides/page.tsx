@@ -1,5 +1,6 @@
 import { ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { KNOWLEDGE_GUIDES } from "@/features/lab/model/guides-data";
@@ -27,7 +28,8 @@ const BREADCRUMB_DATA = buildBreadcrumbJsonLd([
   { name: "Guides", path: "/guides" },
 ]);
 
-export default function GuidesIndexPage() {
+export default async function GuidesIndexPage() {
+  const t = await getTranslations("lab.guidesIndex");
   return (
     <PublicLabShell>
       <JsonLdScript data={BREADCRUMB_DATA} />
@@ -35,14 +37,13 @@ export default function GuidesIndexPage() {
       <div className="space-y-10">
         <header className="space-y-4">
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-action)]">
-            FITAI KNOWLEDGE BASE
+            {t("kicker")}
           </p>
           <h1 className="max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            Evidence-based training design and on-device coaching mechanics.
+            {t("heading")}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-            Clear explanations of how FITAI builds four-week schedules, runs 17-keypoint pose
-            checking locally in the browser, and adapts load when injury or fatigue appears.
+            {t("intro")}
           </p>
         </header>
 
@@ -63,7 +64,7 @@ export default function GuidesIndexPage() {
               <div className="mt-5 flex items-center justify-between border-t border-neutral-100 pt-3 font-mono text-xs text-neutral-500">
                 <span>{guide.readTime}</span>
                 <span className="inline-flex items-center gap-1 font-semibold text-[var(--color-action)]">
-                  Read guide <ArrowRight aria-hidden="true" size={13} />
+                  {t("readGuide")} <ArrowRight aria-hidden="true" size={13} />
                 </span>
               </div>
             </Link>

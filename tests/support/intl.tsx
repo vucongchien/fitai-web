@@ -6,6 +6,7 @@ import auth from "../../messages/en/auth.json";
 import challenge from "../../messages/en/challenge.json";
 import common from "../../messages/en/common.json";
 import home from "../../messages/en/home.json";
+import lab from "../../messages/en/lab.json";
 import landing from "../../messages/en/landing.json";
 import live from "../../messages/en/live.json";
 import nutrition from "../../messages/en/nutrition.json";
@@ -20,6 +21,7 @@ export const EN_MESSAGES = {
   challenge,
   common,
   home,
+  lab,
   landing,
   live,
   nutrition,

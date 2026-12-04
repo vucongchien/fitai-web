@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 
 import { LAB_GLOSSARY_FAQS, LAB_GLOSSARY_TERMS } from "@/features/lab/model/glossary-data";
@@ -35,7 +36,8 @@ const BREADCRUMB_DATA = buildBreadcrumbJsonLd([
 const TERM_SET_DATA = buildDefinedTermSetJsonLd(LAB_GLOSSARY_TERMS);
 const FAQ_DATA = buildFaqPageJsonLd(LAB_GLOSSARY_FAQS);
 
-function LabGlossaryPage() {
+async function LabGlossaryPage() {
+  const t = await getTranslations("lab");
   return (
     <PublicLabShell>
       <JsonLdScript data={BREADCRUMB_DATA} />
@@ -49,24 +51,23 @@ function LabGlossaryPage() {
             href="/lab"
           >
             <ArrowLeft aria-hidden="true" size={14} />
-            <span>Back to Movement Lab</span>
+            <span>{t("glossary.back")}</span>
           </Link>
 
           <p className="font-mono text-xs font-semibold uppercase tracking-widest text-[var(--color-action)]">
-            OPEN BIOMECHANICS GLOSSARY
+            {t("glossary.kicker")}
           </p>
           <h1 className="max-w-3xl font-display text-3xl font-bold tracking-tight sm:text-5xl">
-            Key terms, formulas, and guardrails behind FITAI.
+            {t("glossary.heading")}
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-neutral-600 sm:text-lg">
-            Deterministic definitions shared across FITAI&apos;s browser pose referee, 4-week
-            roadmap planner, and safety recovery rules.
+            {t("glossary.intro")}
           </p>
         </div>
 
         <section aria-labelledby="glossary-terms-heading" className="grid gap-4 md:grid-cols-2">
           <h2 className="sr-only" id="glossary-terms-heading">
-            Defined biomechanical and training engineering terms
+            {t("glossary.termsHeading")}
           </h2>
           {LAB_GLOSSARY_TERMS.map((item) => (
             <article
@@ -97,7 +98,7 @@ function LabGlossaryPage() {
 
         <section aria-labelledby="glossary-faq-heading" className="space-y-4">
           <h2 className="font-display text-2xl font-bold" id="glossary-faq-heading">
-            Frequently Asked Questions
+            {t("faqHeading")}
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {LAB_GLOSSARY_FAQS.map((faq) => (
