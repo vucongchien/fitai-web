@@ -143,6 +143,32 @@ describe("Solo Match Domain State & Invariants", () => {
     expect(state.remainingReadySeconds).toBe(0);
   });
 
+  it("moves a waiting match to cancelled when the opponent leaves, and stays there", () => {
+    const baseMs = 1_700_000_000_000;
+    const match = makeMockMatch({
+      readyDeadlineIso: new Date(baseMs + 30_000).toISOString(),
+      status: "PENDING_READY",
+    });
+    let state = reduceMatchmakingState(createInitialMatchmakingState(null, baseMs), {
+      match,
+      nowMs: baseMs,
+      type: "STREAM_MATCHED",
+    });
+
+    state = reduceMatchmakingState(state, { type: "OPPONENT_LEFT" });
+    expect(state.phase).toBe("cancelled");
+    expect(state.activeMatch).toBeNull();
+    expect(state.errorMessage).toMatch(/opponent left/i);
+
+    state = reduceMatchmakingState(state, { nowMs: baseMs + 40_000, type: "READY_TICK" });
+    expect(state.phase).toBe("cancelled");
+  });
+
+  it("ignores an opponent leaving once the lobby is no longer waiting", () => {
+    const idle = createInitialMatchmakingState(null);
+    expect(reduceMatchmakingState(idle, { type: "OPPONENT_LEFT" })).toBe(idle);
+  });
+
   it("computes relative lane progress safely without division by zero", () => {
     expect(computeRelativeLaneProgress(0, 0)).toEqual({
       leader: "tie",

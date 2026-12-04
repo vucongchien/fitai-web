@@ -11,6 +11,7 @@ import { checkInDeadlineMs } from "@/features/solo-match/domain/match-state";
 import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
 import { SoloRefereeClient } from "@/features/solo-match/domain/solo-referee-client";
 import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outcome";
+import { leaveSoloMatch } from "@/features/solo-match/model/leave-match";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
@@ -161,8 +162,11 @@ export function useSoloDuel({
       ? (match?.checkInSeconds ?? 0)
       : Math.ceil(match.readyWindowMs / 1000),
   );
-  const [expiredMatchId, setExpiredMatchId] = useState<string>();
-  const checkInExpired = !liveState.hasStarted && !!match && expiredMatchId === match.matchId;
+  const [closedCheckIn, setClosedCheckIn] = useState<{ matchId: string; opponentLeft: boolean }>();
+  const checkInExpired =
+    !liveState.hasStarted && !!match && closedCheckIn?.matchId === match.matchId;
+  const opponentLeft = checkInExpired && closedCheckIn?.opponentLeft === true;
+  const leftByMeRef = useRef(false);
   const refereeClientRef = useRef<SoloRefereeClient | null>(null);
   const workerRef = useRef<Worker | null>(null);
   const rafIdRef = useRef<number | null>(null);
@@ -174,6 +178,8 @@ export function useSoloDuel({
   const prevAudioCueRef = useRef("");
   const voiceFeedbacksRef = useRef<Record<string, VoiceFeedbackMetric> | null>(null);
   const matchEndedHandledRef = useRef(false);
+  const hasStartedRef = useRef(liveState.hasStarted);
+  hasStartedRef.current = liveState.hasStarted;
   const isSpectatingOrDoneRef = useRef(false);
   const settlementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -214,7 +220,10 @@ export function useSoloDuel({
         matchId: match.matchId,
         signal: checkInRequest.signal,
       }).then((outcome) => {
-        if (outcome === "cancelled" || outcome === "expired") setExpiredMatchId(match.matchId);
+        if (outcome === "left" && leftByMeRef.current) return;
+        if (outcome === "left" || outcome === "cancelled" || outcome === "expired") {
+          setClosedCheckIn({ matchId: match.matchId, opponentLeft: outcome === "left" });
+        }
         if (outcome === "started") setLiveState((previous) => ({ ...previous, hasStarted: true }));
         if (outcome === "completed") onMatchEndedRef.current?.(match.matchId);
       });
@@ -332,9 +341,14 @@ export function useSoloDuel({
 
       if (resp.matchEnded && !matchEndedHandledRef.current) {
         matchEndedHandledRef.current = true;
-        triggerSoloHaptic([60, 40, 100]);
         stopPoseWorkerLoop();
         cameraRef.current.stop();
+        // Cancelled before it started: the check-in poll shows why, so there is no result page.
+        if (!hasStartedRef.current) {
+          setLiveState((prev) => ({ ...prev, connectionPhase: "ended", matchEnded: true }));
+          return;
+        }
+        triggerSoloHaptic([60, 40, 100]);
         setLiveState((prev) => ({
           ...prev,
           connectionPhase: "ended",
@@ -635,12 +649,24 @@ export function useSoloDuel({
     }
   }, [camera, match?.matchId, onMatchEnded, stopPoseWorkerLoop]);
 
+  const leaveMatch = useCallback(async () => {
+    if (!match?.matchId) {
+      return null;
+    }
+    leftByMeRef.current = true;
+    const error = await leaveSoloMatch(match.matchId);
+    if (error) leftByMeRef.current = false;
+    return error;
+  }, [match?.matchId]);
+
   return {
     camera,
     checkInExpired,
     checkInSeconds,
     forfeitMatch,
+    leaveMatch,
     liveState,
+    opponentLeft,
     pose,
     retryCamera: () => {
       setLiveState((prev) => ({ ...prev, connectionPhase: "connecting", reconnectAttempt: 0 }));

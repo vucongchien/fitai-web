@@ -2,14 +2,17 @@ import { Clock3 } from "lucide-react";
 import Link from "next/link";
 
 import { formatSecondsClock } from "@/features/solo-match/domain/match-state";
+import { LeaveMatchButton } from "@/features/solo-match/ui/leave-match-button";
 import { Button, buttonVariants } from "@/shared/ui/button";
 
 interface DuelWaitingNoticeProps {
   player: string;
   opponent: string;
-  state: "waiting" | "connecting" | "reconnecting" | "error" | "expired" | "camera";
+  state: "waiting" | "connecting" | "reconnecting" | "error" | "expired" | "left" | "camera";
   seconds: number;
   onRetry: () => void;
+  /** Present only before the duel starts; resolves to a message when leaving failed. */
+  onLeave?: () => Promise<string | null>;
 }
 
 export function DuelWaitingNotice({
@@ -18,12 +21,15 @@ export function DuelWaitingNotice({
   state,
   seconds,
   onRetry,
+  onLeave,
 }: DuelWaitingNoticeProps) {
+  const closed = state === "expired" || state === "left";
   const headings = {
     camera: "Camera unavailable",
     connecting: "Connecting to the arena…",
     error: "Connection lost",
     expired: "The check-in window closed",
+    left: `${opponent} left the match`,
     reconnecting: "Reconnecting to the arena…",
     waiting: `Waiting for ${opponent}`,
   };
@@ -51,7 +57,12 @@ export function DuelWaitingNotice({
         <h2 aria-live="polite" className="break-words text-base font-semibold">
           {headings[state]}
         </h2>
-        {seconds > 0 ? (
+        {state === "left" ? (
+          <p className="text-sm text-[var(--color-text-muted)]">
+            Nobody wins or loses. Find a new opponent whenever you are ready.
+          </p>
+        ) : null}
+        {seconds > 0 && !closed ? (
           <p className="inline-flex items-center gap-2 text-sm tabular-nums text-[var(--color-text-muted)]">
             <Clock3 aria-hidden="true" size={15} /> {formatSecondsClock(seconds)} left to check in
           </p>
@@ -63,10 +74,14 @@ export function DuelWaitingNotice({
             </Button>
           </div>
         ) : null}
-        {state === "expired" ? (
+        {closed ? (
           <Link href="/challenge" className={buttonVariants({ className: "mt-2" })}>
             Return to Solo Challenge
           </Link>
+        ) : onLeave ? (
+          <div className="pt-2">
+            <LeaveMatchButton onLeave={onLeave} />
+          </div>
         ) : null}
       </div>
     </section>

@@ -10,18 +10,21 @@ import {
 } from "@/features/solo-match/domain/match-state";
 import { preloadDuelModel } from "@/features/solo-match/model/preload-duel-inference";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import { LeaveMatchButton } from "@/features/solo-match/ui/leave-match-button";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface ChallengeMatchedCardProps {
   currentUserId: string;
   match: SoloMatchSummary;
   remainingReadySeconds: number;
+  onLeave?: () => Promise<string | null>;
 }
 
 export function ChallengeMatchedCard({
   currentUserId,
   match,
   remainingReadySeconds,
+  onLeave,
 }: ChallengeMatchedCardProps) {
   const preloadModelOnMount = useCallback(
     (card: HTMLElement | null) => {
@@ -147,6 +150,11 @@ export function ChallengeMatchedCard({
           <span>{isInProgress ? "Resume Live Duel" : "Enter Arena"}</span>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>
+        {!isInProgress && onLeave ? (
+          <div className="mt-3">
+            <LeaveMatchButton onLeave={onLeave} />
+          </div>
+        ) : null}
       </div>
     </section>
   );

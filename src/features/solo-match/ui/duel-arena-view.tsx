@@ -65,7 +65,9 @@ export function DuelArenaView({
     checkInExpired,
     checkInSeconds,
     forfeitMatch,
+    leaveMatch,
     liveState,
+    opponentLeft,
     pose,
     retryCamera,
     submitScore,
@@ -87,12 +89,20 @@ export function DuelArenaView({
     (!liveState.hasStarted && (connection === "connecting" || connection === "reconnecting"))
       ? connection
       : null;
-  const waitingNoticeState = checkInExpired
-    ? "expired"
-    : (connectionNotice ??
-      (!liveState.hasStarted && liveState.myStatus === "WAITING" ? "waiting" : null));
+  const waitingNoticeState = opponentLeft
+    ? "left"
+    : checkInExpired
+      ? "expired"
+      : (connectionNotice ??
+        (!liveState.hasStarted && liveState.myStatus === "WAITING" ? "waiting" : null));
   const waiting = waitingNoticeState !== null;
   const leaveFreely = waiting && !liveState.hasStarted;
+
+  async function handleLeave() {
+    const error = await leaveMatch();
+    if (!error) router.push("/challenge");
+    return error;
+  }
 
   const headerActions: HeaderAction[] = useMemo(
     () => [
@@ -216,6 +226,7 @@ export function DuelArenaView({
               : waitingNoticeState
           }
           onRetry={retryCamera}
+          onLeave={liveState.hasStarted ? undefined : handleLeave}
         />
       ) : null}
 

@@ -19,19 +19,31 @@ import {
   BOT_FALLBACK_NOTICE_SECONDS,
   formatSecondsClock,
 } from "@/features/solo-match/domain/match-state";
-import type { ChallengePageData } from "@/features/solo-match/model/solo-match.types";
+import type {
+  ChallengePageData,
+  SoloMatchLobbyPhase,
+} from "@/features/solo-match/model/solo-match.types";
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useMatchmaking } from "@/features/solo-match/model/use-matchmaking";
 import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
 import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation";
 
+const INTERRUPTION_HEADINGS: Partial<Record<SoloMatchLobbyPhase, string>> = {
+  cancelled: "Opponent Left",
+  error: "Matchmaking Interrupted",
+  expired: "Check-in Window Expired",
+  "open-invite": "Your invitation is open",
+};
+
 interface ChallengeLobbyViewProps {
   data: ChallengePageData;
 }
 
 export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
-  const { cancelQueue, resetToIdle, startQueue, state } = useMatchmaking(data.activeMatch);
+  const { cancelQueue, leaveMatch, resetToIdle, startQueue, state } = useMatchmaking(
+    data.activeMatch,
+  );
   const { cameraError, ensureReady, pending } = useDuelCameraGate();
   const hasOpenInvite = state.phase === "open-invite";
 
@@ -69,9 +81,13 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               currentUserId={data.currentUserId}
               match={state.activeMatch}
               remainingReadySeconds={state.remainingReadySeconds}
+              onLeave={leaveMatch}
             />
           </div>
-        ) : state.phase === "expired" || state.phase === "error" || hasOpenInvite ? (
+        ) : state.phase === "expired" ||
+          state.phase === "cancelled" ||
+          state.phase === "error" ||
+          hasOpenInvite ? (
           <section
             aria-live="polite"
             className="my-3 rounded-2xl border border-neutral-200 bg-white p-5 sm:p-6"
@@ -82,9 +98,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-[var(--color-text)]">
-                  {state.phase === "expired" ? "Check-in Window Expired" : null}
-                  {hasOpenInvite ? "Your invitation is open" : null}
-                  {state.phase === "error" ? "Matchmaking Interrupted" : null}
+                  {INTERRUPTION_HEADINGS[state.phase]}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
                   {hasOpenInvite

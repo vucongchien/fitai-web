@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   cancelMatchQueueClient,
   fetchActiveMatchClient,
+  fetchMatchByIdClient,
+  leaveMatchClient,
   streamJoinQueue,
 } from "@/features/solo-match/api/solo-match-client";
 import { checkDuelCamera } from "@/features/solo-match/model/duel-readiness";
@@ -33,6 +35,7 @@ vi.mock<typeof import("@/features/solo-match/api/solo-match-client")>(
     cancelMatchQueueClient: vi.fn().mockResolvedValue(true),
     fetchActiveMatchClient: vi.fn().mockResolvedValue(null),
     fetchMatchByIdClient: vi.fn().mockResolvedValue(null),
+    leaveMatchClient: vi.fn().mockResolvedValue(undefined),
     streamJoinQueue: vi.fn(),
   }),
 );
@@ -84,6 +87,11 @@ function buildSampleMatch(overrides: Partial<SoloMatchSummary> = {}): SoloMatchS
     ...overrides,
   };
 }
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.mocked(fetchMatchByIdClient).mockResolvedValue(null);
+});
 
 describe("Solo Challenge Lobby & Result Views", () => {
   it("renders idle lobby with Find Match CTA and recent match history", () => {
@@ -168,6 +176,39 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(enterLink).toBeInTheDocument();
     expect(enterLink).toHaveAttribute("href", "/challenge/match-alpha-99");
     expect(screen.getByText("Opponent Matched")).toBeInTheDocument();
+  });
+
+  it("lets the player leave a matched duel only after confirming", async () => {
+    const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
+    render(
+      <ChallengeLobbyView
+        data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Leave match" }));
+    expect(leaveMatchClient).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, leave" }));
+
+    await waitFor(() => expect(leaveMatchClient).toHaveBeenCalledWith("match-alpha-99"));
+    expect(await screen.findByTestId("find-match-button")).toBeInTheDocument();
+  });
+
+  it("tells the player their opponent left without waiting for the timer", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
+    vi.mocked(fetchMatchByIdClient).mockResolvedValue({ ...activeMatch, status: "CANCELLED" });
+    render(
+      <ChallengeLobbyView
+        data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
+      />,
+    );
+
+    await act(() => vi.advanceTimersByTimeAsync(3_100));
+
+    expect(screen.getByRole("heading", { name: "Opponent Left" })).toBeInTheDocument();
+    expect(screen.getByText(/nobody wins or loses/i)).toBeInTheDocument();
+    expect(screen.queryByTestId("enter-arena-link")).toBeNull();
   });
 
   it("renders ChallengeResultView with Victory badge, scores, and form percentages", () => {

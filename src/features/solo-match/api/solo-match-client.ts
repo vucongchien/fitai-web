@@ -100,3 +100,8 @@ export async function cancelMatchQueueClient(ticketId = ""): Promise<boolean> {
   const response = await client.cancelQueue({ ticketId });
   return Boolean(response.success);
 }
+
+export async function leaveMatchClient(matchId: string): Promise<void> {
+  const client = createSoloMatchBrowserClient();
+  await client.leaveMatch({ matchId });
+}
