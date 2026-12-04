@@ -1,9 +1,11 @@
 "use client";
 
 import { Eye, EyeOff } from "lucide-react";
+import { useId } from "react";
 
 import { useLoginFlow } from "@/features/auth/model/use-login-flow";
 import { FacebookMark, GoogleMark } from "@/features/auth/ui/provider-marks";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface LoginFormProps {
   defaultIdentifier?: string;
@@ -28,11 +30,14 @@ export function LoginForm({
     errorMessage,
     setErrorMessage,
     isPending,
+    invalidFields,
+    clearInvalidField,
     handlePasswordSubmit,
     handleGoogleLogin,
     handleFacebookLogin,
   } = useLoginFlow(defaultIdentifier, destination);
 
+  const feedbackId = useId();
   const isDev = process.env.NODE_ENV === "development";
 
   return (
@@ -40,12 +45,6 @@ export function LoginForm({
       <div className="login-form-header">
         <h2 id="sign-in-title">Log in</h2>
       </div>
-
-      {errorMessage ? (
-        <div className="auth-alert auth-alert--error" role="alert">
-          <span>{errorMessage}</span>
-        </div>
-      ) : null}
 
       <div className="auth-social-stack">
         <button
@@ -82,6 +81,10 @@ export function LoginForm({
       </div>
 
       <form className="auth-form-body" onSubmit={handlePasswordSubmit}>
+        <FormFeedback
+          id={feedbackId}
+          messages={[invalidFields.identifier, invalidFields.password, errorMessage]}
+        />
         <div className="auth-field">
           <label className="auth-label" htmlFor="login-identifier">
             Email or phone
@@ -92,8 +95,10 @@ export function LoginForm({
             disabled={isPending}
             id="login-identifier"
             name="identifier"
+            {...invalidField(invalidFields.identifier, feedbackId)}
             onChange={(e) => {
               setIdentifier(e.target.value);
+              clearInvalidField("identifier");
               setErrorMessage(null);
             }}
             placeholder="name@example.com or 09..."
@@ -118,8 +123,10 @@ export function LoginForm({
               disabled={isPending}
               id="login-password"
               name="password"
+              {...invalidField(invalidFields.password, feedbackId)}
               onChange={(e) => {
                 setPassword(e.target.value);
+                clearInvalidField("password");
                 setErrorMessage(null);
               }}
               placeholder="••••••••"

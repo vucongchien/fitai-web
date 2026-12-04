@@ -37,6 +37,7 @@ import {
   MECHANIC_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
 } from "@/shared/exercise/taxonomy";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { toast } from "@/shared/ui/toast";
 
 const FIELD_CLASS =
@@ -149,18 +150,21 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
     hasAiSupported: exercise?.hasAiSupported ?? false,
     motionSlug: exercise?.motionSlug ?? "",
   });
+  const [attempted, setAttempted] = useState(false);
+  const feedbackId = `${fieldIdBase}-feedback`;
+  const titleError = name.trim() ? null : "Please enter an exercise title.";
   const motionSlugError = validateMotionSlug(exercise?.hasAiSupported ?? false, motionSlug);
 
-  const handleSave = async (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim()) {
-      toast.error("Please enter an exercise title");
+    if (titleError || motionSlugError) {
+      setAttempted(true);
+      const fieldId = `${fieldIdBase}-${titleError ? "name" : "motion-slug"}`;
+      const field = e.currentTarget.ownerDocument.getElementById(fieldId);
+      field?.focus();
       return;
     }
-    if (motionSlugError) {
-      toast.error(motionSlugError);
-      return;
-    }
+    setAttempted(false);
     setIsSaving(true);
     try {
       const result = await saveAdminExercise(exercise?.id ?? null, {
@@ -303,6 +307,8 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
         </div>
       </div>
 
+      <FormFeedback id={feedbackId} messages={attempted ? [titleError, motionSlugError] : []} />
+
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
           <div className={CARD_CLASS}>
@@ -317,6 +323,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                 </label>
                 <input
                   id={`${fieldIdBase}-name`}
+                  {...invalidField(attempted && titleError, feedbackId)}
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -466,14 +473,9 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                 value={motionSlug}
                 onChange={(e) => setMotionSlug(e.target.value)}
                 placeholder="e.g. squat"
-                aria-invalid={Boolean(motionSlugError)}
+                {...invalidField(attempted && motionSlugError, feedbackId)}
                 className={`${FIELD_CLASS} font-mono`}
               />
-              {motionSlugError ? (
-                <p className="text-xs text-[var(--color-danger)]" role="alert">
-                  {motionSlugError}
-                </p>
-              ) : null}
             </div>
             <p className="text-xs text-[var(--color-text-muted)]">{aiState.message}</p>
           </div>

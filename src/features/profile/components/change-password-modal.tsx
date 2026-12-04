@@ -1,9 +1,10 @@
 "use client";
 
 import { Eye, EyeOff, Lock, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 
 import { changePasswordAction } from "@/features/auth/server/auth-actions";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface ChangePasswordModalProps {
   open: boolean;
@@ -11,6 +12,8 @@ interface ChangePasswordModalProps {
 }
 
 export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
+  const feedbackId = useId();
+  const [attempted, setAttempted] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -31,32 +34,32 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
     setNewPassword("");
     setConfirmPassword("");
     setError(null);
+    setAttempted(false);
     setSuccessMessage(null);
     onClose();
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const currentError = oldPassword ? null : "Current password is required.";
+  const newError =
+    newPassword.length < 8
+      ? "Password must be at least 8 characters."
+      : oldPassword === newPassword
+        ? "New password must be different from current password."
+        : null;
+  const confirmError = newPassword !== confirmPassword ? "Passwords do not match." : null;
+
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
     setSuccessMessage(null);
-
-    if (!oldPassword) {
-      setError("Current password is required.");
-      return;
-    }
-    if (newPassword.length < 8) {
-      setError("Password must be at least 8 characters.");
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      setError("Passwords do not match.");
-      return;
-    }
-    if (oldPassword === newPassword) {
-      setError("New password must be different from current password.");
+    if (currentError || newError || confirmError) {
+      setAttempted(true);
+      const field = currentError ? "old-password" : newError ? "new-password" : "confirm-password";
+      e.currentTarget.querySelector<HTMLInputElement>(`#${field}`)?.focus();
       return;
     }
 
+    setAttempted(false);
     setIsSubmitting(true);
     try {
       const result = await changePasswordAction(oldPassword, newPassword, confirmPassword);
@@ -101,11 +104,10 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
         </div>
 
         <form onSubmit={handleSubmit} className="mt-4 space-y-3.5">
-          {error && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[13px] text-red-700">
-              {error}
-            </div>
-          )}
+          <FormFeedback
+            id={feedbackId}
+            messages={attempted ? [currentError, newError, confirmError] : [error]}
+          />
           {successMessage && (
             <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[13px] text-emerald-700">
               {successMessage}
@@ -122,6 +124,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="old-password"
+                {...invalidField(attempted && currentError, feedbackId)}
                 type={showOld ? "text" : "password"}
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
@@ -150,6 +153,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="new-password"
+                {...invalidField(attempted && newError, feedbackId)}
                 type={showNew ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
@@ -178,6 +182,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
                 id="confirm-password"
+                {...invalidField(attempted && confirmError, feedbackId)}
                 type={showConfirm ? "text" : "password"}
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}

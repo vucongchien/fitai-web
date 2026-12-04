@@ -1,7 +1,9 @@
 "use client";
 
 import { Loader2, Sparkles, X } from "lucide-react";
-import { useState } from "react";
+import { useId, useRef, useState } from "react";
+
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface AdjustCoinsSheetProps {
   isOpen: boolean;
@@ -11,6 +13,8 @@ interface AdjustCoinsSheetProps {
 }
 
 export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: AdjustCoinsSheetProps) {
+  const feedbackId = useId();
+  const amountRef = useRef<HTMLInputElement>(null);
   const [amountInput, setAmountInput] = useState<string>("50");
   const [reasonInput, setReasonInput] = useState<string>("COMPENSATION");
   const [noteInput, setNoteInput] = useState<string>("");
@@ -21,9 +25,10 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setValidationError(null);
-    const amount = parseInt(amountInput, 10);
-    if (isNaN(amount) || amount === 0) {
+    const amount = Number(amountInput);
+    if (!Number.isInteger(amount) || amount === 0) {
       setValidationError("Vui lòng nhập số lượng xu hợp lệ khác 0 (dương để cộng, âm để trừ)");
+      amountRef.current?.focus();
       return;
     }
     onSubmit(amount, reasonInput, noteInput.trim() || undefined);
@@ -46,21 +51,26 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
         </button>
       </div>
 
-      {validationError && (
-        <div className="p-2.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
-          {validationError}
-        </div>
-      )}
+      <FormFeedback id={feedbackId} messages={[validationError]} />
 
-      <form onSubmit={handleSubmit} className="space-y-2.5 text-xs">
+      <form noValidate onSubmit={handleSubmit} className="space-y-2.5 text-xs">
         <div>
-          <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
+          <label
+            htmlFor={`${feedbackId}-amount`}
+            className="block text-[11px] font-semibold text-neutral-600 mb-1"
+          >
             Số lượng xu (nhập số âm nếu muốn trừ)
           </label>
           <input
             type="number"
+            id={`${feedbackId}-amount`}
+            ref={amountRef}
+            {...invalidField(validationError, feedbackId)}
             value={amountInput}
-            onChange={(e) => setAmountInput(e.target.value)}
+            onChange={(e) => {
+              setAmountInput(e.target.value);
+              setValidationError(null);
+            }}
             placeholder="VD: 50 hoặc -20"
             className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 font-mono text-xs focus:outline-none focus:border-neutral-400"
             required

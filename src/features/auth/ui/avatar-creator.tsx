@@ -2,10 +2,11 @@
 
 import { Camera } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { generateMultiavatarSvg } from "@/features/auth/model/use-multiavatar";
 import { UPLOADABLE_IMAGE_ACCEPT, imageFileProblem } from "@/shared/lib/upload-image";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface AvatarCreatorProps {
   name: string;
@@ -15,6 +16,7 @@ interface AvatarCreatorProps {
 }
 
 export function AvatarCreator({ name, onAvatarChange, disabled = false }: AvatarCreatorProps) {
+  const feedbackId = useId();
   const [customImage, setCustomImage] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -45,7 +47,8 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
     <div className="avatar-creator">
       <button
         aria-label="Upload custom photo"
-        className="avatar-creator__stage"
+        className="avatar-creator__stage validation-group"
+        {...invalidField(problem, feedbackId)}
         disabled={disabled}
         onClick={() => fileInputRef.current?.click()}
         title="Upload custom photo"
@@ -82,11 +85,7 @@ export function AvatarCreator({ name, onAvatarChange, disabled = false }: Avatar
         onChange={handleFileChange}
         type="file"
       />
-      {problem ? (
-        <p className="auth-alert auth-alert--error" role="alert">
-          {problem}
-        </p>
-      ) : null}
+      <FormFeedback id={feedbackId} messages={[problem]} />
     </div>
   );
 }

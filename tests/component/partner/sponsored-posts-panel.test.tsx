@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { checkCoverFile, parseSponsoredForm } from "@/features/partner/model/sponsored-form";
 import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel";
 import type { FeedItemVM } from "@/features/social/model/social.types";
+import { toast } from "@/shared/ui/toast";
 
 const create = vi.fn();
 const end = vi.fn();
@@ -15,6 +16,10 @@ vi.mock("@/features/partner/server/sponsored-actions", () => ({
   endSponsoredPostAction: (id: string) => end(id),
   createSponsoredImageUploadAction: (name: string, type: string) => upload(name, type),
   deleteSponsoredPostAction: (id: string) => remove(id),
+}));
+
+vi.mock("@/shared/ui/toast", () => ({
+  toast: { error: vi.fn(() => "sponsored-validation"), dismiss: vi.fn() },
 }));
 
 const adItem = (id: string, title: string, running = true): FeedItemVM => ({
@@ -87,7 +92,7 @@ describe("SponsoredPostsPanel", () => {
     expect(screen.getByText("Ended")).toBeInTheDocument();
   });
 
-  it("refuses an unsafe link before calling the server", async () => {
+  it("refuses an unsafe link before calling the server", () => {
     render(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fill(/^title/i, "Winter sale");
@@ -95,7 +100,7 @@ describe("SponsoredPostsPanel", () => {
     fill(/button label/i, "Shop now");
     fill(/button link/i, "javascript:alert(1)");
     fireEvent.click(screen.getByRole("button", { name: /^publish$/i }));
-    expect(await screen.findByRole("alert")).toHaveTextContent(/https/i);
+    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/https/i));
     expect(create).not.toHaveBeenCalled();
   });
 
@@ -125,23 +130,23 @@ describe("SponsoredPostsPanel", () => {
     expect(await screen.findByText("Ended")).toBeInTheDocument();
   });
 
-  it("rejects a cover over 5 MB without asking for an upload URL", async () => {
+  it("rejects a cover over 5 MB without asking for an upload URL", () => {
     render(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
-    expect(await screen.findByRole("alert")).toHaveTextContent(/5 MB/);
+    expect(toast.error).toHaveBeenCalledWith(expect.stringMatching(/5 MB/));
     expect(upload).not.toHaveBeenCalled();
   });
 
-  it("clears an old error once the partner edits the form", async () => {
+  it("clears an old error once the partner edits the form", () => {
     render(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     const big = new File([new Uint8Array(6 * 1024 * 1024)], "big.png", { type: "image/png" });
     fireEvent.change(screen.getByLabelText(/upload cover/i), { target: { files: [big] } });
-    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalled();
     fill(/cover image url/i, "https://cdn.example.com/a.jpg");
-    expect(screen.queryByRole("alert")).toBeNull();
+    expect(toast.dismiss).toHaveBeenCalledWith("sponsored-validation", { immediate: true });
   });
 
   it("deletes a post only after confirming", async () => {
@@ -174,15 +179,16 @@ describe("SponsoredPostsPanel", () => {
     }
   });
 
-  it("shows every missing required field under its own input", async () => {
+  it("marks every missing field and shows one notification without adding rows", () => {
     render(<SponsoredPostsPanel initialItems={[]} />);
     fireEvent.click(screen.getByRole("button", { name: /new sponsored post/i }));
     fireEvent.click(screen.getByRole("button", { name: /^publish$/i }));
 
-    const alerts = await screen.findAllByRole("alert");
-    expect(alerts.map((a) => a.textContent)).toEqual(
-      expect.arrayContaining(["Add a title", "Add a button label"]),
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith(
+      expect.stringMatching(/Add a title[\s\S]*Add a button label/),
     );
+    expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Description (Optional)")).not.toHaveAttribute("aria-invalid");
     expect(create).not.toHaveBeenCalled();

@@ -3,9 +3,10 @@
 import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import { adminLoginAction } from "@/features/auth/server/auth-actions";
+import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface AdminLoginFormProps {
   redirectTo?: string;
@@ -13,6 +14,9 @@ interface AdminLoginFormProps {
 
 export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
   const router = useRouter();
+  const feedbackId = useId();
+  const [emailError, setEmailError] = useState<string>();
+  const [passwordError, setPasswordError] = useState<string>();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -22,12 +26,22 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const trimmedEmail = email.trim();
-    if (!trimmedEmail || !password) {
-      setErrorMessage("Please enter your admin email and password.");
+    const emailInput = e.currentTarget.elements.namedItem("email");
+    const passwordInput = e.currentTarget.elements.namedItem("password");
+    const addressError =
+      !trimmedEmail || (emailInput instanceof HTMLInputElement && emailInput.validity.typeMismatch)
+        ? "Enter a valid admin email address."
+        : undefined;
+    const missingPassword = password ? undefined : "Enter your password.";
+    setEmailError(addressError);
+    setPasswordError(missingPassword);
+    setErrorMessage(null);
+    if (addressError || missingPassword) {
+      const invalid = addressError ? emailInput : passwordInput;
+      if (invalid instanceof HTMLElement) invalid.focus();
       return;
     }
 
-    setErrorMessage(null);
     setIsPending(true);
     try {
       const result = await adminLoginAction(trimmedEmail, password, redirectTo);
@@ -65,18 +79,10 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
           </div>
         </div>
 
-        {/* Error Alert */}
-        {errorMessage ? (
-          <div
-            className="rounded-[var(--radius-input)] bg-[var(--color-danger-soft)] border border-[color-mix(in_srgb,var(--color-danger)_30%,transparent)] px-4 py-3 text-xs font-medium text-[var(--color-danger)]"
-            role="alert"
-          >
-            {errorMessage}
-          </div>
-        ) : null}
+        <FormFeedback id={feedbackId} messages={[emailError, passwordError, errorMessage]} />
 
         {/* Form */}
-        <form className="space-y-4" onSubmit={handleSubmit}>
+        <form className="space-y-4" noValidate onSubmit={handleSubmit}>
           <div className="space-y-1.5">
             <label
               className="block text-xs font-semibold text-[var(--color-text)]"
@@ -95,9 +101,11 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
                 className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] pl-10 pr-3.5 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-action)] focus:outline-none disabled:opacity-60"
                 disabled={isPending}
                 id="admin-email"
+                {...invalidField(emailError, feedbackId)}
                 name="email"
                 onChange={(e) => {
                   setEmail(e.target.value);
+                  setEmailError(undefined);
                   setErrorMessage(null);
                 }}
                 placeholder="admin@fitai.local"
@@ -125,9 +133,11 @@ export function AdminLoginForm({ redirectTo }: AdminLoginFormProps) {
                 className="w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] pl-10 pr-10 py-2.5 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-action)] focus:outline-none disabled:opacity-60"
                 disabled={isPending}
                 id="admin-password"
+                {...invalidField(passwordError, feedbackId)}
                 name="password"
                 onChange={(e) => {
                   setPassword(e.target.value);
+                  setPasswordError(undefined);
                   setErrorMessage(null);
                 }}
                 placeholder="••••••••"

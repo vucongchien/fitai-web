@@ -1,6 +1,11 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 
 import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
+import { toast } from "@/shared/ui/toast";
+
+vi.mock("@/shared/ui/toast", () => ({
+  toast: { error: vi.fn(() => "meal-validation"), dismiss: vi.fn() },
+}));
 
 describe(LogMealForm, () => {
   it("renders collapsed trigger button initially", () => {
@@ -69,6 +74,31 @@ describe(LogMealForm, () => {
     const saveBtn = screen.getByRole("button", { name: /save/i });
     fireEvent.click(saveBtn);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Please enter a meal name");
+    const input = screen.getByRole("textbox", { name: /what did you eat/i });
+    expect(toast.error).toHaveBeenCalledWith("Please enter a meal name");
+    expect(input).toHaveAttribute("aria-invalid", "true");
+    expect(input).toHaveAccessibleDescription("Please enter a meal name");
+    expect(input).toHaveFocus();
+
+    fireEvent.change(input, { target: { value: "Rice and chicken" } });
+    expect(input).not.toHaveAttribute("aria-invalid");
+    expect(input).not.toHaveAttribute("aria-describedby");
+    expect(toast.dismiss).toHaveBeenCalledWith("meal-validation", { immediate: true });
+  });
+
+  it("marks out-of-range calories without adding an alert below the input", () => {
+    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    fireEvent.click(screen.getByRole("button", { name: /log custom meal/i }));
+    fireEvent.change(screen.getByRole("textbox", { name: /what did you eat/i }), {
+      target: { value: "Breakfast" },
+    });
+    const calories = screen.getByRole("spinbutton", { name: /calories/i });
+    fireEvent.change(calories, { target: { value: "-1" } });
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+
+    expect(calories).toHaveAttribute("aria-invalid", "true");
+    expect(calories).toHaveFocus();
+    expect(toast.error).toHaveBeenCalledWith("Enter calories between 0 and 10,000.");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
