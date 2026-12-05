@@ -43,7 +43,8 @@
     "viewItem": "View {title}"
   },
   "evidence": {
-    "title": "Recent evidence"
+    "title": "Recent evidence",
+    "lastWorkout": "Last workout"
   },
   "muscleGroups": {
     "title": "Target Muscle Groups",
@@ -62,5 +63,29 @@
     "menuAria": "Quick action options",
     "closeAria": "Close quick actions",
     "openAria": "Open quick actions"
+  },
+  "loading": "Loading home content",
+  "checkIn": {
+    "saveError": "Could not save your answer. Please try again.",
+    "title": "Coach check-in",
+    "dismiss": "Dismiss",
+    "lightened": "Lightened {count, plural, one {# upcoming session} other {# upcoming sessions}}",
+    "viewSchedule": "View schedule →",
+    "planUpToDate": "Your plan is up to date.",
+    "missed": "Missed: {dates}",
+    "willLighten": "We'll lighten {count, plural, one {# session} other {# sessions}} in the next 7 days.",
+    "easeMeIn": "Ease me back in",
+    "keepPlan": "Keep my plan",
+    "planConsent": "Your plan only changes if you agree.",
+    "missedSlot": "Missed {day} {time}: {dates}",
+    "moveToAria": "Move to",
+    "moveTo": "Move to:",
+    "sameTime": "Same time: {time}",
+    "moved": "Moved to {day}. Your plan is being updated.",
+    "moveSession": "Move session",
+    "removed": "Removed {day} from your schedule. Your plan is being updated.",
+    "removeDay": "Remove {day}",
+    "keepSchedule": "Keep my schedule",
+    "scheduleConsent": "Your schedule only changes if you agree."
   }
 }

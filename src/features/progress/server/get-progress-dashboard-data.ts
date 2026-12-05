@@ -38,7 +38,7 @@ import {
 } from "../model/progress-aggregator";
 import type { ProgressDashboardData } from "../model/types";
 
-export async function getProgressDashboardData(): Promise<ProgressDashboardData> {
+export async function getProgressDashboardData(locale = "en-US"): Promise<ProgressDashboardData> {
   const { accessToken, userId, userName } = await getAuthenticatedSession();
   if (!accessToken) {
     redirect("/login");
@@ -59,7 +59,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     weeklyGoal: null,
     streakDays: 0,
     training: { status: "unavailable" },
-    heatmapWeeks: buildConsistencyHeatmap([], DEFAULT_TIME_ZONE, now, 12),
+    heatmapWeeks: buildConsistencyHeatmap([], DEFAULT_TIME_ZONE, now, 12, locale),
     preferredMuscleGroups: [],
     activeInjuries: [],
   };
@@ -118,7 +118,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     const roadmap = roadmapRes.status === "fulfilled" ? roadmapRes.value.roadmap : undefined;
 
     const profileHeightCm = profileProto?.heightCm ?? 0;
-    const entries = mapPeriodicMetricsToEntries(rawMetrics, profileHeightCm);
+    const entries = mapPeriodicMetricsToEntries(rawMetrics, profileHeightCm, locale);
     const latestEntry = entries.at(-1);
 
     const currentWeightKg =
@@ -176,6 +176,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
       todayStr,
       timeZone,
       NUTRITION_TREND_DAYS,
+      locale,
     );
 
     return {
@@ -190,7 +191,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
       weeklyGoal,
       streakDays,
       training: await trainingRequest,
-      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, timeZone, now, 12),
+      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, timeZone, now, 12, locale),
       preferredMuscleGroups: (profileProto?.preferredMuscleGroups ?? []).map(muscleGroupLabel),
       activeInjuries,
       gender: profileProto?.gender ?? "",

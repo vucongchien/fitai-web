@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { renderWithIntl } from "../support/intl";
 const mocks = vi.hoisted(() => ({
   replace: vi.fn(),
   cancelActiveSessionAction: vi.fn(),
@@ -20,7 +21,7 @@ afterEach(() => {
 });
 
 function renderBanner(afterCancelHref = "/workouts/live/plan-b") {
-  return render(
+  return renderWithIntl(
     <ActiveSessionConflictBanner
       sessionId="session-1"
       continueHref="/workouts/live/plan-a"

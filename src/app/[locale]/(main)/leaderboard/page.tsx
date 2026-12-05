@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { getLeaderboardData } from "@/features/leaderboard/server/get-leaderboard";
 import { LeaderboardSkeleton } from "@/features/leaderboard/ui/leaderboard-skeleton";
 import { LeaderboardView } from "@/features/leaderboard/ui/leaderboard-view";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata: Metadata = {
-  title: "Leaderboard — Global XP Ranking | FITAI",
-  description: "View top global athletes and track your ranking across the FITAI community.",
-};
+export async function generateMetadata() {
+  const t = await getTranslations("common.meta");
+  return { title: t("leaderboardPage"), description: t("leaderboardDescription") };
+}
 
 export const prefetch = "partial";
 
@@ -29,10 +30,12 @@ async function LeaderboardContent() {
 
 export default function LeaderboardPage() {
   return (
-    <PageTransition className="w-full">
-      <Suspense fallback={<LeaderboardSkeleton />}>
-        <LeaderboardContent />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["profile"]}>
+      <PageTransition className="w-full">
+        <Suspense fallback={<LeaderboardSkeleton />}>
+          <LeaderboardContent />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

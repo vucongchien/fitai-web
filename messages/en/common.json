@@ -168,7 +168,11 @@
     "workoutSummary": "Workout Summary",
     "adhocWorkout": "Adhoc Workout — Custom Plan",
     "sessionPrepare": "Prepare for your session",
-    "liveArena": "1v1 Live Arena — Solo Challenge"
+    "liveArena": "1v1 Live Arena — Solo Challenge",
+    "progressPage": "Progress | FITAI",
+    "schedulePage": "Four-week schedule",
+    "leaderboardPage": "Leaderboard — Global XP Ranking | FITAI",
+    "leaderboardDescription": "View top global athletes and track your ranking across the FITAI community."
   },
   "brand": {
     "homeAria": "FITAI home"

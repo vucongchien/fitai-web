@@ -43,7 +43,8 @@
     "viewItem": "Xem {title}"
   },
   "evidence": {
-    "title": "Minh chứng gần đây"
+    "title": "Minh chứng gần đây",
+    "lastWorkout": "Buổi tập gần nhất"
   },
   "muscleGroups": {
     "title": "Nhóm cơ mục tiêu",
@@ -62,5 +63,29 @@
     "menuAria": "Tùy chọn thao tác nhanh",
     "closeAria": "Đóng thao tác nhanh",
     "openAria": "Mở thao tác nhanh"
+  },
+  "loading": "Đang tải trang chủ",
+  "checkIn": {
+    "saveError": "Không lưu được câu trả lời. Vui lòng thử lại.",
+    "title": "Trao đổi với huấn luyện viên",
+    "dismiss": "Bỏ qua",
+    "lightened": "Đã giảm tải {count, plural, other {# buổi tập sắp tới}}",
+    "viewSchedule": "Xem lịch →",
+    "planUpToDate": "Kế hoạch của bạn đã được cập nhật.",
+    "missed": "Buổi đã bỏ lỡ: {dates}",
+    "willLighten": "Mình sẽ giảm tải {count, plural, other {# buổi tập}} trong 7 ngày tới.",
+    "easeMeIn": "Tập lại nhẹ nhàng",
+    "keepPlan": "Giữ kế hoạch",
+    "planConsent": "Kế hoạch chỉ thay đổi khi bạn đồng ý.",
+    "missedSlot": "Đã bỏ lỡ buổi {day} lúc {time}: {dates}",
+    "moveToAria": "Chuyển sang",
+    "moveTo": "Chuyển sang:",
+    "sameTime": "Giữ nguyên giờ: {time}",
+    "moved": "Đã chuyển sang {day}. Kế hoạch của bạn đang được cập nhật.",
+    "moveSession": "Chuyển buổi tập",
+    "removed": "Đã bỏ buổi {day} khỏi lịch. Kế hoạch của bạn đang được cập nhật.",
+    "removeDay": "Bỏ buổi {day}",
+    "keepSchedule": "Giữ lịch tập",
+    "scheduleConsent": "Lịch tập chỉ thay đổi khi bạn đồng ý."
   }
 }

@@ -14,22 +14,22 @@ const EMPTY_SCHEDULE_DATA: SchedulePageData = {
 
 async function getRealSchedulePageData(
   accessToken: string,
-  _userId: string,
+  locale: string,
 ): Promise<SchedulePageData> {
   const client = createClient(CoachingService, createServerTransport(accessToken));
   const res = await client.getActiveRoadmap({});
   if (!res.roadmap) {
     throw new Error("Active roadmap not found.");
   }
-  return adaptSchedulePageData(res.roadmap);
+  return adaptSchedulePageData(res.roadmap, locale);
 }
 
-export async function getSchedulePageData(): Promise<SchedulePageData> {
-  const { accessToken, userId } = await getAuthenticatedSession();
+export async function getSchedulePageData(locale = "en-US"): Promise<SchedulePageData> {
+  const { accessToken } = await getAuthenticatedSession();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
-      return await getRealSchedulePageData(accessToken, userId || "");
+      return await getRealSchedulePageData(accessToken, locale);
     } catch (error) {
       console.warn("[getSchedulePageData] gRPC error:", error);
     }

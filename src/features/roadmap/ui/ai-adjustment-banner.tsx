@@ -1,20 +1,17 @@
 "use client";
 
 import { CheckCircle2, Eye, RefreshCw, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
 import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-sync";
 import { clearAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";
 import { AIChangesModal } from "@/features/roadmap/ui/ai-changes-modal";
 
-const LIVE_STAGES = [
-  "Assessing biomechanics & injury constraints...",
-  "Scanning active roadmap & upcoming workout sessions...",
-  "Applying BR-AC-09 Guardrail: Substituting affected exercises...",
-  "Finalizing personalized roadmap adaptation...",
-];
+const STAGE_KEYS = ["stage1", "stage2", "stage3", "stage4"] as const;
 
 export function AIAdjustmentBanner() {
+  const t = useTranslations("workout");
   const { context, refreshNow } = useAIAdjustmentSync();
   const [currentStageIndex, setCurrentStageIndex] = useState(0);
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
@@ -27,28 +24,32 @@ export function AIAdjustmentBanner() {
   const activeContext = context || lastContextRef.current;
 
   const getTargetTitle = () => {
-    if (!activeContext) return "AI Coach Recalibrating";
+    if (!activeContext) return t("aiAdjustment.defaultTitle");
     if (activeContext.status === "completed") {
-      return "Roadmap Updated & Aligned";
+      return t("aiAdjustment.completedTitle");
     }
     switch (activeContext.reason) {
       case "injury_reported":
-        return `Protecting ${activeContext.muscleGroup || "Reported Area"}`;
+        return t("aiAdjustment.protectingArea", {
+          area: activeContext.muscleGroup || t("aiAdjustment.reportedAreaFallback"),
+        });
       case "injury_recovered":
-        return `Restoring ${activeContext.muscleGroup || "Recovered Area"}`;
+        return t("aiAdjustment.restoringArea", {
+          area: activeContext.muscleGroup || t("aiAdjustment.recoveredAreaFallback"),
+        });
       case "profile_updated":
-        return "Recalibrating Goals";
+        return t("aiAdjustment.recalibratingGoals");
       default:
-        return "AI Coach Recalibrating";
+        return t("aiAdjustment.defaultTitle");
     }
   };
 
   const getDynamicMessage = () => {
     if (!activeContext) return "";
     if (activeContext.status === "completed") {
-      return "Your upcoming workouts have been recalibrated to ensure safety and continuous progress.";
+      return t("aiAdjustment.completedMessage");
     }
-    return LIVE_STAGES[currentStageIndex];
+    return t(`aiAdjustment.${STAGE_KEYS[currentStageIndex]}`);
   };
 
   const isCompleted = context?.status === "completed";
@@ -60,7 +61,7 @@ export function AIAdjustmentBanner() {
           ref={(el) => {
             if (!el || context.status !== "in_progress") return;
             const interval = setInterval(() => {
-              setCurrentStageIndex((prev) => (prev + 1) % LIVE_STAGES.length);
+              setCurrentStageIndex((prev) => (prev + 1) % STAGE_KEYS.length);
             }, 2500);
             return () => clearInterval(interval);
           }}
@@ -91,7 +92,7 @@ export function AIAdjustmentBanner() {
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-xs font-bold uppercase tracking-wider opacity-85">
-                    AI Coach: {getTargetTitle()}
+                    {t("aiAdjustment.coachPrefix", { title: getTargetTitle() })}
                   </span>
                   {!isCompleted && (
                     <span className="flex h-2 w-2 relative">
@@ -114,7 +115,7 @@ export function AIAdjustmentBanner() {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[var(--radius-input)] bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-recovery-strong)_40%,transparent)] text-[var(--color-recovery-strong)] hover:bg-[var(--color-recovery-soft)] transition-colors cursor-pointer shadow-xs"
                 >
                   <Eye className="h-3.5 w-3.5" />
-                  <span>View Changes</span>
+                  <span>{t("aiAdjustment.viewChanges")}</span>
                 </button>
               ) : (
                 <button
@@ -123,14 +124,14 @@ export function AIAdjustmentBanner() {
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[var(--radius-input)] bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-action)_40%,transparent)] text-[var(--color-action)] hover:bg-[var(--color-action-soft)] transition-colors cursor-pointer shadow-xs"
                 >
                   <RefreshCw className="h-3.5 w-3.5" />
-                  <span>Check status</span>
+                  <span>{t("aiAdjustment.checkStatus")}</span>
                 </button>
               )}
 
               <button
                 type="button"
                 onClick={clearAIAdjustment}
-                aria-label="Dismiss notification"
+                aria-label={t("aiAdjustment.dismissAria")}
                 className="p-1.5 rounded-[var(--radius-input)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />

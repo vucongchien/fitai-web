@@ -25,7 +25,10 @@ import type {
   WeekSummary,
 } from "./roadmap-page.types";
 
-export function formatDate(dateProto?: { day: number; month: number; year: number }): {
+export function formatDate(
+  dateProto?: { day: number; month: number; year: number },
+  locale = "en-US",
+): {
   dayStr: string;
   dateStr: string;
 } {
@@ -33,29 +36,35 @@ export function formatDate(dateProto?: { day: number; month: number; year: numbe
     return { dayStr: "Mon", dateStr: "" };
   }
   const date = new Date(dateProto.year, dateProto.month - 1, dateProto.day);
-  const dayStr = date.toLocaleDateString("en-US", { weekday: "short" });
-  const dateStr = date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  const dayStr = date.toLocaleDateString(locale, { weekday: "short" });
+  const dateStr = date.toLocaleDateString(locale, { month: "short", day: "numeric" });
   return { dayStr, dateStr };
 }
 
-export function formatWeekDateRange(startDateProto?: {
-  day: number;
-  month: number;
-  year: number;
-}): string {
+export function formatWeekDateRange(
+  startDateProto?: {
+    day: number;
+    month: number;
+    year: number;
+  },
+  locale = "en-US",
+): string {
   if (!startDateProto || !startDateProto.year) {
     return "";
   }
-  const startFormatted = formatDate(startDateProto);
+  const startFormatted = formatDate(startDateProto, locale);
   const startObj = new Date(startDateProto.year, startDateProto.month - 1, startDateProto.day);
   const endObj = new Date(startObj);
   endObj.setDate(endObj.getDate() + 6);
 
-  const endFormatted = formatDate({
-    day: endObj.getDate(),
-    month: endObj.getMonth() + 1,
-    year: endObj.getFullYear(),
-  });
+  const endFormatted = formatDate(
+    {
+      day: endObj.getDate(),
+      month: endObj.getMonth() + 1,
+      year: endObj.getFullYear(),
+    },
+    locale,
+  );
 
   return `${startFormatted.dateStr}–${endFormatted.dateStr}`;
 }
@@ -177,7 +186,7 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
   ];
 }
 
-export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
+export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): RoadmapPageData {
   const weekPlans = roadmapRes.weekPlans || [];
 
   // Xác định trạng thái của từng tuần và tìm tuần active
@@ -242,7 +251,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
     }
 
     for (const dp of activeWeekPlan.dayPlans) {
-      const { dayStr, dateStr } = formatDate(dp.scheduledDate as any);
+      const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
       if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
         currentWeekSessions.push({
           id: dp.dayPlanId || `rest-${dayStr}-${dateStr}`,
@@ -310,7 +319,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
   }
 
   // Tạo range ngày cho tuần active
-  const currentWeekDateRange = formatWeekDateRange(activeWeekPlan?.startDate as any);
+  const currentWeekDateRange = formatWeekDateRange(activeWeekPlan?.startDate as any, locale);
 
   const contextItems: ContextItem[] = [
     {
@@ -327,7 +336,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap): RoadmapPageData {
     },
   ];
 
-  const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks);
+  const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks, locale);
 
   return {
     activeWeek: activeWeekNumber,
@@ -344,15 +353,16 @@ function mapScheduleWeeks(
   roadmap: Roadmap,
   activeWeek: number,
   weekSummaries: WeekSummary[],
+  locale: string,
 ): ScheduleWeek[] {
   return (roadmap.weekPlans || []).map((wp) => {
-    const dateRange = formatWeekDateRange(wp.startDate as any);
+    const dateRange = formatWeekDateRange(wp.startDate as any, locale);
 
     const sessions: SessionSummary[] = [];
     if (wp.dayPlans) {
       let nextFound = false;
       for (const dp of wp.dayPlans) {
-        const { dayStr, dateStr } = formatDate(dp.scheduledDate as any);
+        const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
         if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
           sessions.push({
             id: dp.dayPlanId || `rest-${dayStr}-${dateStr}`,
@@ -435,8 +445,8 @@ function mapScheduleWeeks(
   });
 }
 
-export function adaptSchedulePageData(roadmap: Roadmap): SchedulePageData {
-  const roadmapData = adaptRoadmapPageData(roadmap);
+export function adaptSchedulePageData(roadmap: Roadmap, locale = "en-US"): SchedulePageData {
+  const roadmapData = adaptRoadmapPageData(roadmap, locale);
   return {
     activeWeek: roadmapData.activeWeek,
     weeks: roadmapData.allWeeks ?? [],
@@ -480,8 +490,9 @@ export function recoveryLine(recoverySessions: number): string {
 export function adaptSessionPlanPageData(
   sessionRes: SessionPlan,
   injuryRes: GetInjuryHistoryResponse,
+  locale = "en-US",
 ): SessionPlanPageData {
-  const { dayStr, dateStr } = formatDate(sessionRes.scheduledDate as any);
+  const { dayStr, dateStr } = formatDate(sessionRes.scheduledDate as any, locale);
 
   const duration =
     sessionRes.estimatedDurationMinutes && sessionRes.estimatedDurationMinutes > 0

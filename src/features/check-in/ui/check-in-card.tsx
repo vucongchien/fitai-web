@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarX2, Feather, ShieldCheck, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 
@@ -22,11 +23,8 @@ type Respond = (
 
 type StuckSlot = Extract<CheckInView, { kind: "STUCK_SLOT" }>;
 
-function plural(n: number): string {
-  return n === 1 ? "session" : "sessions";
-}
-
 export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
+  const t = useTranslations("home.checkIn");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [dismissed, setDismissed] = useState(false);
@@ -44,7 +42,7 @@ export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
             ? await respondToCheckInAction(checkIn.id, choice)
             : await respondToCheckInAction(checkIn.id, choice, options.moveTo);
         if (!res.success) {
-          toast.error(res.message || "Could not save your answer. Please try again.");
+          toast.error(res.message || t("saveError"));
           router.refresh();
           return;
         }
@@ -52,7 +50,7 @@ export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
         setDismissed(true);
         router.refresh();
       } catch {
-        toast.error("Could not save your answer. Please try again.");
+        toast.error(t("saveError"));
       }
     });
   };
@@ -62,9 +60,9 @@ export function CheckInCard({ checkIn, coachStyle }: CheckInCardProps) {
   }
 
   return (
-    <section aria-label="Coach check-in" className="checkin-card">
+    <section aria-label={t("title")} className="checkin-card">
       <button
-        aria-label="Dismiss"
+        aria-label={t("dismiss")}
         className="checkin-card__dismiss"
         disabled={isPending}
         onClick={() => respond("KEEP")}
@@ -107,13 +105,14 @@ interface MissedStreakBodyProps {
 }
 
 function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: MissedStreakBodyProps) {
+  const t = useTranslations("home.checkIn");
   const onEased = (eased: number) => {
     if (eased > 0) {
-      toast.success(`Lightened ${eased} upcoming ${plural(eased)}`, {
-        action: { label: "View schedule →", onClick: onViewSchedule },
+      toast.success(t("lightened", { count: eased }), {
+        action: { label: t("viewSchedule"), onClick: onViewSchedule },
       });
     } else {
-      toast.success("Your plan is up to date.");
+      toast.success(t("planUpToDate"));
     }
   };
 
@@ -122,15 +121,12 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
       <div className="checkin-card__facts">
         <p className="checkin-card__fact checkin-card__fact--missed">
           <CalendarX2 aria-hidden="true" size={15} />
-          <span>Missed: {checkIn.missedDates.join(", ")}</span>
+          <span>{t("missed", { dates: checkIn.missedDates.join(", ") })}</span>
         </p>
         {checkIn.sessionsToEase > 0 && (
           <p className="checkin-card__fact checkin-card__fact--ease">
             <Feather aria-hidden="true" size={15} />
-            <span>
-              We&apos;ll lighten {checkIn.sessionsToEase} {plural(checkIn.sessionsToEase)} in the
-              next 7 days.
-            </span>
+            <span>{t("willLighten", { count: checkIn.sessionsToEase })}</span>
           </p>
         )}
       </div>
@@ -141,7 +137,7 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
           onClick={() => respond("EASE", { onSuccess: onEased })}
           type="button"
         >
-          Ease me back in
+          {t("easeMeIn")}
         </button>
         <button
           className="checkin-card__btn"
@@ -149,10 +145,10 @@ function MissedStreakBody({ checkIn, isPending, respond, onViewSchedule }: Misse
           onClick={() => respond("KEEP")}
           type="button"
         >
-          Keep my plan
+          {t("keepPlan")}
         </button>
       </div>
-      <Footnote>Your plan only changes if you agree.</Footnote>
+      <Footnote>{t("planConsent")}</Footnote>
     </>
   );
 }
@@ -164,6 +160,7 @@ interface StuckSlotBodyProps {
 }
 
 function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
+  const t = useTranslations("home.checkIn");
   const [moveTo, setMoveTo] = useState<number>();
   const { day, time } = checkIn;
 
@@ -172,16 +169,14 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
       <div className="checkin-card__facts">
         <p className="checkin-card__fact checkin-card__fact--missed">
           <CalendarX2 aria-hidden="true" size={15} />
-          <span>
-            Missed {day} {time}: {checkIn.missedDates.join(", ")}
-          </span>
+          <span>{t("missedSlot", { day, time, dates: checkIn.missedDates.join(", ") })}</span>
         </p>
       </div>
       {checkIn.moveOptions.length > 0 && (
         <div className="checkin-card__move">
-          <div className="checkin-card__chips" role="radiogroup" aria-label="Move to">
+          <div className="checkin-card__chips" role="radiogroup" aria-label={t("moveToAria")}>
             <span aria-hidden="true" className="checkin-card__label">
-              Move to:
+              {t("moveTo")}
             </span>
             {checkIn.moveOptions.map((weekday) => (
               <button
@@ -197,7 +192,7 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
               </button>
             ))}
           </div>
-          <p className="checkin-card__hint">Same time: {time}</p>
+          <p className="checkin-card__hint">{t("sameTime", { time })}</p>
         </div>
       )}
       <div className="checkin-card__actions">
@@ -209,13 +204,12 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
               moveTo !== undefined &&
               respond("MOVE", {
                 moveTo,
-                onSuccess: () =>
-                  toast.success(`Moved to ${WEEKDAY_NAMES[moveTo]}. Your plan is being updated.`),
+                onSuccess: () => toast.success(t("moved", { day: WEEKDAY_NAMES[moveTo] })),
               })
             }
             type="button"
           >
-            Move session
+            {t("moveSession")}
           </button>
         )}
         {checkIn.canRemove && (
@@ -224,13 +218,12 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
             disabled={isPending}
             onClick={() =>
               respond("REMOVE", {
-                onSuccess: () =>
-                  toast.success(`Removed ${day} from your schedule. Your plan is being updated.`),
+                onSuccess: () => toast.success(t("removed", { day })),
               })
             }
             type="button"
           >
-            Remove {day}
+            {t("removeDay", { day })}
           </button>
         )}
         <button
@@ -239,10 +232,10 @@ function StuckSlotBody({ checkIn, isPending, respond }: StuckSlotBodyProps) {
           onClick={() => respond("KEEP")}
           type="button"
         >
-          Keep my schedule
+          {t("keepSchedule")}
         </button>
       </div>
-      <Footnote>Your schedule only changes if you agree.</Footnote>
+      <Footnote>{t("scheduleConsent")}</Footnote>
     </>
   );
 }

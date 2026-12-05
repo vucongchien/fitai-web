@@ -1,4 +1,7 @@
+"use client";
+
 import { Activity, BicepsFlexed, Dumbbell, Flame, Target } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { MuscleGroupCategoryItem } from "@/features/home/model/home-page.types";
@@ -9,10 +12,12 @@ interface MuscleGroupSelectorProps {
 }
 
 export function MuscleGroupSelector({ categories }: MuscleGroupSelectorProps) {
+  const t = useTranslations("home.muscleGroups");
+
   return (
     <section className="content-section muscle-selector-section">
       <div className="content-section__header">
-        <h2>Target Muscle Groups</h2>
+        <h2>{t("title")}</h2>
       </div>
 
       <div className="muscle-selector-grid">
@@ -21,7 +26,7 @@ export function MuscleGroupSelector({ categories }: MuscleGroupSelectorProps) {
           return (
             <Link
               key={cat.id}
-              aria-label={`Explore ${cat.name} exercises`}
+              aria-label={t("exploreAria", { name: cat.name })}
               className="muscle-category-card"
               href={filterHref}
               transitionTypes={NAV_FORWARD}

@@ -72,7 +72,8 @@
       "low": "Budget",
       "medium": "Mid cost",
       "high": "Higher cost"
-    }
+    },
+    "nutiFood": "NutiFood"
   },
   "logButton": {
     "saving": "Saving…",
@@ -124,5 +125,23 @@
       "freshShrimp": "Fresh Shrimp",
       "tofu": "Tofu"
     }
+  },
+  "mealDetailTitle": "Meal detail",
+  "slotPageTitle": "{slot} | FITAI",
+  "overview": {
+    "calorieHeroTarget": "Consumed {current} kcal today against a {target} kcal daily target",
+    "calorieHero": "Consumed {current} kcal today",
+    "targetPerDay": "Target {target} kcal / day",
+    "noTarget": "No daily calorie target set",
+    "macroPerDay": "{macro} / day",
+    "todayMeals": "Today’s Meals",
+    "todayMealsDescription": "Scheduled menu options and logged meals",
+    "trendTitle": "7-Day Calorie Trend",
+    "trendDescription": "Logged <countLabel>{count}</countLabel> of the last {days} days",
+    "trendAria": "Calories logged each day this week against the daily target",
+    "trendEmpty": "No meals logged this week.",
+    "target": "Target",
+    "versusTarget": "vs target",
+    "logged": "Logged"
   }
 }

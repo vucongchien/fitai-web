@@ -130,7 +130,7 @@ export function setsForMuscle(week: TrainingWeekSummary, muscle: string | null):
   return week.muscles.find((entry) => entry.muscle === muscle)?.sets ?? 0;
 }
 
-export function formatTonnes(volumeKg: number): string {
+export function formatTonnes(volumeKg: number, locale = "en-US"): string {
   const tonnes = volumeKg / 1000;
-  return `${tonnes.toLocaleString("en-US", { maximumFractionDigits: tonnes < 10 ? 1 : 0 })} t`;
+  return `${tonnes.toLocaleString(locale, { maximumFractionDigits: tonnes < 10 ? 1 : 0 })} t`;
 }

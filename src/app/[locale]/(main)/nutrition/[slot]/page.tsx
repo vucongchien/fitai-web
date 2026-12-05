@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -5,7 +6,7 @@ import { Suspense } from "react";
 import { getMealDetailData } from "@/features/nutrition/server/get-meal-detail-data";
 import { MealDetailView } from "@/features/nutrition/ui/meal-detail-view";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
-import { MEAL_SLOT_LABELS } from "@/shared/api/bff/aggregate/nutrition-daily";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 /** Map slug to corresponding wire slot. */
@@ -33,12 +34,12 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slot: string }> }) {
-  const { slot } = await params;
+  const [{ slot }, t] = await Promise.all([params, getTranslations("nutrition")]);
   const resolved = SLOT_BY_SLUG[slot];
   if (!resolved) {
-    return { title: "Meal detail" };
+    return { title: t("mealDetailTitle") };
   }
-  return { title: `${MEAL_SLOT_LABELS[resolved]} | FITAI` };
+  return { title: t("slotPageTitle", { slot: t(`slots.${resolved}`) }) };
 }
 
 async function MealContent({ paramsPromise }: { paramsPromise: Promise<{ slot: string }> }) {
@@ -52,9 +53,9 @@ async function MealContent({ paramsPromise }: { paramsPromise: Promise<{ slot: s
   return <MealDetailView data={data} />;
 }
 
-function MealSkeleton() {
+function MealSkeleton({ label }: { label: string }) {
   return (
-    <div aria-busy="true" aria-label="Loading meal detail" className="nutrition-skeleton">
+    <div aria-busy="true" aria-label={label} className="nutrition-skeleton">
       <div className="nutrition-skeleton__dial" />
       <div className="nutrition-skeleton__line" />
     </div>
@@ -62,35 +63,35 @@ function MealSkeleton() {
 }
 
 async function MealHeading({ paramsPromise }: { paramsPromise: Promise<{ slot: string }> }) {
-  const { slot } = await paramsPromise;
+  const [{ slot }, t] = await Promise.all([paramsPromise, getTranslations("nutrition")]);
   const resolved = SLOT_BY_SLUG[slot];
   if (!resolved) {
-    return <h1>Meal</h1>;
+    return <h1>{t("meal")}</h1>;
   }
 
-  return <h1>{MEAL_SLOT_LABELS[resolved]}</h1>;
+  return <h1>{t(`slots.${resolved}`)}</h1>;
 }
 
-const HEADING_FALLBACK = <h1>Meal</h1>;
-const MEAL_FALLBACK = <MealSkeleton />;
-
 /** Forward params promise to Suspense children to prevent route blocking. */
-export default function MealDetailPage({ params }: { params: Promise<{ slot: string }> }) {
+export default async function MealDetailPage({ params }: { params: Promise<{ slot: string }> }) {
+  const t = await getTranslations("nutrition");
   return (
-    <PageTransition className="w-full">
-      <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
-        <div>
-          <Suspense fallback={HEADING_FALLBACK}>
-            <MealHeading paramsPromise={params} />
+    <I18nClientProvider namespaces={["nutrition"]}>
+      <PageTransition className="w-full">
+        <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
+          <div>
+            <Suspense fallback={<h1>{t("meal")}</h1>}>
+              <MealHeading paramsPromise={params} />
+            </Suspense>
+          </div>
+        </header>
+
+        <div className="px-5 sm:px-6 pb-8 bg-white">
+          <Suspense fallback={<MealSkeleton label={t("loadingMeal")} />}>
+            <MealContent paramsPromise={params} />
           </Suspense>
         </div>
-      </header>
-
-      <div className="px-5 sm:px-6 pb-8 bg-white">
-        <Suspense fallback={MEAL_FALLBACK}>
-          <MealContent paramsPromise={params} />
-        </Suspense>
-      </div>
-    </PageTransition>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

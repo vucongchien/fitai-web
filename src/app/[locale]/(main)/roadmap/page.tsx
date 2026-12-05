@@ -1,3 +1,4 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
@@ -6,9 +7,13 @@ import { ActiveSessionConflictSlot } from "@/features/roadmap/ui/active-session-
 import { RoadmapView } from "@/features/roadmap/ui/roadmap-view";
 import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout-stats-data";
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-export const metadata = { title: "Workout" };
+export async function generateMetadata() {
+  const meta = await getTranslations("common.meta");
+  return { title: meta("roadmap") };
+}
 export const prefetch = "partial";
 
 // Private per-session cache with a 5-minute stale, so the App Shell prefetch carries it.
@@ -19,10 +24,10 @@ async function loadWorkoutStatsData() {
   return getWorkoutStatsData();
 }
 
-async function loadRoadmapPageData() {
+async function loadRoadmapPageData(locale: string) {
   "use cache: private";
   cacheLife("minutes");
-  return getRoadmapPageData();
+  return getRoadmapPageData(locale);
 }
 
 async function WorkoutStatsContent({ children }: { children?: React.ReactNode }) {
@@ -31,13 +36,13 @@ async function WorkoutStatsContent({ children }: { children?: React.ReactNode })
 }
 
 async function RoadmapContent() {
-  const data = await loadRoadmapPageData();
+  const data = await loadRoadmapPageData(await getLocale());
   return <RoadmapView data={data} />;
 }
 
-function StatsSkeleton() {
+function StatsSkeleton({ label }: { label: string }) {
   return (
-    <div aria-busy="true" aria-label="Loading workout statistics" className="nutrition-skeleton">
+    <div aria-busy="true" aria-label={label} className="nutrition-skeleton">
       <div className="nutrition-skeleton__dial" />
       <div className="nutrition-skeleton__line" />
     </div>
@@ -53,35 +58,37 @@ function RoadmapSkeleton() {
   );
 }
 
-const STATS_FALLBACK = <StatsSkeleton />;
 const ROADMAP_FALLBACK = <RoadmapSkeleton />;
 
-export default function RoadmapPage({
+export default async function RoadmapPage({
   searchParams,
 }: {
   searchParams: Promise<{ conflict?: string; next?: string }>;
 }) {
+  const t = await getTranslations("workout.roadmap");
   return (
-    <PageTransition className="w-full">
-      <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
-        <div>
-          <h1>Workout</h1>
-          <p>What you have completed, and what the four-week route holds next.</p>
-        </div>
-      </header>
+    <I18nClientProvider namespaces={["challenge", "home", "workout"]}>
+      <PageTransition className="w-full">
+        <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
+          <div>
+            <h1>{t("title")}</h1>
+            <p>{t("subtitle")}</p>
+          </div>
+        </header>
 
-      <div className="px-5 sm:px-6 pb-8 bg-white">
-        <Suspense fallback={null}>
-          <ActiveSessionConflictSlot searchParams={searchParams} />
-        </Suspense>
-        <Suspense fallback={STATS_FALLBACK}>
-          <WorkoutStatsContent>
-            <Suspense fallback={ROADMAP_FALLBACK}>
-              <RoadmapContent />
-            </Suspense>
-          </WorkoutStatsContent>
-        </Suspense>
-      </div>
-    </PageTransition>
+        <div className="px-5 sm:px-6 pb-8 bg-white">
+          <Suspense fallback={null}>
+            <ActiveSessionConflictSlot searchParams={searchParams} />
+          </Suspense>
+          <Suspense fallback={<StatsSkeleton label={t("loadingStatsAria")} />}>
+            <WorkoutStatsContent>
+              <Suspense fallback={ROADMAP_FALLBACK}>
+                <RoadmapContent />
+              </Suspense>
+            </WorkoutStatsContent>
+          </Suspense>
+        </div>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

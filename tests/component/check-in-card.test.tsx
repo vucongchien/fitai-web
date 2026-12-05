@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CheckInView } from "@/features/check-in/model/check-in.types";
 import { respondToCheckInAction } from "@/features/check-in/server/check-in-actions";
 import { CheckInCard } from "@/features/check-in/ui/check-in-card";
 import { toast } from "@/shared/ui/toast";
+
+import { renderWithIntl } from "../support/intl";
 
 const mockRefresh = vi.fn();
 const mockPush = vi.fn();
@@ -32,7 +34,7 @@ describe("CheckInCard", () => {
   });
 
   it("renders headline for coach style", () => {
-    render(<CheckInCard checkIn={checkIn} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="STRICT" />);
     expect(screen.getByText(/Three sessions missed/)).toBeTruthy();
     expect(screen.getByText("Missed: Fri 20 Nov, Sun 22 Nov, Tue 24 Nov")).toBeTruthy();
     expect(screen.getByText("We'll lighten 2 sessions in the next 7 days.")).toBeTruthy();
@@ -40,7 +42,7 @@ describe("CheckInCard", () => {
   });
 
   it("hides the lighten line when nothing would be eased", () => {
-    render(<CheckInCard checkIn={{ ...checkIn, sessionsToEase: 0 }} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={{ ...checkIn, sessionsToEase: 0 }} coachStyle="STRICT" />);
     expect(screen.queryByText(/We'll lighten/)).toBeNull();
     expect(screen.getByRole("button", { name: "Ease me back in" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Keep my plan" })).toBeTruthy();
@@ -48,7 +50,7 @@ describe("CheckInCard", () => {
 
   it("ease calls action and shows result", async () => {
     vi.mocked(respondToCheckInAction).mockResolvedValue({ success: true, easedSessions: 2 });
-    render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
+    renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Ease me back in" }));
     await waitFor(() => expect(mockRefresh).toHaveBeenCalled());
     expect(respondToCheckInAction).toHaveBeenCalledWith("ci-1", "EASE");
@@ -65,7 +67,7 @@ describe("CheckInCard", () => {
 
   it("toasts plan up to date when nothing was eased", async () => {
     vi.mocked(respondToCheckInAction).mockResolvedValue({ success: true, easedSessions: 0 });
-    render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
+    renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Ease me back in" }));
     await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Your plan is up to date."));
     expect(mockRefresh).toHaveBeenCalled();
@@ -73,12 +75,12 @@ describe("CheckInCard", () => {
 
   it("keep and close both send KEEP", async () => {
     vi.mocked(respondToCheckInAction).mockResolvedValue({ success: true, easedSessions: 0 });
-    const { unmount } = render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
+    const { unmount } = renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Keep my plan" }));
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-1", "KEEP"));
     unmount();
     vi.mocked(respondToCheckInAction).mockClear();
-    render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
+    renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-1", "KEEP"));
   });
@@ -88,7 +90,7 @@ describe("CheckInCard", () => {
       success: false,
       message: "This suggestion is no longer available.",
     });
-    render(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
+    renderWithIntl(<CheckInCard checkIn={checkIn} coachStyle="MOTIVATIONAL" />);
     fireEvent.click(screen.getByRole("button", { name: "Ease me back in" }));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("This suggestion is no longer available."),
@@ -121,7 +123,7 @@ describe("CheckInCard stuck slot", () => {
       "Three missed Wednesday sessions in a row point to a schedule conflict. Moving the slot keeps your training consistent.",
     ],
   ])("renders the %s headline", (style, headline) => {
-    render(<CheckInCard checkIn={stuck} coachStyle={style} />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle={style} />);
     expect(screen.getByText(headline)).toBeTruthy();
     expect(
       screen.getByText("Missed Wednesday 17:30–19:00: Wed 4 Nov, Wed 11 Nov, Wed 18 Nov"),
@@ -131,18 +133,18 @@ describe("CheckInCard stuck slot", () => {
   });
 
   it("renders a chip per move option only", () => {
-    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     expect(screen.getAllByRole("radio").map((r) => r.textContent)).toEqual(["Mon", "Tue", "Thu"]);
   });
 
   it("hides the move row without options", () => {
-    render(<CheckInCard checkIn={{ ...stuck, moveOptions: [] }} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={{ ...stuck, moveOptions: [] }} coachStyle="STRICT" />);
     expect(screen.queryByText("Move to:")).toBeNull();
     expect(screen.queryByRole("button", { name: "Move session" })).toBeNull();
   });
 
   it("disables Move session until a chip is picked, then sends MOVE", async () => {
-    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     const move = screen.getByRole("button", { name: "Move session" }) as HTMLButtonElement;
     expect(move.disabled).toBe(true);
     fireEvent.click(screen.getByRole("radio", { name: "Thu" }));
@@ -154,7 +156,7 @@ describe("CheckInCard stuck slot", () => {
   });
 
   it("removes the slot with a toast", async () => {
-    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     fireEvent.click(screen.getByRole("button", { name: "Remove Wednesday" }));
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "REMOVE"));
     expect(toast.success).toHaveBeenCalledWith(
@@ -163,17 +165,17 @@ describe("CheckInCard stuck slot", () => {
   });
 
   it("hides Remove when it is not allowed", () => {
-    render(<CheckInCard checkIn={{ ...stuck, canRemove: false }} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={{ ...stuck, canRemove: false }} coachStyle="STRICT" />);
     expect(screen.queryByRole("button", { name: "Remove Wednesday" })).toBeNull();
   });
 
   it("keep and close both send KEEP without a toast", async () => {
-    const { unmount } = render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    const { unmount } = renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     fireEvent.click(screen.getByRole("button", { name: "Keep my schedule" }));
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "KEEP"));
     unmount();
     vi.mocked(respondToCheckInAction).mockClear();
-    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     await waitFor(() => expect(respondToCheckInAction).toHaveBeenCalledWith("ci-2", "KEEP"));
     expect(toast.success).not.toHaveBeenCalled();
@@ -184,7 +186,7 @@ describe("CheckInCard stuck slot", () => {
       success: false,
       message: "This suggestion is no longer available.",
     });
-    render(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
+    renderWithIntl(<CheckInCard checkIn={stuck} coachStyle="STRICT" />);
     fireEvent.click(screen.getByRole("button", { name: "Keep my schedule" }));
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith("This suggestion is no longer available."),

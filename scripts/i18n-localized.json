@@ -11,6 +11,14 @@
     "src/app/[locale]/(public)/challenge/invite/[code]/page.tsx",
     "src/app/[locale]/(main)/challenge/page.tsx",
     "src/app/[locale]/(partner)/partner/page.tsx",
-    "src/app/[locale]/(partner)/partner/login/page.tsx"
+    "src/app/[locale]/(partner)/partner/login/page.tsx",
+    "src/app/[locale]/(main)/home/page.tsx",
+    "src/app/[locale]/(main)/progress/page.tsx",
+    "src/app/[locale]/(main)/roadmap/page.tsx",
+    "src/app/[locale]/(main)/schedule/page.tsx",
+    "src/app/[locale]/(main)/leaderboard/page.tsx",
+    "src/app/[locale]/(main)/nutrition/page.tsx",
+    "src/app/[locale]/(workout)/roadmap/[sessionPlanId]/page.tsx",
+    "src/app/[locale]/(main)/nutrition/[slot]/page.tsx"
   ]
 }

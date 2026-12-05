@@ -1,10 +1,9 @@
+import { useTranslations } from "next-intl";
+
 export function LeaderboardSkeleton() {
+  const t = useTranslations("profile.leaderboard");
   return (
-    <div
-      aria-busy="true"
-      aria-label="Loading leaderboard"
-      className="w-full min-h-screen bg-white pb-24"
-    >
+    <div aria-busy="true" aria-label={t("loading")} className="w-full min-h-screen bg-white pb-24">
       {/* Header Skeleton */}
       <div className="px-5 sm:px-6 pt-5 pb-4 border-b border-neutral-100">
         <div className="h-6 w-36 bg-neutral-200/70 rounded-md animate-pulse mb-2" />

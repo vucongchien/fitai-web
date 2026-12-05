@@ -70,7 +70,17 @@
       "avgCaloriesGoal": "TB {avg} kcal / mục tiêu {goal} kcal",
       "avgCaloriesDay": "TB {avg} kcal / ngày",
       "logMealsPrompt": "Ghi nhận bữa ăn ở mục Dinh dưỡng để theo dõi calo",
-      "nutritionLink": "Dinh dưỡng →"
+      "nutritionLink": "Dinh dưỡng →",
+      "lifetimeTotals": "{count, plural, other {# buổi tập}} · đã nâng {volume}",
+      "lifetimeUnavailable": "Chưa có số liệu tập luyện tích lũy",
+      "onTargetScored": "đạt mục tiêu ({days} ngày được tính)",
+      "noCalorieTarget": "chưa đặt mục tiêu calo",
+      "sameAsLastWeek": "bằng tuần trước",
+      "versusLastWeek": "{delta} so với tuần trước",
+      "thisWeek": "Tuần này",
+      "sets": "hiệp",
+      "weeklySessions": "{count, plural, other {# buổi tập}} · {minutes} phút",
+      "trainingUnavailable": "Chưa có thống kê tập luyện"
     },
     "body": {
       "sectionAria": "Thành phần cơ thể và mô phỏng",
@@ -102,7 +112,16 @@
       "bmiUnderweight": "Thiếu cân",
       "bmiHealthy": "Bình thường",
       "bmiOverweight": "Thừa cân",
-      "bmiHigh": "Cao"
+      "bmiHigh": "Cao",
+      "weeklySetsSubtitle": "Màu từng nhóm cơ thể hiện số hiệp tập trong tuần này",
+      "weeklySets": "Số hiệp trong tuần",
+      "bmiStatus": {
+        "Not set": "Chưa có",
+        "Underweight": "Thiếu cân",
+        "Healthy": "Bình thường",
+        "Overweight": "Thừa cân",
+        "High": "Cao"
+      }
     },
     "trend": {
       "sectionAria": "Xu hướng chỉ số và lịch sử ghi nhận",
@@ -132,7 +151,8 @@
       "photoAttachedTitle": "Có đính kèm ảnh tiến độ",
       "hasPhotoAria": "Có ảnh",
       "showLess": "Thu gọn",
-      "showAll": "Xem tất cả ({count})"
+      "showAll": "Xem tất cả ({count})",
+      "logged": "Đã ghi"
     },
     "photos": {
       "sectionAria": "So sánh ảnh tiến độ",
@@ -199,7 +219,51 @@
       "errSaveFallback": "Không thể lưu ghi nhận. Vui lòng thử lại.",
       "errSaveToast": "Lưu ghi nhận thất bại",
       "successToast": "Đã ghi nhận chỉ số cơ thể!",
-      "errUnexpected": "Đã xảy ra lỗi không mong muốn khi lưu ghi nhận."
+      "errUnexpected": "Đã xảy ra lỗi không mong muốn khi lưu ghi nhận.",
+      "skipIfUnknown": "Bỏ qua nếu chưa biết",
+      "progressPhotoLabel": "Ảnh tiến độ (không bắt buộc)",
+      "uploadPhotoAria": "Tải ảnh tiến độ lên",
+      "photoUrlAria": "Đường dẫn ảnh tiến độ",
+      "photoUrlPlaceholder": "hoặc dán https://..."
+    },
+    "trainingUnavailable": {
+      "aria": "Chưa có tiến độ tập luyện",
+      "title": "Không tải được tiến độ tập luyện",
+      "body": "Các buổi tập của bạn vẫn được lưu. Hãy thử lại sau ít phút.",
+      "retry": "Thử lại"
+    },
+    "training": {
+      "tabMuscles": "Tuần này",
+      "musclesTitle": "Số hiệp mỗi nhóm cơ trong tuần",
+      "tabSets": "Hiệp mỗi tuần",
+      "setsTitle": "Số hiệp mỗi tuần · {count} tuần qua",
+      "tabStrength": "Sức mạnh (1RM)",
+      "strengthTitle": "1RM ước tính mỗi tuần",
+      "sectionAria": "Tiến độ tập luyện",
+      "partial": "Không tải được thông tin một số bài tập. Các hiệp đó được xếp vào nhóm Khác.",
+      "muscle": "Nhóm cơ",
+      "allMuscles": "Tất cả nhóm cơ",
+      "selectedMuscleAria": "Số hiệp mỗi tuần của nhóm cơ đã chọn",
+      "setsAria": "Số hiệp đã ghi mỗi tuần",
+      "logged": "Đã ghi",
+      "emptySets": "Chưa ghi hiệp tập nào trong các tuần này.",
+      "sets": "Số hiệp",
+      "versusWeek": "so với tuần trước",
+      "growthRange": "Khoảng phát triển cơ",
+      "setsShort": "Còn thiếu {count} hiệp",
+      "setsOver": "Vượt {count} hiệp",
+      "inRange": "Trong khoảng mục tiêu",
+      "sessions": "Buổi tập",
+      "duration": "Thời gian tập",
+      "minutes": "{count} phút",
+      "weekOf": "Tuần bắt đầu {label}",
+      "growthRangeFrom": "Ngưỡng phát triển cơ",
+      "setsUnit": "hiệp",
+      "exercise": "Bài tập",
+      "strengthAria": "1RM ước tính cho {exercise}",
+      "estimated": "1RM ước tính",
+      "versusDate": "so với {label}",
+      "emptyStrength": "Ghi các hiệp tập có tạ để theo dõi sức mạnh qua từng tuần."
     }
   },
   "leaderboard": {
@@ -241,6 +305,7 @@
     "unrankedTitle": "Chưa có thứ hạng",
     "unrankedSubtitle": "Hoàn thành buổi tập tiếp theo để vào bảng xếp hạng",
     "trainNow": "Tập ngay",
-    "viewYourProfileAria": "Xem hồ sơ của bạn: {name}, hạng {rank}"
+    "viewYourProfileAria": "Xem hồ sơ của bạn: {name}, hạng {rank}",
+    "loading": "Đang tải bảng xếp hạng"
   }
 }

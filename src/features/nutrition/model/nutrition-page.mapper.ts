@@ -30,15 +30,15 @@ function perDay(total: number, loggedDays: number): number {
 
 export const WEEK_DAYS = 7;
 
-const formatRangeDay = (date: Date, withMonth: boolean) =>
-  date.toLocaleDateString("en-GB", {
+const formatRangeDay = (date: Date, withMonth: boolean, locale: string) =>
+  date.toLocaleDateString(locale, {
     day: "numeric",
     month: withMonth ? "long" : undefined,
     timeZone: "UTC",
   });
 
 /** Formats a range as "31 July – 6 August". */
-export function formatRangeLabel(startKey: DayKey, endKey: DayKey): string {
+export function formatRangeLabel(startKey: DayKey, endKey: DayKey, locale = "en-GB"): string {
   const start = new Date(`${startKey}T00:00:00Z`);
   const end = new Date(`${endKey}T00:00:00Z`);
   if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
@@ -46,7 +46,7 @@ export function formatRangeLabel(startKey: DayKey, endKey: DayKey): string {
   }
 
   const sameMonth = start.getUTCMonth() === end.getUTCMonth();
-  return `${formatRangeDay(start, !sameMonth)} – ${formatRangeDay(end, true)}`;
+  return `${formatRangeDay(start, !sameMonth, locale)} – ${formatRangeDay(end, true, locale)}`;
 }
 
 // Group meal logs with the shared calendar-day keys used by the BFF.
@@ -56,6 +56,7 @@ export function adaptNutritionPageData(
   today: DayKey,
   timeZone: string,
   todayMenu?: Record<string, Array<{ calories: number; mealName: string }>>,
+  locale = "en-GB",
 ): NutritionPageData {
   const window = dayKeyRange(today, WEEK_DAYS);
   const weekRows = mealsInWindow(mealRows, today, WEEK_DAYS, timeZone);
@@ -81,7 +82,7 @@ export function adaptNutritionPageData(
     calorieSeries: dailyCalorieSeries(mealRows, today, WEEK_DAYS, timeZone),
     caloriesAverage: averageDailyCalories(mealRows, today, WEEK_DAYS, timeZone),
     caloriesTargetPerDay: Math.round(summary.targetCalories),
-    dateLabel: formatRangeLabel(window[0] ?? today, today),
+    dateLabel: formatRangeLabel(window[0] ?? today, today, locale),
     daysLogged: loggedDays,
     macros: [
       { gramsPerDay: perDay(totals.protein, loggedDays), label: "Protein" },

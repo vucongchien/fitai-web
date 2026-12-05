@@ -27,6 +27,8 @@ interface TrendChartProps {
   ariaLabel: string;
   emptyMessage?: string;
   height?: number;
+  locale?: string;
+  seriesLabel?: string;
   /** Horizontal target line, drawn behind the series. */
   reference?: { label: string; value: number };
   yLabel?: string;
@@ -64,6 +66,8 @@ export function TrendLinesChart({
   ariaLabel,
   emptyMessage = "No data logged yet.",
   height = 200,
+  locale = "en-US",
+  seriesLabel = "Logged",
   series,
   reference,
   yLabel,
@@ -144,11 +148,11 @@ export function TrendLinesChart({
             className="chart-legend__series"
             style={{ "--legend-color": series[0]?.color } as CSSProperties}
           >
-            Logged
+            {seriesLabel}
           </span>
           <span className="chart-legend__reference">
             {reference.label} ·{" "}
-            <span className="data-value">{reference.value.toLocaleString("en-US")}</span>
+            <span className="data-value">{reference.value.toLocaleString(locale)}</span>
           </span>
         </figcaption>
       ) : null}

@@ -1,11 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
 
+import { renderWithIntl } from "../support/intl";
+
 describe("HeaderGamificationChips", () => {
   it("renders inline when usePortal is false", () => {
-    render(
+    renderWithIntl(
       <HeaderGamificationChips streakDays={7} isActiveToday={true} coins={150} usePortal={false} />,
     );
 
@@ -20,7 +22,7 @@ describe("HeaderGamificationChips", () => {
     target.id = "today-header-badges";
     document.body.appendChild(target);
 
-    render(
+    renderWithIntl(
       <HeaderGamificationChips
         streakDays={12}
         isActiveToday={false}

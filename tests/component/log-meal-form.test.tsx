@@ -1,7 +1,9 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 
 import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
 import { toast } from "@/shared/ui/toast";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock("@/shared/ui/toast", () => ({
   toast: { error: vi.fn(() => "meal-validation"), dismiss: vi.fn() },
@@ -9,7 +11,7 @@ vi.mock("@/shared/ui/toast", () => ({
 
 describe(LogMealForm, () => {
   it("renders collapsed trigger button initially", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderWithIntl(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -18,7 +20,7 @@ describe(LogMealForm, () => {
   });
 
   it("opens form on trigger click and shows meal input and calorie input", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderWithIntl(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -31,7 +33,7 @@ describe(LogMealForm, () => {
   });
 
   it("expands macros input fields when 'Add protein, carbs and fat' is clicked", () => {
-    render(<LogMealForm slot="lunch" slotLabel="Lunch" />);
+    renderWithIntl(<LogMealForm slot="lunch" slotLabel="Lunch" />);
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -49,7 +51,7 @@ describe(LogMealForm, () => {
   });
 
   it("closes form when Cancel button is clicked", () => {
-    render(<LogMealForm slot="dinner" slotLabel="Dinner" />);
+    renderWithIntl(<LogMealForm slot="dinner" slotLabel="Dinner" />);
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -64,7 +66,7 @@ describe(LogMealForm, () => {
   });
 
   it("shows custom validation error message when submitting empty meal name", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderWithIntl(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
 
     const trigger = screen.getByRole("button", {
       name: /log custom meal/i,
@@ -87,7 +89,7 @@ describe(LogMealForm, () => {
   });
 
   it("marks out-of-range calories without adding an alert below the input", () => {
-    render(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
+    renderWithIntl(<LogMealForm slot="breakfast" slotLabel="Breakfast" />);
     fireEvent.click(screen.getByRole("button", { name: /log custom meal/i }));
     fireEvent.change(screen.getByRole("textbox", { name: /what did you eat/i }), {
       target: { value: "Breakfast" },

@@ -1,6 +1,7 @@
 "use client";
 
 import { Flame } from "lucide-react";
+import { useFormatter } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
@@ -39,6 +40,7 @@ export function HeaderGamificationChips({
   coins,
   usePortal = true,
 }: HeaderGamificationChipsProps) {
+  const format = useFormatter();
   const mounted = useMounted();
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
 
@@ -68,13 +70,13 @@ export function HeaderGamificationChips({
       {/* FitCoins Chip */}
       <div
         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-yellow-500/10 text-yellow-700 border border-yellow-500/20 shadow-xs"
-        title={`${coins.toLocaleString()} FitCoins`}
-        aria-label={`${coins.toLocaleString()} FitCoins`}
+        title={`${format.number(coins)} FitCoins`}
+        aria-label={`${format.number(coins)} FitCoins`}
       >
         <span aria-hidden="true" className="text-xs leading-none">
           🪙
         </span>
-        <span>{coins.toLocaleString()}</span>
+        <span>{format.number(coins)}</span>
       </div>
     </div>
   );

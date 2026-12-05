@@ -1,10 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { BodyMetricEntry } from "@/features/progress/model/types";
 import { LogMetricsModal } from "@/features/progress/ui/log-metrics-modal";
 import { PhotoComparisonSlider } from "@/features/progress/ui/photo-comparison-slider";
 import { toast } from "@/shared/ui/toast";
+
+import { renderWithIntl } from "../support/intl";
 
 const mockRefresh = vi.fn();
 const mockShowToast = vi.fn();
@@ -51,7 +53,7 @@ describe("LogMetricsModal", () => {
   });
 
   it("renders nothing when isOpen is false", () => {
-    render(
+    renderWithIntl(
       <LogMetricsModal
         isOpen={false}
         onClose={vi.fn()}
@@ -66,7 +68,7 @@ describe("LogMetricsModal", () => {
 
   it("closes on Escape key without focusing an input and resets error/input state on reopen", () => {
     const onClose = vi.fn();
-    const { rerender } = render(
+    const { rerender } = renderWithIntl(
       <LogMetricsModal
         isOpen={true}
         onClose={onClose}
@@ -122,7 +124,7 @@ describe("LogMetricsModal", () => {
     );
     const onClose = vi.fn();
 
-    render(
+    renderWithIntl(
       <LogMetricsModal
         isOpen={true}
         onClose={onClose}
@@ -152,7 +154,7 @@ describe("LogMetricsModal", () => {
 
 describe("PhotoComparisonSlider", () => {
   it("renders empty state when photos is empty", () => {
-    render(<PhotoComparisonSlider photos={[]} onOpenLogModal={vi.fn()} />);
+    renderWithIntl(<PhotoComparisonSlider photos={[]} onOpenLogModal={vi.fn()} />);
 
     expect(screen.getByText("No progress photos yet")).toBeInTheDocument();
   });
@@ -177,7 +179,7 @@ describe("PhotoComparisonSlider", () => {
       progressPhotoUrl: "https://example.com/3.jpg",
     });
 
-    const { rerender } = render(
+    const { rerender } = renderWithIntl(
       <PhotoComparisonSlider photos={[photo1, photo2]} onOpenLogModal={vi.fn()} />,
     );
 

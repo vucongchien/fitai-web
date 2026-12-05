@@ -7,6 +7,7 @@ import {
   TrendingUp,
   Utensils,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import { formatTonnes, type TrainingInsights } from "@/shared/training/training-insights";
@@ -44,16 +45,20 @@ export function KpiSummaryCards({
   entries,
   nutrition,
 }: KpiSummaryCardsProps) {
+  const t = useTranslations("profile.progress.kpi");
+  const locale = useLocale();
   const weightDelta = computeDelta(entries, "weightKg");
   const bfDelta = computeDelta(entries, "bodyFatPercent");
 
   return (
-    <section aria-label="Key progress metrics" className="grid grid-cols-2 gap-3">
+    <section aria-label={t("sectionAria")} className="grid grid-cols-2 auto-rows-fr gap-3">
       {/* Weight Card */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
+      <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500">Current Weight</span>
-          <Scale aria-hidden="true" className="text-[var(--color-action)]" size={16} />
+          <span className="text-xs font-semibold text-neutral-500 truncate">
+            {t("currentWeight")}
+          </span>
+          <Scale aria-hidden="true" className="shrink-0 text-[var(--color-action)]" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -74,15 +79,19 @@ export function KpiSummaryCards({
               {weightDelta > 0 ? `+${weightDelta}` : weightDelta} kg
             </span>
           ) : null}
-          {targetWeightKg > 0 ? <span>Goal: {targetWeightKg} kg</span> : <span>Log check-in</span>}
+          {targetWeightKg > 0 ? (
+            <span>{t("goalKg", { value: targetWeightKg })}</span>
+          ) : (
+            <span>{t("logCheckIn")}</span>
+          )}
         </div>
       </div>
 
       {/* Body Fat Card */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
+      <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500">Body Fat</span>
-          <Activity aria-hidden="true" className="text-[var(--color-effort)]" size={16} />
+          <span className="text-xs font-semibold text-neutral-500 truncate">{t("bodyFat")}</span>
+          <Activity aria-hidden="true" className="shrink-0 text-[var(--color-effort)]" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -106,31 +115,36 @@ export function KpiSummaryCards({
             </span>
           ) : null}
           {targetBodyFatPercent > 0 ? (
-            <span>Goal: {targetBodyFatPercent}%</span>
+            <span>{t("goalPercent", { value: targetBodyFatPercent })}</span>
           ) : (
-            <span>Optional metric</span>
+            <span>{t("optionalMetric")}</span>
           )}
         </div>
       </div>
 
       {/* Active Streak Card */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
+      <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500">Active Streak</span>
-          <Flame aria-hidden="true" className="text-[var(--color-effort)]" size={16} />
+          <span className="text-xs font-semibold text-neutral-500 truncate">
+            {t("activeStreak")}
+          </span>
+          <Flame aria-hidden="true" className="shrink-0 text-[var(--color-effort)]" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
             {streakDays}
           </strong>
           <span className="text-xs font-medium text-neutral-500">
-            {streakDays === 1 ? "day" : "days"}
+            {streakDays === 1 ? t("daySingular") : t("dayPlural")}
           </span>
         </div>
         <p className="mt-1.5 text-[11px] text-neutral-500">
           {training.status === "ready"
-            ? `${training.lifetimeSessions.toLocaleString("en-US")} ${training.lifetimeSessions === 1 ? "workout" : "workouts"} · ${formatTonnes(training.lifetimeVolumeKg)} lifted`
-            : "Lifetime totals unavailable"}
+            ? t("lifetimeTotals", {
+                count: training.lifetimeSessions,
+                volume: formatTonnes(training.lifetimeVolumeKg, locale),
+              })
+            : t("lifetimeUnavailable")}
         </p>
       </div>
 
@@ -144,7 +158,7 @@ export function KpiSummaryCards({
         <div>
           <div className="flex items-center gap-1.5">
             <Utensils aria-hidden="true" className="text-[var(--color-action)]" size={14} />
-            <span className="text-xs font-semibold text-neutral-500">Calorie Adherence</span>
+            <span className="text-xs font-semibold text-neutral-500">{t("calorieAdherence")}</span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -152,24 +166,27 @@ export function KpiSummaryCards({
             </strong>
             {nutrition?.adherencePercentage != null ? (
               <span className="text-xs font-medium text-neutral-500">
-                on target ({nutrition.scoredDays}d scored)
+                {t("onTargetScored", { days: nutrition.scoredDays })}
               </span>
             ) : nutrition && nutrition.loggedDays > 0 && nutrition.targetDailyCalories <= 0 ? (
-              <span className="text-xs font-medium text-neutral-500">no calorie target set</span>
+              <span className="text-xs font-medium text-neutral-500">{t("noCalorieTarget")}</span>
             ) : null}
           </div>
           <p className="mt-1 text-[11px] text-neutral-500">
             {nutrition && nutrition.loggedDays > 0
-              ? `Avg ${nutrition.avgDailyCalories.toLocaleString("en-US")} kcal / ${
-                  nutrition.targetDailyCalories > 0
-                    ? `${nutrition.targetDailyCalories.toLocaleString("en-US")} kcal goal`
-                    : "day"
-                }`
-              : "Log meals in Nutrition to track calorie consistency"}
+              ? nutrition.targetDailyCalories > 0
+                ? t("avgCaloriesGoal", {
+                    avg: nutrition.avgDailyCalories.toLocaleString(locale),
+                    goal: nutrition.targetDailyCalories.toLocaleString(locale),
+                  })
+                : t("avgCaloriesDay", {
+                    avg: nutrition.avgDailyCalories.toLocaleString(locale),
+                  })
+              : t("logMealsPrompt")}
           </p>
         </div>
         <span className="shrink-0 rounded-xl bg-neutral-100 px-2.5 py-1.5 text-xs font-semibold text-[var(--color-text)]">
-          Nutrition →
+          {t("nutritionLink")}
         </span>
       </Link>
     </section>
@@ -177,9 +194,10 @@ export function KpiSummaryCards({
 }
 
 function WeekDelta({ current, previous }: { current: number; previous: number }) {
+  const t = useTranslations("profile.progress.kpi");
   const delta = current - previous;
   if (delta === 0) {
-    return <span>same as last week</span>;
+    return <span>{t("sameAsLastWeek")}</span>;
   }
   return (
     <span
@@ -188,38 +206,38 @@ function WeekDelta({ current, previous }: { current: number; previous: number })
       }`}
     >
       {delta > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
-      {delta > 0 ? `+${delta}` : delta} vs last week
+      {t("versusLastWeek", { delta: delta > 0 ? "+" + delta : String(delta) })}
     </span>
   );
 }
 
 function ThisWeekCard({ training }: { training: TrainingInsights }) {
+  const t = useTranslations("profile.progress.kpi");
   const current = training.status === "ready" ? training.weeks.at(-1) : undefined;
   const previous = training.status === "ready" ? training.weeks.at(-2) : undefined;
 
   return (
     <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-neutral-500">This Week</span>
+        <span className="text-xs font-semibold text-neutral-500">{t("thisWeek")}</span>
         <CalendarDays aria-hidden="true" className="text-[var(--color-action)]" size={16} />
       </div>
       <div className="mt-2 flex items-baseline gap-1.5">
         <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
           {current ? current.sets : "—"}
         </strong>
-        {current ? <span className="text-xs font-medium text-neutral-500">sets</span> : null}
+        {current ? <span className="text-xs font-medium text-neutral-500">{t("sets")}</span> : null}
       </div>
       <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-neutral-500">
         {current ? (
           <>
             <span>
-              {current.sessions} {current.sessions === 1 ? "session" : "sessions"} ·{" "}
-              {current.minutes} min
+              {t("weeklySessions", { count: current.sessions, minutes: current.minutes })}
             </span>
             {previous ? <WeekDelta current={current.sets} previous={previous.sets} /> : null}
           </>
         ) : (
-          <span>Training summary unavailable</span>
+          <span>{t("trainingUnavailable")}</span>
         )}
       </div>
     </div>

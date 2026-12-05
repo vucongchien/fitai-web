@@ -125,7 +125,16 @@
     "idleAria": "1v1 Solo Challenge",
     "liveAiReferee": "1v1 Live AI Referee",
     "arenaTitle": "Solo Challenge Arena",
-    "arenaDescription": "Match in real time or pace against your Personal Record."
+    "arenaDescription": "Match in real time or pace against your Personal Record.",
+    "live": "Live Match Active",
+    "endurance": "Endurance Hold",
+    "maxReps": "Max Reps",
+    "rejoin": "Your 1v1 duel is in progress. Tap to rejoin the arena.",
+    "checkIn": "Opponent matched! Check in within 60s to start.",
+    "aria": "1v1 Solo Challenge",
+    "badge": "1v1 Live AI Referee",
+    "title": "Solo Challenge Arena",
+    "description": "Match in real time or pace against your Personal Record."
   },
   "arena": {
     "exerciseGuide": "Exercise Guide",
