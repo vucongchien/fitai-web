@@ -21,6 +21,10 @@
     "done": "Xong",
     "loadMore": "Tải thêm"
   },
+  "achievementCelebration": {
+    "dismiss": "Đóng lời chúc mừng thành tựu",
+    "view": "Xem thành tựu"
+  },
   "nav": {
     "today": "Hôm nay",
     "nutrition": "Dinh dưỡng",
