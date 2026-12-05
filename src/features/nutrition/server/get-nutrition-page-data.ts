@@ -1,7 +1,10 @@
 import "server-only";
 import { createClient } from "@connectrpc/connect";
 
-import { adaptNutritionPageData } from "@/features/nutrition/model/nutrition-page.mapper";
+import {
+  adaptNutritionPageData,
+  WEEK_DAYS,
+} from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { todayMenuState } from "@/features/nutrition/model/today-menu-state";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
@@ -9,7 +12,12 @@ import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/s
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
+import {
+  DEFAULT_TIME_ZONE,
+  mealHistoryRequestRange,
+  resolveTimeZone,
+  toZonedDayKey,
+} from "@/shared/calendar/day-key";
 
 const DEFAULT_SUMMARY = {
   consumedCalories: 0,
@@ -22,16 +30,13 @@ async function getRealNutritionPageData(
 ): Promise<NutritionPageData> {
   const transport = createServerTransport(accessToken);
   const client = createClient(NutritionService, transport);
-  const today = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
+  const now = new Date();
 
-  console.info(`[getRealNutritionPageData] Calling gRPC for userId=${userId}, today=${today}`);
+  console.info(`[getRealNutritionPageData] Calling gRPC for userId=${userId}`);
 
   const [summaryRes, historyRes, menuRes, profileRes] = await Promise.allSettled([
     client.getNutritionSummary({}),
-    client.getNutritionHistory({
-      endDate: today,
-      startDate: dayKeyRange(today, 7)[0] ?? today,
-    }),
+    client.getNutritionHistory(mealHistoryRequestRange(now, WEEK_DAYS)),
     client.getTodayMenu({}),
     createClient(ProfileService, transport).getProfile({ userId }),
   ]);
@@ -55,7 +60,11 @@ async function getRealNutritionPageData(
     summaryRes.status === "fulfilled" && summaryRes.value ? summaryRes.value : DEFAULT_SUMMARY;
   const historyRaw =
     historyRes.status === "fulfilled" && historyRes.value?.meals ? historyRes.value.meals : [];
-  const history = deduplicateMealRows(historyRaw);
+  const timeZone = resolveTimeZone(
+    profileRes.status === "fulfilled" ? profileRes.value.timezone : undefined,
+  );
+  const today = toZonedDayKey(now, timeZone) ?? now.toISOString().split("T")[0];
+  const history = deduplicateMealRows(historyRaw, timeZone);
 
   const todayMenu =
     menuRes.status === "fulfilled" && menuRes.value
@@ -65,7 +74,7 @@ async function getRealNutritionPageData(
   const missingFields =
     profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [];
   return {
-    ...adaptNutritionPageData(summary, history, today, todayMenu),
+    ...adaptNutritionPageData(summary, history, today, timeZone, todayMenu),
     menuState: todayMenuState({
       hasMenu: menuRes.status === "fulfilled",
       missingFields,
@@ -78,8 +87,6 @@ async function getRealNutritionPageData(
 
 export async function getNutritionPageData(): Promise<NutritionPageData> {
   const { accessToken, userId } = await getAuthenticatedSession();
-  const today = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
-
   console.info(
     "[getNutritionPageData] accessToken present:",
     Boolean(accessToken),
@@ -95,5 +102,11 @@ export async function getNutritionPageData(): Promise<NutritionPageData> {
     }
   }
 
-  return adaptNutritionPageData(DEFAULT_SUMMARY, [], today);
+  const now = new Date();
+  return adaptNutritionPageData(
+    DEFAULT_SUMMARY,
+    [],
+    toZonedDayKey(now, DEFAULT_TIME_ZONE) ?? now.toISOString().split("T")[0],
+    DEFAULT_TIME_ZONE,
+  );
 }

@@ -10,6 +10,8 @@ import {
   toMealSlot,
 } from "@/shared/api/bff/aggregate/nutrition-daily";
 
+const VN = "Asia/Ho_Chi_Minh";
+
 function row(
   overrides: Partial<MealLogRow> & Pick<MealLogRow, "loggedAt" | "mealType">,
 ): MealLogRow {
@@ -66,18 +68,18 @@ describe(toMealSlot, () => {
 
 describe(countMeals, () => {
   it("counts only rows logged on the given day", () => {
-    expect(countMeals(rows, "2026-08-06")).toBe(3);
-    expect(countMeals(rows, "2026-08-05")).toBe(1);
+    expect(countMeals(rows, "2026-08-06", VN)).toBe(3);
+    expect(countMeals(rows, "2026-08-05", VN)).toBe(1);
   });
 
   it("returns zero for a day with nothing logged", () => {
-    expect(countMeals(rows, "2026-08-04")).toBe(0);
+    expect(countMeals(rows, "2026-08-04", VN)).toBe(0);
   });
 });
 
 describe(groupMealsBySlot, () => {
   it("always returns all four slots so each can render its own empty state", () => {
-    const groups = groupMealsBySlot(rows, "2026-08-06");
+    const groups = groupMealsBySlot(rows, "2026-08-06", VN);
     expect(groups.map((group) => group.slot)).toStrictEqual([
       "breakfast",
       "lunch",
@@ -87,7 +89,7 @@ describe(groupMealsBySlot, () => {
   });
 
   it("sums calories per slot and keeps the day's rows only", () => {
-    const groups = groupMealsBySlot(rows, "2026-08-06");
+    const groups = groupMealsBySlot(rows, "2026-08-06", VN);
     const bySlot = Object.fromEntries(groups.map((group) => [group.slot, group.calories]));
 
     expect(bySlot.breakfast).toBe(420);
@@ -101,13 +103,15 @@ describe(groupMealsBySlot, () => {
       row({ loggedAt: "2026-08-06T21:00:00+07:00", mealName: "Late", mealType: "SNACK" }),
       row({ loggedAt: "2026-08-06T09:00:00+07:00", mealName: "Early", mealType: "SNACK" }),
     ];
-    const snack = groupMealsBySlot(sameSlot, "2026-08-06").find((group) => group.slot === "snack");
+    const snack = groupMealsBySlot(sameSlot, "2026-08-06", VN).find(
+      (group) => group.slot === "snack",
+    );
 
     expect(snack?.meals.map((meal) => meal.name)).toStrictEqual(["Early", "Late"]);
   });
 
   it("exposes a clock label per meal", () => {
-    const breakfast = groupMealsBySlot(rows, "2026-08-06").find(
+    const breakfast = groupMealsBySlot(rows, "2026-08-06", VN).find(
       (group) => group.slot === "breakfast",
     );
     expect(breakfast?.meals[0]?.time).toBe("07:30");
@@ -116,7 +120,7 @@ describe(groupMealsBySlot, () => {
 
 describe(dailyCalorieSeries, () => {
   it("buckets calories by day across the window, oldest first", () => {
-    const series = dailyCalorieSeries(rows, "2026-08-06", 3);
+    const series = dailyCalorieSeries(rows, "2026-08-06", 3, VN);
 
     expect(series).toStrictEqual([
       { calories: null, key: "2026-08-04" },
@@ -126,7 +130,7 @@ describe(dailyCalorieSeries, () => {
   });
 
   it("marks an unlogged day as null rather than a measured zero", () => {
-    const series = dailyCalorieSeries([], "2026-08-06", 2);
+    const series = dailyCalorieSeries([], "2026-08-06", 2, VN);
     expect(series.every((point) => point.calories === null)).toBe(true);
   });
 });
@@ -135,25 +139,25 @@ describe(averageDailyProtein, () => {
   it("averages across days that have logs, not across the whole window", () => {
     // 2026-08-06 has 3 rows x 30g = 90g; 2026-08-05 has 1 row x 30g = 30g.
     // Two logged days -> (90 + 30) / 2 = 60.
-    expect(averageDailyProtein(rows, "2026-08-06", 7)).toBe(60);
+    expect(averageDailyProtein(rows, "2026-08-06", 7, VN)).toBe(60);
   });
 
   it("returns null when nothing is logged instead of zero", () => {
-    expect(averageDailyProtein([], "2026-08-06", 7)).toBeNull();
+    expect(averageDailyProtein([], "2026-08-06", 7, VN)).toBeNull();
   });
 
   it("ignores rows outside the window", () => {
-    expect(averageDailyProtein(rows, "2026-08-06", 1)).toBe(90);
+    expect(averageDailyProtein(rows, "2026-08-06", 1, VN)).toBe(90);
   });
 });
 
 describe(countLoggedDays, () => {
   it("counts distinct days with at least one meal", () => {
-    expect(countLoggedDays(rows, "2026-08-06", 7)).toBe(2);
+    expect(countLoggedDays(rows, "2026-08-06", 7, VN)).toBe(2);
   });
 
   it("returns zero for an empty log", () => {
-    expect(countLoggedDays([], "2026-08-06", 7)).toBe(0);
+    expect(countLoggedDays([], "2026-08-06", 7, VN)).toBe(0);
   });
 });
 
@@ -278,7 +282,7 @@ describe("normalizeTodayMenu with real DB JSON payload", () => {
   ];
 
   it("correctly normalizes all 4 separate slots without bundling into snack", () => {
-    const normalized = groupMealsBySlot([], "2026-08-06", realDbJson);
+    const normalized = groupMealsBySlot([], "2026-08-06", VN, realDbJson);
 
     expect(normalized).toHaveLength(4);
 

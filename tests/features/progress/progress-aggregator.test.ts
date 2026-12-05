@@ -13,6 +13,8 @@ import {
   summarizeMetricTrend,
 } from "@/features/progress/model/progress-aggregator";
 
+const VN = "Asia/Ho_Chi_Minh";
+
 describe("progress-aggregator", () => {
   it("computes BMI and classifies ranges accurately", () => {
     expect(computeBmi(70, 175)).toBe(22.9);
@@ -140,6 +142,7 @@ describe("progress-aggregator", () => {
           totalSets: 8,
         },
       ],
+      VN,
       ref,
       12,
     );
@@ -172,6 +175,8 @@ describe("progress-aggregator", () => {
       ],
       2000,
       "2026-11-20",
+      VN,
+      14,
     );
 
     expect(summary.loggedDays).toBe(2);
@@ -192,6 +197,8 @@ describe("progress-aggregator", () => {
       ],
       2000,
       "2026-11-12",
+      VN,
+      14,
     );
 
     expect(summary.trend.map((day) => day.date)).toEqual(["2026-11-11", "2026-11-12"]);
@@ -204,9 +211,28 @@ describe("progress-aggregator", () => {
       [{ loggedAt: "2026-11-10T05:00:00Z", calories: 1800, protein: 90 }],
       0,
       "2026-11-12",
+      VN,
+      14,
     );
 
     expect(summary.loggedDays).toBe(1);
     expect(summary.adherencePercentage).toBeNull();
+  });
+
+  it("files meals by the user's own zone and drops days outside the window", () => {
+    const summary = aggregateNutritionProgress(
+      [
+        // 20:00 on Nov 11 in New York is already Nov 12 in UTC.
+        { loggedAt: "2026-11-12T01:00:00Z", calories: 700, protein: 30 },
+        // Requested only to cover UTC day bounds; 15 days before today.
+        { loggedAt: "2026-10-29T15:00:00Z", calories: 900, protein: 40 },
+      ],
+      2000,
+      "2026-11-12",
+      "America/New_York",
+      14,
+    );
+
+    expect(summary.trend.map((day) => day.date)).toEqual(["2026-11-11"]);
   });
 });

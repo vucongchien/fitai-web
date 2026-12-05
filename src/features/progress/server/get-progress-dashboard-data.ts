@@ -11,7 +11,12 @@ import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
+import {
+  DEFAULT_TIME_ZONE,
+  mealHistoryRequestRange,
+  resolveTimeZone,
+  toZonedDayKey,
+} from "@/shared/calendar/day-key";
 import {
   injurySeverityLabel,
   jointRegionLabel,
@@ -22,6 +27,8 @@ import { readTrainingInsights } from "@/shared/training/read-training-insights";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 const TRAINING_PROGRESS_WEEKS = 12;
+// The Calories tab of Metric Trend covers the last two weeks of meals.
+const NUTRITION_TREND_DAYS = 14;
 
 import {
   aggregateNutritionProgress,
@@ -38,7 +45,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
   }
 
   const athleteName = userName || (userId ? `Athlete ${userId.slice(-4)}` : "Athlete");
-  const todayStr = toZonedDayKey(new Date()) ?? new Date().toISOString().slice(0, 10);
+  const now = new Date();
 
   const fallbackData: ProgressDashboardData = {
     athleteName,
@@ -52,7 +59,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     weeklyGoal: null,
     streakDays: 0,
     training: { status: "unavailable" },
-    heatmapWeeks: buildConsistencyHeatmap([], new Date(), 12),
+    heatmapWeeks: buildConsistencyHeatmap([], DEFAULT_TIME_ZONE, now, 12),
     preferredMuscleGroups: [],
     activeInjuries: [],
   };
@@ -67,7 +74,6 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
     const workoutClient = createClient(WorkoutExecutionService, transport);
     const coachingClient = createClient(CoachingService, transport);
     const nutritionClient = createClient(NutritionService, transport);
-    const nutritionStartDate = dayKeyRange(todayStr, 14)[0] ?? todayStr;
     const profileRequest = profileClient.getProfile({ userId: userId || "" });
     const trainingRequest = readTrainingInsights(
       transport,
@@ -96,14 +102,13 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
         ? nutritionClient.getNutritionSummary({})
         : Promise.resolve({ targetCalories: 0 }),
       typeof nutritionClient.getNutritionHistory === "function"
-        ? nutritionClient.getNutritionHistory({
-            startDate: nutritionStartDate,
-            endDate: todayStr,
-          })
+        ? nutritionClient.getNutritionHistory(mealHistoryRequestRange(now, NUTRITION_TREND_DAYS))
         : Promise.resolve({ meals: [] }),
     ]);
 
     const profileProto = profileRes.status === "fulfilled" ? profileRes.value : undefined;
+    const timeZone = resolveTimeZone(profileProto?.timezone);
+    const todayStr = toZonedDayKey(now, timeZone) ?? now.toISOString().slice(0, 10);
     const rawMetrics =
       metricsHistoryRes.status === "fulfilled" ? metricsHistoryRes.value.metrics : [];
     const rawInjuries =
@@ -134,7 +139,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
 
     const photos = entries.filter((e) => Boolean(e.progressPhotoUrl));
 
-    const streakDays = calculateConsecutiveStreakDays(historySessions);
+    const streakDays = calculateConsecutiveStreakDays(historySessions, timeZone, now);
 
     const sessionPlans = roadmap ? flattenSessionPlans(roadmap as any) : [];
     const { adherence } = weeklyPlanAdherence(sessionPlans, todayStr);
@@ -166,9 +171,11 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
         ? nutritionHistoryRes.value.meals
         : [];
     const nutrition = aggregateNutritionProgress(
-      deduplicateMealRows(rawMeals),
+      deduplicateMealRows(rawMeals, timeZone),
       targetDailyCalories,
       todayStr,
+      timeZone,
+      NUTRITION_TREND_DAYS,
     );
 
     return {
@@ -183,7 +190,7 @@ export async function getProgressDashboardData(): Promise<ProgressDashboardData>
       weeklyGoal,
       streakDays,
       training: await trainingRequest,
-      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, new Date(), 12),
+      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, timeZone, now, 12),
       preferredMuscleGroups: (profileProto?.preferredMuscleGroups ?? []).map(muscleGroupLabel),
       activeInjuries,
       gender: profileProto?.gender ?? "",

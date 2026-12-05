@@ -1,4 +1,4 @@
-import { toZonedDayKey } from "@/shared/calendar/day-key";
+import { dayKeyFromLoggedAt, dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
 
 import type {
   BodyMetricEntry,
@@ -199,26 +199,30 @@ function toIsoDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function resolveSessionDateKey(session: RawWorkoutSessionForHeatmap): string | null {
+function resolveSessionDateKey(
+  session: RawWorkoutSessionForHeatmap,
+  timeZone: string,
+): string | null {
   const raw = session.date ?? session.completedAt ?? session.startedAt;
   if (!raw) {
     return null;
   }
   if (typeof raw === "string") {
-    return toZonedDayKey(new Date(raw));
+    return toZonedDayKey(new Date(raw), timeZone);
   }
   if (typeof raw === "object" && raw.seconds !== undefined) {
     const secs = Number(raw.seconds);
     if (!Number.isFinite(secs) || secs <= 0) {
       return null;
     }
-    return toZonedDayKey(new Date(secs * 1000));
+    return toZonedDayKey(new Date(secs * 1000), timeZone);
   }
   return null;
 }
 
 export function buildConsistencyHeatmap(
   sessions: readonly RawWorkoutSessionForHeatmap[],
+  timeZone: string,
   referenceDate: Date = new Date(),
   weeks = 12,
 ): HeatmapWeek[] {
@@ -229,7 +233,7 @@ export function buildConsistencyHeatmap(
     if (status && status !== "COMPLETED" && status !== "SESSION_STATUS_COMPLETED") {
       continue;
     }
-    const key = resolveSessionDateKey(session);
+    const key = resolveSessionDateKey(session, timeZone);
     if (!key) {
       continue;
     }
@@ -243,9 +247,9 @@ export function buildConsistencyHeatmap(
     });
   }
 
-  // The last column ends on the Sunday of today's Vietnam week (Mon-Sun rows).
+  // The last column ends on the Sunday of the user's current week (Mon-Sun rows).
   const refUtc = new Date(
-    `${toZonedDayKey(referenceDate) ?? toIsoDateKey(referenceDate)}T00:00:00Z`,
+    `${toZonedDayKey(referenceDate, timeZone) ?? toIsoDateKey(referenceDate)}T00:00:00Z`,
   );
   const dayOfWeek = (refUtc.getUTCDay() + 6) % 7; // Mon=0 ... Sun=6
   const endSunday = new Date(refUtc);
@@ -317,28 +321,23 @@ export interface RawNutritionMealRow {
   protein?: number;
 }
 
-function mealDayKey(loggedAt: string | undefined): string | null {
-  if (!loggedAt) {
-    return null;
-  }
-  const parsed = new Date(loggedAt);
-  if (!Number.isNaN(parsed.getTime())) {
-    return toZonedDayKey(parsed);
-  }
-  return /^\d{4}-\d{2}-\d{2}/.exec(loggedAt)?.[0] ?? null;
-}
-
-/** Today is still open, so only finished days are scored against the calorie target. */
+/**
+ * Summarizes the last `days` calendar days in `timeZone`, ending today. Today
+ * is still open, so only finished days are scored against the calorie target.
+ */
 export function aggregateNutritionProgress(
   meals: readonly RawNutritionMealRow[],
   targetDailyCalories: number,
   todayKey: string,
+  timeZone: string,
+  days: number,
 ): ProgressNutritionSummary {
   const byDate = new Map<string, { calories: number; proteinGrams: number }>();
+  const window = new Set(dayKeyRange(todayKey, days));
 
   for (const meal of meals) {
-    const dateKey = mealDayKey(meal.loggedAt);
-    if (!dateKey) {
+    const dateKey = dayKeyFromLoggedAt(meal.loggedAt, timeZone);
+    if (!dateKey || !window.has(dateKey)) {
       continue;
     }
     const calories = Number(meal.calories) || 0;

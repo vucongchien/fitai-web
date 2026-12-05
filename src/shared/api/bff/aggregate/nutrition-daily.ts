@@ -137,7 +137,7 @@ function sum(values: readonly number[]) {
   return values.reduce((total, value) => total + value, 0);
 }
 
-export function deduplicateMealRows(rows: readonly MealLogRow[]): MealLogRow[] {
+export function deduplicateMealRows(rows: readonly MealLogRow[], timeZone: string): MealLogRow[] {
   const seenKeys = new Set<string>();
   const result: MealLogRow[] = [];
 
@@ -150,7 +150,8 @@ export function deduplicateMealRows(rows: readonly MealLogRow[]): MealLogRow[] {
       .trim()
       .toLowerCase();
     const slot = (toMealSlot(row.mealType) || "").toLowerCase();
-    const day = dayKeyFromLoggedAt(row.loggedAt) || (row.loggedAt ? row.loggedAt.slice(0, 10) : "");
+    const day =
+      dayKeyFromLoggedAt(row.loggedAt, timeZone) || (row.loggedAt ? row.loggedAt.slice(0, 10) : "");
 
     const contentKey = `${cleanName}_${slot}_${day}`;
     const idKey =
@@ -168,14 +169,21 @@ export function deduplicateMealRows(rows: readonly MealLogRow[]): MealLogRow[] {
   return result;
 }
 
-/** Rows logged on a given day. */
-export function mealsOnDay(rows: readonly MealLogRow[], key: DayKey): MealLogRow[] {
-  return deduplicateMealRows(rows.filter((row) => dayKeyFromLoggedAt(row.loggedAt) === key));
+/** Rows logged on a given calendar day in `timeZone`. */
+export function mealsOnDay(
+  rows: readonly MealLogRow[],
+  key: DayKey,
+  timeZone: string,
+): MealLogRow[] {
+  return deduplicateMealRows(
+    rows.filter((row) => dayKeyFromLoggedAt(row.loggedAt, timeZone) === key),
+    timeZone,
+  );
 }
 
 /** Number of meals logged on a day. The proto carries no count field. */
-export function countMeals(rows: readonly MealLogRow[], key: DayKey): number {
-  return mealsOnDay(rows, key).length;
+export function countMeals(rows: readonly MealLogRow[], key: DayKey, timeZone: string): number {
+  return mealsOnDay(rows, key, timeZone).length;
 }
 
 function mapRawMealOption(opt: any, defaultScheduledTime?: string): MealOptionRow {
@@ -300,15 +308,19 @@ export function normalizeTodayMenu(menuInput: any): Record<MealSlot, MealOptionR
 export function groupMealsBySlot(
   rows: readonly MealLogRow[],
   key: DayKey,
+  timeZone: string,
   todayMenu?: any,
 ): MealSlotGroup[] {
-  const onDay = mealsOnDay(rows, key);
+  const onDay = mealsOnDay(rows, key, timeZone);
   const normalizedMenu = normalizeTodayMenu(todayMenu);
 
   return MEAL_SLOTS.map((slot) => {
     const slotRows = onDay
       .filter((row) => toMealSlot(row.mealType) === slot)
-      .toSorted((left, right) => minutesOfDay(left.loggedAt) - minutesOfDay(right.loggedAt));
+      .toSorted(
+        (left, right) =>
+          minutesOfDay(left.loggedAt, timeZone) - minutesOfDay(right.loggedAt, timeZone),
+      );
 
     const slotMenu = normalizedMenu[slot];
     const validPlannedItem = slotMenu?.[0];
@@ -341,7 +353,7 @@ export function groupMealsBySlot(
         calories: Math.round(row.calories),
         id: row.mealLogId,
         name: row.mealName,
-        time: clockLabel(row.loggedAt),
+        time: clockLabel(row.loggedAt, timeZone),
       })),
       plannedMeal: planned,
       scheduledTime: validPlannedItem?.scheduledTime,
@@ -354,11 +366,12 @@ export function dailyCalorieSeries(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): DailyCalories[] {
   const byDay = new Map<DayKey, number>();
 
   for (const row of rows) {
-    const key = dayKeyFromLoggedAt(row.loggedAt);
+    const key = dayKeyFromLoggedAt(row.loggedAt, timeZone);
     if (!key) {
       continue;
     }
@@ -376,8 +389,9 @@ export function averageDailyCalories(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): number | null {
-  const series = dailyCalorieSeries(rows, endKey, length).filter(
+  const series = dailyCalorieSeries(rows, endKey, length, timeZone).filter(
     (point) => point.calories !== null,
   );
   if (series.length === 0) {
@@ -391,12 +405,13 @@ export function averageDailyProtein(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): number | null {
   const byDay = new Map<DayKey, number>();
   const window = new Set(dayKeyRange(endKey, length));
 
   for (const row of rows) {
-    const key = dayKeyFromLoggedAt(row.loggedAt);
+    const key = dayKeyFromLoggedAt(row.loggedAt, timeZone);
     if (!key || !window.has(key)) {
       continue;
     }
@@ -414,10 +429,11 @@ export function mealsInWindow(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): MealLogRow[] {
   const window = new Set(dayKeyRange(endKey, length));
   return rows.filter((row) => {
-    const key = dayKeyFromLoggedAt(row.loggedAt);
+    const key = dayKeyFromLoggedAt(row.loggedAt, timeZone);
     return key !== null && window.has(key);
   });
 }
@@ -437,10 +453,11 @@ export function countMealsInWindow(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): number {
   const window = new Set(dayKeyRange(endKey, length));
   return rows.filter((row) => {
-    const key = dayKeyFromLoggedAt(row.loggedAt);
+    const key = dayKeyFromLoggedAt(row.loggedAt, timeZone);
     return key !== null && window.has(key);
   }).length;
 }
@@ -450,12 +467,13 @@ export function countLoggedDays(
   rows: readonly MealLogRow[],
   endKey: DayKey,
   length: number,
+  timeZone: string,
 ): number {
   const window = new Set(dayKeyRange(endKey, length));
   const days = new Set<DayKey>();
 
   for (const row of rows) {
-    const key = dayKeyFromLoggedAt(row.loggedAt);
+    const key = dayKeyFromLoggedAt(row.loggedAt, timeZone);
     if (key && window.has(key)) {
       days.add(key);
     }

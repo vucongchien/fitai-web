@@ -7,7 +7,7 @@ import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/ser
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { toZonedDayKey } from "@/shared/calendar/day-key";
+import { resolveTimeZone, toZonedDayKey } from "@/shared/calendar/day-key";
 import { readTrainingInsights } from "@/shared/training/read-training-insights";
 
 import { adaptWorkoutStatsData } from "../model/workout-stats.mapper";
@@ -17,7 +17,6 @@ const TRAINING_WEEKS = 1;
 
 export async function getWorkoutStatsData(): Promise<WorkoutStatsData> {
   const { accessToken, userId } = await getAuthenticatedSession();
-  const todayStr = toZonedDayKey(new Date()) ?? new Date().toISOString().slice(0, 10);
 
   const emptyStats: WorkoutStatsData = {
     adherence: { scheduled: 0, completed: 0, percentage: 0 },
@@ -36,15 +35,20 @@ export async function getWorkoutStatsData(): Promise<WorkoutStatsData> {
     const transport = createServerTransport(accessToken);
     const coachingClient = createClient(CoachingService, transport);
     const profileClient = createClient(ProfileService, transport);
-    const experienceLevel = profileClient.getProfile({ userId: userId || "" }).then(
-      (profile) => profile.experienceLevel,
-      () => undefined,
-    );
+    const profile = profileClient.getProfile({ userId: userId || "" }).catch(() => undefined);
 
-    const [roadmapRes, training] = await Promise.all([
+    const [roadmapRes, training, profileValue] = await Promise.all([
       coachingClient.getActiveRoadmap({}),
-      readTrainingInsights(transport, TRAINING_WEEKS, experienceLevel),
+      readTrainingInsights(
+        transport,
+        TRAINING_WEEKS,
+        profile.then((value) => value?.experienceLevel),
+      ),
+      profile,
     ]);
+    const now = new Date();
+    const todayStr =
+      toZonedDayKey(now, resolveTimeZone(profileValue?.timezone)) ?? now.toISOString().slice(0, 10);
 
     if (!roadmapRes.roadmap) {
       return {

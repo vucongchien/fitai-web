@@ -41,7 +41,12 @@ import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyFromLoggedAt, dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
+import {
+  dayKeyFromLoggedAt,
+  mealHistoryRequestRange,
+  resolveTimeZone,
+  toZonedDayKey,
+} from "@/shared/calendar/day-key";
 import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
@@ -187,7 +192,7 @@ export async function getHomePageData(): Promise<HomePageData> {
       const profileClient = createClient(ProfileService, transport);
       const exerciseClient = createClient(ExerciseService, transport);
 
-      const todayStr = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
+      const now = new Date();
 
       const [
         roadmapRes,
@@ -208,10 +213,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         profileClient.getProfile({ userId: userId || "" }),
         exerciseClient.searchExercises({ keyword: "", limit: 4 }),
         typeof nutritionClient.getNutritionHistory === "function"
-          ? nutritionClient.getNutritionHistory({
-              endDate: todayStr,
-              startDate: dayKeyRange(todayStr, 7)[0] ?? todayStr,
-            })
+          ? nutritionClient.getNutritionHistory(mealHistoryRequestRange(now, 1))
           : Promise.resolve({ meals: [] }),
         getHomeGamificationData(),
         coachingClient.getActiveCheckIn({}),
@@ -225,6 +227,8 @@ export async function getHomePageData(): Promise<HomePageData> {
       const menu = menuRes.status === "fulfilled" ? menuRes.value : undefined;
       const history = historyRes.status === "fulfilled" ? historyRes.value.sessions : [];
       const profileProto = profileRes.status === "fulfilled" ? profileRes.value : undefined;
+      const timeZone = resolveTimeZone(profileProto?.timezone);
+      const todayStr = toZonedDayKey(now, timeZone) ?? now.toISOString().split("T")[0];
       const generation =
         generationRes.status === "fulfilled"
           ? toRoadmapGenerationView(generationRes.value.generation)
@@ -234,14 +238,9 @@ export async function getHomePageData(): Promise<HomePageData> {
         nutHistoryRes.status === "fulfilled" && nutHistoryRes.value?.meals
           ? nutHistoryRes.value.meals
           : [];
-      const allMealRows = deduplicateMealRows(nutHistoryMeals);
-      const todayLoggedMeals = allMealRows.filter((row) => {
-        const key = dayKeyFromLoggedAt(row.loggedAt);
-        if (!key) {
-          return false;
-        }
-        return key === todayStr || dayKeyRange(todayStr, 1).includes(key);
-      });
+      const todayLoggedMeals = deduplicateMealRows(nutHistoryMeals, timeZone).filter(
+        (row) => dayKeyFromLoggedAt(row.loggedAt, timeZone) === todayStr,
+      );
 
       const featuredExercises: FeaturedExerciseItem[] =
         exerciseRes.status === "fulfilled" && exerciseRes.value.exercises.length > 0
@@ -430,7 +429,7 @@ export async function getHomePageData(): Promise<HomePageData> {
       const activeSession = matchedDayPlan?.sessionPlans?.[0];
       const coachNote = activeSession?.reasoning || null;
 
-      const streakDays = calculateConsecutiveStreakDays(history);
+      const streakDays = calculateConsecutiveStreakDays(history, timeZone);
       const gamification =
         gamificationRes.status === "fulfilled"
           ? gamificationRes.value

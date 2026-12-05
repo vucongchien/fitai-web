@@ -16,20 +16,62 @@ function pad(value: number) {
   return String(value).padStart(2, "0");
 }
 
-// Training and meal days follow Vietnam wall-clock time (Asia/Ho_Chi_Minh), matching the backend
-// week boundaries. Vietnam stays at UTC+7 all year with no daylight saving, so shifting is exact.
-const APP_UTC_OFFSET_MS = 7 * 60 * 60 * 1000;
+/** Zone for a user whose profile has none, matching the backend profile default. */
+export const DEFAULT_TIME_ZONE = "UTC";
 
-function toAppWallClock(date: Date): Date {
-  return new Date(date.getTime() + APP_UTC_OFFSET_MS);
+// These parts are read back as numbers, never shown, so the locale only pins digit shapes.
+const PARTS_LOCALE = "en-US";
+const partsFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function partsFormatter(timeZone: string): Intl.DateTimeFormat {
+  let formatter = partsFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(PARTS_LOCALE, {
+      day: "2-digit",
+      hour: "2-digit",
+      hourCycle: "h23",
+      minute: "2-digit",
+      month: "2-digit",
+      numberingSystem: "latn",
+      timeZone,
+      year: "numeric",
+    });
+    partsFormatters.set(timeZone, formatter);
+  }
+  return formatter;
 }
 
-/** Formats a `Date` as the day key of its Vietnam calendar day. */
-export function toZonedDayKey(date: Date): DayKey | null {
+/** The profile's IANA zone when the runtime knows it, else `DEFAULT_TIME_ZONE`. */
+export function resolveTimeZone(name: string | null | undefined): string {
+  const trimmed = name?.trim();
+  if (!trimmed) {
+    return DEFAULT_TIME_ZONE;
+  }
+  try {
+    partsFormatter(trimmed);
+    return trimmed;
+  } catch {
+    return DEFAULT_TIME_ZONE;
+  }
+}
+
+function wallClock(date: Date, timeZone: string): { day: DayKey; minutes: number } {
+  const parts: Record<string, string> = {};
+  for (const part of partsFormatter(resolveTimeZone(timeZone)).formatToParts(date)) {
+    parts[part.type] = part.value;
+  }
+  return {
+    day: `${parts.year}-${parts.month}-${parts.day}`,
+    minutes: Number(parts.hour) * 60 + Number(parts.minute),
+  };
+}
+
+/** Formats a `Date` as the day key of its calendar day in `timeZone`. */
+export function toZonedDayKey(date: Date, timeZone: string): DayKey | null {
   if (Number.isNaN(date.getTime())) {
     return null;
   }
-  return toDayKey(toAppWallClock(date));
+  return wallClock(date, timeZone).day;
 }
 
 /** Formats a `Date` as a UTC day key. */
@@ -61,7 +103,7 @@ export function dayKeyFromCalendarDate(date: CalendarDateLike | undefined): DayK
 }
 
 // An explicit UTC marker or offset means the backend sent an instant (e.g. "2026-12-04T23:30:00Z"),
-// which must be read in Vietnam time; anything else is already wall-clock text.
+// which must be read in the user's zone; anything else is already wall-clock text.
 function parseInstant(loggedAt: string): Date | null {
   if (
     !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})$/i.test(loggedAt.trim())
@@ -72,31 +114,30 @@ function parseInstant(loggedAt: string): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-/** Vietnam calendar day of a logged-at instant; wall-clock strings keep their leading date. */
-export function dayKeyFromLoggedAt(loggedAt: string | undefined): DayKey | null {
+/** Calendar day of a logged-at instant in `timeZone`; wall-clock strings keep their leading date. */
+export function dayKeyFromLoggedAt(loggedAt: string | undefined, timeZone: string): DayKey | null {
   if (!loggedAt) {
     return null;
   }
 
   const instant = parseInstant(loggedAt);
   if (instant) {
-    return toZonedDayKey(instant);
+    return wallClock(instant, timeZone).day;
   }
 
   const leading = /^(\d{4}-\d{2}-\d{2})/.exec(loggedAt.trim());
   return leading?.[1] ?? null;
 }
 
-/** Vietnam minutes since midnight, for ordering a day's meals. Unparseable values sort last. */
-export function minutesOfDay(loggedAt: string | undefined): number {
+/** Minutes since midnight in `timeZone`, for ordering a day's meals. Unparseable values sort last. */
+export function minutesOfDay(loggedAt: string | undefined, timeZone: string): number {
   if (!loggedAt) {
     return Number.MAX_SAFE_INTEGER;
   }
 
   const instant = parseInstant(loggedAt);
   if (instant) {
-    const wallClock = toAppWallClock(instant);
-    return wallClock.getUTCHours() * 60 + wallClock.getUTCMinutes();
+    return wallClock(instant, timeZone).minutes;
   }
 
   const clock = /(\d{1,2}):(\d{2})/.exec(loggedAt);
@@ -106,13 +147,31 @@ export function minutesOfDay(loggedAt: string | undefined): number {
   return Number(clock[1]) * 60 + Number(clock[2]);
 }
 
-/** Formats a logged-at value as a Vietnam clock label, e.g. "07:30". */
-export function clockLabel(loggedAt: string | undefined): string | null {
-  const minutes = minutesOfDay(loggedAt);
+/** Formats a logged-at value as a clock label in `timeZone`, e.g. "07:30". */
+export function clockLabel(loggedAt: string | undefined, timeZone: string): string | null {
+  const minutes = minutesOfDay(loggedAt, timeZone);
   if (minutes === Number.MAX_SAFE_INTEGER) {
     return null;
   }
   return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+
+/**
+ * Dates to ask `GetNutritionHistory` for so its UTC day bounds cover the last
+ * `days` calendar days in any zone (UTC-12 to UTC+14); callers then keep only
+ * the days they need by `dayKeyFromLoggedAt`.
+ */
+export function mealHistoryRequestRange(
+  now: Date,
+  days: number,
+): { startDate: DayKey; endDate: DayKey } {
+  const utcToday = toDayKey(now) ?? "1970-01-01";
+  const end = new Date(`${utcToday}T00:00:00Z`);
+  end.setUTCDate(end.getUTCDate() + 2);
+  return {
+    startDate: dayKeyRange(utcToday, days + 2)[0] ?? utcToday,
+    endDate: toDayKey(end) ?? utcToday,
+  };
 }
 
 /** Inclusive list of day keys ending at `endKey`, oldest first. */
