@@ -4,7 +4,9 @@ import { WEEK_DAYS } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { MealTimeline } from "@/features/nutrition/ui/meal-timeline";
 import { TodayMenuStatus } from "@/features/nutrition/ui/today-menu-status";
+import { weekdayLabel } from "@/shared/calendar/day-key";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
+import { signedDelta } from "@/shared/ui/charts/signed-delta";
 import { TrendLineChart } from "@/shared/ui/charts/trend-line-chart";
 import { progressStage } from "@/shared/ui/charts/use-circular-progress";
 
@@ -71,6 +73,23 @@ export function NutritionView({ data }: NutritionViewProps) {
           points={data.calorieSeries.map((day) => ({
             label: day.key.slice(5),
             value: day.calories,
+            tooltip:
+              day.calories === null
+                ? undefined
+                : {
+                    title: `${weekdayLabel(day.key)} ${day.key.slice(5)}`,
+                    rows: [
+                      { label: "Calories", value: `${day.calories.toLocaleString("en-US")} kcal` },
+                      {
+                        label: "Target",
+                        value: `${data.caloriesTargetPerDay.toLocaleString("en-US")} kcal`,
+                      },
+                      {
+                        label: "vs target",
+                        value: signedDelta(day.calories - data.caloriesTargetPerDay, " kcal"),
+                      },
+                    ],
+                  },
           }))}
           reference={{ label: "Target", value: data.caloriesTargetPerDay }}
           tone="recovery"

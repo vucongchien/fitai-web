@@ -10,6 +10,8 @@ import { KpiSummaryCards } from "./kpi-summary-cards";
 import { LogMetricsModal } from "./log-metrics-modal";
 import { MetricTrendSection } from "./metric-trend-section";
 import { PhotoComparisonSlider } from "./photo-comparison-slider";
+import { TrainingTrendSection } from "./training-trend-section";
+import { TrainingUnavailableCard } from "./training-unavailable-card";
 import { WeeklyGoalRing } from "./weekly-goal-ring";
 
 interface ProgressDashboardViewProps {
@@ -18,6 +20,8 @@ interface ProgressDashboardViewProps {
 
 export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
   const [isLogModalOpen, setIsLogModalOpen] = useState(false);
+  const training = data.training;
+  const thisWeek = training.status === "ready" ? training.weeks.at(-1) : undefined;
 
   return (
     <div className="space-y-5 px-4 sm:px-6 pt-5 pb-10 bg-white">
@@ -42,12 +46,13 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
         </button>
       </header>
 
-      {/* Weekly Goal Ring */}
-      <WeeklyGoalRing
-        completed={data.weeklyGoal.completed}
-        target={data.weeklyGoal.target}
-        percentage={data.weeklyGoal.percentage}
-      />
+      {data.weeklyGoal ? (
+        <WeeklyGoalRing
+          completed={data.weeklyGoal.completed}
+          target={data.weeklyGoal.target}
+          percentage={data.weeklyGoal.percentage}
+        />
+      ) : null}
 
       {/* KPI Summary Cards */}
       <KpiSummaryCards
@@ -56,9 +61,7 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
         currentBodyFatPercent={data.currentBodyFatPercent}
         targetBodyFatPercent={data.targetBodyFatPercent}
         streakDays={data.streakDays}
-        totalWorkouts={data.totalWorkouts}
-        totalVolumeKg={data.totalVolumeKg}
-        adherencePercentage={data.adherencePercentage}
+        training={training}
         entries={data.entries}
         nutrition={data.nutrition}
       />
@@ -72,7 +75,20 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
         activeInjuries={data.activeInjuries}
         gender={data.gender}
         catalogMuscles={data.catalogMuscles}
+        muscleSets={thisWeek?.muscles}
+        setRange={training.status === "ready" ? training.setRange : undefined}
       />
+
+      {training.status === "ready" ? (
+        <TrainingTrendSection
+          weeks={training.weeks}
+          strength={training.strength}
+          setRange={training.setRange}
+          exerciseDetailsUnavailable={training.exerciseDetailsUnavailable}
+        />
+      ) : (
+        <TrainingUnavailableCard />
+      )}
 
       {/* Single-Metric Trend Chart + Plain-Language Summary + Compact History Table */}
       <MetricTrendSection

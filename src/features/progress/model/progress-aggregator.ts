@@ -1,3 +1,5 @@
+import { dayKeyFromLoggedAt, dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
+
 import type {
   BodyMetricEntry,
   HeatmapDay,
@@ -197,27 +199,30 @@ function toIsoDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-function resolveSessionDateKey(session: RawWorkoutSessionForHeatmap): string | null {
+function resolveSessionDateKey(
+  session: RawWorkoutSessionForHeatmap,
+  timeZone: string,
+): string | null {
   const raw = session.date ?? session.completedAt ?? session.startedAt;
   if (!raw) {
     return null;
   }
   if (typeof raw === "string") {
-    const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? null : toIsoDateKey(d);
+    return toZonedDayKey(new Date(raw), timeZone);
   }
   if (typeof raw === "object" && raw.seconds !== undefined) {
     const secs = Number(raw.seconds);
     if (!Number.isFinite(secs) || secs <= 0) {
       return null;
     }
-    return toIsoDateKey(new Date(secs * 1000));
+    return toZonedDayKey(new Date(secs * 1000), timeZone);
   }
   return null;
 }
 
 export function buildConsistencyHeatmap(
   sessions: readonly RawWorkoutSessionForHeatmap[],
+  timeZone: string,
   referenceDate: Date = new Date(),
   weeks = 12,
 ): HeatmapWeek[] {
@@ -228,7 +233,7 @@ export function buildConsistencyHeatmap(
     if (status && status !== "COMPLETED" && status !== "SESSION_STATUS_COMPLETED") {
       continue;
     }
-    const key = resolveSessionDateKey(session);
+    const key = resolveSessionDateKey(session, timeZone);
     if (!key) {
       continue;
     }
@@ -242,13 +247,9 @@ export function buildConsistencyHeatmap(
     });
   }
 
-  // Align grid so the last column ends on the Sunday of referenceDate's week (Mon-Sun rows)
+  // The last column ends on the Sunday of the user's current week (Mon-Sun rows).
   const refUtc = new Date(
-    Date.UTC(
-      referenceDate.getUTCFullYear(),
-      referenceDate.getUTCMonth(),
-      referenceDate.getUTCDate(),
-    ),
+    `${toZonedDayKey(referenceDate, timeZone) ?? toIsoDateKey(referenceDate)}T00:00:00Z`,
   );
   const dayOfWeek = (refUtc.getUTCDay() + 6) % 7; // Mon=0 ... Sun=6
   const endSunday = new Date(refUtc);
@@ -315,27 +316,32 @@ export function buildConsistencyHeatmap(
 }
 
 export interface RawNutritionMealRow {
-  date?: string;
-  loggedAt?: string | { seconds?: number | bigint };
+  loggedAt?: string;
   calories?: number;
-  proteinGrams?: number;
+  protein?: number;
 }
 
+/**
+ * Summarizes the last `days` calendar days in `timeZone`, ending today. Today
+ * is still open, so only finished days are scored against the calorie target.
+ */
 export function aggregateNutritionProgress(
   meals: readonly RawNutritionMealRow[],
   targetDailyCalories: number,
+  todayKey: string,
+  timeZone: string,
+  days: number,
 ): ProgressNutritionSummary {
   const byDate = new Map<string, { calories: number; proteinGrams: number }>();
+  const window = new Set(dayKeyRange(todayKey, days));
 
   for (const meal of meals) {
-    const dateKey =
-      (meal.date && /^\d{4}-\d{2}-\d{2}/.test(meal.date) ? meal.date.slice(0, 10) : null) ??
-      resolveSessionDateKey({ completedAt: meal.loggedAt });
-    if (!dateKey) {
+    const dateKey = dayKeyFromLoggedAt(meal.loggedAt, timeZone);
+    if (!dateKey || !window.has(dateKey)) {
       continue;
     }
     const calories = Number(meal.calories) || 0;
-    const proteinGrams = Number(meal.proteinGrams) || 0;
+    const proteinGrams = Number(meal.protein) || 0;
     if (calories <= 0 && proteinGrams <= 0) {
       continue;
     }
@@ -349,17 +355,13 @@ export function aggregateNutritionProgress(
   const sortedDates = Array.from(byDate.keys()).sort((a, b) => a.localeCompare(b));
   const trend: NutritionTrendEntry[] = sortedDates.map((date) => {
     const totals = byDate.get(date)!;
-    const d = new Date(`${date}T00:00:00Z`);
-    const dateLabel = Number.isNaN(d.getTime())
-      ? date
-      : d.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          timeZone: "UTC",
-        });
     return {
       date,
-      dateLabel,
+      dateLabel: new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+        month: "short",
+        day: "numeric",
+        timeZone: "UTC",
+      }),
       calories: Math.round(totals.calories),
       proteinGrams: Math.round(totals.proteinGrams),
     };
@@ -369,16 +371,20 @@ export function aggregateNutritionProgress(
   const avgDailyCalories =
     loggedDays > 0 ? Math.round(trend.reduce((sum, d) => sum + d.calories, 0) / loggedDays) : 0;
 
-  let adherencePercentage = 0;
-  if (loggedDays > 0 && targetDailyCalories > 0) {
+  const scoredDays = trend.filter((day) => day.date < todayKey);
+  let adherencePercentage: number | null = null;
+  if (scoredDays.length > 0 && targetDailyCalories > 0) {
     const minCal = targetDailyCalories * 0.8;
     const maxCal = targetDailyCalories * 1.15;
-    const onTargetDays = trend.filter((d) => d.calories >= minCal && d.calories <= maxCal).length;
-    adherencePercentage = Math.round((onTargetDays / loggedDays) * 100);
+    const onTargetDays = scoredDays.filter(
+      (d) => d.calories >= minCal && d.calories <= maxCal,
+    ).length;
+    adherencePercentage = Math.round((onTargetDays / scoredDays.length) * 100);
   }
 
   return {
     adherencePercentage,
+    scoredDays: scoredDays.length,
     avgDailyCalories,
     targetDailyCalories: Math.round(targetDailyCalories),
     loggedDays,

@@ -3,6 +3,7 @@
 import { Camera, ChevronDown, ChevronUp, Plus } from "lucide-react";
 import { useState } from "react";
 
+import { signedDelta } from "@/shared/ui/charts/signed-delta";
 import { TrendLineChart, type TrendPoint } from "@/shared/ui/charts/trend-line-chart";
 
 import { summarizeMetricTrend } from "../model/progress-aggregator";
@@ -14,6 +15,17 @@ interface MetricTrendSectionProps {
   targetBodyFatPercent: number;
   nutrition?: ProgressNutritionSummary;
   onOpenLogModal: () => void;
+}
+
+function goalRow(value: number, goal: number, unit: string, isCalories: boolean) {
+  if (isCalories) {
+    return { label: "vs goal", value: signedDelta(value - goal, unit) };
+  }
+  const gap = Math.round(Math.abs(goal - value) * 10) / 10;
+  if (gap === 0) {
+    return { label: "Goal", value: "Reached" };
+  }
+  return { label: value > goal ? "To lose" : "To gain", value: `${gap}${unit}` };
 }
 
 export function MetricTrendSection({
@@ -39,10 +51,12 @@ export function MetricTrendSection({
       : "No meals logged in the last 14 days."
     : summarizeMetricTrend(entries, selectedMetric, targetValue);
 
-  const rawChartPoints: TrendPoint[] = isCalories
+  const unit = isCalories ? " kcal" : selectedMetric === "weightKg" ? " kg" : "%";
+  const rawChartPoints: (TrendPoint & { protein?: number })[] = isCalories
     ? (nutrition?.trend ?? []).map((day) => ({
         label: day.dateLabel,
         value: day.calories > 0 ? day.calories : null,
+        protein: day.proteinGrams,
       }))
     : entries.map((entry) => ({
         label: entry.dateLabel,
@@ -50,14 +64,35 @@ export function MetricTrendSection({
       }));
 
   // Chart stack requires unique x-axis labels; keep the latest value per day label.
-  const chartPoints: TrendPoint[] = Array.from(
+  const uniquePoints = Array.from(
     rawChartPoints
       .reduce((map, point) => {
         map.set(point.label, point);
         return map;
-      }, new Map<string, TrendPoint>())
+      }, new Map<string, (typeof rawChartPoints)[number]>())
       .values(),
   );
+
+  const chartPoints: TrendPoint[] = uniquePoints.map((point, index) => {
+    if (point.value === null) {
+      return { label: point.label, value: null };
+    }
+    const previous = uniquePoints
+      .slice(0, index)
+      .findLast((candidate) => candidate.value !== null)?.value;
+    const rows = [
+      {
+        label: isCalories ? "Calories" : "Value",
+        value: `${point.value.toLocaleString("en-US")}${unit}`,
+      },
+      ...(isCalories && point.protein ? [{ label: "Protein", value: `${point.protein} g` }] : []),
+      ...(previous == null || isCalories
+        ? []
+        : [{ label: "vs last check-in", value: signedDelta(point.value - previous, unit) }]),
+      ...(targetValue > 0 ? [goalRow(point.value, targetValue, unit, isCalories)] : []),
+    ];
+    return { label: point.label, value: point.value, tooltip: { title: point.label, rows } };
+  });
 
   const newestFirst = [...entries].reverse();
   const visibleRows = showAllRows ? newestFirst : newestFirst.slice(0, 5);

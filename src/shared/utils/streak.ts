@@ -1,83 +1,48 @@
-/**
- * Calculates consecutive calendar training streak days based on workout session history.
- */
+import { dayKeyRange, type DayKey, toZonedDayKey } from "@/shared/calendar/day-key";
+
+type SessionTime = { seconds?: bigint | number } | string;
+
+function sessionDayKey(time: SessionTime | undefined, timeZone: string): DayKey | null {
+  if (!time) {
+    return null;
+  }
+  if (typeof time === "string") {
+    return toZonedDayKey(new Date(time), timeZone);
+  }
+  if (time.seconds === undefined) {
+    return null;
+  }
+  return toZonedDayKey(new Date(Number(time.seconds) * 1000), timeZone);
+}
+
+/** Consecutive calendar days in `timeZone` with a session, ending today or yesterday. */
 export function calculateConsecutiveStreakDays(
   sessions: Array<{
-    date?: { seconds?: bigint | number } | string;
-    startedAt?: { seconds?: bigint | number } | string;
-    endedAt?: { seconds?: bigint | number } | string;
+    date?: SessionTime;
+    startedAt?: SessionTime;
+    endedAt?: SessionTime;
   }>,
+  timeZone: string,
+  now: Date = new Date(),
 ): number {
-  if (!sessions || sessions.length === 0) {
-    return 0;
-  }
-
-  const sessionDates = new Set<string>();
-  for (const s of sessions) {
-    let d: Date | null = null;
-    if (s.date) {
-      if (typeof s.date === "object" && "seconds" in s.date) {
-        d = new Date(Number(s.date.seconds) * 1000);
-      } else if (typeof s.date === "string") {
-        d = new Date(s.date);
-      }
-    } else if (s.endedAt) {
-      if (typeof s.endedAt === "object" && "seconds" in s.endedAt) {
-        d = new Date(Number(s.endedAt.seconds) * 1000);
-      } else if (typeof s.endedAt === "string") {
-        d = new Date(s.endedAt);
-      }
-    } else if (s.startedAt) {
-      if (typeof s.startedAt === "object" && "seconds" in s.startedAt) {
-        d = new Date(Number(s.startedAt.seconds) * 1000);
-      } else if (typeof s.startedAt === "string") {
-        d = new Date(s.startedAt);
-      }
-    }
-    if (d && !isNaN(d.getTime())) {
-      // Format as YYYY-MM-DD in local time
-      const year = d.getFullYear();
-      const month = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      sessionDates.add(`${year}-${month}-${day}`);
+  const sessionDays = new Set<DayKey>();
+  for (const session of sessions ?? []) {
+    const key = sessionDayKey(session.date ?? session.endedAt ?? session.startedAt, timeZone);
+    if (key) {
+      sessionDays.add(key);
     }
   }
 
-  if (sessionDates.size === 0) {
+  const todayKey = toZonedDayKey(now, timeZone);
+  if (!todayKey || sessionDays.size === 0) {
     return 0;
   }
-
-  const today = new Date();
-  const getLocalDateStr = (date: Date) => {
-    const y = date.getFullYear();
-    const m = String(date.getMonth() + 1).padStart(2, "0");
-    const d = String(date.getDate()).padStart(2, "0");
-    return `${y}-${m}-${d}`;
-  };
-
-  const todayStr = getLocalDateStr(today);
-  const yesterday = new Date(today);
-  yesterday.setDate(yesterday.getDate() - 1);
-  const yesterdayStr = getLocalDateStr(yesterday);
-
-  // If user hasn't trained today or yesterday, streak is broken (0)
-  if (!sessionDates.has(todayStr) && !sessionDates.has(yesterdayStr)) {
-    return 0;
-  }
-
-  // Count backwards from current active date
+  const [yesterdayKey] = dayKeyRange(todayKey, 2);
+  let cursor = sessionDays.has(todayKey) ? todayKey : yesterdayKey;
   let streak = 0;
-  const cursor = sessionDates.has(todayStr) ? new Date(today) : new Date(yesterday);
-
-  while (true) {
-    const dateStr = getLocalDateStr(cursor);
-    if (sessionDates.has(dateStr)) {
-      streak++;
-      cursor.setDate(cursor.getDate() - 1);
-    } else {
-      break;
-    }
+  while (cursor && sessionDays.has(cursor)) {
+    streak += 1;
+    [cursor] = dayKeyRange(cursor, 2);
   }
-
   return streak;
 }

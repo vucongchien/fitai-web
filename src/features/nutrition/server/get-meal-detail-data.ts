@@ -7,9 +7,15 @@ import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
+import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import {
+  DEFAULT_TIME_ZONE,
+  mealHistoryRequestRange,
+  resolveTimeZone,
+  toZonedDayKey,
+} from "@/shared/calendar/day-key";
 
 const EMPTY_DAILY_MENU: DailyMenuRows = {
   breakfast: [],
@@ -19,38 +25,45 @@ const EMPTY_DAILY_MENU: DailyMenuRows = {
 };
 
 export async function getMealDetailData(slot: MealSlot): Promise<MealDetailPageData> {
-  const { accessToken } = await getAuthenticatedSession();
-  const today = toDayKey(new Date());
-
-  const todayStr = today || new Date().toISOString().split("T")[0];
+  const { accessToken, userId } = await getAuthenticatedSession();
+  const now = new Date();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
       const transport = createServerTransport(accessToken);
       const client = createClient(NutritionService, transport);
 
-      const [menuRes, historyRes] = await Promise.allSettled([
+      const [menuRes, historyRes, profileRes] = await Promise.allSettled([
         client.getTodayMenu({}),
-        client.getNutritionHistory({
-          endDate: todayStr,
-          startDate: dayKeyRange(todayStr, 7)[0] ?? todayStr,
-        }),
+        // Only today is shown; the range is widened so UTC day bounds cover it in any zone.
+        client.getNutritionHistory(mealHistoryRequestRange(now, 1)),
+        createClient(ProfileService, transport).getProfile({ userId: userId || "" }),
       ]);
 
+      const timeZone = resolveTimeZone(
+        profileRes.status === "fulfilled" ? profileRes.value.timezone : undefined,
+      );
+      const today = toZonedDayKey(now, timeZone) ?? now.toISOString().split("T")[0];
       const history =
         historyRes.status === "fulfilled" && historyRes.value?.meals ? historyRes.value.meals : [];
-      const rows = deduplicateMealRows(history);
+      const rows = deduplicateMealRows(history, timeZone);
 
       if (menuRes.status === "fulfilled" && menuRes.value) {
         const menu = (menuRes.value.meals as any) || menuRes.value;
-        return adaptMealDetailPageData(menu, rows, slot, todayStr);
+        return adaptMealDetailPageData(menu, rows, slot, today, timeZone);
       }
 
-      return adaptMealDetailPageData(EMPTY_DAILY_MENU, rows, slot, todayStr);
+      return adaptMealDetailPageData(EMPTY_DAILY_MENU, rows, slot, today, timeZone);
     } catch (error) {
       console.warn("[getMealDetailData] gRPC error:", error);
     }
   }
 
-  return adaptMealDetailPageData(EMPTY_DAILY_MENU, [], slot, todayStr);
+  return adaptMealDetailPageData(
+    EMPTY_DAILY_MENU,
+    [],
+    slot,
+    toZonedDayKey(now, DEFAULT_TIME_ZONE) ?? now.toISOString().split("T")[0],
+    DEFAULT_TIME_ZONE,
+  );
 }

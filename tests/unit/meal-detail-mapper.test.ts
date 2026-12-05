@@ -9,6 +9,8 @@ import {
 
 import { getMockMealRows, MOCK_TODAY } from "../mocks/nutrition-fixtures";
 
+const VN = "Asia/Ho_Chi_Minh";
+
 const menu: DailyMenuRows = {
   breakfast: [
     {
@@ -52,7 +54,7 @@ describe(toPriceTier, () => {
 describe(adaptMealDetailPageData, () => {
   it("picks the requested slot's options and rounds them for display", () => {
     // Nothing is logged, so the option stays in the suggestions.
-    const data = adaptMealDetailPageData(menu, [], "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, [], "breakfast", MOCK_TODAY, VN);
 
     expect(data.choices).toHaveLength(1);
     expect(data.choices[0]?.name).toBe("Lean beef pho");
@@ -61,7 +63,7 @@ describe(adaptMealDetailPageData, () => {
   });
 
   it("carries the recipe steps through in order", () => {
-    const data = adaptMealDetailPageData(menu, [], "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, [], "breakfast", MOCK_TODAY, VN);
 
     expect(data.choices[0]?.recipeSteps).toStrictEqual([
       "Simmer the bones.",
@@ -70,20 +72,20 @@ describe(adaptMealDetailPageData, () => {
   });
 
   it("keeps an empty recipe empty rather than inventing steps", () => {
-    const data = adaptMealDetailPageData(menu, [], "snack", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, [], "snack", MOCK_TODAY, VN);
     expect(data.choices[0]?.recipeSteps).toStrictEqual([]);
   });
 
   it("does not offer a dish that was already eaten", () => {
     // The mock logs "Lean beef pho" for breakfast, which is the slot's only option.
-    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY, VN);
 
     expect(data.loggedMeals.map((meal) => meal.name)).toStrictEqual(["Lean beef pho"]);
     expect(data.choices).toStrictEqual([]);
   });
 
   it("moves the eaten dish's recipe onto the logged row rather than losing it", () => {
-    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY, VN);
 
     expect(data.loggedMeals[0]?.recipeSteps).toStrictEqual([
       "Simmer the bones.",
@@ -96,14 +98,16 @@ describe(adaptMealDetailPageData, () => {
       row.mealType === "BREAKFAST" ? { ...row, mealName: "  lean BEEF pho " } : row,
     );
 
-    expect(adaptMealDetailPageData(menu, rows, "breakfast", MOCK_TODAY).choices).toStrictEqual([]);
+    expect(adaptMealDetailPageData(menu, rows, "breakfast", MOCK_TODAY, VN).choices).toStrictEqual(
+      [],
+    );
   });
 
   it("leaves a logged row with no recipe when the menu carries no match", () => {
     const rows = getMockMealRows().map((row) =>
       row.mealType === "BREAKFAST" ? { ...row, mealName: "Something off-menu" } : row,
     );
-    const data = adaptMealDetailPageData(menu, rows, "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, rows, "breakfast", MOCK_TODAY, VN);
 
     expect(data.loggedMeals[0]?.recipeSteps).toStrictEqual([]);
     // The unmatched option stays available as a suggestion.
@@ -111,14 +115,14 @@ describe(adaptMealDetailPageData, () => {
   });
 
   it("pulls today's logged rows for that slot out of the flat history", () => {
-    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, getMockMealRows(), "breakfast", MOCK_TODAY, VN);
 
     expect(data.loggedMeals.map((meal) => meal.name)).toStrictEqual(["Lean beef pho"]);
     expect(data.loggedCalories).toBe(420);
   });
 
   it("sums a slot holding more than one logged meal", () => {
-    const data = adaptMealDetailPageData(menu, getMockMealRows(), "snack", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, getMockMealRows(), "snack", MOCK_TODAY, VN);
 
     // The mock logs an apple (180) and a yoghurt (210) as snacks today.
     expect(data.loggedMeals).toHaveLength(2);
@@ -126,7 +130,7 @@ describe(adaptMealDetailPageData, () => {
   });
 
   it("reports an empty slot without inventing a reading", () => {
-    const data = adaptMealDetailPageData(menu, getMockMealRows(), "dinner", MOCK_TODAY);
+    const data = adaptMealDetailPageData(menu, getMockMealRows(), "dinner", MOCK_TODAY, VN);
 
     expect(data.loggedMeals).toStrictEqual([]);
     expect(data.loggedCalories).toBe(0);
@@ -135,7 +139,7 @@ describe(adaptMealDetailPageData, () => {
   });
 
   it("labels the slot for the heading", () => {
-    expect(adaptMealDetailPageData(menu, [], "snack", MOCK_TODAY).slotLabel).toBe("Snacks");
+    expect(adaptMealDetailPageData(menu, [], "snack", MOCK_TODAY, VN).slotLabel).toBe("Snacks");
   });
 
   it("correctly parses user backend meals_json array structure into 4 slots", () => {
@@ -202,10 +206,10 @@ describe(adaptMealDetailPageData, () => {
       },
     ];
 
-    const bfData = adaptMealDetailPageData(rawBeJson as any, [], "breakfast", MOCK_TODAY);
-    const luData = adaptMealDetailPageData(rawBeJson as any, [], "lunch", MOCK_TODAY);
-    const dnData = adaptMealDetailPageData(rawBeJson as any, [], "dinner", MOCK_TODAY);
-    const snData = adaptMealDetailPageData(rawBeJson as any, [], "snack", MOCK_TODAY);
+    const bfData = adaptMealDetailPageData(rawBeJson as any, [], "breakfast", MOCK_TODAY, VN);
+    const luData = adaptMealDetailPageData(rawBeJson as any, [], "lunch", MOCK_TODAY, VN);
+    const dnData = adaptMealDetailPageData(rawBeJson as any, [], "dinner", MOCK_TODAY, VN);
+    const snData = adaptMealDetailPageData(rawBeJson as any, [], "snack", MOCK_TODAY, VN);
 
     expect(bfData.choices.map((c) => c.name)).toStrictEqual([
       "Ức gà hấp bông cải xanh kèm cơm trắng",
@@ -287,7 +291,7 @@ describe(adaptMealDetailPageData, () => {
       },
     ];
 
-    const bf = adaptMealDetailPageData(userDbPayload as any, [], "breakfast", MOCK_TODAY);
+    const bf = adaptMealDetailPageData(userDbPayload as any, [], "breakfast", MOCK_TODAY, VN);
     expect(bf.choices).toHaveLength(1);
     expect(bf.choices[0]?.name).toBe("Boiled Eggs with Brown Rice and Steamed Broccoli");
     expect(bf.choices[0]?.optionId).toBe("b2f28d6b-1e4f-4f33-bb4b-812ae9314cc3");
@@ -301,7 +305,7 @@ describe(adaptMealDetailPageData, () => {
     expect(bf.choices[0]?.ingredients[0]?.grams).toBe(150);
     expect(bf.choices[0]?.cookingSteps).toHaveLength(4);
 
-    const lu = adaptMealDetailPageData(userDbPayload as any, [], "lunch", MOCK_TODAY);
+    const lu = adaptMealDetailPageData(userDbPayload as any, [], "lunch", MOCK_TODAY, VN);
     expect(lu.choices).toHaveLength(1);
     expect(lu.choices[0]?.name).toBe("Scrambled Eggs with Boiled Sweet Potato and Broccoli");
     expect(lu.choices[0]?.optionId).toBe("9e459430-d240-47e7-a7e8-f4182abcdd26");

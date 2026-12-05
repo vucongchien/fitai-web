@@ -1,7 +1,16 @@
-import { Activity, Flame, Scale, TrendingDown, TrendingUp, Utensils } from "lucide-react";
+import {
+  Activity,
+  CalendarDays,
+  Flame,
+  Scale,
+  TrendingDown,
+  TrendingUp,
+  Utensils,
+} from "lucide-react";
 import Link from "next/link";
 
-import { formatVolumeKg } from "../model/progress-aggregator";
+import { formatTonnes, type TrainingInsights } from "@/shared/training/training-insights";
+
 import type { BodyMetricEntry, ProgressNutritionSummary } from "../model/types";
 
 interface KpiSummaryCardsProps {
@@ -10,9 +19,7 @@ interface KpiSummaryCardsProps {
   currentBodyFatPercent: number;
   targetBodyFatPercent: number;
   streakDays: number;
-  totalWorkouts: number;
-  totalVolumeKg: number;
-  adherencePercentage: number;
+  training: TrainingInsights;
   entries: readonly BodyMetricEntry[];
   nutrition?: ProgressNutritionSummary;
 }
@@ -33,9 +40,7 @@ export function KpiSummaryCards({
   currentBodyFatPercent,
   targetBodyFatPercent,
   streakDays,
-  totalWorkouts,
-  totalVolumeKg,
-  adherencePercentage,
+  training,
   entries,
   nutrition,
 }: KpiSummaryCardsProps) {
@@ -123,25 +128,13 @@ export function KpiSummaryCards({
           </span>
         </div>
         <p className="mt-1.5 text-[11px] text-neutral-500">
-          {totalWorkouts} {totalWorkouts === 1 ? "workout" : "workouts"} completed
+          {training.status === "ready"
+            ? `${training.lifetimeSessions.toLocaleString("en-US")} ${training.lifetimeSessions === 1 ? "workout" : "workouts"} · ${formatTonnes(training.lifetimeVolumeKg)} lifted`
+            : "Lifetime totals unavailable"}
         </p>
       </div>
 
-      {/* Volume & Adherence Card */}
-      <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500">Total Volume</span>
-          <span className="rounded-full bg-[var(--color-recovery-soft)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-recovery-ink)]">
-            {adherencePercentage}% plan
-          </span>
-        </div>
-        <div className="mt-2 flex items-baseline gap-1.5">
-          <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
-            {totalVolumeKg > 0 ? formatVolumeKg(totalVolumeKg) : "0 kg"}
-          </strong>
-        </div>
-        <p className="mt-1.5 text-[11px] text-neutral-500">Cumulative weight lifted</p>
-      </div>
+      <ThisWeekCard training={training} />
 
       {/* Calorie Adherence Card */}
       <Link
@@ -155,12 +148,14 @@ export function KpiSummaryCards({
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
             <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
-              {nutrition && nutrition.loggedDays > 0 ? `${nutrition.adherencePercentage}%` : "—"}
+              {nutrition?.adherencePercentage != null ? `${nutrition.adherencePercentage}%` : "—"}
             </strong>
-            {nutrition && nutrition.loggedDays > 0 ? (
+            {nutrition?.adherencePercentage != null ? (
               <span className="text-xs font-medium text-neutral-500">
-                on target ({nutrition.loggedDays}d logged)
+                on target ({nutrition.scoredDays}d scored)
               </span>
+            ) : nutrition && nutrition.loggedDays > 0 && nutrition.targetDailyCalories <= 0 ? (
+              <span className="text-xs font-medium text-neutral-500">no calorie target set</span>
             ) : null}
           </div>
           <p className="mt-1 text-[11px] text-neutral-500">
@@ -178,5 +173,55 @@ export function KpiSummaryCards({
         </span>
       </Link>
     </section>
+  );
+}
+
+function WeekDelta({ current, previous }: { current: number; previous: number }) {
+  const delta = current - previous;
+  if (delta === 0) {
+    return <span>same as last week</span>;
+  }
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 font-semibold ${
+        delta > 0 ? "text-[var(--color-recovery-strong)]" : "text-neutral-600"
+      }`}
+    >
+      {delta > 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
+      {delta > 0 ? `+${delta}` : delta} vs last week
+    </span>
+  );
+}
+
+function ThisWeekCard({ training }: { training: TrainingInsights }) {
+  const current = training.status === "ready" ? training.weeks.at(-1) : undefined;
+  const previous = training.status === "ready" ? training.weeks.at(-2) : undefined;
+
+  return (
+    <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-neutral-500">This Week</span>
+        <CalendarDays aria-hidden="true" className="text-[var(--color-action)]" size={16} />
+      </div>
+      <div className="mt-2 flex items-baseline gap-1.5">
+        <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
+          {current ? current.sets : "—"}
+        </strong>
+        {current ? <span className="text-xs font-medium text-neutral-500">sets</span> : null}
+      </div>
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-neutral-500">
+        {current ? (
+          <>
+            <span>
+              {current.sessions} {current.sessions === 1 ? "session" : "sessions"} ·{" "}
+              {current.minutes} min
+            </span>
+            {previous ? <WeekDelta current={current.sets} previous={previous.sets} /> : null}
+          </>
+        ) : (
+          <span>Training summary unavailable</span>
+        )}
+      </div>
+    </div>
   );
 }
