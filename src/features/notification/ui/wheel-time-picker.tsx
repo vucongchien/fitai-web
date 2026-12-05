@@ -131,7 +131,7 @@ export function TimeSelectPill({
 
   const minuteOptions =
     parsedMinute && !MINUTES.includes(parsedMinute)
-      ? [...MINUTES, parsedMinute].toSorted()
+      ? [...MINUTES, parsedMinute].toSorted((a, b) => a.localeCompare(b))
       : MINUTES;
 
   return (

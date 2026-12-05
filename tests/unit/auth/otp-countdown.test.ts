@@ -64,9 +64,12 @@ describe("useOtpCountdown", () => {
 
   it("cleans up timer on unmount without errors", () => {
     const { unmount } = renderHook(() => useOtpCountdown(60));
+    expect(vi.getTimerCount()).toBeGreaterThan(0);
     unmount();
+    expect(vi.getTimerCount()).toBe(0);
     act(() => {
       vi.advanceTimersByTime(5000);
     });
+    expect(vi.getTimerCount()).toBe(0);
   });
 });

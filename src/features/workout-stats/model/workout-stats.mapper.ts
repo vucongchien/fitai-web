@@ -33,7 +33,7 @@ export function weeklyPlanAdherence(plans: readonly SessionPlanRow[], today: Day
     const nextPlanned = plans
       .map((plan) => dayKeyFromCalendarDate(plan.scheduledDate))
       .filter((key): key is DayKey => key !== null && key > end)
-      .sort()[0];
+      .sort((a, b) => a.localeCompare(b))[0];
     if (nextPlanned) {
       ({ start, end } = weekOf(nextPlanned));
       targetPlans = plansBetween(plans, start, end);

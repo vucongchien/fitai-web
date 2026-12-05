@@ -142,8 +142,10 @@ function UsageReport({
 }) {
   const [model, setModel] = useState("");
   const [feature, setFeature] = useState("");
-  const models = [...new Set(rows.map((row) => row.model))].toSorted();
-  const features = [...new Set(rows.map((row) => row.feature))].toSorted();
+  const models = [...new Set(rows.map((row) => row.model))].toSorted((a, b) => a.localeCompare(b));
+  const features = [...new Set(rows.map((row) => row.feature))].toSorted((a, b) =>
+    a.localeCompare(b),
+  );
   const selectedModel = models.includes(model) ? model : "";
   const selectedFeature = features.includes(feature) ? feature : "";
   const visible = rows.filter(

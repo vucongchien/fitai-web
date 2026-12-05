@@ -108,7 +108,7 @@ export function adaptMealDetailPageData(
   const eaten = group?.meals ?? [];
   const rawOptions = optionsForSlot(menu, slot);
 
-  const validChoices = rawOptions.map(toChoice);
+  const validChoices = rawOptions.map((option, index) => toChoice(option, index));
 
   const choices = validChoices.filter(
     (choice) => !eaten.some((meal) => sameDish(meal.name, choice.name)),
