@@ -48,6 +48,7 @@ describe("registerBrandAction", () => {
     expect(result).toEqual({
       ok: false,
       error: "Please sign in before submitting a Brand Partner application.",
+      errorCode: "signInRequired",
     });
     expect(mockRegisterBrand).not.toHaveBeenCalled();
   });

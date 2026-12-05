@@ -11,6 +11,7 @@ import landing from "../../messages/en/landing.json";
 import live from "../../messages/en/live.json";
 import nutrition from "../../messages/en/nutrition.json";
 import onboarding from "../../messages/en/onboarding.json";
+import partner from "../../messages/en/partner.json";
 import profile from "../../messages/en/profile.json";
 import settings from "../../messages/en/settings.json";
 import social from "../../messages/en/social.json";
@@ -26,6 +27,7 @@ export const EN_MESSAGES = {
   live,
   nutrition,
   onboarding,
+  partner,
   profile,
   settings,
   social,

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { renderWithIntl } from "../../support/intl";
+
 const push = vi.fn();
 const refresh = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh }) }));
@@ -37,7 +39,7 @@ describe("A submitted application is hard to miss", () => {
 
   it("confirms with a toast and a focused status card", async () => {
     registerBrand.mockResolvedValue({ ok: true, message: "Application received." });
-    render(<BrandRegisterForm isAuthenticated isBrandAccount={false} userName="Chien" />);
+    renderWithIntl(<BrandRegisterForm isAuthenticated isBrandAccount={false} userName="Chien" />);
 
     fireEvent.change(screen.getByLabelText(/brand name/i), { target: { value: "FitGear" } });
     fireEvent.change(screen.getByLabelText(/brand overview/i), {
