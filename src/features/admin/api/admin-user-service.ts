@@ -20,6 +20,17 @@ export interface FetchUsersParams {
   filters?: Partial<UserAdminFilters>;
 }
 
+export async function fetchAdminMemberCounts() {
+  const accessToken = await requireAdminAccessToken();
+  const client = createClient(AuthService, createServerTransport(accessToken));
+  const params = { role: "user", page: 1, pageSize: 1 };
+  const [all, locked] = await Promise.all([
+    client.listUsers(params),
+    client.listUsers({ ...params, status: "locked" }),
+  ]);
+  return { total: all.total, locked: locked.total };
+}
+
 function toAdminUser(user: UserInfo): AdminUser {
   const rawRole = (user.role || "").toLowerCase();
   const role: AdminUserRole =
@@ -42,7 +53,7 @@ function toAdminUser(user: UserInfo): AdminUser {
   };
 }
 
-export async function fetchAdminMemberById(userId: string): Promise<AdminUser | null> {
+async function requireAdminAccessToken() {
   const { accessToken, role } = await getAuthenticatedSession();
   if (!accessToken) {
     throw new ConnectError("Authentication required", Code.Unauthenticated);
@@ -50,6 +61,11 @@ export async function fetchAdminMemberById(userId: string): Promise<AdminUser | 
   if (!isAdminRole(role)) {
     throw new ConnectError("Administrator access required", Code.PermissionDenied);
   }
+  return accessToken;
+}
+
+export async function fetchAdminMemberById(userId: string): Promise<AdminUser | null> {
+  const accessToken = await requireAdminAccessToken();
   if (typeof userId !== "string" || !userId.trim()) {
     return null;
   }

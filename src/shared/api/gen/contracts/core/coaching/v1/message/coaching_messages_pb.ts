@@ -14,7 +14,94 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/core/coaching/v1/message/coaching_messages.proto.
  */
 export const file_contracts_core_coaching_v1_message_coaching_messages: GenFile = /*@__PURE__*/
-  fileDesc("Cjpjb250cmFjdHMvY29yZS9jb2FjaGluZy92MS9tZXNzYWdlL2NvYWNoaW5nX21lc3NhZ2VzLnByb3RvEiJjb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlIhgKFkluaXRpYXRlUm9hZG1hcFJlcXVlc3QiVwoXSW5pdGlhdGVSb2FkbWFwUmVzcG9uc2USPAoHcm9hZG1hcBgBIAEoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcCJ/ChNMaXN0Um9hZG1hcHNSZXF1ZXN0EkEKBnN0YXR1cxgBIAEoDjIxLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcFN0YXR1cxIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSJuChRMaXN0Um9hZG1hcHNSZXNwb25zZRI9Cghyb2FkbWFwcxgBIAMoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiJwoRR2V0Um9hZG1hcFJlcXVlc3QSEgoKcm9hZG1hcF9pZBgBIAEoCSJSChJHZXRSb2FkbWFwUmVzcG9uc2USPAoHcm9hZG1hcBgBIAEoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcCIZChdHZXRBY3RpdmVSb2FkbWFwUmVxdWVzdCJYChhHZXRBY3RpdmVSb2FkbWFwUmVzcG9uc2USPAoHcm9hZG1hcBgBIAEoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcCIwChVHZXRTZXNzaW9uUGxhblJlcXVlc3QSFwoPc2Vzc2lvbl9wbGFuX2lkGAEgASgJIl8KFkdldFNlc3Npb25QbGFuUmVzcG9uc2USRQoMc2Vzc2lvbl9wbGFuGAEgASgLMi8uY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5TZXNzaW9uUGxhbiI/ChlSZWdlbmVyYXRlU2NoZWR1bGVSZXF1ZXN0EhIKCnJvYWRtYXBfaWQYASABKAkSDgoGcmVhc29uGAIgASgJIloKGlJlZ2VuZXJhdGVTY2hlZHVsZVJlc3BvbnNlEjwKB3JvYWRtYXAYASABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXAi/wEKB1JvYWRtYXASEgoKcm9hZG1hcF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEkEKBnN0YXR1cxgDIAEoDjIxLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcFN0YXR1cxIlCgpzdGFydF9kYXRlGAQgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIjCghlbmRfZGF0ZRgFIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSQAoKd2Vla19wbGFucxgGIAMoCzIsLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuV2Vla1BsYW4i1gIKCFdlZWtQbGFuEhQKDHdlZWtfcGxhbl9pZBgBIAEoCRISCgpyb2FkbWFwX2lkGAIgASgJEg8KB3VzZXJfaWQYAyABKAkSEwoLd2Vla19udW1iZXIYBCABKAUSPwoFcGhhc2UYBSABKA4yMC5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBQaGFzZRISCgp0YXJnZXRfcnBlGAYgASgCEiUKCnN0YXJ0X2RhdGUYByABKAsyES5nb29nbGUudHlwZS5EYXRlEiMKCGVuZF9kYXRlGAggASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIZChFtdXNjbGVfc3BsaXRfdHlwZRgJIAEoCRI+CglkYXlfcGxhbnMYCiADKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLkRheVBsYW4izAEKB0RheVBsYW4SEwoLZGF5X3BsYW5faWQYASABKAkSFAoMd2Vla19wbGFuX2lkGAIgASgJEhIKCnJvYWRtYXBfaWQYAyABKAkSDwoHdXNlcl9pZBgEIAEoCRIpCg5zY2hlZHVsZWRfZGF0ZRgFIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSRgoNc2Vzc2lvbl9wbGFucxgHIAMoCzIvLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvblBsYW4i1wQKC1Nlc3Npb25QbGFuEhcKD3Nlc3Npb25fcGxhbl9pZBgBIAEoCRITCgtkYXlfcGxhbl9pZBgCIAEoCRIUCgx3ZWVrX3BsYW5faWQYAyABKAkSEgoKcm9hZG1hcF9pZBgEIAEoCRIPCgd1c2VyX2lkGAUgASgJEikKDnNjaGVkdWxlZF9kYXRlGAYgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIRCglzbG90X3RpbWUYByABKAkSRQoGc3RhdHVzGAggASgOMjUuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5TZXNzaW9uUGxhblN0YXR1cxIcChR0YXJnZXRfbXVzY2xlX2dyb3VwcxgJIAMoCRJNCgxwcmVzY3JpcHRpb24YCiABKAsyNy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLldvcmtvdXRQcmVzY3JpcHRpb24SEQoJcmVhc29uaW5nGAsgASgJEjAKDGdlbmVyYXRlZF9hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASRQoGc291cmNlGA0gASgOMjUuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5TZXNzaW9uUGxhblNvdXJjZRIiChplc3RpbWF0ZWRfZHVyYXRpb25fbWludXRlcxgOIAEoBRI9CgRraW5kGA8gASgOMi8uY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5TZXNzaW9uS2luZCL7AQoTV29ya291dFByZXNjcmlwdGlvbhJICgh3YXJtX3VwcxgBIAMoCzI2LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUHJlc2NyaWJlZEV4ZXJjaXNlEk4KDm1haW5fZXhlcmNpc2VzGAIgAygLMjYuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5QcmVzY3JpYmVkRXhlcmNpc2USSgoKY29vbF9kb3ducxgDIAMoCzI2LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUHJlc2NyaWJlZEV4ZXJjaXNlIu8BChJQcmVzY3JpYmVkRXhlcmNpc2USEwoLZXhlcmNpc2VfaWQYASABKAkSFQoNZXhlcmNpc2VfbmFtZRgCIAEoCRITCgt0YXJnZXRfc2V0cxgDIAEoBRITCgt0YXJnZXRfcmVwcxgEIAEoBRIVCg10YXJnZXRfd2VpZ2h0GAUgASgCEhgKEGR1cmF0aW9uX3NlY29uZHMYBiABKAUSDQoFbm90ZXMYByABKAkSFAoMcmVzdF9zZXRfc2VjGAggASgFEhkKEXJlc3RfZXhlcmNpc2Vfc2VjGAkgASgFEhIKCnRhcmdldF9ycGUYCiABKAIihAEKHUNyZWF0ZUFkaG9jU2Vzc2lvblBsYW5SZXF1ZXN0EhQKDGV4ZXJjaXNlX2lkcxgBIAMoCRJNCgxwcmVzY3JpcHRpb24YAiABKAsyNy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLldvcmtvdXRQcmVzY3JpcHRpb24iZwoeQ3JlYXRlQWRob2NTZXNzaW9uUGxhblJlc3BvbnNlEkUKDHNlc3Npb25fcGxhbhgBIAEoCzIvLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvblBsYW4ihAEKCUFkSG9jSGludBIRCglmcmVlX3RleHQYASABKAkSFQoNbXVzY2xlX2dyb3VwcxgCIAMoCRIbChNhdmFpbGFibGVfZXF1aXBtZW50GAMgAygJEhgKEGR1cmF0aW9uX21pbnV0ZXMYBCABKAUSFgoOaW50ZW5zaXR5X2hpbnQYBSABKAkiWQoaU3VnZ2VzdEFkSG9jU2Vzc2lvblJlcXVlc3QSOwoEaGludBgBIAEoCzItLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuQWRIb2NIaW50Iq0BChtTdWdnZXN0QWRIb2NTZXNzaW9uUmVzcG9uc2USFQoNbXVzY2xlX2dyb3VwcxgBIAMoCRJNCgxwcmVzY3JpcHRpb24YAiABKAsyNy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLldvcmtvdXRQcmVzY3JpcHRpb24SEQoJcmVhc29uaW5nGAMgASgJEhUKDWVzdGltYXRlZF9ycGUYBCABKAIi6gEKB0NoZWNrSW4SEwoLY2hlY2tfaW5faWQYASABKAkSPQoEa2luZBgCIAEoDjIvLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuQ2hlY2tJbktpbmQSJwoMbWlzc2VkX2RhdGVzGAMgAygLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIYChBzZXNzaW9uc190b19lYXNlGAQgASgFEgwKBHNsb3QYBiABKAkSFAoMbW92ZV9vcHRpb25zGAcgAygFEhIKCmNhbl9yZW1vdmUYCCABKAhKBAgFEAZSCmV4cGlyZXNfYXQiGQoXR2V0QWN0aXZlQ2hlY2tJblJlcXVlc3QiWQoYR2V0QWN0aXZlQ2hlY2tJblJlc3BvbnNlEj0KCGNoZWNrX2luGAEgASgLMisuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5DaGVja0luIpMBChdSZXNwb25kVG9DaGVja0luUmVxdWVzdBITCgtjaGVja19pbl9pZBgBIAEoCRJBCgZjaG9pY2UYAiABKA4yMS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLkNoZWNrSW5DaG9pY2USFAoHbW92ZV90bxgDIAEoBUgAiAEBQgoKCF9tb3ZlX3RvIjIKGFJlc3BvbmRUb0NoZWNrSW5SZXNwb25zZRIWCg5lYXNlZF9zZXNzaW9ucxgBIAEoBSKIAgoRUm9hZG1hcEdlbmVyYXRpb24SFQoNZ2VuZXJhdGlvbl9pZBgBIAEoCRJLCgZzdGF0dXMYAiABKA4yOy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBHZW5lcmF0aW9uU3RhdHVzEg8KB3RyaWdnZXIYAyABKAkSDQoFZXJyb3IYBCABKAkSEgoKY3JlYXRlZF9hdBgFIAEoCRISCgpzdGFydGVkX2F0GAYgASgJEhMKC2ZpbmlzaGVkX2F0GAcgASgJEhIKCnJvYWRtYXBfaWQYCCABKAkSHgoWcGVuZGluZ19wcm9maWxlX2NoYW5nZRgJIAEoCCIfCh1TdGFydFJvYWRtYXBHZW5lcmF0aW9uUmVxdWVzdCJrCh5TdGFydFJvYWRtYXBHZW5lcmF0aW9uUmVzcG9uc2USSQoKZ2VuZXJhdGlvbhgBIAEoCzI1LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcEdlbmVyYXRpb24iHQobR2V0Um9hZG1hcEdlbmVyYXRpb25SZXF1ZXN0ImkKHEdldFJvYWRtYXBHZW5lcmF0aW9uUmVzcG9uc2USSQoKZ2VuZXJhdGlvbhgBIAEoCzI1LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcEdlbmVyYXRpb24iNwoeQ2FuY2VsUm9hZG1hcEdlbmVyYXRpb25SZXF1ZXN0EhUKDWdlbmVyYXRpb25faWQYASABKAkibAofQ2FuY2VsUm9hZG1hcEdlbmVyYXRpb25SZXNwb25zZRJJCgpnZW5lcmF0aW9uGAEgASgLMjUuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Sb2FkbWFwR2VuZXJhdGlvbiqEAQoNUm9hZG1hcFN0YXR1cxIeChpST0FETUFQX1NUQVRVU19VTlNQRUNJRklFRBAAEhkKFVJPQURNQVBfU1RBVFVTX0FDVElWRRABEhwKGFJPQURNQVBfU1RBVFVTX0NPTVBMRVRFRBACEhoKFlJPQURNQVBfU1RBVFVTX1BMQU5ORUQQAyq+AQoRU2Vzc2lvblBsYW5TdGF0dXMSIwofU0VTU0lPTl9QTEFOX1NUQVRVU19VTlNQRUNJRklFRBAAEh8KG1NFU1NJT05fUExBTl9TVEFUVVNfUEVORElORxABEiEKHVNFU1NJT05fUExBTl9TVEFUVVNfQ09NUExFVEVEEAISHwobU0VTU0lPTl9QTEFOX1NUQVRVU19TS0lQUEVEEAMSHwobU0VTU0lPTl9QTEFOX1NUQVRVU19BQk9SVEVEEAQqqQEKEVNlc3Npb25QbGFuU291cmNlEiMKH1NFU1NJT05fUExBTl9TT1VSQ0VfVU5TUEVDSUZJRUQQABInCiNTRVNTSU9OX1BMQU5fU09VUkNFX0NPQUNIX1NDSEVEVUxFRBABEiIKHlNFU1NJT05fUExBTl9TT1VSQ0VfVVNFUl9BREhPQxACEiIKHlNFU1NJT05fUExBTl9TT1VSQ0VfU09MT19NQVRDSBADKmEKC1Nlc3Npb25LaW5kEhwKGFNFU1NJT05fS0lORF9VTlNQRUNJRklFRBAAEhkKFVNFU1NJT05fS0lORF9UUkFJTklORxABEhkKFVNFU1NJT05fS0lORF9SRUNPVkVSWRACKpsBCgxSb2FkbWFwUGhhc2USHQoZUk9BRE1BUF9QSEFTRV9VTlNQRUNJRklFRBAAEh4KGlJPQURNQVBfUEhBU0VfQUNDVU1VTEFUSU9OEAESGgoWUk9BRE1BUF9QSEFTRV9PVkVSTE9BRBACEhYKElJPQURNQVBfUEhBU0VfUEVBSxADEhgKFFJPQURNQVBfUEhBU0VfREVMT0FEEAQqawoLQ2hlY2tJbktpbmQSHQoZQ0hFQ0tfSU5fS0lORF9VTlNQRUNJRklFRBAAEh8KG0NIRUNLX0lOX0tJTkRfTUlTU0VEX1NUUkVBSxABEhwKGENIRUNLX0lOX0tJTkRfU1RVQ0tfU0xPVBACKrABCg1DaGVja0luQ2hvaWNlEh8KG0NIRUNLX0lOX0NIT0lDRV9VTlNQRUNJRklFRBAAEiQKIENIRUNLX0lOX0NIT0lDRV9FQVNFX05FWFRfN19EQVlTEAESGAoUQ0hFQ0tfSU5fQ0hPSUNFX0tFRVAQAhIdChlDSEVDS19JTl9DSE9JQ0VfTU9WRV9TTE9UEAMSHwobQ0hFQ0tfSU5fQ0hPSUNFX1JFTU9WRV9TTE9UEAQqiQIKF1JvYWRtYXBHZW5lcmF0aW9uU3RhdHVzEikKJVJPQURNQVBfR0VORVJBVElPTl9TVEFUVVNfVU5TUEVDSUZJRUQQABIkCiBST0FETUFQX0dFTkVSQVRJT05fU1RBVFVTX1FVRVVFRBABEiUKIVJPQURNQVBfR0VORVJBVElPTl9TVEFUVVNfUlVOTklORxACEicKI1JPQURNQVBfR0VORVJBVElPTl9TVEFUVVNfU1VDQ0VFREVEEAMSJAogUk9BRE1BUF9HRU5FUkFUSU9OX1NUQVRVU19GQUlMRUQQBBInCiNST0FETUFQX0dFTkVSQVRJT05fU1RBVFVTX0NBTkNFTExFRBAFQmtaaWdpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvY29hY2hpbmcvdjEvbWVzc2FnZTtjb2FjaGluZ3YxbWVzc2FnZWIGcHJvdG8z", [file_google_protobuf_timestamp, file_google_type_date]);
+  fileDesc("Cjpjb250cmFjdHMvY29yZS9jb2FjaGluZy92MS9tZXNzYWdlL2NvYWNoaW5nX21lc3NhZ2VzLnByb3RvEiJjb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlIjcKIUFkbWluR2V0Q29hY2hpbmdNb2RlbFVzYWdlUmVxdWVzdBISCgpyYW5nZV9kYXlzGAEgASgFIpoBChVDb2FjaGluZ01vZGVsVXNhZ2VSb3cSCwoDZGF5GAEgASgJEg0KBW1vZGVsGAIgASgJEg8KB2ZlYXR1cmUYAyABKAkSDQoFY2FsbHMYBCABKAMSGAoQY2FsbHNfd2l0aF91c2FnZRgFIAEoAxIUCgxpbnB1dF90b2tlbnMYBiABKAMSFQoNb3V0cHV0X3Rva2VucxgHIAEoAyJtCiJBZG1pbkdldENvYWNoaW5nTW9kZWxVc2FnZVJlc3BvbnNlEkcKBHJvd3MYASADKAsyOS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLkNvYWNoaW5nTW9kZWxVc2FnZVJvdyIYChZJbml0aWF0ZVJvYWRtYXBSZXF1ZXN0IlcKF0luaXRpYXRlUm9hZG1hcFJlc3BvbnNlEjwKB3JvYWRtYXAYASABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXAifwoTTGlzdFJvYWRtYXBzUmVxdWVzdBJBCgZzdGF0dXMYASABKA4yMS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBTdGF0dXMSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkibgoUTGlzdFJvYWRtYXBzUmVzcG9uc2USPQoIcm9hZG1hcHMYASADKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXASFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIicKEUdldFJvYWRtYXBSZXF1ZXN0EhIKCnJvYWRtYXBfaWQYASABKAkiUgoSR2V0Um9hZG1hcFJlc3BvbnNlEjwKB3JvYWRtYXAYASABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXAiGQoXR2V0QWN0aXZlUm9hZG1hcFJlcXVlc3QiWAoYR2V0QWN0aXZlUm9hZG1hcFJlc3BvbnNlEjwKB3JvYWRtYXAYASABKAsyKy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXAiMAoVR2V0U2Vzc2lvblBsYW5SZXF1ZXN0EhcKD3Nlc3Npb25fcGxhbl9pZBgBIAEoCSJfChZHZXRTZXNzaW9uUGxhblJlc3BvbnNlEkUKDHNlc3Npb25fcGxhbhgBIAEoCzIvLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvblBsYW4iPwoZUmVnZW5lcmF0ZVNjaGVkdWxlUmVxdWVzdBISCgpyb2FkbWFwX2lkGAEgASgJEg4KBnJlYXNvbhgCIAEoCSJaChpSZWdlbmVyYXRlU2NoZWR1bGVSZXNwb25zZRI8Cgdyb2FkbWFwGAEgASgLMisuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Sb2FkbWFwIv8BCgdSb2FkbWFwEhIKCnJvYWRtYXBfaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRJBCgZzdGF0dXMYAyABKA4yMS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBTdGF0dXMSJQoKc3RhcnRfZGF0ZRgEIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSIwoIZW5kX2RhdGUYBSABKAsyES5nb29nbGUudHlwZS5EYXRlEkAKCndlZWtfcGxhbnMYBiADKAsyLC5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLldlZWtQbGFuItYCCghXZWVrUGxhbhIUCgx3ZWVrX3BsYW5faWQYASABKAkSEgoKcm9hZG1hcF9pZBgCIAEoCRIPCgd1c2VyX2lkGAMgASgJEhMKC3dlZWtfbnVtYmVyGAQgASgFEj8KBXBoYXNlGAUgASgOMjAuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Sb2FkbWFwUGhhc2USEgoKdGFyZ2V0X3JwZRgGIAEoAhIlCgpzdGFydF9kYXRlGAcgASgLMhEuZ29vZ2xlLnR5cGUuRGF0ZRIjCghlbmRfZGF0ZRgIIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSGQoRbXVzY2xlX3NwbGl0X3R5cGUYCSABKAkSPgoJZGF5X3BsYW5zGAogAygLMisuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5EYXlQbGFuIswBCgdEYXlQbGFuEhMKC2RheV9wbGFuX2lkGAEgASgJEhQKDHdlZWtfcGxhbl9pZBgCIAEoCRISCgpyb2FkbWFwX2lkGAMgASgJEg8KB3VzZXJfaWQYBCABKAkSKQoOc2NoZWR1bGVkX2RhdGUYBSABKAsyES5nb29nbGUudHlwZS5EYXRlEkYKDXNlc3Npb25fcGxhbnMYByADKAsyLy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlNlc3Npb25QbGFuItcECgtTZXNzaW9uUGxhbhIXCg9zZXNzaW9uX3BsYW5faWQYASABKAkSEwoLZGF5X3BsYW5faWQYAiABKAkSFAoMd2Vla19wbGFuX2lkGAMgASgJEhIKCnJvYWRtYXBfaWQYBCABKAkSDwoHdXNlcl9pZBgFIAEoCRIpCg5zY2hlZHVsZWRfZGF0ZRgGIAEoCzIRLmdvb2dsZS50eXBlLkRhdGUSEQoJc2xvdF90aW1lGAcgASgJEkUKBnN0YXR1cxgIIAEoDjI1LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvblBsYW5TdGF0dXMSHAoUdGFyZ2V0X211c2NsZV9ncm91cHMYCSADKAkSTQoMcHJlc2NyaXB0aW9uGAogASgLMjcuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Xb3Jrb3V0UHJlc2NyaXB0aW9uEhEKCXJlYXNvbmluZxgLIAEoCRIwCgxnZW5lcmF0ZWRfYXQYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkUKBnNvdXJjZRgNIAEoDjI1LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvblBsYW5Tb3VyY2USIgoaZXN0aW1hdGVkX2R1cmF0aW9uX21pbnV0ZXMYDiABKAUSPQoEa2luZBgPIAEoDjIvLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuU2Vzc2lvbktpbmQi+wEKE1dvcmtvdXRQcmVzY3JpcHRpb24SSAoId2FybV91cHMYASADKAsyNi5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlByZXNjcmliZWRFeGVyY2lzZRJOCg5tYWluX2V4ZXJjaXNlcxgCIAMoCzI2LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUHJlc2NyaWJlZEV4ZXJjaXNlEkoKCmNvb2xfZG93bnMYAyADKAsyNi5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlByZXNjcmliZWRFeGVyY2lzZSLvAQoSUHJlc2NyaWJlZEV4ZXJjaXNlEhMKC2V4ZXJjaXNlX2lkGAEgASgJEhUKDWV4ZXJjaXNlX25hbWUYAiABKAkSEwoLdGFyZ2V0X3NldHMYAyABKAUSEwoLdGFyZ2V0X3JlcHMYBCABKAUSFQoNdGFyZ2V0X3dlaWdodBgFIAEoAhIYChBkdXJhdGlvbl9zZWNvbmRzGAYgASgFEg0KBW5vdGVzGAcgASgJEhQKDHJlc3Rfc2V0X3NlYxgIIAEoBRIZChFyZXN0X2V4ZXJjaXNlX3NlYxgJIAEoBRISCgp0YXJnZXRfcnBlGAogASgCIoQBCh1DcmVhdGVBZGhvY1Nlc3Npb25QbGFuUmVxdWVzdBIUCgxleGVyY2lzZV9pZHMYASADKAkSTQoMcHJlc2NyaXB0aW9uGAIgASgLMjcuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Xb3Jrb3V0UHJlc2NyaXB0aW9uImcKHkNyZWF0ZUFkaG9jU2Vzc2lvblBsYW5SZXNwb25zZRJFCgxzZXNzaW9uX3BsYW4YASABKAsyLy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlNlc3Npb25QbGFuIoQBCglBZEhvY0hpbnQSEQoJZnJlZV90ZXh0GAEgASgJEhUKDW11c2NsZV9ncm91cHMYAiADKAkSGwoTYXZhaWxhYmxlX2VxdWlwbWVudBgDIAMoCRIYChBkdXJhdGlvbl9taW51dGVzGAQgASgFEhYKDmludGVuc2l0eV9oaW50GAUgASgJIlkKGlN1Z2dlc3RBZEhvY1Nlc3Npb25SZXF1ZXN0EjsKBGhpbnQYASABKAsyLS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLkFkSG9jSGludCKtAQobU3VnZ2VzdEFkSG9jU2Vzc2lvblJlc3BvbnNlEhUKDW11c2NsZV9ncm91cHMYASADKAkSTQoMcHJlc2NyaXB0aW9uGAIgASgLMjcuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Xb3Jrb3V0UHJlc2NyaXB0aW9uEhEKCXJlYXNvbmluZxgDIAEoCRIVCg1lc3RpbWF0ZWRfcnBlGAQgASgCIuoBCgdDaGVja0luEhMKC2NoZWNrX2luX2lkGAEgASgJEj0KBGtpbmQYAiABKA4yLy5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLkNoZWNrSW5LaW5kEicKDG1pc3NlZF9kYXRlcxgDIAMoCzIRLmdvb2dsZS50eXBlLkRhdGUSGAoQc2Vzc2lvbnNfdG9fZWFzZRgEIAEoBRIMCgRzbG90GAYgASgJEhQKDG1vdmVfb3B0aW9ucxgHIAMoBRISCgpjYW5fcmVtb3ZlGAggASgISgQIBRAGUgpleHBpcmVzX2F0IhkKF0dldEFjdGl2ZUNoZWNrSW5SZXF1ZXN0IlkKGEdldEFjdGl2ZUNoZWNrSW5SZXNwb25zZRI9CghjaGVja19pbhgBIAEoCzIrLmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuQ2hlY2tJbiKTAQoXUmVzcG9uZFRvQ2hlY2tJblJlcXVlc3QSEwoLY2hlY2tfaW5faWQYASABKAkSQQoGY2hvaWNlGAIgASgOMjEuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5DaGVja0luQ2hvaWNlEhQKB21vdmVfdG8YAyABKAVIAIgBAUIKCghfbW92ZV90byIyChhSZXNwb25kVG9DaGVja0luUmVzcG9uc2USFgoOZWFzZWRfc2Vzc2lvbnMYASABKAUiiAIKEVJvYWRtYXBHZW5lcmF0aW9uEhUKDWdlbmVyYXRpb25faWQYASABKAkSSwoGc3RhdHVzGAIgASgOMjsuY29udHJhY3RzLmNvcmUuY29hY2hpbmcudjEubWVzc2FnZS5Sb2FkbWFwR2VuZXJhdGlvblN0YXR1cxIPCgd0cmlnZ2VyGAMgASgJEg0KBWVycm9yGAQgASgJEhIKCmNyZWF0ZWRfYXQYBSABKAkSEgoKc3RhcnRlZF9hdBgGIAEoCRITCgtmaW5pc2hlZF9hdBgHIAEoCRISCgpyb2FkbWFwX2lkGAggASgJEh4KFnBlbmRpbmdfcHJvZmlsZV9jaGFuZ2UYCSABKAgiHwodU3RhcnRSb2FkbWFwR2VuZXJhdGlvblJlcXVlc3QiawoeU3RhcnRSb2FkbWFwR2VuZXJhdGlvblJlc3BvbnNlEkkKCmdlbmVyYXRpb24YASABKAsyNS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBHZW5lcmF0aW9uIh0KG0dldFJvYWRtYXBHZW5lcmF0aW9uUmVxdWVzdCJpChxHZXRSb2FkbWFwR2VuZXJhdGlvblJlc3BvbnNlEkkKCmdlbmVyYXRpb24YASABKAsyNS5jb250cmFjdHMuY29yZS5jb2FjaGluZy52MS5tZXNzYWdlLlJvYWRtYXBHZW5lcmF0aW9uIjcKHkNhbmNlbFJvYWRtYXBHZW5lcmF0aW9uUmVxdWVzdBIVCg1nZW5lcmF0aW9uX2lkGAEgASgJImwKH0NhbmNlbFJvYWRtYXBHZW5lcmF0aW9uUmVzcG9uc2USSQoKZ2VuZXJhdGlvbhgBIAEoCzI1LmNvbnRyYWN0cy5jb3JlLmNvYWNoaW5nLnYxLm1lc3NhZ2UuUm9hZG1hcEdlbmVyYXRpb24qhAEKDVJvYWRtYXBTdGF0dXMSHgoaUk9BRE1BUF9TVEFUVVNfVU5TUEVDSUZJRUQQABIZChVST0FETUFQX1NUQVRVU19BQ1RJVkUQARIcChhST0FETUFQX1NUQVRVU19DT01QTEVURUQQAhIaChZST0FETUFQX1NUQVRVU19QTEFOTkVEEAMqvgEKEVNlc3Npb25QbGFuU3RhdHVzEiMKH1NFU1NJT05fUExBTl9TVEFUVVNfVU5TUEVDSUZJRUQQABIfChtTRVNTSU9OX1BMQU5fU1RBVFVTX1BFTkRJTkcQARIhCh1TRVNTSU9OX1BMQU5fU1RBVFVTX0NPTVBMRVRFRBACEh8KG1NFU1NJT05fUExBTl9TVEFUVVNfU0tJUFBFRBADEh8KG1NFU1NJT05fUExBTl9TVEFUVVNfQUJPUlRFRBAEKqkBChFTZXNzaW9uUGxhblNvdXJjZRIjCh9TRVNTSU9OX1BMQU5fU09VUkNFX1VOU1BFQ0lGSUVEEAASJwojU0VTU0lPTl9QTEFOX1NPVVJDRV9DT0FDSF9TQ0hFRFVMRUQQARIiCh5TRVNTSU9OX1BMQU5fU09VUkNFX1VTRVJfQURIT0MQAhIiCh5TRVNTSU9OX1BMQU5fU09VUkNFX1NPTE9fTUFUQ0gQAyphCgtTZXNzaW9uS2luZBIcChhTRVNTSU9OX0tJTkRfVU5TUEVDSUZJRUQQABIZChVTRVNTSU9OX0tJTkRfVFJBSU5JTkcQARIZChVTRVNTSU9OX0tJTkRfUkVDT1ZFUlkQAiqbAQoMUm9hZG1hcFBoYXNlEh0KGVJPQURNQVBfUEhBU0VfVU5TUEVDSUZJRUQQABIeChpST0FETUFQX1BIQVNFX0FDQ1VNVUxBVElPThABEhoKFlJPQURNQVBfUEhBU0VfT1ZFUkxPQUQQAhIWChJST0FETUFQX1BIQVNFX1BFQUsQAxIYChRST0FETUFQX1BIQVNFX0RFTE9BRBAEKmsKC0NoZWNrSW5LaW5kEh0KGUNIRUNLX0lOX0tJTkRfVU5TUEVDSUZJRUQQABIfChtDSEVDS19JTl9LSU5EX01JU1NFRF9TVFJFQUsQARIcChhDSEVDS19JTl9LSU5EX1NUVUNLX1NMT1QQAiqwAQoNQ2hlY2tJbkNob2ljZRIfChtDSEVDS19JTl9DSE9JQ0VfVU5TUEVDSUZJRUQQABIkCiBDSEVDS19JTl9DSE9JQ0VfRUFTRV9ORVhUXzdfREFZUxABEhgKFENIRUNLX0lOX0NIT0lDRV9LRUVQEAISHQoZQ0hFQ0tfSU5fQ0hPSUNFX01PVkVfU0xPVBADEh8KG0NIRUNLX0lOX0NIT0lDRV9SRU1PVkVfU0xPVBAEKokCChdSb2FkbWFwR2VuZXJhdGlvblN0YXR1cxIpCiVST0FETUFQX0dFTkVSQVRJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASJAogUk9BRE1BUF9HRU5FUkFUSU9OX1NUQVRVU19RVUVVRUQQARIlCiFST0FETUFQX0dFTkVSQVRJT05fU1RBVFVTX1JVTk5JTkcQAhInCiNST0FETUFQX0dFTkVSQVRJT05fU1RBVFVTX1NVQ0NFRURFRBADEiQKIFJPQURNQVBfR0VORVJBVElPTl9TVEFUVVNfRkFJTEVEEAQSJwojUk9BRE1BUF9HRU5FUkFUSU9OX1NUQVRVU19DQU5DRUxMRUQQBUJrWmlnaXRodWIuY29tL3ZpZXRodW5nMjEzL2d5bS1jb21wYW5pb24vaW50ZXJuYWwvZ2VuL2dvL2NvbnRyYWN0cy9jb3JlL2NvYWNoaW5nL3YxL21lc3NhZ2U7Y29hY2hpbmd2MW1lc3NhZ2ViBnByb3RvMw", [file_google_protobuf_timestamp, file_google_type_date]);
+
+/**
+ * @generated from message contracts.core.coaching.v1.message.AdminGetCoachingModelUsageRequest
+ */
+export type AdminGetCoachingModelUsageRequest = Message<"contracts.core.coaching.v1.message.AdminGetCoachingModelUsageRequest"> & {
+  /**
+   * 7 or 30 days inclusive of today in Vietnam.
+   *
+   * @generated from field: int32 range_days = 1;
+   */
+  rangeDays: number;
+};
+
+/**
+ * Describes the message contracts.core.coaching.v1.message.AdminGetCoachingModelUsageRequest.
+ * Use `create(AdminGetCoachingModelUsageRequestSchema)` to create a new message.
+ */
+export const AdminGetCoachingModelUsageRequestSchema: GenMessage<AdminGetCoachingModelUsageRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 0);
+
+/**
+ * @generated from message contracts.core.coaching.v1.message.CoachingModelUsageRow
+ */
+export type CoachingModelUsageRow = Message<"contracts.core.coaching.v1.message.CoachingModelUsageRow"> & {
+  /**
+   * Date when the model call started in Asia/Ho_Chi_Minh (YYYY-MM-DD).
+   *
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * @generated from field: string model = 2;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string feature = 3;
+   */
+  feature: string;
+
+  /**
+   * @generated from field: int64 calls = 4;
+   */
+  calls: bigint;
+
+  /**
+   * Calls with provider-reported usage, including measured zero counts.
+   *
+   * @generated from field: int64 calls_with_usage = 5;
+   */
+  callsWithUsage: bigint;
+
+  /**
+   * @generated from field: int64 input_tokens = 6;
+   */
+  inputTokens: bigint;
+
+  /**
+   * @generated from field: int64 output_tokens = 7;
+   */
+  outputTokens: bigint;
+};
+
+/**
+ * Describes the message contracts.core.coaching.v1.message.CoachingModelUsageRow.
+ * Use `create(CoachingModelUsageRowSchema)` to create a new message.
+ */
+export const CoachingModelUsageRowSchema: GenMessage<CoachingModelUsageRow> = /*@__PURE__*/
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 1);
+
+/**
+ * @generated from message contracts.core.coaching.v1.message.AdminGetCoachingModelUsageResponse
+ */
+export type AdminGetCoachingModelUsageResponse = Message<"contracts.core.coaching.v1.message.AdminGetCoachingModelUsageResponse"> & {
+  /**
+   * @generated from field: repeated contracts.core.coaching.v1.message.CoachingModelUsageRow rows = 1;
+   */
+  rows: CoachingModelUsageRow[];
+};
+
+/**
+ * Describes the message contracts.core.coaching.v1.message.AdminGetCoachingModelUsageResponse.
+ * Use `create(AdminGetCoachingModelUsageResponseSchema)` to create a new message.
+ */
+export const AdminGetCoachingModelUsageResponseSchema: GenMessage<AdminGetCoachingModelUsageResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 2);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.InitiateRoadmapRequest
@@ -27,7 +114,7 @@ export type InitiateRoadmapRequest = Message<"contracts.core.coaching.v1.message
  * Use `create(InitiateRoadmapRequestSchema)` to create a new message.
  */
 export const InitiateRoadmapRequestSchema: GenMessage<InitiateRoadmapRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 0);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 3);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.InitiateRoadmapResponse
@@ -44,7 +131,7 @@ export type InitiateRoadmapResponse = Message<"contracts.core.coaching.v1.messag
  * Use `create(InitiateRoadmapResponseSchema)` to create a new message.
  */
 export const InitiateRoadmapResponseSchema: GenMessage<InitiateRoadmapResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 1);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 4);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.ListRoadmapsRequest
@@ -71,7 +158,7 @@ export type ListRoadmapsRequest = Message<"contracts.core.coaching.v1.message.Li
  * Use `create(ListRoadmapsRequestSchema)` to create a new message.
  */
 export const ListRoadmapsRequestSchema: GenMessage<ListRoadmapsRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 2);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 5);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.ListRoadmapsResponse
@@ -93,7 +180,7 @@ export type ListRoadmapsResponse = Message<"contracts.core.coaching.v1.message.L
  * Use `create(ListRoadmapsResponseSchema)` to create a new message.
  */
 export const ListRoadmapsResponseSchema: GenMessage<ListRoadmapsResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 3);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 6);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetRoadmapRequest
@@ -110,7 +197,7 @@ export type GetRoadmapRequest = Message<"contracts.core.coaching.v1.message.GetR
  * Use `create(GetRoadmapRequestSchema)` to create a new message.
  */
 export const GetRoadmapRequestSchema: GenMessage<GetRoadmapRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 4);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 7);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetRoadmapResponse
@@ -127,7 +214,7 @@ export type GetRoadmapResponse = Message<"contracts.core.coaching.v1.message.Get
  * Use `create(GetRoadmapResponseSchema)` to create a new message.
  */
 export const GetRoadmapResponseSchema: GenMessage<GetRoadmapResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 5);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 8);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetActiveRoadmapRequest
@@ -140,7 +227,7 @@ export type GetActiveRoadmapRequest = Message<"contracts.core.coaching.v1.messag
  * Use `create(GetActiveRoadmapRequestSchema)` to create a new message.
  */
 export const GetActiveRoadmapRequestSchema: GenMessage<GetActiveRoadmapRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 6);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 9);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetActiveRoadmapResponse
@@ -157,7 +244,7 @@ export type GetActiveRoadmapResponse = Message<"contracts.core.coaching.v1.messa
  * Use `create(GetActiveRoadmapResponseSchema)` to create a new message.
  */
 export const GetActiveRoadmapResponseSchema: GenMessage<GetActiveRoadmapResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 7);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 10);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetSessionPlanRequest
@@ -174,7 +261,7 @@ export type GetSessionPlanRequest = Message<"contracts.core.coaching.v1.message.
  * Use `create(GetSessionPlanRequestSchema)` to create a new message.
  */
 export const GetSessionPlanRequestSchema: GenMessage<GetSessionPlanRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 8);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 11);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetSessionPlanResponse
@@ -191,7 +278,7 @@ export type GetSessionPlanResponse = Message<"contracts.core.coaching.v1.message
  * Use `create(GetSessionPlanResponseSchema)` to create a new message.
  */
 export const GetSessionPlanResponseSchema: GenMessage<GetSessionPlanResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 9);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 12);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.RegenerateScheduleRequest
@@ -213,7 +300,7 @@ export type RegenerateScheduleRequest = Message<"contracts.core.coaching.v1.mess
  * Use `create(RegenerateScheduleRequestSchema)` to create a new message.
  */
 export const RegenerateScheduleRequestSchema: GenMessage<RegenerateScheduleRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 10);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 13);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.RegenerateScheduleResponse
@@ -230,7 +317,7 @@ export type RegenerateScheduleResponse = Message<"contracts.core.coaching.v1.mes
  * Use `create(RegenerateScheduleResponseSchema)` to create a new message.
  */
 export const RegenerateScheduleResponseSchema: GenMessage<RegenerateScheduleResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 11);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 14);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.Roadmap
@@ -272,7 +359,7 @@ export type Roadmap = Message<"contracts.core.coaching.v1.message.Roadmap"> & {
  * Use `create(RoadmapSchema)` to create a new message.
  */
 export const RoadmapSchema: GenMessage<Roadmap> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 12);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 15);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.WeekPlan
@@ -334,7 +421,7 @@ export type WeekPlan = Message<"contracts.core.coaching.v1.message.WeekPlan"> & 
  * Use `create(WeekPlanSchema)` to create a new message.
  */
 export const WeekPlanSchema: GenMessage<WeekPlan> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 13);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 16);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.DayPlan
@@ -376,7 +463,7 @@ export type DayPlan = Message<"contracts.core.coaching.v1.message.DayPlan"> & {
  * Use `create(DayPlanSchema)` to create a new message.
  */
 export const DayPlanSchema: GenMessage<DayPlan> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 14);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 17);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.SessionPlan
@@ -463,7 +550,7 @@ export type SessionPlan = Message<"contracts.core.coaching.v1.message.SessionPla
  * Use `create(SessionPlanSchema)` to create a new message.
  */
 export const SessionPlanSchema: GenMessage<SessionPlan> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 15);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 18);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.WorkoutPrescription
@@ -490,7 +577,7 @@ export type WorkoutPrescription = Message<"contracts.core.coaching.v1.message.Wo
  * Use `create(WorkoutPrescriptionSchema)` to create a new message.
  */
 export const WorkoutPrescriptionSchema: GenMessage<WorkoutPrescription> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 16);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 19);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.PrescribedExercise
@@ -552,7 +639,7 @@ export type PrescribedExercise = Message<"contracts.core.coaching.v1.message.Pre
  * Use `create(PrescribedExerciseSchema)` to create a new message.
  */
 export const PrescribedExerciseSchema: GenMessage<PrescribedExercise> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 17);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 20);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.CreateAdhocSessionPlanRequest
@@ -581,7 +668,7 @@ export type CreateAdhocSessionPlanRequest = Message<"contracts.core.coaching.v1.
  * Use `create(CreateAdhocSessionPlanRequestSchema)` to create a new message.
  */
 export const CreateAdhocSessionPlanRequestSchema: GenMessage<CreateAdhocSessionPlanRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 18);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 21);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.CreateAdhocSessionPlanResponse
@@ -598,7 +685,7 @@ export type CreateAdhocSessionPlanResponse = Message<"contracts.core.coaching.v1
  * Use `create(CreateAdhocSessionPlanResponseSchema)` to create a new message.
  */
 export const CreateAdhocSessionPlanResponseSchema: GenMessage<CreateAdhocSessionPlanResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 19);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 22);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.AdHocHint
@@ -635,7 +722,7 @@ export type AdHocHint = Message<"contracts.core.coaching.v1.message.AdHocHint"> 
  * Use `create(AdHocHintSchema)` to create a new message.
  */
 export const AdHocHintSchema: GenMessage<AdHocHint> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 20);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 23);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.SuggestAdHocSessionRequest
@@ -652,7 +739,7 @@ export type SuggestAdHocSessionRequest = Message<"contracts.core.coaching.v1.mes
  * Use `create(SuggestAdHocSessionRequestSchema)` to create a new message.
  */
 export const SuggestAdHocSessionRequestSchema: GenMessage<SuggestAdHocSessionRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 21);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 24);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.SuggestAdHocSessionResponse
@@ -684,7 +771,7 @@ export type SuggestAdHocSessionResponse = Message<"contracts.core.coaching.v1.me
  * Use `create(SuggestAdHocSessionResponseSchema)` to create a new message.
  */
 export const SuggestAdHocSessionResponseSchema: GenMessage<SuggestAdHocSessionResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 22);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 25);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.CheckIn
@@ -737,7 +824,7 @@ export type CheckIn = Message<"contracts.core.coaching.v1.message.CheckIn"> & {
  * Use `create(CheckInSchema)` to create a new message.
  */
 export const CheckInSchema: GenMessage<CheckIn> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 23);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 26);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetActiveCheckInRequest
@@ -750,7 +837,7 @@ export type GetActiveCheckInRequest = Message<"contracts.core.coaching.v1.messag
  * Use `create(GetActiveCheckInRequestSchema)` to create a new message.
  */
 export const GetActiveCheckInRequestSchema: GenMessage<GetActiveCheckInRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 24);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 27);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetActiveCheckInResponse
@@ -769,7 +856,7 @@ export type GetActiveCheckInResponse = Message<"contracts.core.coaching.v1.messa
  * Use `create(GetActiveCheckInResponseSchema)` to create a new message.
  */
 export const GetActiveCheckInResponseSchema: GenMessage<GetActiveCheckInResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 25);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 28);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.RespondToCheckInRequest
@@ -798,7 +885,7 @@ export type RespondToCheckInRequest = Message<"contracts.core.coaching.v1.messag
  * Use `create(RespondToCheckInRequestSchema)` to create a new message.
  */
 export const RespondToCheckInRequestSchema: GenMessage<RespondToCheckInRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 26);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 29);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.RespondToCheckInResponse
@@ -815,7 +902,7 @@ export type RespondToCheckInResponse = Message<"contracts.core.coaching.v1.messa
  * Use `create(RespondToCheckInResponseSchema)` to create a new message.
  */
 export const RespondToCheckInResponseSchema: GenMessage<RespondToCheckInResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 27);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 30);
 
 /**
  * RoadmapGeneration is one background request to build the athlete's roadmap.
@@ -888,7 +975,7 @@ export type RoadmapGeneration = Message<"contracts.core.coaching.v1.message.Road
  * Use `create(RoadmapGenerationSchema)` to create a new message.
  */
 export const RoadmapGenerationSchema: GenMessage<RoadmapGeneration> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 28);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 31);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.StartRoadmapGenerationRequest
@@ -901,7 +988,7 @@ export type StartRoadmapGenerationRequest = Message<"contracts.core.coaching.v1.
  * Use `create(StartRoadmapGenerationRequestSchema)` to create a new message.
  */
 export const StartRoadmapGenerationRequestSchema: GenMessage<StartRoadmapGenerationRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 29);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 32);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.StartRoadmapGenerationResponse
@@ -918,7 +1005,7 @@ export type StartRoadmapGenerationResponse = Message<"contracts.core.coaching.v1
  * Use `create(StartRoadmapGenerationResponseSchema)` to create a new message.
  */
 export const StartRoadmapGenerationResponseSchema: GenMessage<StartRoadmapGenerationResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 30);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 33);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetRoadmapGenerationRequest
@@ -931,7 +1018,7 @@ export type GetRoadmapGenerationRequest = Message<"contracts.core.coaching.v1.me
  * Use `create(GetRoadmapGenerationRequestSchema)` to create a new message.
  */
 export const GetRoadmapGenerationRequestSchema: GenMessage<GetRoadmapGenerationRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 31);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 34);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.GetRoadmapGenerationResponse
@@ -950,7 +1037,7 @@ export type GetRoadmapGenerationResponse = Message<"contracts.core.coaching.v1.m
  * Use `create(GetRoadmapGenerationResponseSchema)` to create a new message.
  */
 export const GetRoadmapGenerationResponseSchema: GenMessage<GetRoadmapGenerationResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 32);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 35);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.CancelRoadmapGenerationRequest
@@ -967,7 +1054,7 @@ export type CancelRoadmapGenerationRequest = Message<"contracts.core.coaching.v1
  * Use `create(CancelRoadmapGenerationRequestSchema)` to create a new message.
  */
 export const CancelRoadmapGenerationRequestSchema: GenMessage<CancelRoadmapGenerationRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 33);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 36);
 
 /**
  * @generated from message contracts.core.coaching.v1.message.CancelRoadmapGenerationResponse
@@ -984,7 +1071,7 @@ export type CancelRoadmapGenerationResponse = Message<"contracts.core.coaching.v
  * Use `create(CancelRoadmapGenerationResponseSchema)` to create a new message.
  */
 export const CancelRoadmapGenerationResponseSchema: GenMessage<CancelRoadmapGenerationResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 34);
+  messageDesc(file_contracts_core_coaching_v1_message_coaching_messages, 37);
 
 /**
  * @generated from enum contracts.core.coaching.v1.message.RoadmapStatus
