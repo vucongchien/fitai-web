@@ -7,6 +7,7 @@ import {
   Dumbbell,
   LayoutDashboard,
   LogOut,
+  Megaphone,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -65,6 +66,11 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
       label: "Brand Partners",
       href: "/admin/brands",
       icon: Building2,
+    },
+    {
+      label: "Sponsored Posts",
+      href: "/admin/sponsored-posts",
+      icon: Megaphone,
     },
   ];
 
