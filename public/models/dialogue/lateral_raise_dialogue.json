@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Tay nâng hơi cao quá ngang vai. Hãy dừng lại đúng ngang tầm vai để tập trung vào cơ vai giữa.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_warning_normal.mp3"
               },
               "en": {
                 "text": "Your arms are rising slightly above shoulder height. Stop right at shoulder level.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Dừng ngang vai thôi! Nâng cao quá làm chèn khớp vai đấy!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_warning_strict.mp3"
               },
               "en": {
                 "text": "Stop at shoulder height! Raising too high impinges your shoulders!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn dừng tay ở ngang tầm vai là đẹp nhất và đỡ mỏi khớp vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_warning_gentle.mp3"
               },
               "en": {
                 "text": "Stopping right at shoulder height is the sweet spot for your side delts.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Vung tay quá cao qua đầu gây nguy cơ chèn ép gân vai. Hãy kiểm soát lực và dừng ở ngang vai.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "Swinging arms too high overhead risks shoulder impingement. Control the lift and stop at shoulder level.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Quá cao rồi! Hạ tầm tay xuống ngang vai ngay, đừng vung qua đầu!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too high! Keep your arms at shoulder height—stop swinging overhead!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Tay đang nâng cao quá rồi bạn ơi, mình chỉ cần nâng lên ngang vai thôi nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_ELEVATION_HEIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your arms are going a bit too high—just lift them up to shoulder level and pause.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_ELEVATION_HEIGHT_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay đang nâng hơi lệch nhau. Hãy điều chỉnh để hai cánh tay lên đều cùng độ cao.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_warning_normal.mp3"
               },
               "en": {
                 "text": "Your arms are slightly uneven. Adjust so both arms rise to the same height.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nâng đều hai tay lên! Một bên đang bị thấp hơn rồi!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_warning_strict.mp3"
               },
               "en": {
                 "text": "Keep both arms level! One side is lagging behind!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn chú ý nâng đều cả hai tay cùng một độ cao cho cân đối nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try lifting both arms evenly to the same height for nice balance.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay lệch độ cao nghiêm trọng, gây mất cân bằng khớp vai. Hãy chậm lại và nâng đều hai bên.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_danger_normal.mp3"
               },
               "en": {
                 "text": "Significant arm height asymmetry detected. Slow down and raise both arms evenly.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Lệch tay quá nhiều rồi! Cân bằng hai cánh tay lại ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_danger_strict.mp3"
               },
               "en": {
                 "text": "Major arm imbalance! Level out both sides right now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hai bên đang hơi lệch nhau nhiều, bạn tập chậm lại để hai tay lên đều hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_ARM_SYMMETRY_DIFF_danger_gentle.mp3"
               },
               "en": {
                 "text": "One arm is much higher than the other—slow down a touch and match both sides.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_ARM_SYMMETRY_DIFF_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Thân trên hơi lắc lư khi nâng tay. Hãy siết cơ bụng giữ lưng cố định.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your torso is swaying slightly as you lift. Brace your core and stay still.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Giữ yên thân người! Đừng dùng đà lắc lưng để kéo tay lên!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Keep your torso still! Stop using momentum to swing the arms up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn gồng nhẹ bụng để giữ thân người thật vững khi nâng tay nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Engage your core lightly to keep your upper body steady as you raise your arms.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -221,31 +221,31 @@
             "normal": {
               "vi": {
                 "text": "Đung đưa thân người quá mạnh để lấy đà, dễ gây đau thắt lưng. Hãy đứng cố định và giảm tốc độ.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Excessive torso swaying to generate momentum risks lower back strain. Stand still and slow down.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Lắc người ăn gian quá rõ! Đứng im khóa cứng cơ lõi lại ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much body swing! Lock your core and stop cheating the lift!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Thân người đang lắc hơi nhiều rồi, bạn đứng vững và nâng tay chậm rãi hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_TORSO_SWAY_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your torso is swinging quite a bit—plant your feet and lift with slower control.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_TORSO_SWAY_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -267,31 +267,31 @@
             "normal": {
               "vi": {
                 "text": "Khuỷu tay đang hơi co gập. Hãy duỗi dài cánh tay hơn sang hai bên.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_warning_normal.mp3"
               },
               "en": {
                 "text": "Your elbows are bending a bit too much. Lengthen your arms out to the sides.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Duỗi tay dài ra! Đừng co cùi chỏ ăn gian đòn bẩy!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_warning_strict.mp3"
               },
               "en": {
                 "text": "Extend your arms! Stop bending your elbows to shorten the lever!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn mở nhẹ cùi chỏ duỗi thẳng tay hơn một chút để vai chịu lực tốt hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try straightening your elbows a bit more to keep tension on your shoulders.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_warning_gentle.mp3"
               }
             }
           }
@@ -303,31 +303,31 @@
             "normal": {
               "vi": {
                 "text": "Cánh tay co gập quá nhiều khi nâng. Hãy duỗi thẳng tay sang hai bên theo đúng kỹ thuật Lateral Raise.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your arms are bent far too much. Straighten them out to the sides for proper lateral raises.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Tay gập quá sâu rồi! Duỗi thẳng hai cánh tay ra ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_danger_strict.mp3"
               },
               "en": {
                 "text": "Elbows are way too bent! Straighten both arms out right now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Cùi chỏ đang co hơi nhiều rồi, bạn thả lỏng và duỗi thẳng cánh tay hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_BENT_ARM_CHEAT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your elbows are bending quite deeply—try keeping your arms much straighter as you lift.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_BENT_ARM_CHEAT_danger_gentle.mp3"
               }
             }
           }
@@ -349,31 +349,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires standing upright. Please stand up in frame before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Stand straight up now! Get into a proper standing stance first!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please stand upright and center yourself in the frame so we can begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               }
             }
           }
@@ -395,31 +395,31 @@
             "normal": {
               "vi": {
                 "text": "Cánh tay đang bị co gập quá nhiều. Hãy duỗi thẳng cánh tay sang hai bên khi nâng.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your arms are bent too much. Keep your arms straight out to the sides as you lift.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Duỗi thẳng tay ra! Không được co gập cùi chỏ khi tập Lateral Raise!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Straighten your arms! No bending your elbows on lateral raises!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn duỗi thẳng cánh tay hơn một chút và chỉ giữ cùi chỏ mềm tự nhiên nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Keep your arms extended out to the sides with just a tiny soft bend in the elbows.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_ARMS_MUST_BE_STRAIGHT_danger_gentle.mp3"
               }
             }
           }
@@ -441,31 +441,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay đang khép hoặc bắt chéo trước ngực. Hãy dang rộng hai tay sang hai bên mạn sườn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_HANDS_NOT_CROSSED_danger_normal.mp3"
               },
               "en": {
                 "text": "Your hands are crossing in front of your chest. Raise both arms out wide to your sides.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_HANDS_NOT_CROSSED_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Mở rộng tay sang hai bên ngay! Không được bắt chéo tay trước ngực!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_HANDS_NOT_CROSSED_danger_strict.mp3"
               },
               "en": {
                 "text": "Open your arms out to the sides now! Stop crossing them in front!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_HANDS_NOT_CROSSED_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn mở hai tay dang rộng sang hai bên thay vì đưa ra trước ngực nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/vi/ERR_PREREQ_HANDS_NOT_CROSSED_danger_gentle.mp3"
               },
               "en": {
                 "text": "Bring your arms out to your sides rather than crossing them in front of your body.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lateral_raise/en/ERR_PREREQ_HANDS_NOT_CROSSED_danger_gentle.mp3"
               }
             }
           }

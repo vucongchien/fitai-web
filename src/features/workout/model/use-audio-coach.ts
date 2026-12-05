@@ -2,11 +2,8 @@
 
 import { useCallback, useMemo, useRef, useState } from "react";
 
-import {
-  cancelAllSpeech,
-  playSyntheticCueTone,
-  speakText,
-} from "@/features/workout/domain/audio-cues";
+import { resolveCachedAudioUrl } from "@/features/workout/domain/audio-cache";
+import { cancelAllSpeech, playSyntheticCueTone } from "@/features/workout/domain/audio-cues";
 import type { CoachCue, MusicTrack, Playlist } from "@/features/workout/model/live-session.types";
 
 /** Background music + spoken coaching cues for the session. */
@@ -208,7 +205,6 @@ export function useAudioCoach(playlists: Playlist[]) {
 
     const element = cueRef.current ?? new Audio();
     cueRef.current = element;
-    element.src = new URL(cue.audioUrl, window.location.origin).toString();
     element.volume = 1;
 
     const finish = () => {
@@ -218,19 +214,24 @@ export function useAudioCoach(playlists: Playlist[]) {
       window.setTimeout(() => drainCueQueue(), 200);
     };
 
-    element.onended = finish;
-    element.onerror = () => {
+    const fallbackToTone = () => {
       setAudioUnavailable(true);
       playSyntheticCueTone(cue.severity === 2 ? "warning" : "good");
-      speakText(cue.text);
       finish();
     };
-    void element.play().catch(() => {
-      setAudioUnavailable(true);
-      playSyntheticCueTone(cue.severity === 2 ? "warning" : "good");
-      speakText(cue.text);
-      finish();
-    });
+
+    void resolveCachedAudioUrl(cue.audioUrl).then(
+      (resolvedUrl) => {
+        if (!cuePlaying.current) {
+          return;
+        }
+        element.src = resolvedUrl;
+        element.onended = finish;
+        element.onerror = fallbackToTone;
+        void element.play().catch(fallbackToTone);
+      },
+      () => fallbackToTone(),
+    );
   }, [duckMusic]);
 
   /** Queue a cue with per-code cooldown. */
@@ -290,7 +291,6 @@ export function useAudioCoach(playlists: Playlist[]) {
       previous,
       changeVolume,
       playCue,
-      speakText,
       stopCues,
       stopAll,
     }),

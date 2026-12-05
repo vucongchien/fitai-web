@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối trước bắt đầu nhô hơi quá mũi chân. Hãy bước sải chân dài hơn và hạ hông thẳng xuống.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_warning_normal.mp3"
               },
               "en": {
                 "text": "Your front knee is drifting slightly past your toes. Take a longer step and drop straight down.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Giữ gối không vượt mũi chân! Bước dài hơn và hạ thẳng trọng tâm xuống!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_warning_strict.mp3"
               },
               "en": {
                 "text": "Keep your knee behind your toes! Step longer and drop straight down!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn bước chân dài hơn một chút và hạ người thẳng xuống thay vì đẩy gối về trước nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try taking a slightly longer step and dropping your hips straight down.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối trước chồm quá xa qua mũi chân, tạo áp lực lớn lên khớp gối. Hãy lùi gối và bước rộng hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_danger_normal.mp3"
               },
               "en": {
                 "text": "Your front knee is shooting far past your toes, straining the patellar tendon. Widen your stride.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Gối chồm quá xa rồi! Dừng đẩy gối về trước ngay kẻo chấn thương khớp gối!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_danger_strict.mp3"
               },
               "en": {
                 "text": "Knee is way too far forward! Pull it back and lengthen your stance now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Đầu gối đang hơi chồm về trước quá nhiều, bạn bước sải dài hơn để giảm áp lực lên gối nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_KNEE_OVER_TOE_RATIO_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your front knee is pushing too far forward—lengthen your step to protect your knee.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_KNEE_OVER_TOE_RATIO_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Thân trên bắt đầu đổ hơi nghiêng về trước. Hãy mở ngực và giữ lưng thẳng đứng.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your torso is starting to lean forward. Keep your chest up and spine upright.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Thẳng lưng lên! Mở ngực ra, đừng cúi người về trước!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Chest up! Keep your torso straight and upright!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn mở nhẹ vai và giữ thân trên thẳng đứng khi hạ người nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Keep your chest open and your upper body tall as you lower down.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người đổ gập quá nhiều về đùi trước, gây mất thăng bằng. Hãy dựng thẳng cột sống lên.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "You are leaning too far forward over your front thigh. Lift your chest and straighten your spine.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đổ người quá sâu rồi! Dựng thẳng lưng lên ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much forward lean! Pull your torso upright immediately!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Lưng đang hơi cúi nhiều về trước rồi, bạn nâng ngực lên để giữ thăng bằng tốt hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_TORSO_LEAN_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "You're leaning a bit too far forward—lift your chest up to stay balanced.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_TORSO_LEAN_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires standing upright. Please stand up in frame before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Stand straight up now! Get into a proper standing stance first!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please stand upright and center yourself in the frame so we can begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/lunge/en/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               }
             }
           }

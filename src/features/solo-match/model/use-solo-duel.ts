@@ -14,6 +14,11 @@ import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outc
 import { leaveSoloMatch } from "@/features/solo-match/model/leave-match";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useInviteSeconds } from "@/features/solo-match/model/use-invite-lobby";
+import {
+  preloadExerciseDialogueAudio,
+  resolveCachedAudioUrl,
+  scheduleBackgroundWorkoutAudioPreload,
+} from "@/features/workout/domain/audio-cache";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
@@ -287,12 +292,18 @@ export function useSoloDuel({
           const el = cueAudioRef.current ?? new Audio();
           cueAudioRef.current = el;
           el.pause();
-          el.src = resolvedCueObj.url;
           el.currentTime = 0;
-          void el.play().catch(() => {
-            if (resolvedCue) {
-              speakSoloAudioCue(resolvedCue, false, activeLocale);
+          const targetUrl = resolvedCueObj.url;
+          void resolveCachedAudioUrl(targetUrl).then((cachedSrc) => {
+            if (prevAudioCueRef.current !== cueKey) {
+              return;
             }
+            el.src = cachedSrc;
+            void el.play().catch(() => {
+              if (resolvedCue) {
+                speakSoloAudioCue(resolvedCue, false, activeLocale);
+              }
+            });
           });
         } else if (resolvedCue) {
           speakSoloAudioCue(resolvedCue, false, activeLocale);
@@ -387,6 +398,13 @@ export function useSoloDuel({
     }).then((preloaded) => {
       if (!cancelled && preloaded.dialogue?.voice_feedbacks) {
         voiceFeedbacksRef.current = preloaded.dialogue.voice_feedbacks;
+        const activeStyle = resolveCoachingStyle(coachingStyleRef.current);
+        void preloadExerciseDialogueAudio(
+          preloaded.dialogue.voice_feedbacks,
+          localeRef.current,
+          activeStyle,
+        );
+        scheduleBackgroundWorkoutAudioPreload(localeRef.current, activeStyle);
       }
       return preloaded;
     });

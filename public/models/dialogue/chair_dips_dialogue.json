@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Hông đang mở hơi thẳng. Hãy gập nhẹ hông và giữ trọng tâm sát mép ghế.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your hips are opening too straight. Keep your hips flexed and close to the chair.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Giữ hông gập lại! Đừng đứng thẳng lên khi đang tập dips!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_warning_strict.mp3"
               },
               "en": {
                 "text": "Keep your hips hinged! Don't stand up during dips!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn chú ý gập nhẹ hông và giữ dáng ngồi trước mép ghế cho chuẩn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Keep a nice bend in your hips as you stay positioned in front of the chair.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Bạn đang đứng thẳng người, mất hoàn toàn tư thế Chair Dips. Hãy hạ trọng tâm ngồi xuống mép ghế.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_danger_normal.mp3"
               },
               "en": {
                 "text": "You are standing straight up and out of dip form. Lower your center of gravity back to the chair.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Sai tư thế hoàn toàn! Đứng thẳng như vậy không phải Chair Dips, hạ người xuống ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_danger_strict.mp3"
               },
               "en": {
                 "text": "Completely wrong posture! Standing up is not a chair dip—get down now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đang đứng hơi cao quá rồi, hãy hạ người thấp xuống sát mép ghế nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_STANDING_CHEAT_POSTURE_danger_gentle.mp3"
               },
               "en": {
                 "text": "You've stood up too high—let's lower back down in front of the chair.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_STANDING_CHEAT_POSTURE_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người hạ hơi nông. Hãy hạ hông sâu thêm một chút để kích hoạt cơ tay sau.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_warning_normal.mp3"
               },
               "en": {
                 "text": "Your dip is slightly shallow. Lower your hips a bit further to engage your triceps.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ sâu thêm nữa! Xuống nửa vời như vậy không đủ lực!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_warning_strict.mp3"
               },
               "en": {
                 "text": "Go deeper! Half reps won't build your triceps!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn thử hạ hông xuống sâu hơn một chút nữa để cơ tay sau làm việc tốt hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try lowering your hips just a little deeper to really work those triceps.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người gần như không hạ xuống, chỉ cong tay. Hãy hạ toàn bộ thân người theo phương thẳng đứng.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_danger_normal.mp3"
               },
               "en": {
                 "text": "Your body is barely dropping—you are only bending your arms. Lower your entire body vertically.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng yên một chỗ làm gì! Hạ cả cơ thể xuống ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_danger_strict.mp3"
               },
               "en": {
                 "text": "Stop staying frozen! Drop your entire body down!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Mình cần hạ cả thân người xuống chứ không chỉ gập tay đâu nhé, bạn thử lại chậm rãi nào.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_VERTICAL_BODY_DROP_danger_gentle.mp3"
               },
               "en": {
                 "text": "Remember to lower your whole body down rather than just bending your elbows.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_VERTICAL_BODY_DROP_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Bạn đang hạ hơi sâu. Hãy dừng ở góc khuỷu tay khoảng 90 độ để bảo vệ khớp vai.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_warning_normal.mp3"
               },
               "en": {
                 "text": "You are dipping a bit too deep. Stop around a 90-degree elbow angle to protect your shoulders.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Dừng lại ở 90 độ! Hạ sâu quá sẽ đau khớp vai đấy!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_warning_strict.mp3"
               },
               "en": {
                 "text": "Stop at 90 degrees! Going too deep will wreck your shoulders!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn dừng ở tầm cùi chỏ vuông góc là vừa đẹp và an toàn cho khớp vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_warning_gentle.mp3"
               },
               "en": {
                 "text": "Stopping around a 90-degree bend is ideal and keeps your shoulders safe.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_warning_gentle.mp3"
               }
             }
           }
@@ -221,31 +221,31 @@
             "normal": {
               "vi": {
                 "text": "Hạ người quá sâu, góc khuỷu tay dưới 60 độ gây nguy cơ chèn ép khớp vai. Hãy đẩy người lên ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_danger_normal.mp3"
               },
               "en": {
                 "text": "Dipping too deep below 60 degrees risks shoulder impingement. Push back up immediately.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Quá sâu rồi! Đẩy người lên ngay trước khi chấn thương vai!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too deep! Push up right now before you injure your shoulders!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hơi quá sâu rồi bạn ơi, nâng nhẹ người lên ở góc 90 độ để tránh đau vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_EXCESSIVE_ELBOW_DEPTH_danger_gentle.mp3"
               },
               "en": {
                 "text": "That's a little too deep—ease back up to 90 degrees to keep your shoulders comfortable.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_EXCESSIVE_ELBOW_DEPTH_danger_gentle.mp3"
               }
             }
           }
@@ -267,31 +267,31 @@
             "normal": {
               "vi": {
                 "text": "Hông bắt đầu trôi hơi xa mép ghế. Hãy kéo lưng sát lại gần ghế hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_warning_normal.mp3"
               },
               "en": {
                 "text": "Your hips are starting to drift away from the chair. Keep your back closer to the edge.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Kéo lưng sát mép ghế vào! Đừng để hông trượt ra xa!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_warning_strict.mp3"
               },
               "en": {
                 "text": "Pull your back close to the chair! Don't let your hips drift forward!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn giữ lưng và hông đi sát mép ghế hơn một chút để vai thoải mái nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try keeping your back and hips closer to the chair edge for better shoulder comfort.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_warning_gentle.mp3"
               }
             }
           }
@@ -303,31 +303,31 @@
             "normal": {
               "vi": {
                 "text": "Hông ở quá xa mép ghế, khiến vai bị xoay gập trước nguy hiểm. Hãy đưa hông sát về mép ghế ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_danger_normal.mp3"
               },
               "en": {
                 "text": "Your hips are too far from the bench, putting dangerous stress on the front of your shoulders. Move closer.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hông quá xa ghế rồi! Kéo sát người lại ngay kẻo chấn thương khớp vai!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too far from the bench! Get your hips back close to the edge now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hông đang hơi xa ghế quá rồi, bạn nhích lưng sát lại gần mép ghế để bảo vệ vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_HIP_DISTANCE_FROM_BENCH_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your hips have drifted too far forward—scoot a bit closer to the chair to protect your shoulders.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_HIP_DISTANCE_FROM_BENCH_danger_gentle.mp3"
               }
             }
           }
@@ -349,31 +349,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối đang gập hơi hẹp. Hãy duỗi nhẹ chân ra phía trước để giữ thăng bằng tốt hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_warning_normal.mp3"
               },
               "en": {
                 "text": "Your knees are bent a bit tightly. Extend your feet slightly forward for better balance.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Duỗi chân ra phía trước hơn! Đừng thu gối quá sát người!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_warning_strict.mp3"
               },
               "en": {
                 "text": "Extend your legs further forward! Don't tuck your knees in!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đưa bàn chân nhích nhẹ ra phía trước một chút cho tư thế thoải mái hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_warning_gentle.mp3"
               },
               "en": {
                 "text": "Step your feet slightly further forward for a more stable and comfortable stance.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_warning_gentle.mp3"
               }
             }
           }
@@ -385,31 +385,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối gập quá sát thân người. Hãy duỗi chân ra trước để giữ tư thế Chair Dips chuẩn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_danger_normal.mp3"
               },
               "en": {
                 "text": "Your knees are tucked too close to your body. Extend your legs forward for proper dip posture.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Gối co quá sát rồi! Duỗi chân ra ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_danger_strict.mp3"
               },
               "en": {
                 "text": "Knees are way too tucked! Straighten your legs out now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Chân đang co hơi sát quá rồi, bạn duỗi nhẹ chân ra phía trước nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_LEG_STRAIGHTNESS_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your knees are tucked a bit too tightly—try sliding your feet further out.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_LEG_STRAIGHTNESS_danger_gentle.mp3"
               }
             }
           }
@@ -431,31 +431,31 @@
             "normal": {
               "vi": {
                 "text": "Bạn đang đứng thẳng người. Hãy ngồi xuống mép ghế và hạ trọng tâm vào tư thế Chair Dips.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_NOT_STANDING_danger_normal.mp3"
               },
               "en": {
                 "text": "You are standing upright. Sit down on the chair edge and lower into the dip position.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_NOT_STANDING_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Ngồi xuống mép ghế ngay! Không thể tập Chair Dips ở tư thế đứng thẳng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_NOT_STANDING_danger_strict.mp3"
               },
               "en": {
                 "text": "Get down on the chair edge! You cannot do chair dips standing straight up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_NOT_STANDING_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hãy ngồi sát mép ghế và chống tay vững vàng trước khi bắt đầu hạ người nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_NOT_STANDING_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please take a seat on the edge of the chair and set your hands before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_NOT_STANDING_danger_gentle.mp3"
               }
             }
           }
@@ -477,31 +477,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay đang đưa ra phía trước ngực. Hãy chống hai tay phía sau hoặc sát hông trên mép ghế.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your arms are in front of your chest. Place both hands behind you on the chair edge.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đặt tay ra sau mép ghế ngay! Đưa tay ra trước là sai tư thế hoàn toàn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_strict.mp3"
               },
               "en": {
                 "text": "Put your hands behind you on the chair! Arms in front is completely wrong!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn xoay tay chống ra phía sau mép ghế để đỡ trọng lượng cơ thể nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Place your hands behind you on the chair edge to safely support your weight.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_ARMS_NOT_IN_FRONT_danger_gentle.mp3"
               }
             }
           }
@@ -523,31 +523,31 @@
             "normal": {
               "vi": {
                 "text": "Cơ thể chưa hạ thấp xuống. Hãy hạ hông xuống khỏi mép ghế khi gập khuỷu tay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_BODY_MUST_DESCEND_danger_normal.mp3"
               },
               "en": {
                 "text": "Your body has not descended. Lower your hips down as you bend your elbows.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_BODY_MUST_DESCEND_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ cả người xuống! Không có chuyển động hạ hông thì không tính rep!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_BODY_MUST_DESCEND_danger_strict.mp3"
               },
               "en": {
                 "text": "Lower your body down! No hip drop means no rep!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_BODY_MUST_DESCEND_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hạ nhẹ hông xuống theo nhịp gập cùi chỏ để vào đúng tư thế nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_PREREQ_BODY_MUST_DESCEND_danger_gentle.mp3"
               },
               "en": {
                 "text": "Gently lower your hips as you bend your elbows to enter the active position.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_PREREQ_BODY_MUST_DESCEND_danger_gentle.mp3"
               }
             }
           }
@@ -569,31 +569,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người đang đứng yên, chỉ cong tay. Hãy hạ cả hông xuống khỏi mép ghế.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_INSUFFICIENT_HIP_DROP_danger_normal.mp3"
               },
               "en": {
                 "text": "Your body is staying still while only bending your arms. Lower your hips down off the chair.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_INSUFFICIENT_HIP_DROP_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ hông xuống! Không được đứng yên rồi chỉ gập tay ăn gian!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_INSUFFICIENT_HIP_DROP_danger_strict.mp3"
               },
               "en": {
                 "text": "Drop your hips! Stop standing still and faking reps with your arms!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_INSUFFICIENT_HIP_DROP_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn nhớ hạ cả phần hông xuống theo nhịp gập tay để động tác hiệu quả hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/vi/ERR_INSUFFICIENT_HIP_DROP_danger_gentle.mp3"
               },
               "en": {
                 "text": "Try lowering your hips along with your arms to get the full benefit of the dip.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/chair_dips/en/ERR_INSUFFICIENT_HIP_DROP_danger_gentle.mp3"
               }
             }
           }

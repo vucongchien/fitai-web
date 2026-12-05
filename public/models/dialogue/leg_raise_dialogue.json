@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối hơi co nhẹ khi nâng chân. Hãy duỗi thẳng hai chân để cơ bụng dưới làm việc tối đa.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_warning_normal.mp3"
               },
               "en": {
                 "text": "Your knees are slightly bent. Straighten your legs to maximize lower ab engagement.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Duỗi thẳng hai gối ra! Đừng co chân ăn gian lực!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_warning_strict.mp3"
               },
               "en": {
                 "text": "Lock out your knees! Stop bending your legs to make it easier!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn cố gắng duỗi thẳng hai chân hơn một chút khi nâng lên nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try keeping your legs a little straighter as you lift them up.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Đầu gối co gập quá nhiều, làm mất tác dụng bài tập nâng chân thẳng. Hãy duỗi thẳng chân ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your knees are bending too much, turning this into a knee tuck. Straighten your legs.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Co gối quá sâu rồi! Duỗi thẳng tắp hai chân ra ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much knee bend! Straighten your legs out right now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hai gối đang co hơi nhiều rồi, bạn duỗi thẳng chân ra để vào đúng cơ bụng dưới nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_KNEE_FLEXION_CHEAT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your knees are tucked quite a bit—extend your legs straighter to target your lower abs.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_KNEE_FLEXION_CHEAT_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Chân nâng hơi thấp, chưa đạt góc vuông với sàn. Hãy nâng chân cao thêm một chút.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_warning_normal.mp3"
               },
               "en": {
                 "text": "Your legs are slightly low. Lift them a bit higher toward vertical.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nâng chân cao lên nữa! Kéo thẳng lên gần vuông góc mặt sàn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_warning_strict.mp3"
               },
               "en": {
                 "text": "Lift your legs higher! Bring them all the way up toward 90 degrees!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn nâng chân cao thêm một chút nữa để cơ bụng co thắt trọn vẹn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try lifting your legs just a little higher to get a full ab contraction.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Chân nâng quá nông, chưa đủ biên độ để tính rep. Hãy siết bụng đưa chân lên cao hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your legs are lifted too low for a valid rep. Engage your abs and raise them higher.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nâng chân quá thấp, không tính rep! Siết bụng kéo cao chân lên!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too low—rep doesn't count! Use your abs to lift higher!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Chân đang nâng hơi thấp quá, bạn siết nhẹ cơ bụng và đưa chân lên cao hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_INSUFFICIENT_LEG_HEIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your legs aren't quite high enough yet—engage your core and lift them a bit further.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_INSUFFICIENT_LEG_HEIGHT_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu nằm ngửa lưng trên sàn. Hãy nằm xuống thảm trước khi bắt đầu.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires lying flat on your back on the floor. Lie down before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_PREREQ_LYING_ON_FLOOR_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nằm ngửa xuống sàn ngay! Không thể tập bài này khi đang ngồi hoặc đứng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_strict.mp3"
               },
               "en": {
                 "text": "Lie flat on your back now! You cannot perform this upright!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_PREREQ_LYING_ON_FLOOR_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hãy nằm ngửa thoải mái trên thảm rồi mình cùng bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please lie comfortably on your back on the mat before we begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/leg_raise/en/ERR_PREREQ_LYING_ON_FLOOR_danger_gentle.mp3"
               }
             }
           }

@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Hông bắt đầu hơi võng xuống. Hãy siết cơ bụng và cơ mông để giữ lưng phẳng.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your hips are starting to sag. Squeeze your abs and glutes to keep your back flat.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Siết bụng nâng hông lên! Đừng để võng lưng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Tighten your core and lift those hips! Stop sagging!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn siết nhẹ bụng và nâng hông lên một chút để bảo vệ lưng dưới nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Gently tuck your pelvis and engage your core to keep your lower back protected.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Hông võng xuống quá sâu gây áp lực lớn lên thắt lưng. Hãy nâng hông thẳng hàng ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Severe hip sagging detected, stressing your lower back. Lift your hips into alignment immediately.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Võng lưng nghiêm trọng rồi! Gồng cứng bụng đẩy hông lên ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Major lower back sag! Pull your hips up right now before you hurt your spine!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Lưng đang bị võng hơi sâu rồi, bạn nâng hông lên ngang vai để đỡ mỏi lưng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_SAG_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your hips are sagging quite low—lift them up in line with your shoulders to ease back strain.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_SAG_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Mông đang nhô hơi cao. Hãy hạ nhẹ hông xuống tạo đường thẳng từ vai đến gót chân.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your hips are rising a bit high. Lower them slightly to form a straight line from shoulders to heels.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ mông xuống! Đừng chổng mông lên ăn gian!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Drop your hips down! Stop piking to take load off your core!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hạ nhẹ hông xuống một chút để thân người tạo thành đường thẳng đẹp nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Lower your hips just a bit so your body forms a nice straight line.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Mông chổng lên quá cao hình chữ V, làm mất tác dụng bài tập. Hãy hạ hông xuống thẳng trục.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Your hips are piked way too high in a V-shape. Lower your hips into a flat plank line.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chổng mông quá cao rồi! Hạ phẳng người xuống ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much piking! Flatten your body out right now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Mông đang nhô hơi cao quá rồi, bạn hạ nhẹ hông xuống thẳng hàng vai và chân nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_HIP_PIKE_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your hips are a bit too high—bring them down in line with your shoulders and ankles.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_HIP_PIKE_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Khuỷu tay hơi mở rộng sang hai bên. Hãy khép nhẹ cùi chỏ khoảng 45 độ so với thân người.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your elbows are flaring slightly wide. Tuck them closer to a 45-degree angle from your torso.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Khép cùi chỏ vào 45 độ! Đừng bẹt ngang tay ra!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Tuck your elbows to 45 degrees! Stop flaring them out!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn khép nhẹ hai cùi chỏ xuôi về phía sườn khoảng 45 độ để bảo vệ vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try tucking your elbows gently toward your ribs at about a 45-degree angle.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -221,31 +221,31 @@
             "normal": {
               "vi": {
                 "text": "Khuỷu tay bẹt ngang 90 độ tạo hình chữ T, dễ gây chấn thương khớp vai. Hãy khép cùi chỏ lại ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Elbows flared to 90 degrees in a T-shape risks shoulder injury. Tuck your elbows in immediately.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Cùi chỏ bẹt ngang quá nguy hiểm! Khép sát góc 45 độ ngay lập tức!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Dangerous T-shape flare! Tuck your elbows in right now to save your shoulders!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Cùi chỏ đang mở hơi rộng quá rồi, bạn khép nhẹ vào hình mũi tên cho an toàn khớp vai nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_ELBOW_FLARE_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your elbows are flaring quite wide—angle them slightly back like an arrow to protect your shoulders.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_ELBOW_FLARE_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -267,31 +267,31 @@
             "normal": {
               "vi": {
                 "text": "Tư thế yêu cầu thân người nằm ngang song song mặt sàn. Hãy hạ người vào tư thế chuẩn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_BODY_HORIZONTAL_danger_normal.mp3"
               },
               "en": {
                 "text": "Your body must be horizontal and parallel to the floor. Get down into proper position.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_BODY_HORIZONTAL_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ người nằm ngang song song sàn ngay! Không thể tập khi đang đứng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_BODY_HORIZONTAL_danger_strict.mp3"
               },
               "en": {
                 "text": "Get horizontal on the floor now! You cannot do this standing up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_BODY_HORIZONTAL_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hãy vào tư thế chống người song song mặt sàn trước khi bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_BODY_HORIZONTAL_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please get down into a horizontal position parallel to the floor before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_BODY_HORIZONTAL_danger_gentle.mp3"
               }
             }
           }
@@ -313,31 +313,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay chưa chống xuống mặt sàn đỡ cơ thể. Hãy chống chắc hai bàn tay trên sàn để bắt đầu.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_HANDS_ON_GROUND_danger_normal.mp3"
               },
               "en": {
                 "text": "Your hands must be planted on the floor supporting your body before starting Push-ups.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_HANDS_ON_GROUND_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chống hai tay xuống sàn ngay! Không thể tập chống đẩy khi tay chưa chạm đất!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_HANDS_ON_GROUND_danger_strict.mp3"
               },
               "en": {
                 "text": "Plant both hands on the floor now! Get into a proper push-up setup!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_HANDS_ON_GROUND_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đặt chắc hai bàn tay xuống thảm rộng hơn vai một chút để chuẩn bị nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_PREREQ_HANDS_ON_GROUND_danger_gentle.mp3"
               },
               "en": {
                 "text": "Place both hands firmly on the mat just outside shoulder width to get ready.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_PREREQ_HANDS_ON_GROUND_danger_gentle.mp3"
               }
             }
           }
@@ -359,31 +359,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người chưa hạ xuống và đẩy lên đủ biên độ. Hãy hạ toàn bộ ngực xuống gần sàn hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_INSUFFICIENT_BODY_DROP_danger_normal.mp3"
               },
               "en": {
                 "text": "Your body did not lower enough for a full rep. Lower your chest closer to the floor.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_INSUFFICIENT_BODY_DROP_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Hạ ngực xuống sát sàn! Chống đẩy nửa vời không tính rep!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_INSUFFICIENT_BODY_DROP_danger_strict.mp3"
               },
               "en": {
                 "text": "Drop your chest down! Half push-ups don't count!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_INSUFFICIENT_BODY_DROP_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hạ cả thân người xuống sâu hơn một chút rồi đẩy lên nhịp nhàng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/vi/ERR_INSUFFICIENT_BODY_DROP_danger_gentle.mp3"
               },
               "en": {
                 "text": "Try lowering your whole chest a little closer to the floor before pressing back up.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/push_up/en/ERR_INSUFFICIENT_BODY_DROP_danger_gentle.mp3"
               }
             }
           }

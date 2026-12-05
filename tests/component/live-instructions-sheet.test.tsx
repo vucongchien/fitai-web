@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
@@ -34,16 +34,8 @@ function makeExercise(overrides: Partial<LiveExercise> = {}): LiveExercise {
 }
 
 describe("InstructionsSheet Component", () => {
-  beforeEach(() => {
-    vi.stubGlobal("speechSynthesis", {
-      speak: vi.fn(),
-      cancel: vi.fn(),
-    });
-  });
-
   afterEach(() => {
     cleanup();
-    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 

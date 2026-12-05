@@ -1,16 +1,16 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   cancelAllSpeech,
-  formatVietnameseRepCount,
-  formatVietnameseSecond,
+  getCountAudioUrl,
+  playPrerecordedAudio,
   playSyntheticCueTone,
 } from "@/features/workout/domain/audio-cues";
 import { totalExerciseCount } from "@/features/workout/domain/session-flow";
-import { isTimedExercise } from "@/features/workout/domain/session-guards";
-import type { LiveSessionPlan } from "@/features/workout/model/live-session.types";
+import type { AppLocale, LiveSessionPlan } from "@/features/workout/model/live-session.types";
 import { useAudioCoach } from "@/features/workout/model/use-audio-coach";
 import { useCameraStream } from "@/features/workout/model/use-camera-stream";
 import { useLiveSession } from "@/features/workout/model/use-live-session";
@@ -22,6 +22,7 @@ import { LiveWorkoutModals } from "@/features/workout/ui/live/live-workout-modal
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
+import { DEFAULT_LOCALE, isAppLocale } from "@/shared/i18n/config";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 import { useFullscreenScope } from "@/shared/lib/use-fullscreen-scope";
 import { useWakeLock } from "@/shared/lib/use-wake-lock";
@@ -30,6 +31,8 @@ import { toast } from "@/shared/ui/toast";
 const ADD_SECONDS = 10;
 
 export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
+  const rawLocale = useLocale();
+  const locale: AppLocale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const { toggleFullscreen } = useFullscreenScope();
   const session = useLiveSession(plan);
   const audio = useAudioCoach(plan.playlists);
@@ -87,25 +90,30 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
           gapSec,
         );
       } else {
-        audio.speakText(cue.text, "vi-VN", { cooldownGapSec: gapSec, priority: "error" });
+        playSyntheticCueTone(error.severity === 2 ? "warning" : "good");
       }
     },
     onRep: (rep) => {
       if (rep.counted && session.status === "working") {
         hapticFeedback.repSuccess();
         if (listening && !confirmSetOpen) {
-          const isTimed = isTimedExercise(workoutEffects.exercise, workoutEffects.spec);
-          if (isTimed) {
-            audio.speakText(formatVietnameseSecond(rep.count), undefined, { priority: "normal" });
-          } else {
-            audio.speakText(formatVietnameseRepCount(rep.count), undefined, { priority: "normal" });
-          }
+          playPrerecordedAudio(getCountAudioUrl(rep.count, locale), {
+            priority: "normal",
+          });
         }
       }
     },
   });
 
-  const workoutEffects = useLiveWorkoutEffects({ audio, camera, cameraOn, motion, plan, session });
+  const workoutEffects = useLiveWorkoutEffects({
+    audio,
+    camera,
+    cameraOn,
+    locale,
+    motion,
+    plan,
+    session,
+  });
   const { abortSession, cameraBranch, exercise, finishSet, finishSession, online, startSet, step } =
     workoutEffects;
 
@@ -113,26 +121,13 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
   const onToggleVoice = useCallback(() => {
     setListening((current) => {
       const nextState = !current;
-      if (nextState) {
-        if (exercise) {
-          const textToRead = [
-            `Exercise ${exercise.name}.`,
-            exercise.instructions.length > 0
-              ? `Instructions: ${exercise.instructions.join(" ")}`
-              : "",
-            exercise.breathingCue ? `Breathing cue: ${exercise.breathingCue}` : "",
-            exercise.formCues.length > 0 ? `Form cues: ${exercise.formCues.join(", ")}` : "",
-          ]
-            .filter(Boolean)
-            .join(" ");
-          audio.speakText(textToRead);
-        }
-      } else {
+      if (!nextState) {
+        audio.stopCues();
         cancelAllSpeech();
       }
       return nextState;
     });
-  }, [audio, exercise]);
+  }, [audio]);
 
   const sessionStatus = session.status;
   const cameraActive = (cameraBranch || Boolean(workoutEffects.spec)) && cameraOn;
@@ -250,7 +245,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         cleanupEffects?.();
       };
     },
-    [cameraActive, durationWarning, online, protectionNote, sessionStatus],
+    [cameraActive, durationWarning, locale, online, protectionNote, sessionStatus],
   );
 
   // Clean up media and engine resources safely on unmount without trigger ref loops

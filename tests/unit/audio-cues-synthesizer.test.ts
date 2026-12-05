@@ -2,20 +2,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   detectLanguage,
-  formatVietnameseRepCount,
-  formatVietnameseSecond,
+  getCountAudioUrl,
+  getLifecycleAudioUrl,
+  getSystemCueAudioUrl,
   mapCueToSpokenText,
+  playPrerecordedAudio,
   playSyntheticCueTone,
-  speakText,
 } from "@/features/workout/domain/audio-cues";
 
-describe("audio Cues Web Audio & SpeechSynthesizer Fallback", () => {
+describe("audio Cues Web Audio & Prerecorded MP3 Playback", () => {
   beforeEach(() => {
     vi.resetModules();
   });
 
   it("safely executes tone generation without crashing in mock browser environment", () => {
-    // In vitest jsdom environment without full Web Audio API, it catches gracefully
     expect(() => {
       playSyntheticCueTone("start");
       playSyntheticCueTone("good");
@@ -24,10 +24,20 @@ describe("audio Cues Web Audio & SpeechSynthesizer Fallback", () => {
     }).not.toThrow();
   });
 
-  it("safely executes text to speech without crashing in mock browser environment", () => {
-    expect(() => {
-      speakText("Bắt đầu bài tập squat");
-    }).not.toThrow();
+  it("returns false cleanly when prerecorded audio url is missing", () => {
+    const onEnd = vi.fn();
+    expect(playPrerecordedAudio(null, { onEnd, priority: "normal" })).toBe(false);
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("resolves locale-aware S3 URLs for counts, system cues, and lifecycle cues", () => {
+    expect(getCountAudioUrl(5, "vi")).toMatch(/\/counts\/vi\/5\.mp3$/);
+    expect(getCountAudioUrl(5, "en")).toMatch(/\/counts\/en\/5\.mp3$/);
+    expect(getCountAudioUrl(0, "vi")).toBeNull();
+    expect(getSystemCueAudioUrl("ERR_LOW_KEYPOINT_VISIBILITY", "en")).toMatch(
+      /\/system\/en\/err_low_keypoint_visibility\.mp3$/,
+    );
+    expect(getLifecycleAudioUrl("set_start", "vi")).toMatch(/\/lifecycle\/vi\/set_start\.mp3$/);
   });
 
   describe("detectLanguage runtime heuristics", () => {
@@ -84,14 +94,6 @@ describe("audio Cues Web Audio & SpeechSynthesizer Fallback", () => {
 
     it("formats unknown technical codes into a legible message", () => {
       expect(mapCueToSpokenText("UNKNOWN_TORSO_FLICK")).toBe("Lỗi tư thế: unknown torso flick");
-    });
-  });
-
-  describe("formatVietnameseRepCount", () => {
-    it("formats count into natural Vietnamese numbers", () => {
-      expect(formatVietnameseRepCount(1)).toBe("Một");
-      expect(formatVietnameseRepCount(10)).toBe("Mười");
-      expect(formatVietnameseSecond(5)).toBe("Năm");
     });
   });
 });
