@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Ngồi dậy hơi nông. Hãy siết bụng cuộn người lên cao thêm một chút để hoàn thành trọn rep.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your sit-up is slightly shallow. Curl up a bit higher to complete the full range.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Ngồi dậy cao hơn nữa! Chưa đủ biên độ Sit-up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Come all the way up! That's not high enough for a full sit-up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn cố gắng ngồi dậy cao thêm một chút nữa để cơ bụng co trọn vẹn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try curling up just a little higher to get the full sit-up contraction.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Bạn mới chỉ nhấc nhẹ vai, chưa đạt biên độ Sit-up chuẩn. Hãy siết bụng ngồi hẳn người dậy.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "You are only lifting your shoulders slightly. Engage your abs and sit all the way up.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Quá nông, không tính rep! Siết bụng ngồi hẳn dậy lên!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too shallow—no rep! Engage your abs and sit all the way up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Động tác đang hơi thấp giống crunch, bạn thử siết bụng ngồi lên cao hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_SITUP_PEAK_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "That's more of a mini crunch—try using your core to sit up a bit taller.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_SITUP_PEAK_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Cổ hơi gập về trước. Hãy thả lỏng tay sau gáy và giữ cằm cách ngực một khoảng tự nhiên.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your neck is flexing forward slightly. Relax your hands and keep space between your chin and chest.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Thả lỏng cổ ra! Đừng dùng tay kéo đầu về trước!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Stop pulling your neck! Keep your chin off your chest!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đặt tay chạm nhẹ thái dương và giữ cổ thẳng tự nhiên khi gập bụng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Keep your fingertips light behind your ears and your chin lifted naturally.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Cổ bị gập quá mạnh, cằm ép sát ngực gây áp lực lên đốt sống cổ. Hãy dùng cơ bụng nâng người thay vì kéo cổ.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Severe neck flexion detected—chin pressed to chest. Lift with your abs, not by pulling your head.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Kéo cổ quá nguy hiểm! Bỏ lực tay sau gáy ngay kẻo chấn thương đốt sống cổ!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Stop yanking your neck! You'll injure your cervical spine—use your abs!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Cằm đang hơi ép sát ngực quá rồi, bạn mở nhẹ cổ và để cơ bụng kéo người lên nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_NECK_STRAIN_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your chin is tucked tightly to your chest—relax your neck and let your abs do the lifting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_NECK_STRAIN_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Sit-up phải bắt đầu từ tư thế nằm ngửa hoặc ngồi trên sàn. Hãy nằm xuống thảm.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_PREREQ_SEATED_OR_LYING_danger_normal.mp3"
               },
               "en": {
                 "text": "Sit-ups must start from a lying or seated position on the floor. Lie down on your mat.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_PREREQ_SEATED_OR_LYING_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nằm xuống sàn ngay! Không thể tập gập bụng khi đang đứng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_PREREQ_SEATED_OR_LYING_danger_strict.mp3"
               },
               "en": {
                 "text": "Get down on the floor right now! You can't do sit-ups standing up!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_PREREQ_SEATED_OR_LYING_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hãy nằm ngửa co nhẹ gối trên thảm để bắt đầu bài gập bụng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/vi/ERR_PREREQ_SEATED_OR_LYING_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please lie back on your mat with your knees bent to start your sit-ups.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/sit_up/en/ERR_PREREQ_SEATED_OR_LYING_danger_gentle.mp3"
               }
             }
           }

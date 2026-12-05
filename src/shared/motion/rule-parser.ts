@@ -194,7 +194,8 @@ function isLocaleEntry(val: unknown): val is VoiceStyleLocaleEntry {
   return (
     typeof val === "object" &&
     val !== null &&
-    typeof (val as VoiceStyleLocaleEntry).text === "string"
+    (typeof (val as VoiceStyleLocaleEntry).text === "string" ||
+      typeof (val as VoiceStyleLocaleEntry).url === "string")
   );
 }
 
@@ -206,16 +207,26 @@ export function extractLocalizedStyleEntry(
     return { text: "", url: "" };
   }
   const preferred = styleObj[lang];
-  if (isLocaleEntry(preferred) && preferred.text.trim()) {
-    return { text: preferred.text, url: preferred.url ?? "" };
+  if (isLocaleEntry(preferred)) {
+    const text = typeof preferred.text === "string" ? preferred.text.trim() : "";
+    const url = typeof preferred.url === "string" ? preferred.url.trim() : "";
+    if (text || url) {
+      return { text, url };
+    }
   }
   const fallbackLang: AppLocale = lang === "vi" ? "en" : "vi";
   const secondary = styleObj[fallbackLang];
-  if (isLocaleEntry(secondary) && secondary.text.trim()) {
-    return { text: secondary.text, url: secondary.url ?? "" };
+  if (isLocaleEntry(secondary)) {
+    const text = typeof secondary.text === "string" ? secondary.text.trim() : "";
+    const url = typeof secondary.url === "string" ? secondary.url.trim() : "";
+    if (text || url) {
+      return { text, url };
+    }
   }
-  if (typeof styleObj.text === "string" && styleObj.text.trim()) {
-    return { text: styleObj.text, url: typeof styleObj.url === "string" ? styleObj.url : "" };
+  const directText = typeof styleObj.text === "string" ? styleObj.text.trim() : "";
+  const directUrl = typeof styleObj.url === "string" ? styleObj.url.trim() : "";
+  if (directText || directUrl) {
+    return { text: directText, url: directUrl };
   }
   return { text: "", url: "" };
 }

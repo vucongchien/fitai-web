@@ -3,7 +3,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { mapCueToSpokenText } from "@/features/workout/domain/audio-cues";
+import {
+  preloadExerciseDialogueAudio,
+  scheduleBackgroundWorkoutAudioPreload,
+} from "@/features/workout/domain/audio-cache";
+import {
+  getLifecycleAudioUrl,
+  getSystemCueAudioUrl,
+  mapCueToSpokenText,
+  playPrerecordedAudio,
+} from "@/features/workout/domain/audio-cues";
 import {
   ensureDialogueLoaded,
   preloadMotionAssets,
@@ -146,7 +155,7 @@ export function resolveVoiceFeedbackCue(
 
   return {
     text: mapCueToSpokenText(fallbackMessage || code, locale),
-    url: "",
+    url: getSystemCueAudioUrl(code, locale) ?? getSystemCueAudioUrl(metric, locale) ?? "",
   };
 }
 
@@ -209,9 +218,17 @@ export function useLiveWorkoutEffects({
         spec?.exerciseId,
         exercise?.name,
       );
-      return dialogue?.voice_feedbacks ?? null;
+      const feedbacks = dialogue?.voice_feedbacks ?? null;
+      const activeStyle = resolveCoachingStyle(plan.coachingStyle);
+      if (feedbacks) {
+        // Tier 1: preload only this exercise's MP3s immediately
+        void preloadExerciseDialogueAudio(feedbacks, locale, activeStyle);
+      }
+      // Tier 2: schedule idle background cache for counts, system cues, and other exercises
+      scheduleBackgroundWorkoutAudioPreload(locale, activeStyle);
+      return feedbacks;
     },
-    queryKey: ["dialogue-engine", normalizedDialogueUrl],
+    queryKey: ["dialogue-engine", normalizedDialogueUrl, locale, plan.coachingStyle ?? "auto"],
     staleTime: 5 * 60_000,
   });
   const voiceFeedbacks = fetchedVoiceFeedbacks ?? null;
@@ -260,29 +277,28 @@ export function useLiveWorkoutEffects({
       if (spec) {
         const cue = spec.cues.find((entry) => entry.code === code);
         if (cue) {
-          audio.playCue(cue, cooldownSec);
-          if (cue.text) {
-            audio.speakText(cue.text);
+          if (cue.audioUrl) {
+            audio.playCue(cue, cooldownSec);
           }
           return;
         }
       }
       if (code === "set-start") {
-        const exName = exercise?.name || "exercise";
-        const repsOrTime = exercise?.durationSeconds
-          ? `${exercise.durationSeconds} seconds`
-          : `${exercise?.targetReps ?? 10} reps`;
-        const setNum = step?.setNumber ?? 1;
-        audio.speakText(`Start set ${setNum} of ${exName}, target ${repsOrTime}`);
+        playPrerecordedAudio(getLifecycleAudioUrl("set_start", locale), {
+          priority: "normal",
+        });
       } else if (code === "set-end") {
-        const setNum = step?.setNumber ?? 1;
-        audio.speakText(`Completed set ${setNum}! Take a rest.`);
+        playPrerecordedAudio(getLifecycleAudioUrl("set_end", locale), {
+          priority: "normal",
+        });
       } else if (code.startsWith("rule-") || code.length > 0) {
-        const msg = code.replace("rule-", "").replace(/-/g, " ");
-        audio.speakText(msg);
+        const systemUrl = getSystemCueAudioUrl(code, locale);
+        playPrerecordedAudio(systemUrl, {
+          priority: "error",
+        });
       }
     },
-    [audio, exercise, session.status, spec, step],
+    [audio, locale, session.status, spec],
   );
 
   const getCueForError = useCallback(

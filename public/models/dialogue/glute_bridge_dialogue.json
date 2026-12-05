@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Chân đang đặt hơi xa mông, lực dồn nhiều vào đùi sau. Hãy thu gót chân lại gần mông hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_warning_normal.mp3"
               },
               "en": {
                 "text": "Your feet are a bit too far from your glutes, shifting load to your hamstrings. Bring your heels closer.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Thu chân lại gần mông! Để xa thế là tập đùi sau chứ không phải mông!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_warning_strict.mp3"
               },
               "en": {
                 "text": "Bring your heels in! Too far out works hamstrings instead of glutes!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn nhích nhẹ hai gót chân lại gần mông hơn một chút để cảm nhận cơ mông rõ hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try walking your heels a little closer to your glutes to feel them engage more.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Bàn chân đặt quá xa mông, dễ gây chuột rút đùi sau và giảm tác dụng cơ mông. Hãy thu chân vào ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_danger_normal.mp3"
               },
               "en": {
                 "text": "Your feet are way too far from your glutes, risking hamstring cramps. Pull your heels in closer.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chân quá xa mông rồi! Kéo gót chân sát lại ngay kẻo chuột rút đùi sau!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_danger_strict.mp3"
               },
               "en": {
                 "text": "Feet are way too far out! Pull your heels back in before your hamstrings cramp!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Gót chân đang hơi xa quá rồi, bạn thu bàn chân về gần mông sao cho cẳng chân vuông góc sàn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_FAR_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your feet are a bit too far forward—slide them back so your shins are vertical at the top.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_FAR_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Chân đang đặt hơi sát mông. Hãy nhích bàn chân ra phía trước một chút.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your feet are slightly too close to your glutes. Move your feet a little forward.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đẩy bàn chân ra xa mông thêm một chút! Đừng gập gối quá sát!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_strict.mp3"
               },
               "en": {
                 "text": "Move your feet slightly forward! Don't tuck them too tightly!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn bước nhẹ bàn chân ra phía trước một chút để khớp gối được thoải mái nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try stepping your feet just a touch further forward to keep your knees comfortable.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Bàn chân quá sát mông làm tăng áp lực nén lên khớp gối. Hãy dời chân ra trước để cẳng chân vuông góc sàn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_normal.mp3"
               },
               "en": {
                 "text": "Your feet are too close to your glutes, increasing knee compression. Step them forward until shins are vertical.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chân sát mông quá rồi! Dời chân ra trước ngay để bảo vệ khớp gối!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too close to your glutes! Step your feet out now to protect your knees!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Chân đang hơi sát mông quá, bạn dịch bàn chân ra trước một chút cho đỡ tức gối nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your heels are tucked a bit too close—slide them slightly forward to ease pressure on your knees.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_FOOT_PLACEMENT_TOO_CLOSE_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Lưng dưới bắt đầu hơi ưỡn. Hãy siết cơ bụng và chỉ đẩy hông thẳng hàng vai-hông-gối.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_warning_normal.mp3"
               },
               "en": {
                 "text": "Your lower back is starting to arch. Brace your core and stop when shoulders, hips, and knees align.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Siết bụng lại! Đừng ưỡn lưng dưới để đẩy hông cao hơn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_warning_strict.mp3"
               },
               "en": {
                 "text": "Brace your core! Stop arching your lower back!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn giữ khung sườn hạ nhẹ và siết cơ bụng để lưng dưới luôn phẳng êm nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_warning_gentle.mp3"
               },
               "en": {
                 "text": "Keep your ribs tucked and core engaged so your lower back stays neutral.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_warning_gentle.mp3"
               }
             }
           }
@@ -221,31 +221,31 @@
             "normal": {
               "vi": {
                 "text": "Bạn đang ưỡn cong thắt lưng quá mức, dễ gây đau lưng dưới. Hãy hạ nhẹ hông về đường thẳng chuẩn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_danger_normal.mp3"
               },
               "en": {
                 "text": "Excessive lower back arching detected—risk of lumbar strain. Lower your hips slightly into a straight line.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Ưỡn lưng quá đà rồi! Hạ hông xuống thẳng trục ngay kẻo đau thắt lưng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much back arch! Drop your hips into alignment immediately!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hông đẩy hơi quá cao làm võng lưng rồi, bạn hạ nhẹ một chút và tập trung siết mông nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_LUMBAR_HYPEREXTENSION_danger_gentle.mp3"
               },
               "en": {
                 "text": "You're arching a bit too high—lower slightly and focus on squeezing your glutes instead of your back.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_LUMBAR_HYPEREXTENSION_danger_gentle.mp3"
               }
             }
           }
@@ -267,31 +267,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu nằm ngửa lưng trên sàn. Hãy nằm xuống thảm trước khi bắt đầu.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires lying flat on your back on the floor. Lie down before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_LYING_ON_FLOOR_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nằm ngửa xuống sàn ngay! Không thể tập bài này khi đang ngồi hoặc đứng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_strict.mp3"
               },
               "en": {
                 "text": "Lie flat on your back now! You cannot perform this upright!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_LYING_ON_FLOOR_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hãy nằm ngửa thoải mái trên thảm rồi mình cùng bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_LYING_ON_FLOOR_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please lie comfortably on your back on the mat before we begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_LYING_ON_FLOOR_danger_gentle.mp3"
               }
             }
           }
@@ -313,31 +313,31 @@
             "normal": {
               "vi": {
                 "text": "Glute Bridge yêu cầu nằm ngửa và co gập hai đầu gối khoảng 90 độ. Không duỗi thẳng chân.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_BENT_KNEES_SUPINE_danger_normal.mp3"
               },
               "en": {
                 "text": "Glute Bridge requires lying on your back with both knees bent around 90 degrees.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_BENT_KNEES_SUPINE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Co hai đầu gối lại ngay! Duỗi thẳng chân là sai hoàn toàn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_BENT_KNEES_SUPINE_danger_strict.mp3"
               },
               "en": {
                 "text": "Bend your knees right now! Straight legs are completely invalid!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_BENT_KNEES_SUPINE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn co nhẹ hai đầu gối và đặt bàn chân vững trên sàn trước khi nâng hông nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_BENT_KNEES_SUPINE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Bend both knees and plant your feet flat on the floor before lifting your hips.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_BENT_KNEES_SUPINE_danger_gentle.mp3"
               }
             }
           }
@@ -359,31 +359,31 @@
             "normal": {
               "vi": {
                 "text": "Bàn chân cần chống phẳng trên sàn và hai đầu gối hướng lên trần nhà.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_normal.mp3"
               },
               "en": {
                 "text": "Plant your feet flat on the floor with your knees pointing toward the ceiling.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chống chân dựng gối lên trần nhà ngay! Kiểm tra lại tư thế nằm ngửa!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_strict.mp3"
               },
               "en": {
                 "text": "Point your knees up to the ceiling now! Fix your supine setup!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn chống hai bàn chân xuống thảm và dựng gối hướng lên trên nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_gentle.mp3"
               },
               "en": {
                 "text": "Place your feet flat on the mat and point your knees up toward the ceiling.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_PREREQ_KNEES_POINTING_UPWARD_danger_gentle.mp3"
               }
             }
           }
@@ -405,31 +405,31 @@
             "normal": {
               "vi": {
                 "text": "Hông chưa nâng đủ cao khỏi mặt sàn. Hãy siết cơ mông và đẩy hông lên cao hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_INSUFFICIENT_HIP_LIFT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your hips haven't lifted high enough off the floor. Squeeze your glutes and drive your hips up.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_INSUFFICIENT_HIP_LIFT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đẩy hông lên cao! Siết chặt mông nhấc hẳn hông khỏi sàn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_INSUFFICIENT_HIP_LIFT_danger_strict.mp3"
               },
               "en": {
                 "text": "Drive those hips up! Squeeze your glutes and lift off the floor!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_INSUFFICIENT_HIP_LIFT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn siết nhẹ cơ mông và đẩy hông lên cao hơn một chút nữa nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/vi/ERR_INSUFFICIENT_HIP_LIFT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Give your glutes a good squeeze and lift your hips a bit higher off the floor.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/glute_bridge/en/ERR_INSUFFICIENT_HIP_LIFT_danger_gentle.mp3"
               }
             }
           }

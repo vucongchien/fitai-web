@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay vung hơi thấp, mới ngang vai. Hãy vung tay cao hơn qua đầu.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_warning_normal.mp3"
               },
               "en": {
                 "text": "Your arms are only reaching shoulder height. Swing them higher overhead.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Vung tay cao qua đầu lên! Đừng dừng ngang vai!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_warning_strict.mp3"
               },
               "en": {
                 "text": "Raise your arms all the way overhead! Don't stop at shoulder height!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn vung hai tay cao qua đỉnh đầu hơn một chút để mở rộng biên độ nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try reaching your arms a little higher overhead for a full range of motion.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Hai tay vung quá thấp, chưa đạt biên độ chuẩn và không được tính rep. Hãy giơ cao hai tay qua đầu.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_danger_normal.mp3"
               },
               "en": {
                 "text": "Your arms are way too low for a valid rep. Raise both arms fully overhead.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Vung tay nửa vời không tính rep! Giơ thẳng tay qua đầu lên!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_danger_strict.mp3"
               },
               "en": {
                 "text": "Half-hearted arm swings don't count! Reach all the way overhead!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hai tay đang vung hơi thấp rồi, bạn giơ cao tay qua đầu theo nhịp nhảy nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_ARM_OVERHEAD_REACH_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your arms are staying a bit low—try lifting them high above your head as you jump.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_ARM_OVERHEAD_REACH_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Hai chân mở hơi hẹp, chỉ vừa bằng vai. Hãy bật nhảy dang chân rộng hơn vai một chút.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_warning_normal.mp3"
               },
               "en": {
                 "text": "Your stance is slightly narrow. Jump your feet out wider than shoulder width.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Dang chân rộng ra hơn vai! Mở hẹp quá!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_warning_strict.mp3"
               },
               "en": {
                 "text": "Jump your feet wider than your shoulders! Too narrow!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn bật nhảy mở hai chân rộng hơn vai một chút cho vững chãi nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try jumping your feet out just a bit wider than shoulder width.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Hai chân gần như không dang ra khi nhảy. Hãy bật nhảy mở rộng cả hai chân sang hai bên.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_danger_normal.mp3"
               },
               "en": {
                 "text": "Your feet are barely spreading during the jump. Jump both legs out wide to the sides.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nhảy mà không dang chân! Mở rộng hai chân ra ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_danger_strict.mp3"
               },
               "en": {
                 "text": "You're barely moving your legs! Spread your feet wide on every jump!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn nhớ bật mở hai chân rộng sang hai bên đều nhịp với hai tay nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_LEG_SPREAD_RATIO_danger_gentle.mp3"
               },
               "en": {
                 "text": "Remember to hop your feet out wide to the sides in sync with your arms.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_LEG_SPREAD_RATIO_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires standing upright. Please stand up in frame before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Stand straight up now! Get into a proper standing stance first!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please stand upright and center yourself in the frame so we can begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/jumping_jacks/en/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               }
             }
           }

@@ -1,16 +1,7 @@
 "use client";
-import {
-  AlertCircle,
-  Camera,
-  CheckCircle2,
-  Dumbbell,
-  Play,
-  Volume2,
-  VolumeX,
-  X,
-} from "lucide-react";
+import { AlertCircle, Camera, CheckCircle2, Dumbbell, Play, X } from "lucide-react";
 import Image from "next/image";
-import { useCallback, useState } from "react";
+import { useState } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 
@@ -27,71 +18,11 @@ export function InstructionsSheet({
   onClose: () => void;
   onWatchVideo?: () => void;
 }) {
-  const [isSpeaking, setIsSpeaking] = useState(false);
-
-  const stopSpeech = useCallback(() => {
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setIsSpeaking(false);
-  }, []);
-
-  const startSpeech = useCallback(() => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-      return;
-    }
-
-    const steps = instructionSteps(exercise.instructions);
-    const formattedSteps =
-      steps.length > 0 ? steps.map((s, idx) => `Step ${idx + 1}: ${s}`).join(". ") : "";
-
-    const textToRead = [
-      `Exercise ${exercise.name}.`,
-      formattedSteps ? `Instructions: ${formattedSteps}` : "",
-      exercise.breathingCue ? `Breathing: ${exercise.breathingCue}` : "",
-      exercise.formCues.length > 0 ? `Form cues: ${exercise.formCues.join(", ")}` : "",
-    ]
-      .filter(Boolean)
-      .join(" ");
-
-    try {
-      window.speechSynthesis.cancel();
-      const utterance = new SpeechSynthesisUtterance(textToRead);
-      utterance.lang = "en-US";
-      utterance.rate = 1.0;
-      utterance.volume = 1.0;
-      utterance.onend = () => setIsSpeaking(false);
-      utterance.onerror = () => setIsSpeaking(false);
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
-    } catch {
-      setIsSpeaking(false);
-    }
-  }, [exercise]);
-
-  const toggleSpeech = useCallback(() => {
-    if (isSpeaking) {
-      stopSpeech();
-    } else {
-      startSpeech();
-    }
-  }, [isSpeaking, startSpeech, stopSpeech]);
-
-  // React 19 Ref Callback Cleanup: read voice instructions when sheet mounts and stop when unmounted
-  const sheetRef = (node: HTMLDivElement | null) => {
-    if (!node) return;
-    startSpeech();
-    return () => {
-      stopSpeech();
-    };
-  };
-
   const [isClosing, setIsClosing] = useState(false);
 
   const handleClose = () => {
     if (isClosing) return;
     setIsClosing(true);
-    stopSpeech();
     setTimeout(() => {
       onClose();
     }, 220);
@@ -101,7 +32,6 @@ export function InstructionsSheet({
 
   return (
     <div
-      ref={sheetRef}
       aria-label={`How to do ${exercise.name}`}
       className={`live-sheet ${isClosing ? "live-sheet--closing" : ""} cursor-pointer`}
       role="dialog"
@@ -114,23 +44,6 @@ export function InstructionsSheet({
             <h2>{exercise.name}</h2>
           </div>
           <div className="flex items-center gap-2">
-            <button
-              aria-label={isSpeaking ? "Mute audio (Playing)" : "Read instructions aloud"}
-              className={`live-media__control transition-colors ${
-                isSpeaking
-                  ? "bg-[var(--color-action)] text-[var(--color-action-contrast)] shadow-[0_0_12px_var(--color-action-soft)]"
-                  : ""
-              }`}
-              onClick={toggleSpeech}
-              title={isSpeaking ? "Mute audio (Playing)" : "Read instructions aloud"}
-              type="button"
-            >
-              {isSpeaking ? (
-                <VolumeX aria-hidden="true" size={18} />
-              ) : (
-                <Volume2 aria-hidden="true" size={18} />
-              )}
-            </button>
             {onWatchVideo && exercise.videoUrl ? (
               <button
                 aria-label="Watch tutorial video"
