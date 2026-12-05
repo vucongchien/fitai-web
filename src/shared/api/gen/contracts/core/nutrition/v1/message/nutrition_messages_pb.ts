@@ -10,7 +10,94 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/core/nutrition/v1/message/nutrition_messages.proto.
  */
 export const file_contracts_core_nutrition_v1_message_nutrition_messages: GenFile = /*@__PURE__*/
-  fileDesc("Cjxjb250cmFjdHMvY29yZS9udXRyaXRpb24vdjEvbWVzc2FnZS9udXRyaXRpb25fbWVzc2FnZXMucHJvdG8SI2NvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlIkYKBk1hY3JvcxIVCg1wcm90ZWluX2dyYW1zGAEgASgCEhIKCmNhcmJfZ3JhbXMYAiABKAISEQoJZmF0X2dyYW1zGAMgASgCIp0BCgpNZWFsT3B0aW9uEhEKCW1lYWxfbmFtZRgBIAEoCRISCgpwcmljZV90aWVyGAIgASgJEhAKCGNhbG9yaWVzGAMgASgCEg8KB3Byb3RlaW4YBCABKAISDQoFY2FyYnMYBSABKAISCwoDZmF0GAYgASgCEhMKC2Rlc2NyaXB0aW9uGAcgASgJEhQKDHJlY2lwZV9zdGVwcxgIIAMoCSKRAgoKRGFpbHlNZWFscxJCCglicmVha2Zhc3QYASADKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsT3B0aW9uEj4KBWx1bmNoGAIgAygLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbE9wdGlvbhI/CgZkaW5uZXIYAyADKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsT3B0aW9uEj4KBXNuYWNrGAQgAygLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbE9wdGlvbiIVChNHZXRUb2RheU1lbnVSZXF1ZXN0IqwBChRHZXRUb2RheU1lbnVSZXNwb25zZRIXCg90YXJnZXRfY2Fsb3JpZXMYASABKAISOwoGbWFjcm9zGAIgASgLMisuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWFjcm9zEj4KBW1lYWxzGAMgASgLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuRGFpbHlNZWFscyIaChhHZW5lcmF0ZVRvZGF5TWVudVJlcXVlc3QisQEKGUdlbmVyYXRlVG9kYXlNZW51UmVzcG9uc2USFwoPdGFyZ2V0X2NhbG9yaWVzGAEgASgCEjsKBm1hY3JvcxgCIAEoCzIrLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1hY3JvcxI+CgVtZWFscxgDIAEoCzIvLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLkRhaWx5TWVhbHMiiAEKDkxvZ01lYWxSZXF1ZXN0EhEKCW1lYWxfbmFtZRgBIAEoCRIRCgltZWFsX3R5cGUYAiABKAkSEAoIY2Fsb3JpZXMYAyABKAISDwoHcHJvdGVpbhgEIAEoAhINCgVjYXJicxgFIAEoAhILCgNmYXQYBiABKAISEQoJbG9nZ2VkX2F0GAcgASgJIkgKD0xvZ01lYWxSZXNwb25zZRITCgttZWFsX2xvZ19pZBgBIAEoCRIPCgdzdWNjZXNzGAIgASgIEg8KB21lc3NhZ2UYAyABKAkimgEKC01lYWxMb2dJdGVtEhMKC21lYWxfbG9nX2lkGAEgASgJEhEKCW1lYWxfbmFtZRgCIAEoCRIRCgltZWFsX3R5cGUYAyABKAkSEAoIY2Fsb3JpZXMYBCABKAISDwoHcHJvdGVpbhgFIAEoAhINCgVjYXJicxgGIAEoAhILCgNmYXQYByABKAISEQoJbG9nZ2VkX2F0GAggASgJIkIKGkdldE51dHJpdGlvbkhpc3RvcnlSZXF1ZXN0EhIKCnN0YXJ0X2RhdGUYASABKAkSEAoIZW5kX2RhdGUYAiABKAkiXgobR2V0TnV0cml0aW9uSGlzdG9yeVJlc3BvbnNlEj8KBW1lYWxzGAEgAygLMjAuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbExvZ0l0ZW0iHAoaR2V0TnV0cml0aW9uU3VtbWFyeVJlcXVlc3Qi2wEKG0dldE51dHJpdGlvblN1bW1hcnlSZXNwb25zZRIXCg90YXJnZXRfY2Fsb3JpZXMYASABKAISQgoNdGFyZ2V0X21hY3JvcxgCIAEoCzIrLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1hY3JvcxIZChFjb25zdW1lZF9jYWxvcmllcxgDIAEoAhJECg9jb25zdW1lZF9tYWNyb3MYBCABKAsyKy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NYWNyb3MiVAogUmVjYWxpYnJhdGVQbGFuV2l0aFBhbnRyeVJlcXVlc3QSHQoVYXZhaWxhYmxlX2luZ3JlZGllbnRzGAEgAygJEhEKCW1lYWxfdHlwZRgCIAEoCSLKAQohUmVjYWxpYnJhdGVQbGFuV2l0aFBhbnRyeVJlc3BvbnNlEhcKD3RhcmdldF9jYWxvcmllcxgBIAEoAhI7CgZtYWNyb3MYAiABKAsyKy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NYWNyb3MSPgoFbWVhbHMYAyABKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5EYWlseU1lYWxzEg8KB21lc3NhZ2UYBCABKAkitwIKFUNyZWF0ZUZvb2RJdGVtUmVxdWVzdBIMCgRuYW1lGAEgASgJEhAKCGNhdGVnb3J5GAIgASgJEhkKEWNhbG9yaWVzX3Blcl8xMDBnGAMgASgCEhgKEHByb3RlaW5fcGVyXzEwMGcYBCABKAISFgoOY2FyYnNfcGVyXzEwMGcYBSABKAISFAoMZmF0X3Blcl8xMDBnGAYgASgCEhUKDWFsbGVyZ2VuX3RhZ3MYByADKAkSFgoOcHJvdGVpbl9zb3VyY2UYCCABKAkSEwoLY2FyYl9zb3VyY2UYCSABKAkSGwoTaXNfbnV0aWZvb2RfcHJvZHVjdBgKIAEoCBIWCg5wcmljZV9wZXJfMTAwZxgLIAEoAhIRCgljb3N0X3RpZXIYDCABKAkSDwoHbmFtZV92aRgNIAEoCSJPChZDcmVhdGVGb29kSXRlbVJlc3BvbnNlEhQKDGZvb2RfaXRlbV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDwoHbWVzc2FnZRgDIAEoCSIuChZBcHByb3ZlRm9vZEl0ZW1SZXF1ZXN0EhQKDGZvb2RfaXRlbV9pZBgBIAEoCSJhChdBcHByb3ZlRm9vZEl0ZW1SZXNwb25zZRIUCgxmb29kX2l0ZW1faWQYASABKAkSDgoGc3RhdHVzGAIgASgJEg8KB3N1Y2Nlc3MYAyABKAgSDwoHbWVzc2FnZRgEIAEoCSJiChRJbXByb3ZlbWVudEFyZWFQcm90bxIQCghudXRyaWVudBgBIAEoCRIOCgZhY3Rpb24YAiABKAkSFAoMZGVsdGFfYW1vdW50GAMgASgCEhIKCnN1Z2dlc3Rpb24YBCABKAkijgIKF1dlZWtseU1hY3JvU3VtbWFyeVByb3RvEhkKEWNvbnN1bWVkX2NhbG9yaWVzGAEgASgCEhcKD3RhcmdldF9jYWxvcmllcxgCIAEoAhIYChBjb25zdW1lZF9wcm90ZWluGAMgASgCEhYKDnRhcmdldF9wcm90ZWluGAQgASgCEhYKDmNvbnN1bWVkX2NhcmJzGAUgASgCEhQKDHRhcmdldF9jYXJicxgGIAEoAhIUCgxjb25zdW1lZF9mYXQYByABKAISEgoKdGFyZ2V0X2ZhdBgIIAEoAhIaChJsb2dnZWRfbWVhbHNfY291bnQYCSABKAUSGQoRdG90YWxfbWVhbHNfY291bnQYCiABKAUiNQoaR2V0TnV0cml0aW9uSW5zaWdodFJlcXVlc3QSFwoPd2Vla19zdGFydF9kYXRlGAEgASgJIvICChtHZXROdXRyaXRpb25JbnNpZ2h0UmVzcG9uc2USFQoNb3ZlcmFsbF9zY29yZRgBIAEoBRIPCgdzdW1tYXJ5GAIgASgJEh8KF3ByZWRpY3RlZF9jb29raW5nX3N0eWxlGAMgASgJEh0KFXByZWZlcnJlZF9pbmdyZWRpZW50cxgEIAMoCRJUChFpbXByb3ZlbWVudF9hcmVhcxgFIAMoCzI5LmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLkltcHJvdmVtZW50QXJlYVByb3RvEhIKCnN0YXJ0X2RhdGUYBiABKAkSEAoIZW5kX2RhdGUYByABKAkSGQoRZXZhbHVhdGVkX2F0X3VuaXgYCCABKAMSVAoOd2Vla2x5X3N1bW1hcnkYCSABKAsyPC5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5XZWVrbHlNYWNyb1N1bW1hcnlQcm90byI9ChBNZWFsU2NoZWR1bGVJdGVtEhEKCW1lYWxfdHlwZRgBIAEoCRIWCg5zY2hlZHVsZWRfdGltZRgCIAEoCSIYChZHZXRNZWFsU2NoZWR1bGVSZXF1ZXN0ImMKF0dldE1lYWxTY2hlZHVsZVJlc3BvbnNlEkgKCXNjaGVkdWxlcxgBIAMoCzI1LmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1lYWxTY2hlZHVsZUl0ZW0iZQoZVXBkYXRlTWVhbFNjaGVkdWxlUmVxdWVzdBJICglzY2hlZHVsZXMYASADKAsyNS5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsU2NoZWR1bGVJdGVtIogBChpVcGRhdGVNZWFsU2NoZWR1bGVSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSSAoJc2NoZWR1bGVzGAMgAygLMjUuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbFNjaGVkdWxlSXRlbSIZChdHZXRVc2VyQWxsZXJnaWVzUmVxdWVzdCItChhHZXRVc2VyQWxsZXJnaWVzUmVzcG9uc2USEQoJYWxsZXJnaWVzGAEgAygJIi8KGlVwZGF0ZVVzZXJBbGxlcmdpZXNSZXF1ZXN0EhEKCWFsbGVyZ2llcxgBIAMoCSIwChtVcGRhdGVVc2VyQWxsZXJnaWVzUmVzcG9uc2USEQoJYWxsZXJnaWVzGAEgAygJQm1aa2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvbnV0cml0aW9uL3YxL21lc3NhZ2U7bnV0cml0aW9udjFtZXNzYWdlYgZwcm90bzM");
+  fileDesc("Cjxjb250cmFjdHMvY29yZS9udXRyaXRpb24vdjEvbWVzc2FnZS9udXRyaXRpb25fbWVzc2FnZXMucHJvdG8SI2NvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlIjgKIkFkbWluR2V0TnV0cml0aW9uTW9kZWxVc2FnZVJlcXVlc3QSEgoKcmFuZ2VfZGF5cxgBIAEoBSKbAQoWTnV0cml0aW9uTW9kZWxVc2FnZVJvdxILCgNkYXkYASABKAkSDQoFbW9kZWwYAiABKAkSDwoHZmVhdHVyZRgDIAEoCRINCgVjYWxscxgEIAEoAxIYChBjYWxsc193aXRoX3VzYWdlGAUgASgDEhQKDGlucHV0X3Rva2VucxgGIAEoAxIVCg1vdXRwdXRfdG9rZW5zGAcgASgDInAKI0FkbWluR2V0TnV0cml0aW9uTW9kZWxVc2FnZVJlc3BvbnNlEkkKBHJvd3MYASADKAsyOy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5OdXRyaXRpb25Nb2RlbFVzYWdlUm93IkYKBk1hY3JvcxIVCg1wcm90ZWluX2dyYW1zGAEgASgCEhIKCmNhcmJfZ3JhbXMYAiABKAISEQoJZmF0X2dyYW1zGAMgASgCIp0BCgpNZWFsT3B0aW9uEhEKCW1lYWxfbmFtZRgBIAEoCRISCgpwcmljZV90aWVyGAIgASgJEhAKCGNhbG9yaWVzGAMgASgCEg8KB3Byb3RlaW4YBCABKAISDQoFY2FyYnMYBSABKAISCwoDZmF0GAYgASgCEhMKC2Rlc2NyaXB0aW9uGAcgASgJEhQKDHJlY2lwZV9zdGVwcxgIIAMoCSKRAgoKRGFpbHlNZWFscxJCCglicmVha2Zhc3QYASADKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsT3B0aW9uEj4KBWx1bmNoGAIgAygLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbE9wdGlvbhI/CgZkaW5uZXIYAyADKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsT3B0aW9uEj4KBXNuYWNrGAQgAygLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbE9wdGlvbiIVChNHZXRUb2RheU1lbnVSZXF1ZXN0IqwBChRHZXRUb2RheU1lbnVSZXNwb25zZRIXCg90YXJnZXRfY2Fsb3JpZXMYASABKAISOwoGbWFjcm9zGAIgASgLMisuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWFjcm9zEj4KBW1lYWxzGAMgASgLMi8uY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuRGFpbHlNZWFscyIaChhHZW5lcmF0ZVRvZGF5TWVudVJlcXVlc3QisQEKGUdlbmVyYXRlVG9kYXlNZW51UmVzcG9uc2USFwoPdGFyZ2V0X2NhbG9yaWVzGAEgASgCEjsKBm1hY3JvcxgCIAEoCzIrLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1hY3JvcxI+CgVtZWFscxgDIAEoCzIvLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLkRhaWx5TWVhbHMiiAEKDkxvZ01lYWxSZXF1ZXN0EhEKCW1lYWxfbmFtZRgBIAEoCRIRCgltZWFsX3R5cGUYAiABKAkSEAoIY2Fsb3JpZXMYAyABKAISDwoHcHJvdGVpbhgEIAEoAhINCgVjYXJicxgFIAEoAhILCgNmYXQYBiABKAISEQoJbG9nZ2VkX2F0GAcgASgJIkgKD0xvZ01lYWxSZXNwb25zZRITCgttZWFsX2xvZ19pZBgBIAEoCRIPCgdzdWNjZXNzGAIgASgIEg8KB21lc3NhZ2UYAyABKAkimgEKC01lYWxMb2dJdGVtEhMKC21lYWxfbG9nX2lkGAEgASgJEhEKCW1lYWxfbmFtZRgCIAEoCRIRCgltZWFsX3R5cGUYAyABKAkSEAoIY2Fsb3JpZXMYBCABKAISDwoHcHJvdGVpbhgFIAEoAhINCgVjYXJicxgGIAEoAhILCgNmYXQYByABKAISEQoJbG9nZ2VkX2F0GAggASgJIkIKGkdldE51dHJpdGlvbkhpc3RvcnlSZXF1ZXN0EhIKCnN0YXJ0X2RhdGUYASABKAkSEAoIZW5kX2RhdGUYAiABKAkiXgobR2V0TnV0cml0aW9uSGlzdG9yeVJlc3BvbnNlEj8KBW1lYWxzGAEgAygLMjAuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbExvZ0l0ZW0iHAoaR2V0TnV0cml0aW9uU3VtbWFyeVJlcXVlc3Qi2wEKG0dldE51dHJpdGlvblN1bW1hcnlSZXNwb25zZRIXCg90YXJnZXRfY2Fsb3JpZXMYASABKAISQgoNdGFyZ2V0X21hY3JvcxgCIAEoCzIrLmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1hY3JvcxIZChFjb25zdW1lZF9jYWxvcmllcxgDIAEoAhJECg9jb25zdW1lZF9tYWNyb3MYBCABKAsyKy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NYWNyb3MiVAogUmVjYWxpYnJhdGVQbGFuV2l0aFBhbnRyeVJlcXVlc3QSHQoVYXZhaWxhYmxlX2luZ3JlZGllbnRzGAEgAygJEhEKCW1lYWxfdHlwZRgCIAEoCSLKAQohUmVjYWxpYnJhdGVQbGFuV2l0aFBhbnRyeVJlc3BvbnNlEhcKD3RhcmdldF9jYWxvcmllcxgBIAEoAhI7CgZtYWNyb3MYAiABKAsyKy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NYWNyb3MSPgoFbWVhbHMYAyABKAsyLy5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5EYWlseU1lYWxzEg8KB21lc3NhZ2UYBCABKAkitwIKFUNyZWF0ZUZvb2RJdGVtUmVxdWVzdBIMCgRuYW1lGAEgASgJEhAKCGNhdGVnb3J5GAIgASgJEhkKEWNhbG9yaWVzX3Blcl8xMDBnGAMgASgCEhgKEHByb3RlaW5fcGVyXzEwMGcYBCABKAISFgoOY2FyYnNfcGVyXzEwMGcYBSABKAISFAoMZmF0X3Blcl8xMDBnGAYgASgCEhUKDWFsbGVyZ2VuX3RhZ3MYByADKAkSFgoOcHJvdGVpbl9zb3VyY2UYCCABKAkSEwoLY2FyYl9zb3VyY2UYCSABKAkSGwoTaXNfbnV0aWZvb2RfcHJvZHVjdBgKIAEoCBIWCg5wcmljZV9wZXJfMTAwZxgLIAEoAhIRCgljb3N0X3RpZXIYDCABKAkSDwoHbmFtZV92aRgNIAEoCSJPChZDcmVhdGVGb29kSXRlbVJlc3BvbnNlEhQKDGZvb2RfaXRlbV9pZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSDwoHbWVzc2FnZRgDIAEoCSIuChZBcHByb3ZlRm9vZEl0ZW1SZXF1ZXN0EhQKDGZvb2RfaXRlbV9pZBgBIAEoCSJhChdBcHByb3ZlRm9vZEl0ZW1SZXNwb25zZRIUCgxmb29kX2l0ZW1faWQYASABKAkSDgoGc3RhdHVzGAIgASgJEg8KB3N1Y2Nlc3MYAyABKAgSDwoHbWVzc2FnZRgEIAEoCSJiChRJbXByb3ZlbWVudEFyZWFQcm90bxIQCghudXRyaWVudBgBIAEoCRIOCgZhY3Rpb24YAiABKAkSFAoMZGVsdGFfYW1vdW50GAMgASgCEhIKCnN1Z2dlc3Rpb24YBCABKAkijgIKF1dlZWtseU1hY3JvU3VtbWFyeVByb3RvEhkKEWNvbnN1bWVkX2NhbG9yaWVzGAEgASgCEhcKD3RhcmdldF9jYWxvcmllcxgCIAEoAhIYChBjb25zdW1lZF9wcm90ZWluGAMgASgCEhYKDnRhcmdldF9wcm90ZWluGAQgASgCEhYKDmNvbnN1bWVkX2NhcmJzGAUgASgCEhQKDHRhcmdldF9jYXJicxgGIAEoAhIUCgxjb25zdW1lZF9mYXQYByABKAISEgoKdGFyZ2V0X2ZhdBgIIAEoAhIaChJsb2dnZWRfbWVhbHNfY291bnQYCSABKAUSGQoRdG90YWxfbWVhbHNfY291bnQYCiABKAUiNQoaR2V0TnV0cml0aW9uSW5zaWdodFJlcXVlc3QSFwoPd2Vla19zdGFydF9kYXRlGAEgASgJIvICChtHZXROdXRyaXRpb25JbnNpZ2h0UmVzcG9uc2USFQoNb3ZlcmFsbF9zY29yZRgBIAEoBRIPCgdzdW1tYXJ5GAIgASgJEh8KF3ByZWRpY3RlZF9jb29raW5nX3N0eWxlGAMgASgJEh0KFXByZWZlcnJlZF9pbmdyZWRpZW50cxgEIAMoCRJUChFpbXByb3ZlbWVudF9hcmVhcxgFIAMoCzI5LmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLkltcHJvdmVtZW50QXJlYVByb3RvEhIKCnN0YXJ0X2RhdGUYBiABKAkSEAoIZW5kX2RhdGUYByABKAkSGQoRZXZhbHVhdGVkX2F0X3VuaXgYCCABKAMSVAoOd2Vla2x5X3N1bW1hcnkYCSABKAsyPC5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5XZWVrbHlNYWNyb1N1bW1hcnlQcm90byI9ChBNZWFsU2NoZWR1bGVJdGVtEhEKCW1lYWxfdHlwZRgBIAEoCRIWCg5zY2hlZHVsZWRfdGltZRgCIAEoCSIYChZHZXRNZWFsU2NoZWR1bGVSZXF1ZXN0ImMKF0dldE1lYWxTY2hlZHVsZVJlc3BvbnNlEkgKCXNjaGVkdWxlcxgBIAMoCzI1LmNvbnRyYWN0cy5jb3JlLm51dHJpdGlvbi52MS5tZXNzYWdlLk1lYWxTY2hlZHVsZUl0ZW0iZQoZVXBkYXRlTWVhbFNjaGVkdWxlUmVxdWVzdBJICglzY2hlZHVsZXMYASADKAsyNS5jb250cmFjdHMuY29yZS5udXRyaXRpb24udjEubWVzc2FnZS5NZWFsU2NoZWR1bGVJdGVtIogBChpVcGRhdGVNZWFsU2NoZWR1bGVSZXNwb25zZRIPCgdzdWNjZXNzGAEgASgIEg8KB21lc3NhZ2UYAiABKAkSSAoJc2NoZWR1bGVzGAMgAygLMjUuY29udHJhY3RzLmNvcmUubnV0cml0aW9uLnYxLm1lc3NhZ2UuTWVhbFNjaGVkdWxlSXRlbSIZChdHZXRVc2VyQWxsZXJnaWVzUmVxdWVzdCItChhHZXRVc2VyQWxsZXJnaWVzUmVzcG9uc2USEQoJYWxsZXJnaWVzGAEgAygJIi8KGlVwZGF0ZVVzZXJBbGxlcmdpZXNSZXF1ZXN0EhEKCWFsbGVyZ2llcxgBIAMoCSIwChtVcGRhdGVVc2VyQWxsZXJnaWVzUmVzcG9uc2USEQoJYWxsZXJnaWVzGAEgAygJQm1aa2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL2NvcmUvbnV0cml0aW9uL3YxL21lc3NhZ2U7bnV0cml0aW9udjFtZXNzYWdlYgZwcm90bzM");
+
+/**
+ * @generated from message contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageRequest
+ */
+export type AdminGetNutritionModelUsageRequest = Message<"contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageRequest"> & {
+  /**
+   * 7 or 30 calendar days, including today in Asia/Ho_Chi_Minh.
+   *
+   * @generated from field: int32 range_days = 1;
+   */
+  rangeDays: number;
+};
+
+/**
+ * Describes the message contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageRequest.
+ * Use `create(AdminGetNutritionModelUsageRequestSchema)` to create a new message.
+ */
+export const AdminGetNutritionModelUsageRequestSchema: GenMessage<AdminGetNutritionModelUsageRequest> = /*@__PURE__*/
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 0);
+
+/**
+ * @generated from message contracts.core.nutrition.v1.message.NutritionModelUsageRow
+ */
+export type NutritionModelUsageRow = Message<"contracts.core.nutrition.v1.message.NutritionModelUsageRow"> & {
+  /**
+   * Date when the model call started in Asia/Ho_Chi_Minh (YYYY-MM-DD).
+   *
+   * @generated from field: string day = 1;
+   */
+  day: string;
+
+  /**
+   * @generated from field: string model = 2;
+   */
+  model: string;
+
+  /**
+   * @generated from field: string feature = 3;
+   */
+  feature: string;
+
+  /**
+   * @generated from field: int64 calls = 4;
+   */
+  calls: bigint;
+
+  /**
+   * Includes measured zero counts and excludes calls without provider usage.
+   *
+   * @generated from field: int64 calls_with_usage = 5;
+   */
+  callsWithUsage: bigint;
+
+  /**
+   * @generated from field: int64 input_tokens = 6;
+   */
+  inputTokens: bigint;
+
+  /**
+   * @generated from field: int64 output_tokens = 7;
+   */
+  outputTokens: bigint;
+};
+
+/**
+ * Describes the message contracts.core.nutrition.v1.message.NutritionModelUsageRow.
+ * Use `create(NutritionModelUsageRowSchema)` to create a new message.
+ */
+export const NutritionModelUsageRowSchema: GenMessage<NutritionModelUsageRow> = /*@__PURE__*/
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 1);
+
+/**
+ * @generated from message contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageResponse
+ */
+export type AdminGetNutritionModelUsageResponse = Message<"contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageResponse"> & {
+  /**
+   * @generated from field: repeated contracts.core.nutrition.v1.message.NutritionModelUsageRow rows = 1;
+   */
+  rows: NutritionModelUsageRow[];
+};
+
+/**
+ * Describes the message contracts.core.nutrition.v1.message.AdminGetNutritionModelUsageResponse.
+ * Use `create(AdminGetNutritionModelUsageResponseSchema)` to create a new message.
+ */
+export const AdminGetNutritionModelUsageResponseSchema: GenMessage<AdminGetNutritionModelUsageResponse> = /*@__PURE__*/
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 2);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.Macros
@@ -37,7 +124,7 @@ export type Macros = Message<"contracts.core.nutrition.v1.message.Macros"> & {
  * Use `create(MacrosSchema)` to create a new message.
  */
 export const MacrosSchema: GenMessage<Macros> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 0);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 3);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.MealOption
@@ -91,7 +178,7 @@ export type MealOption = Message<"contracts.core.nutrition.v1.message.MealOption
  * Use `create(MealOptionSchema)` to create a new message.
  */
 export const MealOptionSchema: GenMessage<MealOption> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 1);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 4);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.DailyMeals
@@ -123,7 +210,7 @@ export type DailyMeals = Message<"contracts.core.nutrition.v1.message.DailyMeals
  * Use `create(DailyMealsSchema)` to create a new message.
  */
 export const DailyMealsSchema: GenMessage<DailyMeals> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 2);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 5);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetTodayMenuRequest
@@ -136,7 +223,7 @@ export type GetTodayMenuRequest = Message<"contracts.core.nutrition.v1.message.G
  * Use `create(GetTodayMenuRequestSchema)` to create a new message.
  */
 export const GetTodayMenuRequestSchema: GenMessage<GetTodayMenuRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 3);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 6);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetTodayMenuResponse
@@ -163,7 +250,7 @@ export type GetTodayMenuResponse = Message<"contracts.core.nutrition.v1.message.
  * Use `create(GetTodayMenuResponseSchema)` to create a new message.
  */
 export const GetTodayMenuResponseSchema: GenMessage<GetTodayMenuResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 4);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 7);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GenerateTodayMenuRequest
@@ -176,7 +263,7 @@ export type GenerateTodayMenuRequest = Message<"contracts.core.nutrition.v1.mess
  * Use `create(GenerateTodayMenuRequestSchema)` to create a new message.
  */
 export const GenerateTodayMenuRequestSchema: GenMessage<GenerateTodayMenuRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 5);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 8);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GenerateTodayMenuResponse
@@ -203,7 +290,7 @@ export type GenerateTodayMenuResponse = Message<"contracts.core.nutrition.v1.mes
  * Use `create(GenerateTodayMenuResponseSchema)` to create a new message.
  */
 export const GenerateTodayMenuResponseSchema: GenMessage<GenerateTodayMenuResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 6);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 9);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.LogMealRequest
@@ -252,7 +339,7 @@ export type LogMealRequest = Message<"contracts.core.nutrition.v1.message.LogMea
  * Use `create(LogMealRequestSchema)` to create a new message.
  */
 export const LogMealRequestSchema: GenMessage<LogMealRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 7);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 10);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.LogMealResponse
@@ -279,7 +366,7 @@ export type LogMealResponse = Message<"contracts.core.nutrition.v1.message.LogMe
  * Use `create(LogMealResponseSchema)` to create a new message.
  */
 export const LogMealResponseSchema: GenMessage<LogMealResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 8);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 11);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.MealLogItem
@@ -331,7 +418,7 @@ export type MealLogItem = Message<"contracts.core.nutrition.v1.message.MealLogIt
  * Use `create(MealLogItemSchema)` to create a new message.
  */
 export const MealLogItemSchema: GenMessage<MealLogItem> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 9);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 12);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionHistoryRequest
@@ -357,7 +444,7 @@ export type GetNutritionHistoryRequest = Message<"contracts.core.nutrition.v1.me
  * Use `create(GetNutritionHistoryRequestSchema)` to create a new message.
  */
 export const GetNutritionHistoryRequestSchema: GenMessage<GetNutritionHistoryRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 10);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 13);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionHistoryResponse
@@ -374,7 +461,7 @@ export type GetNutritionHistoryResponse = Message<"contracts.core.nutrition.v1.m
  * Use `create(GetNutritionHistoryResponseSchema)` to create a new message.
  */
 export const GetNutritionHistoryResponseSchema: GenMessage<GetNutritionHistoryResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 11);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 14);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionSummaryRequest
@@ -387,7 +474,7 @@ export type GetNutritionSummaryRequest = Message<"contracts.core.nutrition.v1.me
  * Use `create(GetNutritionSummaryRequestSchema)` to create a new message.
  */
 export const GetNutritionSummaryRequestSchema: GenMessage<GetNutritionSummaryRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 12);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 15);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionSummaryResponse
@@ -419,7 +506,7 @@ export type GetNutritionSummaryResponse = Message<"contracts.core.nutrition.v1.m
  * Use `create(GetNutritionSummaryResponseSchema)` to create a new message.
  */
 export const GetNutritionSummaryResponseSchema: GenMessage<GetNutritionSummaryResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 13);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 16);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.RecalibratePlanWithPantryRequest
@@ -443,7 +530,7 @@ export type RecalibratePlanWithPantryRequest = Message<"contracts.core.nutrition
  * Use `create(RecalibratePlanWithPantryRequestSchema)` to create a new message.
  */
 export const RecalibratePlanWithPantryRequestSchema: GenMessage<RecalibratePlanWithPantryRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 14);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 17);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.RecalibratePlanWithPantryResponse
@@ -475,7 +562,7 @@ export type RecalibratePlanWithPantryResponse = Message<"contracts.core.nutritio
  * Use `create(RecalibratePlanWithPantryResponseSchema)` to create a new message.
  */
 export const RecalibratePlanWithPantryResponseSchema: GenMessage<RecalibratePlanWithPantryResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 15);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 18);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.CreateFoodItemRequest
@@ -556,7 +643,7 @@ export type CreateFoodItemRequest = Message<"contracts.core.nutrition.v1.message
  * Use `create(CreateFoodItemRequestSchema)` to create a new message.
  */
 export const CreateFoodItemRequestSchema: GenMessage<CreateFoodItemRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 16);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 19);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.CreateFoodItemResponse
@@ -583,7 +670,7 @@ export type CreateFoodItemResponse = Message<"contracts.core.nutrition.v1.messag
  * Use `create(CreateFoodItemResponseSchema)` to create a new message.
  */
 export const CreateFoodItemResponseSchema: GenMessage<CreateFoodItemResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 17);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 20);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.ApproveFoodItemRequest
@@ -600,7 +687,7 @@ export type ApproveFoodItemRequest = Message<"contracts.core.nutrition.v1.messag
  * Use `create(ApproveFoodItemRequestSchema)` to create a new message.
  */
 export const ApproveFoodItemRequestSchema: GenMessage<ApproveFoodItemRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 18);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 21);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.ApproveFoodItemResponse
@@ -632,7 +719,7 @@ export type ApproveFoodItemResponse = Message<"contracts.core.nutrition.v1.messa
  * Use `create(ApproveFoodItemResponseSchema)` to create a new message.
  */
 export const ApproveFoodItemResponseSchema: GenMessage<ApproveFoodItemResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 19);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 22);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.ImprovementAreaProto
@@ -672,7 +759,7 @@ export type ImprovementAreaProto = Message<"contracts.core.nutrition.v1.message.
  * Use `create(ImprovementAreaProtoSchema)` to create a new message.
  */
 export const ImprovementAreaProtoSchema: GenMessage<ImprovementAreaProto> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 20);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 23);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.WeeklyMacroSummaryProto
@@ -734,7 +821,7 @@ export type WeeklyMacroSummaryProto = Message<"contracts.core.nutrition.v1.messa
  * Use `create(WeeklyMacroSummaryProtoSchema)` to create a new message.
  */
 export const WeeklyMacroSummaryProtoSchema: GenMessage<WeeklyMacroSummaryProto> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 21);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 24);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionInsightRequest
@@ -753,7 +840,7 @@ export type GetNutritionInsightRequest = Message<"contracts.core.nutrition.v1.me
  * Use `create(GetNutritionInsightRequestSchema)` to create a new message.
  */
 export const GetNutritionInsightRequestSchema: GenMessage<GetNutritionInsightRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 22);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 25);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetNutritionInsightResponse
@@ -810,7 +897,7 @@ export type GetNutritionInsightResponse = Message<"contracts.core.nutrition.v1.m
  * Use `create(GetNutritionInsightResponseSchema)` to create a new message.
  */
 export const GetNutritionInsightResponseSchema: GenMessage<GetNutritionInsightResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 23);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 26);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.MealScheduleItem
@@ -836,7 +923,7 @@ export type MealScheduleItem = Message<"contracts.core.nutrition.v1.message.Meal
  * Use `create(MealScheduleItemSchema)` to create a new message.
  */
 export const MealScheduleItemSchema: GenMessage<MealScheduleItem> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 24);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 27);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetMealScheduleRequest
@@ -849,7 +936,7 @@ export type GetMealScheduleRequest = Message<"contracts.core.nutrition.v1.messag
  * Use `create(GetMealScheduleRequestSchema)` to create a new message.
  */
 export const GetMealScheduleRequestSchema: GenMessage<GetMealScheduleRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 25);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 28);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetMealScheduleResponse
@@ -866,7 +953,7 @@ export type GetMealScheduleResponse = Message<"contracts.core.nutrition.v1.messa
  * Use `create(GetMealScheduleResponseSchema)` to create a new message.
  */
 export const GetMealScheduleResponseSchema: GenMessage<GetMealScheduleResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 26);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 29);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.UpdateMealScheduleRequest
@@ -883,7 +970,7 @@ export type UpdateMealScheduleRequest = Message<"contracts.core.nutrition.v1.mes
  * Use `create(UpdateMealScheduleRequestSchema)` to create a new message.
  */
 export const UpdateMealScheduleRequestSchema: GenMessage<UpdateMealScheduleRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 27);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 30);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.UpdateMealScheduleResponse
@@ -910,7 +997,7 @@ export type UpdateMealScheduleResponse = Message<"contracts.core.nutrition.v1.me
  * Use `create(UpdateMealScheduleResponseSchema)` to create a new message.
  */
 export const UpdateMealScheduleResponseSchema: GenMessage<UpdateMealScheduleResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 28);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 31);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetUserAllergiesRequest
@@ -923,7 +1010,7 @@ export type GetUserAllergiesRequest = Message<"contracts.core.nutrition.v1.messa
  * Use `create(GetUserAllergiesRequestSchema)` to create a new message.
  */
 export const GetUserAllergiesRequestSchema: GenMessage<GetUserAllergiesRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 29);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 32);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.GetUserAllergiesResponse
@@ -940,7 +1027,7 @@ export type GetUserAllergiesResponse = Message<"contracts.core.nutrition.v1.mess
  * Use `create(GetUserAllergiesResponseSchema)` to create a new message.
  */
 export const GetUserAllergiesResponseSchema: GenMessage<GetUserAllergiesResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 30);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 33);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.UpdateUserAllergiesRequest
@@ -957,7 +1044,7 @@ export type UpdateUserAllergiesRequest = Message<"contracts.core.nutrition.v1.me
  * Use `create(UpdateUserAllergiesRequestSchema)` to create a new message.
  */
 export const UpdateUserAllergiesRequestSchema: GenMessage<UpdateUserAllergiesRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 31);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 34);
 
 /**
  * @generated from message contracts.core.nutrition.v1.message.UpdateUserAllergiesResponse
@@ -974,4 +1061,4 @@ export type UpdateUserAllergiesResponse = Message<"contracts.core.nutrition.v1.m
  * Use `create(UpdateUserAllergiesResponseSchema)` to create a new message.
  */
 export const UpdateUserAllergiesResponseSchema: GenMessage<UpdateUserAllergiesResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 32);
+  messageDesc(file_contracts_core_nutrition_v1_message_nutrition_messages, 35);

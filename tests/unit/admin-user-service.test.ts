@@ -50,6 +50,20 @@ describe("admin User Service (ConnectRPC Aligned)", () => {
     vi.unstubAllEnvs();
   });
 
+  it("loads exact member totals and preserves count errors for the overview", async () => {
+    const { fetchAdminMemberCounts } = await import("@/features/admin/api/admin-user-service");
+    mockListUsers
+      .mockResolvedValueOnce(create(ListUsersResponseSchema, { total: 84 }))
+      .mockResolvedValueOnce(create(ListUsersResponseSchema, { total: 3 }));
+    await expect(fetchAdminMemberCounts()).resolves.toStrictEqual({ total: 84, locked: 3 });
+    expect(mockListUsers.mock.calls.map(([request]) => request)).toMatchObject([
+      { role: "user", page: 1, pageSize: 1 },
+      { role: "user", page: 1, pageSize: 1, status: "locked" },
+    ]);
+    mockListUsers.mockRejectedValueOnce(new Error("unavailable"));
+    await expect(fetchAdminMemberCounts()).rejects.toThrow("unavailable");
+  });
+
   it("finds the exact member on a later page when search does not index user IDs", async () => {
     mockListUsers
       .mockResolvedValueOnce(

@@ -15,53 +15,74 @@ export interface TrendPoint {
   value: number | null;
 }
 
-interface TrendLineChartProps {
+interface TrendChartProps {
   ariaLabel: string;
   emptyMessage?: string;
   height?: number;
-  points: readonly TrendPoint[];
   /** Horizontal target line, drawn behind the series. */
   reference?: { label: string; value: number };
-  tone?: "action" | "effort" | "recovery";
   yLabel?: string;
 }
 
-/**
- * Wraps `@tanstack/react-charts` so the pre-1.0 API stays in one place.
- * A breaking upgrade lands here, not in the screens.
- */
+interface TrendSeries {
+  points: readonly TrendPoint[];
+  color: string;
+  dash?: string;
+  fillOpacity?: number;
+}
+
+const toneColors = {
+  action: "var(--color-action)",
+  effort: "var(--color-effort)",
+  recovery: "var(--color-recovery)",
+};
+
 export function TrendLineChart({
+  points,
+  tone = "action",
+  ...props
+}: TrendChartProps & {
+  points: readonly TrendPoint[];
+  tone?: keyof typeof toneColors;
+}) {
+  const series = useMemo(
+    () => [{ points, color: toneColors[tone], fillOpacity: 0.1 }],
+    [points, tone],
+  );
+  return <TrendLinesChart {...props} series={series} />;
+}
+
+export function TrendLinesChart({
   ariaLabel,
   emptyMessage = "No data logged yet.",
   height = 200,
-  points,
+  series,
   reference,
-  tone = "action",
   yLabel,
-}: TrendLineChartProps) {
-  const logged = points.filter((point) => point.value !== null);
-
+}: TrendChartProps & { series: readonly TrendSeries[] }) {
   const definition = useMemo(() => {
-    const series =
-      tone === "recovery"
-        ? "var(--color-recovery)"
-        : tone === "effort"
-          ? "var(--color-effort)"
-          : "var(--color-action)";
+    const marks = series.flatMap(({ points, color, dash, fillOpacity }) => {
+      const logged = points.filter((point) => point.value !== null);
+      const lines = [
+        lineY(points, {
+          stroke: color,
+          strokeDasharray: dash,
+          strokeWidth: 2.5,
+          x: "label",
+          y: "value",
+        }),
+        dot(logged, { fill: color, r: 3.5, x: "label", y: "value" }),
+      ];
+      return fillOpacity === undefined
+        ? lines
+        : [areaY(points, { fill: color, fillOpacity, x: "label", y: "value" }), ...lines];
+    });
 
-    // Every category is passed so the axis keeps all its ticks; the marks' y channels
-    // Accept null, so a day with nothing logged leaves a gap instead of dropping to zero.
-    const marks = [
-      areaY(points, { fill: series, fillOpacity: 0.1, x: "label", y: "value" }),
-      lineY(points, { stroke: series, strokeWidth: 2.5, x: "label", y: "value" }),
-      dot(logged, { fill: series, r: 3.5, x: "label", y: "value" }),
-    ];
-
-    if (reference) {
+    if (reference && series[0]) {
       // A flat series across every category renders as the dashed target rule.
       marks.unshift(
         lineY(
-          points.map((point) => ({ label: point.label, value: reference.value })),
+          series[0].points.map((point) => ({ label: point.label, value: reference.value })),
           {
             stroke: "var(--color-border-strong)",
             strokeDasharray: "4 4",
@@ -83,9 +104,9 @@ export function TrendLineChart({
         scale: scaleLinear,
       },
     });
-  }, [logged, points, reference, yLabel]);
+  }, [series, reference, yLabel]);
 
-  if (logged.length === 0) {
+  if (!series.some(({ points }) => points.some(({ value }) => value !== null))) {
     return <ChartEmpty height={height} message={emptyMessage} />;
   }
 

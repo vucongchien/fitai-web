@@ -3,6 +3,7 @@
 import {
   ArrowLeft,
   Building2,
+  ChartNoAxesCombined,
   ChevronRight,
   Dumbbell,
   LayoutDashboard,
@@ -42,6 +43,11 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
 
   const navItems = [
     {
+      label: "Tổng quan",
+      href: "/admin",
+      icon: LayoutDashboard,
+    },
+    {
       label: "Exercise Catalog",
       href: "/admin/exercises",
       icon: Dumbbell,
@@ -51,6 +57,11 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
       label: "AI Rules & Voice",
       href: "/admin/motion-specs",
       icon: Sparkles,
+    },
+    {
+      label: "AI & Token",
+      href: "/admin/ai-usage",
+      icon: ChartNoAxesCombined,
     },
     {
       label: "Members (Users)",
@@ -99,7 +110,9 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname.startsWith(item.href);
+            const isActive =
+              pathname === item.href ||
+              (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
 
             return (
               <Link
