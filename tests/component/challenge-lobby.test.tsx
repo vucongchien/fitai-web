@@ -1,6 +1,7 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { createPostAction } from "@/features/social/server/social-actions";
 import {
   cancelMatchQueueClient,
   fetchActiveMatchClient,
@@ -9,10 +10,8 @@ import {
   streamJoinQueue,
 } from "@/features/solo-match/api/solo-match-client";
 import { checkDuelCamera } from "@/features/solo-match/model/duel-readiness";
-import type {
-  ChallengePageData,
-  SoloMatchSummary,
-} from "@/features/solo-match/model/solo-match.types";
+import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
 
@@ -22,13 +21,22 @@ vi.mock<typeof import("next/link")>(import("next/link"), () => ({
   default: ({
     children,
     href,
+    prefetch: _prefetch,
     transitionTypes: _transitionTypes,
     ...props
-  }: React.ComponentPropsWithRef<"a"> & { transitionTypes?: string[] }) => (
+  }: React.ComponentPropsWithRef<"a"> & { prefetch?: boolean; transitionTypes?: string[] }) => (
     <a href={href as string} {...props}>
       {children}
     </a>
   ),
+  useLinkStatus: () => ({ pending: false }),
+}));
+
+const { refresh } = vi.hoisted(() => ({ refresh: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh }) }));
+vi.mock("@/features/social/server/social-actions", () => ({
+  createImageUploadAction: vi.fn(),
+  createPostAction: vi.fn(),
 }));
 
 vi.mock<typeof import("@/features/solo-match/api/solo-match-client")>(
@@ -92,19 +100,18 @@ function buildSampleMatch(overrides: Partial<SoloMatchSummary> = {}): SoloMatchS
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.mocked(fetchActiveMatchClient).mockReset().mockResolvedValue(null);
   vi.mocked(fetchMatchByIdClient).mockResolvedValue(null);
 });
 
 describe("Solo Challenge Lobby & Result Views", () => {
   it("renders idle lobby with Find Match CTA and recent match history", () => {
-    const pageData: ChallengePageData = {
-      activeMatch: null,
-      currentUserId: "user-me",
-      history: [buildSampleMatch()],
-      isPreview: false,
-    };
-
-    renderWithIntl(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(
+      <>
+        <ChallengeLobbyView activeMatch={null} currentUserId="user-me" />
+        <ChallengeHistoryList currentUserId="user-me" matches={[buildSampleMatch()]} />
+      </>,
+    );
 
     expect(screen.getByTestId("find-match-button")).toBeInTheDocument();
     expect(screen.getByText("Push-up")).toBeInTheDocument();
@@ -120,14 +127,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       });
     });
 
-    const pageData: ChallengePageData = {
-      activeMatch: null,
-      currentUserId: "user-me",
-      history: [],
-      isPreview: false,
-    };
-
-    renderWithIntl(<ChallengeLobbyView data={pageData} />);
+    renderWithIntl(<ChallengeLobbyView activeMatch={null} currentUserId="user-me" />);
 
     fireEvent.click(screen.getByTestId("find-match-button"));
 
@@ -148,9 +148,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
     vi.mocked(streamJoinQueue).mockClear();
     vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: false, reason: "permission" });
 
-    renderWithIntl(
-      <ChallengeLobbyView data={{ activeMatch: null, currentUserId: "user-me", history: [] }} />,
-    );
+    renderWithIntl(<ChallengeLobbyView activeMatch={null} currentUserId="user-me" />);
 
     fireEvent.click(screen.getByTestId("find-match-button"));
 
@@ -158,23 +156,16 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(streamJoinQueue).not.toHaveBeenCalled();
   });
 
-  it("recovers an active PENDING_READY match with check-in countdown and Enter Arena link", () => {
+  it("recovers an active PENDING_READY match with check-in countdown and Enter Arena link", async () => {
     const activeMatch = buildSampleMatch({
       readyDeadlineIso: new Date(Date.now() + 42_000).toISOString(),
       status: "PENDING_READY",
     });
-    vi.mocked(fetchActiveMatchClient).mockResolvedValue(activeMatch);
+    vi.mocked(fetchMatchByIdClient).mockResolvedValue(activeMatch);
 
-    const pageData: ChallengePageData = {
-      activeMatch,
-      currentUserId: "user-me",
-      history: [],
-      isPreview: false,
-    };
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
 
-    renderWithIntl(<ChallengeLobbyView data={pageData} />);
-
-    const enterLink = screen.getByTestId("enter-arena-link");
+    const enterLink = await screen.findByTestId("enter-arena-link");
     expect(enterLink).toBeInTheDocument();
     expect(enterLink).toHaveAttribute("href", "/challenge/match-alpha-99");
     expect(screen.getByText("Opponent Matched")).toBeInTheDocument();
@@ -182,13 +173,10 @@ describe("Solo Challenge Lobby & Result Views", () => {
 
   it("lets the player leave a matched duel only after confirming", async () => {
     const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
-    renderWithIntl(
-      <ChallengeLobbyView
-        data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
-      />,
-    );
+    vi.mocked(fetchMatchByIdClient).mockResolvedValueOnce(activeMatch);
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Leave match" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Leave match" }));
     expect(leaveMatchClient).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Yes, leave" }));
 
@@ -199,18 +187,100 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("tells the player their opponent left without waiting for the timer", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
-    vi.mocked(fetchMatchByIdClient).mockResolvedValue({ ...activeMatch, status: "CANCELLED" });
-    renderWithIntl(
-      <ChallengeLobbyView
-        data={{ activeMatch, currentUserId: "user-me", history: [], isPreview: false }}
-      />,
-    );
+    vi.mocked(fetchMatchByIdClient)
+      .mockResolvedValueOnce(activeMatch)
+      .mockResolvedValue({ ...activeMatch, status: "CANCELLED" });
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
 
+    await screen.findByTestId("enter-arena-link");
     await act(() => vi.advanceTimersByTimeAsync(3_100));
 
     expect(screen.getByRole("heading", { name: "Opponent Left" })).toBeInTheDocument();
     expect(screen.getByText(/nobody wins or loses/i)).toBeInTheDocument();
     expect(screen.queryByTestId("enter-arena-link")).toBeNull();
+  });
+
+  it.each(["CANCELLED", "COMPLETED", "FORFEITED"] as const)(
+    "shows Find Match without reviving the old countdown when the match is %s",
+    async (status) => {
+      const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
+      const record = Promise.withResolvers<SoloMatchSummary>();
+      vi.mocked(fetchMatchByIdClient).mockReturnValueOnce(record.promise);
+      vi.mocked(fetchActiveMatchClient).mockResolvedValue(activeMatch);
+      renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
+
+      expect(screen.getByText("Checking your previous match…")).toBeInTheDocument();
+      expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
+
+      await act(async () => record.resolve({ ...activeMatch, status }));
+      expect(screen.getByTestId("find-match-button")).toBeEnabled();
+      expect(screen.queryByTestId("enter-arena-link")).not.toBeInTheDocument();
+    },
+  );
+
+  it("offers a retry when the previous match could not be verified", async () => {
+    const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
+    vi.mocked(fetchMatchByIdClient)
+      .mockRejectedValueOnce(new Error("Connection lost"))
+      .mockResolvedValueOnce({ ...activeMatch, status: "CANCELLED" });
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Couldn’t check your previous match.",
+    );
+    expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(await screen.findByTestId("find-match-button")).toBeEnabled();
+  });
+
+  it("switches an active duel to Watch Duel when only the current player has submitted", async () => {
+    const activeMatch = buildSampleMatch({
+      participants: buildSampleMatch().participants.map((player) => ({
+        ...player,
+        isCompleted: false,
+      })),
+      status: "PENDING_READY",
+    });
+    vi.mocked(fetchMatchByIdClient).mockResolvedValue({
+      ...activeMatch,
+      status: "IN_PROGRESS",
+      participants: activeMatch.participants.map((player) => ({
+        ...player,
+        isCompleted: player.userId === "user-me",
+      })),
+    });
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
+
+    expect(await screen.findByRole("link", { name: "Watch Duel" })).toBeInTheDocument();
+    expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
+    expect(screen.getByText("Score Submitted")).toBeInTheDocument();
+    expect(screen.getByText("Waiting for Opponent")).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Resume Live Duel" })).not.toBeInTheDocument();
+  });
+
+  it("refreshes a pending result until the completed match replaces it", () => {
+    vi.useFakeTimers();
+    refresh.mockClear();
+    const { rerender } = render(
+      <ChallengeResultView
+        currentUserId="user-me"
+        match={buildSampleMatch({ status: "IN_PROGRESS" })}
+      />,
+    );
+
+    expect(screen.getByRole("heading", { name: "Result pending" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Solo Challenge" })).toHaveAttribute(
+      "href",
+      "/challenge",
+    );
+    expect(screen.queryByRole("link", { name: "Return to arena" })).not.toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(refresh).toHaveBeenCalledTimes(1);
+
+    rerender(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("heading", { name: "Victory!" })).toBeInTheDocument();
   });
 
   it("renders ChallengeResultView with Victory badge, scores, and form percentages", () => {
@@ -233,7 +303,36 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(screen.getByRole("region", { name: "Match summary" })).toHaveTextContent("5m 00s");
     expect(screen.getAllByText("44 reps")).toHaveLength(1);
     expect(screen.getAllByText("37 reps")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "Community" })).toHaveAttribute("href", "/community");
+  });
+
+  it("lets the player edit and publish a result from the result page", async () => {
+    vi.mocked(createPostAction).mockResolvedValue({
+      item: { id: "shared-result" } as NonNullable<
+        Awaited<ReturnType<typeof createPostAction>>["item"]
+      >,
+      success: true,
+    });
+    render(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Share result" }));
+    const composer = screen.getByRole("dialog", { name: "Create Post" });
+    const caption = within(composer).getByRole("textbox");
+    expect(caption).toHaveValue(
+      "Push-up · FITAI Solo Challenge\nVictory!\nMy score: 44 reps\nOpponent’s score: 37 reps",
+    );
+    expect(createPostAction).not.toHaveBeenCalled();
+    fireEvent.change(caption, { target: { value: "New personal best!" } });
+    fireEvent.click(within(composer).getByRole("button", { name: "Post" }));
+
+    expect(createPostAction).toHaveBeenCalledWith({
+      caption: "New personal best!",
+      mediaUrls: [],
+      visibility: "PUBLIC",
+    });
+    expect(await screen.findByRole("link", { name: "View shared post" })).toHaveAttribute(
+      "href",
+      "/community/posts/shared-result",
+    );
   });
 
   it("shows hold time and leaves missing match time and form unavailable", () => {

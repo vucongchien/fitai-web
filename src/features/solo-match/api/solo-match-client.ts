@@ -1,4 +1,4 @@
-import { createClient } from "@connectrpc/connect";
+import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-web";
 
 import { mapProtoMatchToSummary } from "@/features/solo-match/domain/match-state";
@@ -80,10 +80,17 @@ export async function streamJoinQueue({
   }
 }
 
-export async function fetchActiveMatchClient(): Promise<SoloMatchSummary | null> {
+export async function fetchActiveMatchClient(
+  signal?: AbortSignal,
+): Promise<SoloMatchSummary | null> {
   const client = createSoloMatchBrowserClient();
-  const response = await client.getActiveMatch({});
-  return response.match ? mapProtoMatchToSummary(response.match) : null;
+  try {
+    const response = await client.getActiveMatch({}, { signal });
+    return response.match ? mapProtoMatchToSummary(response.match) : null;
+  } catch (error) {
+    if (ConnectError.from(error).code === Code.NotFound) return null;
+    throw error;
+  }
 }
 
 export async function fetchMatchByIdClient(
@@ -91,8 +98,13 @@ export async function fetchMatchByIdClient(
   signal?: AbortSignal,
 ): Promise<SoloMatchSummary | null> {
   const client = createSoloMatchBrowserClient();
-  const response = await client.getMatch({ matchId }, { signal });
-  return response.match ? mapProtoMatchToSummary(response.match) : null;
+  try {
+    const response = await client.getMatch({ matchId }, { signal });
+    return response.match ? mapProtoMatchToSummary(response.match) : null;
+  } catch (error) {
+    if (ConnectError.from(error).code === Code.NotFound) return null;
+    throw error;
+  }
 }
 
 export async function cancelMatchQueueClient(ticketId = ""): Promise<boolean> {

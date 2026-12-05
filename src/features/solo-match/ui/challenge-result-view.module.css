@@ -221,6 +221,55 @@
   margin-block-start: var(--space-3);
 }
 
+.arenaSummary {
+  align-self: start;
+  inline-size: 100%;
+  max-inline-size: 34rem;
+  max-block-size: 100%;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 1.75rem);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-hero);
+  background: var(--color-surface);
+}
+
+.arenaSummaryHeader {
+  min-block-size: 4.75rem;
+}
+
+.arenaSummaryHeader h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5vw, 2rem);
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.arenaSummaryScores {
+  padding-block: var(--space-4);
+  border-block: 1px solid var(--color-border);
+}
+
+.arenaSummaryScores .lane {
+  min-block-size: 4.5rem;
+}
+
+.arenaDuration {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-block: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: 1rem;
+}
+
+.arenaDuration dd {
+  margin: 0;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .victoryMascot[data-ready] > :global([data-slot="mascot-sprite-viewport"]) {
     animation: trophy-hop var(--mascot-duration) var(--ease-out) both;

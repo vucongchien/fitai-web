@@ -29,10 +29,15 @@
     "openInviteDescription": "Chia sẻ liên kết hoặc kiểm tra xem đã có ai chấp nhận chưa.",
     "playWithFriend": "Thách đấu bạn bè",
     "checkingCamera": "Đang kiểm tra camera…",
+    "checkingActiveMatch": "Đang kiểm tra trận đang diễn ra…",
+    "checkingPreviousMatch": "Đang kiểm tra trận trước của bạn…",
+    "loadingRecentMatches": "Đang tải các trận gần đây…",
     "errors": {
       "expired": "Đã hết thời gian xác nhận trước khi cả hai người chơi vào đấu trường.",
       "opponentLeft": "Đối thủ đã rời đi trước khi trận đấu bắt đầu. Không ai thắng hay thua — hãy tìm đối thủ mới bất cứ khi nào bạn sẵn sàng.",
-      "connection": "Không thể kết nối tới hệ thống ghép trận lúc này. Vui lòng thử lại."
+      "connection": "Không thể kết nối tới hệ thống ghép trận lúc này. Vui lòng thử lại.",
+      "history": "Tạm thời không thể tải các trận gần đây.",
+      "previousMatch": "Không thể kiểm tra trận trước của bạn."
     }
   },
   "matched": {
@@ -49,7 +54,12 @@
     "rival": "Đối thủ",
     "checkinHint": "Vào đấu trường trước khi hết thời gian xác nhận.",
     "resumeLiveDuel": "Tiếp tục trận đấu",
-    "enterArena": "Vào đấu trường"
+    "enterArena": "Vào đấu trường",
+    "openingArena": "Đang mở đấu trường…",
+    "scoreSubmitted": "Đã nộp điểm",
+    "finalizingResult": "Đang chốt kết quả",
+    "waitingForOpponent": "Đang chờ đối thủ",
+    "watchDuel": "Xem trận đấu"
   },
   "history": {
     "emptyTitle": "Chưa có thử thách nào gần đây",

@@ -2,12 +2,19 @@
 
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
+import { fetchMatchByIdClient } from "@/features/solo-match/api/solo-match-client";
 import {
   advanceComboState,
   createInitialComboState,
 } from "@/features/solo-match/domain/combo-tracker";
 import type { ComboState } from "@/features/solo-match/domain/combo-tracker";
-import { checkInDeadlineMs } from "@/features/solo-match/domain/match-state";
+import {
+  checkInDeadlineMs,
+  DEFAULT_SOLO_CEILING_SECONDS,
+  getSubmittedSoloParticipant,
+  isActiveSoloMatch,
+  soloRoundDeadlineMs,
+} from "@/features/solo-match/domain/match-state";
 import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
 import { SoloRefereeClient } from "@/features/solo-match/domain/solo-referee-client";
 import { waitForCheckInOutcome } from "@/features/solo-match/model/check-in-outcome";
@@ -46,6 +53,8 @@ export type SoloStreamStatusLabel =
   | "COMPLETED"
   | "DISCONNECTED";
 
+type DuelFinishAction = "submit" | "forfeit";
+
 export interface SoloDuelLiveState {
   comboStreak?: number;
   connectionPhase: "connecting" | "connected" | "reconnecting" | "ended" | "error";
@@ -67,6 +76,7 @@ export interface SoloDuelLiveState {
   reconnectAttempt: number;
   remainingCeilingSeconds: number;
   repPhase: string;
+  finishRequest?: { action: DuelFinishAction; phase: "pending" | "unconfirmed" };
 }
 
 const FRAME_STREAM_INTERVAL_MS = 50;
@@ -91,10 +101,10 @@ function mapStreamStatus(status: ParticipantStreamStatus): SoloStreamStatusLabel
 
 export interface UseSoloDuelOptions {
   coachingStyle?: CoachingStyle;
+  currentUserId: string;
   dialogueEngineUrl?: string;
   locale?: AppLocale;
   match: SoloMatchSummary | null;
-  onMatchEnded?: (matchId: string) => void;
   onnxPoseUrl?: string;
   onnxReidUrl?: string;
   planId?: string;
@@ -103,10 +113,10 @@ export interface UseSoloDuelOptions {
 
 export function useSoloDuel({
   coachingStyle,
+  currentUserId,
   dialogueEngineUrl,
   locale = "vi",
   match,
-  onMatchEnded,
   onnxPoseUrl,
   onnxReidUrl,
   planId,
@@ -116,9 +126,6 @@ export function useSoloDuel({
   const [cameraAttempt, setCameraAttempt] = useState(0);
   const cameraRef = useRef(camera);
   cameraRef.current = camera;
-
-  const onMatchEndedRef = useRef(onMatchEnded);
-  onMatchEndedRef.current = onMatchEnded;
 
   const coachingStyleRef = useRef(coachingStyle);
   coachingStyleRef.current = coachingStyle;
@@ -131,29 +138,40 @@ export function useSoloDuel({
 
   const cueAudioRef = useRef<HTMLAudioElement | null>(null);
 
+  const initialPlayer = getSubmittedSoloParticipant(match, currentUserId);
+  const submittedOnEntry = initialPlayer !== undefined;
+  const initialOpponent = match?.participants.find((player) => player.userId !== currentUserId);
+  const [recordedResult, setRecordedResult] = useState(() =>
+    isActiveSoloMatch(match) ? null : match,
+  );
   const [pose, setPose] = useState<Pose | null>(null);
-  const [liveState, setLiveState] = useState<SoloDuelLiveState>(() => ({
-    comboStreak: 0,
-    connectionPhase: "connecting",
-    currentAngle: 0,
-    detectedErrors: [],
-    hasStarted: match?.status === "IN_PROGRESS",
-    isSettling: false,
-    lastCoachCue: "",
-    lastMilestone: null,
-    lastRepConfirmedAtMs: 0,
-    matchEnded: match?.status === "COMPLETED" || match?.status === "CANCELLED",
-    myFormScore: 100,
-    myStatus: "WAITING",
-    myValue: 0,
-    opponentFormScore: 100,
-    opponentStatus: "WAITING",
-    opponentValue: 0,
-    personDetected: false,
-    reconnectAttempt: 0,
-    remainingCeilingSeconds: match?.ceilingSeconds ?? 300,
-    repPhase: "idle",
-  }));
+  const [liveState, setLiveState] = useState<Omit<SoloDuelLiveState, "remainingCeilingSeconds">>(
+    () => ({
+      comboStreak: 0,
+      connectionPhase: "connecting",
+      currentAngle: 0,
+      detectedErrors: [],
+      hasStarted: match?.status === "IN_PROGRESS",
+      isSettling: false,
+      lastCoachCue: "",
+      lastMilestone: null,
+      lastRepConfirmedAtMs: 0,
+      matchEnded: match !== null && !isActiveSoloMatch(match),
+      myFormScore: 100,
+      myStatus: submittedOnEntry ? "SPECTATING" : "WAITING",
+      myValue: initialPlayer?.scoreValue ?? 0,
+      opponentFormScore: 100,
+      opponentStatus: initialOpponent?.isCompleted ? "COMPLETED" : "WAITING",
+      opponentValue: submittedOnEntry ? (initialOpponent?.scoreValue ?? 0) : 0,
+      personDetected: false,
+      reconnectAttempt: 0,
+      repPhase: "idle",
+    }),
+  );
+  const [roundDeadline, setRoundDeadline] = useState(() =>
+    match?.status === "IN_PROGRESS" ? soloRoundDeadlineMs(match) : 0,
+  );
+  const remainingCeilingSeconds = useInviteSeconds(roundDeadline);
   const [initialCheckInDeadline] = useState(() => checkInDeadlineMs(match));
   const checkInDeadline = liveState.hasStarted ? 0 : initialCheckInDeadline;
   const checkInSeconds = useInviteSeconds(
@@ -179,9 +197,22 @@ export function useSoloDuel({
   const voiceFeedbacksRef = useRef<Record<string, VoiceFeedbackMetric> | null>(null);
   const matchEndedHandledRef = useRef(false);
   const hasStartedRef = useRef(liveState.hasStarted);
-  hasStartedRef.current = liveState.hasStarted;
-  const isSpectatingOrDoneRef = useRef(false);
-  const settlementTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isSpectatingOrDoneRef = useRef(submittedOnEntry);
+  const finishTimer = useRef<{
+    action: DuelFinishAction;
+    timer: ReturnType<typeof setTimeout>;
+  } | null>(null);
+
+  const clearFinishTimer = useCallback(() => {
+    if (finishTimer.current) clearTimeout(finishTimer.current.timer);
+    finishTimer.current = null;
+  }, []);
+  const subscribeFinishCleanup = useCallback(() => clearFinishTimer, [clearFinishTimer]);
+  useSyncExternalStore(
+    subscribeFinishCleanup,
+    () => null,
+    () => null,
+  );
 
   const stopPoseWorkerLoop = useCallback(() => {
     if (rafIdRef.current !== null) {
@@ -201,9 +232,100 @@ export function useSoloDuel({
     setPose(null);
   }, []);
 
+  const stopAfterSubmission = useCallback(() => {
+    if (isSpectatingOrDoneRef.current) return;
+    isSpectatingOrDoneRef.current = true;
+    stopPoseWorkerLoop();
+    cameraRef.current.stop();
+  }, [stopPoseWorkerLoop]);
+
+  const saveRecordedResult = useCallback(
+    (record: SoloMatchSummary) => {
+      if (matchEndedHandledRef.current) return;
+      matchEndedHandledRef.current = true;
+      clearFinishTimer();
+      stopAfterSubmission();
+      setRecordedResult(record);
+      setLiveState((prev) => ({
+        ...prev,
+        connectionPhase: "ended",
+        isSettling: false,
+        matchEnded: true,
+        finishRequest: undefined,
+      }));
+    },
+    [clearFinishTimer, stopAfterSubmission],
+  );
+
+  const matchId = match?.matchId;
+  const shouldCheckSettlement =
+    !liveState.matchEnded &&
+    (liveState.finishRequest !== undefined ||
+      liveState.isSettling ||
+      (roundDeadline > 0 && remainingCeilingSeconds === 0) ||
+      liveState.myStatus === "SPECTATING" ||
+      liveState.myStatus === "COMPLETED");
+
+  const subscribeSettlement = useCallback(() => {
+    if (!shouldCheckSettlement || !matchId) return () => {};
+    const id = matchId;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function checkSettlement() {
+      const current = await fetchMatchByIdClient(id, controller.signal).catch(() => null);
+      if (controller.signal.aborted || matchEndedHandledRef.current) return;
+      if (current && !isActiveSoloMatch(current)) {
+        saveRecordedResult(current);
+        return;
+      }
+      const player = getSubmittedSoloParticipant(current, currentUserId);
+      if (player && !isSpectatingOrDoneRef.current) {
+        if (finishTimer.current?.action === "submit") clearFinishTimer();
+        stopAfterSubmission();
+        setLiveState((prev) => ({
+          ...prev,
+          myStatus: "SPECTATING",
+          myValue: player.scoreValue,
+          finishRequest: prev.finishRequest?.action === "submit" ? undefined : prev.finishRequest,
+        }));
+      }
+      if (submittedOnEntry && current) {
+        const opponent = current.participants.find(
+          (participant) => participant.userId !== currentUserId,
+        );
+        setLiveState((prev) => ({
+          ...prev,
+          opponentStatus: opponent?.isCompleted ? "COMPLETED" : prev.opponentStatus,
+          opponentValue: opponent?.scoreValue ?? prev.opponentValue,
+        }));
+      }
+      timer = setTimeout(checkSettlement, 2000);
+    }
+
+    timer = setTimeout(checkSettlement, 2000);
+    return () => {
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [
+    clearFinishTimer,
+    currentUserId,
+    matchId,
+    shouldCheckSettlement,
+    saveRecordedResult,
+    stopAfterSubmission,
+    submittedOnEntry,
+  ]);
+  useSyncExternalStore(
+    subscribeSettlement,
+    () => null,
+    () => null,
+  );
+
   // Connect Referee Stream & Camera + Pose Worker
   const subscribeSession = useCallback(() => {
-    if (!match || match.status === "COMPLETED" || match.status === "CANCELLED" || checkInExpired) {
+    if (!isActiveSoloMatch(match) || checkInExpired || submittedOnEntry || recordedResult) {
       return () => {};
     }
 
@@ -224,12 +346,23 @@ export function useSoloDuel({
         if (outcome === "left" || outcome === "cancelled" || outcome === "expired") {
           setClosedCheckIn({ matchId: match.matchId, opponentLeft: outcome === "left" });
         }
-        if (outcome === "started") setLiveState((previous) => ({ ...previous, hasStarted: true }));
-        if (outcome === "completed") onMatchEndedRef.current?.(match.matchId);
+        if (outcome === "started") {
+          hasStartedRef.current = true;
+          setLiveState((previous) => ({ ...previous, hasStarted: true }));
+          const deadline = soloRoundDeadlineMs(match);
+          setRoundDeadline((previous) => previous || deadline);
+        }
+        if (outcome === "completed" && !matchEndedHandledRef.current) {
+          stopAfterSubmission();
+          setLiveState((previous) => ({
+            ...previous,
+            connectionPhase: "ended",
+            isSettling: true,
+            matchEnded: false,
+          }));
+        }
       });
     }
-    matchEndedHandledRef.current = false;
-    isSpectatingOrDoneRef.current = false;
     prevMyValueRef.current = 0;
     lastRepConfirmedAtMsRef.current = 0;
     comboStateRef.current = createInitialComboState();
@@ -301,14 +434,30 @@ export function useSoloDuel({
 
       const mappedMyStatus = mapStreamStatus(resp.myStatus);
       const mappedOppStatus = mapStreamStatus(resp.opponentStatus);
+      const scoreConfirmed =
+        mappedMyStatus === "SPECTATING" || mappedMyStatus === "COMPLETED" || resp.isCompleted;
+      if (mappedMyStatus === "ACTIVE" || scoreConfirmed) {
+        hasStartedRef.current = true;
+      }
 
-      if (
-        (mappedMyStatus === "SPECTATING" || mappedMyStatus === "COMPLETED" || resp.isCompleted) &&
-        !isSpectatingOrDoneRef.current
-      ) {
-        isSpectatingOrDoneRef.current = true;
-        stopPoseWorkerLoop();
-        cameraRef.current.stop();
+      if (scoreConfirmed) {
+        if (finishTimer.current?.action === "submit") clearFinishTimer();
+        stopAfterSubmission();
+      }
+      const hasStarted = hasStartedRef.current;
+      if (hasStarted && !resp.matchEnded) {
+        const now = Date.now();
+        const plannedEnd = soloRoundDeadlineMs(match, now);
+        const deadline =
+          resp.remainingCeilingSeconds > 0
+            ? Math.min(plannedEnd, now + resp.remainingCeilingSeconds * 1000)
+            : plannedEnd;
+        setRoundDeadline((previous) => (previous ? Math.min(previous, deadline) : deadline));
+      }
+      if (resp.matchEnded) {
+        clearFinishTimer();
+        stopAfterSubmission();
+        if (hasStarted) triggerSoloHaptic([60, 40, 100]);
       }
 
       setLiveState((prev) => ({
@@ -316,52 +465,36 @@ export function useSoloDuel({
         connectionPhase: resp.matchEnded ? "ended" : "connected",
         currentAngle: Math.round(resp.currentAngle || 0),
         detectedErrors,
-        hasStarted:
-          prev.hasStarted || mappedMyStatus === "ACTIVE" || mappedMyStatus === "SPECTATING",
-        isSettling: prev.isSettling || resp.matchEnded,
+        hasStarted,
+        isSettling: prev.isSettling || (resp.matchEnded && hasStarted),
         lastCoachCue: resolvedCue || prev.lastCoachCue,
         lastMilestone: comboStateRef.current.lastMilestone,
         lastRepConfirmedAtMs: lastRepConfirmedAtMsRef.current,
-        matchEnded: resp.matchEnded,
+        matchEnded: prev.matchEnded || (resp.matchEnded && !hasStarted),
         myFormScore: resp.myFormScore > 0 ? Math.round(resp.myFormScore) : prev.myFormScore,
-        myStatus: resp.isCompleted && mappedMyStatus === "ACTIVE" ? "SPECTATING" : mappedMyStatus,
-        myValue: resp.myConfirmedValue,
+        myStatus: scoreConfirmed
+          ? mappedMyStatus === "COMPLETED"
+            ? "COMPLETED"
+            : "SPECTATING"
+          : prev.myStatus === "SPECTATING" || prev.myStatus === "COMPLETED"
+            ? prev.myStatus
+            : mappedMyStatus,
+        myValue:
+          !scoreConfirmed && (prev.myStatus === "SPECTATING" || prev.myStatus === "COMPLETED")
+            ? prev.myValue
+            : resp.myConfirmedValue,
         opponentFormScore:
           resp.opponentFormScore > 0 ? Math.round(resp.opponentFormScore) : prev.opponentFormScore,
         opponentStatus: mappedOppStatus,
         opponentValue: resp.opponentValue,
         personDetected: resp.personDetected,
         reconnectAttempt: 0,
-        remainingCeilingSeconds:
-          resp.remainingCeilingSeconds > 0
-            ? resp.remainingCeilingSeconds
-            : prev.remainingCeilingSeconds,
         repPhase: resp.repPhase || prev.repPhase,
+        finishRequest:
+          resp.matchEnded || (scoreConfirmed && prev.finishRequest?.action === "submit")
+            ? undefined
+            : prev.finishRequest,
       }));
-
-      if (resp.matchEnded && !matchEndedHandledRef.current) {
-        matchEndedHandledRef.current = true;
-        stopPoseWorkerLoop();
-        cameraRef.current.stop();
-        // Cancelled before it started: the check-in poll shows why, so there is no result page.
-        if (!hasStartedRef.current) {
-          setLiveState((prev) => ({ ...prev, connectionPhase: "ended", matchEnded: true }));
-          return;
-        }
-        triggerSoloHaptic([60, 40, 100]);
-        setLiveState((prev) => ({
-          ...prev,
-          connectionPhase: "ended",
-          isSettling: true,
-          matchEnded: true,
-        }));
-        if (settlementTimerRef.current) {
-          clearTimeout(settlementTimerRef.current);
-        }
-        settlementTimerRef.current = setTimeout(() => {
-          onMatchEndedRef.current?.(match.matchId);
-        }, 1500);
-      }
     };
 
     const challengeType =
@@ -408,7 +541,7 @@ export function useSoloDuel({
             if (!cancelled && !matchEndedHandledRef.current) {
               setLiveState((prev) => ({
                 ...prev,
-                connectionPhase: prev.matchEnded ? "ended" : "error",
+                connectionPhase: prev.matchEnded || prev.isSettling ? "ended" : "error",
               }));
             }
           },
@@ -434,12 +567,13 @@ export function useSoloDuel({
             }
           },
           onResponse: handleRefereeResponse,
-          timeCeilingSeconds: match.ceilingSeconds || 300,
+          timeCeilingSeconds: match.ceilingSeconds || DEFAULT_SOLO_CEILING_SECONDS,
         })
         .catch(() => {
           // Initial failure triggers SoloRefereeClient auto-reconnect via onReconnecting/onClose
         });
 
+      if (isSpectatingOrDoneRef.current) return;
       try {
         const worker = createInferenceWorker("fitai-solo-inference");
         workerRef.current = worker;
@@ -564,10 +698,6 @@ export function useSoloDuel({
       cancelled = true;
       checkInRequest.abort();
       clearInterval(heartbeatTimer);
-      if (settlementTimerRef.current) {
-        clearTimeout(settlementTimerRef.current);
-        settlementTimerRef.current = null;
-      }
       if (cueAudioRef.current) {
         cueAudioRef.current.pause();
         cueAudioRef.current.src = "";
@@ -580,6 +710,7 @@ export function useSoloDuel({
   }, [
     cameraAttempt,
     checkInExpired,
+    clearFinishTimer,
     match?.matchId,
     initialCheckInDeadline,
     match?.status,
@@ -587,11 +718,16 @@ export function useSoloDuel({
     match?.exerciseName,
     match?.challengeType,
     match?.ceilingSeconds,
+    match?.startedAtIso,
+    match?.timeoutAtIso,
     onnxPoseUrl,
     onnxReidUrl,
     planId,
+    recordedResult,
     recommendedCameraAngle,
+    stopAfterSubmission,
     stopPoseWorkerLoop,
+    submittedOnEntry,
   ]);
 
   useSyncExternalStore(
@@ -600,54 +736,25 @@ export function useSoloDuel({
     () => true,
   );
 
-  // Second-by-second countdown interval for match ceiling timer
-  const isCeilingTicking =
-    liveState.hasStarted && !liveState.matchEnded && liveState.myStatus !== "COMPLETED";
-  const subscribeCeilingTimer = useCallback(() => {
-    if (!isCeilingTicking) {
-      return () => {};
-    }
-    const timer = setInterval(() => {
-      setLiveState((prev) => {
-        if (prev.remainingCeilingSeconds <= 0 || prev.matchEnded) {
-          return prev;
-        }
-        return {
-          ...prev,
-          remainingCeilingSeconds: prev.remainingCeilingSeconds - 1,
-        };
-      });
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [isCeilingTicking]);
-
-  useSyncExternalStore(
-    subscribeCeilingTimer,
-    () => liveState.remainingCeilingSeconds,
-    () => 300,
+  const finishDuel = useCallback(
+    async (action: DuelFinishAction) => {
+      if (isSpectatingOrDoneRef.current || finishTimer.current || matchEndedHandledRef.current) {
+        return;
+      }
+      setLiveState((prev) => ({ ...prev, finishRequest: { action, phase: "pending" } }));
+      function markUnconfirmed() {
+        clearFinishTimer();
+        setLiveState((prev) => ({ ...prev, finishRequest: { action, phase: "unconfirmed" } }));
+      }
+      const timer = setTimeout(markUnconfirmed, 8000);
+      finishTimer.current = { action, timer };
+      const client = refereeClientRef.current;
+      const request = action === "submit" ? client?.submit() : client?.abort("USER_FORFEITED");
+      const sent = await request?.catch(() => false);
+      if (!sent && finishTimer.current?.timer === timer) markUnconfirmed();
+    },
+    [clearFinishTimer],
   );
-
-  const submitScore = useCallback(async () => {
-    isSpectatingOrDoneRef.current = true;
-    stopPoseWorkerLoop();
-    camera.stop();
-    setLiveState((prev) => ({
-      ...prev,
-      myStatus: "SPECTATING",
-    }));
-    await refereeClientRef.current?.submit();
-  }, [camera, stopPoseWorkerLoop]);
-
-  const forfeitMatch = useCallback(async () => {
-    isSpectatingOrDoneRef.current = true;
-    stopPoseWorkerLoop();
-    camera.stop();
-    await refereeClientRef.current?.abort("USER_FORFEITED");
-    refereeClientRef.current?.close();
-    if (match?.matchId) {
-      onMatchEnded?.(match.matchId);
-    }
-  }, [camera, match?.matchId, onMatchEnded, stopPoseWorkerLoop]);
 
   const leaveMatch = useCallback(async () => {
     if (!match?.matchId) {
@@ -663,15 +770,16 @@ export function useSoloDuel({
     camera,
     checkInExpired,
     checkInSeconds,
-    forfeitMatch,
+    forfeitMatch: () => finishDuel("forfeit"),
     leaveMatch,
-    liveState,
+    liveState: { ...liveState, remainingCeilingSeconds },
     opponentLeft,
     pose,
+    recordedResult,
     retryCamera: () => {
       setLiveState((prev) => ({ ...prev, connectionPhase: "connecting", reconnectAttempt: 0 }));
       setCameraAttempt((attempt) => attempt + 1);
     },
-    submitScore,
+    submitScore: () => finishDuel("submit"),
   };
 }

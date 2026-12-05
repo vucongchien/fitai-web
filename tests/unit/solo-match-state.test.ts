@@ -14,6 +14,7 @@ import {
   reduceMatchmakingState,
   resolveMatchOutcome,
   resolveParticipants,
+  soloRoundDeadlineMs,
 } from "@/features/solo-match/domain/match-state";
 import type {
   SoloMatchSummary,
@@ -61,6 +62,19 @@ function makeMockMatch(overrides: Partial<SoloMatchSummary> = {}): SoloMatchSumm
 }
 
 describe("Solo Match Domain State & Invariants", () => {
+  it("uses the earlier server timeout when it falls before the exercise ceiling", () => {
+    const startedAt = 1_700_000_000_000;
+    const timeoutAt = startedAt + 90_000;
+    const activeMatch = makeMockMatch({
+      ceilingSeconds: 300,
+      startedAtIso: new Date(startedAt).toISOString(),
+      status: "IN_PROGRESS",
+      timeoutAtIso: new Date(timeoutAt).toISOString(),
+    });
+
+    expect(soloRoundDeadlineMs(activeMatch, startedAt + 20_000)).toBe(timeoutAt);
+  });
+
   it("restores PENDING_READY match on page reload and blocks starting a duplicate queue", () => {
     const nowMs = 1_700_000_000_000;
     const activeMatch = makeMockMatch({

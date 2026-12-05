@@ -14,6 +14,7 @@ import { createImageUploadAction, createPostAction } from "../server/social-acti
 const MAX_POST_IMAGES = 4;
 
 interface CreatePostModalProps {
+  initialCaption?: string;
   isOpen: boolean;
   onClose: () => void;
   onPostCreated: (newItem: FeedItemVM) => void;
@@ -22,6 +23,7 @@ interface CreatePostModalProps {
 }
 
 export function CreatePostModal({
+  initialCaption = "",
   isOpen,
   onClose,
   onPostCreated,
@@ -30,7 +32,7 @@ export function CreatePostModal({
 }: CreatePostModalProps) {
   const feedbackId = useId();
   const [invalid, setInvalid] = useState<"caption" | "url" | null>(null);
-  const [caption, setCaption] = useState("");
+  const [caption, setCaption] = useState(initialCaption);
   const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
   const [showMediaInput, setShowMediaInput] = useState(false);

@@ -57,10 +57,3 @@ export interface SoloMatchmakingState {
   /** Set when the error text is client-side and can be translated at render time. */
   errorCode?: "connection";
 }
-
-export interface ChallengePageData {
-  currentUserId: string;
-  activeMatch: SoloMatchSummary | null;
-  history: SoloMatchSummary[];
-  isPreview?: boolean;
-}
