@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Squat hơi nông, đùi chưa song song sàn. Hãy hạ hông sâu thêm một chút.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_warning_normal.mp3"
               },
               "en": {
                 "text": "Your squat is slightly high. Lower your hips a bit deeper until thighs are parallel.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Xuống sâu thêm nữa! Đùi phải song song mặt sàn!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_warning_strict.mp3"
               },
               "en": {
                 "text": "Go deeper! Break parallel—no half squats!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn hạ hông sâu thêm một chút nữa để cơ đùi và mông làm việc hiệu quả hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_warning_gentle.mp3"
               },
               "en": {
                 "text": "Try sitting your hips just a bit lower until your thighs are parallel to the floor.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Squat quá nông, không đạt độ sâu tiêu chuẩn để tính rep. Hãy hạ thấp hông sâu hơn.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_danger_normal.mp3"
               },
               "en": {
                 "text": "Your squat is way too shallow to count. Drop your hips much lower.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Quá nông, không tính rep! Hạ sâu mông xuống ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too high—rep doesn't count! Drop your hips down!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Mình đang xuống hơi nông quá rồi, bạn hạ chậm và sâu hơn một chút ở nhịp sau nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_danger_gentle.mp3"
               },
               "en": {
                 "text": "That was a little too shallow—try sitting deeper on your next rep.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Thân trên bắt đầu hơi đổ về trước. Hãy mở ngực và giữ lưng song song với cẳng chân.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_warning_normal.mp3"
               },
               "en": {
                 "text": "Your torso is starting to lean forward. Keep your chest up and torso parallel to your shins.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Ưỡn ngực thẳng lưng lên! Đừng cúi gập người về trước!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_warning_strict.mp3"
               },
               "en": {
                 "text": "Chest up! Stop folding forward as you squat!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn mở nhẹ ngực và nhìn thẳng về trước để giữ lưng thẳng đẹp nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_warning_gentle.mp3"
               },
               "en": {
                 "text": "Keep your chest proud and eyes forward to maintain a nice upright torso.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Thân trên đổ gập quá nhiều về phía trước, tăng nguy cơ chấn thương lưng dưới. Hãy nâng ngực lên ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_danger_normal.mp3"
               },
               "en": {
                 "text": "Excessive forward lean detected, risking lower back strain. Lift your chest immediately.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đổ lưng quá sâu rồi! Kéo ngực dựng thẳng lưng lên ngay kẻo đau thắt lưng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much forward fold! Chest up right now before you strain your lower back!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Lưng đang đổ hơi sâu về trước rồi, bạn nâng nhẹ ngực lên và siết bụng khi xuống nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_TORSO_FORWARD_LEAN_danger_gentle.mp3"
               },
               "en": {
                 "text": "You're leaning a bit too far forward—lift your chest and brace your core as you descend.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_TORSO_FORWARD_LEAN_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Hai đầu gối bắt đầu hơi chụm vào trong. Hãy chủ động đẩy đầu gối mở ra theo hướng mũi chân.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_warning_normal.mp3"
               },
               "en": {
                 "text": "Your knees are starting to cave in slightly. Actively push your knees out over your toes.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Mở rộng hai đầu gối ra! Đừng để gối chụm vào trong!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_warning_strict.mp3"
               },
               "en": {
                 "text": "Push your knees out! Don't let them cave inward!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đẩy nhẹ hai đầu gối hướng theo mũi chân để khớp gối vững vàng hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_warning_gentle.mp3"
               },
               "en": {
                 "text": "Gently press your knees outward in line with your toes for better stability.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_warning_gentle.mp3"
               }
             }
           }
@@ -221,31 +221,31 @@
             "normal": {
               "vi": {
                 "text": "Hai đầu gối sụp mạnh vào trong, gây áp lực nguy hiểm lên dây chằng gối. Hãy đẩy mở gối ra ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_danger_normal.mp3"
               },
               "en": {
                 "text": "Severe knee valgus collapse detected, stressing your ACL. Push both knees outward immediately.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Gối sụp vào trong quá nguy hiểm! Mở mạnh hai gối ra ngay lập tức!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_danger_strict.mp3"
               },
               "en": {
                 "text": "Dangerous knee collapse! Drive your knees out right now to protect your ACL!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Hai đầu gối đang chụm vào trong hơi nhiều, bạn mở rộng gối theo hướng mũi chân ngay nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_KNEE_VALGUS_RATIO_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your knees are caving inward quite a bit—push them out over your toes to stay safe.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_KNEE_VALGUS_RATIO_danger_gentle.mp3"
               }
             }
           }
@@ -267,31 +267,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires standing upright. Please stand up in frame before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Stand straight up now! Get into a proper standing stance first!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please stand upright and center yourself in the frame so we can begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/squat/en/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               }
             }
           }

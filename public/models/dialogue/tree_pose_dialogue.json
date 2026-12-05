@@ -21,31 +21,31 @@
             "normal": {
               "vi": {
                 "text": "Gối chân trụ hơi chùng nhẹ. Hãy siết cơ đùi giữ chân trụ thẳng vững.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_warning_normal.mp3"
               },
               "en": {
                 "text": "Your standing knee is slightly bent. Engage your quad to straighten your standing leg.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Thẳng chân trụ lên! Đừng để chùng gối mất thăng bằng!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_warning_strict.mp3"
               },
               "en": {
                 "text": "Straighten your standing leg! Don't let that knee buckle!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn siết nhẹ đùi để chân trụ đứng thẳng và vững chãi hơn nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_warning_gentle.mp3"
               },
               "en": {
                 "text": "Gently firm up your standing thigh to keep your base leg tall and steady.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_warning_gentle.mp3"
               }
             }
           }
@@ -57,31 +57,31 @@
             "normal": {
               "vi": {
                 "text": "Chân trụ khuỵu gập quá nhiều làm mất thăng bằng. Hãy duỗi thẳng chân trụ để giữ tư thế.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_danger_normal.mp3"
               },
               "en": {
                 "text": "Your standing leg is buckling too much. Straighten your supporting leg to regain balance.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Chân trụ khuỵu quá rồi! Duỗi thẳng chân trụ đứng vững lên ngay!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_danger_strict.mp3"
               },
               "en": {
                 "text": "Standing leg is collapsing! Straighten it out right now!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Chân trụ đang hơi khuỵu xuống rồi, bạn hít sâu và duỗi thẳng chân trụ lên nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_STANDING_LEG_KNEE_ANGLE_danger_gentle.mp3"
               },
               "en": {
                 "text": "Your supporting knee is bending quite a bit—take a breath and stand tall on that leg.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_STANDING_LEG_KNEE_ANGLE_danger_gentle.mp3"
               }
             }
           }
@@ -103,31 +103,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người hơi nghiêng sang một bên. Hãy siết nhẹ cơ lõi và giữ cột sống thẳng đứng.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_warning_normal.mp3"
               },
               "en": {
                 "text": "Your torso is tilting slightly to one side. Engage your core and keep your spine vertical.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_warning_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Giữ thẳng trục cơ thể! Đừng nghiêng người sang một bên!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_warning_strict.mp3"
               },
               "en": {
                 "text": "Stay upright! Stop leaning to the side!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_warning_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn tập trung nhìn vào một điểm cố định và giữ lưng thẳng đứng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_warning_gentle.mp3"
               },
               "en": {
                 "text": "Focus your gaze on a fixed point ahead and keep your spine tall and centered.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_warning_gentle.mp3"
               }
             }
           }
@@ -139,31 +139,31 @@
             "normal": {
               "vi": {
                 "text": "Thân người nghiêng lệch quá mức, dễ mất thăng bằng ngã. Hãy kéo trọng tâm về trục giữa ngay.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_danger_normal.mp3"
               },
               "en": {
                 "text": "Your torso is leaning too far to the side. Pull your center of gravity back to midline.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Nghiêng quá mức rồi! Kéo thẳng người về trục giữa ngay kẻo ngã!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_danger_strict.mp3"
               },
               "en": {
                 "text": "Way too much lean! Bring your torso back to center before you fall!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Người đang nghiêng hơi nhiều rồi, bạn nhẹ nhàng đưa trọng tâm về giữa để giữ thăng bằng nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_TORSO_LATERAL_TILT_danger_gentle.mp3"
               },
               "en": {
                 "text": "You're leaning quite far off center—gently bring your torso back upright to steady yourself.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_TORSO_LATERAL_TILT_danger_gentle.mp3"
               }
             }
           }
@@ -185,31 +185,31 @@
             "normal": {
               "vi": {
                 "text": "Bài tập này yêu cầu ở tư thế đứng thẳng. Hãy đứng dậy vào khung hình trước khi tập.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               },
               "en": {
                 "text": "This exercise requires standing upright. Please stand up in frame before starting.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_PREREQ_STANDING_UPRIGHT_danger_normal.mp3"
               }
             },
             "strict": {
               "vi": {
                 "text": "Đứng thẳng người dậy ngay! Phải đứng đúng tư thế mới bắt đầu tập!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               },
               "en": {
                 "text": "Stand straight up now! Get into a proper standing stance first!",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_PREREQ_STANDING_UPRIGHT_danger_strict.mp3"
               }
             },
             "gentle": {
               "vi": {
                 "text": "Bạn đứng thẳng người lên và đứng gọn trong khung hình để mình bắt đầu nhé.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/vi/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               },
               "en": {
                 "text": "Please stand upright and center yourself in the frame so we can begin.",
-                "url": ""
+                "url": "https://lqhhwimtzrcrmyfhlizv.supabase.co/storage/v1/object/public/gym-companion-assets/dialogue_audio/tree_pose/en/ERR_PREREQ_STANDING_UPRIGHT_danger_gentle.mp3"
               }
             }
           }

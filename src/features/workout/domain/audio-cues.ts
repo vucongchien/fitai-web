@@ -1,5 +1,15 @@
 // Web Audio API tone synthesizer fallback and audio cues
 
+import { resolveCachedAudioUrl } from "@/features/workout/domain/audio-cache";
+
+export {
+  getCountAudioUrl,
+  getLifecycleAudioUrl,
+  getSystemCueAudioUrl,
+  type LifecycleCueCode,
+  SYSTEM_CUE_AUDIO_KEYS_LIST,
+} from "@/features/workout/domain/audio-urls";
+
 let globalAudioCtx: AudioContext | null = null;
 
 function getAudioContext(): AudioContext | null {
@@ -77,69 +87,7 @@ export function playSyntheticCueTone(type: CueToneType = "good"): void {
   }
 }
 
-export function formatVietnameseSecond(count: number): string {
-  const words: Record<number, string> = {
-    1: "Một",
-    2: "Hai",
-    3: "Ba",
-    4: "Bốn",
-    5: "Năm",
-    6: "Sáu",
-    7: "Bảy",
-    8: "Tám",
-    9: "Chín",
-    10: "Mười",
-    11: "Mười một",
-    12: "Mười hai",
-    13: "Mười ba",
-    14: "Mười bốn",
-    15: "Mười lăm",
-    16: "Mười sáu",
-    17: "Mười bảy",
-    18: "Mười tám",
-    19: "Mười chín",
-    20: "Hai mươi",
-    21: "Hai mươi mốt",
-    22: "Hai mươi hai",
-    23: "Hai mươi ba",
-    24: "Hai mươi bốn",
-    25: "Hai mươi lăm",
-    26: "Hai mươi sáu",
-    27: "Hai mươi bảy",
-    28: "Hai mươi tám",
-    29: "Hai mươi chín",
-    30: "Ba mươi",
-    40: "Bốn mươi",
-    45: "Bốn mươi lăm",
-    50: "Năm mươi",
-    60: "Sáu mươi",
-  };
-  return words[count] ?? `${count} giây`;
-}
-
-export function formatVietnameseRepCount(count: number): string {
-  return formatVietnameseSecond(count);
-}
-
-export function formatSpokenSecond(count: number, locale: "vi" | "en" = "vi"): string {
-  if (locale === "vi") {
-    return formatVietnameseSecond(count);
-  }
-  return count === 1 ? "1 second" : `${count} seconds`;
-}
-
-export function formatSpokenRepCount(count: number, locale: "vi" | "en" = "vi"): string {
-  if (locale === "vi") {
-    return formatVietnameseRepCount(count);
-  }
-  return String(count);
-}
-
 export type SupportedLanguage = "vi-VN" | "en-US";
-
-export function localeToSpeechLang(locale: "vi" | "en" = "vi"): SupportedLanguage {
-  return locale === "en" ? "en-US" : "vi-VN";
-}
 
 const VIETNAMESE_DIACRITICS_REGEX =
   /[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i;
@@ -322,192 +270,101 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
   return sanitized;
 }
 
-let lastSpokenText = "";
-let lastSpokenTime = 0;
 let lastErrorFinishedTime = 0;
-let cachedViVoice: SpeechSynthesisVoice | null = null;
-let cachedEnVoice: SpeechSynthesisVoice | null = null;
-let activeUtterance: SpeechSynthesisUtterance | null = null;
-let watchdogTimer: ReturnType<typeof setTimeout> | null = null;
+let activePrerecordedAudio: HTMLAudioElement | null = null;
+let prerecordedPlayToken = 0;
 
-function getViVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return null;
-  }
-  if (cachedViVoice) {
-    return cachedViVoice;
-  }
-  const voices = window.speechSynthesis.getVoices();
-  const found = voices.find(
-    (v) =>
-      v.lang.toLowerCase().replace(/_/g, "-").startsWith("vi") ||
-      v.name.toLowerCase().includes("vietnamese") ||
-      v.name.toLowerCase().includes("tiếng việt"),
-  );
-  if (found) {
-    cachedViVoice = found;
-  }
-  return cachedViVoice;
-}
-
-function getEnVoice(): SpeechSynthesisVoice | null {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return null;
-  }
-  if (cachedEnVoice) {
-    return cachedEnVoice;
-  }
-  const voices = window.speechSynthesis.getVoices();
-  const found =
-    voices.find((v) => v.lang.toLowerCase().replace(/_/g, "-") === "en-us") ||
-    voices.find((v) => v.lang.toLowerCase().startsWith("en")) ||
-    voices.find((v) => v.name.toLowerCase().includes("english"));
-  if (found) {
-    cachedEnVoice = found;
-  }
-  return cachedEnVoice;
-}
-
-if (typeof window !== "undefined" && "speechSynthesis" in window) {
-  window.speechSynthesis.onvoiceschanged = () => {
-    cachedViVoice = null;
-    cachedEnVoice = null;
-    getViVoice();
-    getEnVoice();
-  };
-}
-
-// Speaks text directly using Web Speech API (TTS)
-export function speakText(
-  text: string,
-  preferredLang?: string,
+export function playPrerecordedAudio(
+  url: string | null | undefined,
   options: {
-    pitch?: number;
-    rate?: number;
     priority?: "error" | "normal";
     cooldownGapSec?: number;
     onEnd?: () => void;
   } = {},
 ): boolean {
-  if (typeof window === "undefined" || !("speechSynthesis" in window) || !text) {
+  const isErrorPriority = options.priority === "error";
+  const handleFailure = () => {
+    if (isErrorPriority) {
+      playSyntheticCueTone("warning");
+    }
+    options.onEnd?.();
+  };
+
+  if (typeof window === "undefined" || !url) {
+    handleFailure();
     return false;
   }
-  try {
-    const synth = window.speechSynthesis;
-    const now = Date.now();
-    const isErrorPriority = options.priority === "error";
 
-    // Suppress exact duplicate speech within a short interval
-    if (text === lastSpokenText && now - lastSpokenTime < 1200) {
+  const now = Date.now();
+  if (isErrorPriority) {
+    const gapMs = (options.cooldownGapSec ?? 1.5) * 1000;
+    if (now - lastErrorFinishedTime < gapMs) {
       return false;
     }
+  }
 
-    if (isErrorPriority) {
-      const gapMs = (options.cooldownGapSec ?? 1.5) * 1000;
-      if (now - lastErrorFinishedTime < gapMs) {
-        return false;
-      }
+  try {
+    if (!activePrerecordedAudio) {
+      activePrerecordedAudio = new Audio();
     }
+    const audioEl = activePrerecordedAudio;
+    audioEl.pause();
+    audioEl.currentTime = 0;
 
-    // Always clear stuck queue and cancel previous speech to prevent Chrome freeze
-    if (synth.speaking || synth.pending || synth.paused) {
-      synth.cancel();
-    }
-    if (watchdogTimer) {
-      clearTimeout(watchdogTimer);
-      watchdogTimer = null;
-    }
+    prerecordedPlayToken += 1;
+    const playToken = prerecordedPlayToken;
 
-    lastSpokenText = text;
-    lastSpokenTime = now;
-
-    // Detect language or auto-correct when English was passed for obvious Vietnamese text
-    const detected = detectLanguage(text);
-    let targetLang = preferredLang && preferredLang !== "auto" ? preferredLang : detected;
-    if (targetLang.toLowerCase().startsWith("en") && detected === "vi-VN") {
-      targetLang = "vi-VN";
-    }
-
-    const isVietnamese = targetLang.toLowerCase().startsWith("vi");
-    const utterance = new SpeechSynthesisUtterance(text);
-    activeUtterance = utterance;
-
-    utterance.lang = isVietnamese ? "vi-VN" : "en-US";
-    utterance.rate = options.rate ?? 1.0;
-    utterance.pitch = options.pitch ?? 1.0;
-    utterance.volume = 1.0;
-
-    if (isVietnamese) {
-      const viVoice = getViVoice();
-      if (viVoice) {
-        utterance.voice = viVoice;
+    // A newer cue or cancelAllSpeech() bumps the token; the interrupted cue must stay silent.
+    let settled = false;
+    const isCurrent = () => !settled && playToken === prerecordedPlayToken;
+    const failOnce = () => {
+      if (!isCurrent()) {
+        return;
       }
-    } else {
-      const enVoice = getEnVoice();
-      if (enVoice) {
-        utterance.voice = enVoice;
-      }
-    }
-
-    const cleanup = () => {
-      if (activeUtterance === utterance) {
-        activeUtterance = null;
-      }
-      if (watchdogTimer) {
-        clearTimeout(watchdogTimer);
-        watchdogTimer = null;
-      }
+      settled = true;
+      handleFailure();
     };
 
-    utterance.onend = () => {
-      cleanup();
-      if (isErrorPriority) {
-        lastErrorFinishedTime = Date.now();
+    void resolveCachedAudioUrl(url).then((resolvedSrc) => {
+      if (!isCurrent()) {
+        return;
       }
-      options.onEnd?.();
-    };
+      audioEl.src = resolvedSrc;
+      audioEl.volume = 1.0;
 
-    utterance.onerror = (e) => {
-      cleanup();
-      if (isErrorPriority) {
-        lastErrorFinishedTime = Date.now();
-      }
-      console.debug("[speakText] Utterance error:", e.error);
-    };
+      audioEl.onended = () => {
+        if (!isCurrent()) {
+          return;
+        }
+        settled = true;
+        if (isErrorPriority) {
+          lastErrorFinishedTime = Date.now();
+        }
+        options.onEnd?.();
+      };
+      audioEl.onerror = failOnce;
 
-    // Watchdog: If browser hangs and never fires onend (Chromium bug), force cancel
-    const maxDurationMs = Math.max(text.length * 150, 4000);
-    watchdogTimer = setTimeout(() => {
-      if (activeUtterance === utterance) {
-        console.debug("[speakText] Watchdog timeout: clearing stuck speech queue");
-        cleanup();
-        synth.cancel();
-      }
-    }, maxDurationMs);
-
-    synth.speak(utterance);
-    if (synth.paused) {
-      synth.resume();
-    }
+      void audioEl.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        failOnce();
+      });
+    });
     return true;
-  } catch (error) {
-    console.debug("[speakText] SpeechSynthesis error:", error);
+  } catch {
+    handleFailure();
     return false;
   }
 }
 
 export function cancelAllSpeech(): void {
-  lastSpokenText = "";
-  lastSpokenTime = 0;
   lastErrorFinishedTime = 0;
-  activeUtterance = null;
-  if (watchdogTimer) {
-    clearTimeout(watchdogTimer);
-    watchdogTimer = null;
-  }
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  prerecordedPlayToken += 1;
+  if (activePrerecordedAudio) {
     try {
-      window.speechSynthesis.cancel();
+      activePrerecordedAudio.pause();
+      activePrerecordedAudio.currentTime = 0;
     } catch {
       // Ignore
     }

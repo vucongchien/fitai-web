@@ -1,7 +1,8 @@
 import {
-  localeToSpeechLang,
+  getSystemCueAudioUrl,
   mapCueToSpokenText,
-  speakText,
+  playPrerecordedAudio,
+  playSyntheticCueTone,
 } from "@/features/workout/domain/audio-cues";
 import type { AppLocale } from "@/features/workout/model/live-session.types";
 
@@ -31,7 +32,7 @@ let lastSpokenTimeMs = 0;
 const SPEECH_COOLDOWN_MS = 3500;
 
 export function speakSoloAudioCue(cue: string, muted = false, locale: AppLocale = "vi"): void {
-  if (muted || !cue || typeof window === "undefined" || !("speechSynthesis" in window)) {
+  if (muted || !cue || typeof window === "undefined") {
     return;
   }
   const normalized = mapCueToSpokenText(cue, locale).trim();
@@ -46,13 +47,20 @@ export function speakSoloAudioCue(cue: string, muted = false, locale: AppLocale 
     return;
   }
 
-  const spoken = speakText(normalized, localeToSpeechLang(locale), {
-    cooldownGapSec: 2.0,
-    priority: "error",
-    rate: 1.05,
-  });
-  if (spoken) {
-    lastSpokenText = normalized;
-    lastSpokenTimeMs = now;
+  const systemUrl = getSystemCueAudioUrl(cue, locale);
+  if (systemUrl) {
+    const spoken = playPrerecordedAudio(systemUrl, {
+      cooldownGapSec: 2.0,
+      priority: "error",
+    });
+    if (spoken) {
+      lastSpokenText = normalized;
+      lastSpokenTimeMs = now;
+    }
+    return;
   }
+
+  playSyntheticCueTone("warning");
+  lastSpokenText = normalized;
+  lastSpokenTimeMs = now;
 }

@@ -4,9 +4,16 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 import type { ExerciseDialogueFile } from "@/features/workout/model/live-session.types";
-import { resolveVoiceFeedbackCueText } from "@/features/workout/model/use-live-workout-effects";
+import {
+  resolveVoiceFeedbackCue,
+  resolveVoiceFeedbackCueText,
+} from "@/features/workout/model/use-live-workout-effects";
 import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
-import { resolveDialogue, resolveDisplayName } from "@/shared/motion/rule-parser";
+import {
+  extractLocalizedStyleEntry,
+  resolveDialogue,
+  resolveDisplayName,
+} from "@/shared/motion/rule-parser";
 
 describe("Voice Coaching Dialogues & Bilingual Persona Engine (v2)", () => {
   const squatDialoguePath = path.resolve(
@@ -97,10 +104,60 @@ describe("Voice Coaching Dialogues & Bilingual Persona Engine (v2)", () => {
             const res = resolveDialogue(rawDiag.voice_feedbacks, code, 2, style, lang);
             expect(res.comment.length).toBeGreaterThan(0);
             expect(res.comment).not.toBe(code);
+            expect(res.url).toContain(`/${lang}/`);
+            expect(res.url).toMatch(/\.mp3$/);
           }
         }
       }
     }
+  });
+
+  it("resolves locale-specific audio URLs from dialogue JSON via resolveVoiceFeedbackCue", () => {
+    const viCue = resolveVoiceFeedbackCue(
+      squatDialogue.voice_feedbacks,
+      "ERR_SQUAT_DEPTH",
+      1,
+      "normal",
+      "ERR_SQUAT_DEPTH",
+      "squat_depth",
+      "vi",
+    );
+    expect(viCue.url).toContain("/dialogue_audio/squat/vi/ERR_SQUAT_DEPTH_warning_normal.mp3");
+
+    const enCue = resolveVoiceFeedbackCue(
+      squatDialogue.voice_feedbacks,
+      "ERR_SQUAT_DEPTH",
+      1,
+      "normal",
+      "ERR_SQUAT_DEPTH",
+      "squat_depth",
+      "en",
+    );
+    expect(enCue.url).toContain("/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_warning_normal.mp3");
+
+    const enStrictDanger = resolveVoiceFeedbackCue(
+      squatDialogue.voice_feedbacks,
+      "ERR_SQUAT_DEPTH",
+      2,
+      "strict",
+      "ERR_SQUAT_DEPTH",
+      "squat_depth",
+      "en",
+    );
+    expect(enStrictDanger.url).toContain(
+      "/dialogue_audio/squat/en/ERR_SQUAT_DEPTH_danger_strict.mp3",
+    );
+  });
+
+  it("extracts audio URL even when localized entry only provides url", () => {
+    const entry = extractLocalizedStyleEntry(
+      {
+        en: { text: "", url: "  https://example.com/en/cue.mp3  " },
+        vi: { text: "Xin chào", url: "https://example.com/vi/cue.mp3" },
+      },
+      "en",
+    );
+    expect(entry).toEqual({ text: "", url: "https://example.com/en/cue.mp3" });
   });
 
   it("enforces post-speech silence cooldown gap of 1.5s for Danger and 3.0s for Warning", () => {

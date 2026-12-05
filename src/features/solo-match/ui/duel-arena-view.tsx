@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Flag, HelpCircle, ShieldAlert, Swords } from "lucide-react";
+import { useLocale } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -22,6 +23,7 @@ import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { DEFAULT_LOCALE, isAppLocale } from "@/shared/i18n/config";
 import { Button } from "@/shared/ui/button";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
@@ -50,6 +52,8 @@ export function DuelArenaView({
   recommendedCameraAngle,
 }: DuelArenaViewProps) {
   const router = useRouter();
+  const rawLocale = useLocale();
+  const activeLocale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const [confirmForfeit, setConfirmForfeit] = useState(false);
   const [isAligned, setIsAligned] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -70,7 +74,7 @@ export function DuelArenaView({
     coachingStyle,
     currentUserId,
     dialogueEngineUrl,
-    locale: "vi",
+    locale: activeLocale,
     // A blocked duel never starts the camera or the referee.
     match: blockedReason ? null : match,
     onnxPoseUrl,

@@ -1,9 +1,8 @@
 "use client";
 
-import { FileCheck, Play, Sliders, Volume2, X } from "lucide-react";
+import { FileCheck, Sliders, X } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 
-import { speakText } from "@/features/workout/domain/audio-cues";
 import type { CoachCue, FormRule, MotionSpec } from "@/features/workout/model/live-session.types";
 import { toast } from "@/shared/ui/toast";
 
@@ -18,18 +17,9 @@ export function RuleVoiceModal({
   spec: MotionSpec | null;
   onUpdateSpec?: (newSpec: MotionSpec) => void;
 }) {
-  const [ttsRate, setTtsRate] = useState(1.0);
-  const [ttsPitch, setTtsPitch] = useState(1.0);
   const [rules, setRules] = useState<FormRule[]>(spec?.rules ?? []);
   const [cues, setCues] = useState<CoachCue[]>(spec?.cues ?? []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-
-  const handleTestTts = useCallback(() => {
-    speakText("FitAI pose verification and rep counting system is ready!", "en-US", {
-      pitch: ttsPitch,
-      rate: ttsRate,
-    });
-  }, [ttsPitch, ttsRate]);
 
   const handleFileUpload = useCallback(
     (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -59,10 +49,6 @@ export function RuleVoiceModal({
             onUpdateSpec(updated);
           }
           toast.success("Rule and Voice configuration loaded successfully!");
-          speakText("Updated with new pose evaluation rules!", "en-US", {
-            pitch: ttsPitch,
-            rate: ttsRate,
-          });
         } catch (err) {
           toast.error("Invalid JSON file. Please check the format!");
           console.warn("[RuleVoiceModal] Invalid JSON file:", err);
@@ -70,7 +56,7 @@ export function RuleVoiceModal({
       };
       reader.readAsText(file);
     },
-    [onUpdateSpec, spec, ttsPitch, ttsRate],
+    [onUpdateSpec, spec],
   );
 
   if (!isOpen) {
@@ -84,7 +70,7 @@ export function RuleVoiceModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
           <div className="flex items-center gap-2 font-semibold text-base text-[var(--color-text)]">
             <Sliders size={18} className="text-[var(--color-action)]" />
-            <span>Configure Rule & TTS Voice</span>
+            <span>Configure Rules</span>
           </div>
           <button
             aria-label="Close modal"
@@ -126,62 +112,7 @@ export function RuleVoiceModal({
             </p>
           </div>
 
-          {/* Section 2: Text-To-Speech Controls */}
-          <div className="space-y-4">
-            <h4 className="font-semibold flex items-center gap-1.5 text-[var(--color-text)]">
-              <Volume2 size={16} className="text-[var(--color-action)]" />
-              <span>TTS Voice Settings (Text-To-Speech)</span>
-            </h4>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex justify-between text-[var(--color-text-muted)]">
-                  <span>Speech Rate</span>
-                  <span className="font-semibold text-[var(--color-text)] font-mono">
-                    {ttsRate}x
-                  </span>
-                </label>
-                <input
-                  className="w-full accent-[var(--color-action)] cursor-pointer"
-                  max="1.5"
-                  min="0.7"
-                  onChange={(e) => setTtsRate(parseFloat(e.target.value))}
-                  step="0.1"
-                  type="range"
-                  value={ttsRate}
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium flex justify-between text-[var(--color-text-muted)]">
-                  <span>Pitch</span>
-                  <span className="font-semibold text-[var(--color-text)] font-mono">
-                    {ttsPitch}
-                  </span>
-                </label>
-                <input
-                  className="w-full accent-[var(--color-action)] cursor-pointer"
-                  max="1.3"
-                  min="0.7"
-                  onChange={(e) => setTtsPitch(parseFloat(e.target.value))}
-                  step="0.1"
-                  type="range"
-                  value={ttsPitch}
-                />
-              </div>
-            </div>
-
-            <button
-              className="w-full py-2.5 px-4 rounded-[var(--radius-input)] font-medium text-xs flex items-center justify-center gap-2 transition-colors border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text)] cursor-pointer hover:bg-[var(--color-surface)]"
-              onClick={handleTestTts}
-              type="button"
-            >
-              <Play size={14} className="text-[var(--color-action)] fill-[var(--color-action)]" />
-              <span>Test TTS Voice</span>
-            </button>
-          </div>
-
-          {/* Section 3: Active Rules & Cues List */}
+          {/* Section 2: Active Rules & Cues List */}
           <div className="space-y-3">
             <h4 className="font-semibold text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
               Active Rules ({rules.length}) & Cues ({cues.length})
