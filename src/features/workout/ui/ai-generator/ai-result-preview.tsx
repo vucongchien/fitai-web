@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ShieldAlert } from "lucide-react";
+import { Check } from "lucide-react";
 
 import type { AdhocAiRecommendationOutput } from "@/features/workout/server/workout-actions";
 import { muscleGroupCodeLabel } from "@/shared/exercise/taxonomy";
@@ -29,30 +29,6 @@ interface AiResultPreviewProps {
   onUpdateExercise: (index: number, patch: Partial<EditableAiExercise>) => void;
 }
 
-const exerciseIdPattern = /\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b/iu;
-
-function coachStrategy(reasoning: string) {
-  const [summary, details] = reasoning.split(
-    new RegExp(`\\s*Injury caution:\\s*(?=${exerciseIdPattern.source})`, "iu"),
-    2,
-  );
-  const removeIds = (text: string) =>
-    text.replace(new RegExp(`${exerciseIdPattern.source}\\s*:?\\s*`, "giu"), "").trim();
-  const cautions = (details ?? "")
-    .split(new RegExp(`\\s*;\\s*(?=${exerciseIdPattern.source})`, "iu"))
-    .map((entry) => {
-      const readable = removeIds(entry);
-      const cap = /^max RPE ([\d.]+) \(([^:]+): caution, keep RPE <= ([\d.]+)\)[.;]?$/iu.exec(
-        readable,
-      );
-      if (!cap || cap[1] !== cap[3]) return readable;
-      const area = cap[2].toLowerCase();
-      return `${area.charAt(0).toUpperCase()}${area.slice(1)} · Max RPE ${cap[1]}`;
-    })
-    .filter(Boolean);
-  return { summary: removeIds(summary), cautions: [...new Set(cautions)] };
-}
-
 export function AiResultPreview({
   result,
   exercises,
@@ -63,7 +39,6 @@ export function AiResultPreview({
   onUpdateExercise,
 }: AiResultPreviewProps) {
   const allSelected = selectedIndices.length === exercises.length;
-  const { summary, cautions } = coachStrategy(result.reasoning);
   const muscles = [...new Set(result.muscleGroups?.map(muscleGroupCodeLabel))];
 
   return (
@@ -82,9 +57,9 @@ export function AiResultPreview({
             </span>
           </div>
         </div>
-        {summary ? (
-          <p className="wrap-break-word text-sm leading-relaxed text-[var(--color-action-ink)]">
-            {summary}
+        {result.reasoning ? (
+          <p className="wrap-break-word text-sm leading-relaxed whitespace-pre-line text-[var(--color-action-ink)]">
+            {result.reasoning}
           </p>
         ) : null}
         {muscles.length > 0 && (
@@ -98,19 +73,6 @@ export function AiResultPreview({
               </li>
             ))}
           </ul>
-        )}
-        {cautions.length > 0 && (
-          <div className="flex gap-2.5 rounded-[var(--radius-input)] border border-[var(--ref-warning-text)]/25 bg-[var(--color-surface)] px-3 py-2.5 text-[var(--ref-warning-text)]">
-            <ShieldAlert aria-hidden="true" className="mt-0.5 shrink-0" size={16} />
-            <div className="min-w-0 text-xs leading-relaxed">
-              <h4 className="font-bold">Injury caution</h4>
-              <ul className="wrap-break-word">
-                {cautions.map((caution) => (
-                  <li key={caution}>{caution}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
         )}
       </section>
 
