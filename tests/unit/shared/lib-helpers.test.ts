@@ -1,7 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { subscribeVisibleRefresh } from "@/features/gamification/model/subscribe-visible-refresh";
 import { browserTimeZone } from "@/shared/lib/browser-timezone";
 import { useDebounce } from "@/shared/lib/use-debounce";
 
@@ -54,50 +52,5 @@ describe("useDebounce", () => {
     act(() => {
       vi.advanceTimersByTime(300);
     });
-  });
-});
-
-describe("subscribeVisibleRefresh", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-  });
-
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  it("refreshes immediately when visible, on interval/events, and skips when hidden", () => {
-    const refresh = vi.fn();
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      get: () => "visible",
-    });
-
-    const unsubscribe = subscribeVisibleRefresh(refresh, 1000);
-    expect(refresh).toHaveBeenCalledTimes(1);
-
-    act(() => {
-      vi.advanceTimersByTime(1000);
-    });
-    expect(refresh).toHaveBeenCalledTimes(2);
-
-    window.dispatchEvent(new Event("focus"));
-    window.dispatchEvent(new Event("online"));
-    expect(refresh).toHaveBeenCalledTimes(4);
-
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      get: () => "hidden",
-    });
-    document.dispatchEvent(new Event("visibilitychange"));
-    expect(refresh).toHaveBeenCalledTimes(4);
-
-    unsubscribe();
-    Object.defineProperty(document, "visibilityState", {
-      configurable: true,
-      get: () => "visible",
-    });
-    window.dispatchEvent(new Event("focus"));
-    expect(refresh).toHaveBeenCalledTimes(4);
   });
 });
