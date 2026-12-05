@@ -8,6 +8,10 @@ import * as sessionModule from "@/shared/auth/session";
 
 const mockRedirect = vi.fn();
 
+vi.mock("next-intl/server", () => ({
+  getTranslations: async () => (key: string) => key,
+}));
+
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {
     mockRedirect(url);
