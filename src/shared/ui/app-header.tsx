@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Search } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -50,20 +50,15 @@ export function AppHeader() {
       <div id="app-header-gamification" className="flex items-center gap-2 mr-2" />
       <HeaderActions
         search={
-          pathname === "/community" ? (
-            <Link
-              href="/community?search=posts"
-              aria-label={t("searchPosts")}
-              className="header-actions__button"
-            >
-              <Search aria-hidden="true" size={18} strokeWidth={2} />
-            </Link>
-          ) : pathname === "/profile" ||
-            pathname === "/roadmap" ||
-            pathname === "/nutrition" ||
-            pathname?.startsWith("/nutrition/") ||
-            pathname === "/challenge" ||
-            pathname?.startsWith("/challenge/") ? null : undefined
+          pathname === "/community" ||
+          pathname === "/profile" ||
+          pathname === "/roadmap" ||
+          pathname === "/nutrition" ||
+          pathname?.startsWith("/nutrition/") ||
+          pathname === "/challenge" ||
+          pathname?.startsWith("/challenge/")
+            ? null
+            : undefined
         }
       />
     </header>
