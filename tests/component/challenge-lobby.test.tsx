@@ -1,3 +1,4 @@
+import { Code, ConnectError } from "@connectrpc/connect";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -231,6 +232,42 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(await screen.findByTestId("find-match-button")).toBeEnabled();
+  });
+
+  it("does not restore a cancelled match when Find Match reports a stale active match", async () => {
+    const oldMatch = buildSampleMatch({ status: "PENDING_READY" });
+    vi.mocked(fetchMatchByIdClient).mockResolvedValue({ ...oldMatch, status: "CANCELLED" });
+    vi.mocked(fetchActiveMatchClient).mockResolvedValue(oldMatch);
+    vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: true });
+    vi.mocked(streamJoinQueue).mockRejectedValueOnce(
+      new ConnectError("An active match already exists", Code.FailedPrecondition),
+    );
+    renderWithIntl(<ChallengeLobbyView activeMatch={oldMatch} currentUserId="user-me" />);
+
+    const findMatch = await screen.findByTestId("find-match-button");
+    await act(async () => {
+      fireEvent.click(findMatch);
+    });
+
+    expect(screen.queryByTestId("enter-arena-link")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Matchmaking Interrupted" })).toBeInTheDocument();
+  });
+
+  it("uses the current match record when Find Match encounters an existing duel", async () => {
+    const candidate = buildSampleMatch({ status: "PENDING_READY" });
+    vi.mocked(fetchActiveMatchClient).mockResolvedValueOnce(null).mockResolvedValue(candidate);
+    vi.mocked(fetchMatchByIdClient).mockResolvedValue({ ...candidate, status: "IN_PROGRESS" });
+    vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: true });
+    vi.mocked(streamJoinQueue).mockRejectedValueOnce(
+      new ConnectError("An active match already exists", Code.FailedPrecondition),
+    );
+    renderWithIntl(<ChallengeLobbyView activeMatch={null} currentUserId="user-me" />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("find-match-button"));
+    });
+
+    expect(screen.getByRole("link", { name: "Watch Duel" })).toBeInTheDocument();
+    expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
   });
 
   it("switches an active duel to Watch Duel when only the current player has submitted", async () => {

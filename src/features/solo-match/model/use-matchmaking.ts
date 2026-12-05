@@ -188,11 +188,21 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
         return;
       }
       if (code === Code.FailedPrecondition) {
-        const activeMatch = await fetchActiveMatchClient(controller.signal).catch(() => null);
+        const candidate = await fetchActiveMatchClient(controller.signal).catch(() => null);
         if (controller.signal.aborted) return;
-        if (isActiveSoloMatch(activeMatch)) {
-          dispatch({ activeMatch, type: "HYDRATE_ACTIVE_MATCH" });
-          return;
+        if (isActiveSoloMatch(candidate) && candidate.matchId !== settledMatchId.current) {
+          const current = await fetchMatchByIdClient(candidate.matchId, controller.signal).catch(
+            () => undefined,
+          );
+          if (controller.signal.aborted) return;
+          if (current !== undefined && !isActiveSoloMatch(current)) {
+            settledMatchId.current = candidate.matchId;
+          }
+          if (current && isActiveSoloMatch(current)) {
+            recoveredMatchId.current = current.matchId;
+            dispatch({ activeMatch: current, type: "HYDRATE_ACTIVE_MATCH" });
+            return;
+          }
         }
       }
 
@@ -237,8 +247,12 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
       matchId: waitingMatchId,
       signal: controller.signal,
     }).then((outcome) => {
+      if (controller.signal.aborted) return;
+      if (outcome === "left" || outcome === "cancelled" || outcome === "completed") {
+        settledMatchId.current = waitingMatchId;
+      }
       if (outcome === "left") dispatch({ type: "OPPONENT_LEFT" });
-      if (outcome === "started" || outcome === "completed") {
+      if (outcome === "started" || outcome === "cancelled" || outcome === "completed") {
         dispatch({
           activeMatch: outcome === "started" ? { ...match, status: "IN_PROGRESS" } : null,
           expectedMatchId: waitingMatchId,
