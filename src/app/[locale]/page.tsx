@@ -6,14 +6,17 @@ import { LANDING_FAQS } from "@/features/lab/model/landing-faqs";
 import { LandingKnowledgeFooter } from "@/features/lab/ui/landing-knowledge-footer";
 import {
   ViewerLandingHeader,
-  ViewerTrialConsultSection,
+  ViewerTrialConsultActions,
 } from "@/features/landing/server/viewer-sections";
 import { AdaptiveRoadmapSection } from "@/features/landing/ui/adaptive-roadmap-section";
 import { BodyEvidenceSection } from "@/features/landing/ui/body-evidence-section";
 import { CommunitySoloSection } from "@/features/landing/ui/community-solo-section";
 import { LandingHeader } from "@/features/landing/ui/landing-header";
 import { MovementLabSection } from "@/features/landing/ui/movement-lab-section";
-import { TrialConsultSection } from "@/features/landing/ui/trial-consult-section";
+import {
+  TrialConsultActions,
+  TrialConsultSection,
+} from "@/features/landing/ui/trial-consult-section";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { SITE_DESCRIPTION } from "@/shared/seo/site-config";
 import {
@@ -53,9 +56,13 @@ export default function LandingPage() {
           <ViewerLandingHeader />
         </Suspense>
         <main id="main-content">
-          <Suspense fallback={<TrialConsultSection viewer={null} />}>
-            <ViewerTrialConsultSection />
-          </Suspense>
+          <TrialConsultSection
+            actions={
+              <Suspense fallback={<TrialConsultActions viewer={null} />}>
+                <ViewerTrialConsultActions />
+              </Suspense>
+            }
+          />
           <AdaptiveRoadmapSection />
           <MovementLabSection />
           <Suspense fallback={null}>

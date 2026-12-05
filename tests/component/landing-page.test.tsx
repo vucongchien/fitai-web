@@ -15,19 +15,19 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/features/landing/server/viewer-sections", async () => {
   const { LandingHeader } = await import("@/features/landing/ui/landing-header");
-  const { TrialConsultSection } = await import("@/features/landing/ui/trial-consult-section");
+  const { TrialConsultActions } = await import("@/features/landing/ui/trial-consult-section");
   return {
     ViewerLandingHeader: async () => <LandingHeader viewer={null} />,
-    ViewerTrialConsultSection: async () => <TrialConsultSection viewer={null} />,
+    ViewerTrialConsultActions: async () => <TrialConsultActions viewer={null} />,
   };
 });
 
 describe("LandingPage", () => {
-  it("renders the mascot 4-week hero and primary CTAs", async () => {
+  it("renders a single hero h1 and primary CTAs", async () => {
     await renderServerWithIntl(LandingPage());
-    expect(
-      screen.getByRole("heading", { level: 1, name: /Ready for your 4-week plan\?/i }),
-    ).toBeTruthy();
+    const headings = screen.getAllByRole("heading", { level: 1 });
+    expect(headings).toHaveLength(1);
+    expect(headings[0]).toHaveTextContent(/Ready for your 4-week plan\?/i);
     expect(screen.getByRole("img", { name: /FitAI waving mascot/i })).toBeTruthy();
     expect(
       screen.getAllByRole("link", {
