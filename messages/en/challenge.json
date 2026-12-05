@@ -72,7 +72,9 @@
     "vs": "vs",
     "challengerFallback": "Challenger",
     "oppScore": "Opp: {score}",
-    "defeat": "Defeat"
+    "defeat": "Defeat",
+    "inProgress": "In progress",
+    "playing": "Playing…"
   },
   "result": {
     "unavailableTitle": "Match Record Unavailable",

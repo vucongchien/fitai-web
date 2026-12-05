@@ -23,6 +23,7 @@ import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.ty
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useMatchmaking } from "@/features/solo-match/model/use-matchmaking";
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
+import { ChallengeMatchedCardSkeleton } from "@/features/solo-match/ui/challenge-skeletons";
 import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation";
 
 interface ChallengeLobbyViewProps {
@@ -76,11 +77,7 @@ export function ChallengeLobbyView({ activeMatch, currentUserId }: ChallengeLobb
   }
 
   if (recovery === "checking") {
-    return (
-      <output className="my-4 block text-sm text-neutral-600">
-        {t("lobby.checkingPreviousMatch")}
-      </output>
-    );
+    return <ChallengeMatchedCardSkeleton label={t("lobby.checkingPreviousMatch")} />;
   }
 
   if (recovery === "error") {

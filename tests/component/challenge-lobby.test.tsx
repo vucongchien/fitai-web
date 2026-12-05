@@ -210,7 +210,9 @@ describe("Solo Challenge Lobby & Result Views", () => {
       vi.mocked(fetchActiveMatchClient).mockResolvedValue(activeMatch);
       renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
 
-      expect(screen.getByText("Checking your previous match…")).toBeInTheDocument();
+      expect(
+        screen.getByRole("status", { name: "Checking your previous match…" }),
+      ).toBeInTheDocument();
       expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
 
       await act(async () => record.resolve({ ...activeMatch, status }));
@@ -218,6 +220,39 @@ describe("Solo Challenge Lobby & Result Views", () => {
       expect(screen.queryByTestId("enter-arena-link")).not.toBeInTheDocument();
     },
   );
+
+  it("refreshes a verified match in place when the player returns to the tab", async () => {
+    const activeMatch = buildSampleMatch({ status: "PENDING_READY" });
+    vi.mocked(fetchMatchByIdClient).mockResolvedValueOnce(activeMatch);
+    renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
+    await screen.findByTestId("enter-arena-link");
+
+    const recheck = Promise.withResolvers<SoloMatchSummary>();
+    vi.mocked(fetchMatchByIdClient).mockReturnValueOnce(recheck.promise);
+    act(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    expect(screen.getByTestId("enter-arena-link")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Checking your previous match…" })).toBeNull();
+    await act(async () => recheck.resolve(activeMatch));
+  });
+
+  it("labels an unfinished match in history as in progress", () => {
+    const match = buildSampleMatch({
+      participants: buildSampleMatch().participants.map((player) => ({
+        ...player,
+        isCompleted: player.userId === "user-rival",
+        result: "PENDING" as const,
+      })),
+      status: "IN_PROGRESS",
+      winnerId: "",
+    });
+    renderWithIntl(<ChallengeHistoryList currentUserId="user-me" matches={[match]} />);
+
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(screen.queryByText("Completed")).toBeNull();
+    expect(screen.getByText("Playing…")).toBeInTheDocument();
+    expect(screen.getByText("Opp: 37 reps")).toBeInTheDocument();
+  });
 
   it("offers a retry when the previous match could not be verified", async () => {
     const activeMatch = buildSampleMatch({ status: "PENDING_READY" });

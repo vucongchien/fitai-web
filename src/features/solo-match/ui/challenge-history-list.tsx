@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
 import {
+  isActiveSoloMatch,
   type MatchOutcome,
   resolveMatchOutcome,
   resolveParticipants,
@@ -41,6 +42,9 @@ const OUTCOME_BADGES: Record<MatchOutcome, { className: string; labelKey: Outcom
   forfeited: { className: MUTED, labelKey: "forfeited" },
   completed: { className: NEUTRAL, labelKey: "completed" },
 };
+
+const IN_PROGRESS_CLASS =
+  "bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[var(--color-action)]/25";
 
 export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistoryListProps) {
   const t = useTranslations("challenge");
@@ -81,10 +85,17 @@ export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistor
     <div className="space-y-2">
       {matches.map((match) => {
         const { me, opponent } = resolveParticipants(match, currentUserId);
+        const isActive = isActiveSoloMatch(match);
         const outcome = resolveMatchOutcome(match, currentUserId);
-        const badge = OUTCOME_BADGES[outcome];
-        const myScoreText = formatScore(me?.scoreValue ?? 0, match.challengeType);
-        const oppScoreText = formatScore(opponent?.scoreValue ?? 0, match.challengeType);
+        const badge = isActive
+          ? { className: IN_PROGRESS_CLASS, labelKey: "inProgress" as const }
+          : OUTCOME_BADGES[outcome];
+        const scoreText = (player: typeof me) =>
+          isActive && !player?.isCompleted
+            ? t("history.playing")
+            : formatScore(player?.scoreValue ?? 0, match.challengeType);
+        const myScoreText = scoreText(me);
+        const oppScoreText = scoreText(opponent);
         const dateLabel = match.endedAtIso || match.startedAtIso;
 
         return (
@@ -99,7 +110,7 @@ export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistor
                 <span
                   className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${badge.className}`}
                 >
-                  {outcome === "win" ? <Trophy aria-hidden="true" size={10} /> : null}
+                  {!isActive && outcome === "win" ? <Trophy aria-hidden="true" size={10} /> : null}
                   {t(`history.${badge.labelKey}`)}
                 </span>
                 <span className="truncate text-sm font-bold text-[var(--color-text)]">

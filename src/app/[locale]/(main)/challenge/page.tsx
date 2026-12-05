@@ -9,6 +9,10 @@ import {
 } from "@/features/solo-match/server/get-challenge-page-data";
 import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
+import {
+  ChallengeHistorySkeleton,
+  ChallengeLobbySkeleton,
+} from "@/features/solo-match/ui/challenge-skeletons";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
@@ -62,13 +66,7 @@ export default async function ChallengePage() {
         </Link>
       </header>
       <div className="px-5 pb-12 sm:px-6">
-        <Suspense
-          fallback={
-            <p className="my-4 text-sm text-neutral-600" role="status">
-              {t("checkingActiveMatch")}
-            </p>
-          }
-        >
+        <Suspense fallback={<ChallengeLobbySkeleton label={t("checkingActiveMatch")} />}>
           <ChallengeLobbyContent />
         </Suspense>
         <section aria-labelledby="challenge-history-heading" className="content-section pt-6">
@@ -78,13 +76,7 @@ export default async function ChallengePage() {
           >
             {t("recentMatches")}
           </h2>
-          <Suspense
-            fallback={
-              <p className="text-sm text-neutral-600" role="status">
-                {t("loadingRecentMatches")}
-              </p>
-            }
-          >
+          <Suspense fallback={<ChallengeHistorySkeleton label={t("loadingRecentMatches")} />}>
             <ChallengeHistoryContent />
           </Suspense>
         </section>

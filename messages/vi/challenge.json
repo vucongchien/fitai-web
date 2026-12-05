@@ -72,7 +72,9 @@
     "vs": "đấu với",
     "challengerFallback": "Đối thủ",
     "oppScore": "Đối thủ: {score}",
-    "defeat": "Thất bại"
+    "defeat": "Thất bại",
+    "inProgress": "Đang diễn ra",
+    "playing": "Đang đấu…"
   },
   "result": {
     "unavailableTitle": "Không tìm thấy kết quả trận đấu",

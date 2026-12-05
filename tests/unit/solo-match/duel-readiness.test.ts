@@ -42,6 +42,30 @@ describe("Solo camera readiness", () => {
     await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason });
   });
 
+  it("skips the camera probe when permission is already granted", async () => {
+    enableWorkerSupport();
+    const getUserMedia = vi.fn();
+    vi.stubGlobal("navigator", {
+      mediaDevices: {
+        enumerateDevices: vi.fn().mockResolvedValue([{ kind: "videoinput" }]),
+        getUserMedia,
+      },
+      permissions: { query: vi.fn().mockResolvedValue({ state: "granted" }) },
+    });
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: true });
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it("still probes when permission is granted but no camera is listed", async () => {
+    enableWorkerSupport();
+    const getUserMedia = vi.fn().mockRejectedValue(new DOMException("", "NotFoundError"));
+    vi.stubGlobal("navigator", {
+      mediaDevices: { enumerateDevices: vi.fn().mockResolvedValue([]), getUserMedia },
+      permissions: { query: vi.fn().mockResolvedValue({ state: "granted" }) },
+    });
+    await expect(checkDuelCamera()).resolves.toEqual({ ready: false, reason: "missing" });
+  });
+
   it("does not open the camera when OffscreenCanvas is missing", async () => {
     enableWorkerSupport();
     vi.stubGlobal("OffscreenCanvas", undefined);
