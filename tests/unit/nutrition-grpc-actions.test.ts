@@ -49,6 +49,7 @@ vi.mock<typeof import("@/shared/auth/session")>(import("@/shared/auth/session"),
 vi.mock<typeof import("@/features/nutrition/model/nutrition-page.mapper")>(
   import("@/features/nutrition/model/nutrition-page.mapper"),
   () => ({
+    WEEK_DAYS: 7,
     adaptNutritionPageData: (summary: any, _history: any, _today: string) => ({
       targetKcal: summary?.targetCalories ?? 2000,
       loggedKcal: summary?.consumedCalories ?? 0,

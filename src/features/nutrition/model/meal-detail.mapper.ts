@@ -102,8 +102,9 @@ export function adaptMealDetailPageData(
   mealRows: readonly MealLogRow[],
   slot: MealSlot,
   today: DayKey,
+  timeZone: string,
 ): MealDetailPageData {
-  const group = groupMealsBySlot(mealRows, today).find((entry) => entry.slot === slot);
+  const group = groupMealsBySlot(mealRows, today, timeZone).find((entry) => entry.slot === slot);
   const eaten = group?.meals ?? [];
   const rawOptions = optionsForSlot(menu, slot);
 

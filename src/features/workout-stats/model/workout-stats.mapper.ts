@@ -1,77 +1,53 @@
-import { formatRangeLabel, WEEK_DAYS } from "@/features/nutrition/model/nutrition-page.mapper";
+import { formatRangeLabel } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
-import type {
-  SessionHistoryRow,
-  SessionPlanRow,
-} from "@/shared/api/bff/aggregate/workout-adherence";
-import {
-  historyInWindow,
-  minutesTrainedOnDay,
-  planAdherence,
-  plansInWindow,
-  sumVolume,
-  weeklyVolumeSeries,
-} from "@/shared/api/bff/aggregate/workout-adherence";
+import type { SessionPlanRow } from "@/shared/api/bff/aggregate/workout-adherence";
+import { planAdherence } from "@/shared/api/bff/aggregate/workout-adherence";
 import type { DayKey } from "@/shared/calendar/day-key";
-import { dayKeyFromCalendarDate, dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { dayKeyFromCalendarDate, weekStartKey } from "@/shared/calendar/day-key";
+import type { TrainingInsights } from "@/shared/training/training-insights";
 
-/** Weeks of volume history shown on the trend chart. */
-const VOLUME_WEEKS = 4;
-
-export function formatVolume(kg: number): string {
-  if (kg >= 1000) {
-    return `${(kg / 1000).toFixed(1).replace(/\.0$/, "")}t`;
-  }
-  return `${kg.toLocaleString("en-US")} kg`;
+function weekOf(key: DayKey): { start: DayKey; end: DayKey } {
+  const start = weekStartKey(key) ?? key;
+  return { start, end: addDays(start, 6) };
 }
 
-/** Short axis label for a week, e.g. "Aug 3". */
-function weekLabel(weekStart: string): string {
-  const date = new Date(`${weekStart}T00:00:00Z`);
-  if (Number.isNaN(date.getTime())) {
-    return weekStart;
-  }
-  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+function addDays(key: DayKey, days: number): DayKey {
+  const date = new Date(`${key}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
 }
 
-// Use the same Monday-to-Sunday window for cards and the workout history filter.
-export function adaptWorkoutStatsData(
-  plans: readonly SessionPlanRow[],
-  history: readonly SessionHistoryRow[],
-  today: DayKey,
-): WorkoutStatsData {
-  const currentWindow = dayKeyRange(today, WEEK_DAYS);
-  let targetPlans = plansInWindow(plans, today, WEEK_DAYS);
-  let startKey = currentWindow[0] ?? today;
-  let endKey = today;
+function plansBetween(plans: readonly SessionPlanRow[], start: DayKey, end: DayKey) {
+  return plans.filter((plan) => {
+    const key = dayKeyFromCalendarDate(plan.scheduledDate);
+    return key !== null && key >= start && key <= end;
+  });
+}
 
-  if (targetPlans.length === 0 && plans.length > 0) {
-    const futurePlanDates = plans
-      .map((p) => dayKeyFromCalendarDate(p.scheduledDate))
-      .filter((k): k is DayKey => k !== null && k >= today)
-      .sort();
+// Counts the Monday-to-Sunday week, or the first planned week when this one has no plan.
+export function weeklyPlanAdherence(plans: readonly SessionPlanRow[], today: DayKey) {
+  let { start, end } = weekOf(today);
+  let targetPlans = plansBetween(plans, start, end);
 
-    if (futurePlanDates.length > 0) {
-      startKey = futurePlanDates[0]!;
-      const startDate = new Date(`${startKey}T00:00:00Z`);
-      startDate.setUTCDate(startDate.getUTCDate() + 6);
-      endKey = toDayKey(startDate) ?? startKey;
-
-      targetPlans = plans.filter((p) => {
-        const k = dayKeyFromCalendarDate(p.scheduledDate);
-        return k !== null && k >= startKey && k <= endKey;
-      });
+  if (targetPlans.length === 0) {
+    const nextPlanned = plans
+      .map((plan) => dayKeyFromCalendarDate(plan.scheduledDate))
+      .filter((key): key is DayKey => key !== null && key > end)
+      .sort()[0];
+    if (nextPlanned) {
+      ({ start, end } = weekOf(nextPlanned));
+      targetPlans = plansBetween(plans, start, end);
     }
   }
 
-  return {
-    adherence: planAdherence(targetPlans),
-    dateLabel: formatRangeLabel(startKey, endKey),
-    minutesToday: minutesTrainedOnDay(plans, today),
-    volumeKg: sumVolume(historyInWindow(history, today, WEEK_DAYS)),
-    volumeTrend: weeklyVolumeSeries(history, today, VOLUME_WEEKS).map((week) => ({
-      label: weekLabel(week.weekStart),
-      volumeKg: week.volumeKg,
-    })),
-  };
+  return { adherence: planAdherence(targetPlans), start, end };
+}
+
+export function adaptWorkoutStatsData(
+  plans: readonly SessionPlanRow[],
+  today: DayKey,
+  training: TrainingInsights,
+): WorkoutStatsData {
+  const { adherence, start, end } = weeklyPlanAdherence(plans, today);
+  return { adherence, dateLabel: formatRangeLabel(start, end), training };
 }

@@ -6,11 +6,13 @@ import { groupMealsBySlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 
 import { getMockMealRows, MOCK_TODAY } from "../mocks/nutrition-fixtures";
 
+const VN = "Asia/Ho_Chi_Minh";
+
 // This project's vitest config does not enable `globals`, so RTL auto-cleanup is off.
 afterEach(cleanup);
 
 describe(MealTimeline, () => {
-  const slots = groupMealsBySlot(getMockMealRows(), MOCK_TODAY);
+  const slots = groupMealsBySlot(getMockMealRows(), MOCK_TODAY, VN);
 
   it("renders all four slots so the day reads as a complete plan", () => {
     render(<MealTimeline slots={slots} />);
@@ -44,7 +46,7 @@ describe(MealTimeline, () => {
   });
 
   it("renders an all-empty day without inventing readings", () => {
-    render(<MealTimeline slots={groupMealsBySlot([], MOCK_TODAY)} />);
+    render(<MealTimeline slots={groupMealsBySlot([], MOCK_TODAY, VN)} />);
 
     expect(screen.getAllByText("Not logged")).toHaveLength(4);
   });

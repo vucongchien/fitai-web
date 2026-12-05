@@ -54,14 +54,15 @@ export function adaptNutritionPageData(
   summary: NutritionSummaryLike,
   mealRows: readonly MealLogRow[],
   today: DayKey,
+  timeZone: string,
   todayMenu?: Record<string, Array<{ calories: number; mealName: string }>>,
 ): NutritionPageData {
   const window = dayKeyRange(today, WEEK_DAYS);
-  const weekRows = mealsInWindow(mealRows, today, WEEK_DAYS);
+  const weekRows = mealsInWindow(mealRows, today, WEEK_DAYS, timeZone);
   const totals = totalMacros(weekRows);
-  const loggedDays = countLoggedDays(mealRows, today, WEEK_DAYS);
+  const loggedDays = countLoggedDays(mealRows, today, WEEK_DAYS, timeZone);
 
-  const todayMeals = mealsInWindow(mealRows, today, 1);
+  const todayMeals = mealsInWindow(mealRows, today, 1, timeZone);
   const todayTotals = totalMacros(todayMeals);
 
   const todayCalories =
@@ -77,8 +78,8 @@ export function adaptNutritionPageData(
     : todayTotals.fat;
 
   return {
-    calorieSeries: dailyCalorieSeries(mealRows, today, WEEK_DAYS),
-    caloriesAverage: averageDailyCalories(mealRows, today, WEEK_DAYS),
+    calorieSeries: dailyCalorieSeries(mealRows, today, WEEK_DAYS, timeZone),
+    caloriesAverage: averageDailyCalories(mealRows, today, WEEK_DAYS, timeZone),
     caloriesTargetPerDay: Math.round(summary.targetCalories),
     dateLabel: formatRangeLabel(window[0] ?? today, today),
     daysLogged: loggedDays,
@@ -87,8 +88,8 @@ export function adaptNutritionPageData(
       { gramsPerDay: perDay(totals.carbs, loggedDays), label: "Carbs" },
       { gramsPerDay: perDay(totals.fat, loggedDays), label: "Fat" },
     ],
-    mealsLogged: countMealsInWindow(mealRows, today, WEEK_DAYS),
-    slots: groupMealsBySlot(mealRows, today, todayMenu),
+    mealsLogged: countMealsInWindow(mealRows, today, WEEK_DAYS, timeZone),
+    slots: groupMealsBySlot(mealRows, today, timeZone, todayMenu),
     todayStats: {
       calories: todayCalories,
       carbs: todayCarbs,

@@ -7688,7 +7688,7 @@ fieldset.pain-dialog__field {
 .chart-legend__reference::before {
   width: 1.1rem;
   height: 0;
-  border-top: 2.5px solid var(--color-action);
+  border-top: 2.5px solid var(--legend-color, var(--color-action));
   content: "";
 }
 
@@ -9576,7 +9576,40 @@ details[open] > .meal-recipe__summary::after {
   position-try-fallbacks: flip-block;
 }
 
+.trend-tooltip {
+  min-width: 10rem;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+}
+
+.trend-tooltip .ts-chart-tooltip__title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+.trend-tooltip .ts-chart-tooltip__row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.trend-tooltip .ts-chart-tooltip__swatch {
+  display: none;
+}
+
+.select-menu {
+  inset: auto;
+  margin: 0.375rem 0 0;
+  position-area: bottom span-left;
+  position-try-fallbacks: flip-block;
+}
+
 @supports not (anchor-name: --a) {
+  .select-menu {
+    inset: 0;
+    margin: auto;
+  }
+
   .locale-menu {
     inset: 4.25rem 1rem auto auto;
   }

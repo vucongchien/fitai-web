@@ -15,9 +15,22 @@ import {
   ZONE_COLORS,
 } from "@/shared/progress/body-muscles";
 import { FEMALE_BACK_MUSCLES, FEMALE_FRONT_MUSCLES } from "@/shared/progress/female-muscles";
+import {
+  classifySets,
+  type MuscleWeekSets,
+  type SetRange,
+  type SetStatus,
+} from "@/shared/training/training-insights";
 
 import { classifyBmi, computeBmi, computeBodyComposition } from "../model/progress-aggregator";
 import type { ActiveInjurySummary, BodyZoneId } from "../model/types";
+
+const SET_STATUS_COLORS: Record<SetStatus, string> = {
+  none: "#cbd5e1",
+  below: "var(--color-action)",
+  inRange: "var(--color-action)",
+  above: "var(--color-effort)",
+};
 
 type MuscleViewSide = "front" | "back";
 
@@ -40,6 +53,9 @@ interface BodySilhouetteCardProps {
   activeInjuries: readonly ActiveInjurySummary[];
   gender?: string;
   catalogMuscles?: readonly { id: string; name: string }[];
+  /** This week's sets per muscle; when present the body is coloured by them. */
+  muscleSets?: readonly MuscleWeekSets[];
+  setRange?: SetRange;
 }
 
 export function BodySilhouetteCard({
@@ -50,7 +66,17 @@ export function BodySilhouetteCard({
   activeInjuries,
   gender,
   catalogMuscles,
+  muscleSets,
+  setRange,
 }: BodySilhouetteCardProps) {
+  const setsByMuscleId = new Map<string, number>();
+  for (const entry of muscleSets ?? []) {
+    for (const id of resolveMuscleIdsForGroup(entry.muscle)) {
+      setsByMuscleId.set(id, (setsByMuscleId.get(id) ?? 0) + entry.sets);
+    }
+  }
+  const setStatusOf = (id: string): SetStatus | null =>
+    muscleSets && setRange ? classifySets(setsByMuscleId.get(id) ?? 0, setRange) : null;
   const [selectedZone, setSelectedZone] = useState<BodyZoneId>("full");
   const [viewSide, setViewSide] = useState<MuscleViewSide>("front");
   const isFemale = gender?.toUpperCase() === "FEMALE";
@@ -125,7 +151,9 @@ export function BodySilhouetteCard({
             Body Composition
           </h2>
           <p className="text-xs text-neutral-500">
-            Target focus &amp; injury status across body regions
+            {muscleSets && setRange
+              ? "Muscles coloured by this week's sets"
+              : "Target focus & injury status across body regions"}
           </p>
         </div>
 
@@ -221,13 +249,19 @@ export function BodySilhouetteCard({
                   );
                 }
 
-                const color = ZONE_COLORS[zone];
+                const setStatus = setStatusOf(m.id);
+                const color = setStatus ? SET_STATUS_COLORS[setStatus] : ZONE_COLORS[zone];
                 const isGoal = goalMuscleIds.has(m.id);
                 const isCalloutActive = activeCalloutIds.has(m.id);
                 const matchesZone = selectedZone === "full" || zone === selectedZone;
 
                 let fillOpacity = matchesZone ? 0.56 : 0.14;
-                if (isGoal && matchesZone) fillOpacity = 0.86;
+                if (setStatus && matchesZone && setRange) {
+                  // Below the band the green deepens with progress toward its minimum.
+                  const sets = setsByMuscleId.get(m.id) ?? 0;
+                  fillOpacity = setStatus === "below" ? 0.2 + 0.55 * (sets / setRange.min) : 0.9;
+                }
+                if (isGoal && matchesZone && !setStatus) fillOpacity = 0.86;
                 if (activeCalloutObj) {
                   fillOpacity = isCalloutActive ? 1 : 0.16;
                 }
@@ -423,6 +457,25 @@ export function BodySilhouetteCard({
               Log weight &amp; body fat % to see your lean vs. fat mass breakdown.
             </p>
           )}
+
+          {muscleSets && setRange ? (
+            <div>
+              <div className="flex items-center justify-between text-xs mb-1.5">
+                <span className="font-semibold text-neutral-600 whitespace-nowrap">
+                  Weekly Sets
+                </span>
+                <span className="text-[11px] text-neutral-500 whitespace-nowrap">
+                  0 · &lt;{setRange.min} · {setRange.min}–{setRange.max} · {setRange.max}+
+                </span>
+              </div>
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full" aria-hidden="true">
+                <div className="flex-1 bg-neutral-300" />
+                <div className="flex-1 bg-linear-to-r from-[var(--color-action)]/20 to-[var(--color-action)]/75" />
+                <div className="flex-1 bg-[var(--color-action)]" />
+                <div className="flex-1 bg-[var(--color-effort)]" />
+              </div>
+            </div>
+          ) : null}
         </div>
       </div>
     </section>

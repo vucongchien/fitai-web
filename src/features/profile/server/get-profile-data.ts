@@ -7,6 +7,7 @@ import { NotificationService } from "@/shared/api/gen/contracts/generic/notifica
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { resolveTimeZone } from "@/shared/calendar/day-key";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
@@ -61,7 +62,10 @@ export async function getProfileData(): Promise<ProfileViewModel> {
           (sum, s) => sum + (s.totalVolume ? Math.round(s.totalVolume * 0.15) : 0),
           0,
         );
-        const streakDays = calculateConsecutiveStreakDays(historySessions);
+        const streakDays = calculateConsecutiveStreakDays(
+          historySessions,
+          resolveTimeZone(profileProto.timezone),
+        );
         const userLevel = Math.max(1, Math.floor(totalWorkouts / 4));
 
         const prListWithNames = await Promise.all(
