@@ -13,7 +13,7 @@ export default async function ChallengeResultPage({
   const { matchId } = await params;
   const { currentUserId, match } = await getSoloMatchResultData(matchId);
   return (
-    <I18nClientProvider namespaces={["social"]}>
+    <I18nClientProvider namespaces={["social", "challenge"]}>
       <PageTransition className="w-full">
         <ChallengeResultView currentUserId={currentUserId} match={match} />
       </PageTransition>

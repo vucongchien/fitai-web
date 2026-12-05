@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useCallback, useId } from "react";
 
 import { resolveParticipants } from "@/features/solo-match/domain/match-state";
@@ -22,6 +25,8 @@ interface DuelSummaryProps {
 }
 
 export function DuelSummary({ currentUserId, liveState, match, recordedResult }: DuelSummaryProps) {
+  const tResult = useTranslations("challenge.resultPage");
+  const tArena = useTranslations("challenge.arenaPage");
   const headingId = useId();
   const focusSummary = useCallback((section: HTMLElement | null) => {
     section?.focus({ preventScroll: true });
@@ -72,7 +77,7 @@ export function DuelSummary({ currentUserId, liveState, match, recordedResult }:
           />
           {result?.elapsed ? (
             <dl className={styles.arenaDuration}>
-              <dt>Match time</dt>
+              <dt>{tResult("matchTime")}</dt>
               <dd>{result.elapsed}</dd>
             </dl>
           ) : null}
@@ -90,7 +95,7 @@ export function DuelSummary({ currentUserId, liveState, match, recordedResult }:
             prefetch={false}
             transitionTypes={NAV_BACK}
           >
-            Back to Solo Challenge
+            {tArena("backToChallenge")}
           </Link>
         </div>
       )}

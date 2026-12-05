@@ -1,6 +1,9 @@
+"use client";
+
 import { AlertCircle, Clock, RotateCcw } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import {
   computeRelativeLaneProgress,
@@ -85,6 +88,7 @@ function ScoreLane({
   challengeType: SoloChallengeType;
   status?: string;
 }) {
+  const t = useTranslations("challenge.resultPage");
   const name = side === "me" ? "You" : participant?.displayName || "Opponent";
   const form = participant?.formScore;
 
@@ -106,7 +110,7 @@ function ScoreLane({
       ) : null}
       {form !== undefined && Number.isFinite(form) && form >= 0 && form <= 100 ? (
         <p className={styles.form}>
-          Form <span className={styles.formScore}>{Math.round(form)}%</span>
+          {t("form")} <span className={styles.formScore}>{Math.round(form)}%</span>
         </p>
       ) : null}
     </div>
@@ -129,11 +133,12 @@ export function ChallengeScoreLanes({
   player: ScoreLaneSummary;
   opponent: ScoreLaneSummary;
 }) {
+  const t = useTranslations("challenge.resultPage");
   return (
     <div className={styles.lanes}>
       <ScoreLane {...player} challengeType={challengeType} side="me" />
       <span aria-hidden="true" className={styles.versus}>
-        vs
+        {t("vs")}
       </span>
       <ScoreLane {...opponent} challengeType={challengeType} side="opponent" />
     </div>
@@ -170,6 +175,7 @@ export function getRecordedChallengeResult(match: SoloMatchSummary, currentUserI
 }
 
 export function ChallengeResultActions({ shareCaption }: { shareCaption?: string }) {
+  const t = useTranslations("challenge.resultPage");
   return (
     <div className={styles.actions}>
       <Link
@@ -180,7 +186,7 @@ export function ChallengeResultActions({ shareCaption }: { shareCaption?: string
         transitionTypes={NAV_FORWARD}
       >
         <RotateCcw aria-hidden="true" size={17} />
-        Play again
+        {t("playAgain")}
       </Link>
       {shareCaption ? <ShareChallengeResult caption={shareCaption} /> : null}
     </div>
@@ -223,13 +229,14 @@ function ResultNotice({
 }
 
 export function ChallengeResultView({ currentUserId, match }: ChallengeResultViewProps) {
+  const t = useTranslations("challenge.resultPage");
   if (!match) {
     return (
       <ResultNotice
         action={{ href: "/challenge", label: "Return to Solo Challenge" }}
         description="The record for this challenge could not be found or has expired."
         icon={AlertCircle}
-        title="Match record unavailable"
+        title={t("unavailable")}
       />
     );
   }
@@ -242,7 +249,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
           action={{ href: "/challenge", label: "Back to Solo Challenge" }}
           description="The match is still in progress or the result is being recorded. This page updates automatically."
           icon={Clock}
-          title="Result pending"
+          title={t("pending")}
         />
       </>
     );
@@ -254,7 +261,7 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
         action={{ href: "/challenge", label: "Find another match" }}
         description="The match ended before a final score was recorded."
         icon={Clock}
-        title="Match cancelled"
+        title={t("cancelled")}
       />
     );
   }
@@ -302,12 +309,12 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
         {description ? <p className={styles.description}>{description}</p> : null}
       </header>
 
-      <section aria-label="Match summary" className={styles.section}>
-        <h2>Match summary</h2>
+      <section aria-label={t("summary")} className={styles.section}>
+        <h2>{t("summary")}</h2>
         <div className={styles.matchup}>
           {elapsed ? (
             <dl className={styles.elapsed}>
-              <dt>Match time</dt>
+              <dt>{t("matchTime")}</dt>
               <dd>{elapsed}</dd>
             </dl>
           ) : null}

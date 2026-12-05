@@ -86,12 +86,16 @@ export function DuelRepGauge({
         ) : null}
       </div>
 
-      <style>{`
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         @keyframes soloRepFlash {
           0% { opacity: 0.95; }
           100% { opacity: 0; }
         }
-      `}</style>
+      `,
+        }}
+      />
     </div>
   );
 }

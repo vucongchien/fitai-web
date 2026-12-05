@@ -236,5 +236,25 @@
     "demoVideo": "Video minh họa",
     "videoUnsupported": "Trình duyệt của bạn không hỗ trợ phát video HTML5.",
     "startWorkout": "Bắt đầu tập bài này"
+  },
+  "liveUi": {
+    "howToDoIt": "Cách thực hiện",
+    "watchTutorial": "Xem video hướng dẫn",
+    "watchDemo": "Xem video minh họa",
+    "close": "Đóng",
+    "aiFormTracking": "Chấm dáng AI",
+    "executionSteps": "Các bước thực hiện",
+    "coachNote": "Lưu ý của HLV hôm nay",
+    "breathing": "Nhịp thở",
+    "formCues": "Lưu ý tư thế",
+    "commonMistakes": "Lỗi thường gặp",
+    "poseStencil": "Khung căn chỉnh tư thế",
+    "poseStencilHint": "Bước vào khung hình, hoặc chạm vào màn hình để bắt đầu ngay",
+    "uploadVideo": "Tải video lên để chấm dáng",
+    "uploadVideoHint": "Tải tệp video từ thiết bị để AI theo dõi & đếm nhịp",
+    "trackingFromVideo": "Đang chấm từ Video",
+    "removeCustomVideo": "Xóa video đã chọn",
+    "cancelVideo": "Hủy video và quay lại webcam",
+    "switchCamera": "Đổi camera trước / sau"
   }
 }

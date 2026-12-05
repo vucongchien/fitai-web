@@ -155,5 +155,46 @@
       "sat": "Sat",
       "sun": "Sun"
     }
-  }
+  },
+  "headerNote": "Your inputs stay editable",
+  "loadingAnswers": "Loading your answers",
+  "stepCounter": "Step {current} of {total}",
+  "saveError": "We couldn't save your answers. Check your connection and try again.",
+  "finishLater": "Finish later",
+  "previousStep": "Go to previous step",
+  "goals": {
+    "heading": "What are your primary goals?",
+    "subtitle": "Select one or more goals. Your AI coach will optimize training volume accordingly."
+  },
+  "body": {
+    "height": "Height",
+    "currentWeight": "Current Weight",
+    "targetWeight": "Target Weight",
+    "bodyFat": "Body Fat (%)",
+    "dateOfBirth": "Date of Birth (Ages 14-90)",
+    "calculatedBmi": "Calculated Body Mass Index (BMI)",
+    "experienceLevel": "Experience Level",
+    "gender": "Gender"
+  },
+  "week": {
+    "heading": "Shape your weekly schedule.",
+    "subtitle": "Select your workout hours. Unselected days remain rest days."
+  },
+  "setup": {
+    "heading": "Build around what you have.",
+    "subtitle": "The plan will only prescribe exercises matching your equipment setup.",
+    "availableEquipment": "Available equipment",
+    "focusAreas": "Focus areas (Optional)"
+  },
+  "safety": {
+    "heading": "Is anything limiting movement now?",
+    "subtitle": "FITAI adjusts exercise choices. It does not diagnose or replace medical advice.",
+    "notesLabel": "Notes for AI Coach",
+    "notesPlaceholder": "e.g. Avoid heavy overhead presses..."
+  },
+  "coach": {
+    "heading": "Choose your AI Coach tone.",
+    "subtitle": "This changes guidance tone, not the safety rules or training logic."
+  },
+  "reviewTarget": "(Target: {value})"
 }

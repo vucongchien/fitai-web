@@ -1,6 +1,7 @@
 "use client";
 
 import { Flame, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import {
@@ -36,6 +37,7 @@ export function DuelComboOverlay({
   lastMilestone = null,
   lastRepConfirmedAtMs = 0,
 }: DuelComboOverlayProps) {
+  const t = useTranslations("challenge.arenaPage");
   const milestoneLabel = lastMilestone ? getComboMilestoneLabel(lastMilestone) : null;
   const badgeRef = useRef<HTMLDivElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
@@ -103,7 +105,7 @@ export function DuelComboOverlay({
           <div className="flex items-center gap-1.5">
             <Flame aria-hidden="true" className="text-amber-400 shrink-0" size={14} />
             <span className="text-xs sm:text-sm font-black tracking-tight tabular-nums">
-              {comboStreak}x COMBO
+              {comboStreak}{t("comboLabel")}
             </span>
           </div>
           <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/15">
@@ -115,12 +117,16 @@ export function DuelComboOverlay({
               }}
             />
           </div>
-          <style>{`
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
             @keyframes soloComboDrain {
               from { transform: scaleX(1); }
               to { transform: scaleX(0); }
             }
-          `}</style>
+          `,
+            }}
+          />
         </div>
       ) : null}
 
@@ -137,14 +143,18 @@ export function DuelComboOverlay({
             <Sparkles aria-hidden="true" size={15} />
             <span>{milestoneLabel}</span>
           </div>
-          <style>{`
+          <style
+            dangerouslySetInnerHTML={{
+              __html: `
             @keyframes soloMilestoneBanner {
               0% { opacity: 0; transform: translateY(-8px) scale(0.92); }
               15% { opacity: 1; transform: translateY(0) scale(1.04); }
               80% { opacity: 1; transform: translateY(0) scale(1); }
               100% { opacity: 0; transform: translateY(-6px) scale(0.96); visibility: hidden; }
             }
-          `}</style>
+          `,
+            }}
+          />
         </div>
       ) : null}
     </>
