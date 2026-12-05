@@ -314,22 +314,42 @@ export function playPrerecordedAudio(
     prerecordedPlayToken += 1;
     const playToken = prerecordedPlayToken;
 
+    // A newer cue or cancelAllSpeech() bumps the token; the interrupted cue must stay silent.
+    let settled = false;
+    const isCurrent = () => !settled && playToken === prerecordedPlayToken;
+    const failOnce = () => {
+      if (!isCurrent()) {
+        return;
+      }
+      settled = true;
+      handleFailure();
+    };
+
     void resolveCachedAudioUrl(url).then((resolvedSrc) => {
-      if (playToken !== prerecordedPlayToken) {
+      if (!isCurrent()) {
         return;
       }
       audioEl.src = resolvedSrc;
       audioEl.volume = 1.0;
 
       audioEl.onended = () => {
+        if (!isCurrent()) {
+          return;
+        }
+        settled = true;
         if (isErrorPriority) {
           lastErrorFinishedTime = Date.now();
         }
         options.onEnd?.();
       };
-      audioEl.onerror = handleFailure;
+      audioEl.onerror = failOnce;
 
-      void audioEl.play().catch(handleFailure);
+      void audioEl.play().catch((error: unknown) => {
+        if (error instanceof DOMException && error.name === "AbortError") {
+          return;
+        }
+        failOnce();
+      });
     });
     return true;
   } catch {

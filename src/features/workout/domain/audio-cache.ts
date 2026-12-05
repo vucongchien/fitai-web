@@ -20,7 +20,8 @@ const AUDIO_CACHE_NAME = "fitai-workout-audio-v1";
 const AUDIO_FETCH_TIMEOUT_MS = 8000;
 
 const memoryBlobUrls = new Map<string, string>();
-const inFlightFetches = new Map<string, Promise<string>>();
+const inFlightFetches = new Map<string, Promise<void>>();
+const inFlightCacheReads = new Map<string, Promise<string | null>>();
 const scheduledBgKeys = new Set<string>();
 
 function normalizeAudioUrl(rawUrl: string): string {
@@ -81,6 +82,54 @@ async function isCachedInStorage(url: string): Promise<boolean> {
   }
 }
 
+async function readCachedBlobUrl(url: string): Promise<string | null> {
+  if (typeof caches === "undefined") {
+    return null;
+  }
+  try {
+    const cache = await caches.open(AUDIO_CACHE_NAME);
+    const cachedResp = await cache.match(url);
+    if (!cachedResp) {
+      return null;
+    }
+    const blob = await cachedResp.blob();
+    if (blob.size === 0) {
+      return null;
+    }
+    const blobUrl = URL.createObjectURL(blob);
+    memoryBlobUrls.set(url, blobUrl);
+    return blobUrl;
+  } catch {
+    return null;
+  }
+}
+
+function warmAudioCache(url: string): Promise<void> {
+  const existing = inFlightFetches.get(url);
+  if (existing) {
+    return existing;
+  }
+  const task = (async (): Promise<void> => {
+    if (await isCachedInStorage(url)) {
+      return;
+    }
+    const resp = await fetchAudioWithTimeout(url);
+    if (!resp || typeof caches === "undefined") {
+      return;
+    }
+    try {
+      const cache = await caches.open(AUDIO_CACHE_NAME);
+      await cache.put(url, resp);
+    } catch {
+      // Quota or storage errors only cost a future cache hit.
+    }
+  })();
+  inFlightFetches.set(url, task);
+  void task.finally(() => inFlightFetches.delete(url));
+  return task;
+}
+
+// Never waits on the network: cache miss plays the original URL while the cache warms.
 export async function resolveCachedAudioUrl(rawUrl: string): Promise<string> {
   const url = normalizeAudioUrl(rawUrl);
   if (!url || url.startsWith("blob:") || typeof window === "undefined") {
@@ -92,64 +141,19 @@ export async function resolveCachedAudioUrl(rawUrl: string): Promise<string> {
     return memHit;
   }
 
-  const existing = inFlightFetches.get(url);
-  if (existing) {
-    return existing;
+  let pendingRead = inFlightCacheReads.get(url);
+  if (!pendingRead) {
+    pendingRead = readCachedBlobUrl(url);
+    inFlightCacheReads.set(url, pendingRead);
+    void pendingRead.finally(() => inFlightCacheReads.delete(url));
+  }
+  const cachedBlobUrl = await pendingRead;
+  if (cachedBlobUrl) {
+    return cachedBlobUrl;
   }
 
-  const task = (async (): Promise<string> => {
-    // 1. Check Cache Storage first
-    if (typeof caches !== "undefined") {
-      try {
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        const cachedResp = await cache.match(url);
-        if (cachedResp) {
-          const blob = await cachedResp.blob();
-          if (blob.size > 0) {
-            const blobUrl = URL.createObjectURL(blob);
-            memoryBlobUrls.set(url, blobUrl);
-            return blobUrl;
-          }
-        }
-      } catch {
-        // Fall through to network
-      }
-    }
-
-    // 2. Download from S3 / network and persist to Cache Storage
-    const resp = await fetchAudioWithTimeout(url);
-    if (!resp) {
-      return url;
-    }
-
-    if (typeof caches !== "undefined") {
-      try {
-        const cache = await caches.open(AUDIO_CACHE_NAME);
-        await cache.put(url, resp.clone());
-      } catch {
-        // Ignore quota / storage errors
-      }
-    }
-
-    try {
-      const blob = await resp.blob();
-      if (blob.size > 0) {
-        const blobUrl = URL.createObjectURL(blob);
-        memoryBlobUrls.set(url, blobUrl);
-        return blobUrl;
-      }
-    } catch {
-      // Ignore blob conversion errors
-    }
-    return url;
-  })();
-
-  inFlightFetches.set(url, task);
-  try {
-    return await task;
-  } finally {
-    inFlightFetches.delete(url);
-  }
+  void warmAudioCache(url);
+  return url;
 }
 
 export async function preloadAudioUrls(
@@ -171,20 +175,8 @@ export async function preloadAudioUrls(
     while (idx < unique.length) {
       const current = unique[idx];
       idx += 1;
-      if (!current) {
-        continue;
-      }
-      if (await isCachedInStorage(current)) {
-        continue;
-      }
-      const resp = await fetchAudioWithTimeout(current);
-      if (resp && typeof caches !== "undefined") {
-        try {
-          const cache = await caches.open(AUDIO_CACHE_NAME);
-          await cache.put(current, resp);
-        } catch {
-          // Ignore quota errors
-        }
+      if (current) {
+        await warmAudioCache(current);
       }
     }
   }
