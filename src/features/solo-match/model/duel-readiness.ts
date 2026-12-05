@@ -13,6 +13,18 @@ export const DUEL_CAMERA_HELP: Record<DuelCameraIssue, string> = {
   unknown: "The camera could not start. Check your device settings and try again.",
 };
 
+// Granted permission plus a camera device is enough; opening the camera again only adds delay.
+async function hasGrantedCamera(): Promise<boolean> {
+  try {
+    const status = await navigator.permissions?.query({ name: "camera" as PermissionName });
+    if (status?.state !== "granted") return false;
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    return devices.some((device) => device.kind === "videoinput");
+  } catch {
+    return false;
+  }
+}
+
 export async function checkDuelCamera(): Promise<DuelCameraReadiness> {
   if (
     !supportsInferenceWorker() ||
@@ -21,6 +33,7 @@ export async function checkDuelCamera(): Promise<DuelCameraReadiness> {
   ) {
     return { ready: false, reason: "unsupported" };
   }
+  if (await hasGrantedCamera()) return { ready: true };
   try {
     const stream = await navigator.mediaDevices.getUserMedia(workoutCameraConstraints("user"));
     for (const track of stream.getTracks()) track.stop();

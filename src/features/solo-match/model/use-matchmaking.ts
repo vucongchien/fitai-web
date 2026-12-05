@@ -77,11 +77,17 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     }
 
     function verifyOnReturn() {
+      if (document.visibilityState !== "visible") return;
+      // Once this match was verified, refresh it in place instead of blanking the lobby.
+      void revalidate(currentMatchId !== null && recoveredMatchId.current !== currentMatchId);
+    }
+
+    function verifyNow() {
       if (document.visibilityState === "visible") void revalidate(currentMatchId !== null);
     }
 
-    retryRecovery.current = verifyOnReturn;
-    if (currentMatchId && recoveredMatchId.current !== currentMatchId) verifyOnReturn();
+    retryRecovery.current = verifyNow;
+    if (currentMatchId && recoveredMatchId.current !== currentMatchId) verifyNow();
     else if (!currentMatchId || inProgress) revalidateWhenVisible();
     document.addEventListener("visibilitychange", verifyOnReturn);
     window.addEventListener("pageshow", verifyOnReturn);
