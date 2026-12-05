@@ -433,7 +433,12 @@ export function useLiveWorkoutEffects({
         motionRef.current.stopCalibration();
       }
 
-      if (session.status === "working" && exercise && exercise.durationSeconds > 0) {
+      if (
+        session.status === "working" &&
+        !session.setPaused &&
+        exercise &&
+        exercise.durationSeconds > 0
+      ) {
         const targetDuration = session.setTotal > 0 ? session.setTotal : exercise.durationSeconds;
         const verifiedSeconds = cameraBranch ? motion.repCount : 0;
         const reachedTarget = cameraBranch
@@ -452,6 +457,7 @@ export function useLiveWorkoutEffects({
 
       if (
         session.status === "working" &&
+        !session.setPaused &&
         exercise &&
         exercise.durationSeconds === 0 &&
         exercise.targetReps > 0 &&
@@ -480,7 +486,7 @@ export function useLiveWorkoutEffects({
             }
           }, 3000);
         }
-      } else if (session.status !== "working") {
+      } else if (session.status !== "working" || session.setPaused) {
         targetCompletedAnnouncedRef.current = false;
         lastTargetRepsRef.current = 0;
         if (autoFinishTimerRef.current !== null) {
@@ -524,6 +530,7 @@ export function useLiveWorkoutEffects({
       playCueByCode,
       session.duration,
       session.setLeft,
+      session.setPaused,
       session.setTotal,
       session.status,
       spec,

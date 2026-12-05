@@ -61,7 +61,7 @@ export function AiChatInput({
                   "rounded-full border! px-2.5 py-0.5 text-xs! leading-4! font-medium! transition-colors cursor-pointer",
                   isSelected
                     ? "border-[var(--color-action)]! bg-[var(--color-action-soft)] text-[var(--color-action)]"
-                    : "border-[var(--color-border)]! bg-[var(--color-surface)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)]",
+                    : "border-[var(--color-action)]/30! bg-[var(--color-surface)] text-[var(--color-action-ink)] hover:bg-[var(--color-action-soft)] hover:text-[var(--color-text)]",
                 )}
                 disabled={isLoading}
                 key={preset.id}
@@ -75,7 +75,7 @@ export function AiChatInput({
         </div>
       )}
 
-      <div className="rounded-2xl bg-[var(--color-surface-subtle)] px-3.5 pt-3 pb-2.5 transition-all focus-within:ring-2 focus-within:ring-[var(--color-action-soft)]">
+      <div className="rounded-2xl bg-[var(--color-action-soft)] px-3.5 pt-3 pb-2.5 transition-all focus-within:ring-2 focus-within:ring-[var(--color-action-soft)]">
         <textarea
           className="block w-full resize-none bg-transparent text-sm leading-relaxed text-[var(--color-text)] placeholder:text-[var(--color-text-muted)]/70 outline-none!"
           disabled={isLoading}
@@ -98,7 +98,7 @@ export function AiChatInput({
             <button
               aria-expanded={openMenu === "duration"}
               aria-haspopup="listbox"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--color-surface)] px-2.5 text-xs! leading-4! font-medium! text-[var(--color-text)] shadow-xs transition-colors hover:opacity-90 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-input)] border! border-[var(--color-action)]/30! bg-[var(--color-surface)] px-2.5 text-xs! leading-4! font-medium! text-[var(--color-text)] transition-colors hover:border-[var(--color-action)]! hover:bg-[var(--color-action-soft)] cursor-pointer"
               disabled={isLoading}
               onClick={() => setOpenMenu((cur) => (cur === "duration" ? null : "duration"))}
               type="button"
@@ -125,7 +125,7 @@ export function AiChatInput({
                         "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs! leading-4! font-medium! transition-colors cursor-pointer",
                         isActive
                           ? "bg-[var(--color-action-soft)] text-[var(--color-action)]"
-                          : "text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]",
+                          : "text-[var(--color-text)] hover:bg-[var(--color-action-soft)]",
                       )}
                       key={mins}
                       onClick={() => {
@@ -148,7 +148,7 @@ export function AiChatInput({
             <button
               aria-expanded={openMenu === "equipment"}
               aria-haspopup="listbox"
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-[var(--color-surface)] px-2.5 text-xs! leading-4! font-medium! text-[var(--color-text)] shadow-xs transition-colors hover:opacity-90 cursor-pointer"
+              className="inline-flex min-h-9 items-center gap-1 rounded-[var(--radius-input)] border! border-[var(--color-action)]/30! bg-[var(--color-surface)] px-2.5 text-xs! leading-4! font-medium! text-[var(--color-text)] transition-colors hover:border-[var(--color-action)]! hover:bg-[var(--color-action-soft)] cursor-pointer"
               disabled={isLoading}
               onClick={() => setOpenMenu((cur) => (cur === "equipment" ? null : "equipment"))}
               type="button"
@@ -175,7 +175,7 @@ export function AiChatInput({
                         "flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-xs! leading-4! font-medium! transition-colors cursor-pointer",
                         isActive
                           ? "bg-[var(--color-action-soft)] text-[var(--color-action)]"
-                          : "text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]",
+                          : "text-[var(--color-text)] hover:bg-[var(--color-action-soft)]",
                       )}
                       key={mode.id}
                       onClick={() => {

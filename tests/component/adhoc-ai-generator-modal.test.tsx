@@ -50,7 +50,8 @@ describe("AdhocAiGeneratorModal", () => {
   it("generates workout and allows applying to workout builder", async () => {
     mockGetAiRecommendation.mockResolvedValue({
       muscleGroups: ["Chest", "Triceps"],
-      reasoning: "Focus tension on chest and triceps.",
+      reasoning:
+        "Focus tension on chest and triceps. Injury caution: 8d60103d-d679-4647-b314-1c2e10eef27b: max RPE 7 (KNEE (MILD): caution, keep RPE <= 7); 9c5367f8-146c-42ae-8ce2-242276a96fcd: max RPE 7 (KNEE (MILD): caution, keep RPE <= 7)",
       estimatedRpe: 7.5,
       exercises: [
         {
@@ -90,6 +91,8 @@ describe("AdhocAiGeneratorModal", () => {
     });
 
     const replaceBtn = screen.getByRole("button", { name: /Replace \(1\)/i });
+    expect(screen.getAllByText("Knee (mild) · Max RPE 7")).toHaveLength(1);
+    expect(screen.queryByText(/8d60103d|9c5367f8|Plan: build/)).not.toBeInTheDocument();
     fireEvent.click(replaceBtn);
 
     expect(onApply).toHaveBeenCalledTimes(1);
