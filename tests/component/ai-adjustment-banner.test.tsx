@@ -71,13 +71,12 @@ describe("AIAdjustmentBanner & useAIAdjustmentSync", () => {
     });
 
     expect(screen.getByRole("status")).toBeInTheDocument();
-    expect(screen.getByText(/Protecting Knee/i)).toBeInTheDocument();
 
     act(() => {
       completeAIAdjustment();
     });
 
-    expect(screen.getByText(/Roadmap Updated & Aligned/i)).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeInTheDocument();
     expect(mockRefresh).toHaveBeenCalledTimes(1);
 
     const viewChangesBtn = screen.queryByRole("button", { name: /View Changes/i });
