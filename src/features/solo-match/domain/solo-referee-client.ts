@@ -470,23 +470,19 @@ export class SoloRefereeClient {
     await this.sendRequest(req);
   }
 
-  async submit(): Promise<void> {
-    if (this.closed || this.matchEnded) {
-      return;
-    }
+  async submit(): Promise<boolean> {
+    if (this.closed || this.matchEnded) return false;
     const req = create(StreamSoloMatchTrackingRequestSchema, {
       payload: {
         case: "submit",
         value: create(SoloTrackingSubmitSchema, {}),
       },
     });
-    await this.sendRequest(req);
+    return this.sendRequest(req);
   }
 
-  async abort(reason = "USER_FORFEITED"): Promise<void> {
-    if (this.closed || this.matchEnded) {
-      return;
-    }
+  async abort(reason = "USER_FORFEITED"): Promise<boolean> {
+    if (this.closed || this.matchEnded) return false;
     const req = create(StreamSoloMatchTrackingRequestSchema, {
       payload: {
         case: "abort",
@@ -495,15 +491,16 @@ export class SoloRefereeClient {
         }),
       },
     });
-    await this.sendRequest(req);
+    return this.sendRequest(req);
   }
 
-  private async sendRequest(req: StreamSoloMatchTrackingRequest): Promise<void> {
+  private async sendRequest(req: StreamSoloMatchTrackingRequest): Promise<boolean> {
     const bytes = toBinary(StreamSoloMatchTrackingRequestSchema, req);
     if (this.transportKind === "webtransport" && this.wtWriter) {
       const framed = encodeUvarintPrefixed(bytes);
       try {
         await this.wtWriter.write(framed);
+        return true;
       } catch (err) {
         if (!this.closed) {
           console.warn(
@@ -517,8 +514,14 @@ export class SoloRefereeClient {
       this.ws &&
       this.ws.readyState === WebSocket.OPEN
     ) {
-      this.ws.send(bytes);
+      try {
+        this.ws.send(bytes);
+        return true;
+      } catch (error) {
+        console.warn("[SoloRefereeClient] WebSocket write failed:", error);
+      }
     }
+    return false;
   }
 
   private cleanupActiveTransportOnly(): void {

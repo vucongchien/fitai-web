@@ -26,6 +26,7 @@ vi.mock<typeof import("@connectrpc/connect")>(
       createAdhocSessionPlan: mockCreateAdhocSessionPlan,
       getMatch: mockGetMatch,
       getMotionSpecification: mockGetMotionSpecification,
+      getProfile: vi.fn().mockResolvedValue({}),
     }),
   }),
 );
@@ -117,5 +118,56 @@ describe("solo match session data", () => {
     expect(data.match?.matchId).toBe("m-1");
     expect(data.currentUserId).toBe("user-1");
     expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
+  });
+
+  it("does not prepare an arena for a settled match", async () => {
+    mockGetMatch.mockResolvedValue(
+      create(GetMatchResponseSchema, {
+        match: { exerciseId: "plank", matchId: "m-1", status: "COMPLETED" },
+      }),
+    );
+    const { getSoloMatchSessionData } =
+      await import("@/features/solo-match/server/get-challenge-page-data");
+
+    const data = await getSoloMatchSessionData("m-1");
+
+    expect(data.match?.status).toBe("COMPLETED");
+    expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
+    expect(mockGetMotionSpecification).not.toHaveBeenCalled();
+  });
+
+  it("does not create another session plan for a player who already submitted", async () => {
+    mockGetMatch.mockResolvedValue(
+      create(GetMatchResponseSchema, {
+        match: {
+          exerciseId: "plank",
+          matchId: "m-1",
+          participants: [{ isCompleted: true, scoreValue: 19, user: { userId: "user-1" } }],
+          status: "IN_PROGRESS",
+        },
+      }),
+    );
+    const { getSoloMatchSessionData } =
+      await import("@/features/solo-match/server/get-challenge-page-data");
+
+    const data = await getSoloMatchSessionData("m-1");
+
+    expect(data.match?.participants[0]).toMatchObject({ isCompleted: true, scoreValue: 19 });
+    expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
+    expect(mockGetMotionSpecification).not.toHaveBeenCalled();
+  });
+
+  it("starts the training plan while the motion specification is still loading", async () => {
+    const motion =
+      Promise.withResolvers<Awaited<ReturnType<WorkoutClient["getMotionSpecification"]>>>();
+    mockGetMotionSpecification.mockReturnValue(motion.promise);
+    mockCreateAdhocSessionPlan.mockResolvedValue(create(CreateAdhocSessionPlanResponseSchema, {}));
+    const { getSoloMatchSessionData } =
+      await import("@/features/solo-match/server/get-challenge-page-data");
+
+    const arena = getSoloMatchSessionData("m-1");
+    await vi.waitFor(() => expect(mockCreateAdhocSessionPlan).toHaveBeenCalled());
+    motion.resolve(create(GetMotionSpecificationResponseSchema, {}));
+    await expect(arena).resolves.toMatchObject({ planId: "solo-m-1-user-1" });
   });
 });

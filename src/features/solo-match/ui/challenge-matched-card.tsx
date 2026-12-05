@@ -2,11 +2,12 @@
 
 import { ArrowRight, Clock, Dumbbell, Swords, UserRound } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useCallback } from "react";
 
 import {
   CHECKIN_WINDOW_SECONDS,
+  getSubmittedSoloParticipant,
   resolveParticipants,
 } from "@/features/solo-match/domain/match-state";
 import { preloadDuelModel } from "@/features/solo-match/model/preload-duel-inference";
@@ -21,6 +22,12 @@ interface ChallengeMatchedCardProps {
   onLeave?: () => Promise<string | null>;
 }
 
+function ArenaLinkLabel({ children }: { children: string }) {
+  const t = useTranslations("challenge.matched");
+  const { pending } = useLinkStatus();
+  return <span aria-live="polite">{pending ? t("openingArena") : children}</span>;
+}
+
 export function ChallengeMatchedCard({
   currentUserId,
   match,
@@ -28,14 +35,18 @@ export function ChallengeMatchedCard({
   onLeave,
 }: ChallengeMatchedCardProps) {
   const t = useTranslations("challenge.matched");
-  const preloadModelOnMount = useCallback(
-    (card: HTMLElement | null) => {
-      if (card && match.exerciseId) void preloadDuelModel(match.exerciseId).catch(() => undefined);
-    },
-    [match.exerciseId],
-  );
   const { me, opponent } = resolveParticipants(match, currentUserId);
   const isInProgress = match.status === "IN_PROGRESS";
+  const hasSubmitted = isInProgress && Boolean(getSubmittedSoloParticipant(match, currentUserId));
+  const { exerciseId } = match;
+  const preloadModelOnMount = useCallback(
+    (card: HTMLElement | null) => {
+      if (card && exerciseId && !hasSubmitted) {
+        void preloadDuelModel(exerciseId).catch(() => undefined);
+      }
+    },
+    [exerciseId, hasSubmitted],
+  );
   const progressRatio = Math.max(
     0,
     Math.min(
@@ -54,7 +65,11 @@ export function ChallengeMatchedCard({
       <div className="flex flex-wrap items-center justify-between gap-2.5">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action-soft)] px-3 py-1 text-xs font-bold tracking-wider text-[var(--color-action)] uppercase">
           <Swords aria-hidden="true" size={13} />
-          {isInProgress ? t("matchInProgress") : t("opponentMatched")}
+          {hasSubmitted
+            ? t("scoreSubmitted")
+            : isInProgress
+              ? t("matchInProgress")
+              : t("opponentMatched")}
         </span>
 
         {!isInProgress ? (
@@ -70,7 +85,11 @@ export function ChallengeMatchedCard({
           </div>
         ) : (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action-soft)] px-3 py-1 text-xs font-bold text-[var(--color-action)]">
-            {t("liveArenaOpen")}
+            {hasSubmitted
+              ? opponent?.isCompleted
+                ? t("finalizingResult")
+                : t("waitingForOpponent")
+              : t("liveArenaOpen")}
           </span>
         )}
       </div>
@@ -147,9 +166,12 @@ export function ChallengeMatchedCard({
           className="flex h-12 sm:h-13 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-6 text-sm sm:text-base font-bold text-white shadow-xs transition-all hover:bg-[var(--color-action-hover)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)]"
           data-testid="enter-arena-link"
           href={`/challenge/${match.matchId}`}
+          prefetch={false}
           transitionTypes={NAV_FORWARD}
         >
-          <span>{isInProgress ? t("resumeLiveDuel") : t("enterArena")}</span>
+          <ArenaLinkLabel>
+            {hasSubmitted ? t("watchDuel") : isInProgress ? t("resumeLiveDuel") : t("enterArena")}
+          </ArenaLinkLabel>
           <ArrowRight aria-hidden="true" size={18} />
         </Link>
         {!isInProgress && onLeave ? (

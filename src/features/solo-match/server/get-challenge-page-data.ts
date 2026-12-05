@@ -1,11 +1,13 @@
 import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { cookies } from "next/headers";
+import { cache } from "react";
 
-import { mapProtoMatchToSummary } from "@/features/solo-match/domain/match-state";
-import type {
-  ChallengePageData,
-  SoloMatchSummary,
-} from "@/features/solo-match/model/solo-match.types";
+import {
+  getSubmittedSoloParticipant,
+  isActiveSoloMatch,
+  mapProtoMatchToSummary,
+} from "@/features/solo-match/domain/match-state";
+import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
@@ -14,52 +16,40 @@ import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1
 import { createServerTransport } from "@/shared/api/server/transport";
 import { normalizeCoachingStyle } from "@/shared/motion/rule-parser";
 
-export async function getChallengePageData(): Promise<ChallengePageData> {
+const getChallengeSession = cache(async () => {
   const cookieStore = await cookies();
   const accessToken = cookieStore.get("fitai_access_token")?.value;
   const currentUserId = cookieStore.get("fitai_user_id")?.value ?? "";
+  const client =
+    process.env.FITAI_RPC_URL && accessToken
+      ? createClient(SoloMatchService, createServerTransport(accessToken))
+      : null;
+  return { client, currentUserId };
+});
 
-  if (!process.env.FITAI_RPC_URL || !accessToken) {
-    return {
-      activeMatch: null,
-      currentUserId,
-      history: [],
-      isPreview: true,
-    };
-  }
-
+export async function getChallengeLobbyData() {
+  const { client, currentUserId } = await getChallengeSession();
+  if (!client) return { activeMatch: null, currentUserId };
   try {
-    const transport = createServerTransport(accessToken);
-    const client = createClient(SoloMatchService, transport);
+    const { match } = await client.getActiveMatch({});
+    return { activeMatch: match ? mapProtoMatchToSummary(match) : null, currentUserId };
+  } catch (error) {
+    if (ConnectError.from(error).code !== Code.NotFound) {
+      console.warn("[Solo Match] Could not check active match", error);
+    }
+    return { activeMatch: null, currentUserId };
+  }
+}
 
-    const [activeRes, historyRes] = await Promise.allSettled([
-      client.getActiveMatch({}),
-      client.getMatchHistory({ pageSize: 15, pageToken: "" }),
-    ]);
-
-    const activeMatch =
-      activeRes.status === "fulfilled" && activeRes.value.match
-        ? mapProtoMatchToSummary(activeRes.value.match)
-        : null;
-
-    const history =
-      historyRes.status === "fulfilled"
-        ? (historyRes.value.matches ?? []).map((m) => mapProtoMatchToSummary(m))
-        : [];
-
-    return {
-      activeMatch,
-      currentUserId,
-      history,
-      isPreview: false,
-    };
-  } catch {
-    return {
-      activeMatch: null,
-      currentUserId,
-      history: [],
-      isPreview: true,
-    };
+export async function getChallengeHistory() {
+  const { client, currentUserId } = await getChallengeSession();
+  if (!client) return { currentUserId, matches: [] };
+  try {
+    const { matches } = await client.getMatchHistory({ pageSize: 15, pageToken: "" });
+    return { currentUserId, matches: matches.map((match) => mapProtoMatchToSummary(match)) };
+  } catch (error) {
+    console.warn("[Solo Match] Could not load match history", error);
+    return { currentUserId, matches: null };
   }
 }
 
@@ -131,79 +121,51 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
       return defaultResult;
     }
 
-    let coachingStyle: CoachingStyle = "normal";
-    try {
-      const profileClient = createClient(ProfileService, transport);
-      const profileRes = await profileClient.getProfile({});
-      coachingStyle = normalizeCoachingStyle(profileRes?.coachStyle);
-    } catch {
-      // Optional profile lookup; fall back to normal style
-    }
     const match = mapProtoMatchToSummary(matchRes.match, Date.now());
-    let dialogueEngineUrl = "";
-    let onnxPoseUrl = "";
-    let onnxReidUrl = "";
-    let recommendedCameraAngle = "side";
-    let planId = `solo-${matchId}-${currentUserId}`;
-    let blockedReason: string | undefined;
-
-    if (match.exerciseId) {
-      try {
-        const execClient = createClient(WorkoutExecutionService, transport);
-        const specRes = await execClient.getMotionSpecification({
-          coachPersonality: "default",
-          exerciseId: match.exerciseId,
-        });
-        console.info(
-          `[Solo Match] Loaded MotionSpec for ${match.exerciseId}: onnxPoseUrl=${specRes.onnxPoseUrl}, onnxReidUrl=${specRes.onnxReidUrl}`,
-        );
-        if (specRes.dialogueEngineUrl) {
-          dialogueEngineUrl = specRes.dialogueEngineUrl;
-        }
-        if (specRes.onnxPoseUrl) {
-          onnxPoseUrl = specRes.onnxPoseUrl;
-        }
-        if (specRes.onnxReidUrl) {
-          onnxReidUrl = specRes.onnxReidUrl;
-        }
-        if (specRes.recommendedCameraAngle) {
-          recommendedCameraAngle = specRes.recommendedCameraAngle;
-        }
-      } catch (err) {
-        console.warn(`[Solo Match] Failed to fetch MotionSpec for ${match.exerciseId}:`, err);
-      }
-
-      if (currentUserId) {
-        try {
-          const coachingClient = createClient(CoachingService, transport);
-          const planRes = await coachingClient.createAdhocSessionPlan({
-            exerciseIds: [match.exerciseId],
-          });
-          if (planRes.sessionPlan?.sessionPlanId) {
-            planId = planRes.sessionPlan.sessionPlanId;
-          }
-        } catch (error) {
-          const connectError = ConnectError.from(error);
-          // The coach refused the exercise, e.g. an active injury excludes it:
-          // that is the answer, not something to train around.
-          if (connectError.code === Code.FailedPrecondition) {
-            blockedReason = connectError.rawMessage || "This exercise cannot be trained right now.";
-          }
-          // Otherwise (e.g. no active roadmap) fall back to a match-session ID.
-        }
-      }
+    if (!isActiveSoloMatch(match) || getSubmittedSoloParticipant(match, currentUserId)) {
+      return { ...defaultResult, match };
     }
+    const { exerciseId } = match;
+    const [profile, motion, plan] = await Promise.allSettled([
+      createClient(ProfileService, transport).getProfile({}),
+      exerciseId
+        ? createClient(WorkoutExecutionService, transport).getMotionSpecification({
+            coachPersonality: "default",
+            exerciseId,
+          })
+        : undefined,
+      exerciseId && currentUserId
+        ? createClient(CoachingService, transport).createAdhocSessionPlan({
+            exerciseIds: [exerciseId],
+          })
+        : undefined,
+    ]);
+
+    if (motion.status === "rejected") {
+      console.warn(`[Solo Match] Failed to fetch MotionSpec for ${exerciseId}`, motion.reason);
+    }
+    const spec = motion.status === "fulfilled" ? motion.value : undefined;
+    const sessionPlan = plan.status === "fulfilled" ? plan.value?.sessionPlan : undefined;
+    const planError = plan.status === "rejected" ? ConnectError.from(plan.reason) : undefined;
 
     return {
-      blockedReason,
-      coachingStyle,
+      blockedReason:
+        planError?.code === Code.FailedPrecondition
+          ? planError.rawMessage || "This exercise cannot be trained right now."
+          : undefined,
+      coachingStyle: normalizeCoachingStyle(
+        profile.status === "fulfilled" ? profile.value.coachStyle : undefined,
+      ),
       currentUserId,
-      dialogueEngineUrl,
-      match,
-      onnxPoseUrl,
-      onnxReidUrl,
-      planId,
-      recommendedCameraAngle,
+      dialogueEngineUrl: spec?.dialogueEngineUrl,
+      match:
+        match.status === "PENDING_READY"
+          ? mapProtoMatchToSummary(matchRes.match, Date.now())
+          : match,
+      onnxPoseUrl: spec?.onnxPoseUrl || "",
+      onnxReidUrl: spec?.onnxReidUrl || "",
+      planId: sessionPlan?.sessionPlanId || `solo-${matchId}-${currentUserId}`,
+      recommendedCameraAngle: spec?.recommendedCameraAngle || "side",
     };
   } catch {
     return defaultResult;

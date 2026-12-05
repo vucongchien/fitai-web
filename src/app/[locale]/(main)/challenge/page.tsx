@@ -1,7 +1,13 @@
+import { Trophy } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { Suspense } from "react";
 
-import { getChallengePageData } from "@/features/solo-match/server/get-challenge-page-data";
+import {
+  getChallengeHistory,
+  getChallengeLobbyData,
+} from "@/features/solo-match/server/get-challenge-page-data";
+import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-view";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
@@ -9,41 +15,80 @@ import { PageTransition } from "@/shared/ui/page-transition";
 export const metadata = { title: "Solo Challenge — 1v1 Live Arena | FITAI" };
 
 async function ChallengeLobbyContent() {
-  const data = await getChallengePageData();
+  const { activeMatch, currentUserId } = await getChallengeLobbyData();
   return (
     <I18nClientProvider namespaces={["challenge"]}>
-      <ChallengeLobbyView data={data} />
+      <ChallengeLobbyView
+        activeMatch={activeMatch}
+        currentUserId={currentUserId}
+        key={`${currentUserId}:${activeMatch?.matchId ?? ""}:${activeMatch?.status ?? ""}`}
+      />
     </I18nClientProvider>
   );
 }
 
-async function ChallengeLobbySkeleton() {
-  const t = await getTranslations("challenge.lobby");
+async function ChallengeHistoryContent() {
+  const [{ currentUserId, matches }, t] = await Promise.all([
+    getChallengeHistory(),
+    getTranslations("challenge.lobby"),
+  ]);
+  if (!matches) {
+    return <p className="text-sm text-neutral-600">{t("errors.history")}</p>;
+  }
   return (
-    <div aria-busy="true" aria-label={t("loadingAria")} className="min-h-screen bg-white">
-      <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
-        <div className="space-y-2 w-full">
-          <div className="h-7 w-44 rounded-lg bg-neutral-100 animate-pulse" />
-          <div className="h-4 w-72 rounded-md bg-neutral-100 animate-pulse" />
-        </div>
-      </header>
-      <div className="px-5 sm:px-6 pt-4 pb-12 space-y-5">
-        <div className="h-28 w-full rounded-2xl bg-neutral-50 animate-pulse" />
-        <div className="h-14 w-full rounded-xl bg-neutral-100 animate-pulse" />
-        <div className="h-36 w-full rounded-2xl bg-neutral-50 animate-pulse" />
-      </div>
-    </div>
+    <I18nClientProvider namespaces={["challenge"]}>
+      <ChallengeHistoryList currentUserId={currentUserId} matches={matches} />
+    </I18nClientProvider>
   );
 }
 
-const CHALLENGE_FALLBACK = <ChallengeLobbySkeleton />;
-
-export default function ChallengePage() {
+export default async function ChallengePage() {
+  const t = await getTranslations("challenge.lobby");
   return (
-    <PageTransition className="w-full">
-      <Suspense fallback={CHALLENGE_FALLBACK}>
-        <ChallengeLobbyContent />
-      </Suspense>
+    <PageTransition className="w-full bg-white">
+      <header className="page-heading flex items-center justify-between gap-3 px-5 pt-6 pb-2 sm:px-6">
+        <div>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
+            {t("title")}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">{t("subtitle")}</p>
+        </div>
+        <Link
+          href="/leaderboard"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-700 shadow-2xs transition-colors hover:bg-amber-500/20"
+        >
+          <Trophy aria-hidden="true" className="size-3.5 text-amber-500" />
+          {t("leaderboard")}
+        </Link>
+      </header>
+      <div className="px-5 pb-12 sm:px-6">
+        <Suspense
+          fallback={
+            <p className="my-4 text-sm text-neutral-600" role="status">
+              {t("checkingActiveMatch")}
+            </p>
+          }
+        >
+          <ChallengeLobbyContent />
+        </Suspense>
+        <section aria-labelledby="challenge-history-heading" className="content-section pt-6">
+          <h2
+            className="mb-3 text-base font-bold text-[var(--color-text)]"
+            id="challenge-history-heading"
+          >
+            {t("recentMatches")}
+          </h2>
+          <Suspense
+            fallback={
+              <p className="text-sm text-neutral-600" role="status">
+                {t("loadingRecentMatches")}
+              </p>
+            }
+          >
+            <ChallengeHistoryContent />
+          </Suspense>
+        </section>
+      </div>
     </PageTransition>
   );
 }

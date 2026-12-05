@@ -13,6 +13,7 @@ const pushMock = vi.fn();
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
   useRouter: () => ({
     push: pushMock,
+    replace: pushMock,
   }),
 }));
 
@@ -27,6 +28,11 @@ vi.mock<typeof import("next/link")>(import("next/link"), () => ({
       {children}
     </a>
   ),
+}));
+
+vi.mock("@/features/social/server/social-actions", () => ({
+  createImageUploadAction: vi.fn(),
+  createPostAction: vi.fn(),
 }));
 
 vi.mock<typeof import("@/features/solo-match/model/use-solo-duel")>(
@@ -74,7 +80,7 @@ function buildLiveMatch(): SoloMatchSummary {
 }
 
 describe(DuelArenaView, () => {
-  it("renders live scoreboard with both lanes, ceiling timer, and opens Submit Score confirmation modal", () => {
+  it("renders live scores and submits in one click", () => {
     const submitScoreMock = vi.fn().mockResolvedValue(undefined);
     const forfeitMatchMock = vi.fn().mockResolvedValue(undefined);
 
@@ -155,11 +161,9 @@ describe(DuelArenaView, () => {
     expect(screen.queryByText(/Attempt/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Upload video/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId("open-submit-modal-button"));
-    expect(screen.getByText("Lock In Your Score?")).toBeInTheDocument();
-
-    fireEvent.click(screen.getByTestId("confirm-modal-action-button"));
+    fireEvent.click(screen.getByRole("button", { name: "Submit Score" }));
     expect(submitScoreMock).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("renders Spectating Mode when player has submitted their score and is waiting for rival", () => {
@@ -208,12 +212,20 @@ describe(DuelArenaView, () => {
       />,
     );
 
-    expect(screen.getByTestId("spectating-stage")).toBeInTheDocument();
-    expect(screen.getByText(/Your Score Is Locked In \(30 reps\)/i)).toBeInTheDocument();
+    expect(screen.getByTestId("duel-summary")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Score submitted" })).toBeInTheDocument();
+    expect(screen.getByTestId("result-my-score")).toHaveTextContent("30 reps");
+    expect(screen.getByText("Waiting for your opponent to finish…")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Back to Solo Challenge" })).toHaveAttribute(
+      "href",
+      "/challenge",
+    );
+    expect(screen.queryByRole("link", { name: "View Match Report" })).not.toBeInTheDocument();
   });
 
-  it("renders Settlement Splash overlay when liveState.isSettling is true", () => {
-    vi.mocked(useSoloDuel).mockReturnValue({
+  it("updates the same score panel from submission to the recorded result", () => {
+    const liveMatch = buildLiveMatch();
+    const duel: ReturnType<typeof useSoloDuel> = {
       camera: {
         clearCustomVideo: vi.fn(),
         customVideoSrc: null,
@@ -226,44 +238,75 @@ describe(DuelArenaView, () => {
         stop: vi.fn(),
         videoRef: { current: null },
       },
+      checkInExpired: false,
+      checkInSeconds: 0,
       forfeitMatch: vi.fn(),
+      leaveMatch: vi.fn(),
       liveState: {
-        connectionPhase: "ended",
+        connectionPhase: "connected",
         currentAngle: 0,
         detectedErrors: [],
-        isSettling: true,
+        hasStarted: true,
+        isSettling: false,
         lastCoachCue: "",
-        matchEnded: true,
+        matchEnded: false,
         myFormScore: 95,
-        myStatus: "COMPLETED",
+        myStatus: "SPECTATING",
         myValue: 6,
         opponentFormScore: 90,
-        opponentStatus: "COMPLETED",
+        opponentStatus: "ACTIVE",
         opponentValue: 5,
         personDetected: false,
         reconnectAttempt: 0,
         remainingCeilingSeconds: 0,
         repPhase: "idle",
       },
+      opponentLeft: false,
       pose: null,
+      recordedResult: null,
+      retryCamera: vi.fn(),
       submitScore: vi.fn(),
-    });
-
-    renderWithIntl(
-      <DuelArenaView
-        currentUserId="user-me"
-        match={buildLiveMatch()}
-        onnxPoseUrl="/models/yolo11n-pose.onnx"
-        recommendedCameraAngle="side"
-      />,
+    };
+    const arena = () => (
+      <DuelArenaView currentUserId="user-me" match={liveMatch} recommendedCameraAngle="side" />
     );
+    pushMock.mockClear();
+    vi.mocked(useSoloDuel).mockReturnValue(duel);
+    const { rerender } = renderWithIntl(arena());
+    const panel = screen.getByTestId("duel-summary");
+    const playerScore = within(panel).getByTestId("result-my-score");
+    expect(within(panel).getByRole("heading", { name: "Score submitted" })).toBeInTheDocument();
+    expect(playerScore).toHaveTextContent("6 reps");
 
-    const splash = screen.getByTestId("settlement-splash");
-    expect(splash).toBeInTheDocument();
-    expect(within(splash).getByText("Match Complete!")).toBeInTheDocument();
-    expect(within(splash).getByText(/Calculating official verdict/i)).toBeInTheDocument();
-    expect(within(splash).getByText("6 reps")).toBeInTheDocument();
-    expect(within(splash).getByText("5 reps")).toBeInTheDocument();
+    vi.mocked(useSoloDuel).mockReturnValue({
+      ...duel,
+      liveState: { ...duel.liveState, isSettling: true, opponentStatus: "COMPLETED" },
+    });
+    rerender(arena());
+    expect(within(panel).getByRole("heading", { name: "Finalizing result" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    vi.mocked(useSoloDuel).mockReturnValue({
+      ...duel,
+      liveState: { ...duel.liveState, matchEnded: true },
+      recordedResult: {
+        ...liveMatch,
+        endedAtIso: "2026-11-07T12:00:19.000Z",
+        status: "COMPLETED",
+        winnerId: "user-me",
+      },
+    });
+    rerender(arena());
+    expect(screen.getByTestId("duel-summary")).toBe(panel);
+    expect(within(panel).getByRole("heading", { name: "Victory!" })).toBeInTheDocument();
+    expect(playerScore).toHaveTextContent("18 reps");
+    expect(within(panel).getByText("19s")).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Share result" })).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Play again" })).toHaveAttribute(
+      "href",
+      "/challenge",
+    );
+    expect(pushMock).not.toHaveBeenCalled();
   });
 
   it("renders combo streak badge and milestone celebration banner when comboStreak >= 3", () => {
@@ -830,7 +873,7 @@ describe(DuelArenaView, () => {
       expect(screen.getByTestId("arena-reconnecting-badge")).toBeInTheDocument();
       expect(screen.queryByTestId("duel-check-in")).not.toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Back" }));
-      expect(screen.getByText("Confirm Forfeit")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Confirm forfeit" })).toBeInTheDocument();
       expect(pushMock).not.toHaveBeenCalled();
     });
 
@@ -838,7 +881,7 @@ describe(DuelArenaView, () => {
       renderArena(true, "error");
       expect(screen.getByTestId("duel-check-in")).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Back" }));
-      expect(screen.getByText("Confirm Forfeit")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Confirm forfeit" })).toBeInTheDocument();
       expect(pushMock).not.toHaveBeenCalled();
     });
 

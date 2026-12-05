@@ -91,6 +91,20 @@ describe(SoloRefereeClient, () => {
     globalThis.fetch = originalFetch;
   });
 
+  it("reports an unsent submission when the transport has disconnected", async () => {
+    const client = new SoloRefereeClient();
+    await client.connect({
+      exerciseId: "plank",
+      matchId: "disconnected-submit",
+      onResponse: vi.fn(),
+      reconnectDelaysMs: [],
+    });
+    FakeWebSocket.instances[0]?.simulateUnexpectedDrop();
+
+    await expect(client.submit()).resolves.toBe(false);
+    client.close();
+  });
+
   it("uses one retry when the first handshake emits both error and close", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     FakeWebSocket.failNext = true;
@@ -210,12 +224,12 @@ describe(SoloRefereeClient, () => {
     expect(receivedResponses[0]?.remainingCeilingSeconds).toBe(245);
 
     // 4. Send submit signal
-    await client.submit();
+    await expect(client.submit()).resolves.toBe(true);
     const submitMsg = fromBinary(StreamSoloMatchTrackingRequestSchema, ws.sentPayloads[2]!);
     expect(submitMsg.payload.case).toBe("submit");
 
     // 5. Send abort signal
-    await client.abort("USER_FORFEITED");
+    await expect(client.abort("USER_FORFEITED")).resolves.toBe(true);
     const abortMsg = fromBinary(StreamSoloMatchTrackingRequestSchema, ws.sentPayloads[3]!);
     expect(abortMsg.payload.case).toBe("abort");
     if (abortMsg.payload.case === "abort") {

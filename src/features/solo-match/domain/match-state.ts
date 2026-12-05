@@ -13,8 +13,23 @@ import type { SoloMatchView } from "@/shared/api/gen/contracts/core/solo_match/v
 import { computeAngleRomPercent } from "@/shared/motion/edge-referee";
 
 export const CHECKIN_WINDOW_SECONDS = 60;
+export const DEFAULT_SOLO_CEILING_SECONDS = 300;
 export const BOT_FALLBACK_NOTICE_SECONDS = 240;
 export const BOT_FALLBACK_MAX_SECONDS = 300;
+
+export function isActiveSoloMatch(
+  match: SoloMatchSummary | null,
+): match is SoloMatchSummary & { status: "PENDING_READY" | "IN_PROGRESS" } {
+  return match?.status === "PENDING_READY" || match?.status === "IN_PROGRESS";
+}
+
+export function getSubmittedSoloParticipant(
+  match: SoloMatchSummary | null,
+  userId: string,
+): SoloParticipant | undefined {
+  if (!userId) return undefined;
+  return match?.participants.find((player) => player.userId === userId && player.isCompleted);
+}
 
 export function timestampToIso(ts?: Timestamp): string | null {
   if (!ts) {
@@ -69,6 +84,18 @@ export function checkInDeadlineMs(match: SoloMatchSummary | null, nowMs = Date.n
   return match.readyWindowMs === undefined
     ? Date.parse(match.readyDeadlineIso)
     : nowMs + match.readyWindowMs;
+}
+
+export function soloRoundDeadlineMs(match: SoloMatchSummary, nowMs = Date.now()): number {
+  const startedAt = match.status === "IN_PROGRESS" ? Date.parse(match.startedAtIso ?? "") : NaN;
+  const start = Number.isFinite(startedAt) && startedAt <= nowMs ? startedAt : nowMs;
+  const timeout = Date.parse(match.timeoutAtIso ?? "");
+  const ceiling =
+    match.ceilingSeconds && match.ceilingSeconds > 0
+      ? match.ceilingSeconds
+      : DEFAULT_SOLO_CEILING_SECONDS;
+  const roundEnd = start + ceiling * 1000;
+  return Number.isFinite(timeout) && timeout >= start ? Math.min(roundEnd, timeout) : roundEnd;
 }
 
 export function mapProtoMatchToSummary(
@@ -314,6 +341,11 @@ export type MatchmakingAction =
   | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
+  | {
+      activeMatch: SoloMatchSummary | null;
+      expectedMatchId: string | null;
+      type: "REVALIDATE_ACTIVE_MATCH";
+    }
   | { type: "OPPONENT_LEFT" }
   | { type: "RESET_TO_IDLE" };
 
@@ -321,10 +353,7 @@ export function createInitialMatchmakingState(
   activeMatch: SoloMatchSummary | null,
   nowMs = Date.now(),
 ): SoloMatchmakingState {
-  if (
-    activeMatch &&
-    (activeMatch.status === "PENDING_READY" || activeMatch.status === "IN_PROGRESS")
-  ) {
+  if (isActiveSoloMatch(activeMatch)) {
     if (activeMatch.status === "PENDING_READY") {
       const remaining = computeRemainingReadySeconds(
         activeMatch.readyDeadlineIso,
@@ -378,6 +407,29 @@ export function reduceMatchmakingState(
   switch (action.type) {
     case "HYDRATE_ACTIVE_MATCH": {
       return createInitialMatchmakingState(action.activeMatch, action.nowMs ?? Date.now());
+    }
+
+    case "REVALIDATE_ACTIVE_MATCH": {
+      const previous = state.activeMatch;
+      const current = action.activeMatch;
+      if (
+        (state.phase !== "idle" && state.phase !== "matched" && state.phase !== "expired") ||
+        (previous?.matchId ?? null) !== action.expectedMatchId
+      ) {
+        return state;
+      }
+      if (previous && current && previous.matchId === current.matchId) {
+        if (previous.status === "IN_PROGRESS" && current.status === "PENDING_READY") return state;
+        if (previous.status === current.status) {
+          const participants = current.participants.map((player) =>
+            player.isCompleted
+              ? player
+              : (getSubmittedSoloParticipant(previous, player.userId) ?? player),
+          );
+          return { ...state, activeMatch: { ...current, participants } };
+        }
+      }
+      return createInitialMatchmakingState(current);
     }
 
     case "START_QUEUE": {

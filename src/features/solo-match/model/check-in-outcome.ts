@@ -11,6 +11,7 @@ const POLL_MS = 3_000;
 const OUTCOMES: Partial<Record<SoloMatchSummary["status"], CheckInOutcome>> = {
   CANCELLED: "cancelled",
   COMPLETED: "completed",
+  FORFEITED: "completed",
   IN_PROGRESS: "started",
 };
 

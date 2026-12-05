@@ -1,16 +1,18 @@
 "use client";
 
 import { Code, ConnectError } from "@connectrpc/connect";
-import { useCallback, useReducer, useRef, useSyncExternalStore } from "react";
+import { useCallback, useReducer, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   cancelMatchQueueClient,
   fetchActiveMatchClient,
+  fetchMatchByIdClient,
   streamJoinQueue,
 } from "@/features/solo-match/api/solo-match-client";
 import {
   checkInDeadlineMs,
   createInitialMatchmakingState,
+  isActiveSoloMatch,
   reduceMatchmakingState,
 } from "@/features/solo-match/domain/match-state";
 import { triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
@@ -25,27 +27,81 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
 
   const abortRef = useRef<AbortController | null>(null);
 
-  const refreshActiveMatch = useCallback(async () => {
-    try {
-      const active = await fetchActiveMatchClient();
-      if (active) {
-        dispatch({ activeMatch: active, type: "HYDRATE_ACTIVE_MATCH" });
-      }
-      return Boolean(active);
-    } catch {
-      return false;
-    }
-  }, []);
+  const currentMatchId = state.activeMatch?.matchId ?? null;
+  const [recovery, setRecovery] = useState<"checking" | "ready" | "error">(
+    isActiveSoloMatch(initialActiveMatch) ? "checking" : "ready",
+  );
+  const recoveredMatchId = useRef<string | null>(null);
+  const settledMatchId = useRef<string | null>(null);
+  const retryRecovery = useRef<(() => void) | null>(null);
+  const shouldRevalidate =
+    state.phase === "idle" || state.phase === "matched" || state.phase === "expired";
+  const inProgress = state.activeMatch?.status === "IN_PROGRESS";
+  const subscribeActiveMatch = useCallback(() => {
+    if (!shouldRevalidate) return () => {};
+    const controller = new AbortController();
+    let nextCheck: ReturnType<typeof setTimeout> | undefined;
 
-  // Revalidate active match on mount if none was hydrated from SSR
-  const hydratedRef = useRef(false);
-  if (!hydratedRef.current && !initialActiveMatch && typeof window !== "undefined") {
-    hydratedRef.current = true;
-    void refreshActiveMatch();
-  }
+    async function revalidate(verifyBeforeShowing = false) {
+      if (verifyBeforeShowing) setRecovery("checking");
+      try {
+        const activeMatch = currentMatchId
+          ? await fetchMatchByIdClient(currentMatchId, controller.signal)
+          : await fetchActiveMatchClient(controller.signal);
+        if (!controller.signal.aborted) {
+          if (currentMatchId && !isActiveSoloMatch(activeMatch)) {
+            settledMatchId.current = currentMatchId;
+          }
+          const eligibleMatch =
+            activeMatch?.matchId === settledMatchId.current ? null : activeMatch;
+          if (currentMatchId) recoveredMatchId.current = currentMatchId;
+          setRecovery(!currentMatchId && isActiveSoloMatch(eligibleMatch) ? "checking" : "ready");
+          dispatch({
+            activeMatch: eligibleMatch,
+            expectedMatchId: currentMatchId,
+            type: "REVALIDATE_ACTIVE_MATCH",
+          });
+        }
+      } catch {
+        if (verifyBeforeShowing && !controller.signal.aborted) setRecovery("error");
+      } finally {
+        if (inProgress && !controller.signal.aborted) {
+          clearTimeout(nextCheck);
+          nextCheck = setTimeout(revalidateWhenVisible, 3000);
+        }
+      }
+    }
+
+    function revalidateWhenVisible() {
+      if (document.visibilityState === "visible") void revalidate();
+    }
+
+    function verifyOnReturn() {
+      if (document.visibilityState === "visible") void revalidate(currentMatchId !== null);
+    }
+
+    retryRecovery.current = verifyOnReturn;
+    if (currentMatchId && recoveredMatchId.current !== currentMatchId) verifyOnReturn();
+    else if (!currentMatchId || inProgress) revalidateWhenVisible();
+    document.addEventListener("visibilitychange", verifyOnReturn);
+    window.addEventListener("pageshow", verifyOnReturn);
+    return () => {
+      controller.abort();
+      retryRecovery.current = null;
+      clearTimeout(nextCheck);
+      document.removeEventListener("visibilitychange", verifyOnReturn);
+      window.removeEventListener("pageshow", verifyOnReturn);
+    };
+  }, [currentMatchId, inProgress, shouldRevalidate]);
+  useSyncExternalStore(
+    subscribeActiveMatch,
+    () => null,
+    () => null,
+  );
 
   // Tick the server check-in window while the match is waiting.
   const isTicking =
+    recovery === "ready" &&
     state.phase === "matched" &&
     Boolean(state.activeMatch) &&
     state.activeMatch?.status !== "IN_PROGRESS";
@@ -75,6 +131,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
   const subscribeUnmount = useCallback(() => {
     return () => {
       abortRef.current?.abort();
+      recoveredMatchId.current = null;
     };
   }, []);
 
@@ -108,6 +165,8 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
           dispatch({ message, type: "STREAM_CANCELLED" });
         },
         onMatched: (match) => {
+          recoveredMatchId.current = match.matchId;
+          setRecovery("ready");
           triggerSoloHaptic([80, 40, 120]);
           dispatch({ match, nowMs: Date.now(), type: "STREAM_MATCHED" });
         },
@@ -128,7 +187,24 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
         dispatch({ type: "OPEN_INVITE" });
         return;
       }
-      if (code === Code.FailedPrecondition && (await refreshActiveMatch())) return;
+      if (code === Code.FailedPrecondition) {
+        const candidate = await fetchActiveMatchClient(controller.signal).catch(() => null);
+        if (controller.signal.aborted) return;
+        if (isActiveSoloMatch(candidate) && candidate.matchId !== settledMatchId.current) {
+          const current = await fetchMatchByIdClient(candidate.matchId, controller.signal).catch(
+            () => undefined,
+          );
+          if (controller.signal.aborted) return;
+          if (current !== undefined && !isActiveSoloMatch(current)) {
+            settledMatchId.current = candidate.matchId;
+          }
+          if (current && isActiveSoloMatch(current)) {
+            recoveredMatchId.current = current.matchId;
+            dispatch({ activeMatch: current, type: "HYDRATE_ACTIVE_MATCH" });
+            return;
+          }
+        }
+      }
 
       dispatch({
         errorCode: "connection",
@@ -136,7 +212,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
         type: "STREAM_ERROR",
       });
     }
-  }, [state.phase, state.activeMatch, refreshActiveMatch]);
+  }, [state.phase, state.activeMatch]);
 
   const cancelQueue = useCallback(async () => {
     abortRef.current?.abort();
@@ -150,7 +226,9 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
   }, []);
 
   const waitingMatch =
-    state.phase === "matched" && state.activeMatch?.status === "PENDING_READY"
+    state.phase === "matched" &&
+    state.activeMatch?.status === "PENDING_READY" &&
+    recovery === "ready"
       ? state.activeMatch
       : null;
   const waitingMatchRef = useRef(waitingMatch);
@@ -169,7 +247,18 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
       matchId: waitingMatchId,
       signal: controller.signal,
     }).then((outcome) => {
+      if (controller.signal.aborted) return;
+      if (outcome === "left" || outcome === "cancelled" || outcome === "completed") {
+        settledMatchId.current = waitingMatchId;
+      }
       if (outcome === "left") dispatch({ type: "OPPONENT_LEFT" });
+      if (outcome === "started" || outcome === "cancelled" || outcome === "completed") {
+        dispatch({
+          activeMatch: outcome === "started" ? { ...match, status: "IN_PROGRESS" } : null,
+          expectedMatchId: waitingMatchId,
+          type: "REVALIDATE_ACTIVE_MATCH",
+        });
+      }
     });
     return () => controller.abort();
   }, [waitingMatchId]);
@@ -198,8 +287,9 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
   return {
     cancelQueue,
     leaveMatch,
-    refreshActiveMatch,
+    recovery: currentMatchId ? recovery : "ready",
     resetToIdle,
+    retryRecovery: () => retryRecovery.current?.(),
     startQueue,
     state,
   };

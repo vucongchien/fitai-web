@@ -29,10 +29,15 @@
     "openInviteDescription": "Share your link or check whether someone has accepted.",
     "playWithFriend": "Play with a Friend",
     "checkingCamera": "Checking camera…",
+    "checkingActiveMatch": "Checking for an active match…",
+    "checkingPreviousMatch": "Checking your previous match…",
+    "loadingRecentMatches": "Loading recent matches…",
     "errors": {
       "expired": "Check-in window expired before both players entered the arena.",
       "opponentLeft": "Your opponent left before the duel started. Nobody wins or loses — find a new opponent whenever you are ready.",
-      "connection": "Unable to connect to matchmaking right now. Please try again."
+      "connection": "Unable to connect to matchmaking right now. Please try again.",
+      "history": "Recent matches are temporarily unavailable.",
+      "previousMatch": "Couldn’t check your previous match."
     }
   },
   "matched": {
@@ -49,7 +54,12 @@
     "rival": "Rival",
     "checkinHint": "Enter the arena before the check-in timer expires.",
     "resumeLiveDuel": "Resume Live Duel",
-    "enterArena": "Enter Arena"
+    "enterArena": "Enter Arena",
+    "openingArena": "Opening arena…",
+    "scoreSubmitted": "Score Submitted",
+    "finalizingResult": "Finalizing Result",
+    "waitingForOpponent": "Waiting for Opponent",
+    "watchDuel": "Watch Duel"
   },
   "history": {
     "emptyTitle": "No recent challenges",
