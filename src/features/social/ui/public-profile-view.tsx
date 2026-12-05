@@ -1,11 +1,12 @@
 "use client";
 
 import { Bell, MoreHorizontal, Settings, TrendingUp } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
 import type { ProfileGamificationOverviewVM } from "@/features/gamification/model/gamification.types";
+import { useAvatarAppearances } from "@/features/gamification/model/use-avatar-appearances";
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 import { ProfileAchievementsCard } from "@/features/gamification/ui/profile-achievements-card";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileStatsGrid } from "@/features/gamification/ui/profile-stats-grid";
@@ -58,12 +59,9 @@ type TabKey = "overview" | "threads" | "replies" | "media";
 export function PublicProfileView({ profile, currentUserId, gamification }: Props) {
   const { summary } = profile;
   const isOwnProfile = profile.userId === currentUserId;
+  const appearances = useAvatarAppearances([profile.userId]);
   const [followerCount, setFollowerCount] = useState(summary.followerCount);
   const [activeTab, setActiveTab] = useState<TabKey>("overview");
-
-  const avatarSrc =
-    profile.authorAvatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.authorName)}&background=random`;
 
   const handle = profile.authorName.toLowerCase().replace(/[^a-z0-9]/g, "");
 
@@ -108,16 +106,12 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
             <p className="text-[14px] text-neutral-500 font-normal mt-0.5">@{handle}</p>
           </div>
 
-          <div className="relative h-20 w-20 sm:h-24 sm:w-24 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200/90 bg-neutral-100">
-            <Image
-              src={avatarSrc}
-              alt={profile.authorName}
-              fill
-              sizes="96px"
-              className="object-cover"
-              unoptimized={avatarSrc.includes("ui-avatars.com")}
-            />
-          </div>
+          <FramedAvatar
+            name={profile.authorName}
+            src={profile.authorAvatarUrl}
+            size="profile"
+            frameKey={appearances.get(profile.userId.toLowerCase())?.frameKey}
+          />
         </div>
 
         <div className="mt-4 flex items-center justify-between text-neutral-500">

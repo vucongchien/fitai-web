@@ -14,7 +14,10 @@ describe("HeaderGamificationChips", () => {
     expect(screen.getByText("7")).toBeDefined();
     expect(screen.getByText("150")).toBeDefined();
     expect(screen.getByTitle("7 days streak")).toBeDefined();
-    expect(screen.getByTitle("150 FitCoins")).toBeDefined();
+    expect(screen.getByRole("link", { name: "Open FitCoins Shop · 150 FitCoins" })).toHaveAttribute(
+      "href",
+      "/shop",
+    );
   });
 
   it("portals into target element when usePortal is true and target exists", () => {

@@ -6,6 +6,7 @@ import { getCachedHomePageData } from "@/features/home/server/get-home-page-data
 import { HomeView } from "@/features/home/ui/home-view";
 import { TodayHeader } from "@/features/home/ui/today-header";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
+import { isAppLocale } from "@/shared/i18n/config";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export async function generateMetadata() {
@@ -15,10 +16,12 @@ export async function generateMetadata() {
 export const prefetch = "partial";
 
 async function HomeContent() {
-  const data = await getCachedHomePageData(await getLocale());
+  const locale = await getLocale();
+  const data = await getCachedHomePageData(locale);
   return (
     <>
       <HeaderGamificationChips
+        locale={isAppLocale(locale) ? locale : "en"}
         streakDays={data.gamification?.streakDays ?? data.streak.days}
         isActiveToday={data.gamification?.isActiveToday ?? false}
         coins={data.gamification?.coins ?? 0}

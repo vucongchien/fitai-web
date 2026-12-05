@@ -4,6 +4,7 @@ import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
 import Image from "next/image";
 import { type ChangeEvent, useId, useRef, useState, useTransition } from "react";
 
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
 import { Button } from "@/shared/ui/button";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
@@ -20,6 +21,7 @@ interface CreatePostModalProps {
   onPostCreated: (newItem: FeedItemVM) => void;
   userAvatarUrl?: string;
   userName?: string;
+  avatarFrameKey?: string;
 }
 
 export function CreatePostModal({
@@ -29,6 +31,7 @@ export function CreatePostModal({
   onPostCreated,
   userAvatarUrl = "",
   userName = "You",
+  avatarFrameKey,
 }: CreatePostModalProps) {
   const feedbackId = useId();
   const [invalid, setInvalid] = useState<"caption" | "url" | null>(null);
@@ -150,21 +153,12 @@ export function CreatePostModal({
 
         {/* User Info Bar */}
         <div className="mt-4 flex items-center gap-3">
-          <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200 bg-neutral-100 flex-shrink-0 flex items-center justify-center">
-            {userAvatarUrl ? (
-              <Image
-                src={userAvatarUrl}
-                alt={userName}
-                fill
-                sizes="40px"
-                className="object-cover"
-              />
-            ) : (
-              <span className="text-sm font-semibold text-neutral-600">
-                {userName.charAt(0).toUpperCase()}
-              </span>
-            )}
-          </div>
+          <FramedAvatar
+            name={userName}
+            src={userAvatarUrl}
+            size="small"
+            frameKey={avatarFrameKey}
+          />
           <div>
             <span className="text-sm font-semibold text-neutral-900 block leading-tight">
               {userName}

@@ -1,9 +1,10 @@
 "use client";
 
 import { Loader2, Send, X } from "lucide-react";
-import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 
+import { useAvatarAppearances } from "@/features/gamification/model/use-avatar-appearances";
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 
 import { cacheFeedItem } from "../lib/post-cache";
@@ -79,9 +80,16 @@ export function ThreadView({
   const desktopInputRef = useRef<HTMLInputElement>(null);
   const mobileInputRef = useRef<HTMLInputElement>(null);
 
-  const myAvatar =
-    currentUserAvatar ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(currentUserName ?? "Me")}&background=random`;
+  const appearances = useAvatarAppearances([currentUserId, post.userId]);
+  const currentUserKey = currentUserId?.toLowerCase();
+  const authorKey = post.userId.toLowerCase();
+  const ownPost = currentUserKey === authorKey;
+  const myAvatar = currentUserAvatar || (ownPost ? post.authorAvatarUrl : undefined);
+  const myName = currentUserName || (ownPost ? post.authorName : "You");
+  const myFrame = currentUserKey ? appearances.get(currentUserKey)?.frameKey : undefined;
+  const commentAvatar = (
+    <FramedAvatar name={myName} src={myAvatar} alt="You" size="compact" frameKey={myFrame} />
+  );
 
   const comments = useMemo(() => {
     const rawList = [...addedComments, ...initialComments];
@@ -219,6 +227,9 @@ export function ThreadView({
       <ThreadPostCard
         post={postWithUpdatedCommentCount}
         currentUserId={currentUserId}
+        currentUserAvatar={myAvatar}
+        currentUserName={myName}
+        frameKey={appearances.get(authorKey)?.frameKey}
         sortOrder={sortOrder}
         onToggleSort={handleToggleSort}
         onCommentClick={() => {
@@ -250,16 +261,7 @@ export function ThreadView({
         )}
 
         <form onSubmit={handleSubmitComment} className="flex items-center gap-3">
-          <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
-            <Image
-              src={myAvatar}
-              alt="You"
-              fill
-              sizes="32px"
-              className="object-cover"
-              unoptimized={!myAvatar.startsWith("/")}
-            />
-          </div>
+          {commentAvatar}
 
           {/* Capsule wrapping input AND icons with active focus-within border */}
           <div className="flex-1 flex items-center gap-2 rounded-full bg-neutral-100 border border-neutral-200/80 px-4 py-2 text-sm transition-all duration-150 focus-within:border-neutral-900 focus-within:ring-1 focus-within:ring-neutral-900 focus-within:bg-white">
@@ -346,16 +348,7 @@ export function ThreadView({
         )}
 
         <form onSubmit={handleSubmitComment} className="flex items-center gap-2">
-          <div className="relative h-8 w-8 flex-shrink-0 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
-            <Image
-              src={myAvatar}
-              alt="You"
-              fill
-              sizes="32px"
-              className="object-cover"
-              unoptimized={!myAvatar.startsWith("/")}
-            />
-          </div>
+          {commentAvatar}
 
           {/* Capsule wrapping input AND icons with active focus-within border */}
           <div className="flex-1 flex items-center gap-2 rounded-full bg-neutral-100 border border-neutral-200/80 px-3.5 py-1.5 text-[14px] transition-all duration-150 focus-within:border-neutral-900 focus-within:ring-1 focus-within:ring-neutral-900 focus-within:bg-white">

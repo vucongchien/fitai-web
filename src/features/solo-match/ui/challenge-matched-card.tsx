@@ -1,10 +1,12 @@
 "use client";
 
-import { ArrowRight, Clock, Dumbbell, Swords, UserRound } from "lucide-react";
+import { ArrowRight, Clock, Dumbbell, Swords } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link, { useLinkStatus } from "next/link";
 import { useCallback } from "react";
 
+import { useAvatarAppearances } from "@/features/gamification/model/use-avatar-appearances";
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 import {
   CHECKIN_WINDOW_SECONDS,
   getSubmittedSoloParticipant,
@@ -36,6 +38,7 @@ export function ChallengeMatchedCard({
 }: ChallengeMatchedCardProps) {
   const t = useTranslations("challenge.matched");
   const { me, opponent } = resolveParticipants(match, currentUserId);
+  const appearances = useAvatarAppearances([me?.userId, opponent?.userId]);
   const isInProgress = match.status === "IN_PROGRESS";
   const hasSubmitted = isInProgress && Boolean(getSubmittedSoloParticipant(match, currentUserId));
   const { exerciseId } = match;
@@ -117,9 +120,12 @@ export function ChallengeMatchedCard({
       {/* Head-to-Head Players */}
       <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3">
         <div className="flex flex-col items-center rounded-xl border border-[var(--color-border)] bg-[var(--color-action-soft)]/50 p-3 sm:p-4 text-center">
-          <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-[var(--color-action)] text-xs sm:text-sm font-bold text-white shadow-xs">
-            {(me?.displayName || t("you")).slice(0, 2).toUpperCase()}
-          </div>
+          <FramedAvatar
+            name={me?.displayName || t("you")}
+            src={me?.avatarUrl}
+            size="medium"
+            frameKey={me ? appearances.get(me.userId.toLowerCase())?.frameKey : undefined}
+          />
           <p className="mt-2 truncate max-w-full text-xs sm:text-sm font-bold text-[var(--color-action)]">
             {me?.displayName || t("you")}
           </p>
@@ -129,13 +135,14 @@ export function ChallengeMatchedCard({
         </div>
 
         <div className="flex flex-col items-center rounded-xl border border-neutral-200/80 bg-neutral-50/50 p-3 sm:p-4 text-center">
-          <div className="flex h-10 w-10 sm:h-12 sm:w-12 items-center justify-center rounded-full bg-neutral-700 text-xs sm:text-sm font-bold text-white shadow-xs">
-            {opponent?.displayName ? (
-              opponent.displayName.slice(0, 2).toUpperCase()
-            ) : (
-              <UserRound aria-hidden="true" size={18} />
-            )}
-          </div>
+          <FramedAvatar
+            name={opponent?.displayName || t("opponent")}
+            src={opponent?.avatarUrl}
+            size="medium"
+            frameKey={
+              opponent ? appearances.get(opponent.userId.toLowerCase())?.frameKey : undefined
+            }
+          />
           <p className="mt-2 truncate max-w-full text-xs sm:text-sm font-bold text-[var(--color-text)]">
             {opponent?.displayName || t("opponent")}
           </p>

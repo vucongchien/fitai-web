@@ -1,17 +1,21 @@
 "use client";
 
-import { Flame } from "lucide-react";
-import { useFormatter } from "next-intl";
+import { Coins, Flame } from "lucide-react";
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
+import type { AppLocale } from "@/shared/i18n/config";
 import { cn } from "@/shared/lib/cn";
+
+import { useHomeShopSummary } from "../model/use-home-shop-summary";
 
 interface HeaderGamificationChipsProps {
   streakDays: number;
   isActiveToday: boolean;
   coins: number;
   usePortal?: boolean;
+  locale?: AppLocale;
 }
 
 const emptySubscribe = () => () => {};
@@ -39,10 +43,29 @@ export function HeaderGamificationChips({
   isActiveToday,
   coins,
   usePortal = true,
+  locale = "en",
 }: HeaderGamificationChipsProps) {
-  const format = useFormatter();
   const mounted = useMounted();
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
+  const { streak: liveStreak, balance: liveBalance } = useHomeShopSummary();
+
+  const days = liveStreak?.currentStreak ?? streakDays;
+  const activeToday = liveStreak?.isActiveToday ?? isActiveToday;
+  const balance = (liveBalance ?? coins).toLocaleString(locale);
+  const streakLabel = liveStreak?.dayClosingPending
+    ? locale === "vi"
+      ? "Đang đồng bộ chuỗi"
+      : "Syncing streak"
+    : days === 0 && liveStreak && liveStreak.longestStreak > 0
+      ? locale === "vi"
+        ? "Chuỗi đã kết thúc"
+        : "Streak ended"
+      : locale === "vi"
+        ? `Chuỗi ${days} ngày`
+        : `${days} days streak`;
+  const showStreakStatus =
+    liveStreak?.dayClosingPending || (days === 0 && liveStreak && liveStreak.longestStreak > 0);
+  const shopLabel = locale === "vi" ? "Mở cửa hàng FitCoins" : "Open FitCoins Shop";
 
   const content = (
     <div className="flex items-center gap-2">
@@ -50,34 +73,33 @@ export function HeaderGamificationChips({
       <div
         className={cn(
           "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight transition-all",
-          isActiveToday
+          activeToday
             ? "bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-xs"
             : "bg-neutral-100 text-neutral-600 border border-neutral-200",
         )}
-        title={`${streakDays} days streak`}
-        aria-label={`${streakDays} days streak`}
+        title={streakLabel}
+        aria-label={streakLabel}
       >
         <Flame
           size={14}
           className={cn(
             "transition-colors",
-            isActiveToday ? "text-amber-500 fill-amber-500" : "text-neutral-400",
+            activeToday ? "text-amber-500 fill-amber-500" : "text-neutral-400",
           )}
         />
-        <span>{streakDays}</span>
+        <span>{showStreakStatus ? streakLabel : days}</span>
       </div>
 
       {/* FitCoins Chip */}
-      <div
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-yellow-500/10 text-yellow-700 border border-yellow-500/20 shadow-xs"
-        title={`${format.number(coins)} FitCoins`}
-        aria-label={`${format.number(coins)} FitCoins`}
+      <Link
+        href="/shop"
+        className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-yellow-500/20 bg-yellow-500/10 px-2.5 py-1 text-xs font-semibold tracking-tight text-yellow-700 hover:bg-yellow-500/20"
+        title={shopLabel}
+        aria-label={`${shopLabel} · ${balance} FitCoins`}
       >
-        <span aria-hidden="true" className="text-xs leading-none">
-          🪙
-        </span>
-        <span>{format.number(coins)}</span>
-      </div>
+        <Coins size={14} aria-hidden="true" />
+        <span>{balance}</span>
+      </Link>
     </div>
   );
 

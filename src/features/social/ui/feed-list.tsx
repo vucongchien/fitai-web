@@ -1,9 +1,10 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import Image from "next/image";
 import { useCallback, useState } from "react";
 
+import { useAvatarAppearances } from "@/features/gamification/model/use-avatar-appearances";
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 import { toast } from "@/shared/ui/toast";
 
 import type { FeedItemVM } from "../model/social.types";
@@ -26,13 +27,19 @@ export function FeedList({
   initialItems,
   initialNextCursor,
   currentUserId,
-  currentUserName = "You",
-  currentUserAvatarUrl = "",
+  currentUserName,
+  currentUserAvatarUrl,
   profileUserId,
   feedMode = "all",
   header,
 }: Props) {
   const [items, setItems] = useState<FeedItemVM[]>(initialItems);
+  const appearances = useAvatarAppearances([currentUserId, ...items.map((item) => item.userId)]);
+  const currentUserKey = currentUserId?.toLowerCase();
+  const ownPost = items.find((item) => item.userId.toLowerCase() === currentUserKey);
+  const ownName = currentUserName || ownPost?.authorName || "You";
+  const ownAvatar = currentUserAvatarUrl || ownPost?.authorAvatarUrl;
+  const ownFrame = currentUserKey ? appearances.get(currentUserKey)?.frameKey : undefined;
   const [cursor, setCursor] = useState(initialNextCursor);
   const [loading, setLoading] = useState(false);
   const [createPostOpen, setCreatePostOpen] = useState(false);
@@ -73,29 +80,16 @@ export function FeedList({
 
       {!profileUserId && !header && (
         <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-white">
-          <div
+          <button
+            type="button"
             onClick={() => setCreatePostOpen(true)}
-            className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer"
+            className="flex items-center gap-3 min-w-0 flex-1 cursor-pointer text-left"
           >
-            <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200 bg-neutral-100 flex-shrink-0 flex items-center justify-center">
-              {currentUserAvatarUrl ? (
-                <Image
-                  src={currentUserAvatarUrl}
-                  alt={currentUserName}
-                  fill
-                  sizes="40px"
-                  className="object-cover"
-                />
-              ) : (
-                <span className="text-sm font-semibold text-neutral-600">
-                  {currentUserName.charAt(0).toUpperCase()}
-                </span>
-              )}
-            </div>
+            <FramedAvatar name={ownName} src={ownAvatar} size="small" frameKey={ownFrame} />
             <span className="text-[14px] text-neutral-400 font-normal truncate hover:text-neutral-600 transition-colors">
               What&apos;s new?
             </span>
-          </div>
+          </button>
           <button
             type="button"
             onClick={() => setCreatePostOpen(true)}
@@ -109,8 +103,9 @@ export function FeedList({
       <CreatePostModal
         isOpen={createPostOpen}
         onClose={() => setCreatePostOpen(false)}
-        userName={currentUserName}
-        userAvatarUrl={currentUserAvatarUrl}
+        userName={ownName}
+        userAvatarUrl={ownAvatar}
+        avatarFrameKey={ownFrame}
         onPostCreated={(newItem) => {
           setItems((prev) => [newItem, ...prev]);
           toast.success("Post published to community feed!");
@@ -130,9 +125,10 @@ export function FeedList({
         <FeedCard
           key={item.id}
           item={item}
+          frameKey={appearances.get(item.userId.toLowerCase())?.frameKey}
           currentUserId={currentUserId}
-          currentUserName={currentUserName}
-          currentUserAvatarUrl={currentUserAvatarUrl}
+          currentUserName={ownName}
+          currentUserAvatarUrl={ownAvatar}
         />
       ))}
 

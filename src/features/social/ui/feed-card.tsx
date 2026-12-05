@@ -2,10 +2,11 @@
 
 import { BadgeCheck, MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef } from "react";
+
+import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 
 import {
   cacheCurrentSocialUser,
@@ -25,6 +26,7 @@ interface Props {
   currentUserId?: string;
   currentUserName?: string;
   currentUserAvatarUrl?: string;
+  frameKey?: string;
 }
 
 function timeAgo(iso: string, t: ReturnType<typeof useTranslations<"social.feed">>): string {
@@ -37,30 +39,35 @@ function timeAgo(iso: string, t: ReturnType<typeof useTranslations<"social.feed"
   return t("timeDays", { count: Math.floor(hrs / 24) });
 }
 
-export function FeedCard({ item, currentUserId, currentUserName, currentUserAvatarUrl }: Props) {
+export function FeedCard({
+  item,
+  currentUserId,
+  currentUserName,
+  currentUserAvatarUrl,
+  frameKey,
+}: Props) {
   const t = useTranslations("social.feed");
   const router = useRouter();
   const preloadedRef = useRef(false);
   const cachedItem = useCachedFeedItem(item.id);
   const effectiveItem = cachedItem ?? item;
 
-  const avatarSrc =
-    effectiveItem.authorAvatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(effectiveItem.authorName)}&background=random`;
-
-  const isSelf = currentUserId === effectiveItem.userId;
+  const isSelf = currentUserId?.toLowerCase() === effectiveItem.userId.toLowerCase();
+  const avatarSrc = (isSelf ? currentUserAvatarUrl : undefined) || effectiveItem.authorAvatarUrl;
+  const avatarName = (isSelf ? currentUserName : undefined) || effectiveItem.authorName;
+  const threadHref = `/community/posts/${effectiveItem.id}`;
   const sponsored = item.itemType === "SPONSORED" ? item.sponsored : undefined;
 
   function preloadThread() {
     if (!effectiveItem.id) return;
     if (!preloadedRef.current) {
       preloadedRef.current = true;
-      router.prefetch?.(`/community/posts/${effectiveItem.id}`);
+      router.prefetch?.(threadHref);
     }
     void preloadThreadComments(effectiveItem.id, () => listCommentsAction(effectiveItem.id));
   }
 
-  function handleNavigateToThread() {
+  function prepareThreadNavigation() {
     cacheFeedItem(effectiveItem);
     if (currentUserId) {
       cacheCurrentSocialUser({
@@ -70,7 +77,11 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
       });
     }
     preloadThread();
-    router.push(`/community/posts/${effectiveItem.id}`);
+  }
+
+  function handleNavigateToThread() {
+    prepareThreadNavigation();
+    router.push(threadHref);
   }
 
   return (
@@ -86,16 +97,7 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
           aria-label={t("profileAria", { name: item.authorName })}
           className="block active:scale-95 transition-transform"
         >
-          <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
-            <Image
-              src={avatarSrc}
-              alt={item.authorName}
-              fill
-              sizes="40px"
-              className="object-cover"
-              unoptimized={avatarSrc.includes("ui-avatars.com")}
-            />
-          </div>
+          <FramedAvatar name={avatarName} src={avatarSrc} size="small" frameKey={frameKey} />
         </Link>
         {!isSelf && (
           <div
@@ -152,8 +154,9 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
         {!sponsored && item.caption && (
           <PostCaption
             caption={item.caption}
-            className="mt-1 text-[14.5px] text-neutral-900 leading-relaxed whitespace-pre-line cursor-pointer"
-            onOpen={handleNavigateToThread}
+            className="mt-1 text-[14.5px] text-neutral-900 leading-relaxed whitespace-pre-line"
+            threadHref={threadHref}
+            onNavigate={prepareThreadNavigation}
           />
         )}
 
