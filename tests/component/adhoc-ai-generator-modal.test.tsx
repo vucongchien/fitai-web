@@ -48,10 +48,10 @@ describe("AdhocAiGeneratorModal", () => {
   });
 
   it("generates workout and allows applying to workout builder", async () => {
+    const reasoning = "Focus tension on chest and triceps.\nKeep each set controlled.";
     mockGetAiRecommendation.mockResolvedValue({
       muscleGroups: ["Chest", "Triceps"],
-      reasoning:
-        "Focus tension on chest and triceps. Injury caution: 8d60103d-d679-4647-b314-1c2e10eef27b: max RPE 7 (KNEE (MILD): caution, keep RPE <= 7); 9c5367f8-146c-42ae-8ce2-242276a96fcd: max RPE 7 (KNEE (MILD): caution, keep RPE <= 7)",
+      reasoning,
       estimatedRpe: 7.5,
       exercises: [
         {
@@ -64,6 +64,7 @@ describe("AdhocAiGeneratorModal", () => {
           notes: "Focus upper chest",
           restSetSec: 90,
           restExerciseSec: 120,
+          targetRpe: 7,
         },
       ],
       warmUps: [],
@@ -86,23 +87,27 @@ describe("AdhocAiGeneratorModal", () => {
     fireEvent.click(generateBtn);
 
     await waitFor(() => {
-      expect(screen.getByText(/Focus tension on chest and triceps/i)).toBeInTheDocument();
+      expect(screen.getByText(/Focus tension on chest and triceps/iu).textContent).toBe(reasoning);
       expect(screen.getByText("Incline Dumbbell Press")).toBeInTheDocument();
     });
 
     const replaceBtn = screen.getByRole("button", { name: /Replace \(1\)/i });
-    expect(screen.getAllByText("Knee (mild) · Max RPE 7")).toHaveLength(1);
-    expect(screen.queryByText(/8d60103d|9c5367f8|Plan: build/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Injury caution|Plan: build/iu)).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Incline Dumbbell Press rest seconds"), {
+      target: { value: "75" },
+    });
     fireEvent.click(replaceBtn);
 
-    expect(onApply).toHaveBeenCalledTimes(1);
-    expect(onApply).toHaveBeenCalledWith(
+    expect(onApply).toHaveBeenCalledExactlyOnceWith(
       expect.arrayContaining([
         expect.objectContaining({
           name: "Incline Dumbbell Press",
           sets: 4,
           reps: 10,
           weightKg: 20,
+          restSetSec: 75,
+          targetRpe: 7,
         }),
       ]),
       "replace",

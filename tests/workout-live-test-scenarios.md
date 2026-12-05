@@ -1,6 +1,6 @@
 # Danh Mục Kịch Bản Kiểm Thử Module Live Workout & Summary
 
-- AI Coach hiển thị chiến lược và cảnh báo RPE một lần, không lộ mã bài tập hay checklist giả lập.
+- AI Coach hiển thị nguyên văn `reasoning` của đề xuất ad-hoc. Khi áp dụng kế hoạch, thời gian nghỉ và RPE mục tiêu của mỗi bài được giữ theo lựa chọn trên màn hình.
 - Đồng hồ bài tập theo thời lượng tạm dừng khi mở Confirm Set. Quay lại bài tập tiếp tục từ số giây còn lại.
 
 Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành cho module **Live Workout Execution & Session Summary**.
