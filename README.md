@@ -36,3 +36,107 @@ tests/
 ```
 
 Mobile dùng lại các hợp đồng Protobuf tại `src/shared/api/gen/` và logic TypeScript thuần phù hợp; UI, đăng nhập thiết bị và camera có adapter riêng. Phạm vi đầy đủ và tiêu chí nghiệm thu ở [docs/MOBILE_ACCEPTANCE.md](docs/MOBILE_ACCEPTANCE.md).
+
+## Kiểm thử & Báo cáo chất lượng
+
+### 1. Code Coverage (Vitest V8)
+
+Lệnh sinh báo cáo HTML, LCOV (dùng nạp vào SonarQube / SonarCloud) và JSON summary (giới hạn `--maxWorkers=4` tránh nghẽn worker pool trên Windows):
+
+```bash
+pnpm vitest run --maxWorkers=4 --testTimeout=20000 --coverage --coverage.reporter=text --coverage.reporter=lcov --coverage.reporter=html --coverage.reporter=json-summary
+```
+
+Đầu ra lưu tại thư mục `coverage/` (đã nằm trong `.gitignore`):
+
+- `coverage/index.html` — giao diện xem độ phủ theo từng file/dòng.
+- `coverage/lcov.info` — file coverage chuẩn LCOV để nạp cho SonarQube / SonarCloud.
+- `coverage/coverage-summary.json` — dữ liệu tổng hợp theo module.
+
+#### Kết quả đo thực tế (05/12/2026)
+
+- **Tổng kết test:** `239/240` file pass (`1` file skipped: `tests/integration/benchmark-12-exercises-e2e.test.ts` yêu cầu bộ dataset video local), **`1,630 / 1,630` test case pass (100%)**.
+- **Phạm vi đo:** Loại trừ file Protobuf sinh tự động (`src/shared/api/gen/**`), Web Worker, adapter camera/audio/AI engine thuần trình duyệt và server-only infrastructure theo [vitest.config.mts](vitest.config.mts).
+
+| Phạm vi                                 | Số file |           Lines            | Statements | Branches | Functions |
+| :-------------------------------------- | :-----: | :------------------------: | :--------: | :------: | :-------: |
+| **Toàn bộ workspace (`src/` + mobile)** |   540   | **62.90%** (11,178/17,769) |   61.94%   |  58.99%  |  57.32%   |
+| **Web (`src/`)**                        |   485   | **59.46%** (9,225/15,514)  |   58.58%   |  55.41%  |  53.06%   |
+| **Mobile (`apps/mobile/src/`)**         |   55    |  **86.61%** (1,953/2,255)  |   83.73%   |  80.84%  |  77.78%   |
+
+#### Độ phủ theo nhóm module lõi trên Web (`src/`)
+
+| Module                                | Vai trò                                                | Số file |          Lines           | Statements | Branches | Functions |
+| :------------------------------------ | :----------------------------------------------------- | :-----: | :----------------------: | :--------: | :------: | :-------: |
+| `src/shared/training`                 | Logic tính tải tập & chuẩn hóa bài tập                 |    2    |   **100.00%** (48/48)    |  100.00%   |  89.66%  |  100.00%  |
+| `src/features/check-in`               | Luồng điểm danh & streak                               |    4    |    **98.70%** (76/77)    |   98.72%   |  96.08%  |  100.00%  |
+| `src/features/workout-stats`          | Thống kê chỉ số buổi tập                               |    3    |    **97.30%** (36/37)    |   97.30%   |  83.87%  |  100.00%  |
+| `src/shared/calendar`                 | Tiện ích lịch tập & múi giờ                            |    1    |    **95.24%** (80/84)    |   95.29%   |  79.63%  |  100.00%  |
+| `src/shared/motion`                   | Lõi AI cơ sinh học (Formula Rule Engine, Edge Referee) |    7    | **88.10%** (1,029/1,168) |   87.65%   |  75.06%  |  95.33%   |
+| `src/shared/routing` & `src/proxy.ts` | Điều hướng subdomain & auto-refresh auth proxy         |    2    |   **86.00%** (86/100)    |   85.58%   |  90.18%  |  100.00%  |
+| `src/features/landing`                | Trang giới thiệu & điều hướng đầu vào                  |    9    |   **85.44%** (88/103)    |   82.73%   |  59.57%  |  63.89%   |
+| `src/features/leaderboard`            | Bảng xếp hạng & mapper                                 |    8    |    **83.53%** (71/85)    |   82.56%   |  82.43%  |  71.43%   |
+| `src/features/partner`                | Cổng đối tác & kiểm duyệt quảng bá                     |    7    |   **81.03%** (188/232)   |   80.91%   |  67.07%  |  88.46%   |
+| `src/features/onboarding`             | Khảo sát thể trạng & validation Zod                    |    8    |   **79.76%** (394/494)   |   79.42%   |  70.92%  |  73.55%   |
+| `src/shared/roadmap`                  | Mapper lộ trình 4 tuần & xuất bản in                   |    4    |   **78.40%** (167/213)   |   78.03%   |  49.60%  |  71.74%   |
+| `src/features/progress`               | Tổng hợp tiến trình tập luyện & cơ thể                 |   13    |   **76.94%** (397/516)   |   75.64%   |  63.32%  |  69.77%   |
+| `src/shared/api`                      | ConnectRPC transport & single-flight token refresh     |    4    |   **76.07%** (124/163)   |   76.47%   |  72.91%  |  70.73%   |
+| `src/shared/ui`                       | Thư viện UI primitive & biểu đồ dùng chung             |   39    |  **69.85%** (769/1,101)  |   67.37%   |  58.07%  |  67.60%   |
+| `src/features/solo-match`             | Thách đấu 1v1, matchmaking & kết quả                   |   39    | **66.88%** (1,456/2,177) |   65.09%   |  62.59%  |  65.48%   |
+| `src/features/gamification`           | Huy hiệu, thưởng & chia sẻ thành tích                  |   11    |   **65.14%** (71/109)    |   64.04%   |  47.20%  |  63.41%   |
+| `src/features/auth`                   | Đăng nhập, OTP, quên mật khẩu                          |   17    |   **59.39%** (370/623)   |   58.83%   |  49.41%  |  53.60%   |
+| `src/features/nutrition`              | Nhật ký dinh dưỡng & bữa ăn                            |   12    |   **58.44%** (142/243)   |   57.47%   |  48.18%  |  58.75%   |
+| `src/features/admin`                  | Quản trị người dùng, ví FitCoins, bài tập              |   48    |  **58.00%** (863/1,488)  |   57.48%   |  55.02%  |  53.98%   |
+
+**Ghi chú cải thiện:** Các vùng độ phủ thấp trên Web tập trung ở lớp page composition Next.js (`src/app`: 17.31%) và các view ít logic thuần (`src/features/roadmap`: 18.73%, `src/features/exercise`: 24.86%, `src/features/notification`: 29.48%) — phù hợp phủ thêm bằng E2E Playwright.
+
+### 2. Google Lighthouse (Production Audit)
+
+Đo trực tiếp trên môi trường production (`https://fitai.chien204.id.vn`) bằng **Lighthouse v13.7.0** trên Chrome headless sạch (không đo trên `next dev`).
+
+```bash
+# Desktop
+pnpm dlx lighthouse https://fitai.chien204.id.vn/ --preset=desktop --output=html --output=json --output-path=reports/lighthouse/home-landing-desktop --chrome-flags="--headless=new --no-sandbox" --quiet
+
+# Mobile (mặc định của Lighthouse)
+pnpm dlx lighthouse https://fitai.chien204.id.vn/ --output=html --output=json --output-path=reports/lighthouse/home-landing-mobile --chrome-flags="--headless=new --no-sandbox" --quiet
+```
+
+Báo cáo chi tiết (`*.report.html` và `*.report.json`) lưu tại `reports/lighthouse/` (đã nằm trong `.gitignore`).
+
+#### Kết quả đo thực tế (05/12/2026)
+
+| Route         | Thiết bị | Performance | Accessibility | Best Practices |   SEO   |  FCP  |  LCP  |  TBT   | CLS | Speed Index |   TTFB   |
+| :------------ | :------- | :---------: | :-----------: | :------------: | :-----: | :---: | :---: | :----: | :-: | :---------: | :------: |
+| `/` (Landing) | Desktop  |   **88**    |    **96**     |    **100**     | **100** | 1.1 s | 1.1 s |  0 ms  |  0  |    3.2 s    |  40 ms   |
+| `/` (Landing) | Mobile   |   **99**    |    **96**     |    **100**     | **100** | 1.3 s | 1.3 s | 40 ms  |  0  |    3.0 s    | 1,000 ms |
+| `/guides`     | Desktop  |   **100**   |    **95**     |    **100**     | **100** | 0.4 s | 0.4 s |  0 ms  |  0  |    0.6 s    |  70 ms   |
+| `/guides`     | Mobile   |   **99**    |    **95**     |    **100**     | **100** | 1.1 s | 1.1 s | 110 ms |  0  |    1.3 s    |  260 ms  |
+| `/lab`        | Desktop  |   **100**   |    **96**     |    **100**     | **100** | 0.4 s | 0.4 s |  0 ms  |  0  |    0.5 s    |  40 ms   |
+| `/lab`        | Mobile   |   **100**   |    **96**     |    **100**     | **100** | 1.3 s | 1.3 s | 60 ms  |  0  |    1.4 s    |  260 ms  |
+| `/login`      | Desktop  |   **100**   |    **100**    |    **100**     | **100** | 0.4 s | 0.4 s |  0 ms  |  0  |    0.6 s    |  50 ms   |
+| `/login`      | Mobile   |   **100**   |    **100**    |    **100**     | **100** | 1.2 s | 1.2 s | 70 ms  |  0  |    1.2 s    |  60 ms   |
+
+**Điểm mạnh & hạng mục cần tối ưu rút ra từ audit:**
+
+- **Điểm mạnh:** Cả 4 route đạt **100 Best Practices**, **100 SEO**, **CLS = 0** và **TBT <= 110 ms** trên cả Desktop lẫn Mobile; `/login` đạt tuyệt đối `100/100/100/100` trên cả hai thiết bị.
+- **Độ tương phản màu (`color-contrast`):** `/`, `/guides`, `/lab` đạt Accessibility `95–96` do một số nhãn phụ chưa đủ tỷ lệ tương phản WCAG AA.
+- **Trang chủ `/`:** Desktop Speed Index đạt `3.2 s` (Performance `88`) và Mobile cold TTFB đạt `1,000 ms` — cần tối ưu thêm preload tài nguyên above-the-fold và chuỗi phụ thuộc mạng (`network-dependency-tree`).
+
+### 3. SEO / AEO / GEO Infrastructure Benchmark
+
+Kiểm tra tự động qua [scripts/seo-geo-aeo-benchmark.mjs](scripts/seo-geo-aeo-benchmark.mjs) (crawl thực tế `22` URL từ `/sitemap.xml` bằng `User-Agent: Googlebot/2.1`, parse JSON-LD và kiểm tra hạ tầng AI crawler):
+
+```bash
+pnpm audit:seo -- --skip-psi
+```
+
+#### Kết quả đo thực tế (05/12/2026)
+
+| Trụ cột                     | Trước sửa `<h1>` trên production | Sau sửa (xác minh trên standalone production build) | Hạng mục đã kiểm chứng                                                                                                                                                                                      |
+| :-------------------------- | :------------------------------: | :-------------------------------------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **SEO Technical Readiness** |           91% (10/11)            |                  **100%** (11/11)                   | `22/22` URL trả HTTP 200 với đúng `1` thẻ `<h1>`, `robots.txt`, `sitemap.xml`, `feed.xml`, IndexNow, `opengraph-image`, canonical, SSR word count >= 80.                                                    |
+| **AEO Schema Readiness**    |            80% (4/5)             |                   **100%** (5/5)                    | JSON-LD hợp lệ: `WebSite` + `SoftwareApplication` + `FAQPage` (`/`), `HowTo` + `FAQPage` (12 bài `/lab/*`), `TechArticle` + `FAQPage` (5 bài `/guides/*`), `DefinedTermSet` (`/lab/glossary`).              |
+| **GEO Infra Readiness**     |            100% (4/4)            |                   **100%** (4/4)                    | `robots.txt` mở cho đủ `6/6` crawler (`Googlebot`, `Bingbot`, `Google-Extended`, `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`), `/llms.txt`, `/llms-full.txt`, `/knowledge.json` (`>= 12` bài tập). |
+
+**Giới hạn phạm vi đo (Limitations):** Các chỉ số trên đánh giá **mức độ sẵn sàng hạ tầng (Infrastructure & Schema Readiness)** chứ chưa đo tỷ lệ trích dẫn thực tế của AI trên Google Search (_Live AI Citation / Brand Mention Rate_), do phần benchmark Google Search Grounding yêu cầu quota trả phí của Gemini API và thời gian tích lũy index thực tế của domain.
