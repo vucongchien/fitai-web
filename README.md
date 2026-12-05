@@ -146,3 +146,41 @@ pnpm audit:seo -- --skip-psi
 | **GEO Infra Readiness**     |            100% (4/4)            |                   **100%** (4/4)                    | `robots.txt` mở cho đủ `6/6` crawler (`Googlebot`, `Bingbot`, `Google-Extended`, `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`), `/llms.txt`, `/llms-full.txt`, `/knowledge.json` (`>= 12` bài tập). |
 
 **Giới hạn phạm vi đo (Limitations):** Các chỉ số trên đánh giá **mức độ sẵn sàng hạ tầng (Infrastructure & Schema Readiness)** chứ chưa đo tỷ lệ trích dẫn thực tế của AI trên Google Search (_Live AI Citation / Brand Mention Rate_), do phần benchmark Google Search Grounding yêu cầu quota trả phí của Gemini API và thời gian tích lũy index thực tế của domain.
+
+### 4. Chất lượng & Bảo mật mã nguồn (SonarQube Community Build)
+
+Cấu hình quét tĩnh (SAST + Code Quality + LCOV Coverage) được định nghĩa tại [sonar-project.properties](sonar-project.properties), loại trừ file Protobuf sinh tự động (`src/shared/api/gen/**`) và nạp trực tiếp `coverage/lcov.info` từ Vitest V8.
+
+Cách chạy local bằng Docker hoặc SonarQube Community Build + SonarScanner CLI:
+
+```bash
+# 1. Sinh coverage/lcov.info
+pnpm vitest run --maxWorkers=4 --testTimeout=20000 --coverage --coverage.reporter=lcov
+
+# 2. Chạy SonarScanner tới server SonarQube local (mặc định http://127.0.0.1:9000)
+sonar-scanner -Dsonar.host.url=http://127.0.0.1:9000 -Dsonar.token=<YOUR_TOKEN> -Dsonar.qualitygate.wait=true
+```
+
+#### Kết quả quét thực tế (06/12/2026 — SonarQube Community Build `26.12.0.136340`, SonarScanner `8.5.0`)
+
+Quét toàn bộ `568` file nguồn (`84,316` NCLOC sau loại trừ file generated) kèm `coverage/lcov.info`:
+
+| Chỉ số SonarQube                |          Trước xử lý (`eb09fbb`)          |        Sau xử lý 8 phát hiện chính        | Ghi chú                                                |
+| :------------------------------ | :---------------------------------------: | :---------------------------------------: | :----------------------------------------------------- |
+| **Quality Gate**                |             **PASSED** (`OK`)             |             **PASSED** (`OK`)             | Đạt cổng chất lượng Clean as You Code                  |
+| **BLOCKER / HIGH issues**       |           6 (1 Blocker, 5 High)           |                   **0**                   | Triệt tiêu 100% lỗi mức Blocker & High                 |
+| **Security Rating (OWASP/CWE)** |   **A** (0 Vulnerabilities, 0 Hotspots)   |   **A** (0 Vulnerabilities, 0 Hotspots)   | Security Review Rating **A**                           |
+| **Maintainability Rating**      |      **A** (34 issues, 5h 23m debt)       |      **A** (32 issues, 4h 33m debt)       | Debt ratio `0.0%`, giảm `-50 phút` nợ kỹ thuật         |
+| **Reliability Rating**          |        **D** (79 issues / 20 bugs)        |        **C** (71 issues / 14 bugs)        | Tăng hạng **D → C** sau khi xử lý toàn bộ lỗi mức High |
+| **Duplicated Lines Density**    |   **2.3%** (`2,147` dòng / `88` block)    |                 **2.3%**                  | Dưới ngưỡng tiêu chuẩn `3.0%`                          |
+| **Coverage (từ `lcov.info`)**   | **58.5%** (`61.0%` Line / `55.4%` Branch) | **58.5%** (`61.0%` Line / `55.4%` Branch) | Khớp độ phủ Vitest V8 trên Web `src/`                  |
+
+**Các hạng mục thực tế đã khắc phục từ kết quả quét:**
+
+- **4 lỗi Reliability High (`typescript:S2871`):** Bổ sung comparator `(a, b) => a.localeCompare(b)` cho `.sort()` / `.toSorted()` tại `workout-stats.mapper.ts`, `model-usage-view.tsx`, `wheel-time-picker.tsx`.
+- **1 lỗi Reliability + Maintainability High (`typescript:S7727`):** Thay `rawOptions.map(toChoice)` thành callback tường minh `(option, index) => toChoice(option, index)` tại `meal-detail.mapper.ts`.
+- **1 lỗi Maintainability Blocker (`typescript:S2699`):** Bổ sung assertion xác minh timer được hủy sau `unmount()` trong `tests/unit/auth/otp-countdown.test.ts`.
+- **2 cảnh báo ReDoS super-linear backtracking (`typescript:S8786`):** Thay regex `/\/+$/` bằng vòng lặp cắt đuôi tuyến tính `O(n)` tại `src/app/api/execution/wt-config/route.ts` và `src/shared/seo/site-config.ts`.
+- **1 lỗi điều kiện trùng nhánh (`typescript:S3923`):** Đơn giản hóa biểu thức ternary trả cùng class `"sm:grid-cols-3"` tại `src/features/admin/ui/user-filters.tsx`.
+
+**Tồn đọng còn lại (minh bạch):** `14` legacy Major bugs còn lại chủ yếu là floating promises ở một số event handler (`typescript:S9383`) và thứ tự `@import` trong `src/app/globals.css` (`css:S8778`); không có lỗi mức Blocker/High hay cảnh báo bảo mật nào.
