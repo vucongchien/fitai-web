@@ -21,6 +21,10 @@
     "done": "Done",
     "loadMore": "Load more"
   },
+  "achievementCelebration": {
+    "dismiss": "Dismiss achievement celebration",
+    "view": "View achievements"
+  },
   "nav": {
     "today": "Today",
     "nutrition": "Nutrition",

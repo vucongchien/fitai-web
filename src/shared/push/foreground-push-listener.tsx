@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { onMessage } from "firebase/messaging";
 import { useRouter } from "next/navigation";
-import { useRef, useSyncExternalStore } from "react";
+import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   getNotificationArtworkKind,
@@ -18,10 +18,13 @@ import { notificationBadgeStore } from "@/shared/ui/header-actions";
 import { notificationListStore } from "@/shared/ui/side-panel/quick-notifications-pane";
 import { toast } from "@/shared/ui/toast";
 
+import { AchievementCelebration, type AchievementNotice } from "./achievement-celebration";
+
 import styles from "./foreground-push-notification.module.css";
 
 const CHIME_COOLDOWN_MS = 1500;
 const PUSH_REFRESH_THROTTLE_MS = 2500;
+const BADGE_UNLOCKED_EVENT = "contracts.supporting.gamification.v1.badgeUnlocked";
 let lastChimeAt = 0;
 
 function playNotificationChime() {
@@ -101,6 +104,7 @@ export function createPushRefreshCoalescer(
 
 const activeHandlers = new Set<RefreshFlushHandler>();
 let activeNavigate: ((href: string) => void) | null = null;
+let activeCelebrate: ((notice: AchievementNotice) => void) | null = null;
 let listenerInitialized = false;
 let lastPushKey = "";
 let lastPushAt = 0;
@@ -144,7 +148,9 @@ export function noteRoadmapGeneration(data?: Record<string, string>): boolean {
 }
 
 function dispatchPush(title: string, body: string, data?: Record<string, string>) {
-  const key = `${title}|${body}`;
+  const isBadgeUnlock = data?.eventType === BADGE_UNLOCKED_EVENT;
+  const achievementId = data?.eventId || data?.notificationId;
+  const key = isBadgeUnlock && achievementId ? achievementId : `${title}|${body}`;
   const now = Date.now();
   if (key === lastPushKey && now - lastPushAt < 1500) {
     return;
@@ -163,8 +169,14 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
   }
 
   playNotificationChime();
-  const targetHref = resolveNotificationHref(data) ?? "/notifications";
+  if (isBadgeUnlock && activeCelebrate) {
+    activeCelebrate({ id: key, title, body, data });
+    pushRefreshCoalescer.schedule();
+    return;
+  }
+
   const artworkKind = getNotificationArtworkKind(title, data);
+  const targetHref = resolveNotificationHref(data) ?? "/notifications";
   toast.info(title, {
     className: styles.notification,
     description: body || undefined,
@@ -208,6 +220,7 @@ const getSnapshot = () => true;
 export function ForegroundPushListener() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const [achievements, setAchievements] = useState<AchievementNotice[]>([]);
   const routerRef = useRef(router);
   const queryClientRef = useRef(queryClient);
   routerRef.current = router;
@@ -215,33 +228,62 @@ export function ForegroundPushListener() {
 
   usePushRegistration();
 
-  useSyncExternalStore(
-    () => {
-      ensureGlobalListeners();
-      const navigate = (href: string) => routerRef.current.push(href);
-      activeNavigate = navigate;
-      const handler: RefreshFlushHandler = (feedItemIds) => {
-        for (const feedItemId of feedItemIds) {
-          void queryClientRef.current.invalidateQueries({
-            queryKey: socialQueryKeys.comments(feedItemId),
-          });
-          void queryClientRef.current.invalidateQueries({
-            queryKey: socialQueryKeys.threadBootstrap(feedItemId),
-          });
-        }
-        routerRef.current.refresh();
-      };
-      activeHandlers.add(handler);
-      return () => {
-        if (activeNavigate === navigate) {
-          activeNavigate = null;
-        }
-        activeHandlers.delete(handler);
-      };
-    },
-    getSnapshot,
-    getSnapshot,
-  );
+  const subscribe = useCallback(() => {
+    ensureGlobalListeners();
+    const navigate = (href: string) => routerRef.current.push(href);
+    const celebrate = (notice: AchievementNotice) => {
+      setAchievements((current) =>
+        current.some(({ id }) => id === notice.id) ? current : [...current, notice],
+      );
+    };
+    activeNavigate = navigate;
+    activeCelebrate = celebrate;
+    const handler: RefreshFlushHandler = (feedItemIds) => {
+      for (const feedItemId of feedItemIds) {
+        void queryClientRef.current.invalidateQueries({
+          queryKey: socialQueryKeys.comments(feedItemId),
+        });
+        void queryClientRef.current.invalidateQueries({
+          queryKey: socialQueryKeys.threadBootstrap(feedItemId),
+        });
+      }
+      routerRef.current.refresh();
+    };
+    activeHandlers.add(handler);
+    return () => {
+      if (activeNavigate === navigate) {
+        activeNavigate = null;
+      }
+      if (activeCelebrate === celebrate) {
+        activeCelebrate = null;
+      }
+      activeHandlers.delete(handler);
+    };
+  }, []);
 
-  return null;
+  useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+
+  const notice = achievements[0];
+  const dismiss = () => setAchievements((current) => current.slice(1));
+  return (
+    <>
+      <span className="sr-only" role="status">
+        {notice ? `${notice.title} ${notice.data?.badgeName || notice.body}` : ""}
+      </span>
+      {notice ? (
+        <AchievementCelebration
+          key={notice.id}
+          notice={notice}
+          onDismiss={dismiss}
+          onView={() => {
+            dismiss();
+            navigateFromPushToast(
+              resolveNotificationHref(notice.data) ?? "/profile/badges",
+              notice.data,
+            );
+          }}
+        />
+      ) : null}
+    </>
+  );
 }

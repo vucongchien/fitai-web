@@ -1,0 +1,237 @@
+.frame {
+  position: fixed;
+  z-index: 2147483647;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
+  pointer-events: none;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  inline-size: min(100%, 26rem);
+  max-block-size: 100%;
+  overflow: auto;
+  padding: 24px;
+  border-radius: var(--radius-surface);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 18px 56px -14px rgb(19 14 47 / 36%);
+  pointer-events: auto;
+  text-align: center;
+}
+
+.dismiss {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: transparent;
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.dismiss:hover {
+  background: var(--color-action-soft);
+}
+
+.artwork {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: min(100%, 230px);
+  block-size: clamp(110px, 28dvh, 176px);
+  isolation: isolate;
+}
+
+.artwork::before {
+  position: absolute;
+  z-index: -1;
+  inset: 3% 2%;
+  background: radial-gradient(ellipse at center, rgb(255 180 65 / 24%), transparent 68%);
+  content: "";
+}
+
+.mascot {
+  position: relative;
+  inline-size: min(100%, 176px);
+  block-size: 100%;
+  object-fit: contain;
+  transform-origin: 50% 72%;
+}
+
+.copy h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 5.8vw, 2.25rem);
+  font-weight: 750;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.copy p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+
+.view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  padding-inline: 16px;
+  border: 0;
+  border-radius: var(--radius-input);
+  background: var(--color-action);
+  color: var(--color-on-action, #fff);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.view:hover {
+  background: color-mix(in srgb, var(--color-action) 88%, #171347);
+}
+
+.dismiss:focus-visible,
+.view:focus-visible {
+  outline: 2px solid var(--color-action);
+  outline-offset: 3px;
+}
+
+.ring,
+.spark {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ring {
+  inset: 16% 24%;
+  border: 1.5px solid #e5a02f;
+  border-radius: 50%;
+}
+
+.spark {
+  inset-block-start: 48%;
+  inset-inline-start: calc(50% - 4px);
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: #e5a02f;
+}
+
+.spark:nth-child(2) {
+  --spark-x: -88px;
+  --spark-y: -42px;
+}
+
+.spark:nth-child(3) {
+  --spark-x: 84px;
+  --spark-y: -56px;
+  background: var(--color-action);
+}
+
+.spark:nth-child(4) {
+  --spark-x: -92px;
+  --spark-y: 29px;
+  background: var(--color-action);
+}
+
+.spark:nth-child(5) {
+  --spark-x: 96px;
+  --spark-y: 22px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    animation: panel-arrive 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .mascot {
+    animation: mascot-earn 850ms cubic-bezier(0.19, 0.84, 0.26, 1) 70ms both;
+  }
+
+  .ring {
+    animation: medal-ring 700ms cubic-bezier(0.16, 1, 0.3, 1) 390ms both;
+  }
+
+  .spark {
+    animation: medal-spark 840ms cubic-bezier(0.22, 0.8, 0.32, 1) 380ms both;
+  }
+
+  .spark:nth-child(odd) {
+    animation-delay: 460ms;
+  }
+}
+
+@keyframes panel-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes mascot-earn {
+  0% {
+    transform: translateY(12px) rotate(-10deg) scale(0.72, 0.66);
+  }
+
+  48% {
+    transform: translateY(-11px) rotate(6deg) scale(1.14, 1.17);
+  }
+
+  76% {
+    transform: translateY(2px) rotate(-2deg) scale(0.98, 0.97);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes medal-ring {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.65);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.43);
+  }
+}
+
+@keyframes medal-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0) scale(0.3);
+  }
+
+  26% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y)) rotate(135deg) scale(0.65);
+  }
+}
