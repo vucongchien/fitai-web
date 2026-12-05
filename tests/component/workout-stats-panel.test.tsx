@@ -1,24 +1,40 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
+import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
 import {
-  WorkoutStatsPanel,
+  WeeklyMusclesSection,
   WorkoutMetricHero,
-  TrainingVolumeSection,
+  WorkoutStatsPanel,
 } from "@/features/workout-stats/ui/workout-stats-panel";
 
 afterEach(cleanup);
 
 describe(WorkoutStatsPanel, () => {
-  const mockData = {
-    adherence: { completed: 3, scheduled: 4 },
+  const mockData: WorkoutStatsData = {
+    adherence: { completed: 3, scheduled: 4, percentage: 75 },
     dateLabel: "3 – 9 August",
-    minutesToday: 45,
-    volumeKg: 1250,
-    volumeTrend: [
-      { key: "W1", volumeKg: 1000 },
-      { key: "W2", volumeKg: 1250 },
-    ],
+    training: {
+      status: "ready",
+      weeks: [
+        {
+          weekStart: "2026-08-03",
+          label: "Aug 3",
+          sessions: 3,
+          sets: 27,
+          minutes: 140,
+          muscles: [
+            { muscle: "CHEST", label: "Chest", sets: 12 },
+            { muscle: "LATS", label: "Lats", sets: 15 },
+          ],
+        },
+      ],
+      strength: [],
+      lifetimeSessions: 40,
+      lifetimeVolumeKg: 90_000,
+      exerciseDetailsUnavailable: false,
+      setRange: { min: 10, max: 20 },
+    },
   };
 
   it.each([
@@ -28,61 +44,69 @@ describe(WorkoutStatsPanel, () => {
     [4, 4, "complete"],
   ])("chooses the mascot for %i of %i completed sessions", (completed, scheduled, stage) => {
     const { container } = render(
-      <WorkoutStatsPanel data={{ ...mockData, adherence: { completed, scheduled } }} />,
+      <WorkoutStatsPanel
+        data={{ ...mockData, adherence: { completed, scheduled, percentage: 0 } }}
+      />,
     );
     const mascot = container.querySelector(".progress-ring--action .progress-ring__artwork");
     expect(mascot).toHaveAttribute("src", `/images/progress-mascot/workout-${stage}.webp`);
     expect(mascot).toHaveAttribute("alt", "");
   });
 
-  it("renders children between WorkoutMetricHero and TrainingVolumeSection", () => {
+  it("shows the minutes and sets actually logged this week", () => {
+    render(<WorkoutMetricHero data={mockData} />);
+    expect(screen.getByText("140 min")).toBeInTheDocument();
+    expect(screen.getByText("27")).toBeInTheDocument();
+  });
+
+  it("shows dashes when the logged training cannot load", () => {
+    render(<WorkoutMetricHero data={{ ...mockData, training: { status: "unavailable" } }} />);
+    expect(screen.getAllByText("—")).toHaveLength(2);
+  });
+
+  it("renders children between the hero and the weekly muscles", () => {
     const { container } = render(
       <WorkoutStatsPanel data={mockData}>
         <div data-testid="week-1-content">Week 1 Sessions</div>
       </WorkoutStatsPanel>,
     );
 
-    const childrenNode = screen.getByTestId("week-1-content");
-    expect(childrenNode).toBeInTheDocument();
-    expect(childrenNode.textContent).toBe("Week 1 Sessions");
-
-    // Verify ordering: Progress Ring -> Children (Week 1) -> Training Volume Header
     const ring = container.querySelector(".progress-ring");
-    const volumeHeader = screen.getByRole("heading", { name: /training volume/i });
+    const childrenNode = screen.getByTestId("week-1-content");
+    const musclesHeader = screen.getByRole("heading", { name: /muscles this week/i });
 
-    expect(ring).not.toBeNull();
-    expect(volumeHeader).not.toBeNull();
-
-    // Verify children appears after ring and before volume header in DOM order
     expect(
       ring!.compareDocumentPosition(childrenNode) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(
-      childrenNode.compareDocumentPosition(volumeHeader) & Node.DOCUMENT_POSITION_FOLLOWING,
+      childrenNode.compareDocumentPosition(musclesHeader) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+    expect(
+      screen.getByText(/2 muscles are in the growth range|Every trained muscle/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /12-week progress/ })).toHaveAttribute(
+      "href",
+      "/progress",
+    );
   });
 
   it("renders children even if workout stats data has an error", () => {
-    const errorData = {
-      ...mockData,
-      error: { type: "CONNECTION_ERROR" as const, message: "gRPC error" },
-    };
-
     render(
-      <WorkoutStatsPanel data={errorData}>
+      <WorkoutStatsPanel
+        data={{ ...mockData, error: { type: "CONNECTION_ERROR", message: "gRPC error" } }}
+      >
         <div data-testid="week-1-fallback">Week 1 Fallback Content</div>
       </WorkoutStatsPanel>,
     );
 
     expect(screen.getByTestId("week-1-fallback")).toBeInTheDocument();
-    expect(screen.queryByRole("heading", { name: /training volume/i })).toBeNull();
+    expect(screen.queryByRole("heading", { name: /muscles this week/i })).toBeNull();
   });
 
-  it("renders standalone WorkoutMetricHero and TrainingVolumeSection cleanly", () => {
-    const { container: heroContainer } = render(<WorkoutMetricHero data={mockData} />);
-    expect(heroContainer.querySelector(".progress-ring")).not.toBeNull();
-
-    const { container: volumeContainer } = render(<TrainingVolumeSection data={mockData} />);
-    expect(volumeContainer.querySelector(".content-section")).not.toBeNull();
+  it("hides the weekly muscles when the logged training cannot load", () => {
+    const { container } = render(
+      <WeeklyMusclesSection data={{ ...mockData, training: { status: "unavailable" } }} />,
+    );
+    expect(container.firstChild).toBeNull();
   });
 });

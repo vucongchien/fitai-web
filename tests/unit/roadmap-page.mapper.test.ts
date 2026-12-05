@@ -167,10 +167,22 @@ describe("adaptWorkoutStatsData window sync", () => {
       },
     ];
 
-    const stats = adaptWorkoutStatsData(plans as any, [], "2026-08-08"); // Today is Aug 8
+    const stats = adaptWorkoutStatsData(plans, "2026-08-08", { status: "unavailable" });
     expect(stats.dateLabel).toBe("10 – 16 August");
     expect(stats.adherence.scheduled).toBe(2);
     expect(stats.adherence.completed).toBe(0);
+  });
+
+  it("counts the Monday-to-Sunday week rather than the trailing seven days", () => {
+    const plans = [
+      { sessionPlanId: "last-sat", scheduledDate: { day: 1, month: 8, year: 2026 }, status: 2 },
+      { sessionPlanId: "mon", scheduledDate: { day: 3, month: 8, year: 2026 }, status: 2 },
+      { sessionPlanId: "sun", scheduledDate: { day: 9, month: 8, year: 2026 }, status: 1 },
+    ];
+
+    const stats = adaptWorkoutStatsData(plans, "2026-08-06", { status: "unavailable" });
+    expect(stats.dateLabel).toBe("3 – 9 August");
+    expect(stats.adherence).toStrictEqual({ completed: 1, percentage: 50, scheduled: 2 });
   });
 });
 

@@ -1,20 +1,12 @@
 import type { Adherence } from "@/shared/api/bff/aggregate/workout-adherence";
+import type { TrainingInsights } from "@/shared/training/training-insights";
 
 export interface WorkoutStatsData {
   adherence: Adherence;
-  /** Context line under the ring, e.g. "31 July – 6 August". */
+  /** The Monday-to-Sunday week the ring counts, e.g. "30 November – 6 December". */
   dateLabel: string;
-  /**
-   * Minutes trained today, summed from the prescription of each completed session.
-   * The wire has no actual elapsed time on history rows, so this is the prescribed length.
-   */
-  minutesToday: number;
-  volumeKg: number;
-  /**
-   * Training volume per week, oldest first — whether the load is going up.
-   * `volumeKg` is null for a week with no logged session.
-   */
-  volumeTrend: { label: string; volumeKg: number | null }[];
+  /** What was actually logged this week, independent of the plan. */
+  training: TrainingInsights;
   error?: {
     type: "CONNECTION_ERROR" | "NO_ROADMAP";
     message: string;

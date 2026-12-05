@@ -9,7 +9,7 @@ import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/s
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
 
 const DEFAULT_SUMMARY = {
   consumedCalories: 0,
@@ -22,7 +22,7 @@ async function getRealNutritionPageData(
 ): Promise<NutritionPageData> {
   const transport = createServerTransport(accessToken);
   const client = createClient(NutritionService, transport);
-  const today = toDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
+  const today = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
 
   console.info(`[getRealNutritionPageData] Calling gRPC for userId=${userId}, today=${today}`);
 
@@ -78,7 +78,7 @@ async function getRealNutritionPageData(
 
 export async function getNutritionPageData(): Promise<NutritionPageData> {
   const { accessToken, userId } = await getAuthenticatedSession();
-  const today = toDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
+  const today = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
 
   console.info(
     "[getNutritionPageData] accessToken present:",

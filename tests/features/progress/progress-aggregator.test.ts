@@ -120,7 +120,7 @@ describe("progress-aggregator", () => {
     expect(summarizeMetricTrend(multi, "weightKg", 70)).toContain("1.5 kg away");
   });
 
-  it("builds a 12-week consistency heatmap from workout sessions", () => {
+  it("builds a 12-week consistency heatmap on Vietnam calendar days", () => {
     const ref = new Date("2026-11-14T12:00:00Z");
     const weeks = buildConsistencyHeatmap(
       [
@@ -130,9 +130,14 @@ describe("progress-aggregator", () => {
           totalVolume: 3200,
         },
         {
-          date: { seconds: Math.floor(new Date("2026-11-12T18:00:00Z").getTime() / 1000) },
+          date: { seconds: Math.floor(new Date("2026-11-12T14:00:00Z").getTime() / 1000) },
           totalSets: 10,
           totalVolume: 1800,
+        },
+        {
+          // 06:15 on Nov 14 in Vietnam is still Nov 13 in UTC.
+          date: { seconds: Math.floor(new Date("2026-11-13T23:15:00Z").getTime() / 1000) },
+          totalSets: 8,
         },
       ],
       ref,
@@ -146,6 +151,9 @@ describe("progress-aggregator", () => {
     const nov12 = allDays.find((d) => d.date === "2026-11-12");
     expect(nov12?.count).toBe(2);
     expect(nov12?.intensity).toBe(3);
+    expect(allDays.find((d) => d.date === "2026-11-14")?.count).toBe(1);
+    expect(allDays.find((d) => d.date === "2026-11-13")?.count).toBe(0);
+    expect(allDays.at(-1)?.date).toBe("2026-11-15");
   });
 
   it("keeps existing adherence and volume formatters working", () => {
@@ -158,11 +166,12 @@ describe("progress-aggregator", () => {
   it("aggregates nutrition progress across logged days without penalizing unlogged days", () => {
     const summary = aggregateNutritionProgress(
       [
-        { date: "2026-11-10", calories: 1000, proteinGrams: 70 },
-        { date: "2026-11-10", calories: 950, proteinGrams: 60 }, // 1950 kcal -> on target for 2000
-        { date: "2026-11-12", calories: 2800, proteinGrams: 120 }, // off target (> 115% of 2000)
+        { loggedAt: "2026-11-10T01:00:00Z", calories: 1000, protein: 70 },
+        { loggedAt: "2026-11-10T11:00:00Z", calories: 950, protein: 60 },
+        { loggedAt: "2026-11-12T05:00:00Z", calories: 2800, protein: 120 },
       ],
       2000,
+      "2026-11-20",
     );
 
     expect(summary.loggedDays).toBe(2);
@@ -171,5 +180,33 @@ describe("progress-aggregator", () => {
     expect(summary.trend).toHaveLength(2);
     expect(summary.trend[0]?.calories).toBe(1950);
     expect(summary.trend[1]?.calories).toBe(2800);
+    expect(summary.trend[0]?.proteinGrams).toBe(130);
+  });
+
+  it("files a meal by its Vietnam day and leaves today unscored", () => {
+    const summary = aggregateNutritionProgress(
+      [
+        // 06:30 on Nov 11 in Vietnam.
+        { loggedAt: "2026-11-10T23:30:00Z", calories: 2000, protein: 40 },
+        { loggedAt: "2026-11-12T03:00:00Z", calories: 500, protein: 20 },
+      ],
+      2000,
+      "2026-11-12",
+    );
+
+    expect(summary.trend.map((day) => day.date)).toEqual(["2026-11-11", "2026-11-12"]);
+    expect(summary.scoredDays).toBe(1);
+    expect(summary.adherencePercentage).toBe(100);
+  });
+
+  it("reports no adherence without a calorie target", () => {
+    const summary = aggregateNutritionProgress(
+      [{ loggedAt: "2026-11-10T05:00:00Z", calories: 1800, protein: 90 }],
+      0,
+      "2026-11-12",
+    );
+
+    expect(summary.loggedDays).toBe(1);
+    expect(summary.adherencePercentage).toBeNull();
   });
 });

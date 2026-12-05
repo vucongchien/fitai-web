@@ -32,8 +32,15 @@ describe("day-key normalization", () => {
     expect(dayKeyFromCalendarDate({ day: 0, month: 0, year: 0 })).toBeNull();
   });
 
-  it("parses logged_at as ISO", () => {
+  it("reads a logged_at instant on the Vietnam calendar", () => {
     expect(dayKeyFromLoggedAt("2026-08-06T07:30:00Z")).toBe("2026-08-06");
+    // 06:30 on 5 Dec in Vietnam is still 4 Dec in UTC.
+    expect(dayKeyFromLoggedAt("2026-12-04T23:30:00Z")).toBe("2026-12-05");
+    expect(dayKeyFromLoggedAt("2026-12-05T06:30:00+07:00")).toBe("2026-12-05");
+  });
+
+  it("keeps the written date of a logged_at without a time zone", () => {
+    expect(dayKeyFromLoggedAt("2026-12-04T23:30:00")).toBe("2026-12-04");
   });
 
   it("falls back to the leading date when logged_at is not a parseable timestamp", () => {
@@ -46,12 +53,14 @@ describe("day-key normalization", () => {
   });
 
   it("orders meals by minutes of day and sorts unparseable values last", () => {
-    expect(minutesOfDay("2026-08-06T07:30:00Z")).toBe(450);
+    expect(minutesOfDay("2026-08-06T00:30:00Z")).toBe(450);
+    expect(minutesOfDay("2026-08-06 07:30")).toBe(450);
     expect(minutesOfDay("nonsense")).toBe(Number.MAX_SAFE_INTEGER);
   });
 
   it("formats a clock label", () => {
-    expect(clockLabel("2026-08-06T07:05:00Z")).toBe("07:05");
+    expect(clockLabel("2026-08-06T00:05:00Z")).toBe("07:05");
+    expect(clockLabel("2026-12-04T23:30:00Z")).toBe("06:30");
     expect(clockLabel("nonsense")).toBeNull();
   });
 

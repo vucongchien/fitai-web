@@ -9,7 +9,7 @@ import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
 
 const EMPTY_DAILY_MENU: DailyMenuRows = {
   breakfast: [],
@@ -20,7 +20,7 @@ const EMPTY_DAILY_MENU: DailyMenuRows = {
 
 export async function getMealDetailData(slot: MealSlot): Promise<MealDetailPageData> {
   const { accessToken } = await getAuthenticatedSession();
-  const today = toDayKey(new Date());
+  const today = toZonedDayKey(new Date());
 
   const todayStr = today || new Date().toISOString().split("T")[0];
 

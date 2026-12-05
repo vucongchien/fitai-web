@@ -41,7 +41,7 @@ import { ExerciseService } from "@/shared/api/gen/contracts/supporting/exercise/
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { dayKeyFromLoggedAt, dayKeyRange, toDayKey } from "@/shared/calendar/day-key";
+import { dayKeyFromLoggedAt, dayKeyRange, toZonedDayKey } from "@/shared/calendar/day-key";
 import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
@@ -187,7 +187,7 @@ export async function getHomePageData(): Promise<HomePageData> {
       const profileClient = createClient(ProfileService, transport);
       const exerciseClient = createClient(ExerciseService, transport);
 
-      const todayStr = toDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
+      const todayStr = toZonedDayKey(new Date()) ?? new Date().toISOString().split("T")[0];
 
       const [
         roadmapRes,

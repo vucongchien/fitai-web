@@ -9,6 +9,8 @@ const {
   mockGetInjuryHistory,
   mockGetWorkoutHistory,
   mockGetActiveRoadmap,
+  mockGetTrainingProgress,
+  mockBatchGetExercises,
 } = vi.hoisted(() => ({
   mockRedirect: vi.fn((url: string) => {
     throw new Error(`REDIRECT:${url}`);
@@ -20,6 +22,8 @@ const {
   mockGetInjuryHistory: vi.fn(),
   mockGetWorkoutHistory: vi.fn(),
   mockGetActiveRoadmap: vi.fn(),
+  mockGetTrainingProgress: vi.fn(),
+  mockBatchGetExercises: vi.fn(),
 }));
 
 vi.mock("server-only", () => ({}));
@@ -44,7 +48,11 @@ vi.mock("@connectrpc/connect", () => ({
     if (service.typeName?.includes("WorkoutExecutionService")) {
       return {
         getWorkoutHistory: mockGetWorkoutHistory,
+        getTrainingProgress: mockGetTrainingProgress,
       };
+    }
+    if (service.typeName?.includes("ExerciseService")) {
+      return { batchGetExercises: mockBatchGetExercises };
     }
     return {
       getActiveRoadmap: mockGetActiveRoadmap,
@@ -95,10 +103,11 @@ describe("getProgressDashboardData", () => {
     expect(result.athleteName).toBe("Alex");
     expect(result.entries).toEqual([]);
     expect(result.heatmapWeeks).toHaveLength(12);
-    expect(result.weeklyGoal).toEqual({ completed: 0, target: 4, percentage: 0 });
+    expect(result.weeklyGoal).toBeNull();
+    expect(result.training).toEqual({ status: "unavailable" });
   });
 
-  it("maps gRPC responses and falls back to workout history for weeklyGoal when no roadmap exists", async () => {
+  it("maps gRPC responses and shows no weekly goal when no roadmap exists", async () => {
     const nowSec = Math.floor(Date.now() / 1000);
 
     mockGetProfile.mockResolvedValue({
@@ -147,6 +156,16 @@ describe("getProgressDashboardData", () => {
       ],
     });
     mockGetActiveRoadmap.mockRejectedValue(new Error("No active roadmap"));
+    mockGetTrainingProgress.mockResolvedValue({
+      weeks: [{ weekStart: "2026-11-30", sessions: 2n, sets: 22n, minutes: 90n, muscleSets: [] }],
+      strength: [{ exerciseId: "ex-bench", points: [] }],
+      lifetimeSessions: 108n,
+      lifetimeVolumeKg: 438_000,
+      exerciseDetailsUnavailable: false,
+    });
+    mockBatchGetExercises.mockResolvedValue({
+      exercises: [{ id: "ex-bench", name: "Bench Press" }],
+    });
 
     const result = await getProgressDashboardData();
 
@@ -159,8 +178,56 @@ describe("getProgressDashboardData", () => {
       { area: "Knee", severity: "Moderate" },
     ]);
     expect(result.preferredMuscleGroups).toEqual(["Chest", "Lats"]);
-    expect(result.totalWorkouts).toBe(2);
-    expect(result.totalVolumeKg).toBe(4200);
-    expect(result.weeklyGoal).toEqual({ completed: 2, target: 4, percentage: 50 });
+    expect(result.weeklyGoal).toBeNull();
+    expect(mockGetTrainingProgress).toHaveBeenCalledWith({ weeks: 12 });
+    expect(result.training).toMatchObject({
+      status: "ready",
+      lifetimeSessions: 108,
+      lifetimeVolumeKg: 438_000,
+      strength: [{ exerciseId: "ex-bench", name: "Bench Press" }],
+    });
+  });
+
+  it("reports training progress as unavailable instead of zeros when the RPC fails", async () => {
+    mockGetProfile.mockResolvedValue({ fullName: "Alex Rivera" });
+    mockGetBodyMetricsHistory.mockResolvedValue({ metrics: [] });
+    mockGetInjuryHistory.mockResolvedValue({ injuries: [] });
+    mockGetWorkoutHistory.mockResolvedValue({ sessions: [] });
+    mockGetActiveRoadmap.mockRejectedValue(new Error("No active roadmap"));
+    mockGetTrainingProgress.mockRejectedValue(new Error("unavailable"));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await getProgressDashboardData();
+
+    expect(result.athleteName).toBe("Alex Rivera");
+    expect(result.training).toEqual({ status: "unavailable" });
+    expect(mockBatchGetExercises).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
+
+  it("keeps strength trends when exercise names cannot be loaded", async () => {
+    mockGetProfile.mockResolvedValue({ fullName: "Alex Rivera", experienceLevel: "beginner" });
+    mockGetBodyMetricsHistory.mockResolvedValue({ metrics: [] });
+    mockGetInjuryHistory.mockResolvedValue({ injuries: [] });
+    mockGetWorkoutHistory.mockResolvedValue({ sessions: [] });
+    mockGetActiveRoadmap.mockRejectedValue(new Error("No active roadmap"));
+    mockGetTrainingProgress.mockResolvedValue({
+      weeks: [],
+      strength: [{ exerciseId: "ex-bench", points: [] }],
+      lifetimeSessions: 0n,
+      lifetimeVolumeKg: 0,
+      exerciseDetailsUnavailable: false,
+    });
+    mockBatchGetExercises.mockRejectedValue(new Error("catalog down"));
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const result = await getProgressDashboardData();
+
+    expect(result.training).toMatchObject({
+      status: "ready",
+      setRange: { min: 6, max: 12 },
+      strength: [{ exerciseId: "ex-bench", name: "Unnamed exercise" }],
+    });
+    consoleError.mockRestore();
   });
 });

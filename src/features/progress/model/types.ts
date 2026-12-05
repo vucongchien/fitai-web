@@ -1,3 +1,5 @@
+import type { TrainingInsights } from "@/shared/training/training-insights";
+
 export interface PersonalRecord {
   id: string;
   exerciseName: string;
@@ -55,7 +57,9 @@ export interface NutritionTrendEntry {
 }
 
 export interface ProgressNutritionSummary {
-  adherencePercentage: number;
+  /** Share of finished logged days on target; null without a calorie target or a finished day. */
+  adherencePercentage: number | null;
+  scoredDays: number;
   avgDailyCalories: number;
   targetDailyCalories: number;
   loggedDays: number;
@@ -106,15 +110,14 @@ export interface ProgressDashboardData {
   heightCm: number;
   entries: BodyMetricEntry[];
   photos: BodyMetricEntry[];
+  /** Present only when the active roadmap schedules sessions this week. */
   weeklyGoal: {
     completed: number;
     target: number;
     percentage: number;
-  };
+  } | null;
   streakDays: number;
-  totalWorkouts: number;
-  totalVolumeKg: number;
-  adherencePercentage: number;
+  training: TrainingInsights;
   heatmapWeeks: HeatmapWeek[];
   preferredMuscleGroups: string[];
   activeInjuries: ActiveInjurySummary[];

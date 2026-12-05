@@ -25,10 +25,30 @@ function row(
 }
 
 const rows: MealLogRow[] = [
-  row({ calories: 420, loggedAt: "2026-08-06T07:30:00Z", mealName: "Pho", mealType: "BREAKFAST" }),
-  row({ calories: 180, loggedAt: "2026-08-06T10:00:00Z", mealName: "Apple", mealType: "SNACK" }),
-  row({ calories: 620, loggedAt: "2026-08-06T12:30:00Z", mealName: "Chicken", mealType: "LUNCH" }),
-  row({ calories: 700, loggedAt: "2026-08-05T19:00:00Z", mealName: "Salmon", mealType: "DINNER" }),
+  row({
+    calories: 420,
+    loggedAt: "2026-08-06T07:30:00+07:00",
+    mealName: "Pho",
+    mealType: "BREAKFAST",
+  }),
+  row({
+    calories: 180,
+    loggedAt: "2026-08-06T10:00:00+07:00",
+    mealName: "Apple",
+    mealType: "SNACK",
+  }),
+  row({
+    calories: 620,
+    loggedAt: "2026-08-06T12:30:00+07:00",
+    mealName: "Chicken",
+    mealType: "LUNCH",
+  }),
+  row({
+    calories: 700,
+    loggedAt: "2026-08-05T19:00:00+07:00",
+    mealName: "Salmon",
+    mealType: "DINNER",
+  }),
 ];
 
 describe(toMealSlot, () => {
@@ -78,8 +98,8 @@ describe(groupMealsBySlot, () => {
 
   it("orders meals within a slot by clock time", () => {
     const sameSlot = [
-      row({ loggedAt: "2026-08-06T21:00:00Z", mealName: "Late", mealType: "SNACK" }),
-      row({ loggedAt: "2026-08-06T09:00:00Z", mealName: "Early", mealType: "SNACK" }),
+      row({ loggedAt: "2026-08-06T21:00:00+07:00", mealName: "Late", mealType: "SNACK" }),
+      row({ loggedAt: "2026-08-06T09:00:00+07:00", mealName: "Early", mealType: "SNACK" }),
     ];
     const snack = groupMealsBySlot(sameSlot, "2026-08-06").find((group) => group.slot === "snack");
 

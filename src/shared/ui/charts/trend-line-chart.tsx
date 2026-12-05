@@ -3,8 +3,9 @@
 import { areaY, defineChart, dot, lineY } from "@tanstack/charts";
 import { scaleLinear } from "@tanstack/charts-scales/linear";
 import { scalePoint } from "@tanstack/charts-scales/point";
+import { tooltip } from "@tanstack/charts/tooltip";
 import { Chart } from "@tanstack/react-charts";
-import { useMemo } from "react";
+import { useMemo, type CSSProperties } from "react";
 
 import { ChartEmpty } from "@/shared/ui/charts/chart-empty";
 
@@ -13,6 +14,13 @@ export interface TrendPoint {
   label: string;
   /** `null` marks a day with nothing logged, so it reads as absent rather than zero. */
   value: number | null;
+  /** Shown when the point is hovered or focused; charts without it show no tooltip. */
+  tooltip?: TrendTooltip;
+}
+
+export interface TrendTooltip {
+  title: string;
+  rows: readonly { label: string; value: string }[];
 }
 
 interface TrendChartProps {
@@ -94,8 +102,23 @@ export function TrendLinesChart({
       );
     }
 
+    const hasTooltips = series.some(({ points }) => points.some((point) => point.tooltip));
+
     return defineChart({
       marks,
+      tooltip: hasTooltips
+        ? {
+            use: tooltip,
+            anchor: "point",
+            className: "trend-tooltip",
+            content: (focused) => {
+              const detail = focused
+                .map((point) => (point.datum as TrendPoint).tooltip)
+                .find(Boolean);
+              return detail ? { title: detail.title, rows: detail.rows } : { rows: [] };
+            },
+          }
+        : false,
       x: { scale: () => scalePoint<string>().padding(0.32) },
       y: {
         axis: yLabel ? { label: yLabel } : undefined,
@@ -117,7 +140,12 @@ export function TrendLinesChart({
       </div>
       {reference ? (
         <figcaption className="chart-legend">
-          <span className="chart-legend__series">Logged</span>
+          <span
+            className="chart-legend__series"
+            style={{ "--legend-color": series[0]?.color } as CSSProperties}
+          >
+            Logged
+          </span>
           <span className="chart-legend__reference">
             {reference.label} ·{" "}
             <span className="data-value">{reference.value.toLocaleString("en-US")}</span>
