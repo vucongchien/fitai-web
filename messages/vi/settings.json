@@ -85,5 +85,85 @@
   "logout": {
     "idle": "Đăng xuất",
     "pending": "Đang đăng xuất..."
+  },
+  "editIdentity": {
+    "title": "Tên & Ảnh đại diện",
+    "closeModal": "Đóng hộp thoại",
+    "changeAvatar": "Đổi ảnh đại diện",
+    "uploadNew": "Tải ảnh mới lên",
+    "choosePhoto": "Chọn ảnh",
+    "reset": "Đặt lại",
+    "fileHint": "JPEG, PNG hoặc WebP tối đa 5 MB",
+    "displayName": "Tên hiển thị",
+    "displayNamePlaceholder": "Nhập tên hiển thị của bạn"
+  },
+  "changePassword": {
+    "title": "Đổi mật khẩu",
+    "closeModal": "Đóng hộp thoại",
+    "currentPassword": "Mật khẩu hiện tại",
+    "currentPlaceholder": "Nhập mật khẩu hiện tại",
+    "newPassword": "Mật khẩu mới",
+    "newPlaceholder": "Ít nhất 8 ký tự",
+    "confirmPassword": "Xác nhận mật khẩu mới",
+    "confirmPlaceholder": "Nhập lại mật khẩu mới"
+  },
+  "injuryFields": {
+    "painfulArea": "Vùng bị đau *",
+    "specificMuscle": "Nhóm cơ cụ thể (tùy chọn)",
+    "notSure": "Không chắc",
+    "side": "Bên",
+    "severity": "Mức độ"
+  },
+  "detailsModal": {
+    "closeModal": "Đóng hộp thoại",
+    "bodyMetrics": {
+      "title": "Chỉ số cơ thể",
+      "subtitle": "Cập nhật thể trạng và mục tiêu của bạn",
+      "currentWeight": "Cân nặng hiện tại (kg)",
+      "targetWeight": "Cân nặng mục tiêu (kg)",
+      "height": "Chiều cao (cm)",
+      "bodyFat": "Tỷ lệ mỡ (%)",
+      "targetBodyFat": "Tỷ lệ mỡ mục tiêu (%)",
+      "bmi": "Chỉ số khối cơ thể (BMI)"
+    },
+    "goals": {
+      "title": "Mục tiêu tập luyện",
+      "subtitle": "Tùy chỉnh trọng tâm, nhóm cơ ưu tiên & trình độ",
+      "experienceLevel": "Trình độ tập luyện",
+      "primaryGoals": "Mục tiêu chính (Chọn ít nhất 1)",
+      "preferredMuscles": "Nhóm cơ ưu tiên (Tùy chọn)"
+    },
+    "equipment": {
+      "title": "Thiết bị hiện có",
+      "subtitle": "Chọn các dụng cụ bạn có thể sử dụng khi tập"
+    },
+    "personalInfo": {
+      "title": "Thông tin cá nhân",
+      "subtitle": "Quản lý thông tin hồ sơ & phong cách HLV AI",
+      "dateOfBirth": "Ngày sinh",
+      "gender": "Giới tính",
+      "workoutSchedule": "Lịch tập mong muốn",
+      "coachStyle": "Phong cách HLV AI"
+    },
+    "injury": {
+      "title": "Quản lý chấn thương",
+      "subtitle": "Theo dõi vùng đau để HLV AI bảo vệ bạn",
+      "reportButton": "+ Báo cáo chấn thương",
+      "reportNew": "Báo cáo chấn thương mới",
+      "notes": "Ghi chú",
+      "notesPlaceholder": "VD: Đau khi đẩy tạ qua đầu...",
+      "allClear": "Tất cả ổn! Không có chấn thương đang hoạt động.",
+      "markRecovered": "Đánh dấu đã hồi phục",
+      "confirmReport": "Xác nhận chấn thương & Điều chỉnh lộ trình",
+      "confirmRecovery": "Xác nhận chế độ hồi phục"
+    },
+    "feedback": {
+      "title": "Gửi phản hồi",
+      "subtitle": "Giúp đội ngũ FITAI cải thiện trải nghiệm của bạn",
+      "thankYou": "Cảm ơn bạn!",
+      "submitted": "Phản hồi của bạn đã được gửi đến đội ngũ.",
+      "placeholder": "Chia sẻ suy nghĩ, đề xuất hoặc vấn đề bạn gặp phải...",
+      "submit": "Gửi phản hồi"
+    }
   }
 }

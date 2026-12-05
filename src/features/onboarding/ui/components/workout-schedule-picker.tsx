@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
@@ -31,6 +32,8 @@ export function WorkoutSchedulePicker({
   disabled = false,
   className = "",
 }: WorkoutSchedulePickerProps) {
+  const t = useTranslations("onboarding.schedule");
+  const tReview = useTranslations("onboarding.review");
   const [limitHit, setLimitHit] = useState(false);
 
   // Convert input value to WeekAvailability
@@ -61,7 +64,7 @@ export function WorkoutSchedulePicker({
   return (
     <div
       role="group"
-      aria-label="Workout schedule"
+      aria-label={tReview("workoutSchedule")}
       aria-invalid={invalid}
       aria-describedby={describedBy}
       className={`space-y-3 font-body validation-group ${className}`}
@@ -76,39 +79,43 @@ export function WorkoutSchedulePicker({
           {stats.hasSchedule ? (
             <>
               <span className="font-semibold text-neutral-900">
-                {trainingSessions} training {trainingSessions === 1 ? "session" : "sessions"}
+                {trainingSessions === 1
+                  ? t("trainingSessionSingle", { count: trainingSessions })
+                  : t("trainingSessionPlural", { count: trainingSessions })}
               </span>
               {recoverySessions > 0 && (
                 <>
                   <span className="text-neutral-300">+</span>
                   <span className="text-emerald-700">
-                    {recoverySessions} recovery {recoverySessions === 1 ? "session" : "sessions"}
+                    {recoverySessions === 1
+                      ? t("recoverySessionSingle", { count: recoverySessions })
+                      : t("recoverySessionPlural", { count: recoverySessions })}
                   </span>
                 </>
               )}
               <span className="text-neutral-300">•</span>
-              <span>~{stats.totalHoursPerWeek}h / week</span>
+              <span>{t("hoursPerWeek", { hours: stats.totalHoursPerWeek })}</span>
             </>
           ) : (
-            <span className="text-amber-700 font-medium">No workout days selected</span>
+            <span className="text-amber-700 font-medium">{t("noWorkoutDays")}</span>
           )}
         </div>
 
         <div className="text-[11px] text-neutral-400 font-medium">
-          {stats.restDays.length} rest {stats.restDays.length === 1 ? "day" : "days"}
+          {stats.restDays.length === 1
+            ? t("restDaySingle", { count: stats.restDays.length })
+            : t("restDayPlural", { count: stats.restDays.length })}
         </div>
       </div>
 
       {/* Guidance */}
       <p className="text-[11px] leading-relaxed text-neutral-500" data-testid="schedule-guidance">
-        Beginners do best with 3–4 sessions a week. Your coach plans up to {MAX_SESSIONS_PER_WEEK}{" "}
-        training sessions; any extra slot becomes a 20–30 min recovery session (mobility,
-        stretching, easy cardio) so each muscle group gets about 48 hours to recover.
+        {t("guidance", { maxSessions: MAX_SESSIONS_PER_WEEK })}
       </p>
 
       {limitHit && (
         <p className="text-xs font-medium text-amber-700" role="status">
-          You can pick at most {MAX_WEEKLY_SLOTS} slots a week. Remove one to add another.
+          {t("limitHit", { maxSlots: MAX_WEEKLY_SLOTS })}
         </p>
       )}
     </div>

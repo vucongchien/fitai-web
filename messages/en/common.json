@@ -193,5 +193,20 @@
   "roadmapGeneration": {
     "ready": "Your training plan is ready.",
     "failed": "We couldn't create your plan. Try again from Home."
-  }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "loading": "Loading notifications",
+    "newCount": "{count} new",
+    "markAllRead": "Mark all as read",
+    "lede": "Coach messages, milestones, and plan updates.",
+    "emptyTitle": "No notifications yet",
+    "emptyDescription": "You will see coach messages, personal records, and plan updates here."
+  },
+  "loading": "Loading...",
+  "retry": "Retry",
+  "clear": "Clear",
+  "back": "Back",
+  "done": "Done",
+  "cancel": "Cancel"
 }

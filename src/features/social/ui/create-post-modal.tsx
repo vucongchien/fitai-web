@@ -2,6 +2,7 @@
 
 import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { type ChangeEvent, useId, useRef, useState, useTransition } from "react";
 
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
@@ -30,6 +31,7 @@ export function CreatePostModal({
   userAvatarUrl = "",
   userName = "You",
 }: CreatePostModalProps) {
+  const t = useTranslations("social.createPost");
   const feedbackId = useId();
   const [invalid, setInvalid] = useState<"caption" | "url" | null>(null);
   const [caption, setCaption] = useState(initialCaption);
@@ -136,12 +138,12 @@ export function CreatePostModal({
         {/* Header */}
         <div className="flex items-center justify-between pb-3.5 border-b border-neutral-100">
           <h2 id="create-post-title" className="text-base font-bold text-neutral-900">
-            Create Post
+            {t("title")}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close"
+            aria-label={t("close")}
             className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
           >
             <X size={18} />
@@ -180,12 +182,12 @@ export function CreatePostModal({
                 {visibility === "PUBLIC" ? (
                   <>
                     <Globe size={11} />
-                    <span>Public</span>
+                    <span>{t("public")}</span>
                   </>
                 ) : (
                   <>
                     <Users size={11} />
-                    <span>Followers only</span>
+                    <span>{t("followersOnly")}</span>
                   </>
                 )}
               </button>
@@ -209,7 +211,7 @@ export function CreatePostModal({
                 setErrorMsg(null);
               }
             }}
-            placeholder="Share your training journey, questions, or achievements..."
+            placeholder={t("placeholder")}
             maxLength={1000}
             className="w-full resize-none border-0 p-1 text-[15px] text-neutral-900 placeholder:text-neutral-400 focus:outline-hidden focus:ring-0"
           />
@@ -246,7 +248,7 @@ export function CreatePostModal({
                 className="flex h-28 w-full items-center justify-center rounded-lg border border-dashed border-neutral-300 text-neutral-500"
               >
                 <Loader2 aria-hidden="true" size={18} className="animate-spin" />
-                <span className="sr-only">Uploading image</span>
+                <span className="sr-only">{t("image")}</span>
               </div>
             ))}
           </div>
@@ -257,7 +259,7 @@ export function CreatePostModal({
           <div className="mt-3 flex items-center gap-2">
             <input
               type="url"
-              placeholder="Paste image URL (https://...)"
+              placeholder={t("mediaUrlPlaceholder")}
               value={mediaUrlInput}
               {...invalidField(invalid === "url", feedbackId)}
               onChange={(e) => {
@@ -276,7 +278,7 @@ export function CreatePostModal({
               }}
             />
             <Button size="medium" variant="secondary" onClick={handleAddMedia}>
-              Add
+              {t("add")}
             </Button>
           </div>
         )}
@@ -291,7 +293,7 @@ export function CreatePostModal({
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors disabled:opacity-50"
             >
               <ImagePlus aria-hidden="true" size={16} className="text-neutral-500" />
-              <span>Photo</span>
+              <span>{t("image")}</span>
             </button>
             <input
               ref={fileInputRef}
@@ -309,7 +311,7 @@ export function CreatePostModal({
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
             >
               <Link2 aria-hidden="true" size={16} className="text-neutral-500" />
-              <span>Image link</span>
+              <span>{t("image")}</span>
             </button>
           </div>
 
@@ -326,10 +328,10 @@ export function CreatePostModal({
               {isPending ? (
                 <>
                   <Loader2 size={15} className="animate-spin mr-1.5" />
-                  Posting...
+                  {t("posting")}
                 </>
               ) : (
-                "Post"
+                t("post")
               )}
             </Button>
           </div>

@@ -3,6 +3,7 @@
 import { ArrowLeft, Bell, Loader2, Sparkles, Trophy } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -41,6 +42,8 @@ export function NotificationsView({
   initialTotalCount = initialNotifications.length,
   pageSize = 20,
 }: NotificationsViewProps) {
+  const t = useTranslations("common.notifications");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const timeFormat = useNotificationTimeFormat();
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
@@ -123,7 +126,7 @@ export function NotificationsView({
       <div className="focused-page">
         <header className="focused-header">
           <Link
-            aria-label="Back"
+            aria-label={tCommon("back")}
             className="focused-header__back"
             href="/home"
             transitionTypes={NAV_BACK}
@@ -139,7 +142,7 @@ export function NotificationsView({
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
                 <h1 className="page-hero__title" style={{ margin: 0 }}>
-                  Notifications
+                  {t("title")}
                 </h1>
                 {unreadCount > 0 && (
                   <span
@@ -152,7 +155,7 @@ export function NotificationsView({
                       borderRadius: "12px",
                     }}
                   >
-                    {unreadCount} mới
+                    {t("newCount", { count: unreadCount })}
                   </span>
                 )}
               </div>
@@ -170,19 +173,19 @@ export function NotificationsView({
                     textDecoration: "underline",
                   }}
                 >
-                  Đọc tất cả
+                  {t("markAllRead")}
                 </button>
               )}
             </div>
-            <p className="page-hero__lede">Coach messages, milestones, and plan updates.</p>
+            <p className="page-hero__lede">{t("lede")}</p>
           </header>
 
           {notifications.length === 0 ? (
             <div className="py-8">
               <EmptyState
                 icon={Bell}
-                title="No notifications yet"
-                description="You will see coach messages, personal records, and plan updates here."
+                title={t("emptyTitle")}
+                description={t("emptyDescription")}
               />
             </div>
           ) : (

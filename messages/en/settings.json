@@ -85,5 +85,85 @@
   "logout": {
     "idle": "LOG OUT",
     "pending": "Logging out..."
+  },
+  "editIdentity": {
+    "title": "Name & Avatar",
+    "closeModal": "Close modal",
+    "changeAvatar": "Change avatar photo",
+    "uploadNew": "Upload new photo",
+    "choosePhoto": "Choose Photo",
+    "reset": "Reset",
+    "fileHint": "JPEG, PNG, or WebP up to 5 MB",
+    "displayName": "Display Name",
+    "displayNamePlaceholder": "Enter your display name"
+  },
+  "changePassword": {
+    "title": "Change Password",
+    "closeModal": "Close modal",
+    "currentPassword": "Current Password",
+    "currentPlaceholder": "Enter current password",
+    "newPassword": "New Password",
+    "newPlaceholder": "At least 8 characters",
+    "confirmPassword": "Confirm New Password",
+    "confirmPlaceholder": "Re-enter new password"
+  },
+  "injuryFields": {
+    "painfulArea": "Painful area *",
+    "specificMuscle": "Specific muscle (optional)",
+    "notSure": "Not sure",
+    "side": "Side",
+    "severity": "Severity"
+  },
+  "detailsModal": {
+    "closeModal": "Close modal",
+    "bodyMetrics": {
+      "title": "Body Metrics",
+      "subtitle": "Update your physical status and target goals",
+      "currentWeight": "Current Weight (kg)",
+      "targetWeight": "Target Weight (kg)",
+      "height": "Height (cm)",
+      "bodyFat": "Body Fat (%)",
+      "targetBodyFat": "Target Body Fat (%)",
+      "bmi": "Calculated Body Mass Index (BMI)"
+    },
+    "goals": {
+      "title": "Training Goals",
+      "subtitle": "Customize your focus, target muscles & experience level",
+      "experienceLevel": "Experience Level",
+      "primaryGoals": "Primary Goals (Select at least 1)",
+      "preferredMuscles": "Preferred Muscle Groups (Optional)"
+    },
+    "equipment": {
+      "title": "Available Equipment",
+      "subtitle": "Select what gear you have access to for workouts"
+    },
+    "personalInfo": {
+      "title": "Personal Info",
+      "subtitle": "Manage profile details & coach preferences",
+      "dateOfBirth": "Date of Birth",
+      "gender": "Gender",
+      "workoutSchedule": "Preferred Workout Schedule",
+      "coachStyle": "AI Coach Style"
+    },
+    "injury": {
+      "title": "Injury Management",
+      "subtitle": "Track pain areas so AI Coach protects you",
+      "reportButton": "+ Report Injury",
+      "reportNew": "Report New Injury",
+      "notes": "Notes",
+      "notesPlaceholder": "e.g. Pain during overhead press...",
+      "allClear": "All clear! No active injuries reported.",
+      "markRecovered": "Mark as Recovered",
+      "confirmReport": "Confirm Injury Report & Recalibrate",
+      "confirmRecovery": "Confirm Recovery Mode"
+    },
+    "feedback": {
+      "title": "Send Feedback",
+      "subtitle": "Help the FITAI team improve your experience",
+      "thankYou": "Thank You!",
+      "submitted": "Your feedback has been submitted to the team.",
+      "placeholder": "Share your thoughts, suggestions, or issues...",
+      "submit": "Submit Feedback"
+    }
   }
 }

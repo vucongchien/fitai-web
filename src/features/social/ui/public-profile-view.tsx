@@ -3,6 +3,7 @@
 import { Bell, MoreHorizontal, Settings, TrendingUp } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { ProfileGamificationOverviewVM } from "@/features/gamification/model/gamification.types";
@@ -56,6 +57,7 @@ function InstagramIcon({ size = 20, className = "" }: { size?: number; className
 type TabKey = "overview" | "threads" | "replies" | "media";
 
 export function PublicProfileView({ profile, currentUserId, gamification }: Props) {
+  const t = useTranslations("social.publicProfile");
   const { summary } = profile;
   const isOwnProfile = profile.userId === currentUserId;
   const [followerCount, setFollowerCount] = useState(summary.followerCount);
@@ -90,9 +92,9 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
     if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        toast.success("Profile link copied to clipboard");
+        toast.success(t("linkCopied"));
       } catch {
-        toast.error("Could not copy profile link");
+        toast.error(t("copyFailed"));
       }
     }
   }
@@ -129,7 +131,7 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
             {isOwnProfile ? (
               <Link
                 href="/settings"
-                aria-label="Account Settings"
+                aria-label={t("accountSettings")}
                 className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 active:scale-90 transition-all cursor-pointer"
               >
                 <Settings size={20} />
@@ -138,21 +140,21 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
               <>
                 <button
                   type="button"
-                  aria-label="Instagram profile"
+                  aria-label={t("instagramProfile")}
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <InstagramIcon size={19} />
                 </button>
                 <button
                   type="button"
-                  aria-label="Notifications"
+                  aria-label={t("notifications")}
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <Bell size={19} />
                 </button>
                 <button
                   type="button"
-                  aria-label="More options"
+                  aria-label={t("moreOptions")}
                   className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-900 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
                 >
                   <MoreHorizontal size={19} />
@@ -177,7 +179,7 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
                 type="button"
                 className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                Message
+                {t("message")}
               </button>
             </>
           ) : (
@@ -187,20 +189,20 @@ export function PublicProfileView({ profile, currentUserId, gamification }: Prop
                 className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <TrendingUp size={15} className="text-[var(--color-action)]" />
-                Progress
+                {t("progress")}
               </Link>
               <Link
                 href="/settings"
                 className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                Edit Profile
+                {t("editProfile")}
               </Link>
               <button
                 type="button"
                 onClick={handleShareProfile}
                 className="flex-1 h-9 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-sm font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-98 transition-all shadow-none cursor-pointer flex items-center justify-center"
               >
-                Share Profile
+                {t("shareProfile")}
               </button>
             </>
           )}

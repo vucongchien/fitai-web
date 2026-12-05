@@ -2,6 +2,7 @@
 
 import { Camera, Loader2, RotateCcw, User, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { imageFileProblem, uploadImage } from "@/shared/lib/upload-image";
@@ -36,6 +37,8 @@ export function EditIdentityModal({
   onClose,
   onSaved,
 }: EditIdentityModalProps) {
+  const t = useTranslations("settings.editIdentity");
+  const tCommon = useTranslations("common");
   const feedbackId = useId();
   const [nameVisited, setNameVisited] = useState(false);
   const [fullName, setFullName] = useState(initialName);
@@ -155,14 +158,14 @@ export function EditIdentityModal({
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-[var(--color-action)]" />
             <h3 id="edit-identity-title" className="text-[16px] font-bold text-neutral-900">
-              Name &amp; Avatar
+              {t("title")}
             </h3>
           </div>
           <button
             type="button"
             onClick={handleClose}
             disabled={isBusy}
-            aria-label="Close modal"
+            aria-label={t("closeModal")}
             className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer disabled:opacity-50"
           >
             <X className="h-4 w-4" />
@@ -179,7 +182,7 @@ export function EditIdentityModal({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isBusy}
-                aria-label="Change avatar photo"
+                aria-label={t("changeAvatar")}
                 className="group relative flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-neutral-200 bg-neutral-100 transition-colors hover:border-[var(--color-action)] cursor-pointer disabled:opacity-60"
               >
                 {displayAvatarUrl ? (
@@ -202,7 +205,7 @@ export function EditIdentityModal({
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={isBusy}
-                aria-label="Upload new photo"
+                aria-label={t("uploadNew")}
                 className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[var(--color-action)] text-white shadow-xs hover:bg-[var(--color-action-hover)] cursor-pointer disabled:opacity-60"
               >
                 <Camera className="h-3.5 w-3.5" />
@@ -216,7 +219,7 @@ export function EditIdentityModal({
                 disabled={isBusy}
                 className="text-[13px] font-semibold text-[var(--color-action)] hover:text-[var(--color-action-hover)] cursor-pointer disabled:opacity-50"
               >
-                Choose Photo
+                {t("choosePhoto")}
               </button>
               {pendingFile && (
                 <button
@@ -226,11 +229,11 @@ export function EditIdentityModal({
                   className="inline-flex items-center gap-1 text-[13px] font-medium text-neutral-500 hover:text-neutral-700 cursor-pointer disabled:opacity-50"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
-                  Reset
+                  {t("reset")}
                 </button>
               )}
             </div>
-            <p className="text-[12px] text-neutral-400">JPEG, PNG, or WebP up to 5 MB</p>
+            <p className="text-[12px] text-neutral-400">{t("fileHint")}</p>
 
             <input
               ref={fileInputRef}
@@ -249,7 +252,7 @@ export function EditIdentityModal({
               htmlFor="identity-full-name"
               className="block text-[13px] font-semibold text-neutral-700"
             >
-              Display Name
+              {t("displayName")}
             </label>
             <input
               id="identity-full-name"
@@ -260,7 +263,7 @@ export function EditIdentityModal({
               onChange={(e) => setFullName(e.target.value)}
               disabled={isBusy}
               maxLength={100}
-              placeholder="Enter your display name"
+              placeholder={t("displayNamePlaceholder")}
               className="w-full rounded-xl border border-neutral-200 bg-neutral-50/50 px-3 py-2.5 text-[14px] text-neutral-900 outline-none focus:border-[var(--color-action)] focus:bg-white disabled:opacity-60"
             />
           </div>
@@ -272,7 +275,7 @@ export function EditIdentityModal({
               disabled={isBusy}
               className="h-10 rounded-xl border border-neutral-200 px-4 text-[13px] font-semibold text-neutral-600 hover:bg-neutral-50 cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
             <button
               type="submit"

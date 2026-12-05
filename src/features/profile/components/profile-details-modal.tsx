@@ -10,6 +10,7 @@ import {
   User,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import React, { useState } from "react";
 
 import type { PreferredWorkoutTimesMap } from "@/features/onboarding/domain/workout-times-normalizer";
@@ -72,6 +73,7 @@ export function ProfileDetailsModal({
   profile,
   onSaveProfile,
 }: ProfileDetailsModalProps) {
+  const t = useTranslations("settings.detailsModal");
   if (!activeModal) {
     return null;
   }
@@ -87,7 +89,7 @@ export function ProfileDetailsModal({
           type="button"
           onClick={onClose}
           className="absolute top-4 right-4 rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors z-10 cursor-pointer"
-          aria-label="Close modal"
+          aria-label={t("closeModal")}
         >
           <X className="h-4 w-4" />
         </button>
@@ -128,6 +130,7 @@ function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
+  const tCommon = useTranslations("common");
   return (
     <div className="fixed inset-0 z-60 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
       <div className="bg-[var(--color-surface)] rounded-[var(--radius-card)] p-6 max-w-md w-full shadow-2xl space-y-4 border border-[var(--color-border)]">
@@ -138,7 +141,7 @@ function ConfirmDialog({
             onClick={onCancel}
             className="px-4 py-2 text-xs font-semibold rounded-[var(--radius-input)] border border-[var(--color-border)] text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] hover:text-[var(--color-text)] transition-colors cursor-pointer"
           >
-            Cancel
+            {tCommon("cancel")}
           </button>
           <button
             onClick={onConfirm}
@@ -208,6 +211,7 @@ function BodyMetricsForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("settings.detailsModal");
   const [data, setData] = useState({
     currentWeightKg: profile.highlights.currentWeightKg || "",
     targetWeightKg: profile.highlights.targetWeightKg || "",
@@ -261,9 +265,9 @@ function BodyMetricsForm({
           <Scale className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">Body Metrics</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Update your physical status and target goals
+            {t("bodyMetrics.subtitle")}
           </p>
         </div>
       </div>
@@ -271,7 +275,7 @@ function BodyMetricsForm({
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Current Weight (kg)
+            {t("bodyMetrics.currentWeight")}
           </label>
           <input
             type="number"
@@ -284,7 +288,7 @@ function BodyMetricsForm({
         </div>
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Target Weight (kg)
+            {t("bodyMetrics.targetWeight")}
           </label>
           <input
             type="number"
@@ -297,7 +301,7 @@ function BodyMetricsForm({
         </div>
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Height (cm)
+            {t("bodyMetrics.height")}
           </label>
           <input
             type="number"
@@ -309,7 +313,7 @@ function BodyMetricsForm({
         </div>
         <div className="space-y-1">
           <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Body Fat (%)
+            {t("bodyMetrics.bodyFat")}
           </label>
           <input
             type="number"
@@ -322,7 +326,7 @@ function BodyMetricsForm({
         </div>
         <div className="space-y-1 sm:col-span-2">
           <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Target Body Fat (%)
+            {t("bodyMetrics.targetBodyFat")}
           </label>
           <input
             type="number"
@@ -338,7 +342,7 @@ function BodyMetricsForm({
       {bmi && (
         <div className="p-3.5 rounded-[var(--radius-input)] mb-6 bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_20%,transparent)] flex items-center justify-between">
           <span className="text-xs text-[var(--color-text-muted)]">
-            Calculated Body Mass Index (BMI)
+            {t("bodyMetrics.bmi")}
           </span>
           <span className="text-sm font-bold font-data text-[var(--color-action)]">
             {bmi.bmi}{" "}
@@ -377,6 +381,7 @@ function GoalsForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("settings.detailsModal");
   const [experience, setExperience] = useState(profile.user.experienceLevel || "");
   const [goals, setGoals] = useState<string[]>(profile.healthMetrics.goals || ["Build Muscle"]);
   const [muscles, setMuscles] = useState<MuscleGroup[]>(
@@ -435,10 +440,10 @@ function GoalsForm({
         </div>
         <div>
           <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
-            Training Goals
+            {t("goals.title")}
           </h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Customize your focus, target muscles & experience level
+            {t("goals.subtitle")}
           </p>
         </div>
       </div>
@@ -447,7 +452,7 @@ function GoalsForm({
         {/* Experience Level */}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-2.5">
-            Experience Level
+            {t("goals.experienceLevel")}
           </label>
           <div className="grid grid-cols-3 gap-2">
             {["Beginner", "Intermediate", "Advanced"].map((level) => {
@@ -474,7 +479,7 @@ function GoalsForm({
         {/* Primary Goals */}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-2.5">
-            Primary Goals (Select at least 1)
+            {t("goals.primaryGoals")}
           </label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             {catalogGoals.map((item) => (
@@ -492,7 +497,7 @@ function GoalsForm({
         {/* Preferred Muscle Groups from DB Catalog */}
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-2.5">
-            Preferred Muscle Groups (Optional)
+            {t("goals.preferredMuscles")}
           </label>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {MUSCLE_GROUP_OPTIONS.map((mg) => {
@@ -546,6 +551,7 @@ function EquipmentForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("settings.detailsModal");
   const [equipment, setEquipment] = useState<Equipment[]>(profile.settings.availableEquipment);
   const [showConfirm, setShowConfirm] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -584,10 +590,10 @@ function EquipmentForm({
         </div>
         <div>
           <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
-            Available Equipment
+            {t("goals.title")}
           </h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Select what gear you have access to for workouts
+            {t("goals.subtitle")}
           </p>
         </div>
       </div>
@@ -631,6 +637,7 @@ function PersonalInfoForm({
   onSave: (updated: Partial<ProfileViewModel>) => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("settings.detailsModal");
   const [dob, setDob] = useState(profile.user.dateOfBirth || "1998-05-15");
   const [gender, setGender] = useState(profile.user.gender || "Female");
   const [times, setTimes] = useState<PreferredWorkoutTimesMap | string[]>(
@@ -662,9 +669,9 @@ function PersonalInfoForm({
           <User className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">Personal Info</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Manage profile details & coach preferences
+            {t("bodyMetrics.subtitle")}
           </p>
         </div>
       </div>
@@ -673,7 +680,7 @@ function PersonalInfoForm({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label className="text-xs font-semibold text-[var(--color-text-muted)]">
-              Date of Birth
+              {t("personalInfo.dateOfBirth")}
             </label>
             <input
               type="date"
@@ -682,9 +689,9 @@ function PersonalInfoForm({
               className="w-full h-11 px-3.5 text-sm rounded-[var(--radius-input)] border border-[var(--color-border)] outline-none focus:border-[var(--color-action)] bg-[var(--color-surface)] text-[var(--color-text)] font-body"
             />
           </div>
-          {/* Gender: Male, Female, Other */}
+          {/* {t("personalInfo.gender")}: Male, Female, Other */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-[var(--color-text-muted)]">Gender</label>
+            <label className="text-xs font-semibold text-[var(--color-text-muted)]">{t("personalInfo.gender")}</label>
             <div className="grid grid-cols-3 gap-2">
               {["Male", "Female", "Other"].map((g) => {
                 const isSelected = gender === g;
@@ -710,7 +717,7 @@ function PersonalInfoForm({
 
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-2.5">
-            Preferred Workout Schedule
+            {t("personalInfo.workoutSchedule")}
           </label>
           <WorkoutSchedulePicker
             value={times}
@@ -722,7 +729,7 @@ function PersonalInfoForm({
 
         <div>
           <label className="block text-xs font-semibold text-[var(--color-text-muted)] mb-2.5">
-            AI Coach Style
+            {t("personalInfo.coachStyle")}
           </label>
           <div className="grid grid-cols-3 gap-2.5">
             {[
@@ -760,6 +767,8 @@ function InjuryHistoryForm({
   profile: ProfileViewModel;
   onSave: (updated: Partial<ProfileViewModel>) => void;
 }) {
+  const t = useTranslations("settings.detailsModal");
+  const tCommon = useTranslations("common");
   const [injuries, setInjuries] = useState<InjuryItem[]>(profile.injuries || []);
   const [showReport, setShowReport] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -839,10 +848,10 @@ function InjuryHistoryForm({
           </div>
           <div>
             <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
-              Injury Management
+              {t("injury.title")}
             </h2>
             <p className="text-xs text-[var(--color-text-muted)]">
-              Track pain areas so AI Coach protects you
+              {t("injury.subtitle")}
             </p>
           </div>
         </div>
@@ -851,22 +860,22 @@ function InjuryHistoryForm({
             onClick={() => setShowReport(true)}
             className="text-xs font-bold px-3.5 py-2 rounded-[var(--radius-input)] bg-[var(--color-danger-soft)] text-[var(--color-danger)] hover:bg-[color-mix(in_srgb,var(--color-danger)_20%,transparent)] transition-colors cursor-pointer shrink-0"
           >
-            + Report Injury
+            {t("injury.reportButton")}
           </button>
         )}
       </div>
 
       {showReport && (
         <div className="p-4 rounded-[var(--radius-card)] mb-6 border border-[var(--color-border)] bg-[var(--color-surface-subtle)] space-y-4">
-          <h3 className="text-xs font-bold text-[var(--color-text)]">Report New Injury</h3>
+          <h3 className="text-xs font-bold text-[var(--color-text)]">{t("injury.reportNew")}</h3>
           <div className="space-y-3">
             <InjuryFields value={newInjury} onChange={setNewInjury} />
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--color-text-muted)]">Notes</label>
+              <label className="text-xs font-medium text-[var(--color-text-muted)]">{t("injury.notes")}</label>
               <input
                 value={newInjury.notes}
                 onChange={(e) => setNewInjury({ ...newInjury, notes: e.target.value })}
-                placeholder="e.g. Pain during overhead press..."
+                placeholder={t("injury.notesPlaceholder")}
                 className="w-full h-11 px-3.5 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] font-body outline-none focus:border-[var(--color-action)]"
               />
             </div>
@@ -875,7 +884,7 @@ function InjuryHistoryForm({
                 onClick={() => setShowReport(false)}
                 className="px-3.5 py-1.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-subtle)] rounded-[var(--radius-input)] cursor-pointer"
               >
-                Cancel
+                {tCommon("cancel")}
               </button>
               <button
                 type="button"
@@ -900,7 +909,7 @@ function InjuryHistoryForm({
           <div className="flex items-center gap-3 p-4 rounded-[var(--radius-card)] bg-[var(--color-recovery-soft)] border border-[color-mix(in_srgb,var(--color-recovery-strong)_20%,transparent)]">
             <Shield className="h-5 w-5 text-[var(--color-recovery-strong)] shrink-0" />
             <span className="text-xs font-medium text-[var(--color-recovery-strong)]">
-              All clear! No active injuries reported.
+              {t("injury.allClear")}
             </span>
           </div>
         ) : (
@@ -954,7 +963,7 @@ function InjuryHistoryForm({
                   onClick={() => setConfirmRecoverId(injury.id)}
                   className="px-3.5 py-2 text-xs font-semibold rounded-[var(--radius-input)] bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-recovery-strong)] hover:bg-[var(--color-recovery-soft)] transition-colors shrink-0 cursor-pointer"
                 >
-                  Mark as Recovered
+                  {t("injury.markRecovered")}
                 </button>
               )}
             </div>
@@ -964,7 +973,7 @@ function InjuryHistoryForm({
 
       {showConfirmReport && (
         <ConfirmDialog
-          title="Confirm Injury Report & Recalibrate"
+          title={t("injury.confirmReport")}
           message={`Reporting an active injury on your ${newInjuryLabel} will instruct AI Coach to immediately adjust and remove affected muscle exercises from your upcoming schedule. Past workouts stay untouched.`}
           confirmText="Confirm & Recalibrate"
           onConfirm={handleSubmitInjury}
@@ -974,7 +983,7 @@ function InjuryHistoryForm({
 
       {confirmRecoverId && (
         <ConfirmDialog
-          title="Confirm Recovery Mode"
+          title={t("injury.confirmRecovery")}
           message="Marking as recovered will activate a 3-session protection period. AI Coach will cap load to 50% of your PR for this muscle area."
           confirmText="Confirm Recovery"
           onConfirm={handleRecover}
@@ -986,6 +995,7 @@ function InjuryHistoryForm({
 }
 
 function FeedbackForm({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("settings.detailsModal");
   const [feedback, setFeedback] = useState("");
   const [sent, setSent] = useState(false);
 
@@ -1006,9 +1016,9 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
           <HelpCircle className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">Send Feedback</h2>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Help the FITAI team improve your experience
+            {t("bodyMetrics.subtitle")}
           </p>
         </div>
       </div>
@@ -1016,9 +1026,9 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
       {sent ? (
         <div className="p-8 text-center space-y-2">
           <CheckCircle2 className="h-10 w-10 text-[var(--color-recovery-strong)] mx-auto" />
-          <h3 className="text-sm font-bold text-[var(--color-text)]">Thank You!</h3>
+          <h3 className="text-sm font-bold text-[var(--color-text)]">{t("feedback.thankYou")}</h3>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Your feedback has been submitted to the team.
+            {t("feedback.submitted")}
           </p>
         </div>
       ) : (
@@ -1026,14 +1036,14 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
           <textarea
             value={feedback}
             onChange={(e) => setFeedback(e.target.value)}
-            placeholder="Share your thoughts, suggestions, or issues..."
+            placeholder={t("feedback.placeholder")}
             className="w-full p-3.5 border border-[var(--color-border)] rounded-[var(--radius-input)] min-h-[120px] outline-none text-xs focus:border-[var(--color-action)] font-body bg-[var(--color-surface)] text-[var(--color-text)]"
           />
           <button
             onClick={handleSubmit}
             className="w-full h-12 rounded-[var(--radius-input)] bg-[var(--color-action)] hover:bg-[var(--color-action-strong)] text-[var(--color-action-contrast)] font-bold text-sm transition-colors cursor-pointer"
           >
-            Submit Feedback
+            {t("feedback.submit")}
           </button>
         </div>
       )}

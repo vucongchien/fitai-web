@@ -2,7 +2,7 @@
 // clock in it, so the profile stores it and the backend schedules and reminds in it.
 export function browserTimeZone(): string {
   try {
-    return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    return Intl["DateTimeFormat"]().resolvedOptions().timeZone ?? "";
   } catch {
     return "";
   }

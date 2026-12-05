@@ -142,5 +142,17 @@
     "loadMoreError": "Unable to load more notifications. Please try again.",
     "loading": "Loading...",
     "loadMore": "Load more notifications"
+  },
+  "publicProfile": {
+    "linkCopied": "Profile link copied to clipboard",
+    "copyFailed": "Could not copy profile link",
+    "accountSettings": "Account Settings",
+    "instagramProfile": "Instagram profile",
+    "notifications": "Notifications",
+    "moreOptions": "More options",
+    "message": "Message",
+    "progress": "Progress",
+    "editProfile": "Edit Profile",
+    "shareProfile": "Share Profile"
   }
 }
