@@ -101,7 +101,7 @@ describe("admin overview usage", () => {
     ]);
   });
 
-  it("fills the chart with known Coaching features when fewer than three had calls", () => {
+  it("keeps a real zero count without padding the chart with features that had no calls", () => {
     const rows = [
       create(CoachingModelUsageRowSchema, {
         day: "2026-12-05",
@@ -114,8 +114,6 @@ describe("admin overview usage", () => {
 
     expect(got.features.map(({ feature, tokens }) => ({ feature, tokens }))).toStrictEqual([
       { feature: "ADAPTIVE_CYCLE", tokens: 0n },
-      { feature: "INITIATE_4_WEEK", tokens: 0n },
-      { feature: "SUGGEST_AD_HOC_SESSION", tokens: 0n },
     ]);
   });
 });

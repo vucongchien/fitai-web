@@ -79,19 +79,21 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 - `tests/unit/admin-gamification-service.test.ts` và `tests/component/admin-user-wallet.test.tsx` phân biệt lỗi RPC với số dư 0 và sổ cái rỗng, kiểm tra thử lại từng khối và số dư cũ khi làm mới bị lỗi.
 - Trên staging, thử cả hai RPC với phiên admin và một tài khoản thường. Xác nhận admin đọc đúng tài khoản đích và tài khoản thường nhận từ chối từ Gateway/Core.
 
-## 5. AI & Token của Coaching
+## 5. AI & Token của Coaching và Dinh dưỡng
 
-- [ ] Mở `/admin/ai-usage` với tài khoản Admin. Chuyển giữa 7 và 30 ngày, lọc theo model và tính năng rồi đối chiếu tổng lượt gọi và token với các dòng đang hiển thị.
+- [ ] Mở `/admin/ai-usage` với tài khoản Admin. Chọn Coaching hoặc Dinh dưỡng, chuyển giữa 7 và 30 ngày, lọc theo model và tính năng rồi đối chiếu tổng lượt gọi và token với các dòng đang hiển thị.
 - [ ] Tạo một yêu cầu Coaching trên môi trường kiểm thử. Đếm các lượt gọi model thực tế, kể cả fallback, và so token vào/ra với bảng. Ngày tính theo giờ Việt Nam.
 - [ ] Tạo một lượt không có usage từ provider. Lượt đó vẫn được đếm, phần token hiện dấu `—` khi nhóm chưa có số đo. Token 0 do provider báo vẫn hiện 0.
 - [ ] Mô phỏng RPC lỗi và thử lại. Kiểm tra kỳ rỗng, bảng trên màn nhỏ, và quyền từ chối tài khoản thường.
-- Test component nằm ở `tests/component/admin-coaching-model-usage.test.tsx`.
+- [ ] Mở `/admin/ai-usage?module=nutrition` và xác nhận Dinh dưỡng được chọn. Mô phỏng RPC Nutrition lỗi, thử lại và kiểm tra số liệu Coaching vẫn tải độc lập.
+- Test component nằm ở `tests/component/admin-model-usage.test.tsx`.
 
 ## 6. Tổng quan Admin
 
 - [ ] Mở trực tiếp `/admin` và xem tổng người dùng, tài khoản bị khóa, tổng token và lượt gọi Coaching 7 ngày.
-- [ ] So ba đường tính năng và đường **Tổng token** với các dòng cùng kỳ trong **AI & Token**. Đường tổng tính cả các tính năng ngoài ba đường đang hiện. Ngày có lượt gọi nhưng thiếu toàn bộ số liệu token phải để khoảng trống trên đường tương ứng.
-- [ ] Bật tắt từng đường ngay trên chú giải. Đường **Tổng token** và các card giữ nguyên số liệu khi ẩn một tính năng. Khi ẩn cả bốn đường, biểu đồ nhắc chọn đường.
+- [ ] So tối đa ba đường tính năng và đường **Tổng token Coaching** với các dòng cùng kỳ trong **AI & Token**. Đường tổng gồm cả tính năng ngoài biểu đồ. Chỉ hiển thị đường cho tính năng đã có lượt gọi. Ngày có lượt gọi nhưng thiếu toàn bộ số liệu token phải để khoảng trống trên đường tương ứng.
+- [ ] Đối chiếu card lượt gọi, token vào/ra và đường **Dinh dưỡng** với báo cáo Dinh dưỡng cùng kỳ. Mở card Dinh dưỡng để kiểm tra báo cáo tự chọn đúng nhóm.
+- [ ] Bật tắt từng đường ngay trên chú giải. Đường **Tổng token Coaching** và các card giữ nguyên số liệu khi ẩn một tính năng. Khi ẩn hết đường, biểu đồ nhắc chọn đường.
 - [ ] Làm lỗi một nguồn dữ liệu. Card của nguồn lỗi hiện `—`, nguồn còn lại giữ số liệu, nút **Thử lại** tải lại trang.
 - [ ] Kiểm tra điều hướng từ các card và bố cục ở độ rộng 390 px.
 - Test tổng hợp nằm ở `tests/unit/admin-overview-usage.test.ts`. Test bật tắt đường nằm ở `tests/component/admin-overview-usage-chart.test.tsx`. Test lấy số tài khoản nằm ở `tests/unit/admin-user-service.test.ts`.

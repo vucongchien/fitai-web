@@ -1,9 +1,22 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { CoachingModelUsageView } from "@/features/admin/ui/coaching-model-usage-view";
+import { ModelUsageView } from "@/features/admin/ui/model-usage-view";
 
 export const metadata: Metadata = { title: "AI & Token" };
 
-export default function AdminAIUsagePage() {
-  return <CoachingModelUsageView />;
+type UsagePageProps = { searchParams: Promise<{ module?: string | string[] }> };
+
+export default function AdminAIUsagePage({ searchParams }: UsagePageProps) {
+  return (
+    <Suspense fallback={<p role="status">Đang tải trang AI &amp; Token…</p>}>
+      <UsageContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function UsageContent({ searchParams }: UsagePageProps) {
+  const { module } = await searchParams;
+  const initialModule = module === "nutrition" ? "nutrition" : "coaching";
+  return <ModelUsageView key={initialModule} initialModule={initialModule} />;
 }
