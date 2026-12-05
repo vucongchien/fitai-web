@@ -84,6 +84,20 @@ afterEach(() => {
 });
 
 describe("useLiveSession set clock", () => {
+  it("does not count time spent reviewing and resumes from the paused hold", () => {
+    const { result } = renderHook(() => useLiveSession(makePlan(makeExercise())));
+    act(() => result.current.actions.startSet(30));
+    act(() => vi.advanceTimersByTime(4_000));
+    act(() => result.current.actions.pauseSet());
+    act(() => vi.advanceTimersByTime(35_000));
+
+    expect(result.current.setLeft).toBe(26);
+    expect(result.current.setPaused).toBe(true);
+    act(() => result.current.actions.resumeSet());
+    act(() => vi.advanceTimersByTime(2_000));
+    expect(result.current.setLeft).toBe(24);
+  });
+
   it("extends a timed hold and grows the ring's denominator together", () => {
     const exercise = makeExercise({ durationSeconds: 30 });
     const { result } = renderHook(() => useLiveSession(makePlan(exercise)));

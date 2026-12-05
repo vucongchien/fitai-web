@@ -1,0 +1,263 @@
+.dialog {
+  width: min(calc(100% - 1.5rem), 29rem);
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--color-action-soft);
+  border-radius: var(--radius-hero);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: 0 1.25rem 3.5rem color-mix(in srgb, var(--color-action-ink) 28%, transparent);
+}
+
+.dialog::backdrop {
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--color-action-ink) 62%, transparent);
+}
+
+.form {
+  display: grid;
+  gap: var(--space-3);
+  padding: clamp(0.875rem, 4vw, 1.5rem);
+}
+
+.heading,
+.weight,
+.effortHeading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.heading {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+
+.heading p {
+  margin: 0 0 var(--space-1);
+  color: var(--color-action-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.heading h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.5vw, 1.625rem);
+  font-weight: 680;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.quantity,
+.weight,
+.effort {
+  --panel-tint: var(--color-action-soft);
+  --control-ink: var(--color-action-ink);
+  --control-accent: var(--color-action);
+  --control-border: color-mix(in srgb, var(--color-action) 37%, var(--color-surface));
+
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--panel-tint);
+  border-radius: var(--radius-surface);
+  background: color-mix(in srgb, var(--panel-tint) 66%, var(--color-surface));
+  color: var(--control-ink);
+}
+
+.quantity[data-timed] {
+  --panel-tint: var(--color-recovery-soft);
+  --control-ink: var(--color-recovery-ink);
+  --control-accent: var(--color-recovery-strong);
+  --control-border: color-mix(in srgb, var(--color-recovery-strong) 45%, var(--color-surface));
+}
+
+.fieldLabel,
+.aiCount {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.fieldLabel,
+.weight label,
+.effortHeading label {
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.fieldLabel svg,
+.aiCount svg {
+  flex: none;
+  color: var(--control-accent);
+}
+
+.aiCount {
+  margin: var(--space-1) 0 0;
+  font-size: 0.75rem;
+}
+
+.stepper,
+.shortcuts {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.quantity .stepper,
+.quantity .shortcuts {
+  margin-top: var(--space-3);
+}
+
+.dialog button:is(.dismiss, .stepper button, .shortcuts button),
+.stepper input {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--control-border, var(--color-action-soft));
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--control-ink, var(--color-action-ink));
+}
+
+.dialog button:is(.dismiss, .stepper button, .shortcuts button) {
+  cursor: pointer;
+}
+
+.dismiss,
+.stepper button {
+  width: 2.75rem;
+  flex: none;
+}
+
+.stepper input {
+  width: min(28vw, 6rem);
+  appearance: textfield;
+  border-color: var(--control-accent);
+  font: 700 1.25rem var(--font-data);
+  text-align: center;
+}
+
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button {
+  appearance: none;
+}
+
+.weight .stepper input {
+  width: 3.5rem;
+  font-size: 1rem;
+}
+
+.shortcuts button {
+  min-width: 2.75rem;
+  padding-inline: var(--space-2);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.dialog button:is(.dismiss, .stepper button, .shortcuts button):hover {
+  border-color: var(--control-accent, var(--color-action));
+  background: var(--panel-tint, var(--color-action-soft));
+}
+
+.dialog .shortcuts button[aria-pressed="true"],
+.dialog .shortcuts button[aria-pressed="true"]:hover {
+  border-color: var(--color-action-strong);
+  background: var(--color-action-strong);
+  color: var(--color-action-contrast);
+}
+
+.effortHeading output {
+  color: var(--color-action-strong);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.effort .shortcuts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.effort button {
+  min-width: 0;
+  padding-inline: var(--space-1);
+}
+
+.effort small {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.range {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 2rem;
+  margin: var(--space-1) 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: 0.375rem;
+  border-radius: var(--radius-round);
+  background: linear-gradient(
+    to right,
+    var(--color-action) var(--fill),
+    var(--color-action-soft) var(--fill)
+  );
+}
+
+.range::-webkit-slider-thumb {
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.3125rem;
+  appearance: none;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+  box-shadow: 0 0 0 1px var(--color-action);
+}
+
+.range::-moz-range-track {
+  height: 0.375rem;
+  border-radius: var(--radius-round);
+  background: var(--color-action-soft);
+}
+
+.range::-moz-range-progress {
+  height: 0.375rem;
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+}
+
+.range::-moz-range-thumb {
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid var(--color-surface);
+  border-radius: var(--radius-round);
+  background: var(--color-action);
+  box-shadow: 0 0 0 1px var(--color-action);
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.dialog .actions .retry {
+  border-color: color-mix(in srgb, var(--color-action) 46%, var(--color-surface));
+  color: var(--color-action-ink);
+}
+
+.dialog .actions .retry:hover {
+  background: var(--color-action-soft);
+}

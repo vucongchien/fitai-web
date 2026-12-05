@@ -33,16 +33,6 @@ import type {
 import { elapsedSeconds, secondsLeft, useTicker } from "@/features/workout/model/use-session-timer";
 import { logWorkoutSet } from "@/features/workout/server/workout-actions";
 
-/**
- * The live session state machine.
- *
- *   phase-intro → ready → working → reviewing → (resting) → ready → … → complete
- *
- * `phase-intro` is what makes ux-flow-spec §5.1 real: warm-up, main work and
- * cooldown are three separate blocks in one linear flow, each skippable.
- * `reviewing` is the confirmation step §5.3 asks for — a set is never saved
- * without the user's say-so, camera branch included.
- */
 export type LiveStatus = "phase-intro" | "ready" | "working" | "reviewing" | "resting" | "complete";
 
 /** Auto-filled numbers handed to the review sheet. */
@@ -62,6 +52,7 @@ interface State {
   stepIndex: number;
   startedAt: number;
   setEndsAt: number | null;
+  setPausedAt: number | null;
   /** Full length of the set currently running, so the ring has a denominator. */
   setTotalSec: number;
   restEndsAt: number | null;
@@ -81,6 +72,8 @@ type Action =
   | { type: "skip-exercise" }
   | { type: "start-set"; durationSeconds: number }
   | { type: "add-set-time"; seconds: number }
+  | { type: "pause-set"; now: number }
+  | { type: "resume-set"; now: number }
   | { type: "finish-set"; review: SetReview }
   | { type: "cancel-review" }
   | { type: "save-set"; set: SetLogDraft; restSeconds: number }
@@ -102,6 +95,7 @@ function arriveAt(state: State, timeline: SessionStep[], index: number): State {
       stepIndex: index,
       restEndsAt: null,
       setEndsAt: null,
+      setPausedAt: null,
       review: null,
     };
   }
@@ -111,6 +105,7 @@ function arriveAt(state: State, timeline: SessionStep[], index: number): State {
     stepIndex: index,
     restEndsAt: null,
     setEndsAt: null,
+    setPausedAt: null,
     review: null,
   };
 }
@@ -160,12 +155,34 @@ function reducer(state: State, action: Action, context: Context): State {
         ...state,
         status: "working",
         setEndsAt: action.durationSeconds > 0 ? Date.now() + action.durationSeconds * 1000 : null,
+        setPausedAt: null,
         setTotalSec: action.durationSeconds,
       };
     }
 
+    case "pause-set": {
+      if (state.status !== "working" || state.setPausedAt !== null) return state;
+      return { ...state, setPausedAt: action.now };
+    }
+
+    case "resume-set": {
+      if (state.setPausedAt === null) return state;
+      const pausedMs = action.now - state.setPausedAt;
+      return {
+        ...state,
+        setPausedAt: null,
+        setEndsAt: state.setEndsAt === null ? null : state.setEndsAt + pausedMs,
+      };
+    }
+
     case "finish-set": {
-      return { ...state, status: "reviewing", setEndsAt: null, review: action.review };
+      return {
+        ...state,
+        status: "reviewing",
+        setEndsAt: null,
+        setPausedAt: null,
+        review: action.review,
+      };
     }
 
     case "cancel-review": {
@@ -175,7 +192,7 @@ function reducer(state: State, action: Action, context: Context): State {
     case "save-set": {
       const loggedSets = [...state.loggedSets, action.set];
       const nextIndex = state.stepIndex + 1;
-      const withSet = { ...state, loggedSets, review: null };
+      const withSet = { ...state, loggedSets, review: null, setPausedAt: null };
       if (nextIndex < timeline.length && action.restSeconds > 0) {
         return {
           ...withSet,
@@ -203,7 +220,7 @@ function reducer(state: State, action: Action, context: Context): State {
 
     case "add-set-time": {
       // Only meaningful for a timed hold; a rep-based set has no clock to extend.
-      if (state.setEndsAt === null) {
+      if (state.setEndsAt === null || state.setPausedAt !== null) {
         return state;
       }
       return {
@@ -226,7 +243,7 @@ function reducer(state: State, action: Action, context: Context): State {
     }
 
     case "complete": {
-      return { ...state, status: "complete", restEndsAt: null, setEndsAt: null };
+      return { ...state, status: "complete", restEndsAt: null, setEndsAt: null, setPausedAt: null };
     }
 
     default: {
@@ -275,6 +292,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
           ...draft,
           status: "ready",
           setEndsAt: null,
+          setPausedAt: null,
           setTotalSec: 0,
           restEndsAt: null,
           restTotalSec: 0,
@@ -286,6 +304,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
         stepIndex: 0,
         startedAt: Date.now(),
         setEndsAt: null,
+        setPausedAt: null,
         setTotalSec: 0,
         restEndsAt: null,
         restTotalSec: 0,
@@ -328,7 +347,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
     state.status === "working" || state.status === "resting" || state.status === "ready";
   const now = useTicker(needsTick || state.status === "reviewing");
   const restLeft = secondsLeft(state.restEndsAt, now);
-  const setLeft = secondsLeft(state.setEndsAt, now);
+  const setLeft = secondsLeft(state.setEndsAt, state.setPausedAt ?? now);
   const elapsedSec = elapsedSeconds(state.startedAt, now);
   const elapsedMin = Math.floor(elapsedSec / 60);
   const duration: DurationState = durationState(elapsedMin);
@@ -339,9 +358,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
     dispatch({ type: "end-rest" });
   }
 
-  // --- offline queue ------------------------------------------------------
-  // Sets are always kept locally first; the network is a best effort. This is
-  // Why logging is never blocked while offline.
+  // Persist sets locally before attempting to sync.
   const syncing = useRef(false);
   const pending = useMemo(() => state.loggedSets.filter((set) => !set.synced), [state.loggedSets]);
 
@@ -400,6 +417,8 @@ export function useLiveSession(plan: LiveSessionPlan) {
     [],
   );
   const cancelReview = useCallback(() => dispatch({ type: "cancel-review" }), []);
+  const pauseSet = useCallback(() => dispatch({ type: "pause-set", now: Date.now() }), []);
+  const resumeSet = useCallback(() => dispatch({ type: "resume-set", now: Date.now() }), []);
   const endRest = useCallback(() => dispatch({ type: "end-rest" }), []);
   const addRest = useCallback((seconds: number) => dispatch({ type: "add-rest", seconds }), []);
   const addSetTime = useCallback(
@@ -439,6 +458,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
     restLeft,
     restTotal: state.restTotalSec,
     setLeft,
+    setPaused: state.setPausedAt !== null,
     setTotal: state.setTotalSec,
     elapsedSec,
     elapsedMin,
@@ -451,6 +471,8 @@ export function useLiveSession(plan: LiveSessionPlan) {
       startSet,
       finishSet,
       cancelReview,
+      pauseSet,
+      resumeSet,
       saveSet,
       markSetSynced,
       endRest,

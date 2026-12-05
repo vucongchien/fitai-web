@@ -10,7 +10,6 @@ import {
   WORKOUT_PRESETS,
   type WorkoutPreset,
 } from "@/features/workout/ui/ai-generator/ai-generator-presets";
-import { AiPlanTrace } from "@/features/workout/ui/ai-generator/ai-plan-trace";
 import {
   AiResultPreview,
   type EditableAiExercise,
@@ -256,7 +255,7 @@ function AdhocAiGeneratorModalContent({
       <div
         aria-label="AI Coach Workout Generator"
         aria-modal="true"
-        className="ai-generator-modal max-w-lg! rounded-2xl!"
+        className="ai-generator-modal md:max-w-lg! md:rounded-2xl!"
         role="dialog"
       >
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2">
@@ -268,7 +267,7 @@ function AdhocAiGeneratorModalContent({
           </div>
           <button
             aria-label="Close modal"
-            className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)] cursor-pointer"
+            className="flex size-10 items-center justify-center rounded-[var(--radius-input)] border! border-[var(--color-action)]/30! bg-[var(--color-surface)] text-[var(--color-action-ink)] transition-colors hover:bg-[var(--color-action-soft)] cursor-pointer"
             onClick={onClose}
             type="button"
           >
@@ -290,42 +289,20 @@ function AdhocAiGeneratorModalContent({
           ) : (
             <div className="space-y-4">
               <div className="flex justify-end">
-                <div className="max-w-[85%] rounded-2xl bg-[var(--color-surface-subtle)] px-3.5 py-2 text-sm text-[var(--color-text)]">
+                <div className="max-w-[85%] wrap-break-word rounded-2xl bg-[var(--color-action-soft)] px-3.5 py-2 text-sm text-[var(--color-action-ink)]">
                   {lastSubmittedPrompt}
                 </div>
               </div>
 
               <div className="space-y-3">
-                <AiPlanTrace durationMinutes={lastSubmittedDuration} isLoading={isLoading} />
-
                 {isLoading && !result && (
-                  <div
-                    aria-busy="true"
-                    aria-label="Generating workout plan"
-                    className="space-y-3 rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 animate-pulse"
+                  <p
+                    role="status"
+                    className="rounded-[var(--radius-surface)] border border-[var(--color-action)]/20 bg-[var(--color-action-soft)] px-4 py-3 text-sm text-[var(--color-action-ink)]"
                   >
-                    <div className="space-y-2">
-                      <div className="h-3.5 w-2/5 rounded bg-[var(--color-surface-subtle)]" />
-                      <div className="h-3 w-full rounded bg-[var(--color-surface-subtle)]" />
-                      <div className="h-3 w-4/5 rounded bg-[var(--color-surface-subtle)]" />
-                    </div>
-                    <div className="space-y-2 pt-1">
-                      {[0, 1, 2, 3].map((row) => (
-                        <div
-                          key={row}
-                          className="flex items-center justify-between rounded-xl border border-[var(--color-border)] px-3 py-2.5"
-                        >
-                          <div className="space-y-1.5 w-3/5">
-                            <div className="h-3.5 w-3/4 rounded bg-[var(--color-surface-subtle)]" />
-                            <div className="h-2.5 w-1/2 rounded bg-[var(--color-surface-subtle)]" />
-                          </div>
-                          <div className="h-5 w-12 rounded-full bg-[var(--color-surface-subtle)]" />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                    Building your workout…
+                  </p>
                 )}
-
                 {errorMsg && (
                   <div
                     className="space-y-2 rounded-xl bg-[var(--color-danger-soft)] px-3 py-2.5 text-xs text-[var(--color-danger)]"
@@ -361,7 +338,7 @@ function AdhocAiGeneratorModalContent({
 
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
-                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-action)] px-3.5 py-1.5 text-xs! font-semibold! text-white transition-colors hover:bg-[var(--color-action-hover)] disabled:opacity-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 min-h-10 rounded-[var(--radius-input)] bg-[var(--color-action)] px-3.5 text-xs! font-semibold! text-white transition-colors hover:bg-[var(--color-action-hover)] disabled:opacity-50 cursor-pointer"
                         disabled={selectedIndices.length === 0}
                         onClick={() => handleApply("replace")}
                         type="button"
@@ -376,7 +353,7 @@ function AdhocAiGeneratorModalContent({
 
                       {currentExerciseCount > 0 && (
                         <button
-                          className="inline-flex items-center gap-1 rounded-full border! border-[var(--color-border)]! bg-[var(--color-surface)] px-3 py-1.5 text-xs! font-medium! text-[var(--color-text)] transition-colors hover:bg-[var(--color-surface-subtle)] disabled:opacity-50 cursor-pointer"
+                          className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-input)] border! border-[var(--color-action)]/40! bg-[var(--color-surface)] px-3 text-xs! font-semibold! text-[var(--color-action-ink)] transition-colors hover:bg-[var(--color-action-soft)] disabled:opacity-50 cursor-pointer"
                           disabled={selectedIndices.length === 0}
                           onClick={() => handleApply("append")}
                           type="button"

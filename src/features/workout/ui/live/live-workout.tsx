@@ -350,7 +350,10 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     guideOpen,
     loggedSets: session.loggedSets,
     onAbortSession: (...args: Parameters<typeof abortSession>) => void abortSession(...args),
-    onCloseConfirmSet: () => setConfirmSetOpen(false),
+    onCloseConfirmSet: () => {
+      session.actions.resumeSet();
+      setConfirmSetOpen(false);
+    },
     onCloseEnd: () => setEndOpen(false),
     onCloseGuide: () => setGuideOpen(false),
     onClosePain: () => setPainOpen(false),
@@ -414,6 +417,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         onBack={onBack}
         onDone={() => {
           audio.stopCues();
+          session.actions.pauseSet();
           setConfirmSetOpen(true);
         }}
         onOpenGuide={() => setGuideOpen(true)}
