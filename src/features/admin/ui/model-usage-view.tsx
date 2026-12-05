@@ -4,12 +4,17 @@ import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 
-import { fetchCoachingModelUsage } from "@/features/admin/api/coaching-model-usage";
 import {
-  coachingFeatureLabel,
-  summarizeCoachingUsage,
-} from "@/features/admin/model/coaching-usage-summary";
-import type { CoachingModelUsageRow } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+  fetchCoachingModelUsage,
+  fetchNutritionModelUsage,
+} from "@/features/admin/api/model-usage";
+import {
+  type ModelUsageRow,
+  summarizeModelUsage,
+  usageFeatureLabel,
+  type UsageModule,
+  usageModules,
+} from "@/features/admin/model/model-usage";
 import { Button } from "@/shared/ui/button";
 
 const selectClass =
@@ -22,11 +27,14 @@ function tokenLabel(tokens: bigint, callsWithUsage: bigint) {
   return callsWithUsage > 0n ? formatNumber.format(tokens) : "—";
 }
 
-export function CoachingModelUsageView() {
+export function ModelUsageView({ initialModule = "coaching" }: { initialModule?: UsageModule }) {
+  const [module, setModule] = useState<UsageModule>(initialModule);
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
-  const report = useQuery({
-    queryKey: ["admin", "coaching-model-usage", rangeDays],
-    queryFn: () => fetchCoachingModelUsage(rangeDays),
+  const moduleLabel = usageModules[module];
+  const fetchUsage = module === "nutrition" ? fetchNutritionModelUsage : fetchCoachingModelUsage;
+  const report = useQuery<readonly ModelUsageRow[]>({
+    queryKey: ["admin", "model-usage", module, rangeDays],
+    queryFn: async () => (await fetchUsage(rangeDays)).rows,
     retry: false,
     staleTime: 30_000,
   });
@@ -39,10 +47,26 @@ export function CoachingModelUsageView() {
             AI &amp; Token
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Lượt gọi model và token thực tế của Coaching theo ngày, giờ Việt Nam.
+            Lượt gọi model và token theo ngày, giờ Việt Nam.
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
+          <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            Nhóm AI
+            <select
+              className={selectClass}
+              value={module}
+              onChange={(event) =>
+                setModule(event.currentTarget.value === "nutrition" ? "nutrition" : "coaching")
+              }
+            >
+              {Object.entries(usageModules).map(([value, label]) => (
+                <option key={value} value={value}>
+                  {label}
+                </option>
+              ))}
+            </select>
+          </label>
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
             Khoảng ngày
             <select
@@ -70,7 +94,7 @@ export function CoachingModelUsageView() {
 
       {report.isPending && (
         <div role="status" className={`${panelClass} p-5 text-sm text-[var(--color-text-muted)]`}>
-          Đang tải số liệu Coaching…
+          Đang tải số liệu {moduleLabel}…
         </div>
       )}
       {report.isError && (
@@ -81,7 +105,7 @@ export function CoachingModelUsageView() {
           <p className="text-sm text-[var(--color-danger)]">
             {report.data
               ? "Không làm mới được số liệu. Đang hiển thị kết quả lần gần nhất."
-              : "Không tải được số liệu Coaching."}
+              : `Không tải được số liệu ${moduleLabel}.`}
           </p>
           <Button
             type="button"
@@ -94,18 +118,28 @@ export function CoachingModelUsageView() {
         </div>
       )}
       {report.data &&
-        (report.data.rows.length > 0 ? (
-          <UsageReport key={rangeDays} rows={report.data.rows} />
+        (report.data.length > 0 ? (
+          <UsageReport
+            key={`${module}/${rangeDays}`}
+            rows={report.data}
+            moduleLabel={moduleLabel}
+          />
         ) : (
           <p className={`${panelClass} p-5 text-sm text-[var(--color-text-muted)]`}>
-            Chưa ghi nhận lượt gọi Coaching trong kỳ này.
+            Chưa ghi nhận lượt gọi {moduleLabel} trong kỳ này.
           </p>
         ))}
     </div>
   );
 }
 
-function UsageReport({ rows }: { rows: CoachingModelUsageRow[] }) {
+function UsageReport({
+  rows,
+  moduleLabel,
+}: {
+  rows: readonly ModelUsageRow[];
+  moduleLabel: string;
+}) {
   const [model, setModel] = useState("");
   const [feature, setFeature] = useState("");
   const models = [...new Set(rows.map((row) => row.model))].toSorted();
@@ -117,13 +151,13 @@ function UsageReport({ rows }: { rows: CoachingModelUsageRow[] }) {
       (!selectedModel || row.model === selectedModel) &&
       (!selectedFeature || row.feature === selectedFeature),
   );
-  const totals = summarizeCoachingUsage(visible);
+  const totals = summarizeModelUsage(visible);
 
   return (
-    <section className={panelClass} aria-labelledby="coaching-usage-heading">
+    <section className={panelClass} aria-labelledby="model-usage-heading">
       <div className="space-y-4 p-4 md:p-5">
-        <h2 id="coaching-usage-heading" className="text-base font-semibold">
-          Mức sử dụng Coaching
+        <h2 id="model-usage-heading" className="text-base font-semibold">
+          Mức sử dụng {moduleLabel}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
@@ -149,7 +183,7 @@ function UsageReport({ rows }: { rows: CoachingModelUsageRow[] }) {
               <option value="">Tất cả tính năng</option>
               {features.map((value) => (
                 <option key={value} value={value}>
-                  {coachingFeatureLabel(value)}
+                  {usageFeatureLabel(value)}
                 </option>
               ))}
             </select>
@@ -182,12 +216,12 @@ function UsageReport({ rows }: { rows: CoachingModelUsageRow[] }) {
       {visible.length > 0 ? (
         <div
           role="region"
-          aria-labelledby="coaching-usage-caption"
+          aria-labelledby="model-usage-caption"
           tabIndex={0}
           className="overflow-x-auto border-t border-[var(--color-border)]"
         >
           <table className="w-full text-left text-sm">
-            <caption id="coaching-usage-caption" className="sr-only">
+            <caption id="model-usage-caption" className="sr-only">
               Số liệu theo ngày, model và tính năng
             </caption>
             <thead className="bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text-muted)]">
@@ -219,7 +253,7 @@ function UsageReport({ rows }: { rows: CoachingModelUsageRow[] }) {
                     {formatDate.format(new Date(`${row.day}T00:00:00Z`))}
                   </th>
                   <td className="px-4 py-3">{row.model}</td>
-                  <td className="min-w-28 px-4 py-3">{coachingFeatureLabel(row.feature)}</td>
+                  <td className="min-w-28 px-4 py-3">{usageFeatureLabel(row.feature)}</td>
                   <td className="px-4 py-3 text-right">{formatNumber.format(row.calls)}</td>
                   <td className="px-4 py-3 text-right">
                     {tokenLabel(row.inputTokens, row.callsWithUsage)}

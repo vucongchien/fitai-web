@@ -3,8 +3,8 @@
 import { Check } from "lucide-react";
 import { useState } from "react";
 
-import { coachingFeatureLabel } from "@/features/admin/model/coaching-usage-summary";
-import type { getOverviewUsage } from "@/features/admin/model/overview";
+import { usageFeatureLabel } from "@/features/admin/model/model-usage";
+import type { getOverviewDailyUsage, getOverviewUsage } from "@/features/admin/model/overview";
 import { Button } from "@/shared/ui/button";
 import { TrendLinesChart } from "@/shared/ui/charts/trend-line-chart";
 
@@ -18,24 +18,60 @@ const totalLineStyle = {
   dash: "10 4 2 4",
   borderStyle: "dashed",
 } as const;
+const nutritionLineStyle = {
+  color: "var(--color-text-muted)",
+  dash: "14 5",
+  borderStyle: "dashed",
+} as const;
 const numbers = new Intl.NumberFormat("vi-VN");
 
-type Usage = ReturnType<typeof getOverviewUsage>;
+type DailyUsage = ReturnType<typeof getOverviewDailyUsage>;
 
-export function OverviewUsageChart({ calls, measured, tokens, totalPoints, features }: Usage) {
-  const [hidden, setHidden] = useState<readonly (string | null)[]>([]);
+export function OverviewUsageChart({
+  coaching,
+  nutrition,
+}: {
+  coaching: ReturnType<typeof getOverviewUsage> | null;
+  nutrition: DailyUsage | null;
+}) {
+  const [hidden, setHidden] = useState<readonly string[]>([]);
+  const calls = (coaching?.calls ?? 0n) + (nutrition?.calls ?? 0n);
+  const measured = (coaching?.measured ?? 0n) + (nutrition?.measured ?? 0n);
   const lines = [
-    { feature: null, label: "Tổng token", tokens, points: totalPoints, ...totalLineStyle },
-    ...features.map((feature, index) => ({
-      ...feature,
-      ...lineStyles[index],
-      label: coachingFeatureLabel(feature.feature),
-    })),
+    ...(coaching && coaching.calls > 0n
+      ? [
+          {
+            id: "coaching",
+            label: "Tổng token Coaching",
+            tokens: coaching.measured > 0n ? coaching.tokens : null,
+            points: coaching.totalPoints,
+            ...totalLineStyle,
+          },
+          ...coaching.features.map(({ feature, tokens, points }, index) => ({
+            id: `feature:${feature}`,
+            label: usageFeatureLabel(feature),
+            tokens,
+            points,
+            ...lineStyles[index],
+          })),
+        ]
+      : []),
+    ...(nutrition && nutrition.calls > 0n
+      ? [
+          {
+            id: "nutrition",
+            label: "Dinh dưỡng",
+            tokens: nutrition.measured > 0n ? nutrition.tokens : null,
+            points: nutrition.totalPoints,
+            ...nutritionLineStyle,
+          },
+        ]
+      : []),
   ];
-  const selected = lines.filter(({ feature }) => !hidden.includes(feature));
+  const selected = lines.filter(({ id }) => !hidden.includes(id));
   const emptyMessage =
     calls === 0n
-      ? "Chưa ghi nhận lượt gọi Coaching."
+      ? "Chưa ghi nhận lượt gọi AI."
       : measured === 0n
         ? "Chưa có lượt gọi trả số liệu token."
         : "Chọn một đường để xem biểu đồ.";
@@ -44,19 +80,19 @@ export function OverviewUsageChart({ calls, measured, tokens, totalPoints, featu
     <>
       {measured > 0n && (
         <div role="group" aria-label="Hiện hoặc ẩn đường biểu đồ" className="flex flex-wrap gap-2">
-          {lines.map(({ feature, label, tokens: lineTokens, color, borderStyle }) => {
-            const visible = !hidden.includes(feature);
+          {lines.map(({ id, label, tokens, color, borderStyle }) => {
+            const visible = !hidden.includes(id);
             return (
               <Button
-                key={feature === null ? "total" : `feature:${feature}`}
+                key={id}
                 type="button"
                 variant={visible ? "secondary" : "quiet"}
                 aria-pressed={visible}
                 onClick={() => {
                   setHidden((previous) =>
-                    previous.includes(feature)
-                      ? previous.filter((item) => item !== feature)
-                      : [...previous, feature],
+                    previous.includes(id)
+                      ? previous.filter((item) => item !== id)
+                      : [...previous, id],
                   );
                 }}
               >
@@ -68,7 +104,7 @@ export function OverviewUsageChart({ calls, measured, tokens, totalPoints, featu
                   />
                   {label}
                   <span className="text-[var(--color-text-muted)] tabular-nums">
-                    {lineTokens === null ? "—" : numbers.format(lineTokens)}
+                    {tokens === null ? "—" : numbers.format(tokens)}
                     <span className="sr-only"> token</span>
                   </span>
                   <Check aria-hidden="true" className={visible ? "size-3" : "invisible size-3"} />
@@ -80,7 +116,7 @@ export function OverviewUsageChart({ calls, measured, tokens, totalPoints, featu
       )}
       <div className="mt-3">
         <TrendLinesChart
-          ariaLabel="Tổng token Coaching và token theo tính năng từng ngày"
+          ariaLabel="Token Coaching và Dinh dưỡng theo ngày"
           emptyMessage={emptyMessage}
           height={230}
           series={measured > 0n ? selected : []}

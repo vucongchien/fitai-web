@@ -2,26 +2,35 @@ import { create } from "@bufbuild/protobuf";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchCoachingModelUsage } from "@/features/admin/api/coaching-model-usage";
+import {
+  fetchCoachingModelUsage,
+  fetchNutritionModelUsage,
+} from "@/features/admin/api/model-usage";
 import { AdminQueryProvider } from "@/features/admin/ui/admin-query-provider";
-import { CoachingModelUsageView } from "@/features/admin/ui/coaching-model-usage-view";
+import { ModelUsageView } from "@/features/admin/ui/model-usage-view";
 import { AdminGetCoachingModelUsageResponseSchema } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import { AdminGetNutritionModelUsageResponseSchema } from "@/shared/api/gen/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
-vi.mock("@/features/admin/api/coaching-model-usage", () => ({ fetchCoachingModelUsage: vi.fn() }));
+vi.mock("@/features/admin/api/model-usage", () => ({
+  fetchCoachingModelUsage: vi.fn(),
+  fetchNutritionModelUsage: vi.fn(),
+}));
 
 const usage = vi.mocked(fetchCoachingModelUsage);
+const nutrition = vi.mocked(fetchNutritionModelUsage);
 
 function showUsage() {
   render(
     <AdminQueryProvider>
-      <CoachingModelUsageView />
+      <ModelUsageView />
     </AdminQueryProvider>,
   );
 }
 
-describe("coaching model usage", () => {
+describe("admin model usage", () => {
   beforeEach(() => {
     usage.mockReset();
+    nutrition.mockReset();
   });
 
   it("shows measured counts, lets the admin filter by model and handles unreported token counts", async () => {
@@ -78,5 +87,37 @@ describe("coaching model usage", () => {
       await screen.findByText("Chưa ghi nhận lượt gọi Coaching trong kỳ này."),
     ).toBeInTheDocument();
     expect(usage.mock.calls.map(([range]) => range)).toEqual([7, 7, 30]);
+  });
+
+  it("loads and retries Nutrition separately, then shows provider counts per feature", async () => {
+    usage.mockResolvedValue(create(AdminGetCoachingModelUsageResponseSchema));
+    nutrition.mockRejectedValueOnce(new Error("unavailable"));
+    nutrition.mockResolvedValue(
+      create(AdminGetNutritionModelUsageResponseSchema, {
+        rows: [
+          {
+            day: "2026-12-05",
+            model: "gemini",
+            feature: "DAILY_4_MEALS",
+            calls: 3n,
+            callsWithUsage: 2n,
+            inputTokens: 64n,
+            outputTokens: 12n,
+          },
+        ],
+      }),
+    );
+    showUsage();
+    fireEvent.change(screen.getByLabelText("Nhóm AI"), { target: { value: "nutrition" } });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được số liệu Dinh dưỡng");
+    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+
+    const table = await screen.findByRole("table");
+    expect(within(table).getByText("Tạo thực đơn")).toBeInTheDocument();
+    expect(within(table).getByText("64")).toBeInTheDocument();
+    expect(within(table).getByText("12")).toBeInTheDocument();
+    expect(screen.getByText("2 / 3 lượt có dữ liệu token")).toBeInTheDocument();
+    expect(nutrition.mock.calls).toEqual([[7], [7]]);
+    expect(usage).toHaveBeenCalledTimes(1);
   });
 });

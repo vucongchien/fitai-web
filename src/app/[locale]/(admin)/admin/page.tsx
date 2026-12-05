@@ -3,8 +3,15 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { fetchAdminMemberCounts } from "@/features/admin/api/admin-user-service";
-import { fetchCoachingModelUsage } from "@/features/admin/api/coaching-model-usage";
-import { getOverviewUsage, OVERVIEW_USAGE_DAYS } from "@/features/admin/model/overview";
+import {
+  fetchCoachingModelUsage,
+  fetchNutritionModelUsage,
+} from "@/features/admin/api/model-usage";
+import {
+  getOverviewDailyUsage,
+  getOverviewUsage,
+  OVERVIEW_USAGE_DAYS,
+} from "@/features/admin/model/overview";
 import { AdminOverview, AdminOverviewPending } from "@/features/admin/ui/admin-overview";
 
 export const metadata: Metadata = { title: "Tổng quan Admin" };
@@ -23,9 +30,10 @@ export default function AdminPage() {
 }
 
 async function OverviewData() {
-  const [members, coaching] = await Promise.allSettled([
+  const [members, coaching, nutrition] = await Promise.allSettled([
     fetchAdminMemberCounts(),
     fetchCoachingModelUsage(OVERVIEW_USAGE_DAYS),
+    fetchNutritionModelUsage(OVERVIEW_USAGE_DAYS),
   ]);
   if (members.status === "rejected") {
     console.warn(
@@ -39,11 +47,19 @@ async function OverviewData() {
       ConnectError.from(coaching.reason).code,
     );
   }
+  if (nutrition.status === "rejected") {
+    console.warn(
+      "[admin-overview] Nutrition usage unavailable",
+      ConnectError.from(nutrition.reason).code,
+    );
+  }
+  const now = new Date();
   return (
     <AdminOverview
       members={members.status === "fulfilled" ? members.value : null}
-      usage={
-        coaching.status === "fulfilled" ? getOverviewUsage(coaching.value.rows, new Date()) : null
+      usage={coaching.status === "fulfilled" ? getOverviewUsage(coaching.value.rows, now) : null}
+      nutritionUsage={
+        nutrition.status === "fulfilled" ? getOverviewDailyUsage(nutrition.value.rows, now) : null
       }
     />
   );
