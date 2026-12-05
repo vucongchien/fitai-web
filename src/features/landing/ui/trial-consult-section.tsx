@@ -3,7 +3,7 @@
 import { ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 
 import type { LandingViewer } from "@/features/landing/model/landing-viewer";
 import { cn } from "@/shared/lib/cn";
@@ -13,7 +13,28 @@ const GOAL_KEYS = ["lose_fat", "build_muscle", "get_stronger"] as const;
 
 type GoalKey = (typeof GOAL_KEYS)[number];
 
-export function TrialConsultSection({ viewer }: { viewer: LandingViewer }) {
+export function TrialConsultActions({ viewer }: { viewer: LandingViewer }) {
+  const t = useTranslations("landing.trialConsult");
+
+  return (
+    <div className="fl-hero-actions">
+      <Link className="fl-btn fl-btn-primary fl-duo-btn" href={viewer ? "/home" : "/login"}>
+        {viewer ? t("ctaGoToday") : t("ctaStart")} <ArrowRight size={16} aria-hidden="true" />
+      </Link>
+      <Link className="fl-btn fl-btn-secondary fl-duo-btn" href={viewer ? "/roadmap" : "/home"}>
+        {viewer ? t("ctaOpenRoadmap") : t("ctaPreview")}
+      </Link>
+    </div>
+  );
+}
+
+export function TrialConsultSection({
+  viewer = null,
+  actions,
+}: {
+  viewer?: LandingViewer;
+  actions?: ReactNode;
+}) {
   const t = useTranslations("landing.trialConsult");
   const [goal, setGoal] = useState<GoalKey>("build_muscle");
 
@@ -55,18 +76,7 @@ export function TrialConsultSection({ viewer }: { viewer: LandingViewer }) {
               ))}
             </div>
 
-            <div className="fl-hero-actions">
-              <Link className="fl-btn fl-btn-primary fl-duo-btn" href={viewer ? "/home" : "/login"}>
-                {viewer ? t("ctaGoToday") : t("ctaStart")}{" "}
-                <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-              <Link
-                className="fl-btn fl-btn-secondary fl-duo-btn"
-                href={viewer ? "/roadmap" : "/home"}
-              >
-                {viewer ? t("ctaOpenRoadmap") : t("ctaPreview")}
-              </Link>
-            </div>
+            {actions ?? <TrialConsultActions viewer={viewer} />}
           </div>
         </div>
       </div>
