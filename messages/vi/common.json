@@ -168,7 +168,11 @@
     "workoutSummary": "Tổng kết buổi tập",
     "adhocWorkout": "Tập tự do — Bài tập tùy chỉnh",
     "sessionPrepare": "Chuẩn bị buổi tập",
-    "liveArena": "Đấu trường 1v1 — Thử thách Solo"
+    "liveArena": "Đấu trường 1v1 — Thử thách Solo",
+    "progressPage": "Tiến độ | FITAI",
+    "schedulePage": "Lịch tập bốn tuần",
+    "leaderboardPage": "Bảng xếp hạng XP toàn cầu | FITAI",
+    "leaderboardDescription": "Xem những vận động viên dẫn đầu và theo dõi thứ hạng của bạn trong cộng đồng FITAI."
   },
   "brand": {
     "homeAria": "Trang chủ FITAI"

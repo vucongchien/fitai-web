@@ -1,4 +1,7 @@
+"use client";
+
 import { ArrowUp, Flame } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -17,6 +20,8 @@ export function LeaderboardMyStanding({
   hidden = false,
   isWeekly = false,
 }: LeaderboardMyStandingProps) {
+  const t = useTranslations("profile.leaderboard");
+  const format = useFormatter();
   // Common transition and styling classes ensuring hardware acceleration and smooth transitions
   const floatingContainerClasses = cn(
     "fixed bottom-[calc(4.25rem+env(safe-area-inset-bottom))] md:bottom-6 left-0 md:left-[4.5rem] lg:left-[16rem] right-0 z-30 pointer-events-none px-4",
@@ -46,10 +51,10 @@ export function LeaderboardMyStanding({
             {/* Info */}
             <div className="min-w-0 flex-1">
               <p className="text-[14px] sm:text-[15px] font-bold text-neutral-900 truncate leading-snug">
-                Unranked yet
+                {t("unrankedTitle")}
               </p>
               <p className="text-[11px] font-medium text-neutral-500 truncate mt-0.5">
-                Complete your next workout to enter rankings
+                {t("unrankedSubtitle")}
               </p>
             </div>
 
@@ -58,7 +63,7 @@ export function LeaderboardMyStanding({
               href="/roadmap"
               className="px-3.5 py-1.5 rounded-xl bg-action text-white text-[12px] font-bold tracking-tight shrink-0 shadow-2xs hover:bg-action/90 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
             >
-              Train Now
+              {t("trainNow")}
             </Link>
           </div>
         </div>
@@ -77,7 +82,7 @@ export function LeaderboardMyStanding({
       <div className="max-w-[580px] mx-auto pointer-events-auto">
         <Link
           href="/profile"
-          aria-label={`View your profile: ${standing.displayName}, rank ${standing.rank}`}
+          aria-label={t("viewYourProfileAria", { name: standing.displayName, rank: standing.rank })}
           className="group block p-3 rounded-2xl border border-action/30 bg-white/95 backdrop-blur-md shadow-float ring-1 ring-action/20 hover:border-action/50 hover:shadow-lg transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-action active:scale-[0.99]"
         >
           <div className="flex items-center gap-3 sm:gap-3.5 w-full">
@@ -107,17 +112,17 @@ export function LeaderboardMyStanding({
                   {standing.displayName}
                 </span>
                 <span className="px-1.5 py-0.2 bg-action text-white text-[9px] font-bold tracking-wider rounded-full shrink-0">
-                  YOU
+                  {t("you")}
                 </span>
               </div>
               <div className="flex items-center gap-2 mt-0.5">
                 <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
-                  Lv.{standing.level}
+                  {t("levelShort", { level: standing.level })}
                 </span>
                 {isPromotionZone && (
                   <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-full leading-none">
                     <ArrowUp className="size-2.5 text-emerald-600" />
-                    Promotion
+                    {t("promotion")}
                   </span>
                 )}
               </div>
@@ -126,7 +131,7 @@ export function LeaderboardMyStanding({
             {/* XP Points - EXACT match to LeaderboardRow */}
             <div className="text-right shrink-0">
               <span className="text-[13px] sm:text-[14px] font-data font-bold text-neutral-900 leading-none">
-                {standing.xp.toLocaleString()}
+                {format.number(standing.xp)}
               </span>
               <span className="block text-[10px] font-bold text-neutral-400 tracking-wider uppercase mt-0.5">
                 XP

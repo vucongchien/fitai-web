@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type {
@@ -8,6 +8,8 @@ import type {
 } from "@/features/progress/model/types";
 import { KpiSummaryCards } from "@/features/progress/ui/kpi-summary-cards";
 import { TrainingTrendSection } from "@/features/progress/ui/training-trend-section";
+
+import { renderWithIntl } from "../../support/intl";
 
 vi.mock("@tanstack/react-charts", () => ({
   Chart: ({ ariaLabel }: { ariaLabel: string }) => (
@@ -51,7 +53,7 @@ function renderKpis(
   training: TrainingInsights,
   nutrition?: Parameters<typeof KpiSummaryCards>[0]["nutrition"],
 ) {
-  render(
+  renderWithIntl(
     <KpiSummaryCards
       currentWeightKg={70}
       targetWeightKg={0}
@@ -99,7 +101,7 @@ describe("training progress cards", () => {
   });
 
   it("opens on this week's sets per muscle with encouraging copy", () => {
-    render(
+    renderWithIntl(
       <TrainingTrendSection
         weeks={WEEKS}
         strength={[]}
@@ -118,7 +120,7 @@ describe("training progress cards", () => {
   });
 
   it("names the chart of the active tab and explains each bar on hover", () => {
-    render(
+    renderWithIntl(
       <TrainingTrendSection
         weeks={WEEKS}
         strength={[]}
@@ -135,7 +137,7 @@ describe("training progress cards", () => {
   });
 
   it("filters the weekly set trend by muscle", () => {
-    render(
+    renderWithIntl(
       <TrainingTrendSection
         weeks={WEEKS}
         strength={[]}
@@ -164,7 +166,7 @@ describe("training progress cards", () => {
         points: [{ weekStart: "2026-11-30", label: "11-30", oneRepMaxKg: 100 }],
       },
     ];
-    render(
+    renderWithIntl(
       <TrainingTrendSection
         weeks={WEEKS}
         strength={strength}
@@ -180,7 +182,7 @@ describe("training progress cards", () => {
   });
 
   it("invites a first weighted set when there is no strength data", () => {
-    render(
+    renderWithIntl(
       <TrainingTrendSection
         weeks={WEEKS}
         strength={[]}

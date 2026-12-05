@@ -27,6 +27,7 @@ const DEFAULT_SUMMARY = {
 async function getRealNutritionPageData(
   accessToken: string,
   userId: string,
+  locale: string,
 ): Promise<NutritionPageData> {
   const transport = createServerTransport(accessToken);
   const client = createClient(NutritionService, transport);
@@ -74,7 +75,7 @@ async function getRealNutritionPageData(
   const missingFields =
     profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [];
   return {
-    ...adaptNutritionPageData(summary, history, today, timeZone, todayMenu),
+    ...adaptNutritionPageData(summary, history, today, timeZone, todayMenu, locale),
     menuState: todayMenuState({
       hasMenu: menuRes.status === "fulfilled",
       missingFields,
@@ -85,7 +86,7 @@ async function getRealNutritionPageData(
   };
 }
 
-export async function getNutritionPageData(): Promise<NutritionPageData> {
+export async function getNutritionPageData(locale = "en-GB"): Promise<NutritionPageData> {
   const { accessToken, userId } = await getAuthenticatedSession();
   console.info(
     "[getNutritionPageData] accessToken present:",
@@ -96,7 +97,7 @@ export async function getNutritionPageData(): Promise<NutritionPageData> {
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
-      return await getRealNutritionPageData(accessToken, userId || "");
+      return await getRealNutritionPageData(accessToken, userId || "", locale);
     } catch (error) {
       console.warn("[getNutritionPageData] gRPC error:", error);
     }
@@ -108,5 +109,7 @@ export async function getNutritionPageData(): Promise<NutritionPageData> {
     [],
     toZonedDayKey(now, DEFAULT_TIME_ZONE) ?? now.toISOString().split("T")[0],
     DEFAULT_TIME_ZONE,
+    undefined,
+    locale,
   );
 }

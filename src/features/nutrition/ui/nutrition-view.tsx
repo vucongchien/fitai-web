@@ -1,4 +1,5 @@
 import { Beef, Droplet, Wheat } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 
 import { WEEK_DAYS } from "@/features/nutrition/model/nutrition-page.mapper";
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
@@ -17,6 +18,8 @@ interface NutritionViewProps {
 const MACRO_ICONS = [Beef, Wheat, Droplet] as const;
 
 export function NutritionView({ data }: NutritionViewProps) {
+  const t = useTranslations("nutrition");
+  const locale = useLocale();
   const todayCalories = data.todayStats?.calories ?? 0;
   const target = data.caloriesTargetPerDay;
   const hasTarget = target > 0;
@@ -27,31 +30,31 @@ export function NutritionView({ data }: NutritionViewProps) {
       <MetricHero
         ariaLabel={
           hasTarget
-            ? `Consumed ${todayCalories} kcal today against a ${target} kcal daily target`
-            : `Consumed ${todayCalories} kcal today`
+            ? t("overview.calorieHeroTarget", { current: todayCalories, target })
+            : t("overview.calorieHero", { current: todayCalories })
         }
         artworkSrc={`/images/progress-mascot/nutrition-${stage}.webp`}
         dateLabel={data.dateLabel}
         max={target}
         note={
           hasTarget
-            ? `Target ${target.toLocaleString("en-US")} kcal / day`
-            : "No daily calorie target set"
+            ? t("overview.targetPerDay", { target: target.toLocaleString(locale) })
+            : t("overview.noTarget")
         }
         stats={data.macros.map((macro, index) => ({
           Icon: MACRO_ICONS[index] ?? Beef,
-          label: `${macro.label} / day`,
-          value: `${macro.gramsPerDay.toLocaleString("en-US")} g`,
+          label: t("overview.macroPerDay", { macro: macro.label }),
+          value: `${macro.gramsPerDay.toLocaleString(locale)} g`,
         }))}
         tone="recovery"
         unit="kcal"
         value={todayCalories}
-        valueText={todayCalories === 0 ? "0" : todayCalories.toLocaleString("en-US")}
+        valueText={todayCalories === 0 ? "0" : todayCalories.toLocaleString(locale)}
       />
       <section className="content-section">
         <div className="content-section__header">
-          <h2>Today&rsquo;s Meals</h2>
-          <p>Scheduled menu options and logged meals</p>
+          <h2>{t("overview.todayMeals")}</h2>
+          <p>{t("overview.todayMealsDescription")}</p>
         </div>
         {data.menuState && data.menuState !== "ready" ? (
           <TodayMenuStatus missingFields={data.missingFields ?? []} state={data.menuState} />
@@ -61,15 +64,20 @@ export function NutritionView({ data }: NutritionViewProps) {
 
       <section className="content-section">
         <div className="content-section__header">
-          <h2>7-Day Calorie Trend</h2>
+          <h2>{t("overview.trendTitle")}</h2>
           <p>
-            Logged <span className="data-value">{data.daysLogged}</span> of the last {WEEK_DAYS}{" "}
-            days
+            {t.rich("overview.trendDescription", {
+              count: data.daysLogged,
+              days: WEEK_DAYS,
+              countLabel: (chunks) => <span className="data-value">{chunks}</span>,
+            })}
           </p>
         </div>
         <TrendLineChart
-          ariaLabel="Calories logged each day this week against the daily target"
-          emptyMessage="No meals logged this week."
+          ariaLabel={t("overview.trendAria")}
+          emptyMessage={t("overview.trendEmpty")}
+          seriesLabel={t("overview.logged")}
+          locale={locale}
           points={data.calorieSeries.map((day) => ({
             label: day.key.slice(5),
             value: day.calories,
@@ -79,19 +87,26 @@ export function NutritionView({ data }: NutritionViewProps) {
                 : {
                     title: `${weekdayLabel(day.key)} ${day.key.slice(5)}`,
                     rows: [
-                      { label: "Calories", value: `${day.calories.toLocaleString("en-US")} kcal` },
                       {
-                        label: "Target",
-                        value: `${data.caloriesTargetPerDay.toLocaleString("en-US")} kcal`,
+                        label: t("macros.calories"),
+                        value: `${day.calories.toLocaleString(locale)} kcal`,
                       },
                       {
-                        label: "vs target",
-                        value: signedDelta(day.calories - data.caloriesTargetPerDay, " kcal"),
+                        label: t("overview.target"),
+                        value: `${data.caloriesTargetPerDay.toLocaleString(locale)} kcal`,
+                      },
+                      {
+                        label: t("overview.versusTarget"),
+                        value: signedDelta(
+                          day.calories - data.caloriesTargetPerDay,
+                          " kcal",
+                          locale,
+                        ),
                       },
                     ],
                   },
           }))}
-          reference={{ label: "Target", value: data.caloriesTargetPerDay }}
+          reference={{ label: t("overview.target"), value: data.caloriesTargetPerDay }}
           tone="recovery"
           yLabel="kcal"
         />

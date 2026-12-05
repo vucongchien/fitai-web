@@ -72,7 +72,8 @@
       "low": "Tiết kiệm",
       "medium": "Vừa túi tiền",
       "high": "Cao cấp"
-    }
+    },
+    "nutiFood": "NutiFood"
   },
   "logButton": {
     "saving": "Đang lưu…",
@@ -124,5 +125,23 @@
       "freshShrimp": "Tôm tươi",
       "tofu": "Đậu phụ"
     }
+  },
+  "mealDetailTitle": "Chi tiết bữa ăn",
+  "slotPageTitle": "{slot} | FITAI",
+  "overview": {
+    "calorieHeroTarget": "Hôm nay đã nạp {current} kcal trên mục tiêu {target} kcal",
+    "calorieHero": "Hôm nay đã nạp {current} kcal",
+    "targetPerDay": "Mục tiêu {target} kcal mỗi ngày",
+    "noTarget": "Chưa đặt mục tiêu calo hằng ngày",
+    "macroPerDay": "{macro} mỗi ngày",
+    "todayMeals": "Bữa ăn hôm nay",
+    "todayMealsDescription": "Thực đơn theo lịch và các bữa đã ghi",
+    "trendTitle": "Xu hướng calo trong 7 ngày",
+    "trendDescription": "Đã ghi <countLabel>{count}</countLabel> trong {days} ngày qua",
+    "trendAria": "Lượng calo đã ghi mỗi ngày trong tuần so với mục tiêu",
+    "trendEmpty": "Chưa ghi bữa ăn nào trong tuần này.",
+    "target": "Mục tiêu",
+    "versusTarget": "so với mục tiêu",
+    "logged": "Đã ghi"
   }
 }

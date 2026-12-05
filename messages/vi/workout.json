@@ -14,15 +14,16 @@
   "stats": {
     "heroAriaLabel": "Đã lên lịch {scheduled} buổi tuần này, hoàn thành {completed} buổi",
     "completed": "Đã hoàn thành",
-    "trainedToday": "Đã tập hôm nay",
     "minutesShort": "{minutes} phút",
-    "volume": "Khối lượng",
     "sessionUnitSingular": "buổi",
     "sessionUnitPlural": "buổi",
-    "trainingVolumeTitle": "Khối lượng tập luyện",
-    "trainingVolumeSubtitle": "Tổng mức tạ mỗi tuần",
-    "volumeChartAriaLabel": "Tổng khối lượng tập luyện mỗi tuần trong bốn tuần gần nhất",
-    "volumeEmptyMessage": "Hoàn thành một buổi tập để bắt đầu ghi nhận khối lượng."
+    "trained": "Đã tập",
+    "sets": "Số hiệp",
+    "weeklyMusclesTitle": "Nhóm cơ tập trong tuần",
+    "weeklyMusclesSubtitle": "Số hiệp cường độ cao mỗi nhóm cơ · mục tiêu {min}–{max}",
+    "progressLink": "Xem tiến độ 12 tuần →",
+    "muscleSetsAria": "{muscle}: {sets} hiệp. {hint}",
+    "muscleSetCount": "{sets} hiệp"
   },
   "conflict": {
     "title": "Bạn đang có một buổi tập chưa hoàn thành",
@@ -183,6 +184,7 @@
     "restSuffix": "Nghỉ {rest}",
     "beforeYouBegin": "Trước khi bắt đầu",
     "recalibrating": "AI Coach đang điều chỉnh buổi tập để đảm bảo an toàn cho bạn...",
-    "beginSession": "Bắt đầu buổi tập"
+    "beginSession": "Bắt đầu buổi tập",
+    "backAria": "Quay lại lộ trình"
   }
 }

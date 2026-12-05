@@ -1,8 +1,10 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { NutritionPageData } from "@/features/nutrition/model/nutrition-page.types";
 import { NutritionView } from "@/features/nutrition/ui/nutrition-view";
+
+import { renderWithIntl } from "../support/intl";
 
 afterEach(cleanup);
 
@@ -31,7 +33,7 @@ describe(NutritionView, () => {
     [2100, 2000, "complete"],
     [2100, 0, "in-progress"],
   ])("chooses the mascot for %i kcal against a %i kcal target", (calories, target, stage) => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <NutritionView
         data={{
           ...mockData,

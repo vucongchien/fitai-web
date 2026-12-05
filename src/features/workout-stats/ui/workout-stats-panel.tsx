@@ -1,4 +1,5 @@
 import { Check, Layers, Timer } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
@@ -17,6 +18,8 @@ function currentWeek(training: TrainingInsights) {
 }
 
 export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
+  const t = useTranslations("workout");
+
   if (data.error) {
     return null;
   }
@@ -27,17 +30,26 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
 
   return (
     <MetricHero
-      ariaLabel={`${adherence.scheduled} sessions planned this week, ${adherence.completed} completed`}
+      ariaLabel={t("stats.heroAriaLabel", {
+        scheduled: adherence.scheduled,
+        completed: adherence.completed,
+      })}
       artworkSrc={`/images/progress-mascot/workout-${stage}.webp`}
       dateLabel={data.dateLabel}
       max={adherence.scheduled}
       stats={[
-        { Icon: Check, label: "Completed", value: String(adherence.completed) },
-        { Icon: Timer, label: "Trained", value: week ? `${week.minutes} min` : "—" },
-        { Icon: Layers, label: "Sets", value: week ? String(week.sets) : "—" },
+        { Icon: Check, label: t("stats.completed"), value: String(adherence.completed) },
+        {
+          Icon: Timer,
+          label: t("stats.trained"),
+          value: week ? t("stats.minutesShort", { minutes: week.minutes }) : "—",
+        },
+        { Icon: Layers, label: t("stats.sets"), value: week ? String(week.sets) : "—" },
       ]}
       tone="action"
-      unit={adherence.scheduled === 1 ? "session" : "sessions"}
+      unit={
+        adherence.scheduled === 1 ? t("stats.sessionUnitSingular") : t("stats.sessionUnitPlural")
+      }
       value={adherence.completed}
       valueText={String(adherence.scheduled)}
     />
@@ -45,6 +57,8 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
 }
 
 export function WeeklyMusclesSection({ data }: { data: WorkoutStatsData }) {
+  const t = useTranslations("workout");
+
   if (data.error || data.training.status !== "ready") {
     return null;
   }
@@ -54,10 +68,8 @@ export function WeeklyMusclesSection({ data }: { data: WorkoutStatsData }) {
   return (
     <section className="content-section">
       <div className="content-section__header">
-        <h2>Muscles this week</h2>
-        <p>
-          Hard sets per muscle · aim for {setRange.min}–{setRange.max}
-        </p>
+        <h2>{t("stats.weeklyMusclesTitle")}</h2>
+        <p>{t("stats.weeklyMusclesSubtitle", { min: setRange.min, max: setRange.max })}</p>
       </div>
       <p className="mb-3 text-xs font-medium text-neutral-600">
         {setsEncouragement(muscles, setRange)}
@@ -67,7 +79,7 @@ export function WeeklyMusclesSection({ data }: { data: WorkoutStatsData }) {
         href="/progress"
         className="mt-3 inline-block text-xs font-semibold text-[var(--color-action)] hover:underline"
       >
-        See 12-week progress →
+        {t("stats.progressLink")}
       </Link>
     </section>
   );

@@ -31,6 +31,7 @@ async function getRealSessionPlanData(
   sessionPlanId: string,
   accessToken: string,
   userId: string,
+  locale: string,
 ): Promise<SessionPlanPageData> {
   const transport = createServerTransport(accessToken);
   const coachingClient = createClient(CoachingService, transport);
@@ -45,15 +46,18 @@ async function getRealSessionPlanData(
     throw new Error("Session plan not found.");
   }
 
-  return adaptSessionPlanPageData(sessionRes.sessionPlan, injuryRes);
+  return adaptSessionPlanPageData(sessionRes.sessionPlan, injuryRes, locale);
 }
 
-export async function getSessionPlanPageData(sessionPlanId: string): Promise<SessionPlanPageData> {
+export async function getSessionPlanPageData(
+  sessionPlanId: string,
+  locale = "en-US",
+): Promise<SessionPlanPageData> {
   const { accessToken, userId } = await getAuthenticatedSession();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
-      return await getRealSessionPlanData(sessionPlanId, accessToken, userId || "");
+      return await getRealSessionPlanData(sessionPlanId, accessToken, userId || "", locale);
     } catch (error) {
       console.warn("[getSessionPlanPageData] gRPC error:", error);
     }

@@ -1,6 +1,7 @@
 "use client";
 
 import { Camera, Loader2, Upload, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useId, type ChangeEvent, type FormEvent, useCallback, useState } from "react";
@@ -38,6 +39,7 @@ function LogMetricsModalContent({
   defaultBodyFatPercent,
   defaultHeightCm,
 }: LogMetricsModalProps) {
+  const t = useTranslations("profile.progress.logModal");
   const router = useRouter();
   const { showToast } = useToast();
 
@@ -148,7 +150,7 @@ function LogMetricsModalContent({
         return;
       }
 
-      showToast({ message: "Body check-in logged!", type: "success" });
+      showToast({ message: t("successToast"), type: "success" });
       setPhotoUrlInput("");
       onClose();
       router.refresh();
@@ -176,16 +178,14 @@ function LogMetricsModalContent({
         <div className="flex items-center justify-between">
           <div>
             <h2 id="log-metrics-title" className="font-display text-lg font-bold text-neutral-900">
-              Log Body Check-in
+              {t("title")}
             </h2>
-            <p className="text-xs text-neutral-500">
-              Record today&apos;s weight, body fat, or progress photo
-            </p>
+            <p className="text-xs text-neutral-500">{t("subtitle")}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={t("closeAria")}
             className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
           >
             <X size={18} />
@@ -196,7 +196,7 @@ function LogMetricsModalContent({
           <FormFeedback id={feedbackId} messages={[errorMsg]} />
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs font-semibold text-neutral-700">Weight (kg) *</span>
+              <span className="text-xs font-semibold text-neutral-700">{t("weightLabel")}</span>
               <input
                 type="number"
                 step="0.1"
@@ -220,7 +220,8 @@ function LogMetricsModalContent({
 
             <label className="block">
               <span className="text-xs font-semibold text-neutral-700">
-                Body Fat (%) <span className="font-normal text-neutral-400">(optional)</span>
+                {t("bodyFatLabel")}{" "}
+                <span className="font-normal text-neutral-400">{t("optional")}</span>
               </span>
               <input
                 type="number"
@@ -237,14 +238,14 @@ function LogMetricsModalContent({
                     setErrorMsg(null);
                   }
                 }}
-                placeholder="Skip if unknown"
+                placeholder={t("skipIfUnknown")}
                 className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
             </label>
           </div>
 
           <label className="block">
-            <span className="text-xs font-semibold text-neutral-700">Height (cm)</span>
+            <span className="text-xs font-semibold text-neutral-700">{t("heightLabel")}</span>
             <input
               type="number"
               step="0.5"
@@ -271,7 +272,7 @@ function LogMetricsModalContent({
               className="text-xs font-semibold text-neutral-700 flex items-center gap-1"
             >
               <Camera size={13} />
-              Progress Photo (optional)
+              {t("progressPhotoLabel")}
             </label>
             <div className="mt-1 flex items-center gap-2">
               <label
@@ -286,7 +287,7 @@ function LogMetricsModalContent({
                 <input
                   type="file"
                   accept={UPLOADABLE_IMAGE_ACCEPT}
-                  aria-label="Upload progress photo"
+                  aria-label={t("uploadPhotoAria")}
                   className="sr-only"
                   disabled={isUploadingPhoto || isSubmitting}
                   onChange={handlePhotoFile}
@@ -294,7 +295,7 @@ function LogMetricsModalContent({
               </label>
               <input
                 id="progress-photo-url"
-                aria-label="Progress photo URL"
+                aria-label={t("photoUrlAria")}
                 type="url"
                 value={photoUrlInput}
                 name="photo"
@@ -306,7 +307,7 @@ function LogMetricsModalContent({
                     setErrorMsg(null);
                   }
                 }}
-                placeholder="or paste https://..."
+                placeholder={t("photoUrlPlaceholder")}
                 className="w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm text-neutral-900 focus:border-[var(--color-action)] focus:outline-none"
               />
             </div>
@@ -316,7 +317,7 @@ function LogMetricsModalContent({
             <div className="relative h-28 w-full overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50">
               <Image
                 src={trimmedPhoto}
-                alt="Check-in preview"
+                alt={t("previewAlt")}
                 fill
                 unoptimized
                 sizes="400px"
@@ -331,14 +332,14 @@ function LogMetricsModalContent({
               onClick={onClose}
               className="flex-1 rounded-xl border border-neutral-300 py-2.5 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 cursor-pointer"
             >
-              Cancel
+              {t("cancel")}
             </button>
             <button
               type="submit"
               disabled={isSubmitting || isUploadingPhoto}
               className="flex-1 rounded-xl bg-[var(--color-action)] py-2.5 text-sm font-bold text-white hover:bg-[var(--color-action-hover)] disabled:opacity-60 cursor-pointer"
             >
-              {isSubmitting ? "Saving..." : "Save Check-in"}
+              {isSubmitting ? t("saving") : t("save")}
             </button>
           </div>
         </form>

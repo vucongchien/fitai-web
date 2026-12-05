@@ -118,14 +118,23 @@
     "rival": "Đối thủ"
   },
   "entry": {
-    "activeAria": "Thử thách đơn đang diễn ra",
+    "activeAria": "Thách đấu đang diễn ra",
     "liveMatchActive": "Trận đấu trực tiếp đang mở",
     "inProgressDescription": "Trận đấu 1v1 của bạn đang diễn ra. Nhấn để quay lại đấu trường.",
     "matchedDescription": "Đã ghép đối thủ! Xác nhận trong 60 giây để bắt đầu.",
     "idleAria": "Thử thách đơn 1v1",
     "liveAiReferee": "Trọng tài AI trực tiếp 1v1",
     "arenaTitle": "Đấu trường Thử thách đơn",
-    "arenaDescription": "Thi đấu trực tiếp hoặc so kè với Kỷ lục cá nhân của bạn."
+    "arenaDescription": "Thi đấu trực tiếp hoặc so kè với Kỷ lục cá nhân của bạn.",
+    "live": "Trận đấu đang diễn ra",
+    "endurance": "Giữ tư thế",
+    "maxReps": "Số lần tối đa",
+    "rejoin": "Trận 1v1 đang diễn ra. Chạm để vào lại đấu trường.",
+    "checkIn": "Đã ghép đối thủ! Xác nhận trong 60 giây để bắt đầu.",
+    "aria": "Thách đấu 1v1",
+    "badge": "Trọng tài AI trực tiếp 1v1",
+    "title": "Đấu trường Solo Challenge",
+    "description": "Đấu trực tiếp hoặc thử vượt kỷ lục cá nhân."
   },
   "arena": {
     "exerciseGuide": "Hướng dẫn bài tập",

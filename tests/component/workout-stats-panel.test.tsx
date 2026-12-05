@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
@@ -7,6 +7,8 @@ import {
   WorkoutMetricHero,
   WorkoutStatsPanel,
 } from "@/features/workout-stats/ui/workout-stats-panel";
+
+import { renderWithIntl } from "../support/intl";
 
 afterEach(cleanup);
 
@@ -43,7 +45,7 @@ describe(WorkoutStatsPanel, () => {
     [3, 4, "in-progress"],
     [4, 4, "complete"],
   ])("chooses the mascot for %i of %i completed sessions", (completed, scheduled, stage) => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <WorkoutStatsPanel
         data={{ ...mockData, adherence: { completed, scheduled, percentage: 0 } }}
       />,
@@ -54,18 +56,20 @@ describe(WorkoutStatsPanel, () => {
   });
 
   it("shows the minutes and sets actually logged this week", () => {
-    render(<WorkoutMetricHero data={mockData} />);
+    renderWithIntl(<WorkoutMetricHero data={mockData} />);
     expect(screen.getByText("140 min")).toBeInTheDocument();
     expect(screen.getByText("27")).toBeInTheDocument();
   });
 
   it("shows dashes when the logged training cannot load", () => {
-    render(<WorkoutMetricHero data={{ ...mockData, training: { status: "unavailable" } }} />);
+    renderWithIntl(
+      <WorkoutMetricHero data={{ ...mockData, training: { status: "unavailable" } }} />,
+    );
     expect(screen.getAllByText("—")).toHaveLength(2);
   });
 
   it("renders children between the hero and the weekly muscles", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <WorkoutStatsPanel data={mockData}>
         <div data-testid="week-1-content">Week 1 Sessions</div>
       </WorkoutStatsPanel>,
@@ -91,7 +95,7 @@ describe(WorkoutStatsPanel, () => {
   });
 
   it("renders children even if workout stats data has an error", () => {
-    render(
+    renderWithIntl(
       <WorkoutStatsPanel
         data={{ ...mockData, error: { type: "CONNECTION_ERROR", message: "gRPC error" } }}
       >
@@ -104,7 +108,7 @@ describe(WorkoutStatsPanel, () => {
   });
 
   it("hides the weekly muscles when the logged training cannot load", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <WeeklyMusclesSection data={{ ...mockData, training: { status: "unavailable" } }} />,
     );
     expect(container.firstChild).toBeNull();

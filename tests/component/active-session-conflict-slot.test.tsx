@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { renderWithIntl } from "../support/intl";
 const mocks = vi.hoisted(() => ({
   getActiveWorkoutSession: vi.fn(),
 }));
@@ -32,7 +33,7 @@ afterEach(() => {
 
 async function renderSlot(params: { conflict?: string; next?: string }) {
   const node = await ActiveSessionConflictSlot({ searchParams: Promise.resolve(params) });
-  return render(<>{node}</>);
+  return renderWithIntl(<>{node}</>);
 }
 
 const ACTIVE = { status: "active", sessionId: "session-1", planId: "plan-a" } as const;

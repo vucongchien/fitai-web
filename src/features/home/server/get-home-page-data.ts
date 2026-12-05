@@ -175,7 +175,7 @@ function computeProfileCompletion(profileVm: ProfileViewModel): number {
   return filled.filter(Boolean).length * 20;
 }
 
-export async function getHomePageData(): Promise<HomePageData> {
+export async function getHomePageData(locale = "en-US"): Promise<HomePageData> {
   const { accessToken, userId, userName } = await getAuthenticatedSession();
   if (!accessToken) {
     redirect("/login");
@@ -411,7 +411,7 @@ export async function getHomePageData(): Promise<HomePageData> {
         evidenceItems.push({
           id: "total-volume",
           icon: "dumbbell",
-          value: `${Math.round(lastSession.totalVolume).toLocaleString("en-US")} kg`,
+          value: `${Math.round(lastSession.totalVolume).toLocaleString(locale)} kg`,
           label: "Weight lifted in total (sets × reps × kg)",
         });
       }
@@ -543,8 +543,8 @@ export async function getHomePageData(): Promise<HomePageData> {
 
 // Private (per session, browser only) with a 5-minute stale, so the /home App Shell carries it.
 // router.refresh() and revalidatePath("/home") still render it fresh on the server.
-export async function getCachedHomePageData(): Promise<HomePageData> {
+export async function getCachedHomePageData(locale = "en-US"): Promise<HomePageData> {
   "use cache: private";
   cacheLife("minutes");
-  return getHomePageData();
+  return getHomePageData(locale);
 }

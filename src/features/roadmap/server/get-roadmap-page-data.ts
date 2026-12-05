@@ -39,6 +39,7 @@ async function noRoadmapData(accessToken: string, userId: string): Promise<Roadm
 async function getRealRoadmapPageData(
   accessToken: string,
   userId: string,
+  locale: string,
 ): Promise<RoadmapPageData> {
   const client = createClient(CoachingService, createServerTransport(accessToken));
   try {
@@ -46,7 +47,7 @@ async function getRealRoadmapPageData(
     if (!res.roadmap) {
       return noRoadmapData(accessToken, userId);
     }
-    return adaptRoadmapPageData(res.roadmap);
+    return adaptRoadmapPageData(res.roadmap, locale);
   } catch (error) {
     if (error instanceof ConnectError && error.code === Code.NotFound) {
       return noRoadmapData(accessToken, userId);
@@ -55,12 +56,12 @@ async function getRealRoadmapPageData(
   }
 }
 
-export async function getRoadmapPageData(): Promise<RoadmapPageData> {
+export async function getRoadmapPageData(locale = "en-US"): Promise<RoadmapPageData> {
   const { accessToken, userId } = await getAuthenticatedSession();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
-      return await getRealRoadmapPageData(accessToken, userId || "");
+      return await getRealRoadmapPageData(accessToken, userId || "", locale);
     } catch (error) {
       console.warn("[getRoadmapPageData] gRPC error:", error);
       return {

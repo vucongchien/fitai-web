@@ -1,6 +1,7 @@
 "use client";
 
 import { Apple, Check, ChevronRight, Dumbbell, Sparkles, Soup } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { TodayItemCategory, TodayTimelineItem } from "@/features/home/model/home-page.types";
@@ -32,6 +33,7 @@ function EventIcon({
 }
 
 export function TodayTimeline({ items }: TodayTimelineProps) {
+  const t = useTranslations("home.timeline");
   if (items.length === 0) {
     return (
       <div className="timeline-empty-card">
@@ -39,11 +41,8 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
           <Sparkles size={20} />
         </div>
         <div>
-          <h3>Rest Day &amp; Active Recovery</h3>
-          <p>
-            No workouts or meals scheduled for today. Enjoy active recovery, or review your schedule
-            in Roadmap.
-          </p>
+          <h3>{t("restDayTitle")}</h3>
+          <p>{t("restDayBody")}</p>
         </div>
         <div className="timeline-empty-card__actions">
           <Link
@@ -51,7 +50,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
             href="/roadmap"
             transitionTypes={NAV_FORWARD}
           >
-            <span className="ui-button__label">View Weekly Roadmap</span>
+            <span className="ui-button__label">{t("viewRoadmap")}</span>
           </Link>
           <Link
             className={buttonVariants({ variant: "secondary", size: "medium" })}
@@ -60,7 +59,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
           >
             <span className="ui-button__label">
               <Dumbbell size={15} />
-              Start Extra Workout
+              {t("startExtraWorkout")}
             </span>
           </Link>
         </div>
@@ -120,7 +119,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
               <div className="flex flex-wrap items-center gap-2">
                 <h3>{item.title}</h3>
                 {item.status === "next" ? (
-                  <span className="timeline-next-badge">Next up</span>
+                  <span className="timeline-next-badge">{t("nextUp")}</span>
                 ) : null}
               </div>
               <span>{item.subtitle}</span>
@@ -136,7 +135,11 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
           >
             {item.href ? (
               <Link
-                aria-label={item.category === "workout" ? "Begin session" : `View ${item.title}`}
+                aria-label={
+                  item.category === "workout"
+                    ? t("beginSession")
+                    : t("viewItem", { title: item.title })
+                }
                 className="week-route__row"
                 href={item.href}
                 transitionTypes={NAV_FORWARD}

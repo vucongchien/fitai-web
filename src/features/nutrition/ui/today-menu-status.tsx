@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Loader2, Sparkles, UtensilsCrossed } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -23,6 +24,7 @@ export function TodayMenuStatus({
   state: TodayMenuState;
   missingFields: string[];
 }) {
+  const t = useTranslations("nutrition");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -34,14 +36,14 @@ export function TodayMenuStatus({
     return (
       <StatusNotice
         icon={<Sparkles aria-hidden="true" size={18} />}
-        title="Complete your profile"
+        title={t("menuStatus.incompleteTitle")}
         actions={
           <Link
             className="coach-status-card__cta"
             href={completeProfileHref("/nutrition")}
             transitionTypes={NAV_FORWARD}
           >
-            <span>Complete profile</span>
+            <span>{t("menuStatus.incompleteCta")}</span>
             <ArrowRight aria-hidden="true" size={14} />
           </Link>
         }
@@ -56,9 +58,9 @@ export function TodayMenuStatus({
       <StatusNotice
         icon={<Loader2 aria-hidden="true" className="coach-status-card__spinner" size={18} />}
         live
-        title="Preparing your menu…"
+        title={t("menuStatus.preparingTitle")}
       >
-        <p>It usually takes under a minute.</p>
+        <p>{t("menuStatus.preparingBody")}</p>
       </StatusNotice>
     );
   }
@@ -76,7 +78,7 @@ export function TodayMenuStatus({
   return (
     <StatusNotice
       icon={<UtensilsCrossed aria-hidden="true" size={18} />}
-      title="No menu for today yet."
+      title={t("menuStatus.emptyTitle")}
       actions={
         <button
           className="coach-status-card__cta"
@@ -84,11 +86,11 @@ export function TodayMenuStatus({
           onClick={build}
           type="button"
         >
-          Create today&rsquo;s menu
+          {t("menuStatus.emptyCta")}
         </button>
       }
     >
-      <p>Build it now from your profile.</p>
+      <p>{t("menuStatus.emptyBody")}</p>
     </StatusNotice>
   );
 }

@@ -1,6 +1,7 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { renderWithIntl } from "../../support/intl";
 const { mockRefresh, mockShowToast, mockLogBodyMetrics, mockSignUpload } = vi.hoisted(() => ({
   mockRefresh: vi.fn(),
   mockShowToast: vi.fn(),
@@ -32,7 +33,7 @@ describe("LogMetricsModal", () => {
   });
 
   it("marks an invalid weight and notifies before calling the server action", () => {
-    render(
+    renderWithIntl(
       <LogMetricsModal
         isOpen
         onClose={vi.fn()}
@@ -58,7 +59,7 @@ describe("LogMetricsModal", () => {
     const onClose = vi.fn();
     mockLogBodyMetrics.mockResolvedValue({ success: true, logId: "log-1" });
 
-    render(
+    renderWithIntl(
       <LogMetricsModal
         isOpen
         onClose={onClose}
@@ -100,7 +101,7 @@ describe("LogMetricsModal", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     vi.stubGlobal("fetch", fetchMock);
 
-    render(
+    renderWithIntl(
       <LogMetricsModal
         isOpen
         onClose={vi.fn()}
@@ -131,7 +132,7 @@ describe("LogMetricsModal", () => {
 
   it("syncs updated default values when reopened and closes on Escape", () => {
     const onClose = vi.fn();
-    const { rerender } = render(
+    const { rerender } = renderWithIntl(
       <LogMetricsModal
         isOpen={false}
         onClose={onClose}

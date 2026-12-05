@@ -1,6 +1,7 @@
 "use client";
 
 import { Award, Globe, Trophy, Users, Zap } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
@@ -16,6 +17,8 @@ interface LeaderboardViewProps {
 }
 
 export function LeaderboardView({ initialData }: LeaderboardViewProps) {
+  const t = useTranslations("profile.leaderboard");
+  const format = useFormatter();
   const [activeTab, setActiveTab] = useState<LeaderboardFilterTab>("global");
   const [isCurrentUserVisible, setIsCurrentUserVisible] = useState(false);
 
@@ -54,23 +57,21 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-[18px] sm:text-[20px] font-black text-neutral-900 tracking-tight font-display">
-              LEADERBOARD
+              {t("title")}
             </h1>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-700 border border-amber-500/20">
               <Trophy className="size-3 text-amber-500" />
-              XP ARENA
+              {t("badge")}
             </span>
           </div>
-          <p className="text-[12px] sm:text-[13px] text-neutral-500 mt-0.5">
-            Top athletes ranked by total effort & discipline
-          </p>
+          <p className="text-[12px] sm:text-[13px] text-neutral-500 mt-0.5">{t("subtitle")}</p>
         </div>
 
         {hasAthletes && (
           <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-neutral-100 text-neutral-600 text-[12px] font-semibold">
             <Users className="size-3.5 text-neutral-400" />
             <span className="font-data">
-              {initialData.totalParticipants.toLocaleString()} Athletes
+              {t("athletesCount", { count: format.number(initialData.totalParticipants) })}
             </span>
           </div>
         )}
@@ -80,7 +81,7 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
       <div className="px-5 sm:px-6 pt-4 pb-2 bg-white">
         <div
           role="tablist"
-          aria-label="Leaderboard scope tabs"
+          aria-label={t("tabsAria")}
           className="inline-flex p-1 rounded-xl bg-neutral-100/90 border border-neutral-200/80 w-full max-w-[340px]"
         >
           <button
@@ -96,7 +97,7 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
             )}
           >
             <Globe className="size-3.5" />
-            <span>All-time</span>
+            <span>{t("allTime")}</span>
           </button>
 
           <button
@@ -112,7 +113,7 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
             )}
           >
             <Zap className="size-3.5" />
-            <span>Weekly League</span>
+            <span>{t("weeklyLeague")}</span>
           </button>
         </div>
 
@@ -135,23 +136,21 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
               {isWeekly ? (
                 <>
                   <Trophy className="size-3.5 text-amber-600" />
-                  GOLD LEAGUE • DIVISION 1
+                  {t("goldLeagueTitle")}
                 </>
               ) : (
                 <>
                   <Globe className="size-3.5 text-action" />
-                  GLOBAL HALL OF FAME • ALL-TIME
+                  {t("hallOfFameTitle")}
                 </>
               )}
             </span>
             <span className="text-[11px] font-medium text-neutral-500 font-data">
-              {isWeekly ? "Resets Sun 23:59 UTC" : "Updated live"}
+              {isWeekly ? t("resetsWeekly") : t("updatedLive")}
             </span>
           </div>
           <p className="text-[12px] text-neutral-600 leading-snug">
-            {isWeekly
-              ? "Top 10 athletes advance to Diamond League at the end of the weekly cycle."
-              : "Lifetime XP accumulated across all workouts, challenges, and disciplines."}
+            {isWeekly ? t("weeklyDesc") : t("allTimeDesc")}
           </p>
         </div>
       </div>
@@ -162,17 +161,13 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
           <div className="size-16 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center mb-4">
             <Award className="size-8" />
           </div>
-          <h2 className="text-[17px] font-bold text-neutral-900 font-display">
-            Be the First on the Board!
-          </h2>
-          <p className="text-[13px] text-neutral-500 max-w-[300px] mt-1 mb-6">
-            Complete workouts, maintain your daily streak, and log nutrition to earn XP.
-          </p>
+          <h2 className="text-[17px] font-bold text-neutral-900 font-display">{t("emptyTitle")}</h2>
+          <p className="text-[13px] text-neutral-500 max-w-[300px] mt-1 mb-6">{t("emptyBody")}</p>
           <Link
             href="/roadmap"
             className="px-5 py-2.5 rounded-xl bg-action text-white font-bold text-[14px] shadow-sm hover:bg-action/90 active:scale-95 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-action"
           >
-            Start Workout
+            {t("startWorkout")}
           </Link>
         </div>
       ) : (
@@ -188,10 +183,10 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
           <div className="pt-2">
             <div className="px-5 sm:px-6 mb-2 flex items-center justify-between">
               <span className="text-[12px] font-bold text-neutral-400 uppercase tracking-wider">
-                Rankings
+                {t("rankings")}
               </span>
               <span className="text-[11px] font-semibold text-neutral-400 font-data">
-                Top {initialData.topEntries.length}
+                {t("topCount", { count: initialData.topEntries.length })}
               </span>
             </div>
 

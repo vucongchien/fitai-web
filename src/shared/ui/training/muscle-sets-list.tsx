@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import {
   classifySets,
   type MuscleWeekSets,
@@ -50,6 +52,7 @@ interface MuscleSetsListProps {
 
 /** This week's sets per muscle; thin marks show where the recommended range starts and ends. */
 export function MuscleSetsList({ muscles, range }: MuscleSetsListProps) {
+  const t = useTranslations("workout.stats");
   if (muscles.length === 0) {
     return null;
   }
@@ -61,14 +64,19 @@ export function MuscleSetsList({ muscles, range }: MuscleSetsListProps) {
         <li
           key={muscle.muscle}
           tabIndex={0}
-          aria-label={`${muscle.label}: ${muscle.sets} sets. ${setsHint(muscle.sets, range)}`}
+          aria-label={t("muscleSetsAria", {
+            muscle: muscle.label,
+            sets: muscle.sets,
+            hint: setsHint(muscle.sets, range),
+          })}
           className="group relative grid grid-cols-[96px_1fr_32px] items-center gap-2 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)]"
         >
           <span
             aria-hidden="true"
             className="pointer-events-none absolute bottom-full left-24 z-20 mb-1.5 w-max max-w-60 rounded-xl border border-neutral-200 bg-white px-3 py-1.5 text-[11px] text-[var(--color-text)] opacity-0 shadow-lg transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
           >
-            <strong>{muscle.label}</strong> · {muscle.sets} sets · {setsHint(muscle.sets, range)}
+            <strong>{muscle.label}</strong> · {t("muscleSetCount", { sets: muscle.sets })} ·{" "}
+            {setsHint(muscle.sets, range)}
           </span>
           <span className="truncate text-xs font-semibold text-neutral-700">{muscle.label}</span>
           <div className="relative h-2.5 rounded-full bg-neutral-100">

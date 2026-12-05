@@ -16,11 +16,11 @@ export function calculateAdherencePercentage(completed: number, scheduled: numbe
   return Math.min(100, Math.round((completed / scheduled) * 100));
 }
 
-export function formatVolumeKg(volumeKg: number): string {
+export function formatVolumeKg(volumeKg: number, locale = "en-US"): string {
   if (volumeKg >= 1000) {
     return `${(volumeKg / 1000).toFixed(1).replace(/\.0$/, "")}t`;
   }
-  return `${volumeKg.toLocaleString("en-US")} kg`;
+  return `${volumeKg.toLocaleString(locale)} kg`;
 }
 
 export function getTopPersonalRecords(records: PersonalRecord[], limit = 3): PersonalRecord[] {
@@ -84,12 +84,12 @@ export function isSafePhotoUrl(url: string): boolean {
   }
 }
 
-export function formatShortDate(isoOrDate: string): string {
+export function formatShortDate(isoOrDate: string, locale = "en-US"): string {
   const parsed = new Date(isoOrDate);
   if (Number.isNaN(parsed.getTime())) {
     return isoOrDate.slice(0, 10) || "—";
   }
-  return parsed.toLocaleDateString("en-US", {
+  return parsed.toLocaleDateString(locale, {
     month: "short",
     day: "numeric",
   });
@@ -107,6 +107,7 @@ export interface RawPeriodicMetric {
 export function mapPeriodicMetricsToEntries(
   metrics: readonly RawPeriodicMetric[],
   fallbackHeightCm = 0,
+  locale = "en-US",
 ): BodyMetricEntry[] {
   return metrics
     .map((m) => {
@@ -117,7 +118,7 @@ export function mapPeriodicMetricsToEntries(
       return {
         id: m.id,
         loggedAt: m.loggedAt,
-        dateLabel: formatShortDate(m.loggedAt),
+        dateLabel: formatShortDate(m.loggedAt, locale),
         weightKg,
         bodyFatPercent,
         heightCm,
@@ -225,6 +226,7 @@ export function buildConsistencyHeatmap(
   timeZone: string,
   referenceDate: Date = new Date(),
   weeks = 12,
+  locale = "en-US",
 ): HeatmapWeek[] {
   const byDate = new Map<string, { count: number; totalMinutes: number }>();
 
@@ -270,7 +272,7 @@ export function buildConsistencyHeatmap(
       const cellDate = new Date(startMonday);
       cellDate.setUTCDate(startMonday.getUTCDate() + w * 7 + d);
       const dateKey = toIsoDateKey(cellDate);
-      const monthName = cellDate.toLocaleDateString("en-US", {
+      const monthName = cellDate.toLocaleDateString(locale, {
         month: "short",
         timeZone: "UTC",
       });
@@ -294,7 +296,7 @@ export function buildConsistencyHeatmap(
 
       days.push({
         date: dateKey,
-        dayLabel: cellDate.toLocaleDateString("en-US", {
+        dayLabel: cellDate.toLocaleDateString(locale, {
           month: "short",
           day: "numeric",
           timeZone: "UTC",
@@ -321,16 +323,14 @@ export interface RawNutritionMealRow {
   protein?: number;
 }
 
-/**
- * Summarizes the last `days` calendar days in `timeZone`, ending today. Today
- * is still open, so only finished days are scored against the calorie target.
- */
+/** Calorie adherence scores finished days only. */
 export function aggregateNutritionProgress(
   meals: readonly RawNutritionMealRow[],
   targetDailyCalories: number,
   todayKey: string,
   timeZone: string,
   days: number,
+  locale = "en-US",
 ): ProgressNutritionSummary {
   const byDate = new Map<string, { calories: number; proteinGrams: number }>();
   const window = new Set(dayKeyRange(todayKey, days));
@@ -357,7 +357,7 @@ export function aggregateNutritionProgress(
     const totals = byDate.get(date)!;
     return {
       date,
-      dateLabel: new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+      dateLabel: new Date(`${date}T00:00:00Z`).toLocaleDateString(locale, {
         month: "short",
         day: "numeric",
         timeZone: "UTC",

@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity, ArrowRight, CalendarRange, Gauge, Printer, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -36,6 +37,7 @@ function ContextIcon({ iconName }: { iconName: string }) {
 }
 
 export function RoadmapView({ data }: RoadmapViewProps) {
+  const t = useTranslations("workout");
   const router = useRouter();
   const [exportOpen, setExportOpen] = useState(false);
 
@@ -61,10 +63,10 @@ export function RoadmapView({ data }: RoadmapViewProps) {
       <div className="flex flex-col gap-6 mt-4">
         <section className="content-section">
           <FeedbackState
-            title="Server connection error"
-            description="A connection issue occurred while communicating with the server. Please check your network connection and try again."
+            title={t("roadmap.serverErrorTitle")}
+            description={t("roadmap.serverErrorDescription")}
             tone="error"
-            actionLabel="Click to retry"
+            actionLabel={t("roadmap.serverErrorAction")}
             onActionClick={handleRetry}
           />
         </section>
@@ -81,7 +83,7 @@ export function RoadmapView({ data }: RoadmapViewProps) {
           <div className="content-section__header">
             <div>
               <h2>
-                Week <span className="data-value">{data.activeWeek}</span>
+                {t("roadmap.weekLabel")} <span className="data-value">{data.activeWeek}</span>
               </h2>
               <p>{data.currentWeekDateRange}</p>
             </div>
@@ -89,11 +91,11 @@ export function RoadmapView({ data }: RoadmapViewProps) {
               type="button"
               onClick={() => setExportOpen(true)}
               className="ui-button ui-button--secondary ui-button--medium"
-              aria-label="Export roadmap as PDF"
+              aria-label={t("roadmap.exportPdfAria")}
             >
               <span className="ui-button__label">
                 <Printer aria-hidden="true" size={16} />
-                Export PDF
+                {t("roadmap.exportPdf")}
               </span>
             </button>
           </div>
@@ -106,7 +108,7 @@ export function RoadmapView({ data }: RoadmapViewProps) {
             transitionTypes={NAV_FORWARD}
           >
             <span className="ui-button__label">
-              See all four weeks
+              {t("roadmap.seeAllFourWeeks")}
               <ArrowRight aria-hidden="true" size={17} />
             </span>
           </Link>

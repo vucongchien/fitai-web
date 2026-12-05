@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import {
@@ -25,26 +26,24 @@ type TrainingMetric = "muscles" | "sets" | "strength";
 
 const ALL_MUSCLES = "all";
 
-function tabs(weekCount: number): readonly { id: TrainingMetric; label: string; title: string }[] {
-  return [
-    { id: "muscles", label: "This week", title: "Sets per muscle this week" },
-    { id: "sets", label: "Sets / week", title: `Sets per week · last ${weekCount} weeks` },
-    { id: "strength", label: "Strength (1RM)", title: "Estimated 1-rep max per week" },
-  ];
-}
-
 export function TrainingTrendSection({
   weeks,
   strength,
   setRange,
   exerciseDetailsUnavailable,
 }: TrainingTrendSectionProps) {
+  const t = useTranslations("profile.progress.training");
+  const locale = useLocale();
   const hintId = useId();
   const [metric, setMetric] = useState<TrainingMetric>("muscles");
   const [selectedMuscle, setSelectedMuscle] = useState(ALL_MUSCLES);
   const [selectedExerciseId, setSelectedExerciseId] = useState(strength[0]?.exerciseId ?? "");
 
-  const allTabs = tabs(weeks.length);
+  const allTabs = [
+    { id: "muscles", label: t("tabMuscles"), title: t("musclesTitle") },
+    { id: "sets", label: t("tabSets"), title: t("setsTitle", { count: weeks.length }) },
+    { id: "strength", label: t("tabStrength"), title: t("strengthTitle") },
+  ] as const;
   const activeTab = allTabs.find((tab) => tab.id === metric) ?? allTabs[0]!;
   const thisWeek = weeks.at(-1)?.muscles ?? [];
   const muscleFilter = selectedMuscle === ALL_MUSCLES ? null : selectedMuscle;
@@ -53,7 +52,7 @@ export function TrainingTrendSection({
 
   return (
     <section
-      aria-label="Training progress"
+      aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-4"
     >
       <div
@@ -89,9 +88,7 @@ export function TrainingTrendSection({
             {setsEncouragement(thisWeek, setRange)}
           </p>
           {exerciseDetailsUnavailable ? (
-            <p className="text-[11px] text-neutral-500">
-              Some exercise details could not be loaded, so their sets are grouped under Other.
-            </p>
+            <p className="text-[11px] text-neutral-500">{t("partial")}</p>
           ) : null}
           <MuscleSetsList muscles={thisWeek} range={setRange} />
         </div>
@@ -100,10 +97,10 @@ export function TrainingTrendSection({
       {metric === "sets" ? (
         <>
           <CompactSelect
-            label="Muscle"
+            label={t("muscle")}
             value={selectedMuscle}
             options={[
-              { value: ALL_MUSCLES, label: "All muscles" },
+              { value: ALL_MUSCLES, label: t("allMuscles") },
               ...trainedMuscles(weeks).map((muscle) => ({
                 value: muscle.muscle,
                 label: muscle.label,
@@ -112,43 +109,45 @@ export function TrainingTrendSection({
             onChange={setSelectedMuscle}
           />
           <TrendLineChart
-            ariaLabel={`Sets logged each week${muscleFilter ? " for the selected muscle" : ""}`}
-            emptyMessage="No sets logged in these weeks yet."
+            ariaLabel={muscleFilter ? t("selectedMuscleAria") : t("setsAria")}
+            locale={locale}
+            seriesLabel={t("logged")}
+            emptyMessage={t("emptySets")}
             points={weeks.map((week, index) => {
               const sets = weeklySets[index] ?? 0;
               const previous = index > 0 ? (weeklySets[index - 1] ?? 0) : null;
               const rows = [
-                { label: "Sets", value: String(sets) },
+                { label: t("sets"), value: String(sets) },
                 ...(previous === null
                   ? []
-                  : [{ label: "vs week before", value: signedDelta(sets - previous) }]),
+                  : [{ label: t("versusWeek"), value: signedDelta(sets - previous, "", locale) }]),
                 ...(muscleFilter
                   ? [
                       {
-                        label: "Growth range",
+                        label: t("growthRange"),
                         value:
                           sets < setRange.min
-                            ? `${setRange.min - sets} sets short`
+                            ? t("setsShort", { count: setRange.min - sets })
                             : sets > setRange.max
-                              ? `${sets - setRange.max} over`
-                              : "In range",
+                              ? t("setsOver", { count: sets - setRange.max })
+                              : t("inRange"),
                       },
                     ]
                   : [
-                      { label: "Sessions", value: String(week.sessions) },
-                      { label: "Training time", value: `${week.minutes} min` },
+                      { label: t("sessions"), value: String(week.sessions) },
+                      { label: t("duration"), value: t("minutes", { count: week.minutes }) },
                     ]),
               ];
               return {
                 label: week.label,
                 value: sets > 0 ? sets : null,
-                tooltip: { title: `Week of ${week.label}`, rows },
+                tooltip: { title: t("weekOf", { label: week.label }), rows },
               };
             })}
             reference={
-              muscleFilter ? { label: "Growth range from", value: setRange.min } : undefined
+              muscleFilter ? { label: t("growthRangeFrom"), value: setRange.min } : undefined
             }
-            yLabel="sets"
+            yLabel={t("setsUnit")}
           />
         </>
       ) : null}
@@ -157,13 +156,14 @@ export function TrainingTrendSection({
         exercise ? (
           <>
             <CompactSelect
-              label="Exercise"
+              label={t("exercise")}
               value={exercise.exerciseId}
               options={strength.map((trend) => ({ value: trend.exerciseId, label: trend.name }))}
               onChange={setSelectedExerciseId}
             />
             <TrendLineChart
-              ariaLabel={`Estimated 1-rep max for ${exercise.name}`}
+              ariaLabel={t("strengthAria", { exercise: exercise.name })}
+              locale={locale}
               points={weeks.map((week) => {
                 const index = exercise.points.findIndex(
                   (point) => point.weekStart === week.weekStart,
@@ -175,14 +175,18 @@ export function TrainingTrendSection({
                   value: point?.oneRepMaxKg ?? null,
                   tooltip: point
                     ? {
-                        title: `Week of ${week.label}`,
+                        title: t("weekOf", { label: week.label }),
                         rows: [
-                          { label: "Estimated 1RM", value: `${point.oneRepMaxKg} kg` },
+                          { label: t("estimated"), value: `${point.oneRepMaxKg} kg` },
                           ...(before
                             ? [
                                 {
-                                  label: `vs ${before.label}`,
-                                  value: signedDelta(point.oneRepMaxKg - before.oneRepMaxKg, " kg"),
+                                  label: t("versusDate", { label: before.label }),
+                                  value: signedDelta(
+                                    point.oneRepMaxKg - before.oneRepMaxKg,
+                                    " kg",
+                                    locale,
+                                  ),
                                 },
                               ]
                             : []),
@@ -195,9 +199,7 @@ export function TrainingTrendSection({
             />
           </>
         ) : (
-          <p className="text-xs text-neutral-500">
-            Log weighted sets to see how your strength grows week by week.
-          </p>
+          <p className="text-xs text-neutral-500">{t("emptyStrength")}</p>
         )
       ) : null}
     </section>
