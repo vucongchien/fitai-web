@@ -9,6 +9,8 @@
     "src/app/[locale]/(public)/lab/[slug]/page.tsx",
     "src/app/[locale]/(public)/lab/glossary/page.tsx",
     "src/app/[locale]/(public)/challenge/invite/[code]/page.tsx",
-    "src/app/[locale]/(main)/challenge/page.tsx"
+    "src/app/[locale]/(main)/challenge/page.tsx",
+    "src/app/[locale]/(partner)/partner/page.tsx",
+    "src/app/[locale]/(partner)/partner/login/page.tsx"
   ]
 }

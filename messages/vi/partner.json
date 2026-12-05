@@ -1,0 +1,138 @@
+{
+  "page": {
+    "loading": "Đang tải Cổng Đối tác FITAI..."
+  },
+  "header": {
+    "badge": "Cổng Đối tác",
+    "signedInAs": "Đang đăng nhập: <strong>{name}</strong>",
+    "memberFallback": "Thành viên FITAI",
+    "backToApp": "Quay lại FitAI",
+    "signIn": "Đăng nhập Đối tác",
+    "dashboard": "Bảng điều khiển Đối tác",
+    "becomePartner": "Trở thành Đối tác"
+  },
+  "hero": {
+    "eyebrow": "Hệ sinh thái Đối tác FITAI",
+    "title": "Phát triển cùng cộng đồng thể hình ứng dụng AI tại <brand>FITAI</brand>",
+    "description": "Kết nối thương hiệu phòng gym, dinh dưỡng hoặc dụng cụ thể thao của bạn với những người tập tận tâm luyện tập mỗi ngày qua AI Coach, Cộng đồng và nền tảng Gamification của chúng tôi.",
+    "viewStatus": "Xem trạng thái đối tác",
+    "apply": "Đăng ký Đối tác Thương hiệu",
+    "openDashboard": "Mở bảng điều khiển"
+  },
+  "ecosystem": {
+    "title": "Bên trong hệ sinh thái FITAI",
+    "subtitle": "Các tính năng cốt lõi đang hoạt động trên nền tảng web FITAI.",
+    "badges": {
+      "live": "Đang hoạt động",
+      "platformReady": "Sẵn sàng trên nền tảng"
+    },
+    "aiCoach": {
+      "title": "AI Coach thời gian thực ngay trên thiết bị",
+      "description": "Thành viên tập luyện với nhận diện tư thế ONNX Runtime Web và tự động đếm rep ngay trên trình duyệt — độ trễ thấp, ưu tiên quyền riêng tư."
+    },
+    "community": {
+      "title": "Cộng đồng & Khám phá thương hiệu",
+      "description": "Tài khoản Đối tác Thương hiệu đã xác minh được lập chỉ mục riêng trong tìm kiếm cộng đồng, giúp người tập khám phá và kết nối với các thương hiệu thể hình uy tín."
+    },
+    "gamification": {
+      "title": "Gamification, FitCoins & Solo-Match",
+      "description": "Chuỗi ngày tập, sổ FitCoins, bảng xếp hạng toàn cầu và các trận Solo-Match 1v1 giữ chân thành viên quay lại mỗi ngày."
+    }
+  },
+  "roadmap": {
+    "title": "Lộ trình Đối tác Thương hiệu",
+    "subtitle": "Các công cụ thương mại đang được phát triển cho những phiên bản sắp tới.",
+    "comingSoon": "Sắp ra mắt",
+    "sponsoredFeed": {
+      "title": "Bài đăng tài trợ trên bảng tin cộng đồng",
+      "description": "Quảng bá sản phẩm thể hình, thực phẩm bổ sung và gói hội viên phòng gym ngay trên bảng tin Cộng đồng."
+    },
+    "voucherRewards": {
+      "title": "Voucher đổi bằng FitCoins",
+      "description": "Cho phép người tập dùng FitCoins tích lũy để đổi mã giảm giá độc quyền và ưu đãi từ đối tác."
+    },
+    "challengeSponsorships": {
+      "title": "Tài trợ Solo-Match & thử thách",
+      "description": "Tài trợ các thử thách cộng đồng hằng tuần và giải đấu tập luyện đối kháng."
+    }
+  },
+  "onboarding": {
+    "title": "Quy trình trở thành đối tác",
+    "subtitle": "Kết nối trực tiếp với quy trình duyệt Đối tác Thương hiệu của FITAI.",
+    "step": "BƯỚC {step}",
+    "profile": {
+      "title": "Gửi hồ sơ thương hiệu",
+      "detail": "Cung cấp tên thương hiệu, giới thiệu, số điện thoại liên hệ và địa chỉ kinh doanh qua biểu mẫu bên dưới."
+    },
+    "review": {
+      "title": "Quản trị viên xác minh",
+      "detail": "Đội vận hành FITAI xem xét và phê duyệt đơn đăng ký của bạn trong trang quản trị."
+    },
+    "activation": {
+      "title": "Kích hoạt đối tác",
+      "detail": "Tài khoản của bạn được nâng lên vai trò Thương hiệu, mở khóa Bảng điều khiển Đối tác và hiển thị đã xác minh khi được tìm kiếm."
+    }
+  },
+  "register": {
+    "active": {
+      "badge": "Tài khoản Đối tác Thương hiệu đang hoạt động",
+      "welcome": "Chào mừng bạn quay lại!",
+      "welcomeNamed": "Chào mừng quay lại, {name}!",
+      "description": "Tài khoản của bạn đã được xác minh là Đối tác Thương hiệu. Mở bảng điều khiển để xem trạng thái đối tác và các công cụ thương mại sắp ra mắt.",
+      "openDashboard": "Mở Bảng điều khiển Đối tác"
+    },
+    "signedOut": {
+      "badge": "Đăng ký Đối tác Thương hiệu",
+      "title": "Đăng nhập để gửi đơn đăng ký đối tác",
+      "description": "Đơn đăng ký Đối tác Thương hiệu được gắn với tài khoản FITAI của bạn để đội quản trị có thể xem xét và kích hoạt vai trò đối tác trực tiếp.",
+      "signIn": "Đăng nhập để đăng ký"
+    },
+    "pending": {
+      "title": "Đơn đăng ký đang được xem xét",
+      "description": "Bạn đã có một đơn đăng ký Đối tác Thương hiệu đang chờ đội ngũ của chúng tôi xử lý. Chúng tôi sẽ xem xét đơn này trước khi bạn có thể gửi đơn mới."
+    },
+    "alreadyBrand": {
+      "title": "Đơn đăng ký của bạn đã được phê duyệt",
+      "description": "Đăng nhập lại để tải quyền Đối tác Thương hiệu và mở bảng điều khiển.",
+      "signIn": "Đăng nhập lại"
+    },
+    "success": {
+      "title": "Đã gửi đơn đăng ký",
+      "defaultMessage": "Đã gửi đơn đăng ký Đối tác Thương hiệu thành công. Đội quản trị sẽ sớm xem xét.",
+      "nextTitle": "Các bước tiếp theo",
+      "nextReview": "Đội ngũ của chúng tôi xem xét thông tin thương hiệu của bạn.",
+      "nextNotify": "Bạn sẽ nhận được thông báo khi đơn được phê duyệt hoặc từ chối.",
+      "nextSignIn": "Sau khi được phê duyệt, hãy đăng nhập lại để mở Bảng điều khiển Thương hiệu.",
+      "toast": "Đã gửi đơn đăng ký Đối tác Thương hiệu"
+    },
+    "form": {
+      "title": "Đăng ký Đối tác Thương hiệu",
+      "signedInAs": "Đang đăng nhập: <strong>{name}</strong>.",
+      "brandName": "Tên thương hiệu *",
+      "brandNamePlaceholder": "VD: FitGear Vietnam",
+      "contactPhone": "Số điện thoại liên hệ *",
+      "contactPhonePlaceholder": "VD: +84 901 234 567",
+      "address": "Địa chỉ kinh doanh / phòng gym *",
+      "addressPlaceholder": "VD: 123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh",
+      "description": "Giới thiệu thương hiệu & mục tiêu hợp tác *",
+      "descriptionPlaceholder": "Mô tả sản phẩm hoặc dịch vụ thể hình của bạn và cách bạn muốn hợp tác với cộng đồng FITAI...",
+      "submitting": "Đang gửi đơn đăng ký...",
+      "submit": "Gửi đơn đăng ký đối tác"
+    },
+    "formErrors": {
+      "brandNameTooShort": "Vui lòng nhập tên thương hiệu (ít nhất 2 ký tự)",
+      "brandNameTooLong": "Tên thương hiệu tối đa 120 ký tự",
+      "descriptionTooShort": "Phần giới thiệu phải có ít nhất 10 ký tự",
+      "descriptionTooLong": "Phần giới thiệu tối đa 1000 ký tự",
+      "phoneInvalid": "Vui lòng nhập số điện thoại hợp lệ",
+      "phoneTooLong": "Số điện thoại tối đa 20 ký tự",
+      "addressTooShort": "Vui lòng nhập địa chỉ (ít nhất 5 ký tự)",
+      "addressTooLong": "Địa chỉ tối đa 255 ký tự",
+      "invalidInput": "Thông tin đăng ký thương hiệu không hợp lệ",
+      "notConfigured": "Máy chủ chưa cấu hình điểm kết nối RPC (FITAI_RPC_URL).",
+      "signInRequired": "Vui lòng đăng nhập trước khi gửi đơn đăng ký Đối tác Thương hiệu.",
+      "submitRejected": "Không thể gửi đơn đăng ký Đối tác Thương hiệu.",
+      "submitFailed": "Gửi đơn đăng ký thất bại. Vui lòng thử lại."
+    }
+  }
+}

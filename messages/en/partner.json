@@ -1,0 +1,138 @@
+{
+  "page": {
+    "loading": "Loading FITAI Partner Portal..."
+  },
+  "header": {
+    "badge": "Partner Portal",
+    "signedInAs": "Signed in as <strong>{name}</strong>",
+    "memberFallback": "FITAI Member",
+    "backToApp": "Back to FitAI",
+    "signIn": "Partner Sign In",
+    "dashboard": "Partner Dashboard",
+    "becomePartner": "Become a Partner"
+  },
+  "hero": {
+    "eyebrow": "FITAI Partner Ecosystem",
+    "title": "Grow with the AI-Powered Fitness Community at <brand>FITAI</brand>",
+    "description": "Connect your gym, nutrition, or fitness gear brand with dedicated athletes training daily through our AI Coach, Social Community, and Gamification platform.",
+    "viewStatus": "View Partner Status",
+    "apply": "Apply as Brand Partner",
+    "openDashboard": "Open Dashboard"
+  },
+  "ecosystem": {
+    "title": "Inside the FITAI Ecosystem",
+    "subtitle": "Core capabilities currently live in the FITAI web platform.",
+    "badges": {
+      "live": "Live",
+      "platformReady": "Platform Ready"
+    },
+    "aiCoach": {
+      "title": "Real-Time On-Device AI Coach",
+      "description": "Members train with ONNX Runtime Web pose estimation and automatic rep counting directly in the browser—low latency and privacy-first."
+    },
+    "community": {
+      "title": "Social Community & Brand Discovery",
+      "description": "Verified Brand Partner accounts are indexed separately in community search, helping athletes discover and connect with trusted fitness brands."
+    },
+    "gamification": {
+      "title": "Gamification, FitCoins & Solo-Match",
+      "description": "Daily streaks, FitCoins ledger, global leaderboards, and 1v1 Solo-Match battles keep members engaged and returning every day."
+    }
+  },
+  "roadmap": {
+    "title": "Brand Partner Roadmap",
+    "subtitle": "Commercial tools currently in development for upcoming releases.",
+    "comingSoon": "Coming Soon",
+    "sponsoredFeed": {
+      "title": "Sponsored Community Feed",
+      "description": "Promote fitness products, supplements, and gym memberships directly in the Community feed."
+    },
+    "voucherRewards": {
+      "title": "FitCoins Voucher Rewards",
+      "description": "Let athletes redeem earned FitCoins for exclusive discount codes and partner perks."
+    },
+    "challengeSponsorships": {
+      "title": "Solo-Match & Challenge Sponsorships",
+      "description": "Sponsor weekly community challenges and head-to-head workout tournaments."
+    }
+  },
+  "onboarding": {
+    "title": "How Partner Onboarding Works",
+    "subtitle": "Connected directly to the FITAI Brand Partner review workflow.",
+    "step": "STEP {step}",
+    "profile": {
+      "title": "Submit Brand Profile",
+      "detail": "Provide your brand name, overview, contact phone, and business address using the form below."
+    },
+    "review": {
+      "title": "Admin Verification",
+      "detail": "The FITAI operations team reviews and approves your application in the Admin Backoffice."
+    },
+    "activation": {
+      "title": "Partner Activation",
+      "detail": "Your account is upgraded to the Brand role, unlocking the Partner Dashboard and verified discovery."
+    }
+  },
+  "register": {
+    "active": {
+      "badge": "Brand Partner Account Active",
+      "welcome": "Welcome back!",
+      "welcomeNamed": "Welcome back, {name}!",
+      "description": "Your account is verified as a Brand Partner. Open your dashboard to review partner status and upcoming commercial tools.",
+      "openDashboard": "Open Partner Dashboard"
+    },
+    "signedOut": {
+      "badge": "Brand Partner Onboarding",
+      "title": "Sign in to submit your partner application",
+      "description": "Brand Partner applications are linked to your FITAI account so our admin team can review and activate your partner role directly.",
+      "signIn": "Sign in to apply"
+    },
+    "pending": {
+      "title": "Application under review",
+      "description": "You already have a Brand Partner application waiting for our team. We will review it before you can send another one."
+    },
+    "alreadyBrand": {
+      "title": "Your application was already approved",
+      "description": "Sign in again to load your Brand Partner access and open the dashboard.",
+      "signIn": "Sign in again"
+    },
+    "success": {
+      "title": "Application submitted",
+      "defaultMessage": "Brand Partner application submitted successfully. Our admin team will review it shortly.",
+      "nextTitle": "What happens next",
+      "nextReview": "Our team reviews your brand details.",
+      "nextNotify": "You are notified once the application is approved or rejected.",
+      "nextSignIn": "After approval, sign in again to open the Brand Dashboard.",
+      "toast": "Brand Partner application submitted"
+    },
+    "form": {
+      "title": "Apply as a Brand Partner",
+      "signedInAs": "Signed in as <strong>{name}</strong>.",
+      "brandName": "Brand Name *",
+      "brandNamePlaceholder": "e.g., FitGear Vietnam",
+      "contactPhone": "Contact Phone *",
+      "contactPhonePlaceholder": "e.g., +84 901 234 567",
+      "address": "Business / Gym Address *",
+      "addressPlaceholder": "e.g., 123 Nguyen Hue, District 1, Ho Chi Minh City",
+      "description": "Brand Overview & Partnership Goals *",
+      "descriptionPlaceholder": "Describe your fitness products or services and how you want to collaborate with the FITAI community...",
+      "submitting": "Submitting application...",
+      "submit": "Submit Partner Application"
+    },
+    "formErrors": {
+      "brandNameTooShort": "Please enter a brand name (at least 2 characters)",
+      "brandNameTooLong": "Too big: expected string to have <=120 characters",
+      "descriptionTooShort": "Description must be at least 10 characters",
+      "descriptionTooLong": "Too big: expected string to have <=1000 characters",
+      "phoneInvalid": "Please enter a valid phone number",
+      "phoneTooLong": "Phone number must be at most 20 characters",
+      "addressTooShort": "Please enter an address (at least 5 characters)",
+      "addressTooLong": "Too big: expected string to have <=255 characters",
+      "invalidInput": "Invalid brand registration input",
+      "notConfigured": "Server RPC endpoint is not configured (FITAI_RPC_URL).",
+      "signInRequired": "Please sign in before submitting a Brand Partner application.",
+      "submitRejected": "Unable to submit Brand Partner application.",
+      "submitFailed": "Failed to submit application. Please try again."
+    }
+  }
+}

@@ -10,6 +10,7 @@ import enLanding from "../../../messages/en/landing.json";
 import enLive from "../../../messages/en/live.json";
 import enNutrition from "../../../messages/en/nutrition.json";
 import enOnboarding from "../../../messages/en/onboarding.json";
+import enPartner from "../../../messages/en/partner.json";
 import enProfile from "../../../messages/en/profile.json";
 import enSettings from "../../../messages/en/settings.json";
 import enSocial from "../../../messages/en/social.json";
@@ -23,6 +24,7 @@ import viLanding from "../../../messages/vi/landing.json";
 import viLive from "../../../messages/vi/live.json";
 import viNutrition from "../../../messages/vi/nutrition.json";
 import viOnboarding from "../../../messages/vi/onboarding.json";
+import viPartner from "../../../messages/vi/partner.json";
 import viProfile from "../../../messages/vi/profile.json";
 import viSettings from "../../../messages/vi/settings.json";
 import viSocial from "../../../messages/vi/social.json";
@@ -40,6 +42,7 @@ const MESSAGES = {
     live: enLive,
     nutrition: enNutrition,
     onboarding: enOnboarding,
+    partner: enPartner,
     profile: enProfile,
     settings: enSettings,
     social: enSocial,
@@ -55,6 +58,7 @@ const MESSAGES = {
     live: viLive,
     nutrition: viNutrition,
     onboarding: viOnboarding,
+    partner: viPartner,
     profile: viProfile,
     settings: viSettings,
     social: viSocial,

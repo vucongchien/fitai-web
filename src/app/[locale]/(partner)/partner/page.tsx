@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { PartnerLanding } from "@/features/partner/ui/partner-landing";
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 
 export const metadata: Metadata = {
   title: "FITAI Partner Portal — Grow with the AI Fitness Community",
@@ -27,16 +29,19 @@ async function PartnerLandingGate() {
   );
 }
 
-export default function PartnerPage() {
+export default async function PartnerPage() {
+  const t = await getTranslations("partner.page");
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center text-sm text-[var(--color-text-muted)]">
-          Loading FITAI Partner Portal...
-        </div>
-      }
-    >
-      <PartnerLandingGate />
-    </Suspense>
+    <I18nClientProvider namespaces={["partner"]}>
+      <Suspense
+        fallback={
+          <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center text-sm text-[var(--color-text-muted)]">
+            {t("loading")}
+          </div>
+        }
+      >
+        <PartnerLandingGate />
+      </Suspense>
+    </I18nClientProvider>
   );
 }

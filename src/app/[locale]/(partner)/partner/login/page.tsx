@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -21,7 +22,8 @@ async function PartnerAuthPanel({ searchParams }: PartnerLoginProps) {
   return <AuthPanel destination={next === "apply" ? "/partner#register" : "/partner/dashboard"} />;
 }
 
-export default function PartnerLoginPage({ searchParams }: PartnerLoginProps) {
+export default async function PartnerLoginPage({ searchParams }: PartnerLoginProps) {
+  const t = await getTranslations("auth.partnerLogin");
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text)]">
       <header className="border-b border-[var(--color-border)] bg-[var(--color-surface)]">
@@ -31,33 +33,31 @@ export default function PartnerLoginPage({ searchParams }: PartnerLoginProps) {
             className="text-sm font-semibold text-[var(--color-action)] underline-offset-4 hover:underline"
             href="/partner"
           >
-            Back to Partner Portal
+            {t("backToPortal")}
           </Link>
         </div>
       </header>
       <main className="mx-auto w-full max-w-lg px-4 py-8 sm:px-6 sm:py-14">
         <div className="rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5 sm:p-8">
           <h1 className="font-display text-[clamp(1.6rem,5vw,2rem)] leading-tight font-bold tracking-tight">
-            Brand Partner sign-in
+            {t("title")}
           </h1>
-          <p className="mt-2 mb-6 text-sm text-[var(--color-text-muted)]">
-            Use your FITAI account to access your dashboard or apply to become a partner.
-          </p>
-          <section aria-label="FITAI account">
+          <p className="mt-2 mb-6 text-sm text-[var(--color-text-muted)]">{t("subtitle")}</p>
+          <section aria-label={t("accountAria")}>
             <I18nClientProvider namespaces={["auth"]}>
-              <Suspense fallback={<p role="status">Loading sign-in options…</p>}>
+              <Suspense fallback={<p role="status">{t("loadingOptions")}</p>}>
                 <PartnerAuthPanel searchParams={searchParams} />
               </Suspense>
             </I18nClientProvider>
           </section>
         </div>
         <p className="mt-5 text-center text-sm text-[var(--color-text-muted)]">
-          New to the portal?{" "}
+          {t("newToPortal")}{" "}
           <Link
             className="font-semibold text-[var(--color-action)] underline underline-offset-4"
             href="/partner#register"
           >
-            Apply as a Brand Partner
+            {t("applyLink")}
           </Link>
         </p>
       </main>
