@@ -8,6 +8,7 @@ import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { PageTransition } from "@/shared/ui/page-transition";
 
@@ -76,16 +77,18 @@ export default function OnboardingPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   return (
-    <PageTransition className="setup-page">
-      <header className="setup-header">
-        <BrandMark href="/login" />
-        <span>Your inputs stay editable</span>
-      </header>
-      <main className="setup-main">
-        <Suspense fallback={ONBOARDING_FALLBACK}>
-          <OnboardingContent searchParams={searchParams} />
-        </Suspense>
-      </main>
-    </PageTransition>
+    <I18nClientProvider namespaces={["onboarding", "settings"]}>
+      <PageTransition className="setup-page">
+        <header className="setup-header">
+          <BrandMark href="/login" />
+          <span>Your inputs stay editable</span>
+        </header>
+        <main className="setup-main">
+          <Suspense fallback={ONBOARDING_FALLBACK}>
+            <OnboardingContent searchParams={searchParams} />
+          </Suspense>
+        </main>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

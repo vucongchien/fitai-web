@@ -1,5 +1,8 @@
+"use client";
+
 import { Award, Dumbbell, Flame, Zap } from "lucide-react";
 import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -10,10 +13,12 @@ interface ProfileStatsGridProps {
 }
 
 export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
+  const t = useTranslations("profile.stats");
+  const format = useFormatter();
   const items = [
     {
       id: "streak",
-      label: "Day streak",
+      label: t("dayStreak"),
       value: stats.streakDays.toString(),
       icon: <Flame className="h-5 w-5 text-amber-500 fill-amber-500" />,
       bg: "bg-amber-500/10",
@@ -21,15 +26,15 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     },
     {
       id: "xp",
-      label: "Total XP",
-      value: stats.totalXp.toLocaleString(),
+      label: t("totalXp"),
+      value: format.number(stats.totalXp),
       icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
       bg: "bg-indigo-500/10",
       href: undefined,
     },
     {
       id: "workouts",
-      label: "Workouts completed",
+      label: t("workoutsCompleted"),
       value: stats.completedWorkouts.toString(),
       icon: <Dumbbell className="h-5 w-5 text-emerald-500" />,
       bg: "bg-emerald-500/10",
@@ -37,7 +42,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     },
     {
       id: "rank",
-      label: "League rank",
+      label: t("leagueRank"),
       value: stats.leaderboardRank ? `#${stats.leaderboardRank}` : "--",
       icon: <Award className="h-5 w-5 text-amber-500" />,
       bg: "bg-amber-500/10",
@@ -48,7 +53,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
   return (
     <div className="w-full">
       <div className="text-[13px] font-bold tracking-wider text-neutral-400 uppercase mb-3 px-1">
-        STATISTICS
+        {t("title")}
       </div>
       <div className="grid grid-cols-2 gap-3">
         {items.map((item) => {

@@ -193,5 +193,20 @@
   "roadmapGeneration": {
     "ready": "Lộ trình tập luyện của bạn đã sẵn sàng.",
     "failed": "Chưa thể tạo lộ trình của bạn. Hãy thử lại từ Trang chủ."
-  }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "loading": "Đang tải thông báo",
+    "newCount": "{count} mới",
+    "markAllRead": "Đọc tất cả",
+    "lede": "Tin nhắn từ huấn luyện viên, cột mốc và cập nhật lộ trình.",
+    "emptyTitle": "Chưa có thông báo nào",
+    "emptyDescription": "Bạn sẽ thấy tin nhắn từ huấn luyện viên, kỷ lục cá nhân và cập nhật lộ trình tại đây."
+  },
+  "loading": "Đang tải...",
+  "retry": "Thử lại",
+  "clear": "Xóa",
+  "back": "Quay lại",
+  "done": "Xong",
+  "cancel": "Hủy"
 }

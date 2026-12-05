@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 
 import {
@@ -36,13 +37,14 @@ interface InjuryFieldsProps {
 
 /** Region, optional muscle, side and severity picker for onboarding and profile. */
 export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsProps) {
+  const t = useTranslations("settings.injuryFields");
   const muscleId = useId();
 
   return (
     <div className="space-y-3 text-left">
       <fieldset className="validation-group" {...regionFeedback}>
         <legend className="block text-xs font-semibold text-[var(--color-text-muted)] mb-1.5">
-          Painful area *
+          {t("painfulArea")}
         </legend>
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
           {JOINT_REGION_OPTIONS.map((option) => {
@@ -68,7 +70,7 @@ export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsPr
             className="block text-xs font-semibold text-[var(--color-text-muted)]"
             htmlFor={muscleId}
           >
-            Specific muscle (optional)
+            {t("specificMuscle")}
           </label>
           <select
             id={muscleId}
@@ -76,7 +78,7 @@ export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsPr
             onChange={(e) => onChange({ ...value, muscle: Number(e.target.value) as MuscleGroup })}
             className="w-full h-10 px-3 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] outline-none focus:border-[var(--color-action)] cursor-pointer"
           >
-            <option value={MuscleGroup.UNSPECIFIED}>Not sure</option>
+            <option value={MuscleGroup.UNSPECIFIED}>{t("notSure")}</option>
             {MUSCLE_GROUP_OPTIONS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -87,7 +89,7 @@ export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsPr
 
         <fieldset className="space-y-1.5">
           <legend className="block text-xs font-semibold text-[var(--color-text-muted)]">
-            Side
+            {t("side")}
           </legend>
           <div className="grid grid-cols-3 gap-1.5">
             {BODY_SIDE_OPTIONS.map((option) => {
@@ -110,7 +112,7 @@ export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsPr
 
       <fieldset className="space-y-1.5">
         <legend className="block text-xs font-semibold text-[var(--color-text-muted)]">
-          Severity
+          {t("severity")}
         </legend>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
           {INJURY_SEVERITY_OPTIONS.map((option) => {

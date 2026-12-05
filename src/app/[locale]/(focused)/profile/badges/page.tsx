@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { getAuthenticatedUserId } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Achievements | FITAI" };
@@ -53,10 +54,12 @@ function BadgesSkeleton() {
 
 export default function ProfileBadgesPage() {
   return (
-    <PageTransition>
-      <Suspense fallback={<BadgesSkeleton />}>
-        <BadgesContent />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["profile"]}>
+      <PageTransition>
+        <Suspense fallback={<BadgesSkeleton />}>
+          <BadgesContent />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

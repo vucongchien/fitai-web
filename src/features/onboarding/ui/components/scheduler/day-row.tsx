@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -17,6 +18,7 @@ interface DayRowProps {
 }
 
 export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
+  const t = useTranslations("onboarding.schedule");
   const handleToggle = () => {
     if (state.enabled) {
       onChange({ enabled: false, ranges: [] });
@@ -129,7 +131,7 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
                   ))}
                 </select>
 
-                <span className="text-[var(--color-text-muted)] text-xs font-medium">to</span>
+                <span className="text-[var(--color-text-muted)] text-xs font-medium">{t("to")}</span>
 
                 {/* End Time Select */}
                 <select
@@ -150,8 +152,8 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
                   type="button"
                   onClick={() => handleRemoveRange(range.id)}
                   className="h-8.5 w-8.5 inline-flex items-center justify-center rounded-[var(--radius-input)] text-[var(--color-text-muted)] hover:text-[var(--color-danger)] hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
-                  title="Remove time slot"
-                  aria-label="Remove time slot"
+                  title={t("removeTimeSlot")}
+                  aria-label={t("removeTimeSlot")}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -162,8 +164,8 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
                     type="button"
                     onClick={handleAddRange}
                     className="h-8.5 w-8.5 inline-flex items-center justify-center rounded-[var(--radius-input)] text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] transition-colors cursor-pointer"
-                    title="Add another time window"
-                    aria-label="Add another time window"
+                    title={t("addTimeWindow")}
+                    aria-label={t("addTimeWindow")}
                   >
                     <Plus className="w-4.5 h-4.5" />
                   </button>
@@ -176,7 +178,7 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
         ) : (
           <div className="h-8.5 flex items-center">
             <span className="text-xs text-[var(--color-text-muted)] font-medium select-none">
-              Rest
+              {t("rest")}
             </span>
           </div>
         )}

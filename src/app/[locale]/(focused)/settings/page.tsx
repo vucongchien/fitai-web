@@ -6,6 +6,7 @@ import { getNotificationSettingsAction } from "@/features/notification/server/no
 import { ProfileSettingsView } from "@/features/profile/components/profile-settings-view";
 import { getProfileData } from "@/features/profile/server/get-profile-data";
 import { isBrand } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Settings | FITAI" };
@@ -59,10 +60,12 @@ function SettingsSkeleton() {
 
 export default function ProfileSettingsPage() {
   return (
-    <PageTransition>
-      <Suspense fallback={<SettingsSkeleton />}>
-        <SettingsContent />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["settings", "onboarding"]}>
+      <PageTransition>
+        <Suspense fallback={<SettingsSkeleton />}>
+          <SettingsContent />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

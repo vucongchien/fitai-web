@@ -142,5 +142,17 @@
     "loadMoreError": "Không thể tải thêm thông báo. Vui lòng thử lại.",
     "loading": "Đang tải...",
     "loadMore": "Tải thêm thông báo"
+  },
+  "publicProfile": {
+    "linkCopied": "Đã sao chép liên kết hồ sơ",
+    "copyFailed": "Không thể sao chép liên kết hồ sơ",
+    "accountSettings": "Cài đặt tài khoản",
+    "instagramProfile": "Hồ sơ Instagram",
+    "notifications": "Thông báo",
+    "moreOptions": "Tùy chọn khác",
+    "message": "Nhắn tin",
+    "progress": "Tiến trình",
+    "editProfile": "Chỉnh sửa hồ sơ",
+    "shareProfile": "Chia sẻ hồ sơ"
   }
 }

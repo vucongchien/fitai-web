@@ -9,7 +9,7 @@ export default async function DuelArenaPage({ params }: { params: Promise<{ matc
   const { matchId } = await params;
   const data = await getSoloMatchSessionData(matchId);
   return (
-    <I18nClientProvider namespaces={["challenge"]}>
+    <I18nClientProvider namespaces={["challenge", "social"]}>
       <PageTransition className="w-full">
         <DuelArenaView {...data} key={matchId} />
       </PageTransition>

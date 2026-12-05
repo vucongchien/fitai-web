@@ -19,6 +19,11 @@
     "src/app/[locale]/(main)/leaderboard/page.tsx",
     "src/app/[locale]/(main)/nutrition/page.tsx",
     "src/app/[locale]/(workout)/roadmap/[sessionPlanId]/page.tsx",
-    "src/app/[locale]/(main)/nutrition/[slot]/page.tsx"
+    "src/app/[locale]/(main)/nutrition/[slot]/page.tsx",
+    "src/app/[locale]/(main)/profile/page.tsx",
+    "src/app/[locale]/(focused)/profile/badges/page.tsx",
+    "src/app/[locale]/(focused)/profile/friends/page.tsx",
+    "src/app/[locale]/(focused)/settings/page.tsx",
+    "src/app/[locale]/(focused)/notifications/page.tsx"
   ]
 }

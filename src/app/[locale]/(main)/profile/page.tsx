@@ -64,7 +64,7 @@ async function ProfileSection() {
 
 export default function ProfilePage() {
   return (
-    <I18nClientProvider namespaces={["social"]}>
+    <I18nClientProvider namespaces={["social", "profile"]}>
       <PageTransition className="w-full">
         <Suspense fallback={<ProfileTabbedSkeleton />}>
           <ProfileSection />

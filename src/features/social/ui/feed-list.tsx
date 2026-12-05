@@ -2,6 +2,7 @@
 
 import { Loader2 } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import { toast } from "@/shared/ui/toast";
@@ -32,6 +33,7 @@ export function FeedList({
   feedMode = "all",
   header,
 }: Props) {
+  const t = useTranslations("social.feed");
   const [items, setItems] = useState<FeedItemVM[]>(initialItems);
   const [cursor, setCursor] = useState(initialNextCursor);
   const [loading, setLoading] = useState(false);
@@ -93,7 +95,7 @@ export function FeedList({
               )}
             </div>
             <span className="text-[14px] text-neutral-400 font-normal truncate hover:text-neutral-600 transition-colors">
-              What&apos;s new?
+              {t("whatsNew")}
             </span>
           </div>
           <button
@@ -101,7 +103,7 @@ export function FeedList({
             onClick={() => setCreatePostOpen(true)}
             className="flex-shrink-0 h-[34px] px-4 rounded-xl !border !border-solid !border-neutral-300 bg-transparent text-[13px] font-semibold text-neutral-900 hover:bg-neutral-50 active:scale-95 transition-all shadow-none cursor-pointer"
           >
-            Post
+            {t("post")}
           </button>
         </div>
       )}
@@ -113,16 +115,14 @@ export function FeedList({
         userAvatarUrl={currentUserAvatarUrl}
         onPostCreated={(newItem) => {
           setItems((prev) => [newItem, ...prev]);
-          toast.success("Post published to community feed!");
+          toast.success(t("postPublished"));
         }}
       />
 
       {items.length === 0 && !loading && (
         <div className="py-16 text-center px-4">
-          <p className="text-sm font-medium text-neutral-600">No posts yet.</p>
-          <p className="mt-1 text-xs text-neutral-400">
-            Follow more people to see their latest updates here.
-          </p>
+          <p className="text-sm font-medium text-neutral-600">{t("emptyTitle")}</p>
+          <p className="mt-1 text-xs text-neutral-400">{t("emptyDescription")}</p>
         </div>
       )}
 
@@ -144,7 +144,7 @@ export function FeedList({
 
       {!cursor && items.length > 0 && (
         <div className="py-5 text-center text-xs text-neutral-400 bg-white">
-          You're all caught up
+          {t("allCaughtUp")}
         </div>
       )}
     </div>

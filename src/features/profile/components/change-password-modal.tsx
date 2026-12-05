@@ -1,6 +1,7 @@
 "use client";
 
 import { Eye, EyeOff, Lock, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 
 import { changePasswordAction } from "@/features/auth/server/auth-actions";
@@ -12,6 +13,8 @@ interface ChangePasswordModalProps {
 }
 
 export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps) {
+  const t = useTranslations("settings.changePassword");
+  const tCommon = useTranslations("common");
   const feedbackId = useId();
   const [attempted, setAttempted] = useState(false);
   const [oldPassword, setOldPassword] = useState("");
@@ -90,13 +93,13 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
           <div className="flex items-center gap-2">
             <Lock className="h-4 w-4 text-[var(--color-action)]" />
             <h3 id="change-password-title" className="text-[16px] font-bold text-neutral-900">
-              Change Password
+              {t("title")}
             </h3>
           </div>
           <button
             type="button"
             onClick={handleClose}
-            aria-label="Close modal"
+            aria-label={t("closeModal")}
             className="rounded-lg p-1 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 cursor-pointer"
           >
             <X className="h-4 w-4" />
@@ -119,7 +122,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
               htmlFor="old-password"
               className="block text-[13px] font-semibold text-neutral-700"
             >
-              Current Password
+              {t("currentPassword")}
             </label>
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
@@ -130,7 +133,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 onChange={(e) => setOldPassword(e.target.value)}
                 autoComplete="current-password"
                 className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
-                placeholder="Enter current password"
+                placeholder={t("currentPlaceholder")}
               />
               <button
                 type="button"
@@ -148,7 +151,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
               htmlFor="new-password"
               className="block text-[13px] font-semibold text-neutral-700"
             >
-              New Password
+              {t("newPassword")}
             </label>
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
@@ -159,7 +162,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
                 className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
-                placeholder="At least 8 characters"
+                placeholder={t("newPlaceholder")}
               />
               <button
                 type="button"
@@ -177,7 +180,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
               htmlFor="confirm-password"
               className="block text-[13px] font-semibold text-neutral-700"
             >
-              Confirm New Password
+              {t("confirmPassword")}
             </label>
             <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
               <input
@@ -188,7 +191,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
                 className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
-                placeholder="Re-enter new password"
+                placeholder={t("confirmPlaceholder")}
               />
               <button
                 type="button"
@@ -208,7 +211,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
               disabled={isSubmitting}
               className="rounded-xl border border-neutral-200 px-4 py-2 text-[14px] font-semibold text-neutral-600 hover:bg-neutral-50 cursor-pointer disabled:opacity-50"
             >
-              Cancel
+              {tCommon("cancel")}
             </button>
             <button
               type="submit"

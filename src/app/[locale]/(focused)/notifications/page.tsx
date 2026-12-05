@@ -1,4 +1,5 @@
 import { unstable_rethrow } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import {
@@ -43,11 +44,12 @@ async function NotificationsContent() {
   );
 }
 
-function NotificationsSkeleton() {
+async function NotificationsSkeleton() {
+  const t = await getTranslations("common.notifications");
   return (
     <div
       aria-busy="true"
-      aria-label="Loading notifications"
+      aria-label={t("loading")}
       className="min-h-screen bg-white pb-20"
     >
       <main className="max-w-[560px] mx-auto px-4 pt-4 space-y-3">
