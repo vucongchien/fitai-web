@@ -15,8 +15,14 @@ Các kiểm tra nền tảng:
 pnpm typecheck
 pnpm lint
 pnpm test
+pnpm exec vitest run --coverage
 pnpm build
 ```
+
+## Test & Coverage
+
+- Chạy báo cáo coverage: `pnpm exec vitest run --coverage` (cấu hình trong `vitest.config.mts`, loại trừ protobuf gen, web workers và server adapters).
+- Snapshot coverage hiện tại: **62.98% Lines** | **61.96% Statements** | **56.76% Functions** | **58.71% Branches**.
 
 ## Cấu trúc
 
