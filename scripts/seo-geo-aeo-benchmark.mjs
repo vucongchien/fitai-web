@@ -193,49 +193,56 @@ async function crawlSitemapUrls(baseUrl, sitemapBody) {
       return "/";
     }
   });
-  const results = await Promise.all(
-    paths.map(async (routePath) => {
-      const res = await fetchEndpoint(`${baseUrl}${routePath}`);
-      const text = stripHtmlToText(res.body);
-      const wordCount = text ? text.split(/\s+/).length : 0;
-      const schema = collectSchemaTypes(res.body);
-      const h1Count = (res.body.match(/<h1[\s>]/gi) || []).length;
-      const ogMeta = extractTagContent(
-        res.body,
-        /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/i,
-      );
-      let ogImagePath = null;
-      if (ogMeta) {
-        try {
-          const parsed = new URL(ogMeta, baseUrl);
-          ogImagePath = `${parsed.pathname}${parsed.search}`;
-        } catch {
-          ogImagePath = null;
+  const BATCH_SIZE = 6;
+  const results = [];
+  for (let i = 0; i < paths.length; i += BATCH_SIZE) {
+    const batch = paths.slice(i, i + BATCH_SIZE);
+    const batchResults = await Promise.all(
+      batch.map(async (routePath) => {
+        const res = await fetchEndpoint(`${baseUrl}${routePath}`);
+        const text = stripHtmlToText(res.body);
+        const wordCount = text ? text.split(/\s+/).length : 0;
+        const schema = collectSchemaTypes(res.body);
+        const h1Count = (res.body.match(/<h1[\s>]/gi) || []).length;
+        const ogMeta = extractTagContent(
+          res.body,
+          /<meta[^>]*property=["']og:image["'][^>]*content=["']([^"']*)["']/i,
+        );
+        let ogImagePath = null;
+        if (ogMeta) {
+          try {
+            const parsed = new URL(ogMeta, baseUrl);
+            ogImagePath = `${parsed.pathname}${parsed.search}`;
+          } catch {
+            ogImagePath = null;
+          }
         }
-      }
-      return {
-        path: routePath,
-        status: res.status,
-        wordCount,
-        h1Count,
-        validJsonLd: schema.valid,
-        schemaTypes: schema.types,
-        ogImagePath,
-      };
-    }),
-  );
+        return {
+          path: routePath,
+          status: res.status,
+          wordCount,
+          h1Count,
+          validJsonLd: schema.valid,
+          schemaTypes: schema.types,
+          ogImagePath,
+        };
+      }),
+    );
+    results.push(...batchResults);
+  }
   return results;
 }
 
 async function runGeminiSearchBenchmarks(querySet, apiKey) {
   const ai = new GoogleGenAI({ apiKey });
+  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
   const domain = querySet.targetDomain.toLowerCase();
   const brandNames = querySet.brandNames.map((b) => b.toLowerCase());
 
   const aeoResults = [];
   for (const item of querySet.aeoQueries) {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model,
       contents: item.prompt,
       config: { tools: [{ googleSearch: {} }] },
     });
@@ -254,7 +261,7 @@ async function runGeminiSearchBenchmarks(querySet, apiKey) {
   const geoResults = [];
   for (const item of querySet.geoQueries) {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model,
       contents: item.prompt,
       config: { tools: [{ googleSearch: {} }] },
     });
@@ -279,7 +286,7 @@ async function runGeminiSearchBenchmarks(querySet, apiKey) {
   }
 
   return {
-    provider: "google-gemini-2.5-flash (googleSearch grounding, free tier)",
+    provider: `google-${model} (googleSearch grounding)`,
     aeoAccuracyPct: Math.round(
       (aeoResults.filter((r) => r.accurate).length / aeoResults.length) * 100,
     ),
