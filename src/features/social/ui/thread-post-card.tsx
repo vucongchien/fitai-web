@@ -3,6 +3,7 @@
 import { ArrowUpDown, ChevronRight, MoreHorizontal } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { cacheFeedItem } from "../lib/post-cache";
 import type { FeedItemVM } from "../model/social.types";
@@ -36,6 +37,7 @@ export function ThreadPostCard({
   onToggleSort,
   onCommentClick,
 }: Props) {
+  const t = useTranslations("social.threadPost");
   const avatarSrc =
     post.authorAvatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName)}&background=random`;
@@ -84,7 +86,7 @@ export function ThreadPostCard({
               {post.authorName}
             </Link>
             {post.itemType === "SPONSORED" ? (
-              <span className="sponsored-post__label">Sponsored</span>
+              <span className="sponsored-post__label">{t("sponsored")}</span>
             ) : (
               <span className="text-xs text-neutral-400 font-normal">
                 · {timeAgo(post.createdAt)}
@@ -96,7 +98,7 @@ export function ThreadPostCard({
         {/* More options button */}
         <button
           type="button"
-          aria-label="More options"
+          aria-label={t("moreOptions")}
           className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
         >
           <MoreHorizontal size={18} />
@@ -156,7 +158,7 @@ export function ThreadPostCard({
           type="button"
           className="inline-flex items-center gap-0.5 text-xs font-medium text-neutral-400 hover:text-neutral-700 active:scale-95 transition-all cursor-pointer"
         >
-          <span>View activity</span>
+          <span>{t("viewActivity")}</span>
           <ChevronRight size={14} />
         </button>
       </div>

@@ -208,5 +208,33 @@
   "clear": "Xóa",
   "back": "Quay lại",
   "done": "Xong",
-  "cancel": "Hủy"
+  "cancel": "Hủy",
+  "exerciseSearch": {
+    "title": "Tìm kiếm bài tập",
+    "placeholder": "Tìm động tác, nhóm cơ, dụng cụ",
+    "loadingMovements": "Đang tải danh sách bài tập…",
+    "clearSearch": "Xóa tìm kiếm",
+    "movementsCount": "{shown} / {total} bài tập",
+    "resetFilters": "Đặt lại bộ lọc",
+    "noMatches": "Không tìm thấy bài tập phù hợp",
+    "resetSearch": "Đặt lại tìm kiếm",
+    "suggestedMovements": "Bài tập gợi ý"
+  },
+  "exerciseDetail": {
+    "backToSearch": "Quay lại tìm kiếm",
+    "aiFormTracking": "Hỗ trợ chấm dáng AI",
+    "instructionsTitle": "Hướng dẫn thực hiện",
+    "instructionsFallback": "Giữ đúng tư thế và thực hiện các nhịp tập có kiểm soát, tập trung vào nhóm cơ mục tiêu.",
+    "targetMuscle": "Nhóm cơ chính",
+    "secondaryMuscles": "Nhóm cơ phụ",
+    "equipment": "Dụng cụ",
+    "category": "Phân loại",
+    "level": "Trình độ",
+    "force": "Lực đẩy/kéo",
+    "mechanic": "Cơ chế",
+    "restPerSet": "Nghỉ giữa hiệp",
+    "demoVideo": "Video minh họa",
+    "videoUnsupported": "Trình duyệt của bạn không hỗ trợ phát video HTML5.",
+    "startWorkout": "Bắt đầu tập bài này"
+  }
 }

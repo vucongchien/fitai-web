@@ -1,5 +1,6 @@
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
@@ -48,7 +49,8 @@ async function ProfileContent({ paramsPromise }: { paramsPromise: Promise<{ user
 
 const PROFILE_FALLBACK = <ProfileTabbedSkeleton />;
 
-export default function PublicProfilePage({ params }: { params: Promise<{ userId: string }> }) {
+export default async function PublicProfilePage({ params }: { params: Promise<{ userId: string }> }) {
+  const t = await getTranslations("social.publicProfile");
   return (
     <I18nClientProvider namespaces={["social", "profile"]}>
       <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-0 sm:pt-4 pb-8">
@@ -59,7 +61,7 @@ export default function PublicProfilePage({ params }: { params: Promise<{ userId
               className="focused-header__back"
               fallbackHref="/community"
             />
-            <span className="font-bold text-sm text-neutral-800">Athlete Profile</span>
+            <span className="font-bold text-sm text-neutral-800">{t("athleteProfile")}</span>
             <span className="focused-header__spacer" />
           </header>
 

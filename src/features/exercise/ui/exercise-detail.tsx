@@ -1,6 +1,9 @@
+"use client";
+
 import { ArrowLeft, ArrowRight, Camera, Dumbbell, Play, Video } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
@@ -43,6 +46,7 @@ function formatYouTubeEmbedUrl(url: string): string | null {
 }
 
 export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
+  const t = useTranslations("common.exerciseDetail");
   const frames = exercise.images.slice(0, MAX_FRAMES);
   const secondaryMuscles = exercise.secondaryMuscles.map(muscleGroupLabel).filter(Boolean);
   const instructionSteps = exercise.instructions.map((step) => step.trim()).filter(Boolean);
@@ -56,7 +60,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
     <div className="focused-page detail-page">
       <header className="focused-header">
         <Link
-          aria-label="Back to search"
+          aria-label={t("backToSearch")}
           className="focused-header__back"
           href="/search"
           transitionTypes={NAV_BACK}
@@ -97,7 +101,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
           {exercise.hasAiSupported ? (
             <span className="ex-card__ai detail-thumb__ai">
               <Camera size={12} strokeWidth={2} />
-              AI Form Tracking Active
+              {t("aiFormTracking")}
             </span>
           ) : null}
         </div>
@@ -108,7 +112,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
 
           {instructionSteps.length > 0 ? (
             <div className="detail-instructions">
-              <h3>Execution Instructions</h3>
+              <h3>{t("instructionsTitle")}</h3>
               <ol className="detail-steps-list">
                 {instructionSteps.map((step, idx) => (
                   <li className="detail-step-item" key={idx}>
@@ -120,63 +124,62 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
             </div>
           ) : (
             <p className="detail-body detail-body--muted">
-              Maintain proper posture and perform controlled reps focusing on full muscle range of
-              motion.
+              {t("instructionsFallback")}
             </p>
           )}
         </section>
 
         <dl className="detail-facts">
           <div>
-            <dt>Target Muscle</dt>
+            <dt>{t("targetMuscle")}</dt>
             <dd>{muscleGroupLabel(exercise.primaryMuscle)}</dd>
           </div>
 
           {secondaryMuscles.length > 0 ? (
             <div>
-              <dt>Secondary Muscles</dt>
+              <dt>{t("secondaryMuscles")}</dt>
               <dd>{secondaryMuscles.join(", ")}</dd>
             </div>
           ) : null}
 
           <div>
-            <dt>Equipment</dt>
+            <dt>{t("equipment")}</dt>
             <dd>{equipmentLabel(exercise.equipment)}</dd>
           </div>
 
           <div>
-            <dt>Category</dt>
+            <dt>{t("category")}</dt>
             <dd>{categoryLabel(exercise.category)}</dd>
           </div>
 
           <div>
-            <dt>Level</dt>
+            <dt>{t("level")}</dt>
             <dd>{levelLabel(exercise.level)}</dd>
           </div>
 
           {force ? (
             <div>
-              <dt>Force</dt>
+              <dt>{t("force")}</dt>
               <dd>{force}</dd>
             </div>
           ) : null}
 
           {mechanic ? (
             <div>
-              <dt>Mechanic</dt>
+              <dt>{t("mechanic")}</dt>
               <dd>{mechanic}</dd>
             </div>
           ) : null}
 
           <div>
-            <dt>Rest Per Set</dt>
+            <dt>{t("restPerSet")}</dt>
             <dd>{exercise.defaultRestSeconds}s</dd>
           </div>
         </dl>
 
         {videoMediaUrl ? (
           <section className="detail-section">
-            <h2>Demonstration Video</h2>
+            <h2>{t("demoVideo")}</h2>
             <div className="detail-video-wrapper">
               {youtubeEmbed ? (
                 <iframe
@@ -189,7 +192,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
               ) : (
                 <video controls src={videoMediaUrl} poster={frames[0]}>
                   <track kind="captions" />
-                  Your browser does not support HTML5 video playback.
+                  {t("videoUnsupported")}
                 </video>
               )}
             </div>
@@ -200,7 +203,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
       <footer className="detail-action">
         <a className="primary-button full-width-btn" href={startAdhocUrl}>
           <Play fill="currentColor" size={16} />
-          <span>Start Workout With This Exercise</span>
+          <span>{t("startWorkout")}</span>
           <ArrowRight aria-hidden="true" size={16} />
         </a>
       </footer>

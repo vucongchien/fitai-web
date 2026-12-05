@@ -1,17 +1,24 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 export function FeedSkeleton() {
+  const t = useTranslations("social.feed");
+  const tCommon = useTranslations("common");
+
   return (
     <div
       className="w-full bg-white divide-y divide-neutral-100"
       aria-busy="true"
-      aria-label="Loading feed"
+      aria-label={tCommon("loading")}
     >
       <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 bg-white">
         <div className="flex items-center gap-3">
           <div className="h-10 w-10 rounded-full bg-neutral-100 animate-pulse" />
-          <span className="text-sm font-normal text-neutral-300">What's new?</span>
+          <span className="text-sm font-normal text-neutral-300">{t("whatsNew")}</span>
         </div>
         <div className="h-[34px] px-4 rounded-xl !border !border-solid !border-neutral-300 bg-transparent flex items-center justify-center text-[13px] font-semibold text-neutral-400">
-          Post
+          {t("post")}
         </div>
       </div>
 

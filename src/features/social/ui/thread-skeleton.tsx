@@ -1,11 +1,17 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { SocialContainer } from "./social-container";
 
 export function ThreadCommentsSkeleton() {
+  const t = useTranslations("social.threadDetail");
+
   return (
     <div
       className="space-y-4 px-4 sm:px-6 pt-3 pb-6"
       aria-busy="true"
-      aria-label="Loading comments"
+      aria-label={t("loadingComments")}
     >
       <div className="hidden sm:block h-11 w-full rounded-full bg-neutral-100 animate-pulse" />
 

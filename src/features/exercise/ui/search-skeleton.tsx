@@ -1,22 +1,28 @@
+"use client";
+
 import { ArrowLeft, Search, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 const PLACEHOLDER_CARDS = Array.from({ length: 6 }, (_, index) => index);
 
 /** Static stand-in while results load: the same header, with card placeholders. */
 export function SearchSkeleton() {
+  const t = useTranslations("common.exerciseSearch");
+  const tCommon = useTranslations("common");
+
   return (
     <div aria-busy="true" className="focused-page search-focus">
       <header className="focused-header search-header">
-        <Link aria-label="Back" className="focused-header__back" href="/home">
+        <Link aria-label={tCommon("back")} className="focused-header__back" href="/home">
           <ArrowLeft aria-hidden="true" size={20} />
         </Link>
         <label className="search-field">
           <Search aria-hidden="true" size={18} strokeWidth={2} />
           <input
-            aria-label="Search exercises"
+            aria-label={t("title")}
             disabled
-            placeholder="Find movements, muscles, equipment"
+            placeholder={t("placeholder")}
             type="search"
           />
         </label>
@@ -26,7 +32,7 @@ export function SearchSkeleton() {
       </header>
       <main className="focused-main">
         <div className="search-meta">
-          <span>Loading movements…</span>
+          <span>{t("loadingMovements")}</span>
         </div>
         <ol className="ex-grid">
           {PLACEHOLDER_CARDS.map((key) => (
