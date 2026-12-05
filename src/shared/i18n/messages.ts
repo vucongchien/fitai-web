@@ -1,6 +1,7 @@
 import "server-only";
 import type { AbstractIntlMessages } from "next-intl";
 
+import enAdminTraining from "../../../messages/en/adminTraining.json";
 import enAuth from "../../../messages/en/auth.json";
 import enChallenge from "../../../messages/en/challenge.json";
 import enCommon from "../../../messages/en/common.json";
@@ -15,6 +16,7 @@ import enProfile from "../../../messages/en/profile.json";
 import enSettings from "../../../messages/en/settings.json";
 import enSocial from "../../../messages/en/social.json";
 import enWorkout from "../../../messages/en/workout.json";
+import viAdminTraining from "../../../messages/vi/adminTraining.json";
 import viAuth from "../../../messages/vi/auth.json";
 import viChallenge from "../../../messages/vi/challenge.json";
 import viCommon from "../../../messages/vi/common.json";
@@ -33,6 +35,7 @@ import type { AppLocale } from "./config";
 
 const MESSAGES = {
   en: {
+    adminTraining: enAdminTraining,
     auth: enAuth,
     challenge: enChallenge,
     common: enCommon,
@@ -49,6 +52,7 @@ const MESSAGES = {
     workout: enWorkout,
   },
   vi: {
+    adminTraining: viAdminTraining,
     auth: viAuth,
     challenge: viChallenge,
     common: viCommon,

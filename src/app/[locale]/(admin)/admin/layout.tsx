@@ -1,5 +1,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
@@ -31,7 +32,11 @@ function AdminLoadingFallback() {
 }
 
 export async function AdminGate({ children }: { children: React.ReactNode }) {
-  const [session, displayName] = await Promise.all([getAuthenticatedSession(), getDisplayName()]);
+  const [session, displayName, t] = await Promise.all([
+    getAuthenticatedSession(),
+    getDisplayName(),
+    getTranslations("adminTraining"),
+  ]);
 
   // 1. If not authenticated at all -> Redirect to admin login
   if (!session.accessToken) {
@@ -67,7 +72,11 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-[var(--color-text)] flex font-sans selection:bg-[var(--color-action-soft)] antialiased">
       {/* Sidebar */}
-      <AdminSidebar pendingApprovalCount={pendingCount} />
+      <AdminSidebar
+        pendingApprovalCount={pendingCount}
+        trainingGroup={t("navGroup")}
+        trainingLabel={t("title")}
+      />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0">

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Activity,
   ArrowLeft,
   Building2,
   ChartNoAxesCombined,
@@ -16,15 +17,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import { AdminObservabilityLinks } from "./admin-observability-links";
 
 export interface AdminSidebarProps {
   pendingApprovalCount?: number;
+  trainingGroup: string;
+  trainingLabel: string;
 }
 
-export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
+export function AdminSidebar({
+  pendingApprovalCount = 0,
+  trainingGroup,
+  trainingLabel,
+}: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -83,6 +90,12 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
       href: "/admin/sponsored-posts",
       icon: Megaphone,
     },
+    {
+      label: trainingLabel,
+      href: "/admin/insights/training",
+      icon: Activity,
+      group: trainingGroup,
+    },
   ];
 
   return (
@@ -115,43 +128,49 @@ export function AdminSidebar({ pendingApprovalCount = 0 }: AdminSidebarProps) {
               (item.href !== "/admin" && pathname.startsWith(`${item.href}/`));
 
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive ? "page" : undefined}
-                title={item.label}
-                className={`group flex min-h-11 items-center justify-center px-2 py-2.5 rounded-[var(--radius-input)] text-sm font-medium md:justify-between md:px-3.5 ${
-                  isActive
-                    ? "bg-[var(--color-surface-subtle)] text-[var(--color-action)]"
-                    : "text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`size-4.5 ${
-                      isActive
-                        ? "text-[var(--color-action)]"
-                        : "text-[var(--color-text-muted)] group-hover:text-[var(--color-text)]"
-                    }`}
-                  />
-                  <span className="max-md:sr-only">{item.label}</span>
-                </div>
+              <Fragment key={item.href}>
+                {item.group && (
+                  <div className="border-t border-[var(--color-border)] px-3 pt-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] max-md:sr-only">
+                    {item.group}
+                  </div>
+                )}
+                <Link
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  title={item.label}
+                  className={`group flex min-h-11 items-center justify-center px-2 py-2.5 rounded-[var(--radius-input)] text-sm font-medium md:justify-between md:px-3.5 ${
+                    isActive
+                      ? "bg-[var(--color-surface-subtle)] text-[var(--color-action)]"
+                      : "text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)]"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <Icon
+                      className={`size-4.5 ${
+                        isActive
+                          ? "text-[var(--color-action)]"
+                          : "text-[var(--color-text-muted)] group-hover:text-[var(--color-text)]"
+                      }`}
+                    />
+                    <span className="max-md:sr-only">{item.label}</span>
+                  </div>
 
-                <div className="hidden items-center gap-2 md:flex">
-                  {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
-                      {item.badge}
-                    </span>
-                  )}
-                  <ChevronRight
-                    className={`size-3.5 ${
-                      isActive
-                        ? "text-[var(--color-action)]"
-                        : "opacity-0 group-hover:opacity-100 text-[var(--color-text-muted)]"
-                    }`}
-                  />
-                </div>
-              </Link>
+                  <div className="hidden items-center gap-2 md:flex">
+                    {item.badge !== undefined && (
+                      <span className="px-2 py-0.5 text-xs font-bold rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
+                        {item.badge}
+                      </span>
+                    )}
+                    <ChevronRight
+                      className={`size-3.5 ${
+                        isActive
+                          ? "text-[var(--color-action)]"
+                          : "opacity-0 group-hover:opacity-100 text-[var(--color-text-muted)]"
+                      }`}
+                    />
+                  </div>
+                </Link>
+              </Fragment>
             );
           })}
         </nav>

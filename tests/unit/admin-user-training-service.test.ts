@@ -3,6 +3,7 @@ import { Code, ConnectError, createRouterTransport } from "@connectrpc/connect";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  fetchAdminTrainingStats,
   fetchAdminUserPersonalRecords,
   fetchAdminUserWorkoutHistory,
 } from "@/features/admin/api/admin-user-training-service";
@@ -19,7 +20,8 @@ vi.mock("@/shared/auth/session", async (importOriginal) => ({
 
 const history = vi.fn();
 const records = vi.fn();
-const exercise = vi.fn();
+const batchGetExercises = vi.fn();
+const trainingStats = vi.fn();
 
 beforeEach(() => {
   vi.resetAllMocks();
@@ -32,10 +34,58 @@ beforeEach(() => {
       router.service(AdminWorkoutExecutionService, {
         adminGetWorkoutHistory: history,
         adminGetPersonalRecords: records,
+        adminGetTrainingStats: trainingStats,
       });
-      router.service(ExerciseService, { getExercise: exercise });
+      router.service(ExerciseService, { batchGetExercises });
     }),
   );
+});
+
+describe("admin training statistics reads", () => {
+  it("validates the admin and range before reading statistics", async () => {
+    vi.mocked(getAuthenticatedSession).mockResolvedValueOnce({
+      accessToken: "member",
+      role: "User",
+    });
+    await expect(fetchAdminTrainingStats(7)).rejects.toMatchObject({ code: Code.PermissionDenied });
+    await expect(fetchAdminTrainingStats(14)).rejects.toMatchObject({ code: Code.InvalidArgument });
+    expect(trainingStats).not.toHaveBeenCalled();
+  });
+
+  it("reads all exercise names in one call and leaves unknown IDs out", async () => {
+    trainingStats.mockReturnValue({
+      topExercises: [
+        { exerciseId: "squat", workoutCount: 4n },
+        { exerciseId: "unknown", workoutCount: 2n },
+      ],
+    });
+    batchGetExercises.mockReturnValue({ exercises: [{ id: "squat", name: "Squat" }] });
+
+    const result = await fetchAdminTrainingStats(30);
+    expect(trainingStats.mock.calls[0][0]).toMatchObject({ rangeDays: 30 });
+    expect(batchGetExercises).toHaveBeenCalledTimes(1);
+    expect(batchGetExercises.mock.calls[0][0]).toMatchObject({ ids: ["squat", "unknown"] });
+    expect(result.stats.topExercises.map(({ workoutCount }) => workoutCount)).toEqual([4n, 2n]);
+    expect(result.exerciseNames).toEqual(new Map([["squat", "Squat"]]));
+  });
+
+  it("keeps the counts and reports missing names when the name lookup fails", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    trainingStats.mockReturnValue({ topExercises: [{ exerciseId: "squat", workoutCount: 4n }] });
+    batchGetExercises.mockRejectedValue(
+      new ConnectError("Too many requests", Code.ResourceExhausted),
+    );
+
+    const result = await fetchAdminTrainingStats(7);
+    expect(result.stats.topExercises).toHaveLength(1);
+    expect(result.exerciseNames).toBeNull();
+  });
+
+  it("surfaces backend failure instead of substituting zeros", async () => {
+    trainingStats.mockRejectedValue(new ConnectError("Database unavailable", Code.Unavailable));
+    await expect(fetchAdminTrainingStats(7)).rejects.toMatchObject({ code: Code.Unavailable });
+    expect(batchGetExercises).not.toHaveBeenCalled();
+  });
 });
 
 describe("admin user training reads", () => {
@@ -84,17 +134,35 @@ describe("admin user training reads", () => {
         { exerciseId: "squat", achievedAt: newer },
       ],
     });
-    exercise.mockImplementation(({ id }) => {
-      if (id === "unknown") {
-        throw new ConnectError("Exercise removed", Code.NotFound);
-      }
-      return { exercise: { id, name: id === "press" ? "Bench Press" : "Squat" } };
+    batchGetExercises.mockReturnValue({
+      exercises: [
+        { id: "press", name: "Bench Press" },
+        { id: "squat", name: "Squat" },
+      ],
     });
 
     const result = await fetchAdminUserPersonalRecords("member-b");
     expect(records.mock.calls[0][0]).toMatchObject({ userId: "member-b", exerciseIds: [] });
     expect(result.map((row) => row.exerciseName)).toEqual(["Squat", "Bench Press", "unknown"]);
     expect(result[2].achievedAt).toBeNull();
+  });
+
+  it("fails personal records instead of showing IDs when the name lookup fails", async () => {
+    records.mockReturnValue({ records: [{ exerciseId: "squat" }] });
+    batchGetExercises.mockRejectedValue(new ConnectError("Service unavailable", Code.Unavailable));
+    await expect(fetchAdminUserPersonalRecords("member-a")).rejects.toMatchObject({
+      code: Code.Unavailable,
+    });
+  });
+
+  it("splits more than 100 exercise IDs into batches", async () => {
+    records.mockReturnValue({
+      records: Array.from({ length: 101 }, (_, index) => ({ exerciseId: `exercise-${index}` })),
+    });
+    batchGetExercises.mockReturnValue({ exercises: [] });
+
+    await fetchAdminUserPersonalRecords("member-a");
+    expect(batchGetExercises.mock.calls.map(([request]) => request.ids.length)).toEqual([100, 1]);
   });
 
   it("propagates RPC failures instead of making them look like empty history", async () => {

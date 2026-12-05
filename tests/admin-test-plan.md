@@ -10,6 +10,7 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 2. [Admin User Service Unit Tests (`tests/unit/admin-user-service.test.ts`)](#2-admin-user-service-unit-tests)
 3. [Admin UI Component Tests (`tests/component/admin-table.test.tsx`)](#3-admin-ui-component-tests)
 4. [Lịch sử tập và kỷ lục của người dùng](#4-lịch-sử-tập-và-kỷ-lục-của-người-dùng)
+5. [Thống kê tập luyện](#5-thống-kê-tập-luyện)
 
 ---
 
@@ -97,3 +98,19 @@ Tài liệu này tổng hợp mục lục và chi tiết các kịch bản kiể
 - [ ] Làm lỗi một nguồn dữ liệu. Card của nguồn lỗi hiện `—`, nguồn còn lại giữ số liệu, nút **Thử lại** tải lại trang.
 - [ ] Kiểm tra điều hướng từ các card và bố cục ở độ rộng 390 px.
 - Test tổng hợp nằm ở `tests/unit/admin-overview-usage.test.ts`. Test bật tắt đường nằm ở `tests/component/admin-overview-usage-chart.test.tsx`. Test lấy số tài khoản nằm ở `tests/unit/admin-user-service.test.ts`.
+
+## 7. Thống kê tập luyện
+
+- **Trang**: `/admin/insights/training`, RPC `AdminGetTrainingStats` (kỳ 7 hoặc 30 ngày theo giờ Việt Nam).
+- Tên bài lấy bằng một lần gọi `ExerciseService.BatchGetExercises` (tối đa 100 id mỗi lần), không gọi `GetExercise` theo từng bài.
+- `tests/unit/admin-user-training-service.test.ts` kiểm tra từ chối phiên không phải admin và kỳ khác 7/30 trước khi gọi RPC, tra tên trong một lần gọi và bỏ qua id không còn tồn tại, giữ nguyên số lượt khi tra tên thất bại (trả `exerciseNames: null`), truyền lỗi backend thay vì trả số 0; kỷ lục cá nhân báo lỗi khi tra tên thất bại và chia lô khi quá 100 id.
+- `tests/unit/admin-training-stats.test.ts` kiểm tra tỷ lệ hoàn thành chỉ tính trên buổi đã kết thúc (không gồm buổi đang tập) và phân biệt "chưa có dữ liệu" với 0%.
+- `tests/component/admin-training-stats.test.tsx` kiểm tra:
+  - [x] Trạng thái đang tải, sau đó hiển thị tỷ lệ trong kỳ, tổng số buổi, top bài có liên kết sang danh mục và bài không còn tên hiển thị bằng mã, không có liên kết.
+  - [x] Lỗi lần tải đầu hiển thị cảnh báo (không hiển thị như kỳ rỗng) và nút Thử lại tải được dữ liệu.
+  - [x] Trạng thái rỗng khi kỳ không có buổi tập hoặc set nào.
+  - [x] Không tra được tên bài: vẫn hiện số lượt, có cảnh báo và nút Thử lại tải lại tên.
+  - [x] Số lượt dùng dạng số ít/số nhiều đúng ("1 play", "4 plays").
+  - [x] Đổi sang kỳ 30 ngày gọi lại RPC với `rangeDays: 30` và hiển thị đủ 30 ngày.
+- `tests/e2e/admin-training-stats.spec.ts` (chạy khi có `ADMIN_E2E_BASE_URL` và tài khoản trong `ADMIN_E2E_ADMIN_*`, `ADMIN_E2E_MEMBER_*`): admin đổi kỳ 30 → 7 → 30 liên tục mà top bài vẫn có tên và liên kết; tài khoản thường thấy trang 403.
+- Trên staging, mở trang bằng tài khoản admin và tài khoản thường. Xác nhận tài khoản thường bị Gateway/Core từ chối, và số liệu khớp với truy vấn trực tiếp trên PostgreSQL cho cùng kỳ.
