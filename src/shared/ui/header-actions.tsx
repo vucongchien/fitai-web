@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
@@ -49,6 +50,7 @@ class NotificationBadgeStore {
 export const notificationBadgeStore = new NotificationBadgeStore();
 
 export function HeaderActions({ hasNotifications, search }: HeaderActionsProps) {
+  const t = useTranslations("common");
   const storeUnread = useSyncExternalStore(
     notificationBadgeStore.subscribe,
     notificationBadgeStore.getSnapshot,
@@ -62,7 +64,7 @@ export function HeaderActions({ hasNotifications, search }: HeaderActionsProps) 
     <div className="header-actions">
       {search === undefined ? (
         <Link
-          aria-label="Search exercises"
+          aria-label={t("header.searchExercises")}
           className="header-actions__button"
           href="/search"
           prefetch
@@ -74,7 +76,7 @@ export function HeaderActions({ hasNotifications, search }: HeaderActionsProps) 
         search
       )}
       <Link
-        aria-label={unreadState ? "Notifications, unread items available" : "Notifications"}
+        aria-label={unreadState ? t("nav.notificationsUnread") : t("nav.notifications")}
         className="header-actions__button"
         data-badge={unreadState || undefined}
         href="/notifications"

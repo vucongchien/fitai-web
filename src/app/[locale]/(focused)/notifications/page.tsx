@@ -6,6 +6,7 @@ import {
   type NotificationItemViewModel,
 } from "@/features/notification/model/notification-routing";
 import { listNotificationsAction } from "@/features/notification/server/notification-actions";
+import { getNotificationTimeFormat } from "@/features/notification/server/notification-time-format";
 import { NotificationsView } from "@/features/notification/ui/notifications-view";
 
 export const metadata = { title: "Notifications | FITAI" };
@@ -17,8 +18,13 @@ async function NotificationsContent() {
   let initialTotalCount = 0;
 
   try {
-    const result = await listNotificationsAction(INITIAL_PAGE_SIZE, 0);
-    initialNotifications = result.notifications.map(mapNotificationDtoToViewModel);
+    const [result, timeFormat] = await Promise.all([
+      listNotificationsAction(INITIAL_PAGE_SIZE, 0),
+      getNotificationTimeFormat(),
+    ]);
+    initialNotifications = result.notifications.map((item) =>
+      mapNotificationDtoToViewModel(item, timeFormat),
+    );
     initialTotalCount = result.totalCount;
   } catch (error) {
     unstable_rethrow(error);

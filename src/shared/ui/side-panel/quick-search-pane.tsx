@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Dumbbell, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { countActiveFilters, EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
@@ -10,7 +11,7 @@ import { ExerciseCard } from "@/features/exercise/ui/exercise-card";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
 import { MuscleGroup } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
-import { muscleGroupLabel } from "../../exercise/taxonomy";
+import { muscleGroupCode } from "../../exercise/taxonomy";
 
 const QUICK_MUSCLES: MuscleGroup[] = [
   MuscleGroup.CHEST,
@@ -28,7 +29,7 @@ interface QuickSearchState {
   results: ExerciseSummary[];
   isLoading: boolean;
   hasLoaded: boolean;
-  error: string | null;
+  error: boolean;
 }
 
 const INITIAL_SEARCH_STATE: QuickSearchState = {
@@ -36,7 +37,7 @@ const INITIAL_SEARCH_STATE: QuickSearchState = {
   results: [],
   isLoading: false,
   hasLoaded: false,
-  error: null,
+  error: false,
 };
 
 class QuickSearchStore {
@@ -71,7 +72,7 @@ class QuickSearchStore {
       ...this.state,
       filters: newFilters,
       isLoading: true,
-      error: null,
+      error: false,
     };
     this.emit();
 
@@ -109,7 +110,7 @@ class QuickSearchStore {
         results: res || [],
         isLoading: false,
         hasLoaded: true,
-        error: null,
+        error: false,
       };
     } catch {
       if (requestId !== this.requestId) {
@@ -120,7 +121,7 @@ class QuickSearchStore {
         results: [],
         isLoading: false,
         hasLoaded: true,
-        error: "Could not load movements. Please try again.",
+        error: true,
       };
     } finally {
       if (requestId === this.requestId) {
@@ -137,7 +138,15 @@ class QuickSearchStore {
 
 export const quickSearchStore = new QuickSearchStore();
 
-function renderResultsBody(searchState: QuickSearchState, onRetry: () => void) {
+function QuickSearchResults({
+  searchState,
+  onRetry,
+}: {
+  searchState: QuickSearchState;
+  onRetry: () => void;
+}) {
+  const t = useTranslations("common");
+
   if (searchState.results.length > 0) {
     return searchState.results.map((exercise) => (
       <div key={exercise.id} className="py-2.5 first:pt-0 last:pb-0">
@@ -150,7 +159,7 @@ function renderResultsBody(searchState: QuickSearchState, onRetry: () => void) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center text-neutral-400">
         <Loader2 className="animate-spin text-neutral-300 mb-2.5" size={32} />
-        <p className="text-sm font-medium text-neutral-600">Loading movements...</p>
+        <p className="text-sm font-medium text-neutral-600">{t("sidePanel.loadingMovements")}</p>
       </div>
     );
   }
@@ -159,13 +168,13 @@ function renderResultsBody(searchState: QuickSearchState, onRetry: () => void) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center text-neutral-400">
         <AlertCircle className="text-neutral-300 mb-2.5" size={36} />
-        <p className="text-sm font-medium text-neutral-700">{searchState.error}</p>
+        <p className="text-sm font-medium text-neutral-700">{t("sidePanel.loadError")}</p>
         <button
           className="mt-3 text-xs font-semibold text-[var(--color-action)] hover:underline cursor-pointer"
           onClick={onRetry}
           type="button"
         >
-          Try again
+          {t("errors.tryAgain")}
         </button>
       </div>
     );
@@ -174,13 +183,15 @@ function renderResultsBody(searchState: QuickSearchState, onRetry: () => void) {
   return (
     <div className="flex flex-col items-center justify-center py-16 text-center text-neutral-400">
       <Dumbbell className="text-neutral-300 mb-2.5" size={36} />
-      <p className="text-sm font-medium text-neutral-700">No movements found</p>
-      <p className="text-xs text-neutral-400 mt-1">Try a different keyword or adjust filters</p>
+      <p className="text-sm font-medium text-neutral-700">{t("sidePanel.noMovements")}</p>
+      <p className="text-xs text-neutral-400 mt-1">{t("sidePanel.noMovementsHint")}</p>
     </div>
   );
 }
 
 export function QuickSearchPane() {
+  const t = useTranslations("common");
+  const tSearch = useTranslations("workout.search");
   const [panelOpen, setPanelOpen] = useState(false);
 
   const searchState = useSyncExternalStore(
@@ -201,7 +212,7 @@ export function QuickSearchPane() {
           <Search aria-hidden="true" size={18} strokeWidth={2} />
           <input
             autoFocus
-            aria-label="Search exercises"
+            aria-label={tSearch("searchAria")}
             className="w-full text-sm"
             inputMode="search"
             onChange={(e) =>
@@ -210,7 +221,7 @@ export function QuickSearchPane() {
                 { debounceMs: SEARCH_DEBOUNCE_MS },
               )
             }
-            placeholder="Search movements, muscles, equipment..."
+            placeholder={t("sidePanel.searchPlaceholder")}
             type="search"
             value={filters.q}
           />
@@ -218,7 +229,7 @@ export function QuickSearchPane() {
             <Loader2 className="animate-spin text-[var(--color-text-muted)]" size={16} />
           ) : filters.q ? (
             <button
-              aria-label="Clear search"
+              aria-label={tSearch("clearSearchAria")}
               className="search-field__clear cursor-pointer"
               onClick={() => quickSearchStore.search({ ...filters, q: "" })}
               type="button"
@@ -230,7 +241,11 @@ export function QuickSearchPane() {
 
         <button
           aria-expanded={panelOpen}
-          aria-label={activeCount === 0 ? "Filters" : `Filters, ${activeCount} active`}
+          aria-label={
+            activeCount === 0
+              ? tSearch("filtersAria")
+              : tSearch("filtersActiveAria", { count: activeCount })
+          }
           className="icon-button shrink-0 cursor-pointer"
           data-active={activeCount > 0 || undefined}
           onClick={() => setPanelOpen(true)}
@@ -250,7 +265,7 @@ export function QuickSearchPane() {
           onClick={() => quickSearchStore.search({ ...filters, muscles: [] })}
           type="button"
         >
-          All
+          {t("sidePanel.allMuscles")}
         </button>
         {QUICK_MUSCLES.map((muscle) => {
           const active = filters.muscles.includes(muscle);
@@ -263,7 +278,7 @@ export function QuickSearchPane() {
               onClick={() => quickSearchStore.search({ ...filters, muscles: [muscle] })}
               type="button"
             >
-              {muscleGroupLabel(muscle)}
+              {t(`taxonomy.${muscleGroupCode(muscle)}`)}
             </button>
           );
         })}
@@ -272,7 +287,9 @@ export function QuickSearchPane() {
       {/* 3. Search Metadata bar */}
       <div className="px-4 py-2 flex items-center justify-between text-xs text-neutral-500 border-b border-neutral-100 bg-neutral-50/50">
         <span>
-          {isLoading && !hasLoaded ? "Loading movements..." : `${results.length} movements`}
+          {isLoading && !hasLoaded
+            ? t("sidePanel.loadingMovements")
+            : t("sidePanel.movementsCount", { count: results.length })}
         </span>
         {activeCount > 0 && (
           <button
@@ -280,14 +297,17 @@ export function QuickSearchPane() {
             onClick={() => quickSearchStore.search(EMPTY_FILTERS)}
             type="button"
           >
-            Reset filters ({activeCount})
+            {t("sidePanel.resetFilters", { count: activeCount })}
           </button>
         )}
       </div>
 
       {/* 4. Exercise Card Results using standard ExerciseCard component */}
       <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-neutral-100">
-        {renderResultsBody(searchState, () => quickSearchStore.search(filters))}
+        <QuickSearchResults
+          searchState={searchState}
+          onRetry={() => quickSearchStore.search(filters)}
+        />
       </div>
 
       {/* 5. Mobile-style FilterPanel Sheet */}

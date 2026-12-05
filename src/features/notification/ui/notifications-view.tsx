@@ -11,6 +11,7 @@ import {
   resolveNotificationHref,
   type NotificationItemViewModel,
 } from "@/features/notification/model/notification-routing";
+import { useNotificationTimeFormat } from "@/features/notification/model/use-notification-time-format";
 import {
   listNotificationsAction,
   markNotificationAsReadAction,
@@ -41,6 +42,7 @@ export function NotificationsView({
   pageSize = 20,
 }: NotificationsViewProps) {
   const router = useRouter();
+  const timeFormat = useNotificationTimeFormat();
   const [notifications, setNotifications] = useState<NotificationItem[]>(initialNotifications);
   const [totalCount, setTotalCount] = useState<number>(initialTotalCount);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
@@ -90,7 +92,9 @@ export function NotificationsView({
     setLoadMoreError(null);
     try {
       const result = await listNotificationsAction(pageSize, notifications.length);
-      const mapped = result.notifications.map(mapNotificationDtoToViewModel);
+      const mapped = result.notifications.map((item) =>
+        mapNotificationDtoToViewModel(item, timeFormat),
+      );
       setNotifications((prev) => mergeUniqueNotifications(prev, mapped));
       setTotalCount(result.totalCount);
     } catch (error) {

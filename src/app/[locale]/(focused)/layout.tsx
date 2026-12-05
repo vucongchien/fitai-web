@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { ForegroundPushListener } from "@/shared/push/foreground-push-listener";
 import { AppSidebar } from "@/shared/ui/app-sidebar";
 import { SideInspectorPanel } from "@/shared/ui/side-panel/side-inspector-panel";
@@ -20,7 +21,9 @@ export default function FocusedLayout({ children }: { children: ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
         <div className="focused-shell flex-1">{children}</div>
       </div>
-      <SideInspectorPanel />
+      <I18nClientProvider namespaces={["workout"]}>
+        <SideInspectorPanel />
+      </I18nClientProvider>
     </div>
   );
 }

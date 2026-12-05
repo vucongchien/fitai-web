@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { countActiveFilters, FILTER_FACETS } from "@/features/exercise/domain/exercise";
 import type { ExerciseFilters, FilterFacet } from "@/features/exercise/domain/exercise";
@@ -25,6 +26,7 @@ export function FilterPanel({
   onClear,
   onClose,
 }: FilterPanelProps) {
+  const t = useTranslations("workout.search.filter");
   const activeCount = countActiveFilters(filters);
 
   const toggle = (facet: FilterFacet, value: number) => {
@@ -42,19 +44,19 @@ export function FilterPanel({
   return (
     <div className="filter-sheet">
       <button
-        aria-label="Close filters"
+        aria-label={t("closeAria")}
         className="filter-sheet__backdrop"
         onClick={onClose}
         type="button"
       />
 
-      <dialog aria-label="Filter exercises" className="filter-sheet__inner" open>
+      <dialog aria-label={t("dialogAria")} className="filter-sheet__inner" open>
         <span aria-hidden="true" className="filter-sheet__handle" />
 
         <header className="filter-sheet__head">
-          <h2 className="filter-sheet__title">Filters</h2>
+          <h2 className="filter-sheet__title">{t("title")}</h2>
           <button
-            aria-label="Close filters"
+            aria-label={t("closeAria")}
             className="icon-button"
             onClick={onClose}
             type="button"
@@ -67,17 +69,17 @@ export function FilterPanel({
           {FACET_ORDER.map((facet) => (
             <ChipGroup
               key={facet}
-              label={FILTER_FACETS[facet].label}
+              label={t(`facets.${facet}`)}
               options={FILTER_FACETS[facet].options}
               activeValues={filters[facet]}
               onToggle={(value) => toggle(facet, value)}
             />
           ))}
 
-          <label aria-label="AI form tracking only" className="switch-row">
+          <label aria-label={t("aiOnlyTitle")} className="switch-row">
             <div className="switch-row__text">
-              <span>AI form tracking only</span>
-              <small>Show movements the camera can score.</small>
+              <span>{t("aiOnlyTitle")}</span>
+              <small>{t("aiOnlyDescription")}</small>
             </div>
             <span className="switch">
               <input
@@ -97,10 +99,12 @@ export function FilterPanel({
             onClick={onClear}
             type="button"
           >
-            Clear all
+            {t("clearAll")}
           </button>
           <button className="primary-button" onClick={onClose} type="button">
-            Show {resultCount} {resultCount === 1 ? "result" : "results"}
+            {t(resultCount === 1 ? "showResultsSingular" : "showResultsPlural", {
+              count: resultCount,
+            })}
           </button>
         </footer>
       </dialog>
@@ -116,6 +120,7 @@ interface ChipGroupProps {
 }
 
 function ChipGroup({ label, options, activeValues, onToggle }: ChipGroupProps) {
+  const tCommon = useTranslations("common");
   return (
     <fieldset className="chip-set">
       <legend className="chip-set__label">{label}</legend>
@@ -131,7 +136,7 @@ function ChipGroup({ label, options, activeValues, onToggle }: ChipGroupProps) {
               onClick={() => onToggle(option.value)}
               type="button"
             >
-              {option.label}
+              {tCommon(`taxonomy.${option.code}`)}
             </button>
           );
         })}

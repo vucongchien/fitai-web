@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getChallengePageData } from "@/features/solo-match/server/get-challenge-page-data";
@@ -16,9 +17,10 @@ async function ChallengeLobbyContent() {
   );
 }
 
-function ChallengeLobbySkeleton() {
+async function ChallengeLobbySkeleton() {
+  const t = await getTranslations("challenge.lobby");
   return (
-    <div aria-busy="true" aria-label="Loading Solo Challenge" className="min-h-screen bg-white">
+    <div aria-busy="true" aria-label={t("loadingAria")} className="min-h-screen bg-white">
       <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
         <div className="space-y-2 w-full">
           <div className="h-7 w-44 rounded-lg bg-neutral-100 animate-pulse" />

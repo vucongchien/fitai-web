@@ -1,6 +1,7 @@
 "use client";
 
 import { Bell, Settings } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
@@ -16,6 +17,7 @@ interface AppSidebarProps {
 }
 
 function AppSidebarInner({ className }: AppSidebarProps) {
+  const t = useTranslations("common");
   const pathname = usePathname();
   const hasUnread = useSyncExternalStore(
     notificationBadgeStore.subscribe,
@@ -24,14 +26,15 @@ function AppSidebarInner({ className }: AppSidebarProps) {
   );
 
   return (
-    <aside aria-label="Desktop navigation" className={cn("app-sidebar", className)}>
+    <aside aria-label={t("nav.desktopNavigation")} className={cn("app-sidebar", className)}>
       <div className="flex flex-col flex-1 min-h-0">
         <div className="app-sidebar__brand">
           <BrandMark href="/home" className="text-xl" />
         </div>
 
-        <nav aria-label="Desktop primary" className="app-sidebar__nav">
-          {SIDEBAR_NAV_DESTINATIONS.map(({ href, icon: Icon, label }) => {
+        <nav aria-label={t("nav.desktopPrimary")} className="app-sidebar__nav">
+          {SIDEBAR_NAV_DESTINATIONS.map(({ href, icon: Icon, labelKey }) => {
+            const label = t(`nav.${labelKey}`);
             const active = isNavDestinationActive(pathname, href);
             const showBadge = href === "/notifications" && hasUnread;
 
@@ -49,7 +52,7 @@ function AppSidebarInner({ className }: AppSidebarProps) {
                   <Icon aria-hidden="true" size={20} strokeWidth={active ? 2.3 : 1.8} />
                   {showBadge ? (
                     <span
-                      aria-label="Unread notifications"
+                      aria-label={t("nav.unreadNotifications")}
                       className="absolute -top-1 -right-1 size-2 rounded-full bg-[var(--color-effort)] ring-2 ring-[var(--color-surface)]"
                     />
                   ) : null}
@@ -64,9 +67,9 @@ function AppSidebarInner({ className }: AppSidebarProps) {
       <div className="app-sidebar__footer">
         <Link
           href="/notifications"
-          title="Notifications"
+          title={t("nav.notifications")}
           aria-current={pathname === "/notifications" ? "page" : undefined}
-          aria-label={hasUnread ? "Notifications, unread items available" : "Notifications"}
+          aria-label={hasUnread ? t("nav.notificationsUnread") : t("nav.notifications")}
           data-active={pathname === "/notifications" || undefined}
           transitionTypes={NAV_LATERAL}
           className="app-sidebar__link"
@@ -79,24 +82,24 @@ function AppSidebarInner({ className }: AppSidebarProps) {
             />
             {hasUnread ? (
               <span
-                aria-label="Unread notifications"
+                aria-label={t("nav.unreadNotifications")}
                 className="absolute -top-1 -right-1 size-2 rounded-full bg-[var(--color-effort)] ring-2 ring-[var(--color-surface)]"
               />
             ) : null}
           </div>
-          <span className="app-sidebar__label">Notifications</span>
+          <span className="app-sidebar__label">{t("nav.notifications")}</span>
         </Link>
 
         <Link
           href="/settings"
-          title="Settings"
+          title={t("nav.settings")}
           aria-current={pathname === "/settings" ? "page" : undefined}
           data-active={pathname === "/settings" || undefined}
           transitionTypes={NAV_LATERAL}
           className="app-sidebar__link"
         >
           <Settings aria-hidden="true" size={18} strokeWidth={1.8} className="shrink-0" />
-          <span className="app-sidebar__label">Settings</span>
+          <span className="app-sidebar__label">{t("nav.settings")}</span>
         </Link>
       </div>
     </aside>
@@ -104,9 +107,12 @@ function AppSidebarInner({ className }: AppSidebarProps) {
 }
 
 export function AppSidebar({ className }: AppSidebarProps) {
+  const tNav = useTranslations("common.nav");
   return (
     <Suspense
-      fallback={<aside aria-label="Desktop navigation" className={cn("app-sidebar", className)} />}
+      fallback={
+        <aside aria-label={tNav("desktopNavigation")} className={cn("app-sidebar", className)} />
+      }
     >
       <AppSidebarInner className={className} />
     </Suspense>

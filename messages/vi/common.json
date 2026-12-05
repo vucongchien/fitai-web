@@ -56,7 +56,15 @@
     "noUnread": "Không có thông báo chưa đọc",
     "markAllRead": "Đánh dấu đã đọc tất cả",
     "allCaughtUp": "Đã xem hết",
-    "noNewNotifications": "Bạn không có thông báo mới nào"
+    "noNewNotifications": "Bạn không có thông báo mới nào",
+    "searchPlaceholder": "Tìm bài tập, nhóm cơ, dụng cụ...",
+    "allMuscles": "Tất cả",
+    "loadingMovements": "Đang tải bài tập...",
+    "movementsCount": "{count} bài tập",
+    "resetFilters": "Đặt lại bộ lọc ({count})",
+    "noMovements": "Không tìm thấy bài tập",
+    "noMovementsHint": "Hãy thử từ khóa khác hoặc điều chỉnh bộ lọc",
+    "loadError": "Không thể tải bài tập. Vui lòng thử lại."
   },
   "network": {
     "offlineTitle": "Mất kết nối mạng",
@@ -167,5 +175,16 @@
     "plan": "Kế hoạch",
     "move": "Vận động",
     "recover": "Phục hồi"
+  },
+  "notificationTime": {
+    "justNow": "Vừa xong",
+    "minutesAgo": "{count} phút trước",
+    "hoursAgo": "{count} giờ trước",
+    "yesterday": "Hôm qua",
+    "daysAgo": "{count} ngày trước"
+  },
+  "roadmapGeneration": {
+    "ready": "Lộ trình tập luyện của bạn đã sẵn sàng.",
+    "failed": "Chưa thể tạo lộ trình của bạn. Hãy thử lại từ Trang chủ."
   }
 }

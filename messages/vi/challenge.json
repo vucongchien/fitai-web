@@ -22,7 +22,18 @@
     "findMatch": "Tìm trận",
     "recentMatches": "Trận đấu gần đây",
     "recordSingular": "trận",
-    "recordPlural": "trận"
+    "recordPlural": "trận",
+    "loadingAria": "Đang tải Thử thách đơn",
+    "opponentLeftTitle": "Đối thủ đã rời trận",
+    "openInviteTitle": "Lời mời của bạn đang mở",
+    "openInviteDescription": "Chia sẻ liên kết hoặc kiểm tra xem đã có ai chấp nhận chưa.",
+    "playWithFriend": "Thách đấu bạn bè",
+    "checkingCamera": "Đang kiểm tra camera…",
+    "errors": {
+      "expired": "Đã hết thời gian xác nhận trước khi cả hai người chơi vào đấu trường.",
+      "opponentLeft": "Đối thủ đã rời đi trước khi trận đấu bắt đầu. Không ai thắng hay thua — hãy tìm đối thủ mới bất cứ khi nào bạn sẵn sàng.",
+      "connection": "Không thể kết nối tới hệ thống ghép trận lúc này. Vui lòng thử lại."
+    }
   },
   "matched": {
     "matchInProgress": "Trận đấu đang diễn ra",
@@ -50,7 +61,8 @@
     "completed": "Hoàn thành",
     "vs": "đấu với",
     "challengerFallback": "Đối thủ",
-    "oppScore": "Đối thủ: {score}"
+    "oppScore": "Đối thủ: {score}",
+    "defeat": "Thất bại"
   },
   "result": {
     "unavailableTitle": "Không tìm thấy kết quả trận đấu",
@@ -201,5 +213,17 @@
   "hero": {
     "you": "Bạn (Làn trực tiếp)",
     "rival": "Đối thủ (Thời gian thực)"
+  },
+  "score": {
+    "reps": "{value} {count, plural, other {lần}}",
+    "minutesSeconds": "{minutes} phút {seconds} giây",
+    "seconds": "{seconds} giây"
+  },
+  "leave": {
+    "confirm": "Rời trận này? Không ai thắng hay thua.",
+    "confirmLeave": "Có, rời trận",
+    "leaving": "Đang rời…",
+    "stay": "Ở lại",
+    "leaveMatch": "Rời trận"
   }
 }

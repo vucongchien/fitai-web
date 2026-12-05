@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
@@ -17,6 +17,8 @@ import {
   sidePanelStore,
   useSidePanel,
 } from "@/shared/ui/side-panel/side-panel-context";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -91,7 +93,7 @@ describe("SideInspectorPanel", () => {
   });
 
   it("renders nothing when panel is closed", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <SidePanelProvider>
         <SideInspectorPanel />
       </SidePanelProvider>,
@@ -101,7 +103,7 @@ describe("SideInspectorPanel", () => {
   });
 
   it("opens search pane and loads exercises immediately without clicking All", async () => {
-    render(
+    renderWithIntl(
       <SidePanelProvider>
         <PanelTestConsumer />
       </SidePanelProvider>,
@@ -121,7 +123,7 @@ describe("SideInspectorPanel", () => {
       .mockRejectedValueOnce(new Error("RPC unavailable"))
       .mockResolvedValueOnce([BENCH]);
 
-    render(
+    renderWithIntl(
       <SidePanelProvider>
         <PanelTestConsumer />
       </SidePanelProvider>,
@@ -135,7 +137,7 @@ describe("SideInspectorPanel", () => {
   });
 
   it("switches to notifications when clicking notifications tab", async () => {
-    render(
+    renderWithIntl(
       <SidePanelProvider>
         <PanelTestConsumer />
       </SidePanelProvider>,
@@ -151,7 +153,7 @@ describe("SideInspectorPanel", () => {
   });
 
   it("closes when close button is clicked", () => {
-    render(
+    renderWithIntl(
       <SidePanelProvider>
         <PanelTestConsumer />
       </SidePanelProvider>,
@@ -167,7 +169,7 @@ describe("SideInspectorPanel", () => {
   });
 
   it("closes when pressing Escape", () => {
-    render(
+    renderWithIntl(
       <SidePanelProvider>
         <PanelTestConsumer />
       </SidePanelProvider>,
