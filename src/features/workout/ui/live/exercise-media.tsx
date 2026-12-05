@@ -3,6 +3,7 @@
 import { Camera } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { useTranslations } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { parseVideoSource } from "@/features/workout/domain/video-source-parser";
@@ -40,6 +41,7 @@ export function ExerciseMedia({
   cameraActive?: boolean;
   onWatchVideo?: () => void;
 }) {
+  const t = useTranslations("common.liveUi");
   const reducedMotion = useReducedMotion();
   const showCameraButton = Boolean(onOpenCamera) && exercise.hasAiSupported;
   const parsedVideo = parseVideoSource(exercise.videoUrl);
@@ -95,7 +97,7 @@ export function ExerciseMedia({
       {showCameraButton ? (
         <div className="live-media__controls">
           <button
-            aria-label="Open AI camera"
+            aria-label={t("openAiCamera")}
             aria-pressed={cameraActive}
             className="live-media__control live-media__camera"
             onClick={onOpenCamera}

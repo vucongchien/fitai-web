@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { CountdownRing } from "@/features/workout/ui/live/countdown-ring";
 
@@ -34,11 +35,13 @@ export function ActiveTimerBar({
   /** Whether a clock is actually running, which is what "+10s" acts on. */
   timed: boolean;
 }) {
+  const t = useTranslations("common.liveUi");
+  const tCommon = useTranslations("common");
   if (!hasInstrument) {
     return (
       <div className="live-screen__footer live-screen__footer--confirm">
         <button
-          aria-label="Complete this set"
+          aria-label={t("completeThisSet")}
           className="live-timerbar__confirm"
           onClick={onDone}
           type="button"
@@ -72,9 +75,9 @@ export function ActiveTimerBar({
 
       {/* Done is the set's primary action and sits on the right, under the
           thumb that just finished the work. */}
-      <button aria-label="Done" className="live-timerbar__done" onClick={onDone} type="button">
+      <button aria-label={tCommon("done")} className="live-timerbar__done" onClick={onDone} type="button">
         <Check aria-hidden="true" size={22} />
-        <span>Done</span>
+        <span>{tCommon("done")}</span>
       </button>
     </div>
   );

@@ -355,75 +355,144 @@
       "exerciseFallback": "exercise"
     }
   },
-  "painStop": {
+  "painStopUi": {
     "title": "You made the right call.",
-    "body": "Stopping when something hurts is training well, not giving up. Today is set aside — it won’t count against your streak or your load.",
-    "care1": "Rest the area today. Ice it if it is swollen or sore to touch.",
-    "care2": "If the pain is sharp, spreading, or still there tomorrow, see a professional.",
-    "note": "Your next plan review will work around this. Nothing to do now.",
+    "subtitle": "Stopping when something hurts is training well, not giving up.",
+    "tip1": "Rest the area today. Ice it if it is swollen or sore to touch.",
+    "tip2": "If the pain is sharp, spreading, or still there tomorrow, see a doctor.",
+    "tip3": "Your next plan review will work around this. Nothing to do now.",
     "backToHome": "Back to home"
   },
-  "summary": {
+  "summaryUi": {
     "loading": "Loading session summary...",
     "unavailableTitle": "Session Summary Unavailable",
-    "unavailableBody": "This session data could not be loaded.",
+    "unavailableDescription": "This session data could not be loaded.",
     "returnHome": "Return Home",
     "backToHome": "Back to home",
-    "niceWork": "Nice work",
-    "completeTitle": "Session complete.",
-    "stats": {
-      "time": "Time",
-      "timeValue": "{minutes} min",
-      "volume": "Volume",
-      "volumeValue": "{volume} kg",
-      "bodyweight": "Bodyweight",
-      "completedSets": "Completed Sets",
-      "setsValue": "{count} sets",
-      "fatigueLevel": "Fatigue Level",
-      "exertionIndex": "Physical Exertion Index"
+    "title": "Session complete.",
+    "timeLabel": "Time",
+    "volumeLabel": "Volume",
+    "completedSetsLabel": "Completed Sets",
+    "fatigueLevelLabel": "Fatigue Level",
+    "rpeLabel": "Physical Exertion Index"
+  },
+  "stoppedPage": {
+    "title": "Workout stopped",
+    "subtitle": "Your recorded sets are still in your workout history.",
+    "trainAgain": "Train again",
+    "backToRoadmap": "Back to roadmap",
+    "loading": "Loading workout result…"
+  },
+  "liveWorkout": {
+    "offlineBanner": "Offline Mode: You're offline. Sets are saved locally.",
+    "wrappingUp": "Wrapping up…",
+    "tapToStart": "Tap anywhere to start immediately"
+  },
+  "restScreen": {
+    "next": "Next",
+    "addTenSeconds": "+10 Seconds",
+    "restTimeRemaining": "Rest time remaining",
+    "skipRest": "Skip Rest",
+    "skip": "Skip",
+    "autoStartHint": "Next exercise starts automatically at zero."
+  },
+  "ruleVoice": {
+    "loadedToast": "Rule and Voice configuration loaded successfully!",
+    "invalidJsonToast": "Invalid JSON file. Please check the format!",
+    "title": "Configure Rules",
+    "closeModal": "Close modal",
+    "loadRuleFile": "Load Rule File (Rule JSON)",
+    "uploadJson": "Upload .JSON",
+    "uploadHint": "Upload a JSON rule file to redefine joint thresholds (`threshold`) or coach audio cues.",
+    "activeRules": "Active Rules ({rules}) & Cues ({cues})",
+    "noRules": "No custom rules configured. Using default AI model rules.",
+    "closeApply": "Close & Apply"
+  },
+  "setConfirm": {
+    "setCounter": "Set {current} of {total}",
+    "closeDialog": "Close dialog",
+    "weightLabel": "Weight (kg)",
+    "rpeLabel": "Perceived Exertion",
+    "retrySet": "Retry Set",
+    "aiCounted": "AI counted {count} reps",
+    "confirmSave": "Confirm & Save Set"
+  },
+  "rewards": {
+    "destinationsAria": "Reward destinations",
+    "xpProgressAria": "XP progress to the next level",
+    "balanceAfter": "Balance after reward:",
+    "fitCoinWallet": "FitCoin Wallet"
+  },
+  "endDialogUi": {
+    "overload": {
+      "kicker": "Confirm this session",
+      "title": "That was a much bigger session than usual",
+      "saveAndAddRest": "Save it and add a rest day",
+      "keepTraining": "Keep training",
+      "body": "Today is about {pct}% of your recent average. We can save it, and we will add a recovery day."
     },
-    "comparison": {
-      "level": "Right in line with your recent average.",
-      "up": "{percent}% more volume than your recent average.",
-      "down": "{percent}% less volume than your recent average."
+    "cancel": {
+      "kicker": "Cancel this workout?",
+      "title": "Nothing logged yet",
+      "confirm": "Cancel the workout",
+      "back": "Back to the session",
+      "body": "There is no set to save. Do you want to cancel this workout?"
     },
-    "records": {
-      "singular": "New record",
-      "plural": "New records"
+    "stop": {
+      "kicker": "Stop the session",
+      "confirm": "End the session",
+      "title": "Let’s stop here",
+      "body": "What is going on? It changes what the coach does next — nothing is lost.",
+      "painBody": "Do not push through new or sharp pain. Today stays out of your load.",
+      "restBody": "Rest today and try again tomorrow. Some easy stretching is plenty."
     },
-    "actions": {
-      "shared": "Shared to Community",
-      "share": "Share to Community",
-      "done": "Done"
-    },
-    "toasts": {
-      "sharedWithReward": "Shared to Community · +{amount} FitCoins",
-      "shared": "Shared to Community"
-    },
-    "shareModal": {
-      "title": "Share to Community",
-      "subtitle": "Post your workout achievements to the Activity Feed",
-      "closeAria": "Close dialog",
-      "badge": "Workout Summary",
-      "sessionDuration": "{minutes}m session",
-      "sets": "Sets",
-      "volume": "Volume",
-      "duration": "Duration",
-      "durationShort": "{minutes}m",
-      "prSingular": "1 New PR: ",
-      "prPlural": "{count} PRs: ",
-      "captionLabel": "Caption (optional)",
-      "captionPlaceholder": "How did this workout feel? Add notes, thoughts, or celebrate milestones...",
-      "visibleNote": "Visible to members in the community",
-      "audience": "Audience:",
-      "public": "Public",
-      "followersOnly": "Followers only",
-      "failed": "Failed to share workout to community",
-      "rewardAvailable": "for your first share today",
-      "rewardClaimed": "Today's share reward is already claimed.",
-      "cancel": "Cancel",
-      "sharing": "Sharing...",
-      "sharePost": "Share Post"
+    "finish": {
+      "kicker": "Finish this session?",
+      "title": "Finish here?",
+      "confirm": "Finish and save",
+      "stopWithoutSaving": "Stop without saving",
+      "body": "{count} sets logged. We’ll save the session and show you the summary."
     }
+  },
+  "painDialogUi": {
+    "title": "Stop the workout?",
+    "whereLabel": "Where does it hurt? (optional)",
+    "sideLabel": "Side",
+    "whatLabel": "What hurts? (optional)",
+    "whatPlaceholder": "e.g. sharp pain in left knee",
+    "confirmStop": "Yes, stop now",
+    "keepTraining": "No, keep training",
+    "body": "Never push through new or sharp pain. We’ll end today here and record it for your coach."
+  },
+  "shareUi": {
+    "title": "Share to Community",
+    "subtitle": "Post your workout achievements to the Activity Feed",
+    "closeAria": "Close dialog",
+    "workoutSummary": "Workout Summary",
+    "setsLabel": "Sets",
+    "volumeLabel": "Volume",
+    "durationLabel": "Duration",
+    "captionLabel": "Caption (optional)",
+    "captionPlaceholder": "How did this workout feel? Add notes, thoughts, or celebrate milestones...",
+    "visibleNote": "Visible to members in the community",
+    "audience": "Audience:",
+    "public": "Public",
+    "followersOnly": "Followers only",
+    "rewardAvailable": "for your first share today",
+    "rewardClaimed": "Today's share reward is already claimed.",
+    "cancel": "Cancel",
+    "sharing": "Sharing...",
+    "sharePost": "Share Post",
+    "minutesSession": "{minutes}m session"
+  },
+  "rewardsUi": {
+    "backToHome": "Back to Home",
+    "backToRewards": "Back to workout rewards",
+    "backToSummary": "Back to workout summary",
+    "title": "Workout rewards",
+    "checkAgain": "Check again",
+    "continue": "Continue",
+    "streakExtended": "Streak extended!",
+    "daysInARow": "days in a row"
   }
 }

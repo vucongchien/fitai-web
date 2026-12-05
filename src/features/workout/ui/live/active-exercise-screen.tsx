@@ -1,6 +1,7 @@
 "use client";
 
 import { BookOpen, Maximize2, TriangleAlert, Volume2, VolumeX } from "lucide-react";
+import { useFormatter } from "next-intl";
 import type { ReactNode } from "react";
 
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
@@ -78,6 +79,7 @@ export function ActiveExerciseScreen({
   onAddTime: () => void;
   cameraSlot?: ReactNode;
 }) {
+  const format = useFormatter();
   const actions: HeaderAction[] = [
     {
       icon: <TriangleAlert aria-hidden="true" size={18} />,
@@ -136,7 +138,7 @@ export function ActiveExerciseScreen({
       : null;
 
   const volumeLabel =
-    totalVolumeKg > 0 ? `Volume: ${totalVolumeKg.toLocaleString()} kg` : undefined;
+    totalVolumeKg > 0 ? `Volume: ${format.number(totalVolumeKg)} kg` : undefined;
 
   return (
     <div className="live-screen" data-camera-active={cameraActive}>

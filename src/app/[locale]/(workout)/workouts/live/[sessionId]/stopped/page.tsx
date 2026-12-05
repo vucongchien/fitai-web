@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getWorkoutRetryPlan } from "@/features/workout/server/get-workout-retry-plan";
 import { PainStopView } from "@/features/workout/ui/live/pain-stop-view";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { buttonVariants } from "@/shared/ui/button";
 
 export const metadata = { title: "Session stopped | FITAI" };
@@ -14,12 +16,13 @@ type StoppedProps = {
 
 async function StoppedContent({ params, searchParams }: StoppedProps) {
   if ((await searchParams).mode !== "ended") return <PainStopView />;
+  const t = await getTranslations("live.stoppedPage");
   const { sessionId } = await params;
   const planId = await getWorkoutRetryPlan(sessionId);
   return (
     <main className="mx-auto max-w-lg space-y-4 p-6">
-      <h1 className="text-3xl font-bold">Workout stopped</h1>
-      <p>Your recorded sets are still in your workout history.</p>
+      <h1 className="text-3xl font-bold">{t("title")}</h1>
+      <p>{t("subtitle")}</p>
       <div className="flex flex-wrap gap-3">
         {planId ? (
           <Link
@@ -27,21 +30,24 @@ async function StoppedContent({ params, searchParams }: StoppedProps) {
             className={buttonVariants()}
             href={`/workouts/live/${encodeURIComponent(planId)}`}
           >
-            Train again
+            {t("trainAgain")}
           </Link>
         ) : null}
         <Link className={buttonVariants({ variant: "secondary" })} href="/roadmap">
-          Back to roadmap
+          {t("backToRoadmap")}
         </Link>
       </div>
     </main>
   );
 }
 
-export default function SessionStoppedPage(props: StoppedProps) {
+export default async function SessionStoppedPage(props: StoppedProps) {
+  const t = await getTranslations("live.stoppedPage");
   return (
-    <Suspense fallback={<p role="status">Loading workout result…</p>}>
-      <StoppedContent {...props} />
-    </Suspense>
+    <I18nClientProvider namespaces={["live"]}>
+      <Suspense fallback={<p role="status">{t("loading")}</p>}>
+        <StoppedContent {...props} />
+      </Suspense>
+    </I18nClientProvider>
   );
 }

@@ -255,6 +255,10 @@
     "trackingFromVideo": "Tracking from Video",
     "removeCustomVideo": "Remove custom video",
     "cancelVideo": "Cancel video and return to webcam",
-    "switchCamera": "Switch camera"
+    "switchCamera": "Switch camera",
+    "openAiCamera": "Open AI camera",
+    "closeVideo": "Close video",
+    "coachingInstructions": "Coaching instructions",
+    "completeThisSet": "Complete this set"
   }
 }

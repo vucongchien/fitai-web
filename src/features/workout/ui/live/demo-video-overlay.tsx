@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 
 import { parseVideoSource } from "@/features/workout/domain/video-source-parser";
@@ -17,6 +18,7 @@ export function DemoVideoOverlay({
   name: string;
   onClose: () => void;
 }) {
+  const t = useTranslations("common.liveUi");
   const parsed = parseVideoSource(videoUrl);
 
   const closeBtnRef = useCallback(
@@ -67,7 +69,7 @@ export function DemoVideoOverlay({
         )}
 
         <button
-          aria-label="Close video"
+          aria-label={t("closeVideo")}
           className="demo-video__close"
           onClick={onClose}
           ref={closeBtnRef}

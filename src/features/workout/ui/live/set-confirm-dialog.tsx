@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Clock, Dumbbell, Minus, Plus, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 
@@ -106,6 +107,7 @@ function SetConfirmDialogContent({
   onConfirm,
   onClose,
 }: SetConfirmProps) {
+  const t = useTranslations("live.setConfirm");
   const id = useId();
   const timed = exercise.durationSeconds > 0;
   const [capturedReps] = useState(aiCountedReps);
@@ -149,12 +151,12 @@ function SetConfirmDialogContent({
         <header className={styles.heading}>
           <div>
             <p>
-              Set {currentSet} of {totalSets}
+              {t("setCounter", { current: currentSet, total: totalSets })}
             </p>
             <h1 id={`${id}-title`}>{exercise.name}</h1>
           </div>
           <button
-            aria-label="Close dialog"
+            aria-label={t("closeDialog")}
             autoFocus
             className={styles.dismiss}
             onClick={dismissDialog}
@@ -171,7 +173,7 @@ function SetConfirmDialogContent({
           </label>
           {capturedReps > 0 && !timed ? (
             <p className={styles.aiCount}>
-              <Sparkles aria-hidden="true" size={14} /> AI counted {capturedReps} reps
+              <Sparkles aria-hidden="true" size={14} /> {t("aiCounted", { count: capturedReps })}
             </p>
           ) : null}
           <Stepper
@@ -199,7 +201,7 @@ function SetConfirmDialogContent({
 
         {!timed ? (
           <div className={styles.weight}>
-            <label htmlFor={`${id}-weight`}>Weight (kg)</label>
+            <label htmlFor={`${id}-weight`}>{t("weightLabel")}</label>
             <Stepper
               id={`${id}-weight`}
               value={weightKg}
@@ -214,7 +216,7 @@ function SetConfirmDialogContent({
         {ratesEffort ? (
           <section className={styles.effort}>
             <div className={styles.effortHeading}>
-              <label htmlFor={`${id}-effort`}>Perceived Exertion</label>
+              <label htmlFor={`${id}-effort`}>{t("rpeLabel")}</label>
               <output htmlFor={`${id}-effort`}>
                 {fatiguePercent}% · {label}
               </output>
@@ -252,11 +254,11 @@ function SetConfirmDialogContent({
             type="button"
             variant="secondary"
           >
-            Retry Set
+            {t("retrySet")}
           </Button>
           <Button type="submit">
             <Check aria-hidden="true" size={18} />
-            Confirm &amp; Save Set
+            {t("confirmSave")}
           </Button>
         </footer>
       </form>

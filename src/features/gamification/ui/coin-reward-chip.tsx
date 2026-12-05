@@ -1,7 +1,12 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/shared/lib/cn";
 
 /** Same look as the FitCoins chip in the header, text only. */
 export function CoinRewardChip({ amount, className }: { amount: number; className?: string }) {
+  const t = useTranslations("live.rewards");
   return (
     <span
       className={cn(
@@ -9,7 +14,7 @@ export function CoinRewardChip({ amount, className }: { amount: number; classNam
         className,
       )}
     >
-      +{amount} FitCoins
+      +{amount} {t("fitCoinWallet")}
     </span>
   );
 }

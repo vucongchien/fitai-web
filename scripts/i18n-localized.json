@@ -33,6 +33,10 @@
     "src/app/[locale]/(setup)/onboarding/page.tsx",
     "src/app/[locale]/(main)/challenge/invite/page.tsx",
     "src/app/[locale]/(main)/challenge/[matchId]/result/page.tsx",
-    "src/app/[locale]/(workout)/challenge/[matchId]/page.tsx"
+    "src/app/[locale]/(workout)/challenge/[matchId]/page.tsx",
+    "src/app/[locale]/(workout)/workouts/live/[sessionId]/page.tsx",
+    "src/app/[locale]/(workout)/workouts/live/[sessionId]/rewards/page.tsx",
+    "src/app/[locale]/(workout)/workouts/live/[sessionId]/stopped/page.tsx",
+    "src/app/[locale]/(workout)/workouts/live/[sessionId]/summary/page.tsx"
   ]
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Flag, HeartPulse } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AbortReason } from "@/features/workout/model/live-session.types";
@@ -40,25 +41,23 @@ function EndSessionDialogContent({
   onFinish: (confirmOverload: boolean) => void;
   onAbort: (reason: AbortReason) => void;
 }) {
+  const t = useTranslations("live.endDialogUi");
   const [view, setView] = useState<EndDialogVariant>(variant);
   const [reason, setReason] = useState<AbortReason | null>(null);
 
   if (view === "overload") {
     return (
-      <Dialog label="Confirm this session">
+      <Dialog label={t("overload.kicker")}>
         <div className="end-dialog__mark end-dialog__mark--warn" aria-hidden="true">
           <AlertCircle size={24} />
         </div>
-        <h2>That was a much bigger session than usual</h2>
-        <p>
-          Today is about {Math.round(loadRatio * 100)}% of your recent average. We can save it, and
-          we will add a rest day for this muscle group afterwards.
-        </p>
+        <h2>{t("overload.title")}</h2>
+        <p>{t("overload.body", { pct: Math.round(loadRatio * 100) })}</p>
         <Button onClick={() => onFinish(true)} size="large">
-          Save it and add a rest day
+          {t("overload.saveAndAddRest")}
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          Keep training
+          {t("overload.keepTraining")}
         </button>
       </Dialog>
     );
@@ -66,17 +65,17 @@ function EndSessionDialogContent({
 
   if (view === "empty") {
     return (
-      <Dialog label="Cancel this workout?">
+      <Dialog label={t("cancel.kicker")}>
         <div className="end-dialog__mark" aria-hidden="true">
           <Flag size={24} />
         </div>
-        <h2>Nothing logged yet</h2>
-        <p>There is no set to save. Do you want to cancel this workout instead?</p>
+        <h2>{t("cancel.title")}</h2>
+        <p>{t("cancel.body")}</p>
         <Button onClick={() => onAbort("out-of-time")} size="large" variant="danger">
-          Cancel the workout
+          {t("cancel.confirm")}
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          Back to the session
+          {t("cancel.back")}
         </button>
       </Dialog>
     );
@@ -84,12 +83,12 @@ function EndSessionDialogContent({
 
   if (view === "reason") {
     return (
-      <Dialog label="Stop the session">
+      <Dialog label={t("stop.kicker")}>
         <div className="end-dialog__mark end-dialog__mark--warn" aria-hidden="true">
           <HeartPulse size={24} />
         </div>
-        <h2>Let&rsquo;s stop here</h2>
-        <p>What is going on? It changes what the coach does next — nothing more.</p>
+        <h2>{t("stop.title")}</h2>
+        <p>{t("stop.body")}</p>
 
         <div className="end-dialog__reasons">
           {REASONS.map((entry) => (
@@ -107,15 +106,10 @@ function EndSessionDialogContent({
         </div>
 
         {reason === "pain" ? (
-          <p className="end-dialog__note">
-            Do not push through new or sharp pain. Today stays out of your completed load and the
-            next plan review will avoid this area.
-          </p>
+          <p className="end-dialog__note">{t("stop.painBody")}</p>
         ) : null}
         {reason !== null && reason !== "pain" ? (
-          <p className="end-dialog__note">
-            Rest today and try again tomorrow. Some easy stretching is plenty.
-          </p>
+          <p className="end-dialog__note">{t("stop.restBody")}</p>
         ) : null}
 
         <Button
@@ -124,10 +118,10 @@ function EndSessionDialogContent({
           size="large"
           variant="danger"
         >
-          End the session
+          {t("stop.confirm")}
         </Button>
         <button className="text-action" onClick={onClose} type="button">
-          Back to the session
+          {t("cancel.back")}
         </button>
       </Dialog>
     );
@@ -139,25 +133,22 @@ function EndSessionDialogContent({
   // The question Back raises, and offers the three honest answers: save it, stop
   // Early without saving, or carry on.
   return (
-    <Dialog label="Finish this session?">
+    <Dialog label={t("finish.kicker")}>
       <div className="end-dialog__mark" aria-hidden="true">
         <Flag size={24} />
       </div>
-      <h2>Finish here?</h2>
-      <p>
-        {totalSets === 1 ? "1 set is" : `${totalSets} sets are`} logged. We&rsquo;ll save the
-        session and show you the summary.
-      </p>
+      <h2>{t("finish.title")}</h2>
+      <p>{t("finish.body", { count: totalSets })}</p>
       <Button onClick={() => onFinish(false)} size="large">
-        Finish and save
+        {t("finish.confirm")}
       </Button>
       <button className="text-action" onClick={onClose} type="button">
-        Keep training
+        {t("overload.keepTraining")}
       </button>
       {/* Stopping early is a different outcome from finishing — it must not be
           reachable only by finishing first. */}
       <button className="end-dialog__quiet" onClick={() => setView("reason")} type="button">
-        Stop without saving
+        {t("finish.stopWithoutSaving")}
       </button>
     </Dialog>
   );

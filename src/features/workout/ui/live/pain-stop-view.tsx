@@ -2,6 +2,7 @@
 
 import { HeartPulse } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
@@ -15,6 +16,7 @@ import { PageTransition } from "@/shared/ui/page-transition";
  * right call, so that is the only message here.
  */
 export function PainStopView() {
+  const t = useTranslations("live.painStopUi");
   return (
     <PageTransition className="summary-page">
       <main className="pain-stop">
@@ -22,24 +24,19 @@ export function PainStopView() {
           <HeartPulse size={30} />
         </div>
 
-        <h1 className="pain-stop__title">You made the right call.</h1>
-        <p className="pain-stop__body">
-          Stopping when something hurts is training well, not giving up. Today is set aside — it
-          won&rsquo;t count against your streak or your load.
-        </p>
+        <h1 className="pain-stop__title">{t("title")}</h1>
+        <p className="pain-stop__body">{t("subtitle")}</p>
 
         <ul className="pain-stop__care">
-          <li>Rest the area today. Ice it if it is swollen or sore to touch.</li>
-          <li>If the pain is sharp, spreading, or still there tomorrow, see a professional.</li>
+          <li>{t("tip1")}</li>
+          <li>{t("tip2")}</li>
         </ul>
 
-        <p className="pain-stop__note">
-          Your next plan review will work around this. Nothing to do now.
-        </p>
+        <p className="pain-stop__note">{t("tip3")}</p>
 
         <div className="pain-stop__actions">
           <Link className={buttonVariants({ size: "large", variant: "primary" })} href="/home">
-            Back to home
+            {t("backToHome")}
           </Link>
         </div>
       </main>
