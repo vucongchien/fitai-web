@@ -20,11 +20,14 @@ describe("calculateConsecutiveStreakDays", () => {
   });
 
   it("counts days in the user's own zone", () => {
-    // 01:00 UTC on Dec 5 is still the evening of Dec 4 in New York.
+    // 01:00 UTC on Dec 5: Dec 4 evening in New York, Dec 5 morning in Vietnam.
     const now = new Date("2026-12-05T01:00:00Z");
-    const sessions = [at("2026-12-05T00:30:00Z"), at("2026-12-03T22:00:00Z")];
-    expect(calculateConsecutiveStreakDays(sessions, "America/New_York", now)).toBe(2);
-    expect(calculateConsecutiveStreakDays(sessions, VN, now)).toBe(1);
+    const sessions = [
+      at("2026-12-04T15:00:00Z"), // Dec 4 in both zones
+      at("2026-12-03T03:00:00Z"), // Dec 2 in New York, Dec 3 in Vietnam
+    ];
+    expect(calculateConsecutiveStreakDays(sessions, "America/New_York", now)).toBe(1);
+    expect(calculateConsecutiveStreakDays(sessions, VN, now)).toBe(2);
   });
 
   it("keeps the streak alive until today ends", () => {

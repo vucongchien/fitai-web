@@ -42,6 +42,7 @@ import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
 import {
+  clockLabel,
   dayKeyFromLoggedAt,
   mealHistoryRequestRange,
   resolveTimeZone,
@@ -269,10 +270,7 @@ export async function getHomePageData(): Promise<HomePageData> {
       let matchedWeekPlan: any = undefined;
 
       if (roadmap?.weekPlans?.length) {
-        const now = new Date();
-        const curYear = now.getFullYear();
-        const curMonth = now.getMonth() + 1;
-        const curDay = now.getDate();
+        const [curYear, curMonth, curDay] = todayStr.split("-").map(Number);
 
         // 1. Tìm chính xác DayPlan khớp ngày hôm nay
         for (const wp of roadmap.weekPlans) {
@@ -390,8 +388,8 @@ export async function getHomePageData(): Promise<HomePageData> {
 
       todayTimeline.sort((a, b) => a.time.localeCompare(b.time));
 
-      const now = new Date();
-      const nowTimeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      // Compare against the user's wall clock, not the server's.
+      const nowTimeStr = clockLabel(now.toISOString(), timeZone) ?? "00:00";
 
       let nextItem = todayTimeline.find(
         (item) =>
