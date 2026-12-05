@@ -310,7 +310,7 @@ export type MatchmakingAction =
   | { match: SoloMatchSummary; nowMs?: number; type: "STREAM_MATCHED" }
   | { message?: string; type: "STREAM_CANCELLED" }
   | { message?: string; type: "STREAM_TIMEOUT" }
-  | { errorMessage: string; type: "STREAM_ERROR" }
+  | { errorCode?: "connection"; errorMessage: string; type: "STREAM_ERROR" }
   | { type: "OPEN_INVITE" }
   | { nowMs?: number; type: "READY_TICK" }
   | { activeMatch: SoloMatchSummary | null; nowMs?: number; type: "HYDRATE_ACTIVE_MATCH" }
@@ -493,6 +493,7 @@ export function reduceMatchmakingState(
     case "STREAM_ERROR": {
       return {
         ...state,
+        errorCode: action.errorCode,
         errorMessage: action.errorMessage,
         phase: "error",
         statusMessage: "Connection interrupted",

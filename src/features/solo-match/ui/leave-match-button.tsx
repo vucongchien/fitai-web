@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/shared/ui/button";
@@ -10,6 +11,7 @@ interface LeaveMatchButtonProps {
 }
 
 export function LeaveMatchButton({ onLeave }: LeaveMatchButtonProps) {
+  const t = useTranslations("challenge.leave");
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,21 +31,19 @@ export function LeaveMatchButton({ onLeave }: LeaveMatchButtonProps) {
     <div className="flex flex-col items-center gap-2 text-center">
       {confirming ? (
         <>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            Leave this match? Nobody wins or loses.
-          </p>
+          <p className="text-sm text-[var(--color-text-muted)]">{t("confirm")}</p>
           <div className="flex gap-2">
             <Button disabled={pending} onClick={leave} variant="danger">
-              {pending ? "Leaving…" : "Yes, leave"}
+              {pending ? t("leaving") : t("confirmLeave")}
             </Button>
             <Button disabled={pending} onClick={() => setConfirming(false)} variant="quiet">
-              Stay
+              {t("stay")}
             </Button>
           </div>
         </>
       ) : (
         <Button onClick={() => setConfirming(true)} variant="quiet">
-          Leave match
+          {t("leaveMatch")}
         </Button>
       )}
       {error ? (

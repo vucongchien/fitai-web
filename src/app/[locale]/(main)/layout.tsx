@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 import { GenerationWatcher } from "@/features/roadmap/ui/generation-watcher";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { ForegroundPushListener } from "@/shared/push/foreground-push-listener";
 import { AppShell } from "@/shared/ui/app-shell";
 import { SideInspectorPanel } from "@/shared/ui/side-panel/side-inspector-panel";
@@ -22,7 +23,9 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300">
           {children}
         </div>
-        <SideInspectorPanel />
+        <I18nClientProvider namespaces={["workout"]}>
+          <SideInspectorPanel />
+        </I18nClientProvider>
       </div>
     </AppShell>
   );

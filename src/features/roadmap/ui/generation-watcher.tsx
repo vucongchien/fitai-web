@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
@@ -10,6 +11,8 @@ import { toast } from "@/shared/ui/toast";
 
 /** Poll interval while a generation is unfinished; push usually arrives first. */
 export const GENERATION_POLL_MS = 30_000;
+
+let outcomeText: Record<"succeeded" | "failed", string> = { succeeded: "", failed: "" };
 
 /** Shows the outcome of a finished generation once and reloads the page data. */
 export function announceOutcome(
@@ -26,9 +29,9 @@ export function announceOutcome(
     return;
   }
   if (outcome === "succeeded") {
-    toast.success("Your training plan is ready.");
+    toast.success(outcomeText.succeeded);
   } else {
-    toast.error("We couldn't create your plan. Try again from Home.");
+    toast.error(outcomeText.failed);
   }
 }
 
@@ -99,8 +102,10 @@ function subscribeWatcher(onChange: () => void): () => void {
 
 /** Safety net for athletes without push, mounted once in the main layout. */
 export function GenerationWatcher() {
+  const t = useTranslations("common.roadmapGeneration");
   const router = useRouter();
   refreshPage = () => router.refresh();
+  outcomeText = { succeeded: t("ready"), failed: t("failed") };
   useSyncExternalStore(subscribeWatcher, generationStore.get, () => null);
   return null;
 }

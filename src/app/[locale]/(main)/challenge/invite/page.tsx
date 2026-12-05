@@ -6,6 +6,7 @@ import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
 import { SocialService } from "@/shared/api/gen/contracts/supporting/social/v1/service/social_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 
 export const metadata = { title: "Play with a Friend | FITAI" };
 
@@ -35,7 +36,11 @@ async function InviteLobbyContent() {
         Sign in to create an invitation.
       </p>
     );
-  return <InviteLobbyView userId={lobby.userId} following={lobby.following} />;
+  return (
+    <I18nClientProvider namespaces={["challenge"]}>
+      <InviteLobbyView userId={lobby.userId} following={lobby.following} />
+    </I18nClientProvider>
+  );
 }
 
 export default function InviteLobbyPage() {

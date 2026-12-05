@@ -82,6 +82,15 @@ export function exerciseMetaLine(exercise: ExerciseSummary): string {
     .join(" · ");
 }
 
+/** Taxonomy codes behind exerciseMetaLine, for callers that translate the labels. */
+export function exerciseMetaCodes(exercise: ExerciseSummary): string[] {
+  return [
+    muscleGroupCode(exercise.primaryMuscle),
+    equipmentCode(exercise.equipment),
+    levelCode(exercise.level),
+  ].filter(Boolean);
+}
+
 export interface ExerciseFilters {
   q: string;
   muscles: MuscleGroup[];

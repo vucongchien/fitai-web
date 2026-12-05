@@ -12,6 +12,7 @@ import {
   UsersRound,
   X,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import {
@@ -19,22 +20,12 @@ import {
   BOT_FALLBACK_NOTICE_SECONDS,
   formatSecondsClock,
 } from "@/features/solo-match/domain/match-state";
-import type {
-  ChallengePageData,
-  SoloMatchLobbyPhase,
-} from "@/features/solo-match/model/solo-match.types";
+import type { ChallengePageData } from "@/features/solo-match/model/solo-match.types";
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import { useMatchmaking } from "@/features/solo-match/model/use-matchmaking";
 import { ChallengeHistoryList } from "@/features/solo-match/ui/challenge-history-list";
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
 import { DuelHeroAnimation } from "@/features/solo-match/ui/duel-hero-animation";
-
-const INTERRUPTION_HEADINGS: Partial<Record<SoloMatchLobbyPhase, string>> = {
-  cancelled: "Opponent Left",
-  error: "Matchmaking Interrupted",
-  expired: "Check-in Window Expired",
-  "open-invite": "Your invitation is open",
-};
 
 interface ChallengeLobbyViewProps {
   data: ChallengePageData;
@@ -44,8 +35,43 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
   const { cancelQueue, leaveMatch, resetToIdle, startQueue, state } = useMatchmaking(
     data.activeMatch,
   );
-  const { cameraError, ensureReady, pending } = useDuelCameraGate();
+  const { cameraIssue, ensureReady, pending } = useDuelCameraGate();
+  const t = useTranslations("challenge");
+  const tCommon = useTranslations("common");
   const hasOpenInvite = state.phase === "open-invite";
+  const cameraError = cameraIssue ? t(`cameraErrors.${cameraIssue}`) : "";
+  function buttonLabel(idleLabel: string) {
+    if (pending) {
+      return t("lobby.checkingCamera");
+    }
+    return cameraError ? tCommon("errors.tryAgain") : idleLabel;
+  }
+
+  function interruptionHeading() {
+    if (state.phase === "cancelled") {
+      return t("lobby.opponentLeftTitle");
+    }
+    if (state.phase === "error") {
+      return t("lobby.interruptedTitle");
+    }
+    return state.phase === "expired" ? t("lobby.expiredTitle") : t("lobby.openInviteTitle");
+  }
+
+  function interruptionText() {
+    if (hasOpenInvite) {
+      return t("lobby.openInviteDescription");
+    }
+    if (state.phase === "expired") {
+      return t("lobby.errors.expired");
+    }
+    if (state.phase === "cancelled") {
+      return t("lobby.errors.opponentLeft");
+    }
+    if (state.errorCode === "connection") {
+      return t("lobby.errors.connection");
+    }
+    return state.errorMessage || t("lobby.fallbackError");
+  }
 
   async function handleFindMatch() {
     if (await ensureReady()) void startQueue();
@@ -57,19 +83,17 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
       <header className="page-heading px-5 sm:px-6 pt-6 pb-2 flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[var(--color-text)]">
-            Solo Challenge
+            {t("lobby.title")}
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Live 1v1 arena with real-time AI referee
-          </p>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">{t("lobby.subtitle")}</p>
         </div>
         <Link
           href="/leaderboard"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 text-amber-700 border border-amber-500/20 text-xs font-bold hover:bg-amber-500/20 transition-colors shadow-2xs"
-          title="View Leaderboard"
+          title={t("lobby.viewLeaderboard")}
         >
           <Trophy className="size-3.5 text-amber-500" />
-          <span>Leaderboard</span>
+          <span>{t("lobby.leaderboard")}</span>
         </Link>
       </header>
 
@@ -98,13 +122,10 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               </div>
               <div>
                 <h2 className="text-base font-bold text-[var(--color-text)]">
-                  {INTERRUPTION_HEADINGS[state.phase]}
+                  {interruptionHeading()}
                 </h2>
                 <p className="mt-1 text-xs leading-relaxed text-[var(--color-text-muted)]">
-                  {hasOpenInvite
-                    ? "Share your link or check whether someone has accepted."
-                    : state.errorMessage ||
-                      "The match could not be started in time. You can jump right back into the queue whenever you are ready."}
+                  {interruptionText()}
                 </p>
               </div>
             </div>
@@ -115,7 +136,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                   className="ui-button ui-button--primary ui-button--medium"
                   href="/challenge/invite"
                 >
-                  Play with a Friend
+                  {t("lobby.playWithFriend")}
                 </Link>
               ) : (
                 <button
@@ -125,9 +146,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                   type="button"
                 >
                   <RotateCcw aria-hidden="true" size={16} />
-                  <span>
-                    {pending ? "Checking camera…" : cameraError ? "Try again" : "Find New Match"}
-                  </span>
+                  <span>{buttonLabel(t("lobby.findNewMatch"))}</span>
                 </button>
               )}
               <button
@@ -135,7 +154,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 onClick={resetToIdle}
                 type="button"
               >
-                <span>Back to Lobby</span>
+                <span>{t("lobby.backToLobby")}</span>
               </button>
             </div>
             {cameraError ? (
@@ -162,10 +181,10 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 <div className="flex items-center justify-between w-full text-[11px] font-semibold text-[var(--color-text-muted)]">
                   <span className="inline-flex items-center gap-1.5 text-[var(--color-action)]">
                     <Radio aria-hidden="true" className="animate-pulse" size={13} />
-                    Searching challenger
+                    {t("lobby.searchingChallenger")}
                   </span>
                   <span className="tabular-nums text-[10px] text-neutral-400 font-semibold">
-                    PR Pace at 05:00
+                    {t("lobby.prPaceNotice")}
                   </span>
                 </div>
 
@@ -197,7 +216,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
 
                 {state.elapsedSeconds >= BOT_FALLBACK_NOTICE_SECONDS ? (
                   <p className="mt-1 text-[10px] leading-tight text-[var(--color-text-muted)]">
-                    At 05:00, you will race against your Personal Record pace.
+                    {t("lobby.prPaceDetail")}
                   </p>
                 ) : null}
               </div>
@@ -206,10 +225,10 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 <div className="flex h-full flex-col items-center justify-center rounded-xl bg-neutral-50/90 py-1.5 px-2 text-center border border-neutral-100">
                   <Timer aria-hidden="true" className="text-[var(--color-action)] mb-1" size={17} />
                   <div className="text-xs font-bold text-[var(--color-text)] tabular-nums">
-                    60s Check-in
+                    {t("lobby.badgeCheckinTitle")}
                   </div>
                   <div className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
-                    Ready window
+                    {t("lobby.badgeCheckinSub")}
                   </div>
                 </div>
 
@@ -220,10 +239,10 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                     size={17}
                   />
                   <div className="text-xs font-bold text-[var(--color-text)] tabular-nums">
-                    20 FPS AI
+                    {t("lobby.badgeAiTitle")}
                   </div>
                   <div className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
-                    Strict referee
+                    {t("lobby.badgeAiSub")}
                   </div>
                 </div>
 
@@ -234,10 +253,10 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                     size={17}
                   />
                   <div className="text-xs font-bold text-[var(--color-text)] tabular-nums">
-                    45s Grace
+                    {t("lobby.badgeGraceTitle")}
                   </div>
                   <div className="text-[10px] text-[var(--color-text-muted)] mt-0.5">
-                    Drop protection
+                    {t("lobby.badgeGraceSub")}
                   </div>
                 </div>
               </div>
@@ -253,7 +272,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                   type="button"
                 >
                   <X aria-hidden="true" size={17} />
-                  <span>Cancel Search</span>
+                  <span>{t("lobby.cancelSearch")}</span>
                 </button>
               ) : (
                 <button
@@ -264,9 +283,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                   type="button"
                 >
                   <Swords aria-hidden="true" size={18} />
-                  <span>
-                    {pending ? "Checking camera…" : cameraError ? "Try again" : "Find Match"}
-                  </span>
+                  <span>{buttonLabel(t("lobby.findMatch"))}</span>
                 </button>
               )}
             </div>
@@ -281,7 +298,7 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
                 className="ui-button ui-button--secondary ui-button--large mt-3 w-full"
               >
                 <UsersRound aria-hidden="true" size={18} />
-                Play with a Friend
+                {t("lobby.playWithFriend")}
               </Link>
             ) : null}
           </section>
@@ -294,10 +311,11 @@ export function ChallengeLobbyView({ data }: ChallengeLobbyViewProps) {
               className="text-base font-bold text-[var(--color-text)]"
               id="challenge-history-heading"
             >
-              Recent Matches
+              {t("lobby.recentMatches")}
             </h2>
             <span className="text-xs font-semibold text-[var(--color-text-muted)] tabular-nums">
-              {data.history.length} {data.history.length === 1 ? "record" : "records"}
+              {data.history.length}{" "}
+              {data.history.length === 1 ? t("lobby.recordSingular") : t("lobby.recordPlural")}
             </span>
           </div>
 

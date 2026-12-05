@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -8,11 +9,13 @@ import { isNavDestinationActive, NAV_DESTINATIONS } from "@/shared/config/naviga
 import { NAV_LATERAL } from "@/shared/ui/transition-types";
 
 function BottomNavigationInner() {
+  const t = useTranslations("common");
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Primary navigation" className="bottom-navigation md:hidden">
-      {NAV_DESTINATIONS.map(({ href, icon: Icon, label }) => {
+    <nav aria-label={t("nav.primaryNavigation")} className="bottom-navigation md:hidden">
+      {NAV_DESTINATIONS.map(({ href, icon: Icon, labelKey }) => {
+        const label = t(`nav.${labelKey}`);
         const active = isNavDestinationActive(pathname, href);
 
         return (
@@ -36,9 +39,12 @@ function BottomNavigationInner() {
 }
 
 export function BottomNavigation() {
+  const tNav = useTranslations("common.nav");
   return (
     <Suspense
-      fallback={<nav aria-label="Primary navigation" className="bottom-navigation md:hidden" />}
+      fallback={
+        <nav aria-label={tNav("primaryNavigation")} className="bottom-navigation md:hidden" />
+      }
     >
       <BottomNavigationInner />
     </Suspense>

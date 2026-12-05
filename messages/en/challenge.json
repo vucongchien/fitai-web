@@ -22,7 +22,18 @@
     "findMatch": "Find Match",
     "recentMatches": "Recent Matches",
     "recordSingular": "record",
-    "recordPlural": "records"
+    "recordPlural": "records",
+    "loadingAria": "Loading Solo Challenge",
+    "opponentLeftTitle": "Opponent Left",
+    "openInviteTitle": "Your invitation is open",
+    "openInviteDescription": "Share your link or check whether someone has accepted.",
+    "playWithFriend": "Play with a Friend",
+    "checkingCamera": "Checking camera…",
+    "errors": {
+      "expired": "Check-in window expired before both players entered the arena.",
+      "opponentLeft": "Your opponent left before the duel started. Nobody wins or loses — find a new opponent whenever you are ready.",
+      "connection": "Unable to connect to matchmaking right now. Please try again."
+    }
   },
   "matched": {
     "matchInProgress": "Match In Progress",
@@ -50,7 +61,8 @@
     "completed": "Completed",
     "vs": "vs",
     "challengerFallback": "Challenger",
-    "oppScore": "Opp: {score}"
+    "oppScore": "Opp: {score}",
+    "defeat": "Defeat"
   },
   "result": {
     "unavailableTitle": "Match Record Unavailable",
@@ -201,5 +213,17 @@
   "hero": {
     "you": "You (Live Lane)",
     "rival": "Rival (Real-Time)"
+  },
+  "score": {
+    "reps": "{value} {count, plural, one {rep} other {reps}}",
+    "minutesSeconds": "{minutes}m {seconds}s",
+    "seconds": "{seconds}s"
+  },
+  "leave": {
+    "confirm": "Leave this match? Nobody wins or loses.",
+    "confirmLeave": "Yes, leave",
+    "leaving": "Leaving…",
+    "stay": "Stay",
+    "leaveMatch": "Leave match"
   }
 }

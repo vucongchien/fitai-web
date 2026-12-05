@@ -1,8 +1,9 @@
 import { Camera, Clock, Dumbbell } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 
-import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
+import { exerciseMetaCodes } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -11,12 +12,17 @@ interface ExerciseCardProps {
 }
 
 export function ExerciseCard({ exercise }: ExerciseCardProps) {
-  const metaText = exerciseMetaLine(exercise) || "Movement";
+  const t = useTranslations("common");
+  const tCard = useTranslations("workout.search.card");
+  const metaText =
+    exerciseMetaCodes(exercise)
+      .map((code) => t(`taxonomy.${code}`))
+      .join(" · ") || tCard("fallbackMeta");
   const thumbnail = exercise.images[0];
 
   return (
     <Link
-      aria-label={`Open ${exercise.name}`}
+      aria-label={tCard("openAria", { name: exercise.name })}
       className="ex-card"
       href={`/search/exercises/${exercise.id}`}
       transitionTypes={NAV_FORWARD}
@@ -37,7 +43,7 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
         )}
 
         {exercise.hasAiSupported ? (
-          <span className="ex-card__ai" aria-label="AI form tracking">
+          <span className="ex-card__ai" aria-label={tCard("aiTrackingAria")}>
             <Camera size={11} strokeWidth={2} />
             AI
           </span>
@@ -52,7 +58,7 @@ export function ExerciseCard({ exercise }: ExerciseCardProps) {
           {exercise.defaultRestSeconds ? (
             <span className="chip chip--subtle">
               <Clock size={10} />
-              {exercise.defaultRestSeconds}s rest
+              {tCard("restSeconds", { seconds: exercise.defaultRestSeconds })}
             </span>
           ) : null}
         </div>

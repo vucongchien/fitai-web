@@ -56,7 +56,15 @@
     "noUnread": "No unread notifications",
     "markAllRead": "Mark all as read",
     "allCaughtUp": "All caught up",
-    "noNewNotifications": "You have no new notifications"
+    "noNewNotifications": "You have no new notifications",
+    "searchPlaceholder": "Search movements, muscles, equipment...",
+    "allMuscles": "All",
+    "loadingMovements": "Loading movements...",
+    "movementsCount": "{count} movements",
+    "resetFilters": "Reset filters ({count})",
+    "noMovements": "No movements found",
+    "noMovementsHint": "Try a different keyword or adjust filters",
+    "loadError": "Could not load movements. Please try again."
   },
   "network": {
     "offlineTitle": "No internet connection",
@@ -167,5 +175,16 @@
     "plan": "Plan",
     "move": "Move",
     "recover": "Recover"
+  },
+  "notificationTime": {
+    "justNow": "Just now",
+    "minutesAgo": "{count}m ago",
+    "hoursAgo": "{count}h ago",
+    "yesterday": "Yesterday",
+    "daysAgo": "{count}d ago"
+  },
+  "roadmapGeneration": {
+    "ready": "Your training plan is ready.",
+    "failed": "We couldn't create your plan. Try again from Home."
   }
 }

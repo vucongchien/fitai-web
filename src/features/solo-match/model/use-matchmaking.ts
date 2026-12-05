@@ -131,6 +131,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
       if (code === Code.FailedPrecondition && (await refreshActiveMatch())) return;
 
       dispatch({
+        errorCode: "connection",
         errorMessage: "Unable to connect to matchmaking right now. Please try again.",
         type: "STREAM_ERROR",
       });

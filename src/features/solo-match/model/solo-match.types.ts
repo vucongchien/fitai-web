@@ -54,6 +54,8 @@ export interface SoloMatchmakingState {
   activeMatch: SoloMatchSummary | null;
   remainingReadySeconds: number;
   errorMessage: string | null;
+  /** Set when the error text is client-side and can be translated at render time. */
+  errorCode?: "connection";
 }
 
 export interface ChallengePageData {

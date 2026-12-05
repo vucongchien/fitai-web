@@ -82,7 +82,20 @@ export function mergeUniqueNotifications<T extends { id: string }>(
   return merged;
 }
 
-export function formatNotificationRelativeTime(isoString: string): string {
+/** Locale and translated labels for notification timestamps. */
+export interface NotificationTimeFormat {
+  locale: string;
+  justNow: string;
+  yesterday: string;
+  minutesAgo: (count: number) => string;
+  hoursAgo: (count: number) => string;
+  daysAgo: (count: number) => string;
+}
+
+export function formatNotificationRelativeTime(
+  isoString: string,
+  format: NotificationTimeFormat,
+): string {
   try {
     const date = new Date(isoString);
     if (Number.isNaN(date.getTime())) {
@@ -91,20 +104,20 @@ export function formatNotificationRelativeTime(isoString: string): string {
 
     const diffMs = Date.now() - date.getTime();
     if (diffMs < 0) {
-      return "Just now";
+      return format.justNow;
     }
 
     const diffMins = Math.floor(diffMs / 60_000);
     const diffHours = Math.floor(diffMs / 3_600_000);
     const diffDays = Math.floor(diffMs / 86_400_000);
 
-    if (diffMins < 1) return "Just now";
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffHours < 24) return `${diffHours}h ago`;
-    if (diffDays === 1) return "Yesterday";
-    if (diffDays < 7) return `${diffDays}d ago`;
+    if (diffMins < 1) return format.justNow;
+    if (diffMins < 60) return format.minutesAgo(diffMins);
+    if (diffHours < 24) return format.hoursAgo(diffHours);
+    if (diffDays === 1) return format.yesterday;
+    if (diffDays < 7) return format.daysAgo(diffDays);
 
-    return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return date.toLocaleDateString(format.locale, { month: "short", day: "numeric" });
   } catch {
     return isoString;
   }
@@ -196,13 +209,14 @@ export function getNotificationArtworkKind(
 
 export function mapNotificationDtoToViewModel(
   item: NotificationItemDTO,
+  timeFormat: NotificationTimeFormat,
 ): NotificationItemViewModel {
   return {
     id: item.id,
     icon: getNotificationIconType(item.title, item.data),
     title: item.title,
     body: item.body,
-    time: formatNotificationRelativeTime(item.createdAt),
+    time: formatNotificationRelativeTime(item.createdAt, timeFormat),
     read: item.isRead,
     data: item.data,
   };
