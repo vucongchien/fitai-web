@@ -3,6 +3,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MoreHorizontal } from "lucide-react";
 import { useParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { BackButton } from "@/shared/ui/back-button";
 
@@ -24,6 +25,8 @@ import { ThreadPageSkeleton } from "./thread-skeleton";
 import { ThreadView } from "./thread-view";
 
 export function ThreadDetailShell() {
+  const t = useTranslations("social.threadDetail");
+  const tCommon = useTranslations("common");
   const queryClient = useQueryClient();
   const params = useParams<{ postId: string }>();
   const postId = typeof params?.postId === "string" ? params.postId : "";
@@ -87,15 +90,13 @@ export function ThreadDetailShell() {
   if (!post) {
     return (
       <div className="max-w-[620px] w-full mx-auto p-8 text-center bg-white rounded-2xl border border-neutral-200">
-        <p className="text-base font-semibold text-neutral-800">Thread not found</p>
-        <p className="text-sm text-neutral-400 mt-1">
-          This post may have been deleted or is unavailable.
-        </p>
+        <p className="text-base font-semibold text-neutral-800">{t("notFoundTitle")}</p>
+        <p className="text-sm text-neutral-400 mt-1">{t("notFoundDescription")}</p>
         <BackButton
           fallbackHref="/community"
           className="mt-4 inline-block px-4 py-2 text-sm font-semibold text-white bg-neutral-900 rounded-full cursor-pointer hover:bg-neutral-800 transition-colors w-auto h-auto"
         >
-          Back to Community
+          {t("backToCommunity")}
         </BackButton>
       </div>
     );
@@ -109,9 +110,9 @@ export function ThreadDetailShell() {
     <div className="max-w-[640px] w-full mx-auto">
       <div className="flex items-center justify-between px-4 sm:px-0 mb-3">
         <div className="flex items-center gap-4">
-          <BackButton fallbackHref="/community" ariaLabel="Back" />
+          <BackButton fallbackHref="/community" ariaLabel={tCommon("back")} />
           <div>
-            <h1 className="text-[17px] font-bold text-neutral-900 leading-tight">Thread</h1>
+            <h1 className="text-[17px] font-bold text-neutral-900 leading-tight">{t("title")}</h1>
             <span className="text-[11px] text-neutral-400 font-normal select-none">
               {formattedViews}
             </span>
@@ -120,7 +121,7 @@ export function ThreadDetailShell() {
 
         <button
           type="button"
-          aria-label="Thread options"
+          aria-label={t("options")}
           className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 hover:bg-neutral-100 active:scale-90 transition-all cursor-pointer"
         >
           <MoreHorizontal size={17} />

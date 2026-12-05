@@ -208,5 +208,33 @@
   "clear": "Clear",
   "back": "Back",
   "done": "Done",
-  "cancel": "Cancel"
+  "cancel": "Cancel",
+  "exerciseSearch": {
+    "title": "Search exercises",
+    "placeholder": "Find movements, muscles, equipment",
+    "loadingMovements": "Loading movements…",
+    "clearSearch": "Clear search",
+    "movementsCount": "{shown} of {total} movements",
+    "resetFilters": "Reset filters",
+    "noMatches": "No movements match",
+    "resetSearch": "Reset search",
+    "suggestedMovements": "Suggested movements"
+  },
+  "exerciseDetail": {
+    "backToSearch": "Back to search",
+    "aiFormTracking": "AI Form Tracking Active",
+    "instructionsTitle": "Execution Instructions",
+    "instructionsFallback": "Maintain proper posture and perform controlled reps focusing on the target muscle.",
+    "targetMuscle": "Target Muscle",
+    "secondaryMuscles": "Secondary Muscles",
+    "equipment": "Equipment",
+    "category": "Category",
+    "level": "Level",
+    "force": "Force",
+    "mechanic": "Mechanic",
+    "restPerSet": "Rest Per Set",
+    "demoVideo": "Demonstration Video",
+    "videoUnsupported": "Your browser does not support HTML5 video playback.",
+    "startWorkout": "Start Workout With This Exercise"
+  }
 }

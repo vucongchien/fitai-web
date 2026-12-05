@@ -2,6 +2,7 @@
 import { ArrowLeft, Loader2, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import {
@@ -38,6 +39,8 @@ interface ActiveChip {
 }
 
 export function SearchExperience({ initialExercises }: SearchExperienceProps) {
+  const t = useTranslations("common.exerciseSearch");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -146,7 +149,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
     <div className="focused-page search-focus" ref={cancelPendingSearchOnUnmount}>
       <header className="focused-header search-header">
         <Link
-          aria-label="Back"
+          aria-label={tCommon("back")}
           className="focused-header__back"
           href="/home"
           transitionTypes={NAV_BACK}
@@ -160,16 +163,16 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             autoFocus
             type="search"
             inputMode="search"
-            placeholder="Find movements, muscles, equipment"
+            placeholder={t("placeholder")}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            aria-label="Search exercises"
+            aria-label={t("title")}
           />
           {isSearching ? (
             <Loader2 className="animate-spin text-[var(--color-text-muted)]" size={16} />
           ) : query ? (
             <button
-              aria-label="Clear search"
+              aria-label={t("clearSearch")}
               className="search-field__clear"
               onClick={clearQuery}
               type="button"
@@ -195,7 +198,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
       <main className="focused-main">
         <div className="search-meta">
           <span>
-            {results.length} of {rawExercises.length} movements
+            {t("movementsCount", { shown: results.length, total: rawExercises.length })}
           </span>
           {activeCount > 0 ? (
             <button
@@ -203,7 +206,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
               onClick={clearFacets}
               type="button"
             >
-              Reset filters
+              {t("resetFilters")}
             </button>
           ) : null}
         </div>
@@ -228,11 +231,11 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
           <div className="search-empty-flow flex flex-col gap-6 py-4">
             <EmptyState
               icon={SearchX}
-              title="No movements match"
+              title={t("noMatches")}
               description="Try removing a filter or broadening your search options."
               action={
                 <button className="secondary-button" onClick={resetSearch} type="button">
-                  Reset search
+                  {t("resetSearch")}
                 </button>
               }
             />
@@ -240,7 +243,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             {rawExercises.length > 0 ? (
               <section className="search-recommendations border-t border-[var(--color-border)] pt-4">
                 <h3 className="text-sm font-bold mb-3 text-[var(--color-text)]">
-                  Suggested movements
+                  {t("suggestedMovements")}
                 </h3>
                 <ol className="ex-grid">
                   {rawExercises.slice(0, 8).map((exercise) => (
