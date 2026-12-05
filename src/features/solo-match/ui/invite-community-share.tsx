@@ -3,12 +3,14 @@
 import { UsersRound } from "lucide-react";
 import Link from "next/link";
 import type { FormEvent } from "react";
+import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import { createPostAction } from "@/features/social/server/social-actions";
 import { Button } from "@/shared/ui/button";
 
 export function InviteCommunityShare({ path }: { path: string }) {
+  const t = useTranslations("challenge.inviteShare");
   const formId = useId();
   const [expanded, setExpanded] = useState(false);
   const [postId, setPostId] = useState("");
@@ -43,12 +45,12 @@ export function InviteCommunityShare({ path }: { path: string }) {
   if (postId) {
     return (
       <p role="status" className="flex flex-wrap items-baseline gap-x-2 text-sm">
-        Invitation shared to Community.
+        {t("sharedToast")}
         <Link
           href={`/community/posts/${encodeURIComponent(postId)}`}
           className="font-semibold text-[var(--color-action)] underline underline-offset-4"
         >
-          View post
+          {t("viewPost")}
         </Link>
       </p>
     );
@@ -66,7 +68,7 @@ export function InviteCommunityShare({ path }: { path: string }) {
         type="button"
       >
         <UsersRound aria-hidden="true" size={18} />
-        Share to Community
+        {t("title")}
       </Button>
       <form
         className="space-y-4 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-white p-4"
@@ -75,7 +77,7 @@ export function InviteCommunityShare({ path }: { path: string }) {
         onSubmit={publish}
       >
         <label className="block space-y-1.5 text-sm font-semibold">
-          Message
+          {t("messageLabel")}
           <textarea
             className="block w-full rounded-[10px] border border-[var(--color-border)] px-3 py-2.5 font-normal"
             defaultValue="Who’s up for a one-on-one workout?"
@@ -86,21 +88,21 @@ export function InviteCommunityShare({ path }: { path: string }) {
         </label>
         <p className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]">
           <UsersRound aria-hidden="true" size={16} />
-          Your challenge link will be attached.
+          {t("linkAttached")}
         </p>
         <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
           <label className="block space-y-1.5 text-sm font-semibold">
-            Audience
+            {t("audienceLabel")}
             <select
               className="block min-h-12 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 font-normal"
               name="visibility"
             >
-              <option value="PUBLIC">Public</option>
-              <option value="FOLLOWERS_ONLY">Followers only</option>
+              <option value="PUBLIC">{t("public")}</option>
+              <option value="FOLLOWERS_ONLY">{t("followersOnly")}</option>
             </select>
           </label>
           <Button loading={pending} size="large" type="submit">
-            Post invitation
+            {t("postInvite")}
           </Button>
         </div>
         {error ? (

@@ -155,5 +155,46 @@
       "sat": "T7",
       "sun": "CN"
     }
-  }
+  },
+  "headerNote": "Bạn có thể chỉnh sửa lại bất cứ lúc nào",
+  "loadingAnswers": "Đang tải câu trả lời của bạn",
+  "stepCounter": "Bước {current} / {total}",
+  "saveError": "Không thể lưu câu trả lời. Vui lòng kiểm tra kết nối và thử lại.",
+  "finishLater": "Hoàn thành sau",
+  "previousStep": "Quay lại bước trước",
+  "goals": {
+    "heading": "Mục tiêu chính của bạn là gì?",
+    "subtitle": "Chọn một hoặc nhiều mục tiêu. HLV AI sẽ tối ưu khối lượng tập luyện phù hợp."
+  },
+  "body": {
+    "height": "Chiều cao",
+    "currentWeight": "Cân nặng hiện tại",
+    "targetWeight": "Cân nặng mục tiêu",
+    "bodyFat": "Tỷ lệ mỡ (%)",
+    "dateOfBirth": "Ngày sinh (Từ 14-90 tuổi)",
+    "calculatedBmi": "Chỉ số khối cơ thể (BMI)",
+    "experienceLevel": "Trình độ tập luyện",
+    "gender": "Giới tính"
+  },
+  "week": {
+    "heading": "Sắp xếp lịch tập hàng tuần.",
+    "subtitle": "Chọn khung giờ tập luyện. Những ngày không chọn sẽ là ngày nghỉ."
+  },
+  "setup": {
+    "heading": "Xây dựng theo thiết bị bạn có.",
+    "subtitle": "Lộ trình sẽ chỉ đề xuất các bài tập phù hợp với thiết bị của bạn.",
+    "availableEquipment": "Thiết bị hiện có",
+    "focusAreas": "Nhóm cơ ưu tiên (Tùy chọn)"
+  },
+  "safety": {
+    "heading": "Hiện tại có gì hạn chế vận động không?",
+    "subtitle": "FITAI điều chỉnh lựa chọn bài tập, không chẩn đoán hay thay thế tư vấn y tế.",
+    "notesLabel": "Ghi chú cho HLV AI",
+    "notesPlaceholder": "VD: Tránh đẩy tạ nặng qua đầu..."
+  },
+  "coach": {
+    "heading": "Chọn phong cách HLV AI.",
+    "subtitle": "Điều này thay đổi giọng điệu hướng dẫn, không thay đổi quy tắc an toàn hay logic tập luyện."
+  },
+  "reviewTarget": "(Mục tiêu: {value})"
 }

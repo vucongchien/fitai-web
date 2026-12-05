@@ -1,6 +1,7 @@
 "use client";
 import { AlertCircle, Camera, CheckCircle2, Dumbbell, Play, X } from "lucide-react";
 import Image from "next/image";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
@@ -18,6 +19,7 @@ export function InstructionsSheet({
   onClose: () => void;
   onWatchVideo?: () => void;
 }) {
+  const t = useTranslations("common.liveUi");
   const [isClosing, setIsClosing] = useState(false);
 
   const handleClose = () => {
@@ -40,26 +42,26 @@ export function InstructionsSheet({
       <div className="live-sheet__panel cursor-default" onClick={(e) => e.stopPropagation()}>
         <header className="live-sheet__header">
           <div>
-            <p className="utility-label">How to do it</p>
+            <p className="utility-label">{t("howToDoIt")}</p>
             <h2>{exercise.name}</h2>
           </div>
           <div className="flex items-center gap-2">
             {onWatchVideo && exercise.videoUrl ? (
               <button
-                aria-label="Watch tutorial video"
+                aria-label={t("watchTutorial")}
                 className="live-media__control"
                 onClick={() => {
                   handleClose();
                   onWatchVideo();
                 }}
-                title="Watch demo video"
+                title={t("watchDemo")}
                 type="button"
               >
                 <Play aria-hidden="true" size={18} />
               </button>
             ) : null}
             <button
-              aria-label="Close"
+              aria-label={t("close")}
               className="workout-close"
               onClick={handleClose}
               type="button"
@@ -88,7 +90,7 @@ export function InstructionsSheet({
                 ))}
               </div>
               {exercise.hasAiSupported ? (
-                <span className="ex-card__ai" aria-label="AI form tracking">
+                <span className="ex-card__ai" aria-label={t("aiFormTracking")}>
                   <Camera size={11} strokeWidth={2} />
                   AI
                 </span>
@@ -103,7 +105,7 @@ export function InstructionsSheet({
           )}
           {steps.length > 1 ? (
             <div className="detail-section">
-              <h3>Execution Steps</h3>
+              <h3>{t("executionSteps")}</h3>
               <ol className="flex flex-col gap-3 p-0 my-3 mb-5 list-none">
                 {steps.map((step, idx) => (
                   <li
@@ -126,21 +128,21 @@ export function InstructionsSheet({
 
           {exercise.notes ? (
             <section className="detail-section">
-              <h3>Coach note for today</h3>
+              <h3>{t("coachNote")}</h3>
               <p className="detail-body">{exercise.notes}</p>
             </section>
           ) : null}
 
           {exercise.breathingCue ? (
             <section className="detail-section">
-              <h3>Breathing</h3>
+              <h3>{t("breathing")}</h3>
               <p className="detail-body">{exercise.breathingCue}</p>
             </section>
           ) : null}
 
           {exercise.formCues.length > 0 ? (
             <section className="detail-section">
-              <h3>Form cues</h3>
+              <h3>{t("formCues")}</h3>
               <ul className="cue-list">
                 {exercise.formCues.map((cue) => (
                   <li key={cue}>
@@ -154,7 +156,7 @@ export function InstructionsSheet({
 
           {exercise.commonMistakes.length > 0 ? (
             <section className="detail-section">
-              <h3>Common mistakes</h3>
+              <h3>{t("commonMistakes")}</h3>
               <ul className="cue-list cue-list--warn">
                 {exercise.commonMistakes.map((mistake) => (
                   <li key={mistake}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { AlertCircle, CheckCircle2, Flag, HelpCircle, ShieldAlert, Swords } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -51,6 +51,7 @@ export function DuelArenaView({
   planId,
   recommendedCameraAngle,
 }: DuelArenaViewProps) {
+  const t = useTranslations("challenge.arenaPage");
   const router = useRouter();
   const rawLocale = useLocale();
   const activeLocale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
@@ -123,7 +124,7 @@ export function DuelArenaView({
             <ShieldAlert aria-hidden="true" size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            Cannot Start This Challenge
+            {t("cannotStart")}
           </h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">{blockedReason}</p>
           <div className="mt-6 flex justify-center">
@@ -133,7 +134,7 @@ export function DuelArenaView({
               transitionTypes={NAV_BACK}
             >
               <Swords aria-hidden="true" size={17} />
-              Return to Solo Lobby
+              {t("returnLobby")}
             </Link>
           </div>
         </div>
@@ -149,10 +150,10 @@ export function DuelArenaView({
             <AlertCircle aria-hidden="true" size={24} />
           </div>
           <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            Arena Session Not Found
+            {t("notFound")}
           </h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-            This solo challenge could not be loaded or is no longer active.
+            {t("notFoundDescription")}
           </p>
           <div className="mt-6 flex justify-center">
             <Link
@@ -161,7 +162,7 @@ export function DuelArenaView({
               transitionTypes={NAV_BACK}
             >
               <Swords aria-hidden="true" size={17} />
-              Return to Solo Lobby
+              {t("returnLobby")}
             </Link>
           </div>
         </div>
@@ -275,7 +276,7 @@ export function DuelArenaView({
               href="/challenge"
               className="col-span-3 mx-auto inline-flex min-h-12 items-center px-4 text-sm font-semibold"
             >
-              Back to Solo Challenge
+              {t("backToChallenge")}
             </Link>
           ) : !waiting ? (
             <>
@@ -300,7 +301,7 @@ export function DuelArenaView({
                       ? "--:--"
                       : formatSecondsClock(liveState.remainingCeilingSeconds)
                   }
-                  label="Match ceiling countdown"
+                  label={t("ceilingCountdown")}
                   progress={ceilingProgress}
                   tone="action"
                 />
@@ -372,10 +373,10 @@ export function DuelArenaView({
         >
           <div className="w-full max-w-[400px] rounded-2xl border border-neutral-200 bg-white p-6">
             <h2 className="text-lg font-bold text-[var(--color-text)]" id="duel-forfeit-title">
-              Forfeit this duel?
+              {t("forfeitTitle")}
             </h2>
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              Your opponent will win the match.
+              {t("forfeitMessage")}
             </p>
             <div className="mt-6 flex gap-2.5">
               <Button
@@ -385,7 +386,7 @@ export function DuelArenaView({
                 type="button"
                 variant="secondary"
               >
-                Keep competing
+                {t("keepCompeting")}
               </Button>
               <Button
                 className="flex-1"
@@ -398,7 +399,7 @@ export function DuelArenaView({
                 type="button"
                 variant="danger"
               >
-                Confirm forfeit
+                {t("confirmForfeit")}
               </Button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowLeftRight, CameraOff, RefreshCw, Upload, Video, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 
@@ -36,6 +37,7 @@ export function CameraStage({
   onOpenRuleModal?: () => void;
   children?: ReactNode;
 }) {
+  const t = useTranslations("common.liveUi");
   const [dimensions, setDimensions] = useState<{ width: number; height: number }>({
     height: 0,
     width: 0,
@@ -157,7 +159,7 @@ export function CameraStage({
               type="file"
             />
             <button
-              aria-label="Upload video for tracking"
+              aria-label={t("uploadVideo")}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[var(--color-surface)]/90 hover:bg-[var(--color-surface)] text-[var(--color-text)] shadow-lg text-xs font-semibold backdrop-blur-md active:scale-95 transition-all border border-[var(--color-border)] cursor-pointer"
               onClick={() => {
                 if (fileInputRef.current) {
@@ -165,7 +167,7 @@ export function CameraStage({
                   fileInputRef.current.click();
                 }
               }}
-              title="Upload video file from your device for AI tracking & rep counting"
+              title={t("uploadVideoHint")}
               type="button"
             >
               <Upload aria-hidden="true" className="text-[var(--color-recovery)]" size={15} />
@@ -177,13 +179,13 @@ export function CameraStage({
         {isCustomVideo ? (
           <div className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-black/80 backdrop-blur-md text-white text-xs font-semibold shadow-lg border border-white/20">
             <Video className="text-[var(--color-recovery)]" size={14} />
-            <span>Tracking from Video</span>
+            <span>{t("trackingFromVideo")}</span>
             {onClearCustomVideo ? (
               <button
-                aria-label="Remove custom video"
+                aria-label={t("removeCustomVideo")}
                 className="ml-1 p-0.5 rounded-full hover:bg-white/20 transition-colors"
                 onClick={onClearCustomVideo}
-                title="Cancel video and return to webcam"
+                title={t("cancelVideo")}
                 type="button"
               >
                 <X size={14} />
@@ -229,10 +231,10 @@ export function CameraStage({
 
         {onFlip && !isCustomVideo && state === "ready" ? (
           <button
-            aria-label="Switch camera"
+            aria-label={t("switchCamera")}
             className="camera-stage__flip p-2.5 rounded-full bg-[var(--color-surface)] text-[var(--color-text)] shadow-md hover:bg-[var(--color-surface-subtle)] active:scale-95 transition-all"
             onClick={onFlip}
-            title="Đổi camera trước / sau"
+            title={t("switchCamera")}
             type="button"
           >
             <RefreshCw aria-hidden="true" size={16} />

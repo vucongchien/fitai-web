@@ -236,5 +236,25 @@
     "demoVideo": "Demonstration Video",
     "videoUnsupported": "Your browser does not support HTML5 video playback.",
     "startWorkout": "Start Workout With This Exercise"
+  },
+  "liveUi": {
+    "howToDoIt": "How to do it",
+    "watchTutorial": "Watch tutorial video",
+    "watchDemo": "Watch demo video",
+    "close": "Close",
+    "aiFormTracking": "AI form tracking",
+    "executionSteps": "Execution Steps",
+    "coachNote": "Coach note for today",
+    "breathing": "Breathing",
+    "formCues": "Form cues",
+    "commonMistakes": "Common mistakes",
+    "poseStencil": "Pose alignment stencil",
+    "poseStencilHint": "Step into the cutout, or tap anywhere to start immediately",
+    "uploadVideo": "Upload video for tracking",
+    "uploadVideoHint": "Upload video file from your device for AI tracking & rep counting",
+    "trackingFromVideo": "Tracking from Video",
+    "removeCustomVideo": "Remove custom video",
+    "cancelVideo": "Cancel video and return to webcam",
+    "switchCamera": "Switch camera"
   }
 }

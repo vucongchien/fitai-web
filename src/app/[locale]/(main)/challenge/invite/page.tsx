@@ -1,5 +1,6 @@
 import { createClient } from "@connectrpc/connect";
 import { cacheLife } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
@@ -29,11 +30,12 @@ async function loadInviteLobby() {
 }
 
 async function InviteLobbyContent() {
+  const t = await getTranslations("challenge.inviteLobby");
   const lobby = await loadInviteLobby();
   if (!lobby)
     return (
       <p role="status" className="p-5">
-        Sign in to create an invitation.
+        {t("signInToCreate")}
       </p>
     );
   return (
@@ -43,12 +45,13 @@ async function InviteLobbyContent() {
   );
 }
 
-export default function InviteLobbyPage() {
+export default async function InviteLobbyPage() {
+  const t = await getTranslations("challenge.inviteLobby");
   return (
     <Suspense
       fallback={
         <p role="status" className="p-5">
-          Loading invitation lobby…
+          {t("loadingLobby")}
         </p>
       }
     >

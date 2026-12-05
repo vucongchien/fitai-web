@@ -29,6 +29,10 @@
     "src/app/[locale]/(focused)/community/posts/[postId]/page.tsx",
     "src/app/[locale]/(focused)/community/users/[userId]/page.tsx",
     "src/app/[locale]/(focused)/search/page.tsx",
-    "src/app/[locale]/(focused)/search/exercises/[exerciseId]/page.tsx"
+    "src/app/[locale]/(focused)/search/exercises/[exerciseId]/page.tsx",
+    "src/app/[locale]/(setup)/onboarding/page.tsx",
+    "src/app/[locale]/(main)/challenge/invite/page.tsx",
+    "src/app/[locale]/(main)/challenge/[matchId]/result/page.tsx",
+    "src/app/[locale]/(workout)/challenge/[matchId]/page.tsx"
   ]
 }

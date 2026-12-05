@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Scale, ShieldAlert } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -203,6 +204,7 @@ export function OnboardingFlow({
   returnTo = "/home",
   userId = "",
 }: OnboardingFlowProps) {
+  const t = useTranslations("onboarding");
   const router = useRouter();
   const visibleSteps = useMemo(() => stepsToShow(resume, missing), [resume, missing]);
   const [position, setPosition] = useState(0);
@@ -302,7 +304,7 @@ export function OnboardingFlow({
       timeZone: browserTimeZone(),
     });
     if (!result.ok) {
-      toast.error("We couldn't save your answers. Check your connection and try again.");
+      toast.error(t("saveError"));
       return null;
     }
     return result;
@@ -371,7 +373,7 @@ export function OnboardingFlow({
     return (
       <div
         aria-busy="true"
-        aria-label="Loading your answers"
+        aria-label={t("loadingAnswers")}
         className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
       />
     );
@@ -382,7 +384,7 @@ export function OnboardingFlow({
       <header className="onboarding-progress">
         <div className="onboarding-progress__meta">
           <span>
-            Step {position + 1} of {steps.length}
+            {t("stepCounter", { current: position + 1, total: steps.length })}
           </span>
           <strong>{current.title}</strong>
           <button
@@ -391,7 +393,7 @@ export function OnboardingFlow({
             onClick={finishLater}
             type="button"
           >
-            Finish later
+            {t("finishLater")}
           </button>
         </div>
         <div
@@ -408,10 +410,8 @@ export function OnboardingFlow({
         {/* STEP 1: GOALS (Multi-select) */}
         {stepID === "goals" ? (
           <section aria-labelledby="goal-heading">
-            <h1 id="goal-heading">What are your primary goals?</h1>
-            <p>
-              Select one or more goals. Your AI coach will optimize training volume accordingly.
-            </p>
+            <h1 id="goal-heading">{t("goals.heading")}</h1>
+            <p>{t("goals.subtitle")}</p>
             <div
               role="group"
               aria-labelledby="goal-heading"
@@ -450,9 +450,9 @@ export function OnboardingFlow({
             <div className="field-grid">
               {stepID === "body" ? (
                 <>
-                  {/* Height */}
+                  {/* {t("body.height")} */}
                   <label className="form-field">
-                    <span>Height</span>
+                    <span>{t("body.height")}</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="numeric"
@@ -469,9 +469,9 @@ export function OnboardingFlow({
               ) : null}
 
               {stepID === "training" ? (
-                /* Current Weight */
+                /* {t("body.currentWeight")} */
                 <label className="form-field">
-                  <span>Current Weight</span>
+                  <span>{t("body.currentWeight")}</span>
                   <span className="input-with-unit">
                     <input
                       inputMode="decimal"
@@ -489,9 +489,9 @@ export function OnboardingFlow({
 
               {stepID === "body" ? (
                 <>
-                  {/* Target Weight */}
+                  {/* {t("body.targetWeight")} */}
                   <label className="form-field">
-                    <span>Target Weight</span>
+                    <span>{t("body.targetWeight")}</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="decimal"
@@ -506,9 +506,9 @@ export function OnboardingFlow({
                     </span>
                   </label>
 
-                  {/* Body Fat (%) */}
+                  {/* {t("body.bodyFat")} */}
                   <label className="form-field">
-                    <span>Body Fat (%)</span>
+                    <span>{t("body.bodyFat")}</span>
                     <span className="input-with-unit">
                       <input
                         inputMode="decimal"
@@ -523,9 +523,9 @@ export function OnboardingFlow({
                     </span>
                   </label>
 
-                  {/* Date of Birth */}
+                  {/* {t("review.dateOfBirth")} */}
                   <label className="form-field sm:col-span-2">
-                    <span>Date of Birth (Ages 14-90)</span>
+                    <span>{t("body.dateOfBirth")}</span>
                     <input
                       type="date"
                       className="w-full h-11 px-3.5 text-sm rounded-xl border border-neutral-200 bg-white"
@@ -544,7 +544,7 @@ export function OnboardingFlow({
                 <div className="flex items-center gap-2">
                   <Scale className="h-4 w-4 text-[var(--color-action)]" />
                   <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-                    Calculated Body Mass Index (BMI)
+                    {t("body.calculatedBmi")}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
@@ -558,13 +558,13 @@ export function OnboardingFlow({
               </div>
             )}
 
-            {/* Experience Level */}
+            {/* {t("body.experienceLevel")} */}
             {stepID === "training" ? (
               <fieldset
                 className="form-fieldset mt-4 validation-group"
                 {...invalidField(errors.experienceLevel?.message, feedbackId)}
               >
-                <legend>Experience Level</legend>
+                <legend>{t("body.experienceLevel")}</legend>
                 <div className="segmented-options">
                   {[
                     ["beginner", "Beginner"],
@@ -587,13 +587,13 @@ export function OnboardingFlow({
               </fieldset>
             ) : null}
 
-            {/* Gender */}
+            {/* {t("body.gender")} */}
             {stepID === "body" ? (
               <fieldset
                 className="form-fieldset mt-4 validation-group"
                 {...invalidField(errors.gender?.message, feedbackId)}
               >
-                <legend>Gender</legend>
+                <legend>{t("body.gender")}</legend>
                 <div className="segmented-options">
                   {[
                     ["female", "Female"],
@@ -617,12 +617,12 @@ export function OnboardingFlow({
           </section>
         ) : null}
 
-        {/* STEP 3: SHAPE YOUR WEEK (Workout Schedule Picker with Clean iOS Style) */}
+        {/* STEP 3: SHAPE YOUR WEEK ({t("review.workoutSchedule")} Picker with Clean iOS Style) */}
         {stepID === "week" ? (
           <section aria-labelledby="week-heading" className="space-y-4">
             <div>
-              <h1 id="week-heading">Shape your weekly schedule.</h1>
-              <p>Select your workout hours. Unselected days remain rest days.</p>
+              <h1 id="week-heading">{t("week.heading")}</h1>
+              <p>{t("week.subtitle")}</p>
             </div>
 
             <WorkoutSchedulePicker
@@ -638,17 +638,17 @@ export function OnboardingFlow({
           </section>
         ) : null}
 
-        {/* STEP 4: TRAINING SETUP (Equipment & Muscle Focus) */}
+        {/* STEP 4: TRAINING SETUP ({t("review.equipment")} & Muscle Focus) */}
         {stepID === "setup" ? (
           <section aria-labelledby="setup-heading">
-            <h1 id="setup-heading">Build around what you have.</h1>
-            <p>The plan will only prescribe exercises matching your equipment setup.</p>
+            <h1 id="setup-heading">{t("setup.heading")}</h1>
+            <p>{t("setup.subtitle")}</p>
 
             <fieldset
               className="form-fieldset validation-group"
               {...invalidField(errors.equipment?.message, feedbackId)}
             >
-              <legend>Available equipment</legend>
+              <legend>{t("setup.availableEquipment")}</legend>
               <div className="chip-options">
                 {EQUIPMENT_OPTIONS.map((eq) => (
                   <ChoiceButton
@@ -663,7 +663,7 @@ export function OnboardingFlow({
             </fieldset>
 
             <fieldset className="form-fieldset mt-6">
-              <legend>Focus areas (Optional)</legend>
+              <legend>{t("setup.focusAreas")}</legend>
               <div className="chip-options">
                 {MUSCLE_GROUP_OPTIONS.map((m) => (
                   <ChoiceButton
@@ -685,8 +685,8 @@ export function OnboardingFlow({
             <span aria-hidden="true" className="safety-symbol">
               <ShieldAlert size={25} />
             </span>
-            <h1 id="safety-heading">Is anything limiting movement now?</h1>
-            <p>FITAI adjusts exercise choices. It does not diagnose or replace medical advice.</p>
+            <h1 id="safety-heading">{t("safety.heading")}</h1>
+            <p>{t("safety.subtitle")}</p>
             <div className="choice-grid">
               {[
                 ["none", "No current limitation", "Continue with planned starting range."],
@@ -732,12 +732,12 @@ export function OnboardingFlow({
                   regionFeedback={invalidField(errors.injuryRegion?.message, feedbackId)}
                 />
                 <label className="block text-xs font-semibold text-[var(--color-danger)]">
-                  Notes for AI Coach
+                  {t("safety.notesLabel")}
                 </label>
                 <input
                   value={injuryNotes || ""}
                   onChange={(e) => setValue("injuryNotes", e.target.value)}
-                  placeholder="e.g. Avoid heavy overhead presses..."
+                  placeholder={t("safety.notesPlaceholder")}
                   className="w-full h-10 px-3 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] outline-none focus:border-[var(--color-action)]"
                 />
               </div>
@@ -748,8 +748,8 @@ export function OnboardingFlow({
         {/* STEP 6: COACH STYLE & REVIEW SUMMARY */}
         {stepID === "coach" ? (
           <section aria-labelledby="review-heading">
-            <h1 id="review-heading">Choose your AI Coach tone.</h1>
-            <p>This changes guidance tone, not the safety rules or training logic.</p>
+            <h1 id="review-heading">{t("coach.heading")}</h1>
+            <p>{t("coach.subtitle")}</p>
             <div className="choice-grid">
               {[
                 [
@@ -779,18 +779,18 @@ export function OnboardingFlow({
 
             <dl className="review-list mt-6">
               <div>
-                <dt>Primary Goals</dt>
+                <dt>{t("review.primaryGoals")}</dt>
                 <dd>{(goals || []).map((g) => GOAL_LABELS[g] ?? g).join(" & ") || "Not set"}</dd>
               </div>
               <div>
-                <dt>Date of Birth</dt>
+                <dt>{t("review.dateOfBirth")}</dt>
                 <dd>{dateOfBirth || "Not set"}</dd>
               </div>
               <div>
-                <dt>Body Fat / Target</dt>
+                <dt>{t("review.bodyFatTarget")}</dt>
                 <dd>
-                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"} (Target:{" "}
-                  {targetWeightKg ? `${targetWeightKg} kg` : "Not set"})
+                  {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"}{" "}
+                  {t("reviewTarget", { value: targetWeightKg ? `${targetWeightKg} kg` : "Not set" })}
                 </dd>
               </div>
               {bmiInfo && (
@@ -802,11 +802,11 @@ export function OnboardingFlow({
                 </div>
               )}
               <div>
-                <dt>Experience</dt>
+                <dt>{t("review.experience")}</dt>
                 <dd className="capitalize">{experienceLevel || "Not set"}</dd>
               </div>
               <div>
-                <dt>Workout Schedule</dt>
+                <dt>{t("review.workoutSchedule")}</dt>
                 <dd>
                   {(() => {
                     const stats = calculateWeeklyScheduleStats(
@@ -820,7 +820,7 @@ export function OnboardingFlow({
                 </dd>
               </div>
               <div>
-                <dt>Equipment</dt>
+                <dt>{t("review.equipment")}</dt>
                 <dd>{(equipment || []).map(equipmentLabel).join(", ") || "Not set"}</dd>
               </div>
             </dl>
@@ -830,7 +830,7 @@ export function OnboardingFlow({
 
       <footer className="onboarding-actions">
         <Button
-          aria-label="Go to previous step"
+          aria-label={t("previousStep")}
           disabled={position === 0 || isSubmitting}
           onClick={goBack}
           size="icon"

@@ -1,4 +1,5 @@
 import { createClient } from "@connectrpc/connect";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { formValuesFromProfile } from "@/features/onboarding/domain/onboarding-mapper";
@@ -63,28 +64,29 @@ async function OnboardingContent({
   );
 }
 
-const ONBOARDING_FALLBACK = (
-  <div
-    aria-busy="true"
-    aria-label="Loading your answers"
-    className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
-  />
-);
-
-export default function OnboardingPage({
+export default async function OnboardingPage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const t = await getTranslations("onboarding");
   return (
     <I18nClientProvider namespaces={["onboarding", "settings"]}>
       <PageTransition className="setup-page">
         <header className="setup-header">
           <BrandMark href="/login" />
-          <span>Your inputs stay editable</span>
+          <span>{t("headerNote")}</span>
         </header>
         <main className="setup-main">
-          <Suspense fallback={ONBOARDING_FALLBACK}>
+          <Suspense
+            fallback={
+              <div
+                aria-busy="true"
+                aria-label={t("loadingAnswers")}
+                className="skeleton-box h-72 w-full rounded-[14px] bg-[var(--color-surface-subtle)]"
+              />
+            }
+          >
             <OnboardingContent searchParams={searchParams} />
           </Suspense>
         </main>
