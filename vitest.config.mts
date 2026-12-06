@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+const isAllureEnabled = process.env.ALLURE === "1";
+
 export default defineConfig({
   plugins: [react()],
   resolve: {
@@ -29,7 +31,15 @@ export default defineConfig({
     environment: "jsdom",
     globals: true,
     include: ["tests/**/*.test.{ts,tsx}"],
-    setupFiles: ["./tests/setup.ts"],
+    setupFiles: isAllureEnabled
+      ? ["allure-vitest/setup", "./tests/setup.ts"]
+      : ["./tests/setup.ts"],
+    reporters: isAllureEnabled
+      ? [
+          "default",
+          ["allure-vitest/reporter", { reportMatchers: false, resultsDir: "allure-results" }],
+        ]
+      : ["default"],
     coverage: {
       provider: "v8",
       reporter: ["text", "lcov", "html"],

@@ -127,7 +127,23 @@ Báo cáo chi tiết (`*.report.html` và `*.report.json`) lưu tại `reports/l
 
 - **Điểm mạnh:** Cả 4 route đạt **100 Best Practices**, **100 SEO**, **CLS = 0** và **TBT <= 110 ms** trên cả Desktop lẫn Mobile; `/login` đạt tuyệt đối `100/100/100/100` trên cả hai thiết bị.
 - **Độ tương phản màu (`color-contrast`):** `/`, `/guides`, `/lab` đạt Accessibility `95–96` do một số nhãn phụ chưa đủ tỷ lệ tương phản WCAG AA.
-- **Trang chủ `/`:** Desktop Speed Index đạt `3.2 s` (Performance `88`) và Mobile cold TTFB đạt `1,000 ms` — cần tối ưu thêm preload tài nguyên above-the-fold và chuỗi phụ thuộc mạng (`network-dependency-tree`).
+- **Trang chủ `/`:** Desktop Speed Index đạt `3.2 s` (Performance `88`) và Mobile cold TTFB đạt `1,000 ms` — sau khi tách ranh giới `<Suspense>` trên hero ở PR #148, điểm đã được xác thực độc lập trên server Google PageSpeed Insights bên dưới.
+
+#### Xác thực độc lập trên Google PageSpeed Insights (06/12/2026 — sau PR #148)
+
+Link báo cáo công khai do server Google đo (`Lighthouse 13.6.0`, `HeadlessChromium 157.0.8103.78`): [pagespeed.web.dev — fitai.chien204.id.vn](https://pagespeed.web.dev/analysis/https-fitai-chien204-id-vn/zijaobddi8ofoeqgyjoo99)
+
+| Thiết bị (Google Server)   | Performance | Accessibility | Best Practices |   SEO   | Agentic Browsing |  FCP  |  LCP  |  TBT  | CLS | Speed Index |
+| :------------------------- | :---------: | :-----------: | :------------: | :-----: | :--------------: | :---: | :---: | :---: | :-: | :---------: |
+| **Emulated Desktop**       |   **100**   |    **96**     |    **100**     | **100** |     **3/4**      | 0.3 s | 0.3 s | 0 ms  |  0  |    0.9 s    |
+| **Moto G Power (Slow 4G)** |   **100**   |    **96**     |    **100**     | **100** |     **3/4**      | 1.2 s | 1.2 s | 20 ms |  0  |    1.9 s    |
+
+- **Điểm nổi bật:** Chính server Google xác nhận **PASS `llms.txt follows recommendations`** (cùng Accessibility tree & `CLS = 0`) dưới nhóm audit mới **Agentic Browsing**.
+- **Ghi nhận minh bạch (Hạn chế & Hướng tối ưu):**
+  - _Chrome User Experience Report (CrUX):_ `No Data` — hoàn toàn bình thường do domain đồ án mới chưa đủ lưu lượng Chrome công khai 28 ngày (số liệu trên là Lab Data chuẩn hóa của Google).
+  - _Accessibility `96`:_ Còn 3 nhãn phụ dùng `text-neutral-400` trên nền sáng chưa đủ tương phản WCAG AA (`VS`, `21d`, `35m session`).
+  - _Agentic Browsing `3/4`:_ Chưa bổ sung file manifest `/.well-known/ard.json`.
+  - _Tối ưu payload (unscored):_ 2 ảnh minh họa check-in (`before-checkin.jpg`, `after-checkin.jpg`, tổng `~1.43 MiB`) có thể chuyển WebP/AVIF để tiết kiệm `~1.37 MiB`.
 
 ### 3. SEO / AEO / GEO Infrastructure Benchmark
 
@@ -187,3 +203,37 @@ Quét toàn bộ `568` file nguồn (`84,487` NCLOC sau loại trừ file genera
 - **2 lỗi thứ tự `@import` CSS (`css:S8778`):** Đưa `@source "../**";` xuống sau toàn bộ khai báo `@import` trong `src/app/globals.css`.
 
 **Tồn đọng còn lại (minh bạch):** Toàn bộ **0 Bugs**, **0 Vulnerabilities**, **0 Security Hotspots**, **0 BLOCKER/HIGH**. Riêng chế độ MQR còn `41` cảnh báo `MEDIUM` thuộc nhóm JSX accessibility/style (`S6853` form label association, `S6848` interactive backdrop, `S7773` `Number.parseInt`) — không có lỗi logic/runtime; và điều kiện `new_coverage >= 80%` của Quality Gate mặc định `Sonar way` phản ánh các file UI mới được i18n hóa (thuộc phạm vi phủ E2E thay vì unit test jsdom).
+
+### 5. Báo cáo Kiểm thử Trực quan (Allure Report 3)
+
+Hệ thống kiểm thử được tích hợp **Allure Report 3** (`allure@3.33.0`, `allure-vitest@3.16.0`, `allure-playwright@3.16.0`) theo chế độ opt-in (`ALLURE=1`) để không làm chậm CI mặc định. Toàn bộ test suites được gắn nhãn tự động vào **8 Epic nghiệp vụ**, **4 tầng kiểm thử** và **3 mức Severity** tại [tests/support/allure-taxonomy.ts](tests/support/allure-taxonomy.ts), kèm sổ tay chi tiết tại [tests/ALLURE_TEST_PLAN.md](tests/ALLURE_TEST_PLAN.md).
+
+```bash
+# Chạy toàn bộ Vitest suites với Allure
+pnpm test:allure
+
+# Chạy kèm Playwright Public Smoke (chụp ảnh màn hình Desktop & Mobile)
+PLAYWRIGHT_BASE_URL=http://localhost:3100 PLAYWRIGHT_NO_WEBSERVER=1 pnpm test:allure -- --with-smoke
+
+# Xuất HTML single-file (Awesome + Classic) kèm lịch sử Trend
+pnpm report:allure
+```
+
+#### Kết quả tổng hợp thực đo (06/12/2026 — 2 lượt chạy có Trend history)
+
+- **Tổng số kết quả trong Allure:** **`1,683` passed (`100%`)**, `0` failed, `0` broken (gồm `1,675` Vitest + `8` Playwright Public Smoke kèm **10 ảnh chụp màn hình PNG thật**).
+- **Theo tầng kiểm thử:** `unit` (`930`) · `component` (`450`) · `mobile` (`295`) · `e2e` public smoke (`8`).
+- **Theo mức độ (`Severity`):** `blocker` (`94`) · `critical` (`656`) · `normal` (`933`).
+
+| Epic (Allure Behaviors)              | Số test case | Phạm vi chính                                                                                                                             |
+| :----------------------------------- | :----------: | :---------------------------------------------------------------------------------------------------------------------------------------- |
+| **Core AI Vision & Live Workout**    |   **400**    | ONNX YOLO26n decode, One-Euro filter, Pose metrics (`BR-CC-01`), Formula AST, EdgeReferee v2, Re-ID, Live guards (`BR-WL-01`, `BR-CC-02`) |
+| **Mobile Shared (`@fitai/mobile`)**  |   **295**    | 31 suites dùng chung logic với ứng dụng di động                                                                                           |
+| **Social, Challenge & Gamification** |   **228**    | Đấu 1v1 (Solo/Duel), chia sẻ buổi tập & thưởng FitCoins, cộng đồng, bình luận, bảng xếp hạng, thông báo                                   |
+| **Auth, Security & Transport**       |   **193**    | Đăng nhập/OAuth/OTP, quên mật khẩu chống enumeration, BFF `/rpc` single-flight refresh, Edge proxy, security headers, WebTransport        |
+| **Nutrition, Profile & Progress**    |   **163**    | Timeline 4 bữa ăn, log bữa ăn, biểu đồ tiến độ (BMI, Lean/Fat mass, Heatmap, Before/After), hồ sơ & chấn thương                           |
+| **Platform, SEO, i18n & Shared UI**  |   **147**    | Landing SSR EN/VI, i18n routing/audit, Lab catalog, layout primitives & 8 Playwright Public Smoke tests                                   |
+| **Coaching, Roadmap & Schedule**     |   **134**    | Sinh/hủy lộ trình AI, xuất PDF/in lộ trình (chống XSS & page-break), lịch tập, onboarding, check-in                                       |
+| **Admin & Partner Portal**           |   **123**    | Thống kê hệ thống, chi phí AI model, quản lý bài tập, Brand Partner                                                                       |
+
+**Giới hạn phạm vi (minh bạch):** `1` file benchmark video cục bộ (`tests/integration/benchmark-12-exercises-e2e.test.ts`) bị skip khi thiếu tập tin `.mp4` local; `8` file E2E full-stack trong `tests/e2e/` đã nối sẵn `allure-playwright` nhưng yêu cầu backend Go gRPC + PostgreSQL container nên chưa chạy ở lượt standalone frontend này. Báo cáo HTML đầu ra nằm tại `reports/allure-report/index.html` (Awesome) và `reports/allure-classic/index.html` (Classic, gitignored).
