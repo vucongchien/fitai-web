@@ -94,8 +94,8 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
         text: `Đã điều chỉnh thành công! Số dư mới: ${res.balanceAfter.toLocaleString()} FitCoins`,
       });
       setIsAdjustOpen(false);
-      queryClient.invalidateQueries({ queryKey: ["user-wallet", userId] });
-      queryClient.invalidateQueries({ queryKey: ["user-transactions", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["user-wallet", userId] });
+      void queryClient.invalidateQueries({ queryKey: ["user-transactions", userId] });
     },
     onError: (err: any) => {
       setFeedbackMsg({

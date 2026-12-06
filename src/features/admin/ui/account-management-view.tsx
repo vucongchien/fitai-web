@@ -276,7 +276,7 @@ export function AccountManagementView({
       currentStatus?: AdminUser["status"];
     }) => toggleUserStatus(userId, currentStatus),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-users"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-users"] });
     },
   });
 

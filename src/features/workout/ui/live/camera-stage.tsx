@@ -56,14 +56,7 @@ export function CameraStage({
   const activeMirrored = isCustomVideo ? false : isMirrored;
 
   const safePlay = useCallback((video: HTMLVideoElement) => {
-    try {
-      const playPromise = video.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        void playPromise.catch(() => {});
-      }
-    } catch {
-      // Ignore synchronous play errors
-    }
+    void Promise.resolve(video.play()).catch(() => {});
   }, []);
 
   const handleLoadedMetadata = useCallback(
