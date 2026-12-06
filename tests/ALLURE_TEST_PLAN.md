@@ -4,28 +4,35 @@ Tài liệu này mô tả cấu trúc **Allure Report 3** (`allure@3.33.0`, `all
 
 ---
 
-## 1. Kiến trúc Kiểm thử & Số liệu Thực đo (06/12/2026)
+## 1. Kiến trúc Kiểm thử & Số liệu Thực đo (06/12/2026 — Thuần FITAI Web)
 
-| Tầng kiểm thử (`layer`)    | Framework                                | Số test case trong Allure | Phạm vi bảo vệ                                                                                                                                                                                                                                              |
-| :------------------------- | :--------------------------------------- | :-----------------------: | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Unit**                   | Vitest `4.1.10`                          |          **930**          | Thuật toán AI Pose/ONNX, AST Rule Engine, One-Euro filter, Re-ID, mappers, server actions, single-flight auth, security headers                                                                                                                             |
-| **Component**              | Vitest + React Testing Library           |          **450**          | Luồng tương tác UI (Đăng nhập/OAuth, Live Workout, Progress Charts, Nutrition, Social Share, 1v1 Duel, Admin/Partner)                                                                                                                                       |
-| **Mobile Shared**          | Vitest (`tests/mobile/`)                 |          **295**          | 31 test suites kiểm thử logic dùng chung với `@fitai/mobile` (auth, camera recovery, workout, nutrition, schedule, social)                                                                                                                                  |
-| **E2E Public Smoke**       | Playwright `1.62.1` (Chromium + Pixel 7) |           **8**           | Render SSR thực tế trên Next.js 16.5 standalone (`/`, `/vi`, `/guides`, `/lab`, `/login`), kiểm tra 1 thẻ `<h1>`, 0 `pageerror`, endpoint SEO/AEO/GEO (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/knowledge.json`) kèm **10 ảnh chụp màn hình PNG thật** |
-| **Tổng cộng trong Allure** | **Vitest + Playwright**                  |  **1,683 passed (100%)**  | **94 Blocker · 656 Critical · 933 Normal** · **2 lượt lịch sử Trend**                                                                                                                                                                                       |
+Phạm vi báo cáo Allure được lọc **thuần Web (`fitai-web`)**, loại trừ toàn bộ `tests/mobile/**` của ứng dụng di động để tập trung 100% vào luận văn Frontend Web.
 
-### Phân bổ theo 8 Epic nghiệp vụ (`Behaviors`)
+| Tầng kiểm thử (`layer`)    | Framework                              | Số test case trong Allure | Phạm vi bảo vệ                                                                                                                                                                                                                                             |
+| :------------------------- | :------------------------------------- | :-----------------------: | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unit**                   | Vitest `4.1.10`                        |          **930**          | Thuật toán AI Pose/ONNX, AST Rule Engine, One-Euro filter, Re-ID, mappers, server actions, single-flight auth, security headers                                                                                                                            |
+| **Component**              | Vitest + React Testing Library         |          **450**          | Luồng tương tác UI (Đăng nhập/OAuth, Live Workout, Progress Charts, Nutrition, Social Share, 1v1 Duel, Admin/Partner)                                                                                                                                      |
+| **E2E Public Smoke**       | Playwright `1.62.1` (Desktop Chromium) |           **4**           | Render SSR thực tế trên Next.js 16.5 standalone (`/`, `/vi`, `/guides`, `/lab`, `/login`), kiểm tra 1 thẻ `<h1>`, 0 `pageerror`, endpoint SEO/AEO/GEO (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/knowledge.json`) kèm **5 ảnh chụp màn hình PNG thật** |
+| **Tổng cộng trong Allure** | **Vitest + Playwright**                |  **1,384 passed (100%)**  | **94 Blocker · 653 Critical · 637 Normal** · **2 lượt lịch sử Trend**                                                                                                                                                                                      |
+
+### Tóm tắt độ phủ mã nguồn Web `src/` (gắn trong bảng `Environment` của Allure)
+
+Allure Report là báo cáo thực thi kiểm thử (không có sẵn giao diện soi phủ từng dòng code như Vitest V8 HTML / SonarQube). Khi chạy kèm cờ `--with-coverage`, script tự động nạp 4 chỉ số phủ mã Web `src/` từ Vitest V8 vào bảng `Environment` trên trang Overview của Allure:
+
+- **Lines:** `63.01%` (`9,855 / 15,640`) · **Statements:** `62.09%` (`10,291 / 16,574`) · **Branches:** `57.42%` (`8,031 / 13,985`) · **Functions:** `55.44%` (`2,062 / 3,719`)
+- Báo cáo chi tiết từng file / từng dòng code: `coverage/index.html` (Vitest V8 HTML).
+
+### Phân bổ theo 7 Epic nghiệp vụ Web (`Behaviors`)
 
 |  #  | Epic                                 | Số test case | Trọng tâm nghiệp vụ                                                                                                                           |
 | :-: | :----------------------------------- | :----------: | :-------------------------------------------------------------------------------------------------------------------------------------------- |
 |  1  | **Core AI Vision & Live Workout**    |   **400**    | YOLO26n-pose decode, One-Euro filter, Pose metrics, Formula AST Engine, EdgeReferee v2, Dual-track Re-ID, Live session & guards               |
-|  2  | **Mobile Shared (`@fitai/mobile`)**  |   **295**    | Toàn bộ logic & luồng chia sẻ giữa Web và Mobile                                                                                              |
-|  3  | **Social, Challenge & Gamification** |   **228**    | Đấu 1v1 (Solo/Duel), chia sẻ buổi tập & thưởng FitCoins, bảng xếp hạng, cộng đồng, bình luận, thông báo                                       |
-|  4  | **Auth, Security & Transport**       |   **193**    | OAuth Google/Facebook, OTP, quên mật khẩu chống enumeration, BFF `/rpc` single-flight 401 refresh, Edge proxy, security headers, WebTransport |
-|  5  | **Nutrition, Profile & Progress**    |   **163**    | Timeline 4 bữa ăn, log bữa ăn, công thức nấu, biểu đồ tiến độ (BMI, Lean/Fat mass, Heatmap, Before/After), hồ sơ & chấn thương                |
-|  6  | **Platform, SEO, i18n & Shared UI**  |   **147**    | Landing SSR EN/VI, i18n routing/audit, Lab catalog, layout primitives, 8 Playwright Public Smoke tests                                        |
-|  7  | **Coaching, Roadmap & Schedule**     |   **134**    | Sinh/hủy lộ trình AI 4 tuần, xuất PDF/in lộ trình, lịch tập, onboarding, check-in                                                             |
-|  8  | **Admin & Partner Portal**           |   **123**    | Thống kê hệ thống, chi phí AI model, quản lý bài tập, chiến dịch Brand Partner                                                                |
+|  2  | **Social, Challenge & Gamification** |   **228**    | Đấu 1v1 (Solo/Duel), chia sẻ buổi tập & thưởng FitCoins, bảng xếp hạng, cộng đồng, bình luận, thông báo                                       |
+|  3  | **Auth, Security & Transport**       |   **193**    | OAuth Google/Facebook, OTP, quên mật khẩu chống enumeration, BFF `/rpc` single-flight 401 refresh, Edge proxy, security headers, WebTransport |
+|  4  | **Nutrition, Profile & Progress**    |   **163**    | Timeline 4 bữa ăn, log bữa ăn, công thức nấu, biểu đồ tiến độ (BMI, Lean/Fat mass, Heatmap, Before/After), hồ sơ & chấn thương                |
+|  5  | **Platform, SEO, i18n & Shared UI**  |   **143**    | Landing SSR EN/VI, i18n routing/audit, Lab catalog, layout primitives, 4 Playwright Public Smoke tests                                        |
+|  6  | **Coaching, Roadmap & Schedule**     |   **134**    | Sinh/hủy lộ trình AI 4 tuần, xuất PDF/in lộ trình, lịch tập, onboarding, check-in                                                             |
+|  7  | **Admin & Partner Portal**           |   **123**    | Thống kê hệ thống, chi phí AI model, quản lý bài tập, chiến dịch Brand Partner                                                                |
 
 ---
 
@@ -85,11 +92,11 @@ Tài liệu này mô tả cấu trúc **Allure Report 3** (`allure@3.33.0`, `all
 # Chạy kiểm thử mặc định (CI / dev — không bật Allure, không sinh allure-results/)
 pnpm test
 
-# Chạy toàn bộ Vitest với Allure (tự gắn nhãn 8 Epic + metadata + environment.properties)
-pnpm test:allure
+# Chạy Vitest thuần Web (loại trừ tests/mobile/**) với Allure + tóm tắt V8 Coverage
+pnpm test:allure -- --with-coverage
 
-# Chạy kết hợp Vitest + Playwright Public Smoke (cần server local đang chạy, ví dụ standalone port 3100)
-PLAYWRIGHT_BASE_URL=http://localhost:3100 PLAYWRIGHT_NO_WEBSERVER=1 pnpm test:allure -- --with-smoke
+# Chạy kết hợp Vitest Web + Playwright Public Smoke (cần server local đang chạy, ví dụ standalone port 3100)
+PLAYWRIGHT_BASE_URL=http://localhost:3100 PLAYWRIGHT_NO_WEBSERVER=1 pnpm test:allure -- --with-coverage --with-smoke
 
 # Xuất đồng thời 2 bản HTML single-file (Awesome + Classic) kèm lịch sử Trend
 pnpm report:allure
