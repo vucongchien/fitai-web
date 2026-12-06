@@ -70,17 +70,7 @@
       "avgCaloriesGoal": "Avg {avg} kcal / {goal} kcal goal",
       "avgCaloriesDay": "Avg {avg} kcal / day",
       "logMealsPrompt": "Log meals in Nutrition to track calorie consistency",
-      "nutritionLink": "Nutrition →",
-      "lifetimeTotals": "{count, plural, one {# workout} other {# workouts}} · {volume} lifted",
-      "lifetimeUnavailable": "Lifetime totals unavailable",
-      "onTargetScored": "on target ({days}d scored)",
-      "noCalorieTarget": "no calorie target set",
-      "sameAsLastWeek": "same as last week",
-      "versusLastWeek": "{delta} vs last week",
-      "thisWeek": "This Week",
-      "sets": "sets",
-      "weeklySessions": "{count, plural, one {# session} other {# sessions}} · {minutes} min",
-      "trainingUnavailable": "Training summary unavailable"
+      "nutritionLink": "Nutrition →"
     },
     "body": {
       "sectionAria": "Body composition and silhouette",
@@ -112,16 +102,7 @@
       "bmiUnderweight": "Underweight",
       "bmiHealthy": "Healthy",
       "bmiOverweight": "Overweight",
-      "bmiHigh": "High",
-      "weeklySetsSubtitle": "Muscles coloured by this week's sets",
-      "weeklySets": "Weekly Sets",
-      "bmiStatus": {
-        "Not set": "Not set",
-        "Underweight": "Underweight",
-        "Healthy": "Healthy",
-        "Overweight": "Overweight",
-        "High": "High"
-      }
+      "bmiHigh": "High"
     },
     "trend": {
       "sectionAria": "Metric trend and check-in history",
@@ -151,8 +132,7 @@
       "photoAttachedTitle": "Progress photo attached",
       "hasPhotoAria": "Has photo",
       "showLess": "Show less",
-      "showAll": "Show all ({count})",
-      "logged": "Logged"
+      "showAll": "Show all ({count})"
     },
     "photos": {
       "sectionAria": "Progress photo comparison",
@@ -219,51 +199,7 @@
       "errSaveFallback": "Could not save check-in. Please try again.",
       "errSaveToast": "Failed to save check-in",
       "successToast": "Body check-in logged!",
-      "errUnexpected": "Unexpected error while saving check-in.",
-      "skipIfUnknown": "Skip if unknown",
-      "progressPhotoLabel": "Progress Photo (optional)",
-      "uploadPhotoAria": "Upload progress photo",
-      "photoUrlAria": "Progress photo URL",
-      "photoUrlPlaceholder": "or paste https://..."
-    },
-    "trainingUnavailable": {
-      "aria": "Training progress unavailable",
-      "title": "Training progress could not load",
-      "body": "Your workouts are safe. Try again in a moment.",
-      "retry": "Retry"
-    },
-    "training": {
-      "tabMuscles": "This week",
-      "musclesTitle": "Sets per muscle this week",
-      "tabSets": "Sets / week",
-      "setsTitle": "Sets per week · last {count} weeks",
-      "tabStrength": "Strength (1RM)",
-      "strengthTitle": "Estimated 1-rep max per week",
-      "sectionAria": "Training progress",
-      "partial": "Some exercise details could not be loaded, so their sets are grouped under Other.",
-      "muscle": "Muscle",
-      "allMuscles": "All muscles",
-      "selectedMuscleAria": "Sets logged each week for the selected muscle",
-      "setsAria": "Sets logged each week",
-      "logged": "Logged",
-      "emptySets": "No sets logged in these weeks yet.",
-      "sets": "Sets",
-      "versusWeek": "vs week before",
-      "growthRange": "Growth range",
-      "setsShort": "{count} sets short",
-      "setsOver": "{count} over",
-      "inRange": "In range",
-      "sessions": "Sessions",
-      "duration": "Training time",
-      "minutes": "{count} min",
-      "weekOf": "Week of {label}",
-      "growthRangeFrom": "Growth range from",
-      "setsUnit": "sets",
-      "exercise": "Exercise",
-      "strengthAria": "Estimated 1-rep max for {exercise}",
-      "estimated": "Estimated 1RM",
-      "versusDate": "vs {label}",
-      "emptyStrength": "Log weighted sets to see how your strength grows week by week."
+      "errUnexpected": "Unexpected error while saving check-in."
     }
   },
   "leaderboard": {
@@ -305,7 +241,30 @@
     "unrankedTitle": "Unranked yet",
     "unrankedSubtitle": "Complete your next workout to enter rankings",
     "trainNow": "Train Now",
-    "viewYourProfileAria": "View your profile: {name}, rank {rank}",
-    "loading": "Loading leaderboard"
+    "viewYourProfileAria": "View your profile: {name}, rank {rank}"
+  },
+  "logout": {
+    "button": "LOG OUT",
+    "loggingOut": "Logging out..."
+  },
+  "settings": {
+    "title": "Settings",
+    "publicProfile": "Public Profile",
+    "nameAndAvatar": "Name & Avatar",
+    "trainingHealthProfile": "Training & Health Profile",
+    "personalInfo": "Personal Info",
+    "bodyMetrics": "Body Metrics",
+    "trainingGoals": "Training Goals",
+    "availableEquipment": "Available Equipment",
+    "injuryManagement": "Injury Management",
+    "preferencesMembership": "Preferences & Membership",
+    "membershipPlan": "Membership Plan",
+    "brandDashboard": "Brand Dashboard",
+    "becomeBrandPartner": "Become a Brand Partner",
+    "language": "Language",
+    "accountSecurity": "Account & Security",
+    "changePassword": "Change Password",
+    "support": "Support",
+    "sendFeedback": "Send Feedback & Help"
   }
 }

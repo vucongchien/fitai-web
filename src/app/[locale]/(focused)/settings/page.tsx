@@ -32,11 +32,13 @@ async function SettingsContent() {
     isBrand(),
   ]);
   return (
-    <ProfileSettingsView
-      initialNotificationSettings={notificationSettings}
-      isBrandAccount={isBrandAccount}
-      profile={profileData}
-    />
+    <I18nClientProvider namespaces={["profile"]}>
+      <ProfileSettingsView
+        initialNotificationSettings={notificationSettings}
+        isBrandAccount={isBrandAccount}
+        profile={profileData}
+      />
+    </I18nClientProvider>
   );
 }
 
