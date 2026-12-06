@@ -2,6 +2,7 @@ import { ArrowLeft, Award, Building2, Clock, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";
@@ -21,15 +22,17 @@ export const metadata: Metadata = {
   },
 };
 
-function PartnerDashboardSkeleton() {
+async function PartnerDashboardSkeleton() {
+  const t = await getTranslations("common.partnerDashboard");
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center text-sm text-[var(--color-text-muted)]">
-      Verifying Brand Partner session...
+      {t("verifying")}
     </div>
   );
 }
 
 async function PartnerDashboardGate() {
+  const t = await getTranslations("common.partnerDashboard");
   const [session, isBrandAccount, displayName] = await Promise.all([
     getAuthenticatedSession(),
     isBrand(),
@@ -47,25 +50,23 @@ async function PartnerDashboardGate() {
           <div className="mx-auto size-12 rounded-full bg-[var(--color-danger)]/10 text-[var(--color-danger)] flex items-center justify-center">
             <ShieldAlert className="size-6" />
           </div>
-          <h1 className="text-xl font-bold font-display">Brand Partner Access Required</h1>
+          <h1 className="text-xl font-bold font-display">{t("accessRequired")}</h1>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Your current account ({displayName || "Member"}, role:{" "}
-            <span className="font-semibold text-[var(--color-text)]">{session.role || "USER"}</span>
-            ) does not have Brand Partner permissions yet.
+            {t("noPermission", { email: displayName || "Member", role: session.role || "USER" })}
           </p>
           <div className="flex flex-col gap-2 pt-2">
             <Link
               href="/partner#register"
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] text-sm font-semibold hover:opacity-90 transition-opacity"
             >
-              Apply as Brand Partner
+              {t("applyPartner")}
             </Link>
             <Link
               href="/partner"
               className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[var(--radius-input)] text-sm text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
             >
               <ArrowLeft className="size-4" />
-              Back to Partner Portal
+              {t("backPortal")}
             </Link>
           </div>
         </div>
@@ -88,7 +89,7 @@ async function PartnerDashboardGate() {
         <div className="flex items-center gap-3">
           <BrandMark href="/partner" />
           <span className="px-2.5 py-0.5 rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] text-xs font-bold">
-            Brand Dashboard
+            {t("title")}
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -99,7 +100,7 @@ async function PartnerDashboardGate() {
             href="/partner"
             className="text-xs font-medium text-[var(--color-action)] hover:underline"
           >
-            Partner Overview
+            {t("overview")}
           </Link>
           <PartnerLogoutButton />
         </div>
@@ -113,25 +114,25 @@ async function PartnerDashboardGate() {
             </div>
             <div>
               <h1 className="text-xl font-bold font-display">
-                Welcome, {displayName || "Brand Partner"}
+                {t("welcome")} {displayName || "Brand Partner"}
               </h1>
               <p className="text-sm text-[var(--color-text-muted)]">
-                Account status:{" "}
+                {t("accountStatus")}{" "}
                 <span className="text-[var(--color-recovery)] font-semibold">
-                  Verified Brand Partner
+                  {t("verifiedPartner")}
                 </span>
               </p>
             </div>
           </div>
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-recovery)]/15 text-[var(--color-recovery)] text-xs font-semibold w-fit">
-            Role: BRAND
+            {t("roleBrand")}
           </span>
         </div>
 
         <SponsoredPostsPanel initialItems={sponsoredPosts} />
 
         <section className="space-y-4">
-          <h2 className="text-lg font-bold font-display">Coming soon</h2>
+          <h2 className="text-lg font-bold font-display">{t("comingSoon")}</h2>
           <div className="grid gap-4 md:grid-cols-2">
             {upcomingModules.map((mod) => {
               const Icon = mod.icon;
@@ -146,7 +147,7 @@ async function PartnerDashboardGate() {
                     </div>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text-muted)] text-[11px] font-semibold">
                       <Clock className="size-3" />
-                      Coming Soon
+                      {t("comingSoonTitle")}
                     </span>
                   </div>
                   <h3 className="text-base font-bold font-display">{mod.title}</h3>

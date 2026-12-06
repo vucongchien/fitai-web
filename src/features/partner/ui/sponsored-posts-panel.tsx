@@ -1,6 +1,7 @@
 "use client";
 
 import { ImageUp, Plus } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import {
@@ -88,6 +89,8 @@ const END_DATE: FieldSpec = {
 
 /** Where a partner creates, edits and ends its sponsored posts. */
 export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM[] }) {
+  const t = useTranslations("common.partnerDashboard");
+  const format = useFormatter();
   const feedbackId = useId();
   const [items, setItems] = useState(initialItems);
   const [editing, setEditing] = useState<{ id: string | null; values: SponsoredFormValues } | null>(
@@ -228,11 +231,10 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
       <div className="sponsored-panel__head">
         <div>
           <h2 className="text-lg font-bold font-display" id="sponsored-panel-title">
-            Sponsored posts
+            {t("sponsoredTitle")}
           </h2>
           <p className="text-sm text-[var(--color-text-muted)]">
-            Shown in every member&rsquo;s Community feed, with an in-app notification when you
-            publish.
+            {t("sponsoredSubtitle")}
           </p>
         </div>
         {!editing ? (
@@ -246,7 +248,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
             type="button"
           >
             <Plus aria-hidden="true" size={16} />
-            New sponsored post
+            {t("newPost")}
           </button>
         ) : null}
       </div>
@@ -266,10 +268,10 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
             {FIELDS.map(renderField)}
             <label className="sponsored-panel__upload">
               <ImageUp aria-hidden="true" size={16} />
-              <span>{uploading ? "Uploading…" : "Upload cover (JPEG, PNG, WebP, ≤ 5 MB)"}</span>
+              <span>{uploading ? "Uploading…" : `${t("uploadCover")} (JPEG, PNG, WebP, ≤ 5 MB)`}</span>
               <input
                 accept="image/jpeg,image/png,image/webp"
-                aria-label="Upload cover"
+                aria-label={t("uploadCover")}
                 disabled={uploading}
                 onChange={(e) => void uploadCover(e.target.files?.[0])}
                 type="file"
@@ -294,12 +296,12 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                 }}
                 type="button"
               >
-                Cancel
+                {t("cancel")}
               </button>
             </div>
           </form>
-          <div className="sponsored-panel__preview" aria-label="Preview">
-            <p className="sponsored-panel__preview-label">Preview</p>
+          <div className="sponsored-panel__preview" aria-label={t("preview")}>
+            <p className="sponsored-panel__preview-label">{t("preview")}</p>
             {previewReady ? (
               <SponsoredCardBody
                 sponsored={{
@@ -315,7 +317,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
               />
             ) : (
               <p className="text-sm text-[var(--color-text-muted)]">
-                Add a title, a cover and a button to see your post.
+                {t("previewHint")}
               </p>
             )}
           </div>
@@ -323,7 +325,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
       ) : null}
 
       {items.length === 0 && !editing ? (
-        <p className="text-sm text-[var(--color-text-muted)]">No sponsored posts yet.</p>
+        <p className="text-sm text-[var(--color-text-muted)]">{t("noPosts")}</p>
       ) : (
         <ul className="sponsored-panel__list">
           {items.map((item) => {
@@ -335,7 +337,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                   <p className="text-xs text-[var(--color-text-muted)]">
                     ♥ {item.reactionCount} · 💬 {item.commentCount}
                     {item.sponsored?.endsAt && running
-                      ? ` · ends ${new Date(item.sponsored.endsAt).toLocaleDateString()}`
+                      ? ` · ends ${format.dateTime(new Date(item.sponsored.endsAt))}`
                       : ""}
                   </p>
                 </div>
@@ -357,7 +359,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                     }}
                     type="button"
                   >
-                    Edit
+                    {t("edit")}
                   </button>
                   {running ? (
                     <button
@@ -366,7 +368,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                       onClick={() => endAd(item.id)}
                       type="button"
                     >
-                      End
+                      {t("end")}
                     </button>
                   ) : null}
                   {confirmDelete === item.id ? (
@@ -377,7 +379,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                         onClick={() => deleteAd(item.id)}
                         type="button"
                       >
-                        Yes, delete
+                        {t("yesDelete")}
                       </button>
                       <button
                         className="sponsored-panel__quiet"
@@ -385,7 +387,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                         onClick={() => setConfirmDelete(null)}
                         type="button"
                       >
-                        Keep
+                        {t("keep")}
                       </button>
                     </>
                   ) : (
@@ -395,7 +397,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                       onClick={() => setConfirmDelete(item.id)}
                       type="button"
                     >
-                      Delete
+                      {t("del")}
                     </button>
                   )}
                 </div>

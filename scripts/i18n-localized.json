@@ -38,6 +38,7 @@
     "src/app/[locale]/(workout)/workouts/live/[sessionId]/page.tsx",
     "src/app/[locale]/(workout)/workouts/live/[sessionId]/rewards/page.tsx",
     "src/app/[locale]/(workout)/workouts/live/[sessionId]/stopped/page.tsx",
-    "src/app/[locale]/(workout)/workouts/live/[sessionId]/summary/page.tsx"
+    "src/app/[locale]/(workout)/workouts/live/[sessionId]/summary/page.tsx",
+    "src/app/[locale]/(partner)/partner/dashboard/page.tsx"
   ]
 }
