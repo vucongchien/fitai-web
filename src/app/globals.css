@@ -6478,6 +6478,10 @@ a.week-route__row:hover {
    biggest block on the screen. 38dvh is roughly a third of the viewport — a
    4:3-ish window at 390px wide — and the clamp lets it give ground first on
    short screens so the coaching text never collapses to nothing. */
+.live-screen__stage {
+  display: contents;
+}
+
 .live-screen__media {
   position: relative;
   height: clamp(200px, 38dvh, 340px);
@@ -6488,6 +6492,61 @@ a.week-route__row:hover {
 
 .live-screen[data-camera-active="true"] .live-screen__media {
   height: clamp(380px, 58dvh, 620px);
+}
+
+@media (min-width: 1024px) {
+  .live-screen {
+    grid-template-columns: minmax(0, 3fr) minmax(340px, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
+    padding-inline: var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+
+  .live-screen__header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .live-screen__stage {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 2 / -1;
+    min-height: 0;
+  }
+
+  .live-screen__media,
+  .live-screen[data-camera-active="true"] .live-screen__media {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .live-screen__media .live-media__poster {
+    object-fit: contain;
+  }
+
+  .live-screen__coach {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .live-screen__footer {
+    grid-column: 2;
+    grid-row: 4;
+    padding-top: 0;
+  }
+
+  .live-screen[data-camera-active="true"] .live-screen__stage {
+    grid-row: 2 / 4;
+  }
+
+  .live-screen[data-camera-active="true"] .live-screen__coach {
+    grid-column: 1;
+    grid-row: 4;
+    max-height: 7rem;
+  }
 }
 
 .live-screen__coach {
