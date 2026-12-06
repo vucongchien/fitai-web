@@ -37,10 +37,26 @@ export function mapHomeGamification(
   streakRes?: GetStreakResponse | null,
   walletRes?: GetWalletResponse | null,
 ): HomeGamificationVM {
-  return {
-    streakDays: streakRes?.streakSummary?.currentStreak ?? 0,
-    isActiveToday: streakRes?.streakSummary?.isActiveToday ?? false,
+  const summary = streakRes?.streakSummary;
+  const base: HomeGamificationVM = {
+    streakDays: summary?.currentStreak ?? 0,
+    isActiveToday: summary?.isActiveToday ?? false,
     coins: safeBigIntToNumber(walletRes?.balance),
+  };
+
+  if (!summary?.canRepair) {
+    return base;
+  }
+
+  return {
+    ...base,
+    streakRepair: {
+      canRepair: true,
+      missedDays: summary.missedDays ?? 0,
+      repairableStreak: summary.repairableStreak ?? 0,
+      repairCost: safeBigIntToNumber(summary.repairCost),
+      lastActiveDate: summary.lastActiveDate ?? "",
+    },
   };
 }
 

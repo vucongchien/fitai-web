@@ -54,6 +54,40 @@ describe("gamification.mapper", () => {
         coins: 0,
       });
     });
+
+    it("maps streak repair offer when user missed 1 or 2 days", () => {
+      const mockStreak: any = {
+        streakSummary: {
+          currentStreak: 0,
+          longestStreak: 15,
+          lastActiveDate: "2026-12-03",
+          isActiveToday: false,
+          canRepair: true,
+          missedDays: 2,
+          repairableStreak: 15,
+          repairCost: 60n,
+          userId: "usr-1",
+        },
+      };
+      const mockWallet: any = {
+        balance: 95n,
+        userId: "usr-1",
+      };
+
+      const result = mapHomeGamification(mockStreak, mockWallet);
+      expect(result).toEqual({
+        streakDays: 0,
+        isActiveToday: false,
+        coins: 95,
+        streakRepair: {
+          canRepair: true,
+          missedDays: 2,
+          repairableStreak: 15,
+          repairCost: 60,
+          lastActiveDate: "2026-12-03",
+        },
+      });
+    });
   });
 
   describe("mapProfileStats", () => {
