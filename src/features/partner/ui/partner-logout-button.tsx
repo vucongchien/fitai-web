@@ -2,9 +2,11 @@
 
 import { Loader2, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 export function PartnerLogoutButton() {
+  const t = useTranslations("common.partnerDashboard");
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -31,7 +33,7 @@ export function PartnerLogoutButton() {
       ) : (
         <LogOut aria-hidden="true" className="size-3.5" />
       )}
-      Log out
+      {t("logOut")}
     </button>
   );
 }
