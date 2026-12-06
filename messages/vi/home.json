@@ -3,6 +3,26 @@
     "streakDays": "Chuỗi {count} ngày",
     "fitCoins": "{count} FitCoins"
   },
+  "streakRepair": {
+    "bannerAria": "Khôi phục chuỗi bị gián đoạn",
+    "bannerTitle": "Bạn vừa lỡ {missedDays, plural, other {# ngày}} — giữ lại chuỗi {streak} ngày",
+    "bannerSubtitle": "Khôi phục trước khi tập hôm nay với {cost} FitCoins.",
+    "bannerCta": "Khôi phục ({cost})",
+    "modalTitle": "Khôi phục chuỗi {streak} ngày?",
+    "modalDescription": "Bạn vừa lỡ {missedDays, plural, other {# ngày}}. Dùng {cost} FitCoins ngay bây giờ để nối lại chuỗi {streak} ngày trước khi ghi nhận hoạt động hôm nay.",
+    "costLabel": "Phí khôi phục",
+    "balanceLabel": "Số dư hiện tại",
+    "coinsAmount": "{count} FitCoins",
+    "confirmCta": "Khôi phục ngay ({cost} FitCoins)",
+    "laterCta": "Để sau",
+    "shortfall": "Bạn cần thêm {missing} FitCoins để khôi phục chuỗi này.",
+    "errors": {
+      "insufficientFunds": "Số dư FitCoins không đủ để khôi phục chuỗi.",
+      "notRepairable": "Chuỗi này không còn đủ điều kiện khôi phục.",
+      "genericError": "Chưa thể khôi phục chuỗi lúc này. Vui lòng thử lại."
+    },
+    "repairedSuccess": "Đã khôi phục chuỗi {streak} ngày! Hoàn thành 1 hoạt động hôm nay để nâng lên {nextStreak} ngày."
+  },
   "schedule": {
     "title": "Lịch trình hôm nay",
     "openRoadmap": "Mở lộ trình 4 tuần"

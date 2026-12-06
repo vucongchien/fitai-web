@@ -1,7 +1,16 @@
+export interface StreakRepairOfferVM {
+  canRepair: boolean;
+  missedDays: number;
+  repairableStreak: number;
+  repairCost: number;
+  lastActiveDate: string;
+}
+
 export interface HomeGamificationVM {
   streakDays: number;
   isActiveToday: boolean;
   coins: number;
+  streakRepair?: StreakRepairOfferVM;
 }
 
 export interface ProfileStatsVM {

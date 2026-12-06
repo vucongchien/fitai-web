@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
-import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
+import { HomeStreakRepair } from "@/features/gamification/ui/home-streak-repair";
 import { getCachedHomePageData } from "@/features/home/server/get-home-page-data";
 import { HomeView } from "@/features/home/ui/home-view";
 import { TodayHeader } from "@/features/home/ui/today-header";
@@ -16,13 +16,14 @@ export const prefetch = "partial";
 
 async function HomeContent() {
   const data = await getCachedHomePageData(await getLocale());
+  const gamification = data.gamification ?? {
+    streakDays: data.streak.days,
+    isActiveToday: false,
+    coins: 0,
+  };
   return (
     <>
-      <HeaderGamificationChips
-        streakDays={data.gamification?.streakDays ?? data.streak.days}
-        isActiveToday={data.gamification?.isActiveToday ?? false}
-        coins={data.gamification?.coins ?? 0}
-      />
+      <HomeStreakRepair initialGamification={gamification} />
       <HomeView data={data} />
     </>
   );

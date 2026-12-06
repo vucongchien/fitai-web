@@ -3,6 +3,26 @@
     "streakDays": "{count} days streak",
     "fitCoins": "{count} FitCoins"
   },
+  "streakRepair": {
+    "bannerAria": "Restore missed streak",
+    "bannerTitle": "Missed {missedDays, plural, one {# day} other {# days}} — keep your {streak}-day streak",
+    "bannerSubtitle": "Restore before today's workout for {cost} FitCoins.",
+    "bannerCta": "Restore ({cost})",
+    "modalTitle": "Restore your {streak}-day streak?",
+    "modalDescription": "You missed {missedDays, plural, one {# day} other {# days}}. Spend {cost} FitCoins now to restore your {streak}-day streak before logging today's activity.",
+    "costLabel": "Repair cost",
+    "balanceLabel": "Your balance",
+    "coinsAmount": "{count} FitCoins",
+    "confirmCta": "Restore now ({cost} FitCoins)",
+    "laterCta": "Maybe later",
+    "shortfall": "You need {missing} more FitCoins to restore this streak.",
+    "errors": {
+      "insufficientFunds": "Not enough FitCoins to restore your streak.",
+      "notRepairable": "This streak is no longer eligible for repair.",
+      "genericError": "Could not restore your streak right now. Please try again."
+    },
+    "repairedSuccess": "Your {streak}-day streak is restored! Complete an activity today to reach {nextStreak} days."
+  },
   "schedule": {
     "title": "Today’s Schedule",
     "openRoadmap": "Open 4-week roadmap"
