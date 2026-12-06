@@ -312,4 +312,42 @@ describe("mobile auth session", () => {
     await Promise.all([first, second]);
     expect(session.getSnapshot().status).toBe("signed-in");
   });
+
+  it("adopts rotated tokens issued after a password change", async () => {
+    const { session, saved, api, clock } = setup();
+    await session.signIn("athlete@example.test", "example");
+    const nextAccess = token("athlete-a", clock.now + 120_000);
+    await session.adoptTokens({
+      accessToken: nextAccess,
+      refreshToken: "post-password-change-refresh",
+    });
+
+    expect(saved.token).toBe("post-password-change-refresh");
+    expect(await session.getAccessToken()).toBe(nextAccess);
+    session.requireFreshToken();
+    await session.getAccessToken();
+    expect(api.refreshToken).toHaveBeenLastCalledWith(
+      { refreshToken: "post-password-change-refresh" },
+      expect.anything(),
+    );
+  });
+
+  it("ignores adoptTokens when signed out and rejects mismatched user tokens", async () => {
+    const { session, saved, clock } = setup();
+    await session.adoptTokens({
+      accessToken: token("athlete-a", clock.now + 60_000),
+      refreshToken: "ignored-refresh",
+    });
+    expect(session.getSnapshot().status).toBe("loading");
+    expect(saved.token).toBe("saved-refresh");
+
+    await session.signIn("athlete@example.test", "example");
+    await expect(
+      session.adoptTokens({
+        accessToken: token("athlete-other", clock.now + 60_000),
+        refreshToken: "other-refresh",
+      }),
+    ).rejects.toMatchObject({ code: Code.Unauthenticated });
+    expect(saved.token).toBe("login-refresh");
+  });
 });

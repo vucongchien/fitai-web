@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useAccountWrite } from "../api/use-account-write";
 import { Action, Body, ErrorMessage, Field } from "../ui/primitives";
 import { confirmedPassword } from "./credential-model";
-import { useClients } from "./provider";
+import { useAuth, useClients } from "./provider";
 
 export function PasswordForm() {
+  const { adoptTokens } = useAuth();
   const clients = useClients();
   const write = useAccountWrite();
   const [oldPassword, setOldPassword] = useState("");
@@ -27,6 +28,12 @@ export function PasswordForm() {
           );
           if (!response.success)
             throw new ConnectError("Password change could not be confirmed.", Code.Unknown);
+          if (response.accessToken && response.refreshToken) {
+            await adoptTokens({
+              accessToken: response.accessToken,
+              refreshToken: response.refreshToken,
+            });
+          }
         },
         () => {
           setOldPassword("");
