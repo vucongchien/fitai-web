@@ -29,26 +29,9 @@ export function openOAuthPopup(provider: OAuthProvider, destination?: string) {
   return popup;
 }
 
-// Dev-only shortcut styling and handlers: constant, so they live at module
-// Scope rather than being rebuilt on every render.
-const DEV_PANEL_STYLE = {
-  marginTop: "1rem",
-  paddingTop: "1rem",
-  borderTop: "1px dashed var(--color-border)",
-  display: "flex",
-  flexDirection: "column" as const,
-  gap: "0.5rem",
-};
-const DEV_LABEL_STYLE = { color: "var(--color-text-muted)", fontWeight: 600 };
-const DEV_ROW_STYLE = { display: "flex", gap: "0.5rem" };
-
-const devLoginAsNew = () => window.location.assign("/api/auth/dev-login?target=new");
-const devLoginAsExisting = () => window.location.assign("/api/auth/dev-login?target=existing");
-
 export function LoginActions() {
   const t = useTranslations("auth");
   const [pending, setPending] = useState(false);
-  const isDev = process.env.NODE_ENV === "development";
 
   const continueWith = useCallback(
     (provider: OAuthProvider) => {
@@ -145,20 +128,6 @@ export function LoginActions() {
         </span>
         {t("common.continueWithFacebook")}
       </Button>
-
-      {isDev && (
-        <div style={DEV_PANEL_STYLE}>
-          <small style={DEV_LABEL_STYLE}>{t("dev.shortcutsTitle")}</small>
-          <div style={DEV_ROW_STYLE}>
-            <Button onClick={devLoginAsNew} size="medium" type="button" variant="secondary">
-              {t("dev.newUserShort")}
-            </Button>
-            <Button onClick={devLoginAsExisting} size="medium" type="button" variant="secondary">
-              {t("dev.existingUserShort")}
-            </Button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
