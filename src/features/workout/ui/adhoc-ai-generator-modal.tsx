@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Info, Plus, RefreshCw, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -74,6 +75,7 @@ function AdhocAiGeneratorModalContent({
   onApplyExercises,
   currentExerciseCount,
 }: Omit<AdhocAiGeneratorModalProps, "isOpen">) {
+  const t = useTranslations("live.aiGenUi");
   const [selectedPresetId, setSelectedPresetId] = useState<string | null>(null);
   const [promptText, setPromptText] = useState("");
   const [lastSubmittedPrompt, setLastSubmittedPrompt] = useState<string | null>(null);
@@ -183,7 +185,7 @@ function AdhocAiGeneratorModalContent({
       const msg =
         error?.message || "Unable to generate workout recommendations right now. Please try again.";
       setErrorMsg(msg);
-      toast.error("Chưa tạo được buổi tập, bạn bấm Replay để thử lại nhé.");
+      toast.error(t("failedRetry"));
     } finally {
       setIsLoading(false);
     }
@@ -246,14 +248,14 @@ function AdhocAiGeneratorModalContent({
   return (
     <div className="ai-generator-modal-backdrop" ref={containerRef}>
       <button
-        aria-label="Close AI Generator"
+        aria-label={t("closeGen")}
         className="exercise-edit-modal__scrim"
         onClick={onClose}
         type="button"
       />
 
       <div
-        aria-label="AI Coach Workout Generator"
+        aria-label={t("genTitle")}
         aria-modal="true"
         className="ai-generator-modal md:max-w-lg! md:rounded-2xl!"
         role="dialog"
@@ -262,11 +264,11 @@ function AdhocAiGeneratorModalContent({
           <div className="flex items-center gap-2">
             <FitAiMascotSvg className="h-7 w-7" decorative mood={mascotMood} />
             <span className="inline-flex items-center gap-1 text-xs font-bold text-[var(--color-text)]">
-              AI Coach
+              {t("aiCoach")}
             </span>
           </div>
           <button
-            aria-label="Close modal"
+            aria-label={t("closeModal")}
             className="flex size-10 items-center justify-center rounded-[var(--radius-input)] border! border-[var(--color-action)]/30! bg-[var(--color-surface)] text-[var(--color-action-ink)] transition-colors hover:bg-[var(--color-action-soft)] cursor-pointer"
             onClick={onClose}
             type="button"
@@ -280,10 +282,10 @@ function AdhocAiGeneratorModalContent({
             <div className="flex flex-col items-center justify-center text-center space-y-1.5 py-6">
               <FitAiMascotSvg className="h-14 w-14" decorative mood="idle" />
               <h2 className="text-xl font-bold tracking-tight text-[var(--color-text)]">
-                What are we training today?
+                {t("whatToday")}
               </h2>
               <p className="text-sm text-[var(--color-text-muted)]">
-                Pick a template or ask me to build your workout.
+                {t("pickTemplate")}
               </p>
             </div>
           ) : (
@@ -300,7 +302,7 @@ function AdhocAiGeneratorModalContent({
                     role="status"
                     className="rounded-[var(--radius-surface)] border border-[var(--color-action)]/20 bg-[var(--color-action-soft)] px-4 py-3 text-sm text-[var(--color-action-ink)]"
                   >
-                    Building your workout…
+                    {t("building")}
                   </p>
                 )}
                 {errorMsg && (
@@ -319,7 +321,7 @@ function AdhocAiGeneratorModalContent({
                       type="button"
                     >
                       <RefreshCw size={12} aria-hidden="true" />
-                      <span>Replay</span>
+                      <span>{t("replay")}</span>
                     </button>
                   </div>
                 )}
@@ -359,7 +361,7 @@ function AdhocAiGeneratorModalContent({
                           type="button"
                         >
                           <Plus size={13} aria-hidden="true" />
-                          <span>Add ({selectedIndices.length})</span>
+                          <span>{t("addCount", { count: selectedIndices.length })}</span>
                         </button>
                       )}
                     </div>

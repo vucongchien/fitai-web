@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { AdhocAiRecommendationOutput } from "@/features/workout/server/workout-actions";
 import { muscleGroupCodeLabel } from "@/shared/exercise/taxonomy";
@@ -38,6 +39,7 @@ export function AiResultPreview({
   onToggleAll,
   onUpdateExercise,
 }: AiResultPreviewProps) {
+  const t = useTranslations("live.aiGenUi");
   const allSelected = selectedIndices.length === exercises.length;
   const muscles = [...new Set(result.muscleGroups?.map(muscleGroupCodeLabel))];
 
@@ -45,7 +47,7 @@ export function AiResultPreview({
     <div className="space-y-3">
       <section className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--color-action)]/20 bg-[var(--color-action-soft)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-[var(--color-action-ink)]">Coach Strategy</h3>
+          <h3 className="text-base font-bold text-[var(--color-action-ink)]">{t("coachStrategy")}</h3>
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--color-action-ink)]">
             {result.estimatedRpe ? (
               <span className="rounded-full bg-[var(--color-surface)] px-2.5 py-1">
@@ -63,7 +65,7 @@ export function AiResultPreview({
           </p>
         ) : null}
         {muscles.length > 0 && (
-          <ul aria-label="Target muscles" className="flex flex-wrap gap-1.5">
+          <ul aria-label={t("targetMuscles")} className="flex flex-wrap gap-1.5">
             {muscles.map((muscle) => (
               <li
                 className="rounded-full border border-[var(--color-action)]/25 px-2.5 py-1 text-xs font-medium text-[var(--color-action-ink)]"
@@ -79,7 +81,7 @@ export function AiResultPreview({
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <h3 className="text-xs font-semibold text-[var(--color-text-muted)]">
-            Exercises ({selectedIndices.length}/{exercises.length} selected)
+            {t("exercisesSelected", { count: `${selectedIndices.length}/${exercises.length}` })}
           </h3>
           <button
             className="text-xs! font-semibold! text-[var(--color-action)] hover:underline cursor-pointer"
@@ -132,7 +134,7 @@ export function AiResultPreview({
 
                   <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
                     <label className="inline-flex items-center gap-1">
-                      <span>Sets</span>
+                      <span>{t("sets")}</span>
                       <input
                         aria-label={`${ex.exerciseName} sets`}
                         className="w-11 rounded-md border border-[var(--color-border)] bg-[var(--color-action-soft)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
@@ -150,7 +152,7 @@ export function AiResultPreview({
 
                     {(ex.durationSeconds ?? 0) > 0 ? (
                       <label className="inline-flex items-center gap-1">
-                        <span>Duration</span>
+                        <span>{t("duration")}</span>
                         <input
                           aria-label={`${ex.exerciseName} duration seconds`}
                           className="w-14 rounded-md border border-[var(--color-border)] bg-[var(--color-action-soft)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
@@ -169,7 +171,7 @@ export function AiResultPreview({
                       </label>
                     ) : (
                       <label className="inline-flex items-center gap-1">
-                        <span>Reps</span>
+                        <span>{t("reps")}</span>
                         <input
                           aria-label={`${ex.exerciseName} reps`}
                           className="w-12 rounded-md border border-[var(--color-border)] bg-[var(--color-action-soft)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"
@@ -187,7 +189,7 @@ export function AiResultPreview({
                     )}
 
                     <label className="inline-flex items-center gap-1">
-                      <span>Rest</span>
+                      <span>{t("rest")}</span>
                       <input
                         aria-label={`${ex.exerciseName} rest seconds`}
                         className="w-14 rounded-md border border-[var(--color-border)] bg-[var(--color-action-soft)] px-1.5 py-0.5 text-center text-xs font-semibold text-[var(--color-text)] outline-none! focus:border-[var(--color-action)]"

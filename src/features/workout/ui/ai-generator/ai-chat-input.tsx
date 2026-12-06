@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUp, Check, ChevronDown } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -43,6 +44,7 @@ export function AiChatInput({
   onDurationChange,
   onSend,
 }: AiChatInputProps) {
+  const t = useTranslations("live.aiGenUi");
   const [openMenu, setOpenMenu] = useState<"duration" | "equipment" | null>(null);
 
   const activeEquipmentLabel =
@@ -88,7 +90,7 @@ export function AiChatInput({
               onSend();
             }
           }}
-          placeholder="Ask AI Coach to build or adjust your workout..."
+          placeholder={t("askPlaceholder")}
           rows={2}
           value={promptText}
         />
@@ -195,11 +197,11 @@ export function AiChatInput({
           </div>
 
           <button
-            aria-label="Send prompt"
+            aria-label={t("sendPrompt")}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-action)] text-white transition-all hover:bg-[var(--color-action-hover)] active:scale-95 disabled:opacity-45 cursor-pointer"
             disabled={isLoading}
             onClick={onSend}
-            title="Send (Enter)"
+            title={t("sendEnter")}
             type="button"
           >
             <ArrowUp size={15} strokeWidth={2.5} aria-hidden="true" />

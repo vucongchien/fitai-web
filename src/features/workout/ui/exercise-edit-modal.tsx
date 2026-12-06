@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
@@ -12,6 +13,7 @@ interface ExerciseEditModalProps {
 }
 
 export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditModalProps) {
+  const t = useTranslations("live.adhocUi");
   const isWeighted = exercise.weightKg !== undefined;
 
   const [sets, setSets] = useState(exercise.sets || 3);
@@ -49,21 +51,21 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
         click path without a stopPropagation wrapper around the dialog.
       */}
       <button
-        aria-label="Close editor"
+        aria-label={t("closeEditor")}
         className="exercise-edit-modal__scrim"
         onClick={onClose}
         type="button"
       />
       <div
-        aria-label={`Configure ${exercise.name}`}
+        aria-label={`{t("configure")} ${exercise.name}`}
         aria-modal="true"
         className="exercise-edit-modal"
         role="dialog"
       >
         <div className="exercise-edit-modal__header">
-          <h2>Configure {exercise.name}</h2>
+          <h2>{t("configure")} {exercise.name}</h2>
           <button
-            aria-label="Close edit modal"
+            aria-label={t("closeModal")}
             className="exercise-edit-modal__close"
             onClick={onClose}
             type="button"
@@ -75,7 +77,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
         <div className="exercise-edit-modal__body">
           <div className={`edit-form-grid ${isWeighted ? "edit-form-grid--3col" : ""}`}>
             <label className="edit-field">
-              <span>Sets</span>
+              <span>{t("sets")}</span>
               <input
                 className="edit-field__input"
                 max={15}
@@ -88,7 +90,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
             </label>
 
             <label className="edit-field">
-              <span>Reps</span>
+              <span>{t("reps")}</span>
               <input
                 className="edit-field__input"
                 max={100}
@@ -102,7 +104,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
 
             {isWeighted && (
               <label className="edit-field">
-                <span>Weight (kg)</span>
+                <span>{t("weightKg")}</span>
                 <input
                   className="edit-field__input"
                   min={0}
@@ -117,18 +119,18 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
           </div>
 
           <label className="edit-field">
-            <span>Rest Period</span>
+            <span>{t("restPeriod")}</span>
             <select
               className="edit-field__input edit-field__select"
               onChange={(e) => setRest(e.target.value)}
               value={rest}
             >
-              <option value="30 sec">30 sec</option>
-              <option value="45 sec">45 sec</option>
-              <option value="60 sec">60 sec</option>
-              <option value="75 sec">75 sec</option>
-              <option value="90 sec">90 sec</option>
-              <option value="120 sec">120 sec</option>
+              <option value="30 sec">{t("sec", { s: 30 })}</option>
+              <option value="45 sec">{t("sec", { s: 45 })}</option>
+              <option value="60 sec">{t("sec", { s: 60 })}</option>
+              <option value="75 sec">{t("sec", { s: 75 })}</option>
+              <option value="90 sec">{t("sec", { s: 90 })}</option>
+              <option value="120 sec">{t("sec", { s: 120 })}</option>
             </select>
           </label>
         </div>
@@ -139,14 +141,14 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
             onClick={onClose}
             type="button"
           >
-            Cancel
+            {t("cancel")}
           </button>
           <button
             className="ui-button ui-button--primary ui-button--medium"
             onClick={handleSave}
             type="button"
           >
-            Save changes
+            {t("saveChanges")}
           </button>
         </div>
       </div>
