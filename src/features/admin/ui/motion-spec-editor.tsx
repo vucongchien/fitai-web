@@ -17,6 +17,7 @@ import {
   UploadCloud,
   Volume2,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import {
@@ -37,6 +38,7 @@ export interface MotionSpecEditorProps {
 }
 
 export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps) {
+  const t = useTranslations("common.adminExercises");
   const fieldIdBase = useId();
   const [activeTab, setActiveTab] = useState<"general" | "rules" | "voice">("general");
 
@@ -87,7 +89,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
         dialogueEngineUrl,
         recommendedCameraAngle,
       });
-      toast.success("Motion Spec updated successfully!");
+      toast.success(t("motionSpecUpdated"));
       if (onSaveSuccess) onSaveSuccess(updated);
     } catch (err) {
       toast.error("Failed to save Motion Spec: " + String(err));
@@ -112,7 +114,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
         setPoseRules((prev) => ({ ...prev, ...parsed }));
         toast.success(`Loaded rule JSON file: ${file.name}`);
       } catch (err) {
-        toast.info("Uploaded file is not standard JSON, but URL has been saved");
+        toast.info(t("uploadedNotJson"));
       }
 
       setLocalRulesUrl(presigned.fileUrl);
@@ -146,9 +148,9 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
           if (parsed.dialogueMap) setDialogueMap(parsed.dialogueMap);
           if (parsed.cooldowns) setCooldowns(parsed.cooldowns);
           if (parsed.personalityId) setPersonalityId(parsed.personalityId);
-          toast.success("Loaded voice dialogue configuration from JSON");
+          toast.success(t("loadedVoiceConfig"));
         } catch (err) {
-          toast.info("Dialogue file is not standard JSON");
+          toast.info(t("dialogueNotJson"));
         }
         setDialogueEngineUrl(presigned.fileUrl);
       } else {
@@ -171,7 +173,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
         patchJson: JSON.stringify(poseRules, null, 2),
       });
       setLocalRulesUrl(res.fileUrl);
-      toast.success("Successfully patched Pose Rules file to Cloud Storage!");
+      toast.success(t("patchedPoseRules"));
       if (onSaveSuccess) {
         onSaveSuccess({
           ...spec,
@@ -202,7 +204,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
         patchJson: JSON.stringify(fullConfig, null, 2),
       });
       setDialogueEngineUrl(res.fileUrl);
-      toast.success("Successfully patched Voice & Dialogue script to Cloud Storage!");
+      toast.success(t("patchedVoiceDialogue"));
       if (onSaveSuccess) {
         onSaveSuccess({
           ...spec,
@@ -277,7 +279,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
   // Play audio preview
   const handlePlayAudio = (url: string) => {
     if (!url) {
-      toast.info("No audio file URL configured for this dialogue line");
+      toast.info(t("noAudioConfigured"));
       return;
     }
     const audio = new Audio(url);
@@ -298,10 +300,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
           </div>
           <div>
             <h3 className="font-bold text-[var(--color-text)] text-sm font-display">
-              AI Rules & Voice Coaching Configuration
+              {t("editorTitle")}
             </h3>
             <p className="text-xs text-[var(--color-text-muted)]">
-              Exercise ID:{" "}
+              {t("exerciseIdLabel")}{" "}
               <code className="text-[var(--color-action)] font-mono font-bold">
                 {spec.exerciseId}
               </code>
@@ -320,7 +322,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
             }`}
           >
             <Sliders className="size-3.5" />
-            <span>Overview & Models</span>
+            <span>{t("tabOverview")}</span>
           </button>
 
           <button
@@ -333,7 +335,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
             }`}
           >
             <FileCode className="size-3.5" />
-            <span>Pose Rules (.json)</span>
+            <span>{t("tabPoseRules")}</span>
           </button>
 
           <button
@@ -346,7 +348,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
             }`}
           >
             <Mic className="size-3.5" />
-            <span>Voice & Audio Files</span>
+            <span>{t("tabVoiceFiles")}</span>
           </button>
         </div>
       </div>
@@ -361,14 +363,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-onnxPoseUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  ONNX Pose Estimation Model URL
+                  {t("onnxPoseUrlLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-onnxPoseUrl`}
                   type="text"
                   value={onnxPoseUrl}
                   onChange={(e) => setOnnxPoseUrl(e.target.value)}
-                  placeholder="/models/halpe_best.onnx"
+                  placeholder={t("onnxPoseUrlPlaceholder")}
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>
@@ -378,14 +380,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-onnxReidUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  ONNX Person Re-ID Model URL
+                  {t("onnxReidUrlLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-onnxReidUrl`}
                   type="text"
                   value={onnxReidUrl}
                   onChange={(e) => setOnnxReidUrl(e.target.value)}
-                  placeholder="/models/osnet_x0_25_msmt17.onnx"
+                  placeholder={t("onnxReidUrlPlaceholder")}
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>
@@ -395,14 +397,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-localRulesUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  Pose Rules File URL (`local_rules_url`)
+                  {t("poseRulesUrlLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-localRulesUrl`}
                   type="text"
                   value={localRulesUrl}
                   onChange={(e) => setLocalRulesUrl(e.target.value)}
-                  placeholder="https://storage.fitai.com/rules/pose_rules.json"
+                  placeholder={t("poseRulesUrlPlaceholder")}
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>
@@ -412,14 +414,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-dialogueEngineUrl`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  Dialogue Script File URL (`dialogue_engine_url`)
+                  {t("dialogueUrlLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-dialogueEngineUrl`}
                   type="text"
                   value={dialogueEngineUrl}
                   onChange={(e) => setDialogueEngineUrl(e.target.value)}
-                  placeholder="https://storage.fitai.com/dialogue/coach_dialogue.json"
+                  placeholder={t("dialogueUrlPlaceholder")}
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-mono"
                 />
               </div>
@@ -429,7 +431,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-recommendedCameraAngle`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  Recommended Camera Angle
+                  {t("recommendedCameraAngleLabel")}
                 </label>
                 <select
                   id={`${fieldIdBase}-recommendedCameraAngle`}
@@ -437,10 +439,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   onChange={(e) => setRecommendedCameraAngle(e.target.value)}
                   className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-semibold cursor-pointer"
                 >
-                  <option value="side">Side View (90°)</option>
-                  <option value="front">Front View (0°)</option>
-                  <option value="45_degree">Diagonal View (45° Angle)</option>
-                  <option value="overhead">Overhead View</option>
+                  <option value="side">{t("cameraAngleSide")}</option>
+                  <option value="front">{t("cameraAngleFront")}</option>
+                  <option value="45_degree">{t("cameraAngleDiagonal")}</option>
+                  <option value="overhead">{t("cameraAngleOverhead")}</option>
                 </select>
               </div>
             </div>
@@ -468,11 +470,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 <FileJson className="size-6 text-[var(--color-effort)]" />
                 <div>
                   <h4 className="text-xs font-bold text-[var(--color-text)]">
-                    Local Pose Rules (JSON)
+                    {t("localPoseRulesTitle")}
                   </h4>
                   <p className="text-[11px] text-[var(--color-text-muted)]">
-                    Defines rep counting thresholds, form penalty scores, joint angle limits, and
-                    camera distances.
+                    {t("localPoseRulesDesc")}
                   </p>
                 </div>
               </div>
@@ -506,10 +507,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 <FileJson className="size-8 text-[var(--color-effort)] mx-auto" />
                 <div>
                   <p className="font-bold text-[var(--color-text)] text-sm">
-                    No Pose Rules File data (`local_rules_url` not loaded)
+                    {t("noPoseRulesTitle")}
                   </p>
                   <p className="text-[var(--color-text-muted)] mt-1">
-                    This exercise does not have a rule JSON file or pose rule configuration yet.
+                    {t("noPoseRulesDesc")}
                   </p>
                 </div>
                 <button
@@ -529,7 +530,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   className="px-4 py-2 rounded-[var(--radius-input)] bg-[var(--color-effort)] hover:opacity-90 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                 >
                   <Plus className="size-4" />
-                  <span>Initialize New Pose Rules</span>
+                  <span>{t("initPoseRules")}</span>
                 </button>
               </div>
             ) : (
@@ -539,14 +540,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] space-y-3">
                     <h5 className="text-xs font-bold text-[var(--color-text)] flex items-center gap-1.5">
                       <Sliders className="size-3.5 text-[var(--color-action)]" />
-                      <span>Camera Calibration</span>
+                      <span>{t("cameraCalibration")}</span>
                     </h5>
                     <div>
                       <label
                         htmlFor={`${fieldIdBase}-minDistanceMeters`}
                         className="text-[11px] text-[var(--color-text-muted)] font-medium"
                       >
-                        Minimum Distance (meters):
+                        {t("minDistanceLabel")}
                       </label>
                       <input
                         id={`${fieldIdBase}-minDistanceMeters`}
@@ -570,7 +571,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                         htmlFor={`${fieldIdBase}-maxDistanceMeters`}
                         className="text-[11px] text-[var(--color-text-muted)] font-medium"
                       >
-                        Maximum Distance (meters):
+                        {t("maxDistanceLabel")}
                       </label>
                       <input
                         id={`${fieldIdBase}-maxDistanceMeters`}
@@ -594,14 +595,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] space-y-3">
                     <h5 className="text-xs font-bold text-[var(--color-text)] flex items-center gap-1.5">
                       <CheckCircle2 className="size-3.5 text-[var(--color-recovery)]" />
-                      <span>Rep Counting Rules</span>
+                      <span>{t("repCountingRules")}</span>
                     </h5>
                     <div>
                       <label
                         htmlFor={`${fieldIdBase}-minRomPercentage`}
                         className="text-[11px] text-[var(--color-text-muted)] font-medium"
                       >
-                        Minimum Range of Motion (ROM %):
+                        {t("minRomLabel")}
                       </label>
                       <input
                         id={`${fieldIdBase}-minRomPercentage`}
@@ -624,14 +625,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] space-y-3">
                     <h5 className="text-xs font-bold text-[var(--color-text)] flex items-center gap-1.5">
                       <AlertCircle className="size-3.5 text-[var(--color-effort)]" />
-                      <span>Form Scoring & Penalties</span>
+                      <span>{t("formScoringPenalties")}</span>
                     </h5>
                     <div>
                       <label
                         htmlFor={`${fieldIdBase}-penaltyPerError`}
                         className="text-[11px] text-[var(--color-text-muted)] font-medium"
                       >
-                        Penalty points per form error:
+                        {t("penaltyPerErrorLabel")}
                       </label>
                       <input
                         id={`${fieldIdBase}-penaltyPerError`}
@@ -656,19 +657,19 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 <div className="space-y-3">
                   <div className="flex items-center justify-between flex-wrap gap-2">
                     <h5 className="text-xs font-bold text-[var(--color-text)] uppercase tracking-wider">
-                      Pose Error Rules List
+                      {t("poseErrorRulesList")}
                     </h5>
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
-                        placeholder="Error code (e.g. ERR_KNEE_VALGUS)"
+                        placeholder={t("errorCodePlaceholder")}
                         value={newErrorCode}
                         onChange={(e) => setNewErrorCode(e.target.value)}
                         className="text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] w-52 font-mono uppercase"
                       />
                       <input
                         type="text"
-                        placeholder="Pose error description"
+                        placeholder={t("errorDescPlaceholder")}
                         value={newErrorDesc}
                         onChange={(e) => setNewErrorDesc(e.target.value)}
                         className="text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] w-64"
@@ -679,7 +680,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                         className="px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-action)] hover:opacity-90 text-[var(--color-action-contrast)] text-xs font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <Plus className="size-3.5" />
-                        <span>Add</span>
+                        <span>{t("addButton")}</span>
                       </button>
                     </div>
                   </div>
@@ -688,11 +689,11 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                     <table className="w-full text-left text-xs">
                       <thead className="bg-[var(--color-surface-subtle)] border-b border-[var(--color-border)] font-bold text-[var(--color-text-muted)]">
                         <tr>
-                          <th className="p-3">Error Code</th>
-                          <th className="p-3">Description</th>
-                          <th className="p-3">Tracked Joint</th>
-                          <th className="p-3">Deviation Threshold (°)</th>
-                          <th className="p-3 text-right">Actions</th>
+                          <th className="p-3">{t("colErrorCode")}</th>
+                          <th className="p-3">{t("colDescription")}</th>
+                          <th className="p-3">{t("colTrackedJoint")}</th>
+                          <th className="p-3">{t("colDeviationThreshold")}</th>
+                          <th className="p-3 text-right">{t("colActions")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[var(--color-border)]">
@@ -732,7 +733,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-text)]">
                     <Code2 className="size-4 text-[var(--color-action)]" />
-                    <span>Preview Standard Rule JSON (Live Rules JSON)</span>
+                    <span>{t("previewRuleJson")}</span>
                   </div>
                   <pre className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] text-[var(--color-text)] font-mono text-xs overflow-x-auto max-h-60 leading-relaxed border border-[var(--color-border)]">
                     {JSON.stringify(poseRules, null, 2)}
@@ -752,11 +753,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 <Mic className="size-6 text-[var(--color-action)]" />
                 <div>
                   <h4 className="text-xs font-bold text-[var(--color-text)]">
-                    Voice Files & AI Coach Feedback Scripts
+                    {t("voiceFilesTitle")}
                   </h4>
                   <p className="text-[11px] text-[var(--color-text-muted)]">
-                    Defines voice dialogue cues, audio `.mp3` files, and cooldown buffers for each
-                    error severity level.
+                    {t("voiceFilesDesc")}
                   </p>
                 </div>
               </div>
@@ -794,7 +794,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   htmlFor={`${fieldIdBase}-personalityId`}
                   className="block text-xs font-bold text-[var(--color-text)] mb-1"
                 >
-                  AI Coach Personality ID:
+                  {t("coachPersonalityIdLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-personalityId`}
@@ -806,17 +806,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
               </div>
 
               <div className="text-xs text-[var(--color-text-muted)]">
-                Each Coach (e.g.,{" "}
-                <code className="font-bold text-[var(--color-text)]">coach_alex</code>,{" "}
-                <code className="font-bold text-[var(--color-text)]">coach_sarah</code>) uses a
-                dedicated voice set.
+                {t("coachVoiceSetHint")}
               </div>
             </div>
 
             {/* Dialogue Map Cards */}
             <div className="space-y-4">
               <h5 className="text-xs font-bold text-[var(--color-text)] uppercase tracking-wider">
-                Dialogue Scripts & Voice Audio Files by Error Code
+                {t("dialogueScriptsTitle")}
               </h5>
 
               {Object.keys(dialogueMap).length === 0 && (
@@ -824,11 +821,10 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <Mic className="size-8 text-[var(--color-action)] mx-auto" />
                   <div>
                     <p className="font-bold text-[var(--color-text)] text-sm">
-                      No Voice File data (`dialogue_engine_url` not loaded)
+                      {t("noVoiceDataTitle")}
                     </p>
                     <p className="text-[var(--color-text-muted)] mt-1">
-                      This exercise does not have a voice audio file or AI Coach dialogue script
-                      yet.
+                      {t("noVoiceDataDesc")}
                     </p>
                   </div>
                   <button
@@ -846,7 +842,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                     className="px-4 py-2 rounded-[var(--radius-input)] bg-[var(--color-action)] hover:opacity-90 text-[var(--color-action-contrast)] font-bold text-xs transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-xs"
                   >
                     <Plus className="size-4" />
-                    <span>Initialize New Dialogue Script</span>
+                    <span>{t("initDialogueScript")}</span>
                   </button>
                 </div>
               )}
@@ -863,7 +859,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="text-xs text-[var(--color-text-muted)] font-medium">
-                          Cooldown (s):
+                          {t("cooldownLabel")}
                         </span>
                         <input
                           type="number"
@@ -885,7 +881,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                       onClick={() => handleRemoveErrorCode(code)}
                       className="text-xs text-[var(--color-effort)] hover:opacity-80 font-semibold cursor-pointer"
                     >
-                      Delete this error script
+                      {t("deleteErrorScript")}
                     </button>
                   </div>
 
@@ -893,7 +889,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <div className="space-y-2">
                     <div className="text-xs font-bold text-[var(--color-effort)] flex items-center gap-1.5">
                       <Volume2 className="size-4" />
-                      <span>Severity 1 (Minor Cue / Reminder):</span>
+                      <span>{t("severity1Label")}</span>
                     </div>
 
                     {item.severity1.map((opt, idx) => (
@@ -912,7 +908,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                               [code]: { ...item, severity1: newSev1 },
                             });
                           }}
-                          placeholder="Reminder dialogue..."
+                          placeholder={t("reminderDialoguePlaceholder")}
                           className="md:col-span-6 text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] font-medium"
                         />
                         <input
@@ -926,14 +922,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                               [code]: { ...item, severity1: newSev1 },
                             });
                           }}
-                          placeholder="Voice audio file URL (.mp3)"
+                          placeholder={t("voiceAudioUrlPlaceholder")}
                           className="md:col-span-5 text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] font-mono"
                         />
                         <button
                           type="button"
                           onClick={() => handlePlayAudio(opt.audioUrl)}
                           className="md:col-span-1 p-1.5 rounded-[var(--radius-input)] bg-[var(--color-action-soft)] hover:bg-[var(--color-action)]/20 text-[var(--color-action)] flex items-center justify-center cursor-pointer"
-                          title="Preview audio"
+                          title={t("previewAudio")}
                         >
                           {playingAudioUrl === opt.audioUrl ? (
                             <Pause className="size-4 text-[var(--color-action)] animate-pulse" />
@@ -949,7 +945,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <div className="space-y-2 pt-2">
                     <div className="text-xs font-bold text-[var(--color-effort)] flex items-center gap-1.5">
                       <Volume2 className="size-4" />
-                      <span>Severity 2 (Major Warning):</span>
+                      <span>{t("severity2Label")}</span>
                     </div>
 
                     {item.severity2.map((opt, idx) => (
@@ -968,7 +964,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                               [code]: { ...item, severity2: newSev2 },
                             });
                           }}
-                          placeholder="Critical warning dialogue..."
+                          placeholder={t("criticalWarningPlaceholder")}
                           className="md:col-span-6 text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] font-medium"
                         />
                         <input
@@ -982,14 +978,14 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                               [code]: { ...item, severity2: newSev2 },
                             });
                           }}
-                          placeholder="Voice audio file URL (.mp3)"
+                          placeholder={t("voiceAudioUrlPlaceholder")}
                           className="md:col-span-5 text-xs px-3 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] text-[var(--color-text)] font-mono"
                         />
                         <button
                           type="button"
                           onClick={() => handlePlayAudio(opt.audioUrl)}
                           className="md:col-span-1 p-1.5 rounded-[var(--radius-input)] bg-[var(--color-action-soft)] hover:bg-[var(--color-action)]/20 text-[var(--color-action)] flex items-center justify-center cursor-pointer"
-                          title="Preview audio"
+                          title={t("previewAudio")}
                         >
                           {playingAudioUrl === opt.audioUrl ? (
                             <Pause className="size-4 text-[var(--color-action)] animate-pulse" />
@@ -1008,7 +1004,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-xs font-bold text-[var(--color-text)]">
                 <Code2 className="size-4 text-[var(--color-action)]" />
-                <span>Preview Standard Dialogue Engine Config JSON</span>
+                <span>{t("previewDialogueJson")}</span>
               </div>
               <pre className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)] text-[var(--color-text)] font-mono text-xs overflow-x-auto max-h-60 leading-relaxed border border-[var(--color-border)]">
                 {JSON.stringify(
