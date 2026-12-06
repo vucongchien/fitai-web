@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
+
+import { renderWithIntl } from "../support/intl";
 
 type SessionHeaderProps = ComponentProps<typeof SessionHeader>;
 
@@ -13,7 +15,7 @@ afterEach(cleanup);
 
 describe(SessionHeader, () => {
   it("shows the title in the centre and a back button on the left", () => {
-    render(
+    renderWithIntl(
       <SessionHeader
         actions={noActions}
         onBack={vi.fn<SessionHeaderProps["onBack"]>()}
@@ -27,7 +29,7 @@ describe(SessionHeader, () => {
 
   it("calls onBack when the back button is pressed", () => {
     const onBack = vi.fn<SessionHeaderProps["onBack"]>();
-    render(<SessionHeader actions={noActions} onBack={onBack} title="Plank Hold" />);
+    renderWithIntl(<SessionHeader actions={noActions} onBack={onBack} title="Plank Hold" />);
 
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
 
@@ -36,7 +38,7 @@ describe(SessionHeader, () => {
 
   it("renders each action with its accessible name and wires its handler", () => {
     const onGuide = vi.fn<HeaderAction["onClick"]>();
-    render(
+    renderWithIntl(
       <SessionHeader
         actions={[
           { icon: <span />, key: "guide", label: "Exercise guide", onClick: onGuide },
@@ -66,7 +68,7 @@ describe(SessionHeader, () => {
   });
 
   it("marks an active action with aria-pressed so the on-state is announced", () => {
-    render(
+    renderWithIntl(
       <SessionHeader
         actions={[
           {

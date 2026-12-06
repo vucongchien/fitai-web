@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { InstructionsSheet } from "@/features/workout/ui/live/instructions-sheet";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 function makeExercise(overrides: Partial<LiveExercise> = {}): LiveExercise {
   return {
@@ -41,7 +43,7 @@ describe("InstructionsSheet Component", () => {
 
   it("renders the start frame image", () => {
     const exercise = makeExercise();
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     const img = screen.getByRole("img", { name: "Dumbbell Lateral Raise – start position" });
     expect(img).toHaveAttribute("src", expect.stringContaining("DsgkuIt.gif"));
@@ -49,7 +51,7 @@ describe("InstructionsSheet Component", () => {
 
   it("renders both static frames when the exercise has a start and an end image", () => {
     const exercise = makeExercise({ images: ["https://img/0.jpg", "https://img/1.jpg"] });
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     expect(screen.getByRole("img", { name: /start position/u })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: /end position/u })).toBeInTheDocument();
@@ -57,7 +59,7 @@ describe("InstructionsSheet Component", () => {
 
   it("lists every instruction step", () => {
     const exercise = makeExercise({ instructions: ["Stand tall.", "Raise the arms."] });
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     expect(screen.getByText("Stand tall.")).toBeInTheDocument();
     expect(screen.getByText("Raise the arms.")).toBeInTheDocument();
@@ -65,21 +67,23 @@ describe("InstructionsSheet Component", () => {
 
   it("displays the AI indicator tag on the thumbnail when exercise has AI support", () => {
     const exercise = makeExercise({ hasAiSupported: true });
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     expect(screen.getByLabelText("AI form tracking")).toBeInTheDocument();
   });
 
   it("does not display the AI tag when exercise has no AI support", () => {
     const exercise = makeExercise({ hasAiSupported: false });
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     expect(screen.queryByLabelText("AI form tracking")).not.toBeInTheDocument();
   });
 
   it("renders fallback icon gracefully when no image is provided", () => {
     const exercise = makeExercise({ images: [] });
-    const { container } = render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    const { container } = renderWithIntl(
+      <InstructionsSheet exercise={exercise} onClose={vi.fn()} />,
+    );
 
     expect(screen.queryByRole("img", { name: "Dumbbell Lateral Raise" })).not.toBeInTheDocument();
     expect(container.querySelector(".detail-thumb__fallback")).toBeInTheDocument();
@@ -87,7 +91,7 @@ describe("InstructionsSheet Component", () => {
 
   it("renders all exercise instructional content and form cues", () => {
     const exercise = makeExercise();
-    render(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
+    renderWithIntl(<InstructionsSheet exercise={exercise} onClose={vi.fn()} />);
 
     expect(screen.getByText("How to do it")).toBeInTheDocument();
     expect(
@@ -107,7 +111,7 @@ describe("InstructionsSheet Component", () => {
 
   it("shows demo video watch button when videoUrl and onWatchVideo are provided", () => {
     const onWatchVideo = vi.fn();
-    render(
+    renderWithIntl(
       <InstructionsSheet exercise={makeExercise()} onClose={vi.fn()} onWatchVideo={onWatchVideo} />,
     );
 
@@ -118,7 +122,7 @@ describe("InstructionsSheet Component", () => {
   it("calls onClose when the close button is clicked", () => {
     vi.useFakeTimers();
     const onClose = vi.fn();
-    render(<InstructionsSheet exercise={makeExercise()} onClose={onClose} />);
+    renderWithIntl(<InstructionsSheet exercise={makeExercise()} onClose={onClose} />);
 
     const closeBtn = screen.getByRole("button", { name: "Close" });
     fireEvent.click(closeBtn);

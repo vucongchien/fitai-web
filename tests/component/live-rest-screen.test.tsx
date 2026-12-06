@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 type RestScreenProps = ComponentProps<typeof RestScreen>;
 
@@ -52,13 +54,13 @@ const baseProps = {
 
 describe(RestScreen, () => {
   it("shows the workout name in the header, not the exercise name", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByRole("heading", { name: "Full Body Beginner" })).toBeInTheDocument();
   });
 
   it("offers only the audio and fullscreen header actions", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByRole("button", { name: "Voice guide" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Fullscreen" })).toBeInTheDocument();
@@ -68,7 +70,7 @@ describe(RestScreen, () => {
   // Pain does not wait for the next set to begin.
   it("offers the pain report during rest too", () => {
     const onReportPain = vi.fn<RestScreenProps["onReportPain"]>();
-    render(<RestScreen {...baseProps} onReportPain={onReportPain} />);
+    renderWithIntl(<RestScreen {...baseProps} onReportPain={onReportPain} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Report pain" }));
 
@@ -76,20 +78,20 @@ describe(RestScreen, () => {
   });
 
   it("labels the upcoming exercise and names it", () => {
-    const { container } = render(<RestScreen {...baseProps} />);
+    const { container } = renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(container.querySelector(".live-next__badge")?.textContent).toContain("Next");
     expect(screen.getByText("Russian Twist")).toBeInTheDocument();
   });
 
   it("states the rep prescription", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByText("10 Reps")).toBeInTheDocument();
   });
 
   it("states a time prescription in seconds when the next exercise is a hold", () => {
-    render(
+    renderWithIntl(
       <RestScreen
         {...baseProps}
         nextExercise={makeExercise({ durationSeconds: 30, targetReps: 0 })}
@@ -102,13 +104,13 @@ describe(RestScreen, () => {
   // The position folded into the "Next" line rather than occupying a fourth
   // Row of its own, which is what freed the vertical space for the media.
   it("shows the session-wide position on the Next line", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByText("2/8")).toBeInTheDocument();
   });
 
   it("shows the rest countdown, named for screen readers", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByText("00:20")).toBeInTheDocument();
     expect(screen.getByRole("timer", { name: "Rest time remaining" })).toBeInTheDocument();
@@ -117,7 +119,7 @@ describe(RestScreen, () => {
   it("offers +10 Seconds and Skip Rest as two equal buttons", () => {
     const onAddTime = vi.fn<RestScreenProps["onAddTime"]>();
     const onSkipRest = vi.fn<RestScreenProps["onSkipRest"]>();
-    render(<RestScreen {...baseProps} onAddTime={onAddTime} onSkipRest={onSkipRest} />);
+    renderWithIntl(<RestScreen {...baseProps} onAddTime={onAddTime} onSkipRest={onSkipRest} />);
 
     fireEvent.click(screen.getByRole("button", { name: "+10 Seconds" }));
     fireEvent.click(screen.getByRole("button", { name: "Skip Rest" }));
@@ -127,7 +129,7 @@ describe(RestScreen, () => {
   });
 
   it("explains the automatic transition", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.getByText("Next exercise starts automatically at zero.")).toBeInTheDocument();
   });
@@ -135,7 +137,7 @@ describe(RestScreen, () => {
   // Rest is rest. Nothing is being tracked, so there is no camera to offer and
   // No reason to hold the stream (and its recording indicator) open.
   it("offers no camera controls at all during rest", () => {
-    render(<RestScreen {...baseProps} />);
+    renderWithIntl(<RestScreen {...baseProps} />);
 
     expect(screen.queryByRole("button", { name: "Open AI camera" })).not.toBeInTheDocument();
   });

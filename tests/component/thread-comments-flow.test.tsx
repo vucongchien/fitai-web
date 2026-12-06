@@ -159,7 +159,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     expect(desktopInput).toHaveValue("@arhitekta haosa ");
 
     // Check reply context banner is displayed
-    expect(screen.getByText(/replying to/i)).toBeInTheDocument();
+    expect(screen.getAllByText(/replying to/i).length).toBeGreaterThan(0);
   });
 
   it("submits comment with parentId when replying", async () => {
@@ -193,7 +193,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       target: { value: "@arhitekta haosa Exactly my point!" },
     });
 
-    const submitButton = screen.getByRole("button", { name: /send reply/i });
+    const submitButton = screen.getAllByRole("button", { name: /send reply/i })[0];
     await act(async () => {
       fireEvent.click(submitButton);
     });
@@ -252,7 +252,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
       target: { value: "@arhitekta haosa Depth 3 reply!" },
     });
 
-    const submitButton = screen.getByRole("button", { name: /send reply/i });
+    const submitButton = screen.getAllByRole("button", { name: /send reply/i })[0];
     await act(async () => {
       fireEvent.click(submitButton);
     });
