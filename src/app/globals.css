@@ -1,7 +1,7 @@
 @import "tailwindcss";
-@source "../**";
 @import "../shared/design-system/tokens.css";
 @import "../shared/design-system/motion.css";
+@source "../**";
 
 *,
 *::before,

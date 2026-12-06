@@ -53,9 +53,7 @@ export function UserFilters({
         </div>
       </div>
 
-      <div
-        className={`grid grid-cols-1 ${showRoleFilter ? "sm:grid-cols-3" : "sm:grid-cols-3"} gap-3`}
-      >
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {/* Search Input */}
         <div className={`relative ${showRoleFilter ? "" : "sm:col-span-2"}`}>
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[var(--color-text-dim)]" />

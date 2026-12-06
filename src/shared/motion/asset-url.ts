@@ -63,11 +63,17 @@ function extractSlugFromAssetPath(rawUrl?: string | null): string | null {
     return null;
   }
   const clean = rawUrl.trim().split("?")[0] ?? "";
-  const match = clean.match(/\/?([^/]+?)(?:_rule|_dialogue)?\.json$/i);
-  if (!match?.[1]) {
+  const fileName = (clean.split("/").pop() ?? "").toLowerCase();
+  if (!fileName.endsWith(".json")) {
     return null;
   }
-  const candidate = match[1].toLowerCase().replace(/-/g, "_");
+  let base = fileName.slice(0, -".json".length);
+  if (base.endsWith("_rule")) {
+    base = base.slice(0, -"_rule".length);
+  } else if (base.endsWith("_dialogue")) {
+    base = base.slice(0, -"_dialogue".length);
+  }
+  const candidate = base.replace(/-/g, "_");
   if (CANONICAL_SLUG_SET.has(candidate)) {
     return candidate;
   }

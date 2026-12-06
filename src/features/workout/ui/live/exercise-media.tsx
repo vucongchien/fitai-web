@@ -55,10 +55,7 @@ export function ExerciseMedia({
         el.currentTime = 0;
         return;
       }
-      const playResult = el.play();
-      if (playResult && typeof playResult.catch === "function") {
-        void playResult.catch(() => {});
-      }
+      void Promise.resolve(el.play()).catch(() => {});
       return () => {
         el.pause();
       };

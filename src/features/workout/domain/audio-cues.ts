@@ -250,7 +250,10 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
     return TECHNICAL_CUE_MAP_EN[lowerKey];
   }
 
-  const lowerSentence = sanitized.toLowerCase().replace(/[.,!?;:]+$/, "");
+  let lowerSentence = sanitized.toLowerCase();
+  while (lowerSentence.length > 0 && ".,!?;:".includes(lowerSentence[lowerSentence.length - 1])) {
+    lowerSentence = lowerSentence.slice(0, -1);
+  }
   if (targetLang === "vi" && ENGLISH_PHRASE_TRANSLATIONS[lowerSentence]) {
     return ENGLISH_PHRASE_TRANSLATIONS[lowerSentence];
   }

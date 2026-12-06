@@ -102,7 +102,9 @@ export function ReactionBar({
   function handleShare() {
     hapticFeedback.repSuccess();
     if (typeof navigator !== "undefined" && navigator.clipboard) {
-      navigator.clipboard.writeText(window.location.origin + `/community/posts/${feedItemId}`);
+      void navigator.clipboard
+        .writeText(window.location.origin + `/community/posts/${feedItemId}`)
+        .catch(() => {});
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     }

@@ -23,7 +23,7 @@ export function UserDialog({ user, onClose, onToggleStatus }: UserDialogProps) {
   const isBrand = user.role === "brand";
 
   const handleCopyId = () => {
-    navigator.clipboard.writeText(user.userId);
+    void navigator.clipboard.writeText(user.userId).catch(() => {});
     setCopiedId(true);
     setTimeout(() => setCopiedId(false), 2000);
   };

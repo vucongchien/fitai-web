@@ -202,21 +202,21 @@ export default function AdminExercisesPage() {
   const approveMutation = useMutation({
     mutationFn: (id: string) => approveExercise(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
     },
   });
 
   const archiveMutation = useMutation({
     mutationFn: (id: string) => archiveExercise(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
     },
   });
 
   const restoreMutation = useMutation({
     mutationFn: (id: string) => restoreExercise(id),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-exercises"] });
     },
   });
 
