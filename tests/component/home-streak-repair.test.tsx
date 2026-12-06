@@ -225,6 +225,7 @@ describe("HomeStreakRepair", () => {
 
     expect(screen.getByTitle("15 days streak")).toBeDefined();
     expect(screen.getByTitle("80 FitCoins")).toBeDefined();
+    expect(screen.getByRole("status").textContent).toContain("14");
   });
 
   it("keeps a visible status notice when server reports NOT_REPAIRABLE", async () => {

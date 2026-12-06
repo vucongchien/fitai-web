@@ -50,16 +50,13 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
   } | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [errorKey, setErrorKey] = useState<"insufficientFunds" | "genericError" | null>(null);
-  const [noticeState, setNoticeState] = useState<{
-    baseKey: string;
-    kind: "repaired" | "notRepairable";
-    streak?: number;
-  } | null>(null);
+  const [notice, setNotice] = useState<
+    { kind: "repaired"; streak: number } | { kind: "notRepairable" } | null
+  >(null);
 
   const baseKey = `${initialGamification.streakDays}:${initialGamification.isActiveToday}:${initialGamification.coins}:${initialGamification.streakRepair?.lastActiveDate ?? ""}:${initialGamification.streakRepair?.missedDays ?? 0}`;
   const gamification =
     overrideState?.baseKey === baseKey ? overrideState.value : initialGamification;
-  const activeNotice = noticeState?.baseKey === baseKey ? noticeState : null;
   const offer = gamification.streakRepair;
   const offerSignature = offer?.canRepair ? `${offer.lastActiveDate}:${offer.missedDays}` : "";
   const idempotencyRef = useRef<{ signature: string; key: string }>({
@@ -129,6 +126,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
 
   const openModal = () => {
     setErrorKey(null);
+    setNotice(null);
     const dialog = dialogRef.current;
     if (dialog && !dialog.open && typeof dialog.showModal === "function") {
       dialog.showModal();
@@ -177,7 +175,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
               coins: gamification.coins,
             },
           });
-          setNoticeState({ baseKey, kind: "notRepairable" });
+          setNotice({ kind: "notRepairable" });
           dialogRef.current?.close();
           router.refresh();
           return;
@@ -195,7 +193,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
           coins: result.coins,
         },
       });
-      setNoticeState({ baseKey, kind: "repaired", streak: result.streakDays });
+      setNotice({ kind: "repaired", streak: result.streakDays });
       if (dialogRef.current?.open) {
         dialogRef.current.close();
       }
@@ -216,21 +214,21 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
         usePortal={usePortal}
       />
 
-      {activeNotice?.kind === "repaired" && activeNotice.streak !== undefined ? (
+      {notice?.kind === "repaired" ? (
         <div className="px-5 sm:px-6 pt-3">
           <div className={styles.successBanner} role="status">
             <CheckCircle2 aria-hidden="true" size={18} />
             <span>
               {t("repairedSuccess", {
-                streak: format.number(activeNotice.streak),
-                nextStreak: format.number(activeNotice.streak + 1),
+                streak: format.number(notice.streak),
+                nextStreak: format.number(notice.streak + 1),
               })}
             </span>
           </div>
         </div>
       ) : null}
 
-      {activeNotice?.kind === "notRepairable" ? (
+      {notice?.kind === "notRepairable" ? (
         <div className="px-5 sm:px-6 pt-3">
           <div className={styles.noticeBanner} role="status">
             <AlertCircle aria-hidden="true" size={18} />
