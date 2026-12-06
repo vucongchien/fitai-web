@@ -1,19 +1,22 @@
+"use client";
+
 import { Activity, Coins, LockKeyhole, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 
 import type { getOverviewDailyUsage, getOverviewUsage } from "@/features/admin/model/overview";
 import { OverviewUsageChart } from "@/features/admin/ui/overview-usage-chart";
 import { Button } from "@/shared/ui/button";
 
-const numbers = new Intl.NumberFormat("vi-VN");
 const panel =
   "min-w-0 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)]";
 const cardGrid = "grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6";
 
 export function AdminOverviewPending() {
+  const t = useTranslations("common.admin.overview");
   return (
     <div role="status" className="space-y-4 motion-safe:animate-pulse">
-      <span className="sr-only">Đang tải số liệu tổng quan…</span>
+      <span className="sr-only">{t("loading")}</span>
       <div className={cardGrid} aria-hidden="true">
         {[
           "members",
@@ -33,9 +36,8 @@ export function AdminOverviewPending() {
 
 type Usage = ReturnType<typeof getOverviewUsage>;
 type DailyUsage = ReturnType<typeof getOverviewDailyUsage>;
-const sourceList = new Intl.ListFormat("vi-VN");
 
-function tokenDetail(usage: DailyUsage | null) {
+function tokenDetail(usage: DailyUsage | null, numbers: Intl.NumberFormat) {
   return usage && usage.measured > 0n
     ? `Vào ${numbers.format(usage.input)} · Ra ${numbers.format(usage.output)}`
     : "7 ngày gần nhất";
@@ -50,6 +52,10 @@ export function AdminOverview({
   usage: Usage | null;
   nutritionUsage: DailyUsage | null;
 }) {
+  const t = useTranslations("common.admin.overview");
+  const locale = useLocale();
+  const numbers = new Intl.NumberFormat(locale);
+  const sourceList = new Intl.ListFormat(locale);
   const totalTokens =
     usage && (usage.measured > 0n || usage.calls === 0n) ? usage.tokens : undefined;
   const nutritionTokens =
@@ -76,47 +82,47 @@ export function AdminOverview({
               : `Không tải được ${sourceList.format(unavailable)}.`}
           </p>
           <Button type="submit" variant="secondary">
-            Thử lại
+            {t("retry")}
           </Button>
         </form>
       )}
 
       <div className={cardGrid}>
         <OverviewCard
-          label="Tổng người dùng"
+          label={t("totalUsers")}
           value={members?.total}
           href="/admin/users"
           icon={Users}
         />
         <OverviewCard
-          label="Tài khoản bị khóa"
+          label={t("bannedAccounts")}
           value={members?.locked}
           href="/admin/users?status=banned"
           icon={LockKeyhole}
         />
         <OverviewCard
-          label="Tổng token Coaching"
+          label={t("coachingTokens")}
           value={totalTokens}
           href="/admin/ai-usage"
           icon={Coins}
           detail={tokenDetail(usage)}
         />
         <OverviewCard
-          label="Lượt gọi AI Coaching"
+          label={t("coachingCalls")}
           value={usage?.calls}
           href="/admin/ai-usage"
           icon={Activity}
           detail="7 ngày gần nhất"
         />
         <OverviewCard
-          label="Tổng token Dinh dưỡng"
+          label={t("nutritionTokens")}
           value={nutritionTokens}
           href="/admin/ai-usage?module=nutrition"
           icon={Coins}
           detail={tokenDetail(nutritionUsage)}
         />
         <OverviewCard
-          label="Lượt gọi AI Dinh dưỡng"
+          label={t("nutritionCalls")}
           value={nutritionUsage?.calls}
           href="/admin/ai-usage?module=nutrition"
           icon={Activity}
@@ -127,10 +133,10 @@ export function AdminOverview({
       {(usage || nutritionUsage) && (
         <section className={`${panel} p-4 md:p-5`} aria-labelledby="overview-tokens-by-feature">
           <h2 id="overview-tokens-by-feature" className="font-semibold">
-            Token AI theo ngày
+            {t("dailyTokens")}
           </h2>
           <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-            Token vào + ra · 7 ngày gần nhất theo giờ Việt Nam
+            {t("dailySubtitle")}
           </p>
           <div className="mt-4">
             <OverviewUsageChart coaching={usage} nutrition={nutritionUsage} />
@@ -138,14 +144,16 @@ export function AdminOverview({
           <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-muted)]">
             {usage && usage.calls > 0n && (
               <p className="tabular-nums">
-                Coaching · {numbers.format(usage.measured)} / {numbers.format(usage.calls)} lượt có
-                số liệu token
+                {t("coachingSeries", {
+                  count: `${numbers.format(usage.measured)} / ${numbers.format(usage.calls)}`,
+                })}
               </p>
             )}
             {nutritionUsage && nutritionUsage.calls > 0n && (
               <p className="tabular-nums">
-                Dinh dưỡng · {numbers.format(nutritionUsage.measured)} /{" "}
-                {numbers.format(nutritionUsage.calls)} lượt có số liệu token
+                {t("nutritionSeries", {
+                  count: `${numbers.format(nutritionUsage.measured)} / ${numbers.format(nutritionUsage.calls)}`,
+                })}
               </p>
             )}
           </div>

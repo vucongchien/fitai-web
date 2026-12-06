@@ -1,6 +1,7 @@
 "use client";
 
 import { Activity, ExternalLink } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface ObservabilityLink {
   label: string;
@@ -14,6 +15,7 @@ const OBSERVABILITY_LINKS: ObservabilityLink[] = [
 
 /** External links to observability dashboards configured via NEXT_PUBLIC_* env vars. */
 export function AdminObservabilityLinks() {
+  const t = useTranslations("common.admin.sidebar");
   if (OBSERVABILITY_LINKS.length === 0) {
     return null;
   }
@@ -21,7 +23,7 @@ export function AdminObservabilityLinks() {
   return (
     <nav className="space-y-1.5">
       <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] max-md:sr-only">
-        Observability
+        {t("observability")}
       </div>
       {OBSERVABILITY_LINKS.map((item) => (
         <a

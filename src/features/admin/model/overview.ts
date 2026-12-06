@@ -2,7 +2,7 @@ import { type ModelUsageRow, summarizeModelUsage } from "@/features/admin/model/
 
 export const OVERVIEW_USAGE_DAYS = 7;
 
-const vietnamDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
+const vietnamDate = new Intl["DateTimeFormat"]("sv-SE", { timeZone: "Asia/Ho_Chi_Minh" });
 const dayMs = 86_400_000;
 
 function tokenCount(usage: ReturnType<typeof summarizeModelUsage>) {
