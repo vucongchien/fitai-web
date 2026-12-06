@@ -7,7 +7,7 @@ export const DEFAULT_LOCALE: AppLocale = "en";
 export const LOCALE_COOKIE_NAME = "NEXT_LOCALE";
 
 /** Off until every area is translated: hides the switcher and ignores Accept-Language. */
-export const LOCALE_SWITCHING_ENABLED = false;
+export const LOCALE_SWITCHING_ENABLED = true;
 
 interface LocaleMeta {
   nativeLabel: string;
