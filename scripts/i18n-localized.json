@@ -40,6 +40,9 @@
     "src/app/[locale]/(workout)/workouts/live/[sessionId]/stopped/page.tsx",
     "src/app/[locale]/(workout)/workouts/live/[sessionId]/summary/page.tsx",
     "src/app/[locale]/(partner)/partner/dashboard/page.tsx",
-    "src/app/[locale]/(admin)/admin/page.tsx"
+    "src/app/[locale]/(admin)/admin/page.tsx",
+    "src/app/[locale]/(admin)/admin/admins/page.tsx",
+    "src/app/[locale]/(admin)/admin/users/page.tsx",
+    "src/app/[locale]/(admin)/admin/users/[userId]/page.tsx"
   ]
 }

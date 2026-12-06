@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -56,6 +57,9 @@ function WalletReadError({
 }
 
 export function UserWalletPanel({ userId }: UserWalletPanelProps) {
+  const t = useTranslations("common.adminUsers");
+  const format = useFormatter();
+  const locale = useLocale();
   const queryClient = useQueryClient();
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
   const [feedbackMsg, setFeedbackMsg] = useState<{
@@ -91,7 +95,7 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
     onSuccess: (res) => {
       setFeedbackMsg({
         type: "success",
-        text: `Đã điều chỉnh thành công! Số dư mới: ${res.balanceAfter.toLocaleString()} FitCoins`,
+        text: `Đã điều chỉnh thành công! Số dư mới: ${res.balanceAfter.toLocaleString(locale)} {t("fitCoins")}`,
       });
       setIsAdjustOpen(false);
       void queryClient.invalidateQueries({ queryKey: ["user-wallet", userId] });
@@ -129,19 +133,19 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
       case "COMPENSATION":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200/60">
-            COMPENSATION
+            {t("reasonComp")}
           </span>
         );
       case "EVENT_REWARD":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">
-            EVENT_REWARD
+            {t("reasonEvent")}
           </span>
         );
       case "FRAUD_REVOCATION":
         return (
           <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">
-            FRAUD_REVOCATION
+            {t("reasonFraud")}
           </span>
         );
       default:
@@ -155,19 +159,19 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
 
   return (
     <div className="space-y-3">
-      {/* FitCoins Hero Stat Card */}
+      {/* {t("fitCoins")} Hero Stat Card */}
       <div className="p-3.5 rounded-xl border border-amber-200/70 bg-amber-50/50">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-1.5">
             <Coins className="size-4 text-amber-600" />
             <span className="text-[11px] font-bold uppercase tracking-wider text-amber-800">
-              Số Dư FitCoins
+              {t("walletTitle")}
             </span>
           </div>
           <button
             type="button"
-            title="Làm mới sổ cái"
-            aria-label="Làm mới số dư và sổ cái"
+            title={t("refreshLedger")}
+            aria-label={t("refreshLedgerAria")}
             disabled={wallet.isFetching || ledger.isFetching}
             onClick={handleRefreshAll}
             className="size-6 rounded-md bg-white border border-neutral-200/80 hover:bg-neutral-50 text-neutral-600 flex items-center justify-center transition-colors cursor-pointer disabled:cursor-default disabled:opacity-50"
@@ -188,18 +192,18 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
             <div>
               <div className="flex items-baseline gap-1.5">
                 <span className="text-2xl font-black text-neutral-900 tracking-tight font-sans">
-                  {wallet.data.balance.toLocaleString("vi-VN")}
+                  {wallet.data.balance.toLocaleString(locale)}
                 </span>
-                <span className="text-xs font-semibold text-amber-800">FitCoins</span>
+                <span className="text-xs font-semibold text-amber-800">{t("fitCoins")}</span>
               </div>
               {wallet.data.updatedAt && (
                 <p className="text-[10px] text-neutral-400 pt-0.5">
-                  Cập nhật:{" "}
-                  {new Date(wallet.data.updatedAt).toLocaleTimeString("vi-VN", {
+                  {t("updatedAt")}{" "}
+                  {new Date(wallet.data.updatedAt).toLocaleTimeString(locale, {
                     hour: "2-digit",
                     minute: "2-digit",
                   })}{" "}
-                  · {new Date(wallet.data.updatedAt).toLocaleDateString("vi-VN")}
+                  · {new Date(wallet.data.updatedAt).toLocaleDateString(locale)}
                 </p>
               )}
             </div>
@@ -223,7 +227,7 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
             className="flex items-center gap-2 text-sm text-[var(--color-text-muted)]"
           >
             <Loader2 aria-hidden="true" className="size-4 animate-spin text-amber-500" />
-            Đang tải số dư FitCoins…
+            {t("loadingBalance")}
           </p>
         )}
       </div>
@@ -262,12 +266,12 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
           <div className="flex items-center gap-1.5">
             <History className="size-3.5 text-neutral-400" />
             <h4 className="text-xs font-bold text-neutral-700 uppercase tracking-wider">
-              Lịch sử biến động xu
+              {t("ledgerTitle")}
             </h4>
           </div>
           {ledger.isSuccess && (
             <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-neutral-100 text-neutral-600">
-              {ledger.data.entries.length} bản ghi
+              {t("recordsCount", { count: ledger.data.entries.length })}
             </span>
           )}
         </div>
@@ -285,14 +289,14 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
             className="p-8 text-center text-xs text-neutral-400 flex items-center justify-center gap-2 bg-neutral-50/50 rounded-xl border border-neutral-200/60"
           >
             <Loader2 aria-hidden="true" className="size-4 animate-spin text-amber-500" />
-            <span>Đang tải sổ cái...</span>
+            <span>{t("loadingLedger")}</span>
           </div>
         ) : ledger.data.entries.length === 0 ? (
           <div className="p-6 text-center space-y-1 bg-neutral-50/50 rounded-xl border border-neutral-200/60">
             <Coins className="size-5 text-amber-400 mx-auto" />
-            <p className="text-xs font-semibold text-neutral-700">Chưa có giao dịch</p>
+            <p className="text-xs font-semibold text-neutral-700">{t("noTxTitle")}</p>
             <p className="text-[11px] text-neutral-400">
-              Các biến động FitCoins của thành viên sẽ hiển thị tại đây.
+              {t("noTxBody")}
             </p>
           </div>
         ) : (
@@ -329,11 +333,11 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
                         )}
                       </div>
                       <p className="text-[10px] text-neutral-400 pt-0.5 font-mono">
-                        {new Date(tx.createdAt).toLocaleTimeString("vi-VN", {
+                        {new Date(tx.createdAt).toLocaleTimeString(locale, {
                           hour: "2-digit",
                           minute: "2-digit",
                         })}{" "}
-                        · {new Date(tx.createdAt).toLocaleDateString("vi-VN")}
+                        · {new Date(tx.createdAt).toLocaleDateString(locale)}
                       </p>
                     </div>
                   </div>
@@ -344,11 +348,11 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
                         isPositive ? "text-emerald-600" : "text-rose-600"
                       }`}
                     >
-                      {isPositive ? `+${tx.amount.toLocaleString()}` : tx.amount.toLocaleString()}{" "}
-                      xu
+                      {isPositive ? `+${tx.amount.toLocaleString(locale)}` : tx.amount.toLocaleString(locale)}{" "}
+                     {t("coinsUnit")}
                     </div>
                     <div className="text-[10px] text-neutral-400 font-mono">
-                      Sau: {tx.balanceAfter.toLocaleString()}
+                      {t("afterBalance")} {tx.balanceAfter.toLocaleString(locale)}
                     </div>
                   </div>
                 </div>

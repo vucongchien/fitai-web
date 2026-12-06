@@ -1,6 +1,7 @@
 "use client";
 
 import { Check, Copy, Mail, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdminUser } from "@/features/admin/domain/admin-types";
@@ -16,6 +17,7 @@ interface UserDialogProps {
 }
 
 export function UserDialog({ user, onClose, onToggleStatus }: UserDialogProps) {
+  const t = useTranslations("common.adminUsers");
   useScrollLock(true);
   const [copiedId, setCopiedId] = useState(false);
   const isBanned = user.status === "banned";
@@ -43,7 +45,7 @@ export function UserDialog({ user, onClose, onToggleStatus }: UserDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng modal"
+            aria-label={t("closeModal")}
             className="size-7 rounded-full hover:bg-neutral-100 text-neutral-400 hover:text-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="size-4" />
@@ -78,7 +80,7 @@ export function UserDialog({ user, onClose, onToggleStatus }: UserDialogProps) {
 
                 {user.isBot && (
                   <span className="px-2 py-0.5 text-[11px] font-semibold rounded-md border bg-amber-50 text-amber-700 border-amber-200/70">
-                    AI Bot mô phỏng
+                    {t("aiBotSim")}
                   </span>
                 )}
 
@@ -98,7 +100,7 @@ export function UserDialog({ user, onClose, onToggleStatus }: UserDialogProps) {
                 <button
                   type="button"
                   onClick={handleCopyId}
-                  title="Sao chép User ID"
+                  title={t("copyUserId")}
                   className="px-1.5 py-0.5 rounded-md bg-neutral-100 hover:bg-neutral-200/70 text-neutral-500 hover:text-neutral-800 text-[10px] font-mono flex items-center gap-1 cursor-pointer transition-colors border border-neutral-200/60"
                 >
                   <span>{user.userId.slice(0, 8)}...</span>
