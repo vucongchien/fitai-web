@@ -1,10 +1,12 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { AdminGate } from "@/app/[locale]/(admin)/admin/layout";
 import * as exerciseService from "@/features/admin/api/admin-exercise-service";
 import * as sessionModule from "@/shared/auth/session";
+
+import { renderWithIntl } from "../support/intl";
 
 const mockRedirect = vi.fn();
 
@@ -69,7 +71,7 @@ describe("AdminGate Access Control & gRPC Backend Verification", () => {
     vi.spyOn(sessionModule, "isAdmin").mockResolvedValue(false);
 
     const jsx = await AdminGate({ children: <div>Child</div> });
-    render(jsx);
+    renderWithIntl(jsx);
 
     expect(screen.getByText(/Access Denied/i)).toBeInTheDocument();
   });
@@ -103,7 +105,7 @@ describe("AdminGate Access Control & gRPC Backend Verification", () => {
     );
 
     const jsx = await AdminGate({ children: <div>Child</div> });
-    render(jsx);
+    renderWithIntl(jsx);
 
     expect(screen.getByText(/Access Denied/i)).toBeInTheDocument();
   });
@@ -123,7 +125,7 @@ describe("AdminGate Access Control & gRPC Backend Verification", () => {
     });
 
     const jsx = await AdminGate({ children: <div data-testid="admin-content">Admin Content</div> });
-    render(jsx);
+    renderWithIntl(jsx);
 
     expect(screen.getByTestId("admin-sidebar")).toHaveAttribute("data-pending", "5");
     expect(screen.getByTestId("admin-content")).toBeInTheDocument();

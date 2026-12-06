@@ -8,8 +8,8 @@ describe("resolveLocale", () => {
     expect(resolveLocale("vi", "en-US")).toBe("vi");
   });
 
-  it("falls back to English while switching is disabled", () => {
-    expect(resolveLocale(undefined, "vi-VN,vi;q=0.9")).toBe("en");
+  it("matches Accept-Language when cookie is absent and falls back to English for unsupported locales", () => {
+    expect(resolveLocale(undefined, "vi-VN,vi;q=0.9")).toBe("vi");
     expect(resolveLocale("fr", null)).toBe("en");
   });
 });
