@@ -70,9 +70,7 @@ export function PainReportDialog({
         <h2 className="pain-dialog__title" id={`${noteId}-title`}>
           {t("title")}
         </h2>
-        <p className="pain-dialog__body">
-          {t("body")}
-        </p>
+        <p className="pain-dialog__body">{t("body")}</p>
 
         <fieldset className="pain-dialog__field">
           <legend>{t("whereLabel")}</legend>

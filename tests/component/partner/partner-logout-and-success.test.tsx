@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl } from "../../support/intl";
@@ -25,7 +25,7 @@ describe("Brand dashboard sign out", () => {
     const fetchMock = vi.fn().mockResolvedValue(new Response("{}"));
     vi.stubGlobal("fetch", fetchMock);
 
-    render(<PartnerLogoutButton />);
+    renderWithIntl(<PartnerLogoutButton />);
     fireEvent.click(screen.getByRole("button", { name: /log out/i }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/partner/login"));

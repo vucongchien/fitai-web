@@ -47,7 +47,9 @@ export function AiResultPreview({
     <div className="space-y-3">
       <section className="space-y-3 rounded-[var(--radius-surface)] border border-[var(--color-action)]/20 bg-[var(--color-action-soft)] p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold text-[var(--color-action-ink)]">{t("coachStrategy")}</h3>
+          <h3 className="text-base font-bold text-[var(--color-action-ink)]">
+            {t("coachStrategy")}
+          </h3>
           <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[var(--color-action-ink)]">
             {result.estimatedRpe ? (
               <span className="rounded-full bg-[var(--color-surface)] px-2.5 py-1">

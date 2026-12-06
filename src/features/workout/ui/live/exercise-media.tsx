@@ -1,9 +1,9 @@
 "use client";
 
 import { Camera } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { useTranslations } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 
 import { parseVideoSource } from "@/features/workout/domain/video-source-parser";

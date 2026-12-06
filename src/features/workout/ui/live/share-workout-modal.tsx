@@ -77,9 +77,7 @@ export function ShareWorkoutModal({
               <h2 id="share-workout-title" className="text-base font-semibold leading-tight">
                 {t("title")}
               </h2>
-              <p className="text-xs text-neutral-500">
-                {t("subtitle")}
-              </p>
+              <p className="text-xs text-neutral-500">{t("subtitle")}</p>
             </div>
           </div>
           <button
@@ -105,17 +103,23 @@ export function ShareWorkoutModal({
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">{t("setsLabel")}</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">
+                {t("setsLabel")}
+              </span>
               <span className="text-sm font-bold text-neutral-800">{report.totalSets}</span>
             </div>
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">{t("volumeLabel")}</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">
+                {t("volumeLabel")}
+              </span>
               <span className="text-sm font-bold text-neutral-800">
                 {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
               </span>
             </div>
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">{t("durationLabel")}</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">
+                {t("durationLabel")}
+              </span>
               <span className="text-sm font-bold text-neutral-800">{report.durationMin}m</span>
             </div>
           </div>

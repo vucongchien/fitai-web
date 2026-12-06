@@ -421,7 +421,8 @@
     "destinationsAria": "Điểm nhận thưởng",
     "xpProgressAria": "Tiến độ XP lên cấp tiếp theo",
     "balanceAfter": "Số dư sau khi nhận:",
-    "fitCoinWallet": "Ví FitCoin"
+    "fitCoinWallet": "Ví FitCoin",
+    "fitCoins": "FitCoins"
   },
   "endDialogUi": {
     "overload": {

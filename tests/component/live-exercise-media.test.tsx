@@ -1,10 +1,12 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { ExerciseMedia } from "@/features/workout/ui/live/exercise-media";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 type ExerciseMediaProps = ComponentProps<typeof ExerciseMedia>;
 /** `useReducedMotion` only ever subscribes to the "change" event. */
@@ -42,7 +44,7 @@ function makeExercise(overrides: Partial<LiveExercise> = {}): LiveExercise {
 
 describe(ExerciseMedia, () => {
   it("plays the demo video when the exercise has one", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <ExerciseMedia exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })} />,
     );
 
@@ -51,7 +53,7 @@ describe(ExerciseMedia, () => {
   });
 
   it("falls back to the thumbnail when there is no video", () => {
-    render(
+    renderWithIntl(
       <ExerciseMedia
         exercise={makeExercise({ images: ["/demo/plank.jpg"], videoUrl: undefined })}
       />,
@@ -64,13 +66,13 @@ describe(ExerciseMedia, () => {
   });
 
   it("falls back to the exercise initial when there is neither video nor thumbnail", () => {
-    render(<ExerciseMedia exercise={makeExercise()} />);
+    renderWithIntl(<ExerciseMedia exercise={makeExercise()} />);
 
     expect(screen.getByText("P")).toBeInTheDocument();
   });
 
   it("shows the camera button for AI-supported exercises", () => {
-    render(
+    renderWithIntl(
       <ExerciseMedia
         exercise={makeExercise()}
         onOpenCamera={vi.fn<NonNullable<ExerciseMediaProps["onOpenCamera"]>>()}
@@ -81,7 +83,7 @@ describe(ExerciseMedia, () => {
   });
 
   it("hides the camera button when the exercise has no AI support", () => {
-    render(
+    renderWithIntl(
       <ExerciseMedia
         exercise={makeExercise({ hasAiSupported: false })}
         onOpenCamera={vi.fn<NonNullable<ExerciseMediaProps["onOpenCamera"]>>()}
@@ -92,13 +94,13 @@ describe(ExerciseMedia, () => {
   });
 
   it("hides the camera button when no handler is supplied", () => {
-    render(<ExerciseMedia exercise={makeExercise()} />);
+    renderWithIntl(<ExerciseMedia exercise={makeExercise()} />);
 
     expect(screen.queryByRole("button", { name: "Open AI camera" })).not.toBeInTheDocument();
   });
 
   it("renders children instead of the poster when the camera is live", () => {
-    render(
+    renderWithIntl(
       <ExerciseMedia cameraActive exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })}>
         <div data-testid="camera" />
       </ExerciseMedia>,
@@ -121,7 +123,7 @@ describe(ExerciseMedia, () => {
       } as unknown as MediaQueryList),
     );
 
-    render(<ExerciseMedia exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })} />);
+    renderWithIntl(<ExerciseMedia exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })} />);
 
     expect(pause).toHaveBeenCalled();
     expect(play).not.toHaveBeenCalled();
@@ -139,7 +141,7 @@ describe(ExerciseMedia, () => {
       } as unknown as MediaQueryList),
     );
 
-    render(<ExerciseMedia exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })} />);
+    renderWithIntl(<ExerciseMedia exercise={makeExercise({ videoUrl: "/demo/plank.mp4" })} />);
 
     expect(play).toHaveBeenCalled();
   });

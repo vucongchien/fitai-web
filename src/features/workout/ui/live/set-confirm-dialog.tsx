@@ -150,9 +150,7 @@ function SetConfirmDialogContent({
       >
         <header className={styles.heading}>
           <div>
-            <p>
-              {t("setCounter", { current: currentSet, total: totalSets })}
-            </p>
+            <p>{t("setCounter", { current: currentSet, total: totalSets })}</p>
             <h1 id={`${id}-title`}>{exercise.name}</h1>
           </div>
           <button

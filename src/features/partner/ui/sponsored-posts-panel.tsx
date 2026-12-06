@@ -233,9 +233,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
           <h2 className="text-lg font-bold font-display" id="sponsored-panel-title">
             {t("sponsoredTitle")}
           </h2>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {t("sponsoredSubtitle")}
-          </p>
+          <p className="text-sm text-[var(--color-text-muted)]">{t("sponsoredSubtitle")}</p>
         </div>
         {!editing ? (
           <button
@@ -268,7 +266,9 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
             {FIELDS.map(renderField)}
             <label className="sponsored-panel__upload">
               <ImageUp aria-hidden="true" size={16} />
-              <span>{uploading ? "Uploading…" : `${t("uploadCover")} (JPEG, PNG, WebP, ≤ 5 MB)`}</span>
+              <span>
+                {uploading ? "Uploading…" : `${t("uploadCover")} (JPEG, PNG, WebP, ≤ 5 MB)`}
+              </span>
               <input
                 accept="image/jpeg,image/png,image/webp"
                 aria-label={t("uploadCover")}
@@ -316,9 +316,7 @@ export function SponsoredPostsPanel({ initialItems }: { initialItems: FeedItemVM
                 }}
               />
             ) : (
-              <p className="text-sm text-[var(--color-text-muted)]">
-                {t("previewHint")}
-              </p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t("previewHint")}</p>
             )}
           </div>
         </div>

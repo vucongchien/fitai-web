@@ -14,7 +14,7 @@ export function CoinRewardChip({ amount, className }: { amount: number; classNam
         className,
       )}
     >
-      +{amount} {t("fitCoinWallet")}
+      +{amount} {t("fitCoins")}
     </span>
   );
 }

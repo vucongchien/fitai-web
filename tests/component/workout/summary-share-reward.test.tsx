@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionReport } from "@/features/workout/model/live-session.types";
@@ -6,6 +6,8 @@ import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 import { toast } from "@/shared/ui/toast";
+
+import { renderWithIntl } from "../../support/intl";
 
 vi.mock("@/features/workout/server/workout-actions", () => ({
   shareWorkoutSessionAction: vi.fn(),
@@ -28,7 +30,9 @@ const report: SessionReport = {
 
 function renderSummary(shareRewardAvailable: boolean) {
   sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
-  render(<WorkoutSummaryView sessionId={sessionId} shareRewardAvailable={shareRewardAvailable} />);
+  renderWithIntl(
+    <WorkoutSummaryView sessionId={sessionId} shareRewardAvailable={shareRewardAvailable} />,
+  );
   return screen.getByRole("button", { name: /share to community/i });
 }
 

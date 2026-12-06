@@ -1,8 +1,8 @@
 import { ArrowLeft, Award, Building2, Clock, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { listMySponsoredPostsAction } from "@/features/partner/server/sponsored-actions";

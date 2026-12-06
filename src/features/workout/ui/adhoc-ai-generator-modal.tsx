@@ -284,9 +284,7 @@ function AdhocAiGeneratorModalContent({
               <h2 className="text-xl font-bold tracking-tight text-[var(--color-text)]">
                 {t("whatToday")}
               </h2>
-              <p className="text-sm text-[var(--color-text-muted)]">
-                {t("pickTemplate")}
-              </p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t("pickTemplate")}</p>
             </div>
           ) : (
             <div className="space-y-4">

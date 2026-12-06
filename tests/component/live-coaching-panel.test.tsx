@@ -1,8 +1,10 @@
-import { act, fireEvent, render } from "@testing-library/react";
+import { act, fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/domain/session-flow";
 import { CoachingPanel } from "@/features/workout/ui/live/coaching-panel";
+
+import { renderWithIntl } from "../support/intl";
 
 function makeExercise(): LiveExercise {
   return {
@@ -25,7 +27,7 @@ describe(CoachingPanel, () => {
   });
 
   it("is reachable by keyboard so its content can be scrolled without a pointer", () => {
-    const { container } = render(<CoachingPanel exercise={makeExercise()} />);
+    const { container } = renderWithIntl(<CoachingPanel exercise={makeExercise()} />);
     const panel = container.querySelector(".live-screen__coach");
 
     expect(panel).not.toBeNull();
@@ -33,7 +35,7 @@ describe(CoachingPanel, () => {
   });
 
   it("marks itself data-scrollable=true when content height exceeds element height", () => {
-    const { container } = render(<CoachingPanel exercise={makeExercise()} />);
+    const { container } = renderWithIntl(<CoachingPanel exercise={makeExercise()} />);
     const panel = container.querySelector(".live-screen__coach") as HTMLElement;
 
     Object.defineProperty(panel, "scrollHeight", { configurable: true, value: 400 });
@@ -44,7 +46,7 @@ describe(CoachingPanel, () => {
   });
 
   it("marks itself data-scrollable=false when content fits in element height", () => {
-    const { container } = render(<CoachingPanel exercise={makeExercise()} />);
+    const { container } = renderWithIntl(<CoachingPanel exercise={makeExercise()} />);
     const panel = container.querySelector(".live-screen__coach") as HTMLElement;
 
     Object.defineProperty(panel, "scrollHeight", { configurable: true, value: 100 });
@@ -90,7 +92,7 @@ describe(CoachingPanel, () => {
       },
     );
 
-    const { container } = render(<CoachingPanel exercise={makeExercise()} />);
+    const { container } = renderWithIntl(<CoachingPanel exercise={makeExercise()} />);
     const panel = container.querySelector(".live-screen__coach") as HTMLElement;
 
     expect(observe).toHaveBeenCalled();
@@ -106,6 +108,6 @@ describe(CoachingPanel, () => {
   it("still renders when the browser has no ResizeObserver", () => {
     vi.stubGlobal("ResizeObserver");
 
-    expect(() => render(<CoachingPanel exercise={makeExercise()} />)).not.toThrow();
+    expect(() => renderWithIntl(<CoachingPanel exercise={makeExercise()} />)).not.toThrow();
   });
 });

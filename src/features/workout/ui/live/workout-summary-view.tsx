@@ -10,8 +10,8 @@ import {
   TrendingUp,
   Trophy,
 } from "lucide-react";
-import Link from "next/link";
 import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
