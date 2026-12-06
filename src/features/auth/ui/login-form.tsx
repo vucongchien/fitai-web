@@ -40,7 +40,6 @@ export function LoginForm({
 
   const t = useTranslations("auth");
   const feedbackId = useId();
-  const isDev = process.env.NODE_ENV === "development";
 
   return (
     <div className="login-form-container">
@@ -162,26 +161,6 @@ export function LoginForm({
             {t("login.createAccountLink")}
           </button>
         </div>
-
-        {isDev && (
-          <div className="auth-dev-strip">
-            <span className="auth-dev-label">{t("dev.bypassLabel")}</span>
-            <button
-              className="auth-dev-chip"
-              onClick={() => window.location.assign("/api/auth/dev-login?target=new")}
-              type="button"
-            >
-              {t("dev.newUserOnboarding")}
-            </button>
-            <button
-              className="auth-dev-chip"
-              onClick={() => window.location.assign("/api/auth/dev-login?target=existing")}
-              type="button"
-            >
-              {t("dev.existingUserHome")}
-            </button>
-          </div>
-        )}
       </form>
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Archive, CheckCircle2, Dumbbell, Pencil, Plus, RotateCcw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
@@ -33,6 +34,7 @@ interface ExerciseColumnHandlers {
   isApproving: boolean;
   isArchiving: boolean;
   isRestoring: boolean;
+  t: (key: string) => string;
 }
 
 // Column definitions kept at module scope to avoid re-creation on render.
@@ -44,6 +46,7 @@ function buildExerciseColumns({
   onArchive,
   onRestore,
   onEdit,
+  t,
 }: ExerciseColumnHandlers): Column<AdminExercise>[] {
   return [
     {
@@ -103,7 +106,7 @@ function buildExerciseColumns({
           {ex.status === "created" && (
             <button
               type="button"
-              title="Approve Exercise"
+              title={t("approveExercise")}
               disabled={isApproving}
               onClick={(e) => {
                 e.stopPropagation();
@@ -112,7 +115,7 @@ function buildExerciseColumns({
               className="px-2.5 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-recovery-soft)] hover:opacity-90 text-[var(--color-recovery-ink)] border border-[color-mix(in_srgb,var(--color-recovery)_25%,transparent)] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <CheckCircle2 className="size-3.5" />
-              <span>Approve</span>
+              <span>{t("approve")}</span>
             </button>
           )}
 
@@ -120,7 +123,7 @@ function buildExerciseColumns({
           {ex.status !== "archived" && (
             <button
               type="button"
-              title="Archive Exercise"
+              title={t("archiveExercise")}
               disabled={isArchiving}
               onClick={(e) => {
                 e.stopPropagation();
@@ -136,7 +139,7 @@ function buildExerciseColumns({
           {ex.status === "archived" && (
             <button
               type="button"
-              title="Restore Exercise"
+              title={t("restoreExercise")}
               disabled={isRestoring}
               onClick={(e) => {
                 e.stopPropagation();
@@ -145,14 +148,14 @@ function buildExerciseColumns({
               className="px-2.5 py-1.5 rounded-[var(--radius-input)] bg-[var(--color-action-soft)] hover:opacity-90 text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)] text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3.5" />
-              <span>Restore</span>
+              <span>{t("restore")}</span>
             </button>
           )}
 
           {/* Edit / View Route Navigation */}
           <button
             type="button"
-            title="Edit Details"
+            title={t("editDetails")}
             onClick={(e) => {
               e.stopPropagation();
               onEdit(ex.id);
@@ -249,6 +252,7 @@ export default function AdminExercisesPage() {
     [router],
   );
 
+  const t = useTranslations("common.adminExercises");
   // Table Columns Definition
   const columns = useMemo(
     () =>
@@ -260,6 +264,7 @@ export default function AdminExercisesPage() {
         onArchive: handleArchive,
         onRestore: handleRestore,
         onEdit: handleEdit,
+        t,
       }),
     [
       approveMutation.isPending,
@@ -278,14 +283,12 @@ export default function AdminExercisesPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2 font-display">
-            <span>Exercise Catalog</span>
+            <span>{t("catalogTitle")}</span>
             <span className="px-2.5 py-0.5 rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] text-xs font-bold border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
-              {totalCount} Items
+              {t("catalogItemsCount", { count: totalCount })}
             </span>
           </h1>
-          <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            Manage exercise entries, approve pending submissions, and edit details.
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)] mt-1">{t("catalogSubtitle")}</p>
         </div>
 
         <button
@@ -294,7 +297,7 @@ export default function AdminExercisesPage() {
           className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[var(--radius-input)] bg-[var(--color-action)] hover:opacity-90 text-[var(--color-action-contrast)] font-bold text-xs shadow-md shadow-[var(--color-action-soft)] transition-all cursor-pointer shrink-0"
         >
           <Plus className="size-4" />
-          <span>Add New Exercise</span>
+          <span>{t("addNewExercise")}</span>
         </button>
       </div>
 

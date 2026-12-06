@@ -307,5 +307,29 @@
     "trainNow": "Tập ngay",
     "viewYourProfileAria": "Xem hồ sơ của bạn: {name}, hạng {rank}",
     "loading": "Đang tải bảng xếp hạng"
+  },
+  "logout": {
+    "button": "ĐĂNG XUẤT",
+    "loggingOut": "Đang đăng xuất..."
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "publicProfile": "Hồ sơ công khai",
+    "nameAndAvatar": "Tên & Ảnh đại diện",
+    "trainingHealthProfile": "Hồ sơ tập luyện & Sức khỏe",
+    "personalInfo": "Thông tin cá nhân",
+    "bodyMetrics": "Chỉ số cơ thể",
+    "trainingGoals": "Mục tiêu tập luyện",
+    "availableEquipment": "Thiết bị hiện có",
+    "injuryManagement": "Quản lý chấn thương",
+    "preferencesMembership": "Tùy chọn & Gói thành viên",
+    "membershipPlan": "Gói thành viên",
+    "brandDashboard": "Bảng điều khiển thương hiệu",
+    "becomeBrandPartner": "Trở thành đối tác thương hiệu",
+    "language": "Ngôn ngữ",
+    "accountSecurity": "Tài khoản & Bảo mật",
+    "changePassword": "Đổi mật khẩu",
+    "support": "Hỗ trợ",
+    "sendFeedback": "Gửi phản hồi & Trợ giúp"
   }
 }

@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 
@@ -33,6 +34,7 @@ export function AdminSidebar({
   trainingLabel,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const t = useTranslations("common.admin.sidebar");
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
@@ -108,10 +110,10 @@ export function AdminSidebar({
           </div>
           <div className="max-md:sr-only">
             <h1 className="font-bold text-[var(--color-text)] tracking-tight text-base font-display">
-              FITAI Admin
+              {t("brand")}
             </h1>
             <p className="text-xs text-[var(--color-action)] font-semibold flex items-center gap-1">
-              <Shield className="size-3" /> Control Panel
+              <Shield className="size-3" /> {t("controlPanel")}
             </p>
           </div>
         </div>
@@ -119,7 +121,7 @@ export function AdminSidebar({
         {/* Navigation List */}
         <nav className="space-y-1.5">
           <div className="px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)] max-md:sr-only">
-            Admin Menu
+            {t("menuAria")}
           </div>
           {navItems.map((item) => {
             const Icon = item.icon;
@@ -182,14 +184,14 @@ export function AdminSidebar({
       <div className="pt-4 border-t border-[var(--color-border)] space-y-3">
         <div className="hidden px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] items-center gap-3 shadow-2xs md:flex">
           <div className="size-8 rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)] font-bold flex items-center justify-center text-xs border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
-            AD
+            {t("adBadge")}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-xs font-bold text-[var(--color-text)] truncate">
-              System Administrator
+              {t("systemAdmin")}
             </p>
             <p className="text-[11px] text-[var(--color-text-muted)] truncate">
-              Admin Control Panel
+              {t("adminControlPanel")}
             </p>
           </div>
         </div>
@@ -199,7 +201,7 @@ export function AdminSidebar({
           className="flex items-center justify-center gap-2 w-full py-2 px-3 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] text-xs font-semibold border border-[var(--color-border)] transition-colors shadow-2xs"
         >
           <ArrowLeft className="size-3.5" />
-          <span className="max-md:sr-only">Return to Client App</span>
+          <span className="max-md:sr-only">{t("returnClient")}</span>
         </Link>
 
         <button

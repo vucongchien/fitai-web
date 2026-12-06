@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { fetchMotionSpecificationByExerciseId } from "@/features/admin/api/admin-motion-spec-service";
 import { MotionSpecEditor } from "@/features/admin/ui/motion-spec-editor";
@@ -20,6 +21,7 @@ export function MotionSpecDialog({
   exerciseName,
   onClose,
 }: MotionSpecDialogProps) {
+  const t = useTranslations("common.adminExercises");
   useScrollLock(isOpen && Boolean(exerciseId));
   const queryClient = useQueryClient();
 
@@ -49,10 +51,10 @@ export function MotionSpecDialog({
             </div>
             <div>
               <h2 className="font-bold text-[var(--color-text)] text-base font-display">
-                Update AI Rules & Voice Files
+                {t("motionDialogTitle")}
               </h2>
               <p className="text-xs text-[var(--color-text-muted)] font-medium">
-                Exercise:{" "}
+                {t("exerciseLabel")}{" "}
                 <span className="font-bold text-[var(--color-action)]">
                   {exerciseName && exerciseName !== exerciseId ? exerciseName : "No data"}
                 </span>
@@ -74,7 +76,7 @@ export function MotionSpecDialog({
           {isLoading ? (
             <div className="py-16 text-center text-xs font-semibold text-[var(--color-text-dim)] space-y-2">
               <Sparkles className="size-8 animate-spin text-[var(--color-action)] mx-auto" />
-              <p>Loading AI Motion Specification & Rule/Voice files...</p>
+              <p>{t("loadingMotion")}</p>
             </div>
           ) : spec ? (
             <MotionSpecEditor
@@ -90,7 +92,7 @@ export function MotionSpecDialog({
             />
           ) : (
             <div className="py-12 text-center text-xs text-[var(--color-text-dim)]">
-              Failed to load Motion Specification configuration data.
+              {t("loadMotionError")}
             </div>
           )}
         </div>

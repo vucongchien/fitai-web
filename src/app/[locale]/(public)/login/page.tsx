@@ -1,9 +1,11 @@
 import { ArrowDown } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { AuthPanel } from "@/features/auth/ui/auth-panel";
+import { getAuthenticatedUserId } from "@/shared/auth/session";
 import { safeInternalRedirect } from "@/shared/auth/solo-invite-redirect";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { LocaleToggle } from "@/shared/i18n/locale-toggle";
@@ -23,8 +25,15 @@ export const metadata: Metadata = {
 type LoginPageProps = { searchParams: Promise<{ redirect?: string | string[] }> };
 
 async function InviteAwareAuthPanel({ searchParams }: LoginPageProps) {
-  const { redirect } = await searchParams;
-  return <AuthPanel destination={safeInternalRedirect(redirect)} />;
+  const [userId, { redirect: redirectTo }] = await Promise.all([
+    getAuthenticatedUserId(),
+    searchParams,
+  ]);
+  const destination = safeInternalRedirect(redirectTo);
+  if (userId) {
+    redirect(destination ?? "/home");
+  }
+  return <AuthPanel destination={destination} />;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {

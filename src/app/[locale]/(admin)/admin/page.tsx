@@ -1,5 +1,6 @@
 import { ConnectError } from "@connectrpc/connect";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { fetchAdminMemberCounts } from "@/features/admin/api/admin-user-service";
@@ -16,11 +17,12 @@ import { AdminOverview, AdminOverviewPending } from "@/features/admin/ui/admin-o
 
 export const metadata: Metadata = { title: "Tổng quan Admin" };
 
-export default function AdminPage() {
+export default async function AdminPage() {
+  const t = await getTranslations("common.admin.overview");
   return (
     <div className="space-y-5">
       <h1 className="font-display text-2xl font-bold text-[var(--color-text)] md:text-3xl">
-        Tổng quan
+        {t("title")}
       </h1>
       <Suspense fallback={<AdminOverviewPending />}>
         <OverviewData />

@@ -8,6 +8,8 @@ import {
 import { AdminQueryProvider } from "@/features/admin/ui/admin-query-provider";
 import { UserWalletPanel } from "@/features/admin/ui/user-wallet-panel";
 
+import { IntlTestProvider } from "../support/intl";
+
 vi.mock("@/features/admin/api/admin-gamification-service", () => ({
   fetchUserWallet: vi.fn(),
   fetchUserTransactions: vi.fn(),
@@ -23,9 +25,11 @@ function wallet(balance: number) {
 
 function renderWallet() {
   render(
-    <AdminQueryProvider>
-      <UserWalletPanel userId={userId} />
-    </AdminQueryProvider>,
+    <IntlTestProvider>
+      <AdminQueryProvider>
+        <UserWalletPanel userId={userId} />
+      </AdminQueryProvider>
+    </IntlTestProvider>,
   );
 }
 
@@ -42,7 +46,7 @@ describe("admin wallet read errors", () => {
     const retry = await screen.findByRole("button", { name: "Thử lại số dư FitCoins" });
     expect(screen.queryByText("0", { exact: true })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Điều chỉnh" })).not.toBeInTheDocument();
-    expect(await screen.findByText("Chưa có giao dịch")).toBeInTheDocument();
+    expect(await screen.findByText("No transactions yet")).toBeInTheDocument();
     fireEvent.click(retry);
 
     expect(await screen.findByText("0", { exact: true })).toBeInTheDocument();
@@ -57,12 +61,12 @@ describe("admin wallet read errors", () => {
 
     const retry = await screen.findByRole("button", { name: "Thử lại lịch sử giao dịch FitCoins" });
     expect(await screen.findByText("145", { exact: true })).toBeInTheDocument();
-    expect(screen.queryByText("Chưa có giao dịch")).not.toBeInTheDocument();
-    expect(screen.queryByText("0 bản ghi")).not.toBeInTheDocument();
+    expect(screen.queryByText("No transactions yet")).not.toBeInTheDocument();
+    expect(screen.queryByText("0 records")).not.toBeInTheDocument();
     fireEvent.click(retry);
 
-    expect(await screen.findByText("Chưa có giao dịch")).toBeInTheDocument();
-    expect(screen.getByText("0 bản ghi")).toBeInTheDocument();
+    expect(await screen.findByText("No transactions yet")).toBeInTheDocument();
+    expect(screen.getByText("0 records")).toBeInTheDocument();
     expect(fetchUserWallet).toHaveBeenCalledTimes(1);
   });
 
@@ -72,8 +76,8 @@ describe("admin wallet read errors", () => {
     renderWallet();
 
     expect(await screen.findByText("250", { exact: true })).toBeInTheDocument();
-    await screen.findByText("Chưa có giao dịch");
-    fireEvent.click(screen.getByRole("button", { name: "Làm mới số dư và sổ cái" }));
+    await screen.findByText("No transactions yet");
+    fireEvent.click(screen.getByRole("button", { name: "Refresh balance and ledger" }));
 
     expect(await screen.findByText("Không tải được số dư FitCoins.")).toBeInTheDocument();
     expect(screen.queryByText("250", { exact: true })).not.toBeInTheDocument();

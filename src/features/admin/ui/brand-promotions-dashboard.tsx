@@ -1,12 +1,14 @@
 "use client";
 
 import { Building2, Megaphone } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { BrandEngagementStatsPanel } from "./brand-engagement-stats-panel";
 import { BrandSponsoredPostsPanel } from "./brand-sponsored-posts-panel";
 
 export function BrandPromotionsDashboard() {
+  const t = useTranslations("common.adminRest");
   const [activeTab, setActiveTab] = useState<"brands" | "posts">("brands");
   const [selectedBrand, setSelectedBrand] = useState<{ id: string; name: string } | null>(null);
 
@@ -21,11 +23,10 @@ export function BrandPromotionsDashboard() {
         <div>
           <h1 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2 font-display">
             <Megaphone className="size-5 text-[var(--color-action)]" />
-            <span>Brand Sponsored Posts</span>
+            <span>{t("brandSponsoredPosts")}</span>
           </h1>
           <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            Monitor brand partner promotional campaigns, active status, reactions, and comment
-            engagement.
+            {t("brandSponsoredSubtitle")}
           </p>
         </div>
       </div>
@@ -41,7 +42,7 @@ export function BrandPromotionsDashboard() {
           }`}
         >
           <Building2 className="size-3.5" />
-          <span>Brand Overview</span>
+          <span>{t("brandOverview")}</span>
         </button>
 
         <button
@@ -54,7 +55,7 @@ export function BrandPromotionsDashboard() {
           }`}
         >
           <Megaphone className="size-3.5" />
-          <span>Sponsored Posts</span>
+          <span>{t("sponsoredPosts")}</span>
         </button>
       </div>
 

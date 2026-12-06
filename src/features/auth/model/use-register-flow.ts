@@ -103,13 +103,28 @@ export function useRegisterFlow(destination?: string) {
       });
 
       if (result.success) {
-        // The account exists and the session is set, so the photo can go to storage now.
-        // A failed upload leaves the generated avatar; it can be changed later in Profile.
-        if (data.avatarFile) {
-          const uploaded = await uploadImage(data.avatarFile, createProfileImageUploadServerAction);
+        // Upload either the user-picked photo or the rasterized default Multiavatar now that the session exists.
+        const avatarToUpload =
+          data.avatarFile ??
+          (await import("@/features/auth/model/use-multiavatar").then((mod) =>
+            mod.multiavatarToPngFile(data.fullName.trim()),
+          ));
+
+        if (avatarToUpload) {
+          const uploaded = await uploadImage(avatarToUpload, createProfileImageUploadServerAction);
           if (uploaded.ok) {
-            await updateIdentityServerAction({ avatarUrl: uploaded.url });
+            const updated = await updateIdentityServerAction({ avatarUrl: uploaded.url });
+            if (!updated.success) {
+              console.warn(
+                "[useRegisterFlow] Failed to save registration avatar:",
+                updated.message,
+              );
+            }
+          } else {
+            console.warn("[useRegisterFlow] Failed to upload registration avatar:", uploaded.error);
           }
+        } else {
+          console.warn("[useRegisterFlow] Could not rasterize default Multiavatar PNG.");
         }
         router.push(destination ?? result.data.redirectUrl);
       } else {

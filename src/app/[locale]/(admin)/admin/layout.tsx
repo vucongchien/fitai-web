@@ -20,22 +20,24 @@ export const metadata: Metadata = {
   },
 };
 
-function AdminLoadingFallback() {
+async function AdminLoadingFallback() {
+  const tLayout = await getTranslations("common.admin.layout");
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] flex items-center justify-center font-sans antialiased text-[var(--color-text-muted)] text-sm">
       <div className="flex items-center gap-3">
         <span className="size-3 rounded-full bg-[var(--color-action)] animate-ping" />
-        <span>Verifying admin session...</span>
+        <span>{tLayout("verifying")}</span>
       </div>
     </div>
   );
 }
 
 export async function AdminGate({ children }: { children: React.ReactNode }) {
-  const [session, displayName, t] = await Promise.all([
+  const [session, displayName, t, tLayout] = await Promise.all([
     getAuthenticatedSession(),
     getDisplayName(),
     getTranslations("adminTraining"),
+    getTranslations("common.admin.layout"),
   ]);
 
   // 1. If not authenticated at all -> Redirect to admin login
@@ -85,14 +87,14 @@ export async function AdminGate({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <span className="size-2.5 rounded-full bg-[var(--color-recovery)] animate-pulse" />
             <span className="text-xs font-semibold text-[var(--color-text-muted)]">
-              System Operational
+              {tLayout("systemOperational")}
             </span>
           </div>
 
           <div className="flex items-center gap-3">
             <LocaleToggle />
             <div className="px-3 py-1 rounded-full bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)] text-[var(--color-action)] text-xs font-bold">
-              Admin Mode Active ({displayName || "Admin"})
+              {tLayout("adminModeActive", { role: displayName || "Admin" })}
             </div>
           </div>
         </header>

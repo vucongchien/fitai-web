@@ -14,12 +14,16 @@ import {
 describe("onboarding Zod Schema & Validation Rules", () => {
   const validDefaults = {
     ...onboardingDefaults,
+    goals: ["build-muscle"],
+    experienceLevel: "beginner",
     gender: "male",
     dateOfBirth: "1995-10-20",
     heightCm: 175,
     weightKg: 70,
     targetWeightKg: 68,
+    preferredWorkoutTimes: { mon: ["morning"] },
     equipment: [Equipment.BODY_ONLY],
+    coachStyle: "scientific",
   };
   it("accepts a valid onboarding profile with multi-goals and valid attributes", () => {
     const result = onboardingSchema.safeParse({
@@ -53,12 +57,12 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       expect(result.success).toBe(true);
     });
 
-    it("accepts no goal: the step can be skipped", () => {
+    it("rejects empty goal selection", () => {
       const result = onboardingSchema.safeParse({
         ...validDefaults,
         goals: [],
       });
-      expect(result.success).toBe(true);
+      expect(result.success).toBe(false);
     });
   });
 
@@ -191,13 +195,13 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       expect(result.success).toBe(true);
     });
 
-    it("accepts no workout times: the step can be skipped", () => {
+    it("rejects empty workout times", () => {
       expect(
         onboardingSchema.safeParse({ ...validDefaults, preferredWorkoutTimes: [] }).success,
-      ).toBe(true);
+      ).toBe(false);
       expect(
         onboardingSchema.safeParse({ ...validDefaults, preferredWorkoutTimes: {} }).success,
-      ).toBe(true);
+      ).toBe(false);
     });
   });
 
@@ -220,8 +224,8 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       ).toBe(false);
     });
 
-    it("accepts no equipment: the step can be skipped", () => {
-      expect(onboardingSchema.safeParse({ ...validDefaults, equipment: [] }).success).toBe(true);
+    it("rejects empty equipment", () => {
+      expect(onboardingSchema.safeParse({ ...validDefaults, equipment: [] }).success).toBe(false);
     });
   });
 
@@ -254,8 +258,8 @@ describe("onboarding Zod Schema & Validation Rules", () => {
 });
 
 describe("skipped onboarding", () => {
-  it("accepts a form where every step was skipped", () => {
-    expect(onboardingSchema.safeParse(onboardingDefaults).success).toBe(true);
+  it("rejects a form where required steps were skipped", () => {
+    expect(onboardingSchema.safeParse(onboardingDefaults).success).toBe(false);
   });
 
   it("still rejects a value the user entered out of range", () => {

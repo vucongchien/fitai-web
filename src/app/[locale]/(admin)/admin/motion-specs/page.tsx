@@ -15,6 +15,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import {
@@ -26,6 +27,7 @@ import { MotionSpecDialog } from "@/features/admin/ui/motion-spec-dialog";
 import { useDebounce } from "@/shared/lib/use-debounce";
 
 export default function AdminMotionSpecsPage() {
+  const t = useTranslations("common.adminExercises");
   const queryClient = useQueryClient();
   const fieldIdBase = useId();
   const [searchQuery, setSearchQuery] = useState("");
@@ -104,14 +106,13 @@ export default function AdminMotionSpecsPage() {
         <div>
           <div className="flex items-center gap-2 text-[var(--color-action)] text-xs font-bold uppercase tracking-wider mb-1">
             <Sparkles className="size-4" />
-            <span>AI Camera Coach & Engine Control (Workout Module)</span>
+            <span>{t("motionSpecsEyebrow")}</span>
           </div>
           <h1 className="text-2xl font-bold text-[var(--color-text)] tracking-tight font-display">
-            AI Motion Rules & Voice Management
+            {t("motionSpecsTitle")}
           </h1>
           <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            Configure pose rules (`local_rules_url`), AI Coach dialogue scripts
-            (`dialogue_engine_url`), and ONNX models via Admin Workout Service.
+            {t("motionSpecsSubtitle")}
           </p>
         </div>
 
@@ -125,7 +126,7 @@ export default function AdminMotionSpecsPage() {
           className="px-4 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface)] border border-[var(--color-border)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] text-xs font-bold transition-colors shadow-xs flex items-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <RefreshCw className={`size-3.5 ${isLoading ? "animate-spin" : ""}`} />
-          <span>Refresh Workout Data</span>
+          <span>{t("refreshWorkoutData")}</span>
         </button>
       </div>
 
@@ -133,48 +134,48 @@ export default function AdminMotionSpecsPage() {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs space-y-1">
           <div className="flex items-center justify-between text-[var(--color-text-dim)]">
-            <span className="text-xs font-semibold">Total DB Exercises</span>
+            <span className="text-xs font-semibold">{t("totalDbExercises")}</span>
             <FileCode className="size-4 text-[var(--color-action)]" />
           </div>
           <p className="text-2xl font-bold text-[var(--color-text)] font-display">
             {stats.totalExercises}
           </p>
           <p className="text-[11px] text-[var(--color-text-muted)]">
-            Exercises from Workout Module DB
+            {t("exercisesFromWorkoutDb")}
           </p>
         </div>
 
         <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs space-y-1">
           <div className="flex items-center justify-between text-[var(--color-text-dim)]">
-            <span className="text-xs font-semibold">Pose Rules File (.json)</span>
+            <span className="text-xs font-semibold">{t("poseRulesFileStat")}</span>
             <FileJson className="size-4 text-[var(--color-effort)]" />
           </div>
           <p className="text-2xl font-bold text-[var(--color-effort)] font-display">
             {stats.activePoseRules}
           </p>
-          <p className="text-[11px] text-[var(--color-text-muted)]">Loaded `local_rules_url`</p>
+          <p className="text-[11px] text-[var(--color-text-muted)]">{t("loadedLocalRulesUrl")}</p>
         </div>
 
         <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs space-y-1">
           <div className="flex items-center justify-between text-[var(--color-text-dim)]">
-            <span className="text-xs font-semibold">Voice & Audio Files</span>
+            <span className="text-xs font-semibold">{t("voiceFilesStat")}</span>
             <Mic className="size-4 text-[var(--color-action)]" />
           </div>
           <p className="text-2xl font-bold text-[var(--color-action)] font-display">
             {stats.activeVoiceFiles}
           </p>
-          <p className="text-[11px] text-[var(--color-text-muted)]">Loaded `dialogue_engine_url`</p>
+          <p className="text-[11px] text-[var(--color-text-muted)]">{t("loadedDialogueUrl")}</p>
         </div>
 
         <div className="p-4 rounded-[var(--radius-card)] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-xs space-y-1">
           <div className="flex items-center justify-between text-[var(--color-text-dim)]">
-            <span className="text-xs font-semibold">Ready for AI Workout</span>
+            <span className="text-xs font-semibold">{t("readyForAiStat")}</span>
             <CheckCircle2 className="size-4 text-[var(--color-recovery)]" />
           </div>
           <p className="text-2xl font-bold text-[var(--color-recovery)] font-display">
             {stats.readyAiSpecs}
           </p>
-          <p className="text-[11px] text-[var(--color-text-muted)]">Both Rule & Voice ready</p>
+          <p className="text-[11px] text-[var(--color-text-muted)]">{t("bothRuleVoiceReady")}</p>
         </div>
       </div>
 
@@ -185,7 +186,7 @@ export default function AdminMotionSpecsPage() {
           <input
             id={`${fieldIdBase}-searchQuery`}
             type="text"
-            placeholder="Search configured exercises by name..."
+            placeholder={t("searchConfiguredPlaceholder")}
             value={searchQuery}
             onChange={(e) => {
               setSearchQuery(e.target.value);
@@ -198,7 +199,7 @@ export default function AdminMotionSpecsPage() {
         <div className="flex items-center gap-3 text-xs flex-wrap">
           <div className="flex items-center gap-1.5 font-semibold text-[var(--color-text-muted)]">
             <SlidersHorizontal className="size-4 text-[var(--color-text-dim)]" />
-            <span>Page size:</span>
+            <span>{t("pageSizeLabel")}</span>
             <select
               value={pageSize}
               onChange={(e) => {
@@ -207,10 +208,10 @@ export default function AdminMotionSpecsPage() {
               }}
               className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-bold text-[var(--color-action)] focus:outline-hidden cursor-pointer"
             >
-              <option value={10}>10 items / page</option>
-              <option value={20}>20 items / page</option>
-              <option value={30}>30 items / page</option>
-              <option value={50}>50 items / page</option>
+              <option value={10}>{t("itemsPerPage", { count: 10 })}</option>
+              <option value={20}>{t("itemsPerPage", { count: 20 })}</option>
+              <option value={30}>{t("itemsPerPage", { count: 30 })}</option>
+              <option value={50}>{t("itemsPerPage", { count: 50 })}</option>
             </select>
           </div>
 
@@ -221,7 +222,7 @@ export default function AdminMotionSpecsPage() {
               onClick={() => setCurrentPage(1)}
               disabled={validCurrentPage <= 1}
               className="p-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] border border-[var(--color-border)] disabled:opacity-30 cursor-pointer shadow-2xs"
-              title="First page"
+              title={t("firstPage")}
             >
               <ChevronsLeft className="size-4" />
             </button>
@@ -231,13 +232,13 @@ export default function AdminMotionSpecsPage() {
               onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
               disabled={validCurrentPage <= 1}
               className="p-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] border border-[var(--color-border)] disabled:opacity-30 cursor-pointer shadow-2xs"
-              title="Previous page"
+              title={t("previousPage")}
             >
               <ChevronLeft className="size-4" />
             </button>
 
             <span className="px-3 py-1 font-bold text-[var(--color-action)] text-xs">
-              Page {validCurrentPage} / {totalPages}
+              {t("pageOf", { current: validCurrentPage, total: totalPages })}
             </span>
 
             <button
@@ -245,7 +246,7 @@ export default function AdminMotionSpecsPage() {
               onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
               disabled={validCurrentPage >= totalPages}
               className="p-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] border border-[var(--color-border)] disabled:opacity-30 cursor-pointer shadow-2xs"
-              title="Next page"
+              title={t("nextPage")}
             >
               <ChevronRight className="size-4" />
             </button>
@@ -255,7 +256,7 @@ export default function AdminMotionSpecsPage() {
               onClick={() => setCurrentPage(totalPages)}
               disabled={validCurrentPage >= totalPages}
               className="p-1.5 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] border border-[var(--color-border)] disabled:opacity-30 cursor-pointer shadow-2xs"
-              title="Last page"
+              title={t("lastPage")}
             >
               <ChevronsRight className="size-4" />
             </button>
@@ -268,16 +269,16 @@ export default function AdminMotionSpecsPage() {
         {isLoading ? (
           <div className="py-20 text-center text-xs text-[var(--color-text-dim)] space-y-2">
             <Sparkles className="size-8 animate-bounce text-[var(--color-action)] mx-auto" />
-            <p>Loading Motion Specs list from Workout Service...</p>
+            <p>{t("loadingMotionSpecs")}</p>
           </div>
         ) : displayedSpecs.length === 0 ? (
           <div className="py-16 text-center text-xs text-[var(--color-text-dim)] space-y-2">
             <p className="font-bold text-[var(--color-text)]">
               {searchQuery.trim()
-                ? `Không có bài tập đã cấu hình nào khớp với "${searchQuery}"`
-                : "Chưa có bài tập nào được cấu hình AI Motion Rules / Voice."}
+                ? t("noConfiguredMatch", { query: searchQuery })
+                : t("noConfiguredYet")}
             </p>
-            <p>Cấu hình bài tập mới bằng nút "AI Rules & Voice" trong trang chỉnh sửa bài tập.</p>
+            <p>{t("configureHint")}</p>
           </div>
         ) : (
           <div>
@@ -285,12 +286,12 @@ export default function AdminMotionSpecsPage() {
               <table className="w-full text-left text-xs border-collapse">
                 <thead className="bg-[var(--color-surface-subtle)] border-b border-[var(--color-border)] text-[var(--color-text-muted)] font-bold uppercase tracking-wider">
                   <tr>
-                    <th className="p-4">Exercise</th>
-                    <th className="p-4">Pose Rules File</th>
-                    <th className="p-4">AI Voice File</th>
-                    <th className="p-4">Camera Angle</th>
-                    <th className="p-4">AI Status</th>
-                    <th className="p-4 text-right">Actions</th>
+                    <th className="p-4">{t("colExercise")}</th>
+                    <th className="p-4">{t("colPoseRulesFile")}</th>
+                    <th className="p-4">{t("colAiVoiceFile")}</th>
+                    <th className="p-4">{t("colCameraAngle")}</th>
+                    <th className="p-4">{t("colAiStatus")}</th>
+                    <th className="p-4 text-right">{t("colActions")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border)]">
@@ -311,10 +312,10 @@ export default function AdminMotionSpecsPage() {
                           <div className="font-bold text-[var(--color-text)] text-sm font-display">
                             {item.exerciseName && item.exerciseName !== item.exerciseId
                               ? item.exerciseName
-                              : "No data"}
+                              : t("noData")}
                           </div>
                           <div className="text-[11px] text-[var(--color-text-dim)] font-mono">
-                            ID: {item.exerciseId}
+                            {t("idPrefix")} {item.exerciseId}
                           </div>
                         </td>
 
@@ -328,7 +329,7 @@ export default function AdminMotionSpecsPage() {
                             </div>
                           ) : (
                             <span className="px-2.5 py-1 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] text-[var(--color-text-dim)] font-semibold text-[11px] border border-[var(--color-border)]">
-                              No data
+                              {t("noData")}
                             </span>
                           )}
                         </td>
@@ -343,7 +344,7 @@ export default function AdminMotionSpecsPage() {
                             </div>
                           ) : (
                             <span className="px-2.5 py-1 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] text-[var(--color-text-dim)] font-semibold text-[11px] border border-[var(--color-border)]">
-                              No data
+                              {t("noData")}
                             </span>
                           )}
                         </td>
@@ -355,7 +356,7 @@ export default function AdminMotionSpecsPage() {
                             </span>
                           ) : (
                             <span className="text-[11px] text-[var(--color-text-dim)] font-medium">
-                              No data
+                              {t("noData")}
                             </span>
                           )}
                         </td>
@@ -363,11 +364,11 @@ export default function AdminMotionSpecsPage() {
                         <td className="p-4">
                           {hasRule && hasVoice ? (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-recovery-soft)] text-[var(--color-recovery)] text-[11px] font-bold border border-[var(--color-recovery)]/30">
-                              <CheckCircle2 className="size-3" /> Ready
+                              <CheckCircle2 className="size-3" /> {t("statusReady")}
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--color-surface-subtle)] text-[var(--color-text-dim)] text-[11px] font-medium border border-[var(--color-border)]">
-                              Missing data
+                              {t("statusMissingData")}
                             </span>
                           )}
                         </td>
@@ -386,7 +387,7 @@ export default function AdminMotionSpecsPage() {
                             className="px-3.5 py-2 rounded-[var(--radius-input)] bg-[var(--color-action)] hover:opacity-90 text-[var(--color-action-contrast)] font-bold text-xs transition-colors shadow-xs inline-flex items-center gap-1.5 cursor-pointer"
                           >
                             <Sparkles className="size-3.5" />
-                            <span>Update Rules & Voice</span>
+                            <span>{t("updateRulesAndVoice")}</span>
                           </button>
                         </td>
                       </tr>
@@ -399,13 +400,11 @@ export default function AdminMotionSpecsPage() {
             {/* Bottom Pagination Controls Bar */}
             <div className="px-6 py-4 bg-[var(--color-surface-subtle)] border-t border-[var(--color-border)] flex items-center justify-between flex-wrap gap-3 text-xs">
               <div className="text-[var(--color-text-muted)] font-medium">
-                Showing{" "}
-                <span className="font-bold text-[var(--color-text)]">
-                  {totalCount > 0 ? startIndex + 1 : 0}
-                </span>{" "}
-                to <span className="font-bold text-[var(--color-text)]">{endIndex}</span> of{" "}
-                <span className="font-bold text-[var(--color-action)]">{totalCount}</span> exercises
-                (Workout Module)
+                {t("showingSummary", {
+                  start: totalCount > 0 ? startIndex + 1 : 0,
+                  end: endIndex,
+                  total: totalCount,
+                })}
               </div>
 
               <div className="flex items-center gap-1">
@@ -414,7 +413,7 @@ export default function AdminMotionSpecsPage() {
                   onClick={() => setCurrentPage(1)}
                   disabled={validCurrentPage <= 1}
                   className="p-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] transition-colors disabled:opacity-40 cursor-pointer"
-                  title="First page"
+                  title={t("firstPage")}
                 >
                   <ChevronsLeft className="size-4" />
                 </button>
@@ -424,13 +423,13 @@ export default function AdminMotionSpecsPage() {
                   onClick={() => setCurrentPage((prev) => Math.max(1, prev - 1))}
                   disabled={validCurrentPage <= 1}
                   className="p-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] transition-colors disabled:opacity-40 cursor-pointer"
-                  title="Previous page"
+                  title={t("previousPage")}
                 >
                   <ChevronLeft className="size-4" />
                 </button>
 
                 <div className="px-3 py-1 font-bold text-[var(--color-text)] bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-input)]">
-                  Page {validCurrentPage} / {totalPages}
+                  {t("pageOf", { current: validCurrentPage, total: totalPages })}
                 </div>
 
                 <button
@@ -438,7 +437,7 @@ export default function AdminMotionSpecsPage() {
                   onClick={() => setCurrentPage((prev) => Math.min(totalPages, prev + 1))}
                   disabled={validCurrentPage >= totalPages}
                   className="p-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] transition-colors disabled:opacity-40 cursor-pointer"
-                  title="Next page"
+                  title={t("nextPage")}
                 >
                   <ChevronRight className="size-4" />
                 </button>
@@ -448,7 +447,7 @@ export default function AdminMotionSpecsPage() {
                   onClick={() => setCurrentPage(totalPages)}
                   disabled={validCurrentPage >= totalPages}
                   className="p-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] transition-colors disabled:opacity-40 cursor-pointer"
-                  title="Last page"
+                  title={t("lastPage")}
                 >
                   <ChevronsRight className="size-4" />
                 </button>

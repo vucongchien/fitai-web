@@ -148,14 +148,16 @@ export function ActiveExerciseScreen({
         title={exercise.name}
       />
 
-      <ExerciseMedia
-        cameraActive={cameraActive}
-        exercise={exercise}
-        onOpenCamera={onToggleCamera}
-        onWatchVideo={onWatchVideo}
-      >
-        {cameraSlot}
-      </ExerciseMedia>
+      <div className="live-screen__stage">
+        <ExerciseMedia
+          cameraActive={cameraActive}
+          exercise={exercise}
+          onOpenCamera={onToggleCamera}
+          onWatchVideo={onWatchVideo}
+        >
+          {cameraSlot}
+        </ExerciseMedia>
+      </div>
 
       <ExerciseMetaRow
         currentSet={currentSet}

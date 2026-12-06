@@ -2007,42 +2007,6 @@ a.week-route__row:hover {
   opacity: 0.85;
 }
 
-.auth-dev-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--color-border);
-}
-
-.auth-dev-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  letter-spacing: 0.05em;
-}
-
-.auth-dev-chip {
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--duration-fast);
-}
-
-.auth-dev-chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: var(--color-surface);
-}
-
 .auth-alt-actions {
   display: flex;
   justify-content: center;
@@ -2476,42 +2440,6 @@ a.week-route__row:hover {
   background: var(--color-danger-soft);
   color: var(--color-danger);
   border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
-}
-
-.auth-dev-panel {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.auth-dev-label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-weight: 600;
-}
-
-.auth-dev-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.auth-dev-btn {
-  flex: 1;
-  padding: 0.4rem;
-  font-size: var(--text-xs);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.auth-dev-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
 }
 
 .setup-page,
@@ -6478,6 +6406,10 @@ a.week-route__row:hover {
    biggest block on the screen. 38dvh is roughly a third of the viewport — a
    4:3-ish window at 390px wide — and the clamp lets it give ground first on
    short screens so the coaching text never collapses to nothing. */
+.live-screen__stage {
+  display: contents;
+}
+
 .live-screen__media {
   position: relative;
   height: clamp(200px, 38dvh, 340px);
@@ -6488,6 +6420,61 @@ a.week-route__row:hover {
 
 .live-screen[data-camera-active="true"] .live-screen__media {
   height: clamp(380px, 58dvh, 620px);
+}
+
+@media (min-width: 1024px) {
+  .live-screen {
+    grid-template-columns: minmax(0, 3fr) minmax(340px, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    column-gap: var(--space-6);
+    row-gap: var(--space-4);
+    padding-inline: var(--space-8);
+    padding-bottom: var(--space-6);
+  }
+
+  .live-screen__header {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .live-screen__stage {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1;
+    grid-row: 2 / -1;
+    min-height: 0;
+  }
+
+  .live-screen__media,
+  .live-screen[data-camera-active="true"] .live-screen__media {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .live-screen__media .live-media__poster {
+    object-fit: contain;
+  }
+
+  .live-screen__coach {
+    grid-column: 2;
+    grid-row: 3;
+  }
+
+  .live-screen__footer {
+    grid-column: 2;
+    grid-row: 4;
+    padding-top: 0;
+  }
+
+  .live-screen[data-camera-active="true"] .live-screen__stage {
+    grid-row: 2 / 4;
+  }
+
+  .live-screen[data-camera-active="true"] .live-screen__coach {
+    grid-column: 1;
+    grid-row: 4;
+    max-height: 7rem;
+  }
 }
 
 .live-screen__coach {

@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -21,13 +22,16 @@ const selectClass =
   "min-h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]";
 const panelClass =
   "rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)]";
-const formatNumber = new Intl.NumberFormat("vi-VN");
-const formatDate = new Intl.DateTimeFormat("vi-VN", { dateStyle: "short", timeZone: "UTC" });
-function tokenLabel(tokens: bigint, callsWithUsage: bigint) {
-  return callsWithUsage > 0n ? formatNumber.format(tokens) : "—";
+function tokenLabel(
+  tokens: bigint,
+  callsWithUsage: bigint,
+  format: ReturnType<typeof useFormatter>,
+) {
+  return callsWithUsage > 0n ? format.number(Number(tokens)) : "—";
 }
 
 export function ModelUsageView({ initialModule = "coaching" }: { initialModule?: UsageModule }) {
+  const t = useTranslations("common.adminRest");
   const [module, setModule] = useState<UsageModule>(initialModule);
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
   const moduleLabel = usageModules[module];
@@ -44,15 +48,15 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-bold text-[var(--color-text)] md:text-3xl">
-            AI &amp; Token
+            {t("aiUsageTitle")}
           </h1>
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            Lượt gọi model và token theo ngày, giờ Việt Nam.
+            {t("aiUsageSubtitle")}
           </p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            Nhóm AI
+            {t("aiGroup")}
             <select
               className={selectClass}
               value={module}
@@ -68,14 +72,14 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
             </select>
           </label>
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            Khoảng ngày
+            {t("dateRange")}
             <select
               className={selectClass}
               value={rangeDays}
               onChange={(event) => setRangeDays(event.currentTarget.value === "30" ? 30 : 7)}
             >
-              <option value={7}>7 ngày</option>
-              <option value={30}>30 ngày</option>
+              <option value={7}>{t("days7")}</option>
+              <option value={30}>{t("days30")}</option>
             </select>
           </label>
           {report.data && !report.isError && (
@@ -86,7 +90,7 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
               onClick={() => void report.refetch()}
             >
               <RefreshCw aria-hidden="true" className="size-4" />
-              Tải lại
+              {t("reload")}
             </Button>
           )}
         </div>
@@ -94,7 +98,7 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
 
       {report.isPending && (
         <div role="status" className={`${panelClass} p-5 text-sm text-[var(--color-text-muted)]`}>
-          Đang tải số liệu {moduleLabel}…
+          {t("loadingMetrics")} {moduleLabel}…
         </div>
       )}
       {report.isError && (
@@ -113,7 +117,7 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
             loading={report.isFetching}
             onClick={() => void report.refetch()}
           >
-            Thử lại
+            {t("retry")}
           </Button>
         </div>
       )}
@@ -126,7 +130,7 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
           />
         ) : (
           <p className={`${panelClass} p-5 text-sm text-[var(--color-text-muted)]`}>
-            Chưa ghi nhận lượt gọi {moduleLabel} trong kỳ này.
+            {t("noCallsRecorded")} {moduleLabel} {t("inThisPeriod")}
           </p>
         ))}
     </div>
@@ -140,6 +144,8 @@ function UsageReport({
   rows: readonly ModelUsageRow[];
   moduleLabel: string;
 }) {
+  const t = useTranslations("common.adminRest");
+  const format = useFormatter();
   const [model, setModel] = useState("");
   const [feature, setFeature] = useState("");
   const models = [...new Set(rows.map((row) => row.model))].toSorted((a, b) => a.localeCompare(b));
@@ -159,30 +165,30 @@ function UsageReport({
     <section className={panelClass} aria-labelledby="model-usage-heading">
       <div className="space-y-4 p-4 md:p-5">
         <h2 id="model-usage-heading" className="text-base font-semibold">
-          Mức sử dụng {moduleLabel}
+          {t("usageLevel")} {moduleLabel}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            Model
+            {t("model")}
             <select
               className={selectClass}
               value={selectedModel}
               onChange={(event) => setModel(event.currentTarget.value)}
             >
-              <option value="">Tất cả model</option>
+              <option value="">{t("allModels")}</option>
               {models.map((value) => (
                 <option key={value}>{value}</option>
               ))}
             </select>
           </label>
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            Tính năng
+            {t("feature")}
             <select
               className={selectClass}
               value={selectedFeature}
               onChange={(event) => setFeature(event.currentTarget.value)}
             >
-              <option value="">Tất cả tính năng</option>
+              <option value="">{t("allFeatures")}</option>
               {features.map((value) => (
                 <option key={value} value={value}>
                   {usageFeatureLabel(value)}
@@ -195,9 +201,9 @@ function UsageReport({
           <>
             <dl className="grid grid-cols-3 gap-3 border-y border-[var(--color-border)] py-3">
               {[
-                ["Lượt gọi", formatNumber.format(totals.calls)],
-                ["Token vào", tokenLabel(totals.input, totals.measured)],
-                ["Token ra", tokenLabel(totals.output, totals.measured)],
+                [t("calls"), format.number(Number(totals.calls))],
+                [t("inputTokens"), tokenLabel(totals.input, totals.measured, format)],
+                [t("outputTokens"), tokenLabel(totals.output, totals.measured, format)],
               ].map(([label, value]) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-xs text-[var(--color-text-muted)]">{label}</dt>
@@ -208,8 +214,8 @@ function UsageReport({
               ))}
             </dl>
             <p className="text-xs tabular-nums text-[var(--color-text-muted)]">
-              {formatNumber.format(totals.measured)} / {formatNumber.format(totals.calls)} lượt có
-              dữ liệu token
+              {format.number(Number(totals.measured))} / {format.number(Number(totals.calls))}{" "}
+              {t("callsWithTokenData")}
             </p>
           </>
         )}
@@ -224,27 +230,27 @@ function UsageReport({
         >
           <table className="w-full text-left text-sm">
             <caption id="model-usage-caption" className="sr-only">
-              Số liệu theo ngày, model và tính năng
+              {t("metricsByDayModelFeature")}
             </caption>
             <thead className="bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text-muted)]">
               <tr>
                 <th scope="col" className="px-4 py-3">
-                  Ngày
+                  {t("date")}
                 </th>
                 <th scope="col" className="px-4 py-3">
-                  Model
+                  {t("model")}
                 </th>
                 <th scope="col" className="px-4 py-3">
-                  Tính năng
+                  {t("feature")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">
-                  Lượt gọi
+                  {t("calls")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">
-                  Token vào
+                  {t("inputTokens")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3 text-right">
-                  Token ra
+                  {t("outputTokens")}
                 </th>
               </tr>
             </thead>
@@ -252,16 +258,19 @@ function UsageReport({
               {visible.map((row) => (
                 <tr key={`${row.day}/${row.model}/${row.feature}`}>
                   <th scope="row" className="whitespace-nowrap px-4 py-3 font-medium">
-                    {formatDate.format(new Date(`${row.day}T00:00:00Z`))}
+                    {format.dateTime(new Date(`${row.day}T00:00:00Z`), {
+                      dateStyle: "short",
+                      timeZone: "UTC",
+                    })}
                   </th>
                   <td className="px-4 py-3">{row.model}</td>
                   <td className="min-w-28 px-4 py-3">{usageFeatureLabel(row.feature)}</td>
-                  <td className="px-4 py-3 text-right">{formatNumber.format(row.calls)}</td>
+                  <td className="px-4 py-3 text-right">{format.number(Number(row.calls))}</td>
                   <td className="px-4 py-3 text-right">
-                    {tokenLabel(row.inputTokens, row.callsWithUsage)}
+                    {tokenLabel(row.inputTokens, row.callsWithUsage, format)}
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {tokenLabel(row.outputTokens, row.callsWithUsage)}
+                    {tokenLabel(row.outputTokens, row.callsWithUsage, format)}
                   </td>
                 </tr>
               ))}
@@ -270,7 +279,7 @@ function UsageReport({
         </div>
       ) : (
         <p className="border-t border-[var(--color-border)] p-4 text-sm text-[var(--color-text-muted)]">
-          Không có dữ liệu khớp bộ lọc.
+          {t("noDataMatchingFilter")}
         </p>
       )}
     </section>

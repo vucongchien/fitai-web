@@ -8,6 +8,8 @@ import { NEW_ADMIN_EXERCISE } from "@/features/admin/domain/admin-types";
 import { saveAdminExercise } from "@/features/admin/model/save-admin-exercise";
 import { AdminExerciseForm } from "@/features/admin/ui/admin-exercise-form";
 
+import { IntlTestProvider } from "../support/intl";
+
 const mocks = vi.hoisted(() => ({
   push: vi.fn(),
   createExercise: vi.fn(),
@@ -63,7 +65,11 @@ describe("saveAdminExercise", () => {
 describe("AdminExerciseForm (new exercise)", () => {
   it("creates nothing until saved, then creates with the typed name", async () => {
     mocks.createExercise.mockResolvedValue({ ok: true, exercise: SAVED });
-    render(<AdminExerciseForm initialExercise={null} />);
+    render(
+      <IntlTestProvider>
+        <AdminExerciseForm initialExercise={null} />
+      </IntlTestProvider>,
+    );
 
     expect(mocks.createExercise).not.toHaveBeenCalled();
     expect(screen.getByText(/generated from the title on first save/iu)).toBeInTheDocument();
@@ -82,7 +88,11 @@ describe("AdminExerciseForm (new exercise)", () => {
   });
 
   it("does not create without a title", () => {
-    render(<AdminExerciseForm initialExercise={null} />);
+    render(
+      <IntlTestProvider>
+        <AdminExerciseForm initialExercise={null} />
+      </IntlTestProvider>,
+    );
     fireEvent.click(screen.getByRole("button", { name: /save changes/iu }));
     expect(mocks.createExercise).not.toHaveBeenCalled();
   });

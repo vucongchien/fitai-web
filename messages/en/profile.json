@@ -307,5 +307,29 @@
     "trainNow": "Train Now",
     "viewYourProfileAria": "View your profile: {name}, rank {rank}",
     "loading": "Loading leaderboard"
+  },
+  "logout": {
+    "button": "LOG OUT",
+    "loggingOut": "Logging out..."
+  },
+  "settings": {
+    "title": "Settings",
+    "publicProfile": "Public Profile",
+    "nameAndAvatar": "Name & Avatar",
+    "trainingHealthProfile": "Training & Health Profile",
+    "personalInfo": "Personal Info",
+    "bodyMetrics": "Body Metrics",
+    "trainingGoals": "Training Goals",
+    "availableEquipment": "Available Equipment",
+    "injuryManagement": "Injury Management",
+    "preferencesMembership": "Preferences & Membership",
+    "membershipPlan": "Membership Plan",
+    "brandDashboard": "Brand Dashboard",
+    "becomeBrandPartner": "Become a Brand Partner",
+    "language": "Language",
+    "accountSecurity": "Account & Security",
+    "changePassword": "Change Password",
+    "support": "Support",
+    "sendFeedback": "Send Feedback & Help"
   }
 }

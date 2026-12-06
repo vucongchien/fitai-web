@@ -14,6 +14,7 @@ import {
   X,
   XCircle,
 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -26,6 +27,8 @@ import {
 import { Button } from "@/shared/ui/button";
 
 export function BrandRequestsTable() {
+  const t = useTranslations("common.adminRest");
+  const format = useFormatter();
   const queryClient = useQueryClient();
   const [statusFilter, setStatusFilter] = useState<AdminBrandRequestStatus>("all");
   const [page, setPage] = useState(1);
@@ -81,7 +84,7 @@ export function BrandRequestsTable() {
         <div className="flex items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-action)]">
             <Filter className="size-3.5" />
-            <span>Filter Requests</span>
+            <span>{t("filterRequests")}</span>
           </div>
 
           <div className="flex items-center gap-1 bg-[var(--color-surface-subtle)] p-1 rounded-lg border border-[var(--color-border)]">
@@ -123,7 +126,7 @@ export function BrandRequestsTable() {
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-input)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] border border-transparent hover:border-[var(--color-border)] transition-colors cursor-pointer"
         >
           <RotateCcw className="size-3" />
-          <span>Refresh</span>
+          <span>{t("refresh")}</span>
         </button>
       </div>
 
@@ -132,26 +135,26 @@ export function BrandRequestsTable() {
         {isLoading ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)]">
             <div className="size-6 border-2 border-[var(--color-action)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <span>Loading onboarding requests...</span>
+            <span>{t("loadingOnboardingRequests")}</span>
           </div>
         ) : error ? (
           <div className="p-8 text-center text-xs text-[var(--color-effort)]">
-            Failed to load onboarding requests.
+            {t("failedOnboardingRequests")}
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)] space-y-1">
-            <p className="font-bold text-sm text-[var(--color-text)]">No requests found</p>
-            <p>No brand partner onboarding requests match the current filter.</p>
+            <p className="font-bold text-sm text-[var(--color-text)]">{t("noRequestsFound")}</p>
+            <p>{t("noRequestsMatchFilter")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="py-3 px-4">Brand Information</th>
-                  <th className="py-3 px-4">Contact & Location</th>
-                  <th className="py-3 px-4">Review Status</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
+                  <th className="py-3 px-4">{t("brandInformation")}</th>
+                  <th className="py-3 px-4">{t("contactLocation")}</th>
+                  <th className="py-3 px-4">{t("reviewStatus")}</th>
+                  <th className="py-3 px-4 text-right">{t("actions")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -171,8 +174,8 @@ export function BrandRequestsTable() {
                         <div className="text-[10px] text-[var(--color-text-muted)] mt-1 flex items-center gap-1">
                           <Clock className="size-3 text-[var(--color-text-dim)]" />
                           <span>
-                            Submitted:{" "}
-                            {new Date(req.createdAt).toLocaleDateString("vi-VN", {
+                            {t("submitted")}{" "}
+                            {format.dateTime(new Date(req.createdAt), {
                               year: "numeric",
                               month: "short",
                               day: "numeric",
@@ -197,24 +200,24 @@ export function BrandRequestsTable() {
                       {req.status === "pending" && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20">
                           <Clock className="size-3" />
-                          <span>Pending</span>
+                          <span>{t("pending")}</span>
                         </span>
                       )}
                       {req.status === "approved" && (
                         <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                           <CheckCircle2 className="size-3" />
-                          <span>Approved</span>
+                          <span>{t("approved")}</span>
                         </span>
                       )}
                       {req.status === "rejected" && (
                         <div>
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-600 border border-rose-500/20">
                             <XCircle className="size-3" />
-                            <span>Rejected</span>
+                            <span>{t("rejected")}</span>
                           </span>
                           {req.rejectionReason && (
                             <p className="text-[10px] text-rose-600/80 mt-1 italic max-w-xs">
-                              Reason: {req.rejectionReason}
+                              {t("reason")} {req.rejectionReason}
                             </p>
                           )}
                         </div>
@@ -232,7 +235,7 @@ export function BrandRequestsTable() {
                             className="px-2.5 py-1 text-xs font-bold gap-1"
                           >
                             <Check className="size-3.5" />
-                            <span>Approve</span>
+                            <span>{t("approve")}</span>
                           </Button>
                           <Button
                             type="button"
@@ -241,11 +244,13 @@ export function BrandRequestsTable() {
                             className="px-2.5 py-1 text-xs font-bold gap-1 text-[var(--color-effort)] hover:bg-[var(--color-effort-soft)]"
                           >
                             <X className="size-3.5" />
-                            <span>Reject</span>
+                            <span>{t("reject")}</span>
                           </Button>
                         </div>
                       ) : (
-                        <span className="text-[11px] text-[var(--color-text-dim)]">Reviewed</span>
+                        <span className="text-[11px] text-[var(--color-text-dim)]">
+                          {t("reviewed")}
+                        </span>
                       )}
                     </td>
                   </tr>
@@ -259,15 +264,16 @@ export function BrandRequestsTable() {
         {items.length > 0 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text-muted)]">
             <div>
-              Showing{" "}
+              {t("showing")}{" "}
               <span className="font-bold text-[var(--color-text)]">
                 {(page - 1) * pageSize + 1}
               </span>{" "}
-              to{" "}
+              {t("to")}{" "}
               <span className="font-bold text-[var(--color-text)]">
                 {Math.min(page * pageSize, total)}
               </span>{" "}
-              of <span className="font-bold text-[var(--color-text)]">{total}</span> requests
+              {t("of")} <span className="font-bold text-[var(--color-text)]">{total}</span>{" "}
+              {t("requests")}
             </div>
             <div className="flex items-center gap-1.5">
               <button
@@ -275,7 +281,7 @@ export function BrandRequestsTable() {
                 disabled={page <= 1}
                 onClick={() => setPage(1)}
                 className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                title="First Page"
+                title={t("firstPage")}
               >
                 <ChevronsLeft className="size-3.5" />
               </button>
@@ -284,19 +290,19 @@ export function BrandRequestsTable() {
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                title="Previous Page"
+                title={t("previousPage")}
               >
                 <ChevronLeft className="size-3.5" />
               </button>
               <span className="px-2 font-semibold text-[var(--color-text)]">
-                Page {page} of {totalPages}
+                {t("page")} {page} {t("of")} {totalPages}
               </span>
               <button
                 type="button"
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                title="Next Page"
+                title={t("nextPage")}
               >
                 <ChevronRight className="size-3.5" />
               </button>
@@ -305,7 +311,7 @@ export function BrandRequestsTable() {
                 disabled={page >= totalPages}
                 onClick={() => setPage(totalPages)}
                 className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-                title="Last Page"
+                title={t("lastPage")}
               >
                 <ChevronsRight className="size-3.5" />
               </button>
@@ -320,7 +326,7 @@ export function BrandRequestsTable() {
           <div className="w-full max-w-md bg-[var(--color-surface)] rounded-[var(--radius-card)] shadow-xl border border-[var(--color-border)] p-5 space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-[var(--color-text)] text-sm">
-                Reject application: {rejectingItem.brandName}
+                {t("rejectApplication")} {rejectingItem.brandName}
               </h3>
               <button
                 type="button"
@@ -333,13 +339,13 @@ export function BrandRequestsTable() {
 
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[var(--color-text)]">
-                Reason for rejecting this application:
+                {t("rejectReasonLabel")}
               </label>
               <textarea
                 rows={3}
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
-                placeholder="Enter a reason (e.g. missing business documents, invalid phone number)"
+                placeholder={t("rejectReasonPlaceholder")}
                 className="w-full p-2.5 text-xs rounded-lg border border-[var(--color-border)] bg-[var(--color-surface-subtle)] focus:border-[var(--color-action)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)]"
               />
             </div>
@@ -351,7 +357,7 @@ export function BrandRequestsTable() {
                 onClick={() => setRejectingItem(null)}
                 className="text-xs"
               >
-                Cancel
+                {t("cancel")}
               </Button>
               <Button
                 type="button"
@@ -360,7 +366,7 @@ export function BrandRequestsTable() {
                 onClick={() => void handleConfirmReject()}
                 className="text-xs font-bold"
               >
-                Confirm rejection
+                {t("confirmRejection")}
               </Button>
             </div>
           </div>

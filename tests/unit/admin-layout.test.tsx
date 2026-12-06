@@ -10,9 +10,10 @@ import { renderWithIntl } from "../support/intl";
 
 const mockRedirect = vi.fn();
 
-vi.mock("next-intl/server", () => ({
-  getTranslations: async () => (key: string) => key,
-}));
+vi.mock("next-intl/server", async () => {
+  const { nextIntlServerMock } = await import("../support/intl");
+  return nextIntlServerMock;
+});
 
 vi.mock("next/navigation", () => ({
   redirect: (url: string) => {

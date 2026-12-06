@@ -38,10 +38,18 @@ export const onboardingGoalEnum = z.enum(["build-muscle", "fat-loss", "strength"
 
 // Every field may be skipped and completed later; a value the user enters must be valid.
 const onboardingObjectSchema = z.object({
-  goals: z.array(onboardingGoalEnum),
-  experienceLevel: z.enum(["beginner", "intermediate", "advanced"]).optional(),
-  heightCm: z.number().min(120, "Enter a height from 120 to 230 cm.").max(230).optional(),
-  weightKg: z.number().min(35, "Enter a weight from 35 to 300 kg.").max(300).optional(),
+  goals: z.array(onboardingGoalEnum).min(1, "Choose at least one goal."),
+  experienceLevel: z.enum(["beginner", "intermediate", "advanced"], {
+    message: "Choose your experience level.",
+  }),
+  heightCm: z
+    .number({ message: "Enter your height." })
+    .min(120, "Enter a height from 120 to 230 cm.")
+    .max(230, "Enter a height from 120 to 230 cm."),
+  weightKg: z
+    .number({ message: "Enter your current weight." })
+    .min(35, "Enter a weight from 35 to 300 kg.")
+    .max(300, "Enter a weight from 35 to 300 kg."),
   targetWeightKg: z
     .number()
     .min(35, "Enter a target weight from 35 to 300 kg.")
@@ -57,22 +65,22 @@ const onboardingObjectSchema = z.object({
     .min(5, "Target body fat must be at least 5%.")
     .max(60, "Target body fat must not exceed 60%.")
     .optional(),
-  gender: z.enum(["female", "male", "other"]).optional(),
-  dateOfBirth: z.union([
-    z.literal(""),
-    z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date format (YYYY-MM-DD).")
-      .refine((dob) => validateAgeBetween(dob, 14, 90), {
-        message: "Age must be between 14 and 90 years old.",
-      }),
-  ]),
+  gender: z.enum(["female", "male", "other"], { message: "Choose your gender." }),
+  dateOfBirth: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date format (YYYY-MM-DD).")
+    .refine((dob) => validateAgeBetween(dob, 14, 90), {
+      message: "Age must be between 14 and 90 years old.",
+    }),
   preferredWorkoutTimes: z
     .union([z.record(z.string(), z.array(z.string())), z.array(z.string())])
+    .refine((val) => countWorkoutSlots(val) >= 1, {
+      message: "Choose at least one workout slot.",
+    })
     .refine((val) => countWorkoutSlots(val) <= MAX_WEEKLY_SLOTS, {
       message: `Choose at most ${MAX_WEEKLY_SLOTS} weekly slots.`,
     }),
-  equipment: z.array(onboardingEquipmentEnum),
+  equipment: z.array(onboardingEquipmentEnum).min(1, "Choose at least one equipment option."),
   muscleFocus: z.array(onboardingMuscleGroupEnum),
   injuryStatus: z.enum(["none", "active"]),
   injuryRegion: z.enum(JointRegion),
@@ -80,7 +88,9 @@ const onboardingObjectSchema = z.object({
   injurySide: z.enum(BodySide),
   injurySeverity: z.enum(InjurySeverity),
   injuryNotes: z.string().optional(),
-  coachStyle: z.enum(["motivational", "strict", "scientific"]).optional(),
+  coachStyle: z.enum(["motivational", "strict", "scientific"], {
+    message: "Choose a coach style.",
+  }),
 });
 
 export const onboardingSchema = onboardingObjectSchema.refine(
@@ -94,7 +104,16 @@ export const onboardingDraftSchema = onboardingObjectSchema.partial();
 export type OnboardingValues = z.infer<typeof onboardingSchema>;
 
 /** The form holds what the user entered so far; nothing is chosen for them. */
-export type OnboardingFormValues = OnboardingValues;
+export type OnboardingFormValues = Omit<
+  OnboardingValues,
+  "experienceLevel" | "weightKg" | "heightCm" | "gender" | "coachStyle"
+> & {
+  experienceLevel?: OnboardingValues["experienceLevel"];
+  weightKg?: OnboardingValues["weightKg"];
+  heightCm?: OnboardingValues["heightCm"];
+  gender?: OnboardingValues["gender"];
+  coachStyle?: OnboardingValues["coachStyle"];
+};
 
 export const onboardingDefaults: OnboardingFormValues = {
   goals: [],

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Copy } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { KeyboardEvent } from "react";
 
@@ -33,6 +34,7 @@ const tabs = [
 type MemberTab = (typeof tabs)[number]["id"];
 
 export function MemberDetailView({ user }: { user: AdminUser }) {
+  const t = useTranslations("common.adminUsers");
   const params = useSearchParams();
   const filters = readMemberFilters(params);
   const activeTab = tabs.find((tab) => tab.id === params.get("tab"))?.id ?? "account";
@@ -67,9 +69,9 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
   async function copyUserId() {
     try {
       await navigator.clipboard.writeText(user.userId);
-      toast.success("Đã sao chép mã người dùng");
+      toast.success(t("copiedUserId"));
     } catch {
-      toast.error("Không thể sao chép. Hãy chọn mã người dùng để sao chép thủ công.");
+      toast.error(t("copyUserIdFailed"));
     }
   }
 
@@ -80,7 +82,7 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
         className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-[var(--color-text-muted)] hover:text-[var(--color-action)]"
       >
         <ArrowLeft aria-hidden="true" className="size-4" />
-        Danh sách người dùng
+        {t("usersList")}
       </Link>
       <header className="flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6">
         <div className="flex min-w-0 items-center gap-4">
@@ -117,7 +119,7 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
           type="button"
           variant="secondary"
           onClick={copyUserId}
-          aria-label="Sao chép mã người dùng"
+          aria-label={t("copyUserId")}
           className="max-w-full text-xs"
         >
           <Copy aria-hidden="true" className="size-3.5 shrink-0" />
@@ -130,7 +132,7 @@ export function MemberDetailView({ user }: { user: AdminUser }) {
       <div className="space-y-5">
         <div
           role="tablist"
-          aria-label="Chi tiết người dùng"
+          aria-label={t("userDetailTitle")}
           tabIndex={-1}
           className="flex gap-2 overflow-x-auto border-b border-[var(--color-border)]"
           onKeyDown={handleTabKeyDown}

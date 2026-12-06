@@ -8,6 +8,8 @@ import { OverviewUsageChart } from "@/features/admin/ui/overview-usage-chart";
 import { CoachingModelUsageRowSchema } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import { NutritionModelUsageRowSchema } from "@/shared/api/gen/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
+import { renderWithIntl } from "../support/intl";
+
 it("toggles the total and feature lines independently", () => {
   const usage = getOverviewUsage(
     [
@@ -23,9 +25,9 @@ it("toggles the total and feature lines independently", () => {
     new Date("2026-12-05T00:00:00Z"),
   );
   const emptyNutrition = getOverviewDailyUsage([], new Date("2026-12-05T00:00:00Z"));
-  render(<OverviewUsageChart coaching={usage} nutrition={emptyNutrition} />);
+  renderWithIntl(<OverviewUsageChart coaching={usage} nutrition={emptyNutrition} />);
 
-  const total = screen.getByRole("button", { name: /Tổng token.*44/ });
+  const total = screen.getByRole("button", { name: /Total Coaching tokens.*44/ });
   const plan = screen.getByRole("button", { name: /Tạo giáo án.*44/ });
   expect(total).toHaveAttribute("aria-pressed", "true");
   expect(screen.getAllByRole("button", { pressed: true })).toEqual([total, plan]);
@@ -58,15 +60,15 @@ it("retains real Nutrition totals and its chart line when Coaching fails to load
     ],
     new Date("2026-12-05T00:00:00Z"),
   );
-  render(
+  renderWithIntl(
     <AdminOverview members={{ total: 10, locked: 1 }} usage={null} nutritionUsage={nutrition} />,
   );
   expect(screen.getByRole("alert")).toHaveTextContent("Không tải được mức sử dụng Coaching");
-  expect(screen.getByRole("link", { name: /Tổng token Dinh dưỡng 76/ })).toHaveAttribute(
+  expect(screen.getByRole("link", { name: /Total Nutrition tokens 76/ })).toHaveAttribute(
     "href",
     "/admin/ai-usage?module=nutrition",
   );
-  expect(screen.getByRole("link", { name: /Lượt gọi AI Dinh dưỡng 3/ })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: /AI Nutrition calls 3/ })).toBeInTheDocument();
   expect(screen.getByRole("button", { name: /Dinh dưỡng.*76/ })).toBeInTheDocument();
-  expect(screen.queryByRole("button", { name: /Tổng token Coaching/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Total Coaching tokens/ })).not.toBeInTheDocument();
 });

@@ -247,23 +247,11 @@ describe(LoginActions, () => {
     expect(mockWindowOpen).toHaveBeenCalledTimes(1);
   });
 
-  // ─── Dev Mode Shortcuts ───────────────────────────────────────────────────────
-
-  it("triggers dev login for new user when clicked in dev mode", () => {
+  it("does not render dev-login shortcut buttons even in development mode", () => {
     vi.stubEnv("NODE_ENV", "development");
     renderWithIntl(<LoginActions />);
-    const devNewButton = screen.getByRole("button", { name: /⚡ Dev: New User/i });
-    fireEvent.click(devNewButton);
 
-    expect(mockLocationAssign).toHaveBeenCalledWith("/api/auth/dev-login?target=new");
-  });
-
-  it("triggers dev login for existing user when clicked in dev mode", () => {
-    vi.stubEnv("NODE_ENV", "development");
-    renderWithIntl(<LoginActions />);
-    const devExistingButton = screen.getByRole("button", { name: /⚡ Dev: Existing User/i });
-    fireEvent.click(devExistingButton);
-
-    expect(mockLocationAssign).toHaveBeenCalledWith("/api/auth/dev-login?target=existing");
+    expect(screen.queryByRole("button", { name: /Dev:/i })).toBeNull();
+    expect(screen.getAllByRole("button")).toHaveLength(2);
   });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { Filter, RotateCcw, Search } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type {
   AdminExerciseStatus,
@@ -33,12 +34,13 @@ export interface ExerciseFiltersProps {
 }
 
 export function ExerciseFilters({ filters, onChange, onReset }: ExerciseFiltersProps) {
+  const t = useTranslations("common.adminExercises");
   return (
     <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[var(--radius-hero)] p-4 space-y-3 shadow-xs">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[var(--color-action)]">
           <Filter className="size-3.5" />
-          <span>Filters & Search</span>
+          <span>{t("filtersTitle")}</span>
         </div>
         <button
           type="button"
@@ -46,7 +48,7 @@ export function ExerciseFilters({ filters, onChange, onReset }: ExerciseFiltersP
           className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-input)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] border border-transparent hover:border-[var(--color-border)] transition-colors cursor-pointer"
         >
           <RotateCcw className="size-3" />
-          <span>Reset</span>
+          <span>{t("reset")}</span>
         </button>
       </div>
 
@@ -56,7 +58,7 @@ export function ExerciseFilters({ filters, onChange, onReset }: ExerciseFiltersP
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-[var(--color-text-muted)]" />
           <input
             type="text"
-            placeholder="Search exercise name, ID..."
+            placeholder={t("searchPlaceholder")}
             value={filters.q}
             onChange={(e) => onChange({ ...filters, q: e.target.value })}
             className="w-full pl-9 pr-3 py-2 text-xs bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] rounded-[var(--radius-input)] text-[var(--color-text)] placeholder:text-[var(--color-text-muted)] focus:outline-none transition-all"
@@ -72,10 +74,10 @@ export function ExerciseFilters({ filters, onChange, onReset }: ExerciseFiltersP
             }
             className={SELECT_CLASS}
           >
-            <option value="all">All Statuses</option>
-            <option value="created">Draft</option>
-            <option value="approved">Approved</option>
-            <option value="archived">Archived</option>
+            <option value="all">{t("allStatuses")}</option>
+            <option value="created">{t("draft")}</option>
+            <option value="approved">{t("approved")}</option>
+            <option value="archived">{t("archived")}</option>
           </select>
         </div>
 

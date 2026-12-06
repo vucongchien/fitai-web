@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AdminTable } from "@/features/admin/ui/admin-table";
 
+import { renderWithIntl } from "../support/intl";
+
 class IntersectionObserverMock {
   static instances: IntersectionObserverMock[] = [];
 
@@ -43,7 +45,7 @@ describe("AdminTable infinite scroll", () => {
       hasNextPage: true,
     };
 
-    const { rerender } = render(<AdminTable {...props} />);
+    const { rerender } = renderWithIntl(<AdminTable {...props} />);
     const observer = IntersectionObserverMock.instances[0];
 
     observer.trigger(true);

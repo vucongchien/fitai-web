@@ -13,6 +13,7 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -36,6 +37,8 @@ export interface BrandEngagementStatsPanelProps {
 }
 
 export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStatsPanelProps) {
+  const t = useTranslations("common.adminRest");
+  const format = useFormatter();
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
   const [fromDate, setFromDate] = useState("");
@@ -89,15 +92,15 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search brand name..."
-                aria-label="Search brand name"
+                placeholder={t("searchBrandPlaceholder")}
+                aria-label={t("searchBrandAria")}
                 className="w-full pl-8 pr-8 py-1.5 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[var(--color-text)] placeholder:text-[var(--color-text-dim)] focus:border-[var(--color-action)] focus:outline-none"
               />
               {searchInput && (
                 <button
                   type="button"
                   onClick={handleClearSearch}
-                  aria-label="Clear search"
+                  aria-label={t("clearSearch")}
                   className="absolute right-2 top-1/2 -translate-y-1/2 text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
                 >
                   <X className="size-3.5" />
@@ -105,16 +108,16 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
               )}
             </div>
             <Button type="submit" variant="secondary" className="text-xs px-3 py-1.5">
-              Search
+              {t("search")}
             </Button>
           </form>
 
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
               <ArrowUpDown className="size-3.5" />
-              <span className="sr-only">Sort brands</span>
+              <span className="sr-only">{t("sortBrands")}</span>
               <select
-                aria-label="Sort brands"
+                aria-label={t("sortBrands")}
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value as BrandEngagementSortBy);
@@ -137,7 +140,7 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--radius-input)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] border border-transparent hover:border-[var(--color-border)] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3" />
-              <span>Refresh</span>
+              <span>{t("refresh")}</span>
             </button>
           </div>
         </div>
@@ -155,13 +158,13 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
 
           <div className="text-xs text-[var(--color-text-muted)]">
             <span className="font-bold text-[var(--color-text)]">{totalBrands}</span>{" "}
-            {totalBrands === 1 ? "brand" : "brands"} tracked
+            {t("tracked")}
           </div>
         </div>
 
         {isInvalidDateRange && (
           <p className="text-xs font-medium text-[var(--color-danger)]">
-            Start date must be earlier than or equal to end date.
+            {t("invalidDateRange")}
           </p>
         )}
       </div>
@@ -170,12 +173,12 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
         {isLoading ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)]">
             <div className="size-6 border-2 border-[var(--color-action)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <span>Loading brand engagement stats...</span>
+            <span>{t("loadingBrandEngagement")}</span>
           </div>
         ) : error ? (
           <div className="p-8 text-center space-y-3">
             <p className="text-xs font-medium text-[var(--color-effort)]">
-              Failed to load brand engagement statistics.
+              {t("failedBrandEngagement")}
             </p>
             <Button
               type="button"
@@ -183,25 +186,25 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
               onClick={() => void refetch()}
               className="text-xs"
             >
-              Try again
+              {t("tryAgain")}
             </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)] space-y-1">
             <Building2 className="size-8 mx-auto text-[var(--color-text-dim)] mb-2" />
-            <p className="font-bold text-sm text-[var(--color-text)]">No brand stats found</p>
-            <p>Try adjusting your search query or date range filter.</p>
+            <p className="font-bold text-sm text-[var(--color-text)]">{t("noBrandStatsFound")}</p>
+            <p>{t("adjustSearchOrDate")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="py-3 px-4">Brand</th>
-                  <th className="py-3 px-4">Campaigns</th>
-                  <th className="py-3 px-4">Reactions</th>
-                  <th className="py-3 px-4">Comments</th>
-                  <th className="py-3 px-4 text-right">Details</th>
+                  <th className="py-3 px-4">{t("brand")}</th>
+                  <th className="py-3 px-4">{t("campaigns")}</th>
+                  <th className="py-3 px-4">{t("reactions")}</th>
+                  <th className="py-3 px-4">{t("comments")}</th>
+                  <th className="py-3 px-4 text-right">{t("details")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -221,7 +224,9 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                           </div>
                           <div className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
                             <Users className="size-3" />
-                            <span>{brand.followerCount.toLocaleString()} followers</span>
+                            <span>
+                              {format.number(brand.followerCount)} {t("followers")}
+                            </span>
                           </div>
                         </div>
                       </div>
@@ -231,7 +236,7 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-sm text-[var(--color-text)] inline-flex items-center gap-1">
                           <Megaphone className="size-3.5 text-[var(--color-action)]" />
-                          {brand.totalSponsoredPosts.toLocaleString()}
+                          {format.number(brand.totalSponsoredPosts)}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
@@ -240,7 +245,7 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                               : "bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] border-[var(--color-border)]"
                           }`}
                         >
-                          {brand.activeSponsoredPosts} active
+                          {brand.activeSponsoredPosts} {t("active")}
                         </span>
                       </div>
                     </td>
@@ -248,20 +253,20 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                     <td className="py-3 px-4">
                       <div className="font-bold text-sm text-[var(--color-text)] flex items-center gap-1">
                         <Heart className="size-3.5 text-rose-500" />
-                        <span>{brand.totalReactions.toLocaleString()}</span>
+                        <span>{format.number(brand.totalReactions)}</span>
                       </div>
                       <div className="text-[11px] text-[var(--color-text-muted)]">
-                        {brand.avgReactionsPerPost.toFixed(1)} avg / post
+                        {brand.avgReactionsPerPost.toFixed(1)} {t("avgPerPost")}
                       </div>
                     </td>
 
                     <td className="py-3 px-4">
                       <div className="font-bold text-sm text-[var(--color-text)] flex items-center gap-1">
                         <MessageSquare className="size-3.5 text-[var(--color-action)]" />
-                        <span>{brand.totalComments.toLocaleString()}</span>
+                        <span>{format.number(brand.totalComments)}</span>
                       </div>
                       <div className="text-[11px] text-[var(--color-text-muted)]">
-                        {brand.avgCommentsPerPost.toFixed(1)} avg / post
+                        {brand.avgCommentsPerPost.toFixed(1)} {t("avgPerPost")}
                       </div>
                     </td>
 
@@ -272,7 +277,7 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
                         onClick={() => onSelectBrand({ id: brand.brandId, name: brand.brandName })}
                         className="px-2.5 py-1 text-xs font-semibold gap-1"
                       >
-                        <span>View Posts</span>
+                        <span>{t("viewPosts")}</span>
                         <ArrowRight className="size-3.5" />
                       </Button>
                     </td>
