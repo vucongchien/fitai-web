@@ -118,8 +118,8 @@ export function AdminStatsPagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text-muted)]">
       <div>
-        {t("showing")} <span className="font-bold text-[var(--color-text)]">{start}</span>{" "}
-        {t("to")} <span className="font-bold text-[var(--color-text)]">{end}</span> {t("of")}{" "}
+        {t("showing")} <span className="font-bold text-[var(--color-text)]">{start}</span> {t("to")}{" "}
+        <span className="font-bold text-[var(--color-text)]">{end}</span> {t("of")}{" "}
         <span className="font-bold text-[var(--color-text)]">{total}</span> {itemLabel}
       </div>
       <div className="flex items-center gap-1.5">

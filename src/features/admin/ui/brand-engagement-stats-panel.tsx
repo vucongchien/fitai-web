@@ -157,15 +157,12 @@ export function BrandEngagementStatsPanel({ onSelectBrand }: BrandEngagementStat
           />
 
           <div className="text-xs text-[var(--color-text-muted)]">
-            <span className="font-bold text-[var(--color-text)]">{totalBrands}</span>{" "}
-            {t("tracked")}
+            <span className="font-bold text-[var(--color-text)]">{totalBrands}</span> {t("tracked")}
           </div>
         </div>
 
         {isInvalidDateRange && (
-          <p className="text-xs font-medium text-[var(--color-danger)]">
-            {t("invalidDateRange")}
-          </p>
+          <p className="text-xs font-medium text-[var(--color-danger)]">{t("invalidDateRange")}</p>
         )}
       </div>
 

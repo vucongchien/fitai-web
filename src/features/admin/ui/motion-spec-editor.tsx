@@ -509,9 +509,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                   <p className="font-bold text-[var(--color-text)] text-sm">
                     {t("noPoseRulesTitle")}
                   </p>
-                  <p className="text-[var(--color-text-muted)] mt-1">
-                    {t("noPoseRulesDesc")}
-                  </p>
+                  <p className="text-[var(--color-text-muted)] mt-1">{t("noPoseRulesDesc")}</p>
                 </div>
                 <button
                   type="button"
@@ -805,9 +803,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 />
               </div>
 
-              <div className="text-xs text-[var(--color-text-muted)]">
-                {t("coachVoiceSetHint")}
-              </div>
+              <div className="text-xs text-[var(--color-text-muted)]">{t("coachVoiceSetHint")}</div>
             </div>
 
             {/* Dialogue Map Cards */}
@@ -823,9 +819,7 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                     <p className="font-bold text-[var(--color-text)] text-sm">
                       {t("noVoiceDataTitle")}
                     </p>
-                    <p className="text-[var(--color-text-muted)] mt-1">
-                      {t("noVoiceDataDesc")}
-                    </p>
+                    <p className="text-[var(--color-text-muted)] mt-1">{t("noVoiceDataDesc")}</p>
                   </div>
                   <button
                     type="button"

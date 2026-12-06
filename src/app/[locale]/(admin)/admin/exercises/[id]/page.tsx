@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, Dumbbell } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { use } from "react";
 
 import { fetchAdminExerciseById } from "@/features/admin/api/admin-exercise-service";
@@ -46,9 +46,7 @@ export default function AdminExerciseDetailPage({ params }: { params: Promise<{ 
     return (
       <div className="py-16 text-center space-y-4">
         <h2 className="text-lg font-bold text-[var(--color-text)]">{t("notFoundTitle")}</h2>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          {t("notFoundDescription", { id })}
-        </p>
+        <p className="text-xs text-[var(--color-text-muted)]">{t("notFoundDescription", { id })}</p>
         <Link
           href="/admin/exercises"
           className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface)] text-[var(--color-text)] text-xs font-bold border border-[var(--color-border)] transition-colors"

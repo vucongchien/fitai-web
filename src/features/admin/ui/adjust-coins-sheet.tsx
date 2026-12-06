@@ -1,8 +1,7 @@
 "use client";
 
-import { useTranslations } from "next-intl";
-
 import { Loader2, Sparkles, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";

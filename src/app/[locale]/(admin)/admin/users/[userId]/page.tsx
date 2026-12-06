@@ -1,6 +1,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { notFound, redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { fetchAdminMemberById } from "@/features/admin/api/admin-user-service";

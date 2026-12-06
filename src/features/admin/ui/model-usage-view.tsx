@@ -50,9 +50,7 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
           <h1 className="font-display text-2xl font-bold text-[var(--color-text)] md:text-3xl">
             {t("aiUsageTitle")}
           </h1>
-          <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-            {t("aiUsageSubtitle")}
-          </p>
+          <p className="mt-1 text-sm text-[var(--color-text-muted)]">{t("aiUsageSubtitle")}</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
           <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
