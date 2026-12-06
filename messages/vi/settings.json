@@ -46,6 +46,14 @@
       "label": "Gói thành viên",
       "value": "Chọn hoặc nâng cấp gói của bạn"
     },
+    "brandDashboard": {
+      "label": "Bảng điều khiển Thương hiệu",
+      "value": "Quản lý bài đăng quảng bá của bạn"
+    },
+    "becomeBrandPartner": {
+      "label": "Trở thành Đối tác Thương hiệu",
+      "value": "Đăng ký quảng bá thương hiệu trên FITAI"
+    },
     "changePassword": {
       "label": "Đổi mật khẩu",
       "value": "Cập nhật mật khẩu tài khoản của bạn"

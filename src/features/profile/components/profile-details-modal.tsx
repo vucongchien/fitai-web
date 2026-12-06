@@ -265,10 +265,10 @@ function BodyMetricsForm({
           <Scale className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("bodyMetrics.subtitle")}
-          </p>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
+            {t("bodyMetrics.title")}
+          </h2>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("bodyMetrics.subtitle")}</p>
         </div>
       </div>
 
@@ -341,9 +341,7 @@ function BodyMetricsForm({
 
       {bmi && (
         <div className="p-3.5 rounded-[var(--radius-input)] mb-6 bg-[var(--color-action-soft)] border border-[color-mix(in_srgb,var(--color-action)_20%,transparent)] flex items-center justify-between">
-          <span className="text-xs text-[var(--color-text-muted)]">
-            {t("bodyMetrics.bmi")}
-          </span>
+          <span className="text-xs text-[var(--color-text-muted)]">{t("bodyMetrics.bmi")}</span>
           <span className="text-sm font-bold font-data text-[var(--color-action)]">
             {bmi.bmi}{" "}
             <span className="text-xs font-normal text-[var(--color-text-muted)]">
@@ -442,9 +440,7 @@ function GoalsForm({
           <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
             {t("goals.title")}
           </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("goals.subtitle")}
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("goals.subtitle")}</p>
         </div>
       </div>
 
@@ -592,9 +588,7 @@ function EquipmentForm({
           <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
             {t("goals.title")}
           </h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("goals.subtitle")}
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("goals.subtitle")}</p>
         </div>
       </div>
 
@@ -669,10 +663,10 @@ function PersonalInfoForm({
           <User className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("bodyMetrics.subtitle")}
-          </p>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
+            {t("personalInfo.title")}
+          </h2>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("personalInfo.subtitle")}</p>
         </div>
       </div>
 
@@ -691,7 +685,9 @@ function PersonalInfoForm({
           </div>
           {/* {t("personalInfo.gender")}: Male, Female, Other */}
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-[var(--color-text-muted)]">{t("personalInfo.gender")}</label>
+            <label className="text-xs font-semibold text-[var(--color-text-muted)]">
+              {t("personalInfo.gender")}
+            </label>
             <div className="grid grid-cols-3 gap-2">
               {["Male", "Female", "Other"].map((g) => {
                 const isSelected = gender === g;
@@ -850,9 +846,7 @@ function InjuryHistoryForm({
             <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
               {t("injury.title")}
             </h2>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              {t("injury.subtitle")}
-            </p>
+            <p className="text-xs text-[var(--color-text-muted)]">{t("injury.subtitle")}</p>
           </div>
         </div>
         {!showReport && (
@@ -871,7 +865,9 @@ function InjuryHistoryForm({
           <div className="space-y-3">
             <InjuryFields value={newInjury} onChange={setNewInjury} />
             <div className="space-y-1">
-              <label className="text-xs font-medium text-[var(--color-text-muted)]">{t("injury.notes")}</label>
+              <label className="text-xs font-medium text-[var(--color-text-muted)]">
+                {t("injury.notes")}
+              </label>
               <input
                 value={newInjury.notes}
                 onChange={(e) => setNewInjury({ ...newInjury, notes: e.target.value })}
@@ -1016,10 +1012,10 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
           <HelpCircle className="h-5 w-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">{t("bodyMetrics.title")}</h2>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("bodyMetrics.subtitle")}
-          </p>
+          <h2 className="text-lg font-bold text-[var(--color-text)] font-display">
+            {t("feedback.title")}
+          </h2>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("feedback.subtitle")}</p>
         </div>
       </div>
 
@@ -1027,9 +1023,7 @@ function FeedbackForm({ onClose }: { onClose: () => void }) {
         <div className="p-8 text-center space-y-2">
           <CheckCircle2 className="h-10 w-10 text-[var(--color-recovery-strong)] mx-auto" />
           <h3 className="text-sm font-bold text-[var(--color-text)]">{t("feedback.thankYou")}</h3>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            {t("feedback.submitted")}
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)]">{t("feedback.submitted")}</p>
         </div>
       ) : (
         <div className="space-y-4">

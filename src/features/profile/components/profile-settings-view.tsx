@@ -1,8 +1,8 @@
 "use client";
 
 import { User } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState } from "react";
 
 import type { NotificationSettings } from "@/features/notification/server/notification-actions";
@@ -182,14 +182,14 @@ export function ProfileSettingsView({
             />
             {isBrandAccount ? (
               <SettingsRow
-                label={t("rows.membership.label")}
-                value={t("rows.membership.value")}
+                label={t("rows.brandDashboard.label")}
+                value={t("rows.brandDashboard.value")}
                 href="/partner/dashboard"
               />
             ) : (
               <SettingsRow
-                label={t("rows.membership.label")}
-                value={t("rows.membership.value")}
+                label={t("rows.becomeBrandPartner.label")}
+                value={t("rows.becomeBrandPartner.value")}
                 href="/partner#register"
               />
             )}
