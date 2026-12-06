@@ -38,19 +38,27 @@ vi.mock("next-intl", async (importOriginal) => {
   return {
     ...actual,
     useLocale: () => "en",
-    useTranslations: (namespace?: string) => (key: string, values?: Record<string, unknown>) => {
-      const fullKey = namespace ? `${namespace}.${key}` : key;
-      let msg = resolveMessage(enMessages, fullKey) ?? key;
-      if (values) {
-        msg = msg.replace(
-          /\{(\w+),\s*plural,\s*one\s*\{([^}]*)\}\s*other\s*\{([^}]*)\}\}/g,
-          (_m, k, one, other) => (Number(values[k]) === 1 ? one : other),
-        );
-        for (const [k, v] of Object.entries(values)) {
-          msg = msg.replaceAll(`{${k}}`, String(v));
+    useTranslations: (namespace?: string) => {
+      const t = (key: string, values?: Record<string, unknown>) => {
+        const fullKey = namespace ? `${namespace}.${key}` : key;
+        let msg = resolveMessage(enMessages, fullKey) ?? key;
+        if (values) {
+          msg = msg.replace(
+            /\{(\w+),\s*plural,\s*one\s*\{([^}]*)\}\s*other\s*\{([^}]*)\}\}/g,
+            (_m, k, one, other) => (Number(values[k]) === 1 ? one : other),
+          );
+          for (const [k, v] of Object.entries(values)) {
+            msg = msg.replaceAll(`{${k}}`, String(v));
+          }
         }
-      }
-      return msg;
+        return msg;
+      };
+      t.rich = (key: string, values?: Record<string, unknown>) => t(key, values);
+      t.raw = (key: string) => {
+        const fullKey = namespace ? `${namespace}.${key}` : key;
+        return resolveMessage(enMessages, fullKey) ?? key;
+      };
+      return t;
     },
   };
 });
