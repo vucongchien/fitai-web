@@ -25,17 +25,18 @@ export const metadata: Metadata = {
 type LoginPageProps = { searchParams: Promise<{ redirect?: string | string[] }> };
 
 async function InviteAwareAuthPanel({ searchParams }: LoginPageProps) {
-  const { redirect } = await searchParams;
-  return <AuthPanel destination={safeInternalRedirect(redirect)} />;
+  const [userId, { redirect: redirectTo }] = await Promise.all([
+    getAuthenticatedUserId(),
+    searchParams,
+  ]);
+  const destination = safeInternalRedirect(redirectTo);
+  if (userId) {
+    redirect(destination ?? "/home");
+  }
+  return <AuthPanel destination={destination} />;
 }
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
-  const userId = await getAuthenticatedUserId();
-  if (userId) {
-    const { redirect: redirectTo } = await searchParams;
-    redirect(safeInternalRedirect(redirectTo) ?? "/home");
-  }
-
   const t = await getTranslations("auth.page");
   return (
     <I18nClientProvider namespaces={["auth"]}>
