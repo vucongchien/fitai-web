@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 interface AdhocToolsRowProps {
   aiLoading: boolean;
@@ -9,20 +10,21 @@ interface AdhocToolsRowProps {
 }
 
 export function AdhocToolsRow({ aiLoading, onOpenSearch, onAiRecommend }: AdhocToolsRowProps) {
+  const t = useTranslations("live.adhocUi");
   return (
     <div className="adhoc-tools-row">
       <button
-        aria-label="Add movement"
+        aria-label={t("addMovement")}
         className="ui-button ui-button--secondary ui-button--medium"
         onClick={onOpenSearch}
         type="button"
       >
         <Plus size={16} />
-        Add movement
+        {t("addMovement")}
       </button>
 
       <button
-        aria-label="AI Recommend custom workout"
+        aria-label={t("aiRecommendCustom")}
         className="ai-recommend-button"
         disabled={aiLoading}
         onClick={onAiRecommend}
