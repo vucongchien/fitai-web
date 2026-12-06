@@ -3,6 +3,10 @@ import "@testing-library/jest-dom/vitest";
 import fs from "node:fs";
 import path from "node:path";
 
+import { registerAllureAutoLabels } from "./support/allure-taxonomy";
+
+registerAllureAutoLabels();
+
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
   revalidateTag: vi.fn(),

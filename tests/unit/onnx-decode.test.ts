@@ -9,33 +9,45 @@ import {
   normaliseFrameRgb01,
 } from "@/features/workout/domain/onnx-decode";
 
+import { coreStep } from "../support/allure-core";
+
 describe(decodeYoloPoseMulti, () => {
-  it("picks valid persons above confidence threshold and extracts 17 COCO keypoints", () => {
+  it("picks valid persons above confidence threshold and extracts 17 COCO keypoints", async () => {
     const numChannels = 56;
     const numAnchors = 3;
-    const output = new Float32Array(numChannels * numAnchors);
-    // Anchor 1 has person score = 0.92 at channel 4
-    output[4 * numAnchors + 0] = 0.1;
-    output[4 * numAnchors + 1] = 0.92;
-    output[4 * numAnchors + 2] = 0.3;
+    const output = await coreStep(
+      "Build 56x3 YOLO26n-pose tensor with 1 high-confidence anchor",
+      () => {
+        const tensor = new Float32Array(numChannels * numAnchors);
+        // Anchor 1 has person score = 0.92 at channel 4
+        tensor[4 * numAnchors + 0] = 0.1;
+        tensor[4 * numAnchors + 1] = 0.92;
+        tensor[4 * numAnchors + 2] = 0.3;
 
-    output[0 * numAnchors + 1] = 320;
-    output[1 * numAnchors + 1] = 240;
-    output[2 * numAnchors + 1] = 100;
-    output[3 * numAnchors + 1] = 200;
+        tensor[0 * numAnchors + 1] = 320;
+        tensor[1 * numAnchors + 1] = 240;
+        tensor[2 * numAnchors + 1] = 100;
+        tensor[3 * numAnchors + 1] = 200;
 
-    // Set nose (kp 0 -> channels 5, 6, 7) at anchor 1
-    output[5 * numAnchors + 1] = 320;
-    output[6 * numAnchors + 1] = 160;
-    output[7 * numAnchors + 1] = 0.88;
+        // Set nose (kp 0 -> channels 5, 6, 7) at anchor 1
+        tensor[5 * numAnchors + 1] = 320;
+        tensor[6 * numAnchors + 1] = 160;
+        tensor[7 * numAnchors + 1] = 0.88;
+        return tensor;
+      },
+    );
 
-    const persons = decodeYoloPoseMulti(output, numChannels, numAnchors, 17, 0.25);
-    expect(persons.length).toBeGreaterThan(0);
-    const target = persons[0]!;
-    expect(target.keypoints).toHaveLength(17);
-    expect(target.keypoints[0]!.x).toBe(320);
-    expect(target.keypoints[0]!.y).toBe(160);
-    expect(target.keypoints[0]!.score).toBeCloseTo(0.88);
+    const persons = await coreStep("Decode multi-person poses at confidence >= 0.25", () =>
+      decodeYoloPoseMulti(output, numChannels, numAnchors, 17, 0.25),
+    );
+    await coreStep("Verify 17 COCO keypoints and nose coordinates (320, 160)", () => {
+      expect(persons.length).toBeGreaterThan(0);
+      const target = persons[0]!;
+      expect(target.keypoints).toHaveLength(17);
+      expect(target.keypoints[0]!.x).toBe(320);
+      expect(target.keypoints[0]!.y).toBe(160);
+      expect(target.keypoints[0]!.score).toBeCloseTo(0.88);
+    });
   });
 
   it("returns empty array when all person scores are below threshold", () => {
