@@ -2007,42 +2007,6 @@ a.week-route__row:hover {
   opacity: 0.85;
 }
 
-.auth-dev-strip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--color-border);
-}
-
-.auth-dev-label {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  letter-spacing: 0.05em;
-}
-
-.auth-dev-chip {
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: 9999px;
-  padding: 0.2rem 0.6rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--color-text-secondary);
-  cursor: pointer;
-  transition: all var(--duration-fast);
-}
-
-.auth-dev-chip:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-  background: var(--color-surface);
-}
-
 .auth-alt-actions {
   display: flex;
   justify-content: center;
@@ -2476,42 +2440,6 @@ a.week-route__row:hover {
   background: var(--color-danger-soft);
   color: var(--color-danger);
   border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
-}
-
-.auth-dev-panel {
-  margin-top: 1.5rem;
-  padding-top: 1rem;
-  border-top: 1px dashed var(--color-border);
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.auth-dev-label {
-  font-size: var(--text-xs);
-  color: var(--color-text-muted);
-  font-weight: 600;
-}
-
-.auth-dev-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.auth-dev-btn {
-  flex: 1;
-  padding: 0.4rem;
-  font-size: var(--text-xs);
-  background: var(--color-surface-subtle);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text-secondary);
-  cursor: pointer;
-}
-
-.auth-dev-btn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
 }
 
 .setup-page,
