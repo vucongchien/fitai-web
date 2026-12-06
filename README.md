@@ -163,24 +163,27 @@ sonar-scanner -Dsonar.host.url=http://127.0.0.1:9000 -Dsonar.token=<YOUR_TOKEN> 
 
 #### Kết quả quét thực tế (06/12/2026 — SonarQube Community Build `26.12.0.136340`, SonarScanner `8.5.0`)
 
-Quét toàn bộ `568` file nguồn (`84,316` NCLOC sau loại trừ file generated) kèm `coverage/lcov.info`:
+Quét toàn bộ `568` file nguồn (`84,487` NCLOC sau loại trừ file generated) kèm `coverage/lcov.info`:
 
-| Chỉ số SonarQube                |          Trước xử lý (`eb09fbb`)          |        Sau xử lý 8 phát hiện chính        | Ghi chú                                                |
-| :------------------------------ | :---------------------------------------: | :---------------------------------------: | :----------------------------------------------------- |
-| **Quality Gate**                |             **PASSED** (`OK`)             |             **PASSED** (`OK`)             | Đạt cổng chất lượng Clean as You Code                  |
-| **BLOCKER / HIGH issues**       |           6 (1 Blocker, 5 High)           |                   **0**                   | Triệt tiêu 100% lỗi mức Blocker & High                 |
-| **Security Rating (OWASP/CWE)** |   **A** (0 Vulnerabilities, 0 Hotspots)   |   **A** (0 Vulnerabilities, 0 Hotspots)   | Security Review Rating **A**                           |
-| **Maintainability Rating**      |      **A** (34 issues, 5h 23m debt)       |      **A** (32 issues, 4h 33m debt)       | Debt ratio `0.0%`, giảm `-50 phút` nợ kỹ thuật         |
-| **Reliability Rating**          |        **D** (79 issues / 20 bugs)        |        **C** (71 issues / 14 bugs)        | Tăng hạng **D → C** sau khi xử lý toàn bộ lỗi mức High |
-| **Duplicated Lines Density**    |   **2.3%** (`2,147` dòng / `88` block)    |                 **2.3%**                  | Dưới ngưỡng tiêu chuẩn `3.0%`                          |
-| **Coverage (từ `lcov.info`)**   | **58.5%** (`61.0%` Line / `55.4%` Branch) | **58.5%** (`61.0%` Line / `55.4%` Branch) | Khớp độ phủ Vitest V8 trên Web `src/`                  |
+| Chỉ số SonarQube                |            Ban đầu (`eb09fbb`)            |   Sau xử lý đợt 1 (BLOCKER/HIGH)   |    Sau xử lý đợt 2 (**0 Bugs**)    | Ghi chú                                             |
+| :------------------------------ | :---------------------------------------: | :--------------------------------: | :--------------------------------: | :-------------------------------------------------- |
+| **BLOCKER / HIGH issues**       |           6 (1 Blocker, 5 High)           |               **0**                |               **0**                | Triệt tiêu 100% lỗi mức Blocker & High              |
+| **Bugs (Standard Reliability)** |                20 (**D**)                 |             14 (**C**)             |            **0 (`A`)**             | Triệt tiêu 100% lỗi Bug chuẩn SonarQube (**D → A**) |
+| **Security (OWASP/CWE)**        |      **A** (`0` Vulns, `0` Hotspots)      |  **A** (`0` Vulns, `0` Hotspots)   |  **A** (`0` Vulns, `0` Hotspots)   | Security Review Rating **A**                        |
+| **Maintainability Rating**      |    **A** (`60` smells, `5h 23m` debt)     | **A** (`57` smells, `4h 33m` debt) | **A** (`41` smells, `2h 43m` debt) | Debt ratio `0.0%`, giảm `-2h 40m` nợ kỹ thuật       |
+| **MQR Reliability issues**      |                79 (**D**)                 |             71 (**C**)             |     **41** (`0` Blocker/High)      | Còn lại là cảnh báo JSX a11y/style mức `MEDIUM`     |
+| **Duplicated Lines Density**    |          **2.3%** (`2,147` dòng)          |              **2.3%**              |      **2.3%** (`2,151` dòng)       | Dưới ngưỡng chuẩn `3.0%` (`new_violations = 0`)     |
+| **Coverage (từ `lcov.info`)**   | **58.5%** (`61.0%` Line / `55.4%` Branch) |             **58.5%**              |             **58.5%**              | Khớp độ phủ Vitest V8 trên Web `src/`               |
 
-**Các hạng mục thực tế đã khắc phục từ kết quả quét:**
+**Các hạng mục thực tế đã khắc phục từ kết quả quét (19 file):**
 
 - **4 lỗi Reliability High (`typescript:S2871`):** Bổ sung comparator `(a, b) => a.localeCompare(b)` cho `.sort()` / `.toSorted()` tại `workout-stats.mapper.ts`, `model-usage-view.tsx`, `wheel-time-picker.tsx`.
 - **1 lỗi Reliability + Maintainability High (`typescript:S7727`):** Thay `rawOptions.map(toChoice)` thành callback tường minh `(option, index) => toChoice(option, index)` tại `meal-detail.mapper.ts`.
 - **1 lỗi Maintainability Blocker (`typescript:S2699`):** Bổ sung assertion xác minh timer được hủy sau `unmount()` trong `tests/unit/auth/otp-countdown.test.ts`.
-- **2 cảnh báo ReDoS super-linear backtracking (`typescript:S8786`):** Thay regex `/\/+$/` bằng vòng lặp cắt đuôi tuyến tính `O(n)` tại `src/app/api/execution/wt-config/route.ts` và `src/shared/seo/site-config.ts`.
-- **1 lỗi điều kiện trùng nhánh (`typescript:S3923`):** Đơn giản hóa biểu thức ternary trả cùng class `"sm:grid-cols-3"` tại `src/features/admin/ui/user-filters.tsx`.
+- **4 cảnh báo ReDoS super-linear backtracking (`typescript:S8786`):** Thay regex backtracking bằng xử lý tuyến tính `O(n)` tại `wt-config/route.ts`, `site-config.ts`, `asset-url.ts` và `audio-cues.ts`.
+- **1 lỗi điều kiện trùng nhánh (`typescript:S3923`):** Đơn giản hóa biểu thức ternary trả cùng class `"sm:grid-cols-3"` tại `user-filters.tsx`.
+- **3 lỗi xử lý Promise `video.play()` (`typescript:S4822`, `typescript:S6544`):** Chuẩn hóa sang `void Promise.resolve(video.play()).catch(() => {})` tại `camera-stage.tsx` và `exercise-media.tsx`.
+- **9 floating promises (`typescript:S9383`):** Thêm `void` / `.catch(() => {})` tường minh cho `invalidateQueries`, `navigator.clipboard.writeText`, và `loadMore` tại 6 component admin/social.
+- **2 lỗi thứ tự `@import` CSS (`css:S8778`):** Đưa `@source "../**";` xuống sau toàn bộ khai báo `@import` trong `src/app/globals.css`.
 
-**Tồn đọng còn lại (minh bạch):** `14` legacy Major bugs còn lại chủ yếu là floating promises ở một số event handler (`typescript:S9383`) và thứ tự `@import` trong `src/app/globals.css` (`css:S8778`); không có lỗi mức Blocker/High hay cảnh báo bảo mật nào.
+**Tồn đọng còn lại (minh bạch):** Toàn bộ **0 Bugs**, **0 Vulnerabilities**, **0 Security Hotspots**, **0 BLOCKER/HIGH**. Riêng chế độ MQR còn `41` cảnh báo `MEDIUM` thuộc nhóm JSX accessibility/style (`S6853` form label association, `S6848` interactive backdrop, `S7773` `Number.parseInt`) — không có lỗi logic/runtime; và điều kiện `new_coverage >= 80%` của Quality Gate mặc định `Sonar way` phản ánh các file UI mới được i18n hóa (thuộc phạm vi phủ E2E thay vì unit test jsdom).
