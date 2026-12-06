@@ -47,6 +47,10 @@
     "src/app/[locale]/(admin)/admin/exercises/page.tsx",
     "src/app/[locale]/(admin)/admin/exercises/new/page.tsx",
     "src/app/[locale]/(admin)/admin/exercises/[id]/page.tsx",
-    "src/app/[locale]/(admin)/admin/motion-specs/page.tsx"
+    "src/app/[locale]/(admin)/admin/motion-specs/page.tsx",
+    "src/app/[locale]/(admin)/admin/ai-usage/page.tsx",
+    "src/app/[locale]/(admin)/admin/brands/page.tsx",
+    "src/app/[locale]/(admin)/admin/insights/training/page.tsx",
+    "src/app/[locale]/(admin)/admin/sponsored-posts/page.tsx"
   ]
 }
