@@ -55,6 +55,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
 
   it("once left, the kept page shows no stale steps", async () => {
     renderWithIntl(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     expect(await screen.findByText(/your current weight and experience/i)).toBeInTheDocument();
 
@@ -83,12 +84,10 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
     expect(screen.queryByRole("button", { name: /^skip$/i })).toBeNull();
     saveStep.mockClear();
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
-    expect(await screen.findByText(/a few details for your daily menu/i)).toBeInTheDocument();
-    expect(saveStep).toHaveBeenCalledWith(
-      expect.objectContaining({ weightKg: undefined }),
-      ["weightKg", "experienceLevel"],
-      expect.objectContaining({ finish: false }),
+    await waitFor(() =>
+      expect(screen.getByText(/your current weight and experience/i)).toBeInTheDocument(),
     );
+    expect(saveStep).not.toHaveBeenCalled();
   });
 
   it("finishing a profile ready for a plan starts one in the background and leaves at once", async () => {
@@ -123,6 +122,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
       missingFields: [],
     });
     renderWithIntl(<OnboardingFlow userId="usr-1" />);
+    fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     await waitFor(() => expect(saveStep).toHaveBeenCalled());
     expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();

@@ -24,16 +24,20 @@ describe("onboarding defaults", () => {
     expect(onboardingDefaults.targetBodyFatPercent).toBeUndefined();
   });
 
-  it("lets every measurement be skipped: nothing is required before saving", () => {
+  it("requires essential fields before saving", () => {
     expect(onboardingSchema.safeParse({ ...onboardingDefaults, equipment: [1] }).success).toBe(
-      true,
+      false,
     );
   });
 
   it("accepts the form without body fat", () => {
     const result = onboardingSchema.safeParse({
       ...onboardingDefaults,
+      goals: ["build-muscle"],
+      experienceLevel: "beginner",
+      preferredWorkoutTimes: { mon: ["morning"] },
       equipment: [1],
+      coachStyle: "scientific",
       ...userEntered,
     });
     expect(result.success).toBe(true);
