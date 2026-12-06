@@ -1,7 +1,8 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { useMemo, useState } from "react";
 
 import { usageFeatureLabel } from "@/features/admin/model/model-usage";
 import type { getOverviewDailyUsage, getOverviewUsage } from "@/features/admin/model/overview";
@@ -23,7 +24,6 @@ const nutritionLineStyle = {
   dash: "14 5",
   borderStyle: "dashed",
 } as const;
-const numbers = new Intl.NumberFormat("vi-VN");
 
 type DailyUsage = ReturnType<typeof getOverviewDailyUsage>;
 
@@ -34,6 +34,9 @@ export function OverviewUsageChart({
   coaching: ReturnType<typeof getOverviewUsage> | null;
   nutrition: DailyUsage | null;
 }) {
+  const t = useTranslations("common.admin.overview");
+  const locale = useLocale();
+  const numbers = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const [hidden, setHidden] = useState<readonly string[]>([]);
   const calls = (coaching?.calls ?? 0n) + (nutrition?.calls ?? 0n);
   const measured = (coaching?.measured ?? 0n) + (nutrition?.measured ?? 0n);
@@ -42,7 +45,7 @@ export function OverviewUsageChart({
       ? [
           {
             id: "coaching",
-            label: "Tổng token Coaching",
+            label: t("coachingTokens"),
             tokens: coaching.measured > 0n ? coaching.tokens : null,
             points: coaching.totalPoints,
             ...totalLineStyle,
@@ -79,7 +82,7 @@ export function OverviewUsageChart({
   return (
     <>
       {measured > 0n && (
-        <div role="group" aria-label="Hiện hoặc ẩn đường biểu đồ" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t("toggleSeries")} className="flex flex-wrap gap-2">
           {lines.map(({ id, label, tokens, color, borderStyle }) => {
             const visible = !hidden.includes(id);
             return (
@@ -105,7 +108,7 @@ export function OverviewUsageChart({
                   {label}
                   <span className="text-[var(--color-text-muted)] tabular-nums">
                     {tokens === null ? "—" : numbers.format(tokens)}
-                    <span className="sr-only"> token</span>
+                    <span className="sr-only"> {t("tokenUnit")}</span>
                   </span>
                   <Check aria-hidden="true" className={visible ? "size-3" : "invisible size-3"} />
                 </span>

@@ -289,5 +289,49 @@
     "yesDelete": "Yes, delete",
     "keep": "Keep",
     "del": "Delete"
+  },
+  "admin": {
+    "layout": {
+      "verifying": "Verifying admin session...",
+      "systemOperational": "System Operational",
+      "adminModeActive": "Admin Mode Active ({role})"
+    },
+    "sidebar": {
+      "brand": "FITAI Admin",
+      "controlPanel": "Control Panel",
+      "menuAria": "Admin Menu",
+      "adBadge": "AD",
+      "systemAdmin": "System Administrator",
+      "adminControlPanel": "Admin Control Panel",
+      "returnClient": "Return to Client App",
+      "observability": "Observability"
+    },
+    "forbidden": {
+      "code": "403 Forbidden",
+      "title": "Access Denied",
+      "description": "Administrative privileges are required to access the FITAI Control Panel.",
+      "currentSession": "Current Session:",
+      "role": "Role:",
+      "safeNote": "✓ Your workout and training session remains active and safe.",
+      "returnAthlete": "Return to Athlete Dashboard",
+      "switchAccount": "Switch to Admin Account"
+    },
+    "overview": {
+      "title": "Overview",
+      "loading": "Loading overview metrics…",
+      "retry": "Retry",
+      "totalUsers": "Total users",
+      "bannedAccounts": "Banned accounts",
+      "coachingTokens": "Total Coaching tokens",
+      "coachingCalls": "AI Coaching calls",
+      "nutritionTokens": "Total Nutrition tokens",
+      "nutritionCalls": "AI Nutrition calls",
+      "dailyTokens": "Daily AI tokens",
+      "dailySubtitle": "Input + output tokens · last 7 days (Vietnam time)",
+      "coachingSeries": "Coaching · {count} calls with token data",
+      "nutritionSeries": "Nutrition · {count} calls with token data",
+      "toggleSeries": "Show or hide chart series",
+      "tokenUnit": "tokens"
+    }
   }
 }

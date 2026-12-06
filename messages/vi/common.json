@@ -289,5 +289,49 @@
     "yesDelete": "Có, xóa",
     "keep": "Giữ lại",
     "del": "Xóa"
+  },
+  "admin": {
+    "layout": {
+      "verifying": "Đang xác minh phiên quản trị...",
+      "systemOperational": "Hệ thống hoạt động bình thường",
+      "adminModeActive": "Chế độ Quản trị ({role})"
+    },
+    "sidebar": {
+      "brand": "FITAI Admin",
+      "controlPanel": "Bảng điều khiển",
+      "menuAria": "Menu Quản trị",
+      "adBadge": "AD",
+      "systemAdmin": "Quản trị viên hệ thống",
+      "adminControlPanel": "Bảng điều khiển Quản trị",
+      "returnClient": "Quay lại ứng dụng",
+      "observability": "Giám sát hệ thống"
+    },
+    "forbidden": {
+      "code": "403 Forbidden",
+      "title": "Không có quyền truy cập",
+      "description": "Cần quyền quản trị viên để truy cập Bảng điều khiển FITAI.",
+      "currentSession": "Phiên hiện tại:",
+      "role": "Vai trò:",
+      "safeNote": "✓ Buổi tập và dữ liệu của bạn vẫn an toàn.",
+      "returnAthlete": "Quay lại Trang chủ",
+      "switchAccount": "Đổi sang tài khoản Admin"
+    },
+    "overview": {
+      "title": "Tổng quan",
+      "loading": "Đang tải số liệu tổng quan…",
+      "retry": "Thử lại",
+      "totalUsers": "Tổng người dùng",
+      "bannedAccounts": "Tài khoản bị khóa",
+      "coachingTokens": "Tổng token Coaching",
+      "coachingCalls": "Lượt gọi AI Coaching",
+      "nutritionTokens": "Tổng token Dinh dưỡng",
+      "nutritionCalls": "Lượt gọi AI Dinh dưỡng",
+      "dailyTokens": "Token AI theo ngày",
+      "dailySubtitle": "Token vào + ra · 7 ngày gần nhất theo giờ Việt Nam",
+      "coachingSeries": "Coaching · {count} lượt có số liệu token",
+      "nutritionSeries": "Dinh dưỡng · {count} lượt có số liệu token",
+      "toggleSeries": "Hiện hoặc ẩn đường biểu đồ",
+      "tokenUnit": "token"
+    }
   }
 }
