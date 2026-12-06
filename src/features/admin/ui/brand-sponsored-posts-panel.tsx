@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -31,10 +32,10 @@ const POST_SORT_OPTIONS: readonly { label: string; value: SponsoredPostSortBy }[
   { label: "Most Comments", value: "comment_count" },
 ];
 
-function formatDateTime(iso: string): string {
+function formatDateTime(iso: string, format: ReturnType<typeof useFormatter>): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", {
+  return format.dateTime(date, {
     year: "numeric",
     month: "short",
     day: "numeric",
@@ -75,6 +76,8 @@ export function BrandSponsoredPostsPanel({
   selectedBrand,
   onSelectBrand,
 }: BrandSponsoredPostsPanelProps) {
+  const t = useTranslations("common.adminRest");
+  const format = useFormatter();
   const [runningOnly, setRunningOnly] = useState(false);
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
@@ -132,7 +135,7 @@ export function BrandSponsoredPostsPanel({
                     : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 }`}
               >
-                All Posts
+                {t("allPosts")}
               </button>
               <button
                 type="button"
@@ -146,17 +149,19 @@ export function BrandSponsoredPostsPanel({
                     : "text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
                 }`}
               >
-                Running Only
+                {t("runningOnly")}
               </button>
             </div>
 
             {selectedBrand && (
               <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--color-action-soft)] text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)]">
-                <span>Brand: {selectedBrand.name}</span>
+                <span>
+                  {t("brandLabel")} {selectedBrand.name}
+                </span>
                 <button
                   type="button"
                   onClick={() => onSelectBrand(null)}
-                  aria-label="Clear brand filter"
+                  aria-label={t("clearBrandFilter")}
                   className="hover:opacity-75 cursor-pointer"
                 >
                   <X className="size-3.5" />
@@ -168,9 +173,9 @@ export function BrandSponsoredPostsPanel({
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
               <ArrowUpDown className="size-3.5" />
-              <span className="sr-only">Sort sponsored posts</span>
+              <span className="sr-only">{t("sortSponsoredPosts")}</span>
               <select
-                aria-label="Sort sponsored posts"
+                aria-label={t("sortSponsoredPosts")}
                 value={sortBy}
                 onChange={(e) => {
                   setSortBy(e.target.value as SponsoredPostSortBy);
@@ -193,7 +198,7 @@ export function BrandSponsoredPostsPanel({
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[var(--radius-input)] text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] border border-transparent hover:border-[var(--color-border)] disabled:opacity-40 transition-colors cursor-pointer"
             >
               <RotateCcw className="size-3" />
-              <span>Refresh</span>
+              <span>{t("refresh")}</span>
             </button>
           </div>
         </div>
@@ -212,7 +217,7 @@ export function BrandSponsoredPostsPanel({
 
         {isInvalidDateRange && (
           <p className="text-xs font-medium text-[var(--color-danger)]">
-            Start date must be earlier than or equal to end date.
+            {t("invalidDateRange")}
           </p>
         )}
       </div>
@@ -221,12 +226,12 @@ export function BrandSponsoredPostsPanel({
         {isLoading ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)]">
             <div className="size-6 border-2 border-[var(--color-action)] border-t-transparent rounded-full animate-spin mx-auto mb-2" />
-            <span>Loading sponsored post statistics...</span>
+            <span>{t("loadingSponsoredStats")}</span>
           </div>
         ) : error ? (
           <div className="p-8 text-center space-y-3">
             <p className="text-xs font-medium text-[var(--color-effort)]">
-              Failed to load sponsored post statistics.
+              {t("failedSponsoredStats")}
             </p>
             <Button
               type="button"
@@ -234,26 +239,28 @@ export function BrandSponsoredPostsPanel({
               onClick={() => void refetch()}
               className="text-xs"
             >
-              Try again
+              {t("tryAgain")}
             </Button>
           </div>
         ) : items.length === 0 ? (
           <div className="p-12 text-center text-xs text-[var(--color-text-muted)] space-y-1">
             <Megaphone className="size-8 mx-auto text-[var(--color-text-dim)] mb-2" />
-            <p className="font-bold text-sm text-[var(--color-text)]">No sponsored posts found</p>
-            <p>No brand campaigns match the current filters.</p>
+            <p className="font-bold text-sm text-[var(--color-text)]">
+              {t("noSponsoredPostsFound")}
+            </p>
+            <p>{t("noCampaignsMatchFilters")}</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
                 <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-[11px] font-bold uppercase tracking-wider text-[var(--color-text-muted)]">
-                  <th className="py-3 px-4">Campaign</th>
-                  <th className="py-3 px-4">Brand</th>
-                  <th className="py-3 px-4">Status & Schedule</th>
-                  <th className="py-3 px-4">Reactions</th>
-                  <th className="py-3 px-4">Comments</th>
-                  <th className="py-3 px-4 text-right">Post</th>
+                  <th className="py-3 px-4">{t("campaign")}</th>
+                  <th className="py-3 px-4">{t("brand")}</th>
+                  <th className="py-3 px-4">{t("statusSchedule")}</th>
+                  <th className="py-3 px-4">{t("reactions")}</th>
+                  <th className="py-3 px-4">{t("comments")}</th>
+                  <th className="py-3 px-4 text-right">{t("post")}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border)]">
@@ -294,20 +301,22 @@ export function BrandSponsoredPostsPanel({
                         {post.running ? (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/10 text-emerald-600 border border-emerald-500/20">
                             <span className="size-1.5 rounded-full bg-emerald-500" />
-                            Running
+                            {t("running")}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] border border-[var(--color-border)]">
-                            Ended
+                            {t("ended")}
                           </span>
                         )}
                         <div className="text-[11px] text-[var(--color-text-muted)] flex items-center gap-1">
                           <Clock className="size-3 shrink-0" />
-                          <span>Created {formatDateTime(post.createdAt)}</span>
+                          <span>
+                            {t("created")} {formatDateTime(post.createdAt, format)}
+                          </span>
                         </div>
                         {post.endsAt && (
                           <div className="text-[10px] text-[var(--color-text-dim)]">
-                            Ends {formatDateTime(post.endsAt)}
+                            {t("ends")} {formatDateTime(post.endsAt, format)}
                           </div>
                         )}
                       </div>
@@ -316,14 +325,14 @@ export function BrandSponsoredPostsPanel({
                     <td className="py-3 px-4">
                       <span className="font-bold text-sm text-[var(--color-text)] inline-flex items-center gap-1">
                         <Heart className="size-3.5 text-rose-500" />
-                        {post.reactionCount.toLocaleString()}
+                        {format.number(post.reactionCount)}
                       </span>
                     </td>
 
                     <td className="py-3 px-4">
                       <span className="font-bold text-sm text-[var(--color-text)] inline-flex items-center gap-1">
                         <MessageSquare className="size-3.5 text-[var(--color-action)]" />
-                        {post.commentCount.toLocaleString()}
+                        {format.number(post.commentCount)}
                       </span>
                     </td>
 
@@ -334,7 +343,7 @@ export function BrandSponsoredPostsPanel({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text)] transition-colors"
                       >
-                        <span>Open</span>
+                        <span>{t("open")}</span>
                         <ExternalLink className="size-3" />
                       </Link>
                     </td>

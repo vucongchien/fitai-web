@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { ModelUsageView } from "@/features/admin/ui/model-usage-view";
@@ -7,9 +8,10 @@ export const metadata: Metadata = { title: "AI & Token" };
 
 type UsagePageProps = { searchParams: Promise<{ module?: string | string[] }> };
 
-export default function AdminAIUsagePage({ searchParams }: UsagePageProps) {
+export default async function AdminAIUsagePage({ searchParams }: UsagePageProps) {
+  const t = await getTranslations("common.adminRest");
   return (
-    <Suspense fallback={<p role="status">Đang tải trang AI &amp; Token…</p>}>
+    <Suspense fallback={<p role="status">{t("loadingAiUsage")}</p>}>
       <UsageContent searchParams={searchParams} />
     </Suspense>
   );

@@ -1,12 +1,14 @@
 "use client";
 
 import { Building2, FileCheck2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AccountManagementView } from "@/features/admin/ui/account-management-view";
 import { BrandRequestsTable } from "@/features/admin/ui/brand-requests-table";
 
 export default function AdminBrandsPage() {
+  const t = useTranslations("common.adminRest");
   const [activeTab, setActiveTab] = useState<"accounts" | "requests">("accounts");
 
   return (
@@ -23,7 +25,7 @@ export default function AdminBrandsPage() {
           }`}
         >
           <Building2 className="size-3.5" />
-          <span>Active Brands</span>
+          <span>{t("activeBrands")}</span>
         </button>
 
         <button
@@ -36,14 +38,14 @@ export default function AdminBrandsPage() {
           }`}
         >
           <FileCheck2 className="size-3.5" />
-          <span>Onboarding Requests</span>
+          <span>{t("onboardingRequests")}</span>
         </button>
       </div>
 
       {activeTab === "accounts" ? (
         <AccountManagementView
           accountRole="brand"
-          title="Brand Partner Management"
+          title={t("brandPartnerManagement")}
           description="View commercial brand accounts, sponsor profiles, and partnership status."
           badgeLabel="Brands"
           infoColumnHeader="Brand Info"
@@ -57,11 +59,10 @@ export default function AdminBrandsPage() {
             <div>
               <h1 className="text-xl font-bold text-[var(--color-text)] flex items-center gap-2 font-display">
                 <FileCheck2 className="size-5 text-[var(--color-action)]" />
-                <span>Brand Onboarding Requests</span>
+                <span>{t("brandOnboardingRequests")}</span>
               </h1>
               <p className="text-xs text-[var(--color-text-muted)] mt-1">
-                Review and approve/reject partner registration applications directly from
-                gym-companion.
+                {t("brandOnboardingSubtitle")}
               </p>
             </div>
           </div>

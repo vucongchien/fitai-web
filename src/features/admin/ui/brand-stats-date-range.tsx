@@ -1,6 +1,7 @@
 "use client";
 
 import { Calendar, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 function toDateInputValue(date: Date): string {
   const year = date.getUTCFullYear();
@@ -25,6 +26,7 @@ export interface BrandStatsDateRangeProps {
 }
 
 export function BrandStatsDateRange({ fromDate, toDate, onChange }: BrandStatsDateRangeProps) {
+  const t = useTranslations("common.adminRest");
   const hasRange = Boolean(fromDate || toDate);
 
   return (
@@ -62,15 +64,15 @@ export function BrandStatsDateRange({ fromDate, toDate, onChange }: BrandStatsDa
         <Calendar className="size-3.5 text-[var(--color-text-muted)] shrink-0" />
         <input
           type="date"
-          aria-label="From date"
+          aria-label={t("fromDate")}
           value={fromDate}
           onChange={(e) => onChange({ fromDate: e.target.value, toDate })}
           className="px-2 py-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text)] focus:border-[var(--color-action)] focus:outline-none"
         />
-        <span className="text-[var(--color-text-muted)]">to</span>
+        <span className="text-[var(--color-text-muted)]">{t("to")}</span>
         <input
           type="date"
-          aria-label="To date"
+          aria-label={t("toDate")}
           value={toDate}
           onChange={(e) => onChange({ fromDate, toDate: e.target.value })}
           className="px-2 py-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text)] focus:border-[var(--color-action)] focus:outline-none"
@@ -79,8 +81,8 @@ export function BrandStatsDateRange({ fromDate, toDate, onChange }: BrandStatsDa
           <button
             type="button"
             onClick={() => onChange({ fromDate: "", toDate: "" })}
-            title="Clear date range"
-            aria-label="Clear date range"
+            title={t("clearDateRange")}
+            aria-label={t("clearDateRange")}
             className="p-1 rounded-md text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-subtle)] cursor-pointer"
           >
             <X className="size-3.5" />
@@ -106,6 +108,7 @@ export function AdminStatsPagination({
   itemLabel,
   onPageChange,
 }: AdminStatsPaginationProps) {
+  const t = useTranslations("common.adminRest");
   if (total <= 0) return null;
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
@@ -115,8 +118,8 @@ export function AdminStatsPagination({
   return (
     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 border-t border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs text-[var(--color-text-muted)]">
       <div>
-        Showing <span className="font-bold text-[var(--color-text)]">{start}</span> to{" "}
-        <span className="font-bold text-[var(--color-text)]">{end}</span> of{" "}
+        {t("showing")} <span className="font-bold text-[var(--color-text)]">{start}</span>{" "}
+        {t("to")} <span className="font-bold text-[var(--color-text)]">{end}</span> {t("of")}{" "}
         <span className="font-bold text-[var(--color-text)]">{total}</span> {itemLabel}
       </div>
       <div className="flex items-center gap-1.5">
@@ -125,7 +128,7 @@ export function AdminStatsPagination({
           disabled={page <= 1}
           onClick={() => onPageChange(1)}
           className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-          title="First Page"
+          title={t("firstPage")}
         >
           <ChevronsLeft className="size-3.5" />
         </button>
@@ -134,19 +137,19 @@ export function AdminStatsPagination({
           disabled={page <= 1}
           onClick={() => onPageChange(Math.max(1, page - 1))}
           className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-          title="Previous Page"
+          title={t("previousPage")}
         >
           <ChevronLeft className="size-3.5" />
         </button>
         <span className="px-2 font-semibold text-[var(--color-text)]">
-          Page {page} of {totalPages}
+          {t("page")} {page} {t("of")} {totalPages}
         </span>
         <button
           type="button"
           disabled={page >= totalPages}
           onClick={() => onPageChange(Math.min(totalPages, page + 1))}
           className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-          title="Next Page"
+          title={t("nextPage")}
         >
           <ChevronRight className="size-3.5" />
         </button>
@@ -155,7 +158,7 @@ export function AdminStatsPagination({
           disabled={page >= totalPages}
           onClick={() => onPageChange(totalPages)}
           className="p-1 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
-          title="Last Page"
+          title={t("lastPage")}
         >
           <ChevronsRight className="size-3.5" />
         </button>
