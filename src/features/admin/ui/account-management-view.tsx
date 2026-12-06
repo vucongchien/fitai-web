@@ -2,9 +2,9 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Ban, CheckCircle, Eye, Shield, type LucideIcon } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
 import { fetchAdminUsers, toggleUserStatus } from "@/features/admin/api/admin-user-service";
@@ -28,6 +28,8 @@ interface UserColumnHandlers {
   onToggleStatus: (userId: string, currentStatus?: AdminUser["status"]) => void;
   isToggling: boolean;
   infoColumnHeader?: string;
+  t: (key: string) => string;
+  format: ReturnType<typeof useFormatter>;
 }
 
 const detailActionClass =
@@ -39,6 +41,8 @@ function buildUserColumns({
   onView,
   getDetailHref,
   infoColumnHeader = "Account Info",
+  t,
+  format,
 }: UserColumnHandlers): Column<AdminUser>[] {
   return [
     {
@@ -314,6 +318,8 @@ export function AccountManagementView({
     [toggleMutation],
   );
 
+  const t = useTranslations("common.adminUsers");
+  const format = useFormatter();
   const columns = useMemo(
     () =>
       buildUserColumns({
@@ -322,13 +328,17 @@ export function AccountManagementView({
         onView: handleOpenView,
         getDetailHref: isMemberList ? getDetailHref : undefined,
         infoColumnHeader,
+        t,
+        format,
       }),
     [
+      format,
       getDetailHref,
       handleOpenView,
       handleToggleStatus,
       infoColumnHeader,
       isMemberList,
+      t,
       toggleMutation.isPending,
     ],
   );

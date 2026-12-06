@@ -3,8 +3,8 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import {
@@ -73,6 +73,7 @@ function TrainingTable({
 }
 
 function TrainingLoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  const tCommon = useTranslations("common");
   return (
     <div
       role="alert"
@@ -86,7 +87,7 @@ function TrainingLoadError({ message, onRetry }: { message: string; onRetry: () 
   );
 }
 
-async function copyWorkoutId(sessionId: string) {
+async function copyWorkoutId(sessionId: string, t: (key: string) => string) {
   try {
     await navigator.clipboard.writeText(sessionId);
     toast.success(t("copiedSessionId"));
@@ -102,6 +103,10 @@ export function UserWorkoutHistoryPanel({
   userId: string;
   filters: UserAdminFilters;
 }) {
+  const t = useTranslations("common.adminUsers");
+  const locale = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const history = useInfiniteQuery({
     queryKey: ["admin-user-workout-history", userId],
     queryFn: ({ pageParam }) => fetchAdminUserWorkoutHistory(userId, pageParam),
@@ -203,7 +208,7 @@ export function UserWorkoutHistoryPanel({
                   aria-label={t("copySessionId")}
                   title={t("copySessionId")}
                   className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-[var(--radius-input)] text-[var(--color-action)] hover:bg-[var(--color-action-soft)]"
-                  onClick={() => void copyWorkoutId(session.sessionId)}
+                  onClick={() => void copyWorkoutId(session.sessionId, t)}
                 >
                   <Copy aria-hidden="true" className="size-4" />
                 </button>

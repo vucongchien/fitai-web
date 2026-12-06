@@ -33,6 +33,7 @@ vi.mock("next-intl", async (importOriginal) => {
   return {
     ...actual,
     useLocale: () => "en",
+    useFormatter: () => actual.createFormatter({ locale: "en", timeZone: "UTC" }),
     useTranslations: (namespace?: string) =>
       actual.createTranslator({
         locale: "en",

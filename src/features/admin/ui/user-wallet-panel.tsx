@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
 import {
   ArrowDownRight,
   ArrowUpRight,
@@ -12,6 +11,7 @@ import {
   Sliders,
   X,
 } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -58,7 +58,6 @@ function WalletReadError({
 
 export function UserWalletPanel({ userId }: UserWalletPanelProps) {
   const t = useTranslations("common.adminUsers");
-  const format = useFormatter();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const [isAdjustOpen, setIsAdjustOpen] = useState(false);
@@ -295,9 +294,7 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
           <div className="p-6 text-center space-y-1 bg-neutral-50/50 rounded-xl border border-neutral-200/60">
             <Coins className="size-5 text-amber-400 mx-auto" />
             <p className="text-xs font-semibold text-neutral-700">{t("noTxTitle")}</p>
-            <p className="text-[11px] text-neutral-400">
-              {t("noTxBody")}
-            </p>
+            <p className="text-[11px] text-neutral-400">{t("noTxBody")}</p>
           </div>
         ) : (
           <div className="max-h-[260px] overflow-y-auto space-y-1.5 pr-0.5">
@@ -348,8 +345,10 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
                         isPositive ? "text-emerald-600" : "text-rose-600"
                       }`}
                     >
-                      {isPositive ? `+${tx.amount.toLocaleString(locale)}` : tx.amount.toLocaleString(locale)}{" "}
-                     {t("coinsUnit")}
+                      {isPositive
+                        ? `+${tx.amount.toLocaleString(locale)}`
+                        : tx.amount.toLocaleString(locale)}{" "}
+                      {t("coinsUnit")}
                     </div>
                     <div className="text-[10px] text-neutral-400 font-mono">
                       {t("afterBalance")} {tx.balanceAfter.toLocaleString(locale)}

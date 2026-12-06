@@ -20,6 +20,8 @@ import {
   WorkoutSessionSummarySchema,
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 
+import { IntlTestProvider } from "../support/intl";
+
 vi.mock("next/navigation", async () => {
   const { useSyncExternalStore } = await import("react");
   const subscribe = (callback: () => void) => {
@@ -66,26 +68,30 @@ function member(userId: string, displayName: string): AdminUser {
 
 function renderMembers() {
   render(
-    <AdminQueryProvider>
-      <AccountManagementView
-        accountRole="user"
-        title="Members"
-        description="Manage members"
-        badgeLabel="Users"
-        infoColumnHeader="Member"
-        emptyTitle="No members"
-        emptyDescription="Try a different search"
-      />
-    </AdminQueryProvider>,
+    <IntlTestProvider>
+      <AdminQueryProvider>
+        <AccountManagementView
+          accountRole="user"
+          title="Members"
+          description="Manage members"
+          badgeLabel="Users"
+          infoColumnHeader="Member"
+          emptyTitle="No members"
+          emptyDescription="Try a different search"
+        />
+      </AdminQueryProvider>
+    </IntlTestProvider>,
   );
 }
 
 function renderDetail(user: AdminUser, path = `/admin/users/${user.userId}`) {
   window.history.replaceState(null, "", path);
   return render(
-    <AdminQueryProvider>
-      <MemberDetailView key={user.userId} user={user} />
-    </AdminQueryProvider>,
+    <IntlTestProvider>
+      <AdminQueryProvider>
+        <MemberDetailView key={user.userId} user={user} />
+      </AdminQueryProvider>
+    </IntlTestProvider>,
   );
 }
 
@@ -153,7 +159,7 @@ describe("admin user training tabs", () => {
 
     renderDetail(member("member-a", "Member A"), "/admin/users/member-a?tab=history");
     expect(await screen.findByText("Chưa thấy trong phần đã tải")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Tải giao dịch FitCoins cũ hơn" }));
+    fireEvent.click(screen.getByRole("button", { name: "Load older FitCoins transactions" }));
     expect(await screen.findByText("Lỗi tải ví")).toBeInTheDocument();
     expect(screen.getByText("workout-1")).toBeInTheDocument();
   });
@@ -195,7 +201,7 @@ describe("admin user training tabs", () => {
     expect(await screen.findByText("workout-1")).toBeInTheDocument();
     const panel = screen.getByRole("tabpanel");
     expect(within(panel).getAllByRole("cell")[3]).toHaveTextContent("—");
-    fireEvent.click(within(panel).getByRole("button", { name: "Sao chép mã buổi tập" }));
+    fireEvent.click(within(panel).getByRole("button", { name: "Copy Session ID" }));
     expect(clipboard).toHaveBeenCalledWith("workout-1");
 
     fireEvent.click(screen.getByRole("button", { name: "Xem thêm" }));
@@ -203,7 +209,7 @@ describe("admin user training tabs", () => {
       "Không tải được các buổi tập tiếp theo",
     );
     expect(screen.getByText("workout-1")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText("workout-21")).toBeInTheDocument();
     expect(fetchAdminUserWorkoutHistory).toHaveBeenNthCalledWith(3, "member-a", 20);
   });
@@ -229,7 +235,7 @@ describe("admin user training tabs", () => {
       "/admin/users/member-a?q=Active&tab=records",
     );
     expect(screen.getByRole("tab", { name: "Kỷ lục", selected: true })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Danh sách người dùng" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Users list" })).toHaveAttribute(
       "href",
       "/admin/users?q=Active",
     );
@@ -242,7 +248,7 @@ describe("admin user training tabs", () => {
     expect(screen.queryByText("Squat")).not.toBeInTheDocument();
     expect(fetchAdminUserPersonalRecords).toHaveBeenCalledTimes(1);
     openTab("Kỷ lục");
-    expect(await screen.findByText("Người dùng chưa có kỷ lục nào.")).toBeInTheDocument();
+    expect(await screen.findByText("No personal records yet.")).toBeInTheDocument();
     expect(fetchAdminUserPersonalRecords).toHaveBeenLastCalledWith("member-b");
   });
 });

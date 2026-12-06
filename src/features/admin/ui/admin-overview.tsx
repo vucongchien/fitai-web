@@ -1,8 +1,8 @@
 "use client";
 
 import { Activity, Coins, LockKeyhole, Users, type LucideIcon } from "lucide-react";
-import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 
 import type { getOverviewDailyUsage, getOverviewUsage } from "@/features/admin/model/overview";
 import { OverviewUsageChart } from "@/features/admin/ui/overview-usage-chart";
@@ -105,7 +105,7 @@ export function AdminOverview({
           value={totalTokens}
           href="/admin/ai-usage"
           icon={Coins}
-          detail={tokenDetail(usage)}
+          detail={tokenDetail(usage, numbers)}
         />
         <OverviewCard
           label={t("coachingCalls")}
@@ -119,7 +119,7 @@ export function AdminOverview({
           value={nutritionTokens}
           href="/admin/ai-usage?module=nutrition"
           icon={Coins}
-          detail={tokenDetail(nutritionUsage)}
+          detail={tokenDetail(nutritionUsage, numbers)}
         />
         <OverviewCard
           label={t("nutritionCalls")}
@@ -135,9 +135,7 @@ export function AdminOverview({
           <h2 id="overview-tokens-by-feature" className="font-semibold">
             {t("dailyTokens")}
           </h2>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-            {t("dailySubtitle")}
-          </p>
+          <p className="mt-1 text-xs text-[var(--color-text-muted)]">{t("dailySubtitle")}</p>
           <div className="mt-4">
             <OverviewUsageChart coaching={usage} nutrition={nutritionUsage} />
           </div>
@@ -176,6 +174,8 @@ function OverviewCard({
   icon: LucideIcon;
   detail?: string;
 }) {
+  const locale = useLocale();
+  const numbers = new Intl.NumberFormat(locale);
   return (
     <Link
       href={href}

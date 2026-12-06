@@ -33,10 +33,11 @@ async function AdminLoadingFallback() {
 }
 
 export async function AdminGate({ children }: { children: React.ReactNode }) {
-  const [session, displayName, t] = await Promise.all([
+  const [session, displayName, t, tLayout] = await Promise.all([
     getAuthenticatedSession(),
     getDisplayName(),
     getTranslations("adminTraining"),
+    getTranslations("common.admin.layout"),
   ]);
 
   // 1. If not authenticated at all -> Redirect to admin login

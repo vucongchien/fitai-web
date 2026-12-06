@@ -48,6 +48,7 @@ export function AdminTable<T>({
   emptyTitle = "No records found",
   emptyDescription = "Try adjusting your search term or filters.",
 }: AdminTableProps<T>) {
+  const t = useTranslations("common.adminUsers");
   const hasTriggeredCurrentIntersection = useRef(false);
 
   const sentinelCallback = useCallback(

@@ -2,8 +2,8 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Archive, CheckCircle2, Dumbbell, Pencil, Plus, RotateCcw } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import {
@@ -47,7 +47,6 @@ function buildExerciseColumns({
   onRestore,
   onEdit,
   t,
-  onEdit,
 }: ExerciseColumnHandlers): Column<AdminExercise>[] {
   return [
     {
@@ -289,9 +288,7 @@ export default function AdminExercisesPage() {
               {t("catalogItemsCount", { count: totalCount })}
             </span>
           </h1>
-          <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            {t("catalogSubtitle")}
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)] mt-1">{t("catalogSubtitle")}</p>
         </div>
 
         <button

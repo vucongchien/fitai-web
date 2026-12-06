@@ -14,6 +14,8 @@ vi.mock("@/features/admin/api/admin-brand-stats-service", () => ({
 
 import { BrandPromotionsDashboard } from "@/features/admin/ui/brand-promotions-dashboard";
 
+import { IntlTestProvider } from "../support/intl";
+
 function renderWithQueryClient(ui: ReactNode) {
   const client = new QueryClient({
     defaultOptions: {
@@ -22,7 +24,11 @@ function renderWithQueryClient(ui: ReactNode) {
       },
     },
   });
-  return render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>);
+  return render(
+    <IntlTestProvider>
+      <QueryClientProvider client={client}>{ui}</QueryClientProvider>
+    </IntlTestProvider>,
+  );
 }
 
 describe("BrandPromotionsDashboard", () => {

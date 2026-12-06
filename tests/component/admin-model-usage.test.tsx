@@ -11,6 +11,8 @@ import { ModelUsageView } from "@/features/admin/ui/model-usage-view";
 import { AdminGetCoachingModelUsageResponseSchema } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import { AdminGetNutritionModelUsageResponseSchema } from "@/shared/api/gen/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
+import { IntlTestProvider } from "../support/intl";
+
 vi.mock("@/features/admin/api/model-usage", () => ({
   fetchCoachingModelUsage: vi.fn(),
   fetchNutritionModelUsage: vi.fn(),
@@ -21,9 +23,11 @@ const nutrition = vi.mocked(fetchNutritionModelUsage);
 
 function showUsage() {
   render(
-    <AdminQueryProvider>
-      <ModelUsageView />
-    </AdminQueryProvider>,
+    <IntlTestProvider>
+      <AdminQueryProvider>
+        <ModelUsageView />
+      </AdminQueryProvider>
+    </IntlTestProvider>,
   );
 }
 
@@ -63,28 +67,28 @@ describe("admin model usage", () => {
     expect(within(table).getByText("308")).toBeInTheDocument();
     expect(within(table).getByText("18")).toBeInTheDocument();
     expect(within(table).getAllByText("—")).toHaveLength(2);
-    expect(screen.getByText("2 / 4 lượt có dữ liệu token")).toBeInTheDocument();
+    expect(screen.getByText("2 / 4 calls with token data")).toBeInTheDocument();
 
     fireEvent.change(screen.getByLabelText("Model"), { target: { value: "groq" } });
     expect(within(table).queryByText("gemini")).not.toBeInTheDocument();
-    expect(screen.getByText("0 / 1 lượt có dữ liệu token")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Tính năng"), { target: { value: "INITIATE_4_WEEK" } });
-    expect(screen.getByText("Không có dữ liệu khớp bộ lọc.")).toBeInTheDocument();
+    expect(screen.getByText("0 / 1 calls with token data")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Feature"), { target: { value: "INITIATE_4_WEEK" } });
+    expect(screen.getByText("No data matching filter.")).toBeInTheDocument();
   });
 
   it("shows loading and a retry on RPC failure, then reloads in the selected range", async () => {
     usage.mockRejectedValueOnce(new Error("unavailable"));
     usage.mockResolvedValue(create(AdminGetCoachingModelUsageResponseSchema));
     showUsage();
-    expect(screen.getByRole("status")).toHaveTextContent("Đang tải");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading metrics");
     expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được");
-    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
     expect(
-      await screen.findByText("Chưa ghi nhận lượt gọi Coaching trong kỳ này."),
+      await screen.findByText("No calls recorded Coaching in this period."),
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Khoảng ngày"), { target: { value: "30" } });
+    fireEvent.change(screen.getByLabelText("Date Range"), { target: { value: "30" } });
     expect(
-      await screen.findByText("Chưa ghi nhận lượt gọi Coaching trong kỳ này."),
+      await screen.findByText("No calls recorded Coaching in this period."),
     ).toBeInTheDocument();
     expect(usage.mock.calls.map(([range]) => range)).toEqual([7, 7, 30]);
   });
@@ -108,15 +112,15 @@ describe("admin model usage", () => {
       }),
     );
     showUsage();
-    fireEvent.change(screen.getByLabelText("Nhóm AI"), { target: { value: "nutrition" } });
+    fireEvent.change(screen.getByLabelText("AI Group"), { target: { value: "nutrition" } });
     expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được số liệu Dinh dưỡng");
-    fireEvent.click(screen.getByRole("button", { name: "Thử lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 
     const table = await screen.findByRole("table");
     expect(within(table).getByText("Tạo thực đơn")).toBeInTheDocument();
     expect(within(table).getByText("64")).toBeInTheDocument();
     expect(within(table).getByText("12")).toBeInTheDocument();
-    expect(screen.getByText("2 / 3 lượt có dữ liệu token")).toBeInTheDocument();
+    expect(screen.getByText("2 / 3 calls with token data")).toBeInTheDocument();
     expect(nutrition.mock.calls).toEqual([[7], [7]]);
     expect(usage).toHaveBeenCalledTimes(1);
   });
