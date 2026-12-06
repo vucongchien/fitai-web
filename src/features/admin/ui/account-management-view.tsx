@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { Ban, CheckCircle, Eye, Shield, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
 import { fetchAdminUsers, toggleUserStatus } from "@/features/admin/api/admin-user-service";
@@ -65,7 +66,7 @@ function buildUserColumns({
               )}
               {u.isBot && (
                 <span className="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-500/10 text-amber-600 border border-amber-500/20 shrink-0">
-                  AI Bot
+                  {t("aiBot")}
                 </span>
               )}
             </div>
@@ -110,7 +111,7 @@ function buildUserColumns({
       header: "Joined Date",
       cell: (u) => (
         <span className="text-xs text-[var(--color-text)] font-mono">
-          {new Date(u.createdAt).toLocaleDateString()}
+          {format.dateTime(new Date(u.createdAt))}
         </span>
       ),
     },
@@ -134,7 +135,7 @@ function buildUserColumns({
             ) : (
               <button
                 type="button"
-                title="View Account Details"
+                title={t("viewDetails")}
                 onClick={(event) => {
                   event.stopPropagation();
                   onView(u);

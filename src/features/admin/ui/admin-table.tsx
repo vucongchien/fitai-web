@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertCircle, Inbox, Loader2, RefreshCw } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef } from "react";
 
 // Fixed synthetic keys for placeholder skeleton rows.
@@ -149,7 +150,7 @@ export function AdminTable<T>({
             <div className="size-12 rounded-full bg-[var(--color-danger-soft)] text-[var(--color-danger)] flex items-center justify-center mb-3 border border-[color-mix(in_srgb,var(--color-danger)_25%,transparent)]">
               <AlertCircle className="size-6" />
             </div>
-            <p className="text-[var(--color-text)] font-bold text-sm mb-1">Failed to load data</p>
+            <p className="text-[var(--color-text)] font-bold text-sm mb-1">{t("tableLoadError")}</p>
             <p className="text-[var(--color-text-muted)] text-xs max-w-sm mb-4">
               {error.message || "Please check your connection and try again."}
             </p>
@@ -160,7 +161,7 @@ export function AdminTable<T>({
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] hover:bg-[var(--color-surface)] text-[var(--color-text)] text-xs font-semibold border border-[var(--color-border)] transition-colors cursor-pointer"
               >
                 <RefreshCw className="size-3.5" />
-                <span>Retry</span>
+                <span>{t("tableRetry")}</span>
               </button>
             )}
           </div>
@@ -185,13 +186,13 @@ export function AdminTable<T>({
           {isFetchingNextPage && (
             <div className="flex items-center gap-2 text-[var(--color-action)] text-xs font-semibold py-2">
               <Loader2 className="size-4 animate-spin" />
-              <span>Loading more records...</span>
+              <span>{t("tableLoadingMore")}</span>
             </div>
           )}
 
           {!hasNextPage && data.length > 0 && !isLoading && (
             <span className="text-[var(--color-text-muted)] text-xs font-medium py-2">
-              — Showing all {data.length} items —
+              {t("tableShowingAll", { count: data.length })}
             </span>
           )}
         </div>

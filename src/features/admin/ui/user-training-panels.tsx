@@ -4,6 +4,7 @@ import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Copy } from "lucide-react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import {
@@ -15,9 +16,6 @@ import type { UserAdminFilters } from "@/features/admin/domain/admin-types";
 import { memberHref } from "@/features/admin/model/member-navigation";
 import { Button } from "@/shared/ui/button";
 import { toast } from "@/shared/ui/toast";
-
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
-const numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 
 function TrainingTable({
   title,
@@ -82,7 +80,7 @@ function TrainingLoadError({ message, onRetry }: { message: string; onRetry: () 
     >
       <p>{message}</p>
       <Button type="button" variant="secondary" onClick={onRetry}>
-        Thử lại
+        {tCommon("retry")}
       </Button>
     </div>
   );
@@ -91,9 +89,9 @@ function TrainingLoadError({ message, onRetry }: { message: string; onRetry: () 
 async function copyWorkoutId(sessionId: string) {
   try {
     await navigator.clipboard.writeText(sessionId);
-    toast.success("Đã sao chép mã buổi tập");
+    toast.success(t("copiedSessionId"));
   } catch {
-    toast.error("Không thể sao chép. Hãy chọn mã buổi tập để sao chép thủ công.");
+    toast.error(t("copySessionIdFailed"));
   }
 }
 
@@ -126,7 +124,7 @@ export function UserWorkoutHistoryPanel({
   });
 
   if (history.isPending) {
-    return <p role="status">Đang tải lịch sử tập…</p>;
+    return <p role="status">{t("loadingHistory")}</p>;
   }
   if (!history.data) {
     return (
@@ -143,7 +141,7 @@ export function UserWorkoutHistoryPanel({
     ),
   );
   if (sessions.size === 0) {
-    return <p>Người dùng chưa có buổi tập nào.</p>;
+    return <p>{t("noWorkouts")}</p>;
   }
 
   const creditList = ledger.data?.pages.flatMap((page) => page.credits) ?? [];
@@ -173,7 +171,7 @@ export function UserWorkoutHistoryPanel({
           }}
           className="inline-flex min-h-9 items-center rounded-[var(--radius-input)] font-semibold whitespace-nowrap text-[var(--color-action)] hover:underline"
         >
-          +{numberFormat.format(credit.transaction.amount)} FC
+          +{numberFormat.format(credit.transaction.amount)} {t("fcUnit")}
         </Link>
       );
     }
@@ -185,7 +183,7 @@ export function UserWorkoutHistoryPanel({
   return (
     <div className="space-y-3 text-sm">
       <TrainingTable
-        title="Lịch sử tập"
+        title={t("historyTitle")}
         columns={["Ngày tập", "Số set", "Tổng khối lượng", "Điểm form", "FitCoins", "Mã buổi tập"]}
         rows={Array.from(sessions.values(), (session) => ({
           id: session.sessionId,
@@ -202,8 +200,8 @@ export function UserWorkoutHistoryPanel({
                 <span className="font-mono text-xs wrap-anywhere">{session.sessionId}</span>
                 <button
                   type="button"
-                  aria-label="Sao chép mã buổi tập"
-                  title="Sao chép mã buổi tập"
+                  aria-label={t("copySessionId")}
+                  title={t("copySessionId")}
                   className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-[var(--radius-input)] text-[var(--color-action)] hover:bg-[var(--color-action-soft)]"
                   onClick={() => void copyWorkoutId(session.sessionId)}
                 >
@@ -231,7 +229,7 @@ export function UserWorkoutHistoryPanel({
           loading={ledger.isFetching}
           onClick={() => void ledger.fetchNextPage()}
         >
-          Tải giao dịch FitCoins cũ hơn
+          {t("loadOlderTx")}
         </Button>
       )}
       {history.isFetchNextPageError ? (
@@ -254,6 +252,10 @@ export function UserWorkoutHistoryPanel({
 }
 
 export function UserPersonalRecordsPanel({ userId }: { userId: string }) {
+  const t = useTranslations("common.adminUsers");
+  const locale = useLocale();
+  const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
+  const numberFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
   const records = useQuery({
     queryKey: ["admin-user-personal-records", userId],
     queryFn: () => fetchAdminUserPersonalRecords(userId),
@@ -261,7 +263,7 @@ export function UserPersonalRecordsPanel({ userId }: { userId: string }) {
   });
 
   if (records.isPending) {
-    return <p role="status">Đang tải kỷ lục…</p>;
+    return <p role="status">{t("loadingRecords")}</p>;
   }
   if (!records.data) {
     return (
@@ -269,12 +271,12 @@ export function UserPersonalRecordsPanel({ userId }: { userId: string }) {
     );
   }
   if (records.data.length === 0) {
-    return <p>Người dùng chưa có kỷ lục nào.</p>;
+    return <p>{t("noRecords")}</p>;
   }
 
   return (
     <TrainingTable
-      title="Kỷ lục cá nhân"
+      title={t("recordsTitle")}
       columns={["Bài tập", "Mức tạ × số rep", "1RM", "Ngày đạt"]}
       rows={records.data.map(({ record, exerciseName, achievedAt }) => ({
         id: record.exerciseId,

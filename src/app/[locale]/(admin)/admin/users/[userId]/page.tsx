@@ -1,5 +1,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { notFound, redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { fetchAdminMemberById } from "@/features/admin/api/admin-user-service";
@@ -25,12 +26,13 @@ async function MemberDetail({ params }: MemberPageProps) {
   return <MemberDetailView key={user.userId} user={user} />;
 }
 
-export default function AdminMemberPage(props: MemberPageProps) {
+export default async function AdminMemberPage(props: MemberPageProps) {
+  const t = await getTranslations("common.adminUsers");
   return (
     <Suspense
       fallback={
         <p role="status" className="py-8 text-sm text-[var(--color-text-muted)]">
-          Đang tải thông tin người dùng…
+          {t("loadingUser")}
         </p>
       }
     >

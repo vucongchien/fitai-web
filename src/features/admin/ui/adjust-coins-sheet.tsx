@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Loader2, Sparkles, X } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
@@ -13,6 +15,8 @@ interface AdjustCoinsSheetProps {
 }
 
 export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: AdjustCoinsSheetProps) {
+  const t = useTranslations("common.adminUsers");
+  const tCommon = useTranslations("common");
   const feedbackId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const [amountInput, setAmountInput] = useState<string>("50");
@@ -39,12 +43,12 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
       <div className="flex items-center justify-between pb-2 border-b border-neutral-200/60">
         <h4 className="text-xs font-bold text-neutral-900 flex items-center gap-1.5">
           <Sparkles className="size-3.5 text-amber-500" />
-          <span>Điều chỉnh số dư FitCoins</span>
+          <span>{t("adjustTitle")}</span>
         </h4>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Đóng form điều chỉnh"
+          aria-label={t("closeAdjust")}
           className="size-6 rounded-md hover:bg-neutral-200/60 text-neutral-400 hover:text-neutral-700 flex items-center justify-center transition-colors cursor-pointer"
         >
           <X className="size-3.5" />
@@ -59,7 +63,7 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
             htmlFor={`${feedbackId}-amount`}
             className="block text-[11px] font-semibold text-neutral-600 mb-1"
           >
-            Số lượng xu (nhập số âm nếu muốn trừ)
+            {t("amountLabel")}
           </label>
           <input
             type="number"
@@ -71,7 +75,7 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
               setAmountInput(e.target.value);
               setValidationError(null);
             }}
-            placeholder="VD: 50 hoặc -20"
+            placeholder={t("amountPlaceholder")}
             className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 font-mono text-xs focus:outline-none focus:border-neutral-400"
             required
           />
@@ -79,29 +83,29 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
 
         <div>
           <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
-            Lý do nghiệp vụ
+            {t("reasonLabel")}
           </label>
           <select
             value={reasonInput}
             onChange={(e) => setReasonInput(e.target.value)}
             className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs focus:outline-none focus:border-neutral-400 cursor-pointer"
           >
-            <option value="COMPENSATION">COMPENSATION (Bồi hoàn sự cố ứng dụng)</option>
-            <option value="ADMIN_ADJUST">ADMIN_ADJUST (Điều chỉnh nghiệp vụ quản trị)</option>
-            <option value="EVENT_REWARD">EVENT_REWARD (Thưởng sự kiện & thành tích)</option>
-            <option value="FRAUD_REVOCATION">FRAUD_REVOCATION (Thu hồi do gian lận)</option>
+            <option value="COMPENSATION">{t("reasonComp")}</option>
+            <option value="ADMIN_ADJUST">{t("reasonAdmin")}</option>
+            <option value="EVENT_REWARD">{t("reasonEvent")}</option>
+            <option value="FRAUD_REVOCATION">{t("reasonFraud")}</option>
           </select>
         </div>
 
         <div>
           <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
-            Ghi chú kiểm toán (Audit Note)
+            {t("auditNoteLabel")}
           </label>
           <input
             type="text"
             value={noteInput}
             onChange={(e) => setNoteInput(e.target.value)}
-            placeholder="VD: Bồi hoàn sự cố ngày 25/10"
+            placeholder={t("auditNotePlaceholder")}
             className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs focus:outline-none focus:border-neutral-400"
           />
         </div>
@@ -112,7 +116,7 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
             onClick={onClose}
             className="px-3 py-1.5 rounded-lg text-xs text-neutral-600 hover:text-neutral-900 hover:bg-neutral-200/50 cursor-pointer font-semibold transition-colors"
           >
-            Hủy
+            {tCommon("cancel")}
           </button>
           <button
             type="submit"
@@ -120,7 +124,7 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
             className="px-4 py-1.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-xs"
           >
             {isPending && <Loader2 className="size-3 animate-spin" />}
-            <span>Xác nhận điều chỉnh</span>
+            <span>{t("confirmAdjust")}</span>
           </button>
         </div>
       </form>

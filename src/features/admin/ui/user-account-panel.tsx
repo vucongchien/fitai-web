@@ -1,6 +1,7 @@
 "use client";
 
 import { Lock, ShieldAlert, Unlock } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { AdminUser } from "@/features/admin/domain/admin-types";
@@ -39,6 +40,8 @@ export function UserAccountPanel({
   user: AdminUser;
   onToggleStatus?: (userId: string, status: AdminUser["status"]) => Promise<void>;
 }) {
+  const t = useTranslations("common.adminUsers");
+  const format = useFormatter();
   const [isToggling, setIsToggling] = useState(false);
   const isBanned = user.status === "banned";
   const account = accountActions[user.role];
@@ -49,7 +52,7 @@ export function UserAccountPanel({
     try {
       await onToggleStatus(user.userId, user.status);
     } catch {
-      toast.error("Không đổi được trạng thái tài khoản. Hãy thử lại.");
+      toast.error(t("statusError"));
     } finally {
       setIsToggling(false);
     }
@@ -59,20 +62,20 @@ export function UserAccountPanel({
     <div className="@container">
       <div className="grid gap-4 @min-[42rem]:grid-cols-2">
         <section className="space-y-4 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-5">
-          <h2 className="font-semibold">Thông tin hệ thống</h2>
+          <h2 className="font-semibold">{t("systemInfo")}</h2>
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between gap-3">
-              <dt className="text-[var(--color-text-muted)]">Cổng xác thực</dt>
+              <dt className="text-[var(--color-text-muted)]">{t("authProvider")}</dt>
               <dd className="font-medium capitalize">{user.provider}</dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-[var(--color-text-muted)]">Ngày khởi tạo</dt>
+              <dt className="text-[var(--color-text-muted)]">{t("createdAt")}</dt>
               <dd className="font-medium tabular-nums">
-                {new Date(user.createdAt).toLocaleDateString("vi-VN")}
+                {format.dateTime(new Date(user.createdAt))}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
-              <dt className="text-[var(--color-text-muted)]">Vai trò</dt>
+              <dt className="text-[var(--color-text-muted)]">{t("roleLabel")}</dt>
               <dd className="font-medium">{USER_ROLE_LABEL[user.role]}</dd>
             </div>
           </dl>
