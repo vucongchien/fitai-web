@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { ActiveTimerBar } from "@/features/workout/ui/live/active-timer-bar";
+
+import { renderWithIntl } from "../support/intl";
 
 type TimerBarProps = ComponentProps<typeof ActiveTimerBar>;
 
@@ -19,7 +21,7 @@ const timedProps = {
 
 describe(ActiveTimerBar, () => {
   it("shows the timer as the dominant element", () => {
-    render(
+    renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}
@@ -31,7 +33,7 @@ describe(ActiveTimerBar, () => {
   });
 
   it("offers +10s on the left and Done on the right", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}
@@ -46,7 +48,7 @@ describe(ActiveTimerBar, () => {
   });
 
   it("never offers a skip control", () => {
-    render(
+    renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}
@@ -60,7 +62,7 @@ describe(ActiveTimerBar, () => {
   it("wires both handlers", () => {
     const onDone = vi.fn<TimerBarProps["onDone"]>();
     const onAddTime = vi.fn<TimerBarProps["onAddTime"]>();
-    render(<ActiveTimerBar {...timedProps} onAddTime={onAddTime} onDone={onDone} />);
+    renderWithIntl(<ActiveTimerBar {...timedProps} onAddTime={onAddTime} onDone={onDone} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
     fireEvent.click(screen.getByRole("button", { name: "Add 10 seconds" }));
@@ -70,7 +72,7 @@ describe(ActiveTimerBar, () => {
   });
 
   it("names the timer for assistive tech without announcing every tick", () => {
-    render(
+    renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}
@@ -84,7 +86,7 @@ describe(ActiveTimerBar, () => {
   });
 
   it("passes the set progress straight through to the ring", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         display="00:15"
@@ -100,7 +102,7 @@ describe(ActiveTimerBar, () => {
   });
 
   it("shows a bare track when the set has no honest progress denominator", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <ActiveTimerBar
         {...timedProps}
         display="0 / 10"
@@ -117,7 +119,7 @@ describe(ActiveTimerBar, () => {
   // A rep-counted set has a ring (the count) but no clock, so there is nothing
   // For "+10s" to add to — it is absent rather than present-but-dead.
   it("drops the add-time control on a set with no running clock", () => {
-    render(
+    renderWithIntl(
       <ActiveTimerBar
         display="4 / 10"
         hasInstrument
@@ -145,7 +147,7 @@ describe(ActiveTimerBar, () => {
     };
 
     it("collapses to a single confirm control", () => {
-      render(
+      renderWithIntl(
         <ActiveTimerBar
           {...untrackedProps}
           onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}
@@ -160,7 +162,7 @@ describe(ActiveTimerBar, () => {
 
     it("finishes the set when confirmed", () => {
       const onDone = vi.fn<TimerBarProps["onDone"]>();
-      render(
+      renderWithIntl(
         <ActiveTimerBar
           {...untrackedProps}
           onAddTime={vi.fn<TimerBarProps["onAddTime"]>()}

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import { Suspense } from "react";
 
 import { getWorkoutRetryPlan } from "@/features/workout/server/get-workout-retry-plan";

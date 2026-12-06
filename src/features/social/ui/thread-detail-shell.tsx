@@ -2,8 +2,8 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { MoreHorizontal } from "lucide-react";
-import { useParams } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
 
 import { BackButton } from "@/shared/ui/back-button";
 

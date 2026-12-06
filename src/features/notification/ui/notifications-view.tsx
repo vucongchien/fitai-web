@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowLeft, Bell, Loader2, Sparkles, Trophy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -182,11 +182,7 @@ export function NotificationsView({
 
           {notifications.length === 0 ? (
             <div className="py-8">
-              <EmptyState
-                icon={Bell}
-                title={t("emptyTitle")}
-                description={t("emptyDescription")}
-              />
+              <EmptyState icon={Bell} title={t("emptyTitle")} description={t("emptyDescription")} />
             </div>
           ) : (
             <>

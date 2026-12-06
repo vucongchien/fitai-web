@@ -1,7 +1,7 @@
 "use client";
 import { AlertCircle, Camera, CheckCircle2, Dumbbell, Play, X } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useState } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";

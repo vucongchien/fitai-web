@@ -1,8 +1,8 @@
 "use client";
 
 import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { type ChangeEvent, useId, useRef, useState, useTransition } from "react";
 
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";

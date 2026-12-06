@@ -1,10 +1,12 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { BadgeItemVM } from "@/features/gamification/model/gamification.types";
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
+
+import { renderWithIntl } from "../../support/intl";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -16,7 +18,7 @@ vi.mock("next/navigation", () => ({
 describe("Gamification Views", () => {
   describe("ProfileFriendsCard", () => {
     it("renders friends title, add button, and tabs without count in title", () => {
-      render(
+      renderWithIntl(
         <ProfileFriendsCard followers={[]} following={[]} followerCount={0} followingCount={0} />,
       );
 
@@ -55,7 +57,7 @@ describe("Gamification Views", () => {
     const workoutFirst = [workout, streak];
 
     it("renders page header and empty status without unnecessary done button", () => {
-      render(<ProfileBadgesView badges={[]} totalUnlocked={0} totalAvailable={0} />);
+      renderWithIntl(<ProfileBadgesView badges={[]} totalUnlocked={0} totalAvailable={0} />);
 
       expect(screen.getByText("All Achievements")).toBeDefined();
       expect(screen.queryByText("DONE")).toBeNull();
@@ -64,14 +66,16 @@ describe("Gamification Views", () => {
 
     it("exposes real unlock states and progress values", () => {
       expect.hasAssertions();
-      render(<ProfileBadgesView badges={streakFirst} totalUnlocked={1} totalAvailable={2} />);
+      renderWithIntl(
+        <ProfileBadgesView badges={streakFirst} totalUnlocked={1} totalAvailable={2} />,
+      );
       expect(screen.getByText("1 of 2 unlocked")).toBeDefined();
       expect(screen.getByRole("heading", { name: "7-Day Warrior (Locked)" })).toBeDefined();
       expect(screen.getByRole("heading", { name: "First Workout (Unlocked)" })).toBeDefined();
       expect(screen.getByRole("progressbar", { name: "Progress for 7-Day Warrior" })).toMatchObject(
         { value: 1, max: 7 },
       );
-      expect(screen.getByRole("progressbar", { name: "Achievements unlocked" })).toMatchObject({
+      expect(screen.getByRole("progressbar", { name: "Achievements" })).toMatchObject({
         value: 1,
         max: 2,
       });
@@ -79,7 +83,7 @@ describe("Gamification Views", () => {
 
     it("keeps the same badge artwork when achievements are reordered", () => {
       expect.hasAssertions();
-      const { rerender } = render(
+      const { rerender } = renderWithIntl(
         <ProfileBadgesView badges={streakFirst} totalUnlocked={1} totalAvailable={2} />,
       );
       expect(screen.queryByText(/^LEVEL \d+$/u)).toBeNull();
@@ -93,7 +97,7 @@ describe("Gamification Views", () => {
 
   describe("ProfileFriendsView", () => {
     it("renders friends search and clean tabs without unnecessary done button", () => {
-      render(
+      renderWithIntl(
         <ProfileFriendsView followers={[]} following={[]} followerCount={0} followingCount={0} />,
       );
 

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
@@ -8,13 +8,15 @@ import {
   JointRegion,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
+import { renderWithIntl } from "../support/intl";
+
 type PainReportProps = ComponentProps<typeof PainReportDialog>;
 
 afterEach(cleanup);
 
 describe(PainReportDialog, () => {
   it("asks one question and offers both answers", () => {
-    render(
+    renderWithIntl(
       <PainReportDialog
         onDismiss={vi.fn<PainReportProps["onDismiss"]>()}
         onStop={vi.fn<PainReportProps["onStop"]>()}
@@ -29,7 +31,9 @@ describe(PainReportDialog, () => {
   // The whole point: someone in pain must never be blocked on typing.
   it("stops with an empty note when the user explains nothing", () => {
     const onStop = vi.fn<PainReportProps["onStop"]>();
-    render(<PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />);
+    renderWithIntl(
+      <PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Yes, stop now" }));
 
@@ -42,7 +46,9 @@ describe(PainReportDialog, () => {
 
   it("passes the note along when the user does explain", () => {
     const onStop = vi.fn<PainReportProps["onStop"]>();
-    render(<PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />);
+    renderWithIntl(
+      <PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />,
+    );
 
     fireEvent.change(screen.getByLabelText(/what hurts/i), {
       target: { value: "  sharp pain in left knee  " },
@@ -55,7 +61,7 @@ describe(PainReportDialog, () => {
   });
 
   it("hides the side picker until a region is picked", () => {
-    render(
+    renderWithIntl(
       <PainReportDialog
         onDismiss={vi.fn<PainReportProps["onDismiss"]>()}
         onStop={vi.fn<PainReportProps["onStop"]>()}
@@ -69,7 +75,9 @@ describe(PainReportDialog, () => {
 
   it("passes the picked region and side, still in one tap on stop", () => {
     const onStop = vi.fn<PainReportProps["onStop"]>();
-    render(<PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />);
+    renderWithIntl(
+      <PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Knee" }));
     fireEvent.click(screen.getByRole("button", { name: "Left" }));
@@ -85,7 +93,9 @@ describe(PainReportDialog, () => {
 
   it("clears the region when it is tapped again", () => {
     const onStop = vi.fn<PainReportProps["onStop"]>();
-    render(<PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />);
+    renderWithIntl(
+      <PainReportDialog onDismiss={vi.fn<PainReportProps["onDismiss"]>()} onStop={onStop} />,
+    );
 
     const knee = screen.getByRole("button", { name: "Knee" });
     fireEvent.click(knee);
@@ -101,7 +111,7 @@ describe(PainReportDialog, () => {
   it("keeps training when the user says no", () => {
     const onDismiss = vi.fn<PainReportProps["onDismiss"]>();
     const onStop = vi.fn<PainReportProps["onStop"]>();
-    render(<PainReportDialog onDismiss={onDismiss} onStop={onStop} />);
+    renderWithIntl(<PainReportDialog onDismiss={onDismiss} onStop={onStop} />);
 
     fireEvent.click(screen.getByRole("button", { name: "No, keep training" }));
 
@@ -111,7 +121,9 @@ describe(PainReportDialog, () => {
 
   it("closes on Escape, so a mis-tap costs nothing", () => {
     const onDismiss = vi.fn<PainReportProps["onDismiss"]>();
-    render(<PainReportDialog onDismiss={onDismiss} onStop={vi.fn<PainReportProps["onStop"]>()} />);
+    renderWithIntl(
+      <PainReportDialog onDismiss={onDismiss} onStop={vi.fn<PainReportProps["onStop"]>()} />,
+    );
 
     fireEvent.keyDown(document, { key: "Escape" });
 
@@ -119,7 +131,7 @@ describe(PainReportDialog, () => {
   });
 
   it("focuses the stop button, the reason the dialog was opened", () => {
-    render(
+    renderWithIntl(
       <PainReportDialog
         onDismiss={vi.fn<PainReportProps["onDismiss"]>()}
         onStop={vi.fn<PainReportProps["onStop"]>()}

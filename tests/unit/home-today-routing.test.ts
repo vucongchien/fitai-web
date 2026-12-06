@@ -67,9 +67,9 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
             dayPlans: [
               {
                 scheduledDate: {
-                  year: today.getFullYear(),
-                  month: today.getMonth() + 1,
-                  day: today.getDate(),
+                  year: today.getUTCFullYear(),
+                  month: today.getUTCMonth() + 1,
+                  day: today.getUTCDate(),
                 },
                 sessionPlans: [
                   {

@@ -131,7 +131,9 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
                   ))}
                 </select>
 
-                <span className="text-[var(--color-text-muted)] text-xs font-medium">{t("to")}</span>
+                <span className="text-[var(--color-text-muted)] text-xs font-medium">
+                  {t("to")}
+                </span>
 
                 {/* End Time Select */}
                 <select

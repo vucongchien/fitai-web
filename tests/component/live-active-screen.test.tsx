@@ -1,10 +1,12 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
 import { ActiveExerciseScreen } from "@/features/workout/ui/live/active-exercise-screen";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 type ActiveScreenProps = ComponentProps<typeof ActiveExerciseScreen>;
 
@@ -54,13 +56,13 @@ const baseProps = {
 
 describe(ActiveExerciseScreen, () => {
   it("puts the exercise name in the header", () => {
-    render(<ActiveExerciseScreen {...baseProps} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByRole("heading", { name: "Plank Hold" })).toBeInTheDocument();
   });
 
   it("offers exactly the three header actions from the spec", () => {
-    render(<ActiveExerciseScreen {...baseProps} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByRole("button", { name: "Exercise guide" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Voice guide" })).toBeInTheDocument();
@@ -68,7 +70,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("shows the target and the set counter in the meta row", () => {
-    const { container } = render(<ActiveExerciseScreen {...baseProps} />);
+    const { container } = renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByText("30 sec")).toBeInTheDocument();
     // The counter splits the current set from the total so the two can be
@@ -77,7 +79,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("formats a rep-based prescription as reps, not seconds", () => {
-    render(
+    renderWithIntl(
       <ActiveExerciseScreen
         {...baseProps}
         exercise={makeExercise({ durationSeconds: 0, targetReps: 10 })}
@@ -88,13 +90,13 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("counts down the hold in the timer bar", () => {
-    render(<ActiveExerciseScreen {...baseProps} secondsLeft={30} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} secondsLeft={30} />);
 
     expect(screen.getByText("00:30")).toBeInTheDocument();
   });
 
   it("shows tracked reps instead of a clock when the motion engine is counting", () => {
-    render(
+    renderWithIntl(
       <ActiveExerciseScreen
         {...baseProps}
         exercise={makeExercise({ durationSeconds: 0, targetReps: 10 })}
@@ -108,7 +110,7 @@ describe(ActiveExerciseScreen, () => {
   // No clock and no live rep count means there is no instrument to show. The
   // Footer becomes a single confirm button rather than a dead ring showing "—".
   it("replaces the ring with a confirm button when nothing is counting reps", () => {
-    const { container } = render(
+    const { container } = renderWithIntl(
       <ActiveExerciseScreen
         {...baseProps}
         exercise={makeExercise({ durationSeconds: 0, targetReps: 10 })}
@@ -125,7 +127,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("depletes the arc as a timed hold runs down", () => {
-    const { container } = render(<ActiveExerciseScreen {...baseProps} secondsLeft={15} />);
+    const { container } = renderWithIntl(<ActiveExerciseScreen {...baseProps} secondsLeft={15} />);
 
     const arc = container.querySelector(".countdown-ring__arc") as SVGCircleElement;
     const circumference = Number(arc.getAttribute("stroke-dasharray"));
@@ -137,7 +139,7 @@ describe(ActiveExerciseScreen, () => {
   // A safety control must be present and must not be the one the header drops.
   it("offers the pain report from the header", () => {
     const onReportPain = vi.fn<ActiveScreenProps["onReportPain"]>();
-    render(<ActiveExerciseScreen {...baseProps} onReportPain={onReportPain} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} onReportPain={onReportPain} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Report pain" }));
 
@@ -145,7 +147,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("renders the instruction, unlabelled", () => {
-    render(<ActiveExerciseScreen {...baseProps} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByRole("region", { name: "Coaching instructions" })).toBeInTheDocument();
     expect(screen.queryByText("Form Tip")).not.toBeInTheDocument();
@@ -153,7 +155,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("reflects the voice toggle state", () => {
-    render(<ActiveExerciseScreen {...baseProps} voiceOn />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} voiceOn />);
 
     expect(screen.getByRole("button", { name: "Voice guide" })).toHaveAttribute(
       "aria-pressed",
@@ -163,7 +165,7 @@ describe(ActiveExerciseScreen, () => {
 
   it("wires the Done button", () => {
     const onDone = vi.fn<ActiveScreenProps["onDone"]>();
-    render(<ActiveExerciseScreen {...baseProps} onDone={onDone} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} onDone={onDone} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Done" }));
 
@@ -173,13 +175,13 @@ describe(ActiveExerciseScreen, () => {
   // The ring shows three different things. Announcing a rep count as "time
   // Remaining" is false, so the name has to follow the same branch as the value.
   it("names the ring for a timed hold", () => {
-    render(<ActiveExerciseScreen {...baseProps} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByRole("timer")).toHaveAccessibleName("Time remaining in this set");
   });
 
   it("names the ring for a camera-counted rep set", () => {
-    render(
+    renderWithIntl(
       <ActiveExerciseScreen
         {...baseProps}
         exercise={makeExercise({ durationSeconds: 0, targetReps: 10 })}
@@ -191,7 +193,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("offers no timer and no add-time control on a set with neither", () => {
-    render(
+    renderWithIntl(
       <ActiveExerciseScreen
         {...baseProps}
         exercise={makeExercise({ durationSeconds: 0, targetReps: 10 })}
@@ -204,7 +206,7 @@ describe(ActiveExerciseScreen, () => {
   });
 
   it("keeps the add-time control live for a timed hold", () => {
-    render(<ActiveExerciseScreen {...baseProps} />);
+    renderWithIntl(<ActiveExerciseScreen {...baseProps} />);
 
     expect(screen.getByRole("button", { name: "Add 10 seconds" })).toBeEnabled();
   });

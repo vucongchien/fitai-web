@@ -105,7 +105,8 @@ export function DuelComboOverlay({
           <div className="flex items-center gap-1.5">
             <Flame aria-hidden="true" className="text-amber-400 shrink-0" size={14} />
             <span className="text-xs sm:text-sm font-black tracking-tight tabular-nums">
-              {comboStreak}{t("comboLabel")}
+              {comboStreak}
+              {t("comboLabel")}
             </span>
           </div>
           <div className="mt-1 h-0.5 w-full overflow-hidden rounded-full bg-white/15">

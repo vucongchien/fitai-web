@@ -1,8 +1,8 @@
 "use client";
 
 import { Loader2, Send, X } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
@@ -311,9 +311,7 @@ export function ThreadView({
             )}
           </div>
         ) : threadComments.length === 0 ? (
-          <p className="text-center text-sm text-neutral-400 py-10">
-            {t("noReplies")}
-          </p>
+          <p className="text-center text-sm text-neutral-400 py-10">{t("noReplies")}</p>
         ) : (
           threadComments.map((rootComment) => (
             <ThreadCommentItem

@@ -105,9 +105,7 @@ function EndSessionDialogContent({
           ))}
         </div>
 
-        {reason === "pain" ? (
-          <p className="end-dialog__note">{t("stop.painBody")}</p>
-        ) : null}
+        {reason === "pain" ? <p className="end-dialog__note">{t("stop.painBody")}</p> : null}
         {reason !== null && reason !== "pain" ? (
           <p className="end-dialog__note">{t("stop.restBody")}</p>
         ) : null}
@@ -127,11 +125,6 @@ function EndSessionDialogContent({
     );
   }
 
-  // The confirmation behind the Back button, whenever any set is logged. It used
-  // To be a celebration screen — thumbs-up, calorie estimate, "Next Challenge" —
-  // Which said the same thing as the summary, less accurately. Now it just asks
-  // The question Back raises, and offers the three honest answers: save it, stop
-  // Early without saving, or carry on.
   return (
     <Dialog label={t("finish.kicker")}>
       <div className="end-dialog__mark" aria-hidden="true">
@@ -145,8 +138,6 @@ function EndSessionDialogContent({
       <button className="text-action" onClick={onClose} type="button">
         {t("overload.keepTraining")}
       </button>
-      {/* Stopping early is a different outcome from finishing — it must not be
-          reachable only by finishing first. */}
       <button className="end-dialog__quiet" onClick={() => setView("reason")} type="button">
         {t("finish.stopWithoutSaving")}
       </button>
@@ -172,8 +163,6 @@ function Dialog({
       onClick={onClose}
       style={{ cursor: onClose ? "pointer" : "default" }}
     >
-      {/* The grab handle went with the bottom-sheet position: a centred dialog
-          cannot be dragged anywhere, so a drag affordance was a lie. */}
       <div
         className="end-dialog"
         onClick={(e) => e.stopPropagation()}

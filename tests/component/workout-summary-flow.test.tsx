@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import type { ComponentProps } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -8,6 +8,8 @@ import { shareWorkoutSessionAction } from "@/features/workout/server/workout-act
 import { ActiveExerciseScreen } from "@/features/workout/ui/live/active-exercise-screen";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock("@/features/workout/server/workout-actions", () => ({
   shareWorkoutSessionAction: vi.fn(),
@@ -60,7 +62,7 @@ describe("workoutSummaryView Component", () => {
 
     sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
 
-    const { container } = render(<WorkoutSummaryView sessionId={sessionId} />);
+    const { container } = renderWithIntl(<WorkoutSummaryView sessionId={sessionId} />);
 
     expect(screen.getByText(/session complete/i)).toBeInTheDocument();
     const mascot = container.querySelector('img[src="/workout-mascot/complete-sprites.webp"]');
@@ -98,7 +100,7 @@ describe("workoutSummaryView Component", () => {
     };
     sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
 
-    render(<WorkoutSummaryView sessionId={sessionId} />);
+    renderWithIntl(<WorkoutSummaryView sessionId={sessionId} />);
 
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/home");
   });
@@ -119,7 +121,7 @@ describe("workoutSummaryView Component", () => {
     };
     sessionStorage.setItem(reportStorageKey(sessionId), JSON.stringify(report));
 
-    render(<WorkoutSummaryView sessionId={sessionId} />);
+    renderWithIntl(<WorkoutSummaryView sessionId={sessionId} />);
 
     expect(screen.queryByText(/recent average/i)).not.toBeInTheDocument();
   });
@@ -146,7 +148,7 @@ describe("workoutSummaryView Component", () => {
         isShared: true,
       });
 
-      render(
+      renderWithIntl(
         <WorkoutSummaryView sessionId={sessionId} shareRewardAvailable={shareRewardAvailable} />,
       );
 
@@ -162,7 +164,7 @@ describe("workoutSummaryView Component", () => {
   );
 
   it("renders Error State cleanly when sessionStorage has no data (no fake 2160kg report)", () => {
-    render(<WorkoutSummaryView sessionId="non_existent_session" />);
+    renderWithIntl(<WorkoutSummaryView sessionId="non_existent_session" />);
 
     expect(screen.getByText(/session summary unavailable/i)).toBeInTheDocument();
     expect(screen.getByText(/session data could not be loaded/i)).toBeInTheDocument();
@@ -180,7 +182,7 @@ describe("activeExerciseScreen set controls", () => {
   });
 
   it("names the footer controls explicitly and offers no restart", () => {
-    render(
+    renderWithIntl(
       <ActiveExerciseScreen
         cameraActive={false}
         currentSet={1}

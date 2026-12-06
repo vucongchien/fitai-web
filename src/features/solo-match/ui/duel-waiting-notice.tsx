@@ -1,8 +1,8 @@
 "use client";
 
 import { Clock3 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { formatSecondsClock } from "@/features/solo-match/domain/match-state";
 import { LeaveMatchButton } from "@/features/solo-match/ui/leave-match-button";
@@ -62,13 +62,12 @@ export function DuelWaitingNotice({
           {headings[state]}
         </h2>
         {state === "left" ? (
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {t("waitingDescription")}
-          </p>
+          <p className="text-sm text-[var(--color-text-muted)]">{t("waitingDescription")}</p>
         ) : null}
         {seconds > 0 && !closed ? (
           <p className="inline-flex items-center gap-2 text-sm tabular-nums text-[var(--color-text-muted)]">
-            <Clock3 aria-hidden="true" size={15} /> {formatSecondsClock(seconds)} {t("leftToCheckIn")}
+            <Clock3 aria-hidden="true" size={15} /> {formatSecondsClock(seconds)}{" "}
+            {t("leftToCheckIn")}
           </p>
         ) : null}
         {state === "error" || state === "camera" ? (

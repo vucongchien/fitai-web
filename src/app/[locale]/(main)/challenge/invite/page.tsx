@@ -1,6 +1,6 @@
 import { createClient } from "@connectrpc/connect";
-import { cacheLife } from "next/cache";
 import { getTranslations } from "next-intl/server";
+import { cacheLife } from "next/cache";
 import { Suspense } from "react";
 
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";

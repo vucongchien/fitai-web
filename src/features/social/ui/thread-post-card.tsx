@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowUpDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import { cacheFeedItem } from "../lib/post-cache";
 import type { FeedItemVM } from "../model/social.types";

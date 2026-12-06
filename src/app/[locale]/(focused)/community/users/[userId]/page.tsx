@@ -1,6 +1,6 @@
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import { notFound } from "next/navigation";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getUserGamificationOverview } from "@/features/gamification/server/get-gamification";
@@ -49,7 +49,11 @@ async function ProfileContent({ paramsPromise }: { paramsPromise: Promise<{ user
 
 const PROFILE_FALLBACK = <ProfileTabbedSkeleton />;
 
-export default async function PublicProfilePage({ params }: { params: Promise<{ userId: string }> }) {
+export default async function PublicProfilePage({
+  params,
+}: {
+  params: Promise<{ userId: string }>;
+}) {
   const t = await getTranslations("social.publicProfile");
   return (
     <I18nClientProvider namespaces={["social", "profile"]}>

@@ -1,8 +1,8 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useCallback, useState } from "react";
 
 import { toast } from "@/shared/ui/toast";
@@ -143,9 +143,7 @@ export function FeedList({
       )}
 
       {!cursor && items.length > 0 && (
-        <div className="py-5 text-center text-xs text-neutral-400 bg-white">
-          {t("allCaughtUp")}
-        </div>
+        <div className="py-5 text-center text-xs text-neutral-400 bg-white">{t("allCaughtUp")}</div>
       )}
     </div>
   );

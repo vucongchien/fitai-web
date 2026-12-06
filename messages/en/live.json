@@ -421,7 +421,8 @@
     "destinationsAria": "Reward destinations",
     "xpProgressAria": "XP progress to the next level",
     "balanceAfter": "Balance after reward:",
-    "fitCoinWallet": "FitCoin Wallet"
+    "fitCoinWallet": "FitCoin Wallet",
+    "fitCoins": "FitCoins"
   },
   "endDialogUi": {
     "overload": {

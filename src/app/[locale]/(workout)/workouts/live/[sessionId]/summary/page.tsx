@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { isShareRewardAvailable } from "@/features/gamification/server/get-share-reward";
@@ -31,11 +31,7 @@ async function SummarySkeleton() {
   return (
     <div className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">
       <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300 p-6 sm:p-8">
-        <div
-          aria-busy="true"
-          aria-label={t("loading")}
-          className="workout-prep-skeleton"
-        >
+        <div aria-busy="true" aria-label={t("loading")} className="workout-prep-skeleton">
           <div className="skeleton-box h-48 w-full rounded-[var(--radius-card)] bg-[var(--color-surface-subtle)]" />
         </div>
       </div>

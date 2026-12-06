@@ -1,5 +1,5 @@
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { WorkoutCompletionRewards } from "@/features/workout/ui/live/workout-completion-rewards";

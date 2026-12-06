@@ -15,7 +15,11 @@ async function LiveWorkoutContent({ params }: { params: Promise<{ sessionId: str
   return <LiveWorkout plan={plan} />;
 }
 
-export default async function LiveWorkoutPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function LiveWorkoutPage({
+  params,
+}: {
+  params: Promise<{ sessionId: string }>;
+}) {
   const t = await getTranslations("common");
   return (
     <I18nClientProvider namespaces={["live"]}>

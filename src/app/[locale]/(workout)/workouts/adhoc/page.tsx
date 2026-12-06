@@ -1,7 +1,7 @@
 import { ArrowLeft } from "lucide-react";
+import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getAdhocConfig } from "@/features/workout/server/workout-actions";

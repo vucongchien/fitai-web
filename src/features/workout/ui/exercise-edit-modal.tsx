@@ -44,12 +44,6 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
 
   return (
     <div ref={backdropRef} className="exercise-edit-modal-backdrop">
-      {/*
-        The dimmed area is a real button, not a div with onClick: it is the only
-        pointer affordance for dismissing, so it needs to be reachable and
-        operable from the keyboard too. Escape is handled above; this covers the
-        click path without a stopPropagation wrapper around the dialog.
-      */}
       <button
         aria-label={t("closeEditor")}
         className="exercise-edit-modal__scrim"
@@ -63,7 +57,9 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
         role="dialog"
       >
         <div className="exercise-edit-modal__header">
-          <h2>{t("configure")} {exercise.name}</h2>
+          <h2>
+            {t("configure")} {exercise.name}
+          </h2>
           <button
             aria-label={t("closeModal")}
             className="exercise-edit-modal__close"

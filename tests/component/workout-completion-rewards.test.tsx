@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import type { WorkoutCompletionRewards as Rewards } from "@/features/gamification/server/get-workout-completion-rewards";
 import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
 import { WorkoutCompletionRewards } from "@/features/workout/ui/live/workout-completion-rewards";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock("@/features/gamification/server/get-workout-completion-rewards", () => ({
   getWorkoutCompletionRewards: vi.fn(),
@@ -19,7 +21,7 @@ function showRewards(overrides: Partial<Rewards>) {
     ...overrides,
   });
   const client = new QueryClient();
-  return render(
+  return renderWithIntl(
     <QueryClientProvider client={client}>
       <WorkoutCompletionRewards sessionId="test-session" />
     </QueryClientProvider>,
@@ -36,7 +38,7 @@ describe("WorkoutCompletionRewards", () => {
     const destinations = within(screen.getByRole("group", { name: "Reward destinations" }));
     expect(await destinations.findByText("Level 5")).toBeInTheDocument();
     expect(destinations.getByRole("progressbar")).toHaveAttribute("value", "64");
-    expect(destinations.getByText("Wallet").closest("header")).not.toBeNull();
+    expect(destinations.getByText("FitCoin Wallet").closest("header")).not.toBeNull();
     expect(container.querySelectorAll("[data-transfer]")).toHaveLength(2);
     expect(container.querySelector("[data-transfer] [data-reward-target]")).toBeNull();
     expect(screen.getByRole("link", { name: "Back to Home" })).toHaveAttribute("href", "/home");

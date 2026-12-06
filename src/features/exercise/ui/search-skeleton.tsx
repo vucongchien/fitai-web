@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, Search, SlidersHorizontal } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 const PLACEHOLDER_CARDS = Array.from({ length: 6 }, (_, index) => index);
 
@@ -19,12 +19,7 @@ export function SearchSkeleton() {
         </Link>
         <label className="search-field">
           <Search aria-hidden="true" size={18} strokeWidth={2} />
-          <input
-            aria-label={t("title")}
-            disabled
-            placeholder={t("placeholder")}
-            type="search"
-          />
+          <input aria-label={t("title")} disabled placeholder={t("placeholder")} type="search" />
         </label>
         <span aria-hidden="true" className="icon-button">
           <SlidersHorizontal size={18} strokeWidth={2} />

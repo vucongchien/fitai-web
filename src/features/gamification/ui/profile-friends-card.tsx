@@ -1,9 +1,9 @@
 "use client";
 
 import { ChevronRight, Users } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { TabButton } from "@/shared/ui/tab-button";

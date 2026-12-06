@@ -1,8 +1,8 @@
 "use client";
 
 import { Camera, Loader2, RotateCcw, User, X } from "lucide-react";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
+import Image from "next/image";
 import { useId, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 
 import { imageFileProblem, uploadImage } from "@/shared/lib/upload-image";

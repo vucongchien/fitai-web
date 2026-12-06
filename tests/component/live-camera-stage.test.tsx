@@ -1,8 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
+
+import { renderWithIntl } from "../support/intl";
 
 afterEach(() => {
   cleanup();
@@ -12,7 +14,7 @@ afterEach(() => {
 describe(CameraStage, () => {
   it("renders with un-mirrored state by default (mirrored=false)", () => {
     const videoRef = createRef<HTMLVideoElement>();
-    const { container } = render(
+    const { container } = renderWithIntl(
       <CameraStage
         isCustomVideo={false}
         mirrored={false}
@@ -30,7 +32,7 @@ describe(CameraStage, () => {
 
   it("toggles mirror state when clicking the mirror toggle button", () => {
     const videoRef = createRef<HTMLVideoElement>();
-    const { container } = render(
+    const { container } = renderWithIntl(
       <CameraStage
         isCustomVideo={false}
         mirrored={false}
@@ -60,7 +62,7 @@ describe(CameraStage, () => {
 
   it("hides mirror button and disables transform when tracking from custom video", () => {
     const videoRef = createRef<HTMLVideoElement>();
-    const { container } = render(
+    const { container } = renderWithIntl(
       <CameraStage
         customVideoSrc="blob:http://localhost/test.mp4"
         isCustomVideo={true}
@@ -80,7 +82,7 @@ describe(CameraStage, () => {
   it("calls onFlip when clicking switch camera button", () => {
     const videoRef = createRef<HTMLVideoElement>();
     const onFlip = vi.fn();
-    render(
+    renderWithIntl(
       <CameraStage
         isCustomVideo={false}
         onFlip={onFlip}

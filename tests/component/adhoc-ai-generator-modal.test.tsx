@@ -1,7 +1,9 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { AdhocAiGeneratorModal } from "@/features/workout/ui/adhoc-ai-generator-modal";
+
+import { renderWithIntl } from "../support/intl";
 
 const mockGetAiRecommendation = vi.fn();
 
@@ -11,7 +13,7 @@ vi.mock("@/features/workout/server/workout-actions", () => ({
 
 describe("AdhocAiGeneratorModal", () => {
   it("does not render when isOpen is false", () => {
-    render(
+    renderWithIntl(
       <AdhocAiGeneratorModal
         isOpen={false}
         onClose={vi.fn()}
@@ -27,7 +29,7 @@ describe("AdhocAiGeneratorModal", () => {
     const onClose = vi.fn();
     const onApply = vi.fn();
 
-    render(
+    renderWithIntl(
       <AdhocAiGeneratorModal
         isOpen={true}
         onClose={onClose}
@@ -74,7 +76,7 @@ describe("AdhocAiGeneratorModal", () => {
     const onApply = vi.fn();
     const onClose = vi.fn();
 
-    render(
+    renderWithIntl(
       <AdhocAiGeneratorModal
         isOpen={true}
         onClose={onClose}

@@ -2,8 +2,8 @@
 
 import { Code, ConnectError } from "@connectrpc/connect";
 import { Copy, Link2, Share2 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { cancelSoloInvite, createSoloInvite } from "@/features/solo-match/api/solo-match-client";
@@ -143,12 +143,8 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
   return (
     <section ref={mount} className="mx-auto max-w-2xl px-5 pb-16 pt-5 sm:px-8 sm:pt-9">
       <header className="border-b border-[var(--color-border)] pb-5">
-        <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text)]">
-          {t("title")}
-        </h1>
-        <p className="mt-2 text-[var(--color-text-muted)]">
-          {t("subtitle")}
-        </p>
+        <h1 className="text-3xl font-bold tracking-tight text-[var(--color-text)]">{t("title")}</h1>
+        <p className="mt-2 text-[var(--color-text-muted)]">{t("subtitle")}</p>
       </header>
 
       {match && matchReady ? (
@@ -210,9 +206,7 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
               {state?.phase === "waiting" && remaining > 0 ? (
                 <InviteCommunityShare key={code} path={path} />
               ) : null}
-              <p className="text-sm text-[var(--color-text-muted)]">
-                {t("acceptNote")}
-              </p>
+              <p className="text-sm text-[var(--color-text-muted)]">{t("acceptNote")}</p>
               <div className="flex flex-wrap gap-2">
                 <Button variant="quiet" onClick={() => setConfirmReplace(!confirmReplace)}>
                   {t("newLink")}
@@ -255,13 +249,9 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
           {!code || state?.phase === "closed" || confirmReplace ? (
             <section aria-label={t("createTitle")} className="space-y-3">
               {confirmReplace ? (
-                <p className="text-sm">
-                  {t("createWarning")}
-                </p>
+                <p className="text-sm">{t("createWarning")}</p>
               ) : (
-                <p className="text-sm text-[var(--color-text-muted)]">
-                  {t("createHint")}
-                </p>
+                <p className="text-sm text-[var(--color-text-muted)]">{t("createHint")}</p>
               )}
               {following.length > 0 ? (
                 <label className="block space-y-2">

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 
 import { ProfileSettingsView } from "../../../src/features/profile/components/profile-settings-view";
 import { mapRawDataToProfileViewModel } from "../../../src/features/profile/model/profile.mapper";
@@ -6,6 +6,7 @@ import {
   createProfileImageUploadServerAction,
   updateIdentityServerAction,
 } from "../../../src/features/profile/server/profile-actions";
+import { renderWithIntl } from "../../support/intl";
 
 vi.mock("next/navigation", () => ({
   useRouter: () => ({
@@ -40,7 +41,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("renders profile settings page with exact Duolingo layout sections", () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     expect(screen.getByText("Settings")).toBeInTheDocument();
 
@@ -73,7 +74,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("offers a member the Brand Partner application", () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
     expect(screen.getByRole("link", { name: /become a brand partner/i })).toHaveAttribute(
       "href",
       "/partner#register",
@@ -81,7 +82,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("sends a brand partner to their dashboard instead", () => {
-    render(<ProfileSettingsView isBrandAccount profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView isBrandAccount profile={mockProfileData} />);
     expect(screen.queryByRole("link", { name: /become a brand partner/i })).toBeNull();
     expect(screen.getByRole("link", { name: /brand dashboard/i })).toHaveAttribute(
       "href",
@@ -90,7 +91,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens modal when clicking a settings item", () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Body Metrics");
     fireEvent.click(item);
@@ -99,7 +100,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Training Goals modal when clicking Training Goals item", () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Training Goals");
     fireEvent.click(item);
@@ -109,7 +110,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Support Feedback modal when clicking Send Feedback & Help", () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     const item = screen.getByText("Send Feedback & Help");
     fireEvent.click(item);
@@ -122,7 +123,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
     const fetchMock = vi.fn().mockResolvedValue({ ok: true });
     global.fetch = fetchMock;
 
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     const logoutBtn = screen.getByText("LOG OUT");
     fireEvent.click(logoutBtn);
@@ -135,7 +136,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
   });
 
   it("opens Name & Avatar modal and updates display name via updateIdentityServerAction", async () => {
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     fireEvent.click(screen.getByText("Name & Avatar"));
     const input = screen.getByLabelText("Display Name");
@@ -162,7 +163,7 @@ describe("profile UI Components - ProfileSettingsView", () => {
     URL.createObjectURL = vi.fn(() => "blob:mock-avatar");
     URL.revokeObjectURL = vi.fn();
 
-    render(<ProfileSettingsView profile={mockProfileData} />);
+    renderWithIntl(<ProfileSettingsView profile={mockProfileData} />);
 
     fireEvent.click(screen.getByText("Name & Avatar"));
 

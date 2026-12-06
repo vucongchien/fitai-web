@@ -1,13 +1,15 @@
 import { create } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { Code, ConnectError } from "@connectrpc/connect";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createPostAction } from "@/features/social/server/social-actions";
 import { createSoloInvite, watchSoloInvite } from "@/features/solo-match/api/solo-match-client";
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
 import { CreateInviteResponseSchema } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 vi.mock("@/features/social/server/social-actions", () => ({ createPostAction: vi.fn() }));
 vi.mock("@/features/solo-match/api/solo-match-client", () => ({
@@ -26,7 +28,9 @@ afterEach(() => {
 
 async function createWithOpenLink(recipient: string) {
   vi.mocked(createSoloInvite).mockRejectedValue(new ConnectError("open", Code.AlreadyExists));
-  render(<InviteLobbyView following={[{ fullName: "Minjun", userId: "friend-1" }]} userId="me" />);
+  renderWithIntl(
+    <InviteLobbyView following={[{ fullName: "Minjun", userId: "friend-1" }]} userId="me" />,
+  );
   fireEvent.change(screen.getByRole("combobox"), { target: { value: recipient } });
   fireEvent.click(screen.getByRole("button", { name: "Create invite link" }));
   return screen.findByRole("status");
@@ -73,7 +77,7 @@ it("publishes a confirmed invitation with the selected Community audience", asyn
       createdAt: new Date().toISOString(),
     },
   });
-  render(<InviteLobbyView following={[]} userId="me" />);
+  renderWithIntl(<InviteLobbyView following={[]} userId="me" />);
   fireEvent.click(screen.getByRole("button", { name: "Create invite link" }));
   fireEvent.click(await screen.findByRole("button", { name: "Share to Community" }));
   expect(createPostAction).not.toHaveBeenCalled();

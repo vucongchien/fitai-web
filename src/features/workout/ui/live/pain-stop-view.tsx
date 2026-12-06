@@ -1,20 +1,12 @@
 "use client";
 
 import { HeartPulse } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import { buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 
-/**
- * Where a session goes when the user stopped because something hurt.
- *
- * Deliberately free of numbers. A summary answers "how did I do?", which is the
- * wrong question to put in front of someone who just got hurt — and totals
- * would quietly frame a stopped session as a shortfall. Stopping *was* the
- * right call, so that is the only message here.
- */
 export function PainStopView() {
   const t = useTranslations("live.painStopUi");
   return (

@@ -46,6 +46,14 @@
       "label": "Membership Plan",
       "value": "Choose or upgrade your plan"
     },
+    "brandDashboard": {
+      "label": "Brand Dashboard",
+      "value": "Manage your sponsored posts"
+    },
+    "becomeBrandPartner": {
+      "label": "Become a Brand Partner",
+      "value": "Apply to promote your brand on FITAI"
+    },
     "changePassword": {
       "label": "Change Password",
       "value": "Update your account password"

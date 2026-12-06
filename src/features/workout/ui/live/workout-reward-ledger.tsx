@@ -30,11 +30,7 @@ export function WorkoutRewardTargets({ rewards, animate }: RewardsPresentation) 
         <span className={styles.destinationCopy}>
           <span>{progress ? `Level ${progress.level}` : "XP progress"}</span>
           {progress ? (
-            <progress
-              aria-label={t("xpProgressAria")}
-              max={100}
-              value={progress.percent}
-            />
+            <progress aria-label={t("xpProgressAria")} max={100} value={progress.percent} />
           ) : null}
         </span>
       </div>
@@ -43,9 +39,7 @@ export function WorkoutRewardTargets({ rewards, animate }: RewardsPresentation) 
           <Wallet aria-hidden="true" size={16} />
         </span>
         <span className={styles.destinationCopy}>
-          <span>
-            {t("fitCoinWallet")}
-          </span>
+          <span>{t("fitCoinWallet")}</span>
           {balance === null ? null : (
             <strong>
               <span className="sr-only">{t("balanceAfter")} </span>

@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { onboardingDefaults } from "@/features/onboarding/domain/onboarding-schema";
 import { OnboardingFlow } from "@/features/onboarding/ui/onboarding-flow";
 import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+
+import { renderWithIntl } from "../support/intl";
 
 const mockPush = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush, refresh: vi.fn() }) }));
@@ -38,7 +40,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
   });
 
   it("finish later keeps what the current step holds, finishes onboarding, starts no plan", async () => {
-    render(<OnboardingFlow userId="usr-1" />);
+    renderWithIntl(<OnboardingFlow userId="usr-1" />);
     fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
     fireEvent.click(screen.getByRole("button", { name: /finish later/i }));
 
@@ -52,7 +54,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
   });
 
   it("once left, the kept page shows no stale steps", async () => {
-    render(<OnboardingFlow userId="usr-1" />);
+    renderWithIntl(<OnboardingFlow userId="usr-1" />);
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     expect(await screen.findByText(/your current weight and experience/i)).toBeInTheDocument();
 
@@ -64,7 +66,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
   });
 
   it("continue saves only the step's fields; a blank step saves nothing new", async () => {
-    render(<OnboardingFlow userId="usr-1" />);
+    renderWithIntl(<OnboardingFlow userId="usr-1" />);
     expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /build muscle/i }));
@@ -91,7 +93,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
 
   it("finishing a profile ready for a plan starts one in the background and leaves at once", async () => {
     saveStep.mockResolvedValue(saved([]));
-    render(
+    renderWithIntl(
       <OnboardingFlow
         initialValues={{ ...onboardingDefaults, equipment: [Equipment.DUMBBELL] }}
         missing={["equipment"]}
@@ -120,7 +122,7 @@ describe("OnboardingFlow: skippable, saved per step, no waiting screen", () => {
       message: "down",
       missingFields: [],
     });
-    render(<OnboardingFlow userId="usr-1" />);
+    renderWithIntl(<OnboardingFlow userId="usr-1" />);
     fireEvent.click(screen.getByRole("button", { name: /^continue$/i }));
     await waitFor(() => expect(saveStep).toHaveBeenCalled());
     expect(screen.getByText(/what are your primary goals/i)).toBeInTheDocument();

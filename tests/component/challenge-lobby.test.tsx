@@ -1,5 +1,5 @@
 import { Code, ConnectError } from "@connectrpc/connect";
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createPostAction } from "@/features/social/server/social-actions";
@@ -333,7 +333,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("refreshes a pending result until the completed match replaces it", () => {
     vi.useFakeTimers();
     refresh.mockClear();
-    const { rerender } = render(
+    const { rerender } = renderWithIntl(
       <ChallengeResultView
         currentUserId="user-me"
         match={buildSampleMatch({ status: "IN_PROGRESS" })}
@@ -358,7 +358,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("renders ChallengeResultView with Victory badge, scores, and form percentages", () => {
     const completedMatch = buildSampleMatch();
 
-    render(<ChallengeResultView currentUserId="user-me" match={completedMatch} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={completedMatch} />);
 
     expect(screen.getByTestId("match-outcome-badge")).toHaveTextContent("Victory");
     expect(screen.getByTestId("result-my-score")).toHaveTextContent("44 reps");
@@ -370,7 +370,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
 
   it("shows recorded match time and each athlete's score once", () => {
     expect.hasAssertions();
-    render(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
 
     expect(screen.getByRole("region", { name: "Match summary" })).toHaveTextContent("5m 00s");
     expect(screen.getAllByText("44 reps")).toHaveLength(1);
@@ -384,7 +384,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
       >,
       success: true,
     });
-    render(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={buildSampleMatch()} />);
 
     fireEvent.click(screen.getByRole("button", { name: "Share result" }));
     const composer = screen.getByRole("dialog", { name: "Create Post" });
@@ -418,7 +418,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
         scoreValue: i === 0 ? 77 : 58,
       })),
     });
-    render(<ChallengeResultView currentUserId="user-me" match={match} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={match} />);
 
     expect(screen.getByText(/Hold challenge/)).toBeInTheDocument();
     expect(screen.getByTestId("result-my-score")).toHaveTextContent("1m 17s");
@@ -429,7 +429,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("shows cancellation without fabricated scores and offers a rematch", () => {
     expect.hasAssertions();
     const match = buildSampleMatch({ status: "CANCELLED" });
-    render(<ChallengeResultView currentUserId="user-me" match={match} />);
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={match} />);
 
     expect(screen.getByRole("heading", { name: "Match cancelled" })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Match summary" })).not.toBeInTheDocument();
@@ -442,7 +442,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
   it("uses the trophy sprite sheet only for a victory", () => {
     expect.hasAssertions();
     const match = buildSampleMatch();
-    const { container, rerender } = render(
+    const { container, rerender } = renderWithIntl(
       <ChallengeResultView currentUserId="user-me" match={match} />,
     );
 

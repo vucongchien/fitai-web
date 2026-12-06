@@ -137,8 +137,7 @@ export function ActiveExerciseScreen({
       ? repCount! / exercise.targetReps
       : null;
 
-  const volumeLabel =
-    totalVolumeKg > 0 ? `Volume: ${format.number(totalVolumeKg)} kg` : undefined;
+  const volumeLabel = totalVolumeKg > 0 ? `Volume: ${format.number(totalVolumeKg)} kg` : undefined;
 
   return (
     <div className="live-screen" data-camera-active={cameraActive}>

@@ -41,7 +41,7 @@ describe("DuelWaitingNotice", () => {
 
     expect(screen.getByRole("heading", { name: "Jihoon left the match" })).toBeInTheDocument();
     expect(screen.getByText(/nobody wins or loses/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Return to Solo Challenge" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Back to Solo Challenge" })).toHaveAttribute(
       "href",
       "/challenge",
     );

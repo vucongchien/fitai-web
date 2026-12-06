@@ -1,9 +1,11 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
+
+import { renderWithIntl } from "../../support/intl";
 
 vi.mock("@/features/workout/server/workout-actions", () => ({
   shareWorkoutSessionAction: vi.fn(),
@@ -26,7 +28,7 @@ describe("ShareWorkoutModal", () => {
   beforeEach(() => vi.clearAllMocks());
 
   it("offers the FitCoins reward when today's reward is still open", () => {
-    render(
+    renderWithIntl(
       <ShareWorkoutModal
         isOpen
         onClose={vi.fn()}
@@ -40,7 +42,7 @@ describe("ShareWorkoutModal", () => {
   });
 
   it("says the reward is claimed instead of promising coins again", () => {
-    render(
+    renderWithIntl(
       <ShareWorkoutModal
         isOpen
         onClose={vi.fn()}
@@ -56,7 +58,7 @@ describe("ShareWorkoutModal", () => {
   it("reports success to the caller", async () => {
     vi.mocked(shareWorkoutSessionAction).mockResolvedValue({ success: true } as never);
     const onSuccess = vi.fn();
-    render(
+    renderWithIntl(
       <ShareWorkoutModal
         isOpen
         onClose={vi.fn()}

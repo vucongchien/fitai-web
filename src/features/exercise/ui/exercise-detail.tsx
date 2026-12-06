@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, Camera, Dumbbell, Play, Video } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 
 import { exerciseMetaLine } from "@/features/exercise/domain/exercise";
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
@@ -123,9 +123,7 @@ export function ExerciseDetail({ exercise }: ExerciseDetailProps) {
               </ol>
             </div>
           ) : (
-            <p className="detail-body detail-body--muted">
-              {t("instructionsFallback")}
-            </p>
+            <p className="detail-body detail-body--muted">{t("instructionsFallback")}</p>
           )}
         </section>
 
