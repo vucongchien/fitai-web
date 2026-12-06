@@ -226,4 +226,35 @@ describe("HomeStreakRepair", () => {
     expect(screen.getByTitle("15 days streak")).toBeDefined();
     expect(screen.getByTitle("80 FitCoins")).toBeDefined();
   });
+
+  it("keeps a visible status notice when server reports NOT_REPAIRABLE", async () => {
+    repairStreakActionMock.mockResolvedValueOnce({ ok: false, code: "NOT_REPAIRABLE" });
+
+    renderWithIntl(
+      <HomeStreakRepair
+        initialGamification={{
+          streakDays: 0,
+          isActiveToday: false,
+          coins: 100,
+          streakRepair: {
+            canRepair: true,
+            missedDays: 1,
+            repairableStreak: 10,
+            repairCost: 30,
+            lastActiveDate: "2026-12-04",
+          },
+        }}
+        usePortal={false}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Restore now \(30 FitCoins\)/i }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("status").textContent).toContain("no longer eligible");
+    });
+
+    expect(screen.queryByRole("button", { name: /Restore \(30\)/i })).toBeNull();
+    expect(refreshMock).toHaveBeenCalledTimes(1);
+  });
 });

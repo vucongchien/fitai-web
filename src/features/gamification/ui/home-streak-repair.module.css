@@ -151,3 +151,16 @@
   font-weight: 500;
   color: #065f46;
 }
+
+.noticeBanner {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border-radius: 14px;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
+}
