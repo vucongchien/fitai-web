@@ -60,7 +60,7 @@
 }
 
 .itemCopy p,
-.actions span {
+.actions > span {
   color: var(--color-text-muted);
   font-size: 0.875rem;
 }

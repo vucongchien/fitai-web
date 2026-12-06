@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
 import { ShopView } from "@/features/gamification/ui/shop-view";
-import { getCurrentSocialUser } from "@/features/social/server/get-activity-feed";
 import type { GetShopResponse } from "@/shared/api/gen/contracts/supporting/gamification/v1/message/gamification_messages_pb";
 import { GamificationService } from "@/shared/api/gen/contracts/supporting/gamification/v1/service/gamification_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
@@ -17,18 +16,14 @@ async function ShopContent() {
   if (!session.accessToken || !session.userId) redirect("/login?redirect=/shop");
 
   let shop: GetShopResponse | null = null;
-  let athlete = { name: session.userName || "FITAI", avatarUrl: "" };
   try {
     const client = createClient(GamificationService, createServerTransport(session.accessToken));
-    [shop, athlete] = await Promise.all([
-      client.getShop({}, { timeoutMs: 5_000 }),
-      getCurrentSocialUser(session.userId),
-    ]);
+    shop = await client.getShop({}, { timeoutMs: 5_000 });
   } catch {
     // The retry button goes through the authenticated browser transport.
   }
 
-  return <ShopView initialShop={shop} userId={session.userId} locale={locale} athlete={athlete} />;
+  return <ShopView initialShop={shop} userId={session.userId} locale={locale} />;
 }
 
 export default function ShopPage() {

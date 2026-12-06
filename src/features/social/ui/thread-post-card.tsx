@@ -1,9 +1,8 @@
 "use client";
 
 import { ArrowUpDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-
-import { FramedAvatar } from "@/features/gamification/ui/framed-avatar";
 
 import { cacheFeedItem } from "../lib/post-cache";
 import type { FeedItemVM } from "../model/social.types";
@@ -15,9 +14,6 @@ import { WorkoutSummaryCard } from "./workout-summary-card";
 interface Props {
   post: FeedItemVM;
   currentUserId?: string;
-  currentUserAvatar?: string;
-  currentUserName?: string;
-  frameKey?: string;
   sortOrder: "top" | "newest";
   onToggleSort: () => void;
   onCommentClick?: () => void;
@@ -36,16 +32,15 @@ function timeAgo(iso: string): string {
 export function ThreadPostCard({
   post,
   currentUserId,
-  currentUserAvatar,
-  currentUserName,
-  frameKey,
   sortOrder,
   onToggleSort,
   onCommentClick,
 }: Props) {
-  const isSelf = currentUserId?.toLowerCase() === post.userId.toLowerCase();
-  const avatarSrc = (isSelf ? currentUserAvatar : undefined) || post.authorAvatarUrl;
-  const avatarName = (isSelf ? currentUserName : undefined) || post.authorName;
+  const avatarSrc =
+    post.authorAvatarUrl ||
+    `https://ui-avatars.com/api/?name=${encodeURIComponent(post.authorName)}&background=random`;
+
+  const isSelf = currentUserId === post.userId;
 
   return (
     <div className="bg-white px-4 sm:px-6 pt-5 pb-3">
@@ -59,7 +54,16 @@ export function ThreadPostCard({
               aria-label={`${post.authorName}'s profile`}
               className="block active:scale-95 transition-transform"
             >
-              <FramedAvatar name={avatarName} src={avatarSrc} size="small" frameKey={frameKey} />
+              <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
+                <Image
+                  src={avatarSrc}
+                  alt={post.authorName}
+                  fill
+                  sizes="40px"
+                  className="object-cover"
+                  unoptimized={avatarSrc.includes("ui-avatars.com")}
+                />
+              </div>
             </Link>
             {!isSelf && (
               <div

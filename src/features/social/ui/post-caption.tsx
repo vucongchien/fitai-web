@@ -8,13 +8,11 @@ import { buttonVariants } from "@/shared/ui/button";
 export function PostCaption({
   caption,
   className,
-  threadHref,
-  onNavigate,
+  onOpen,
 }: {
   caption: string;
   className: string;
-  threadHref?: string;
-  onNavigate?: () => void;
+  onOpen?: () => void;
 }) {
   const t = useTranslations("social.feed");
   const content = caption.trimEnd();
@@ -24,19 +22,11 @@ export function PostCaption({
 
   return (
     <>
-      {message &&
-        (threadHref ? (
-          <Link
-            className={`block ${className}`}
-            href={threadHref}
-            onNavigate={onNavigate}
-            prefetch={false}
-          >
-            {message}
-          </Link>
-        ) : (
-          <p className={className}>{message}</p>
-        ))}
+      {message ? (
+        <p className={className} onClick={onOpen}>
+          {message}
+        </p>
+      ) : null}
       {invite ? (
         <Link
           className={`${buttonVariants({ variant: "secondary" })} mt-3 min-h-12 max-w-full`}

@@ -1,330 +1,80 @@
-# Kế hoạch kiểm thử E2E FITAI Web
+# 📋 Mục Lục & Tài Liệu Kiểm Thử E2E Toàn Hệ Thống (End-to-End & DB Gap Analysis)
 
-**Phạm vi** · FITAI Web trên Chromium desktop và mobile giả lập, chạy local với gateway và PostgreSQL test cô lập. Playwright thực thi, Gherkin mô tả hành vi, Allure lưu kết quả. Đây là đặc tả triển khai của **69 mã ca**, gồm 63 mã phiên bản trước và 6 mã bổ sung. Các ví dụ trong outline, project và lượt chạy có số liệu riêng.
+Tài liệu này tổng hợp mục tiêu kiểm thử, kiến trúc kiểm thử luồng nghiệp vụ end-to-end kết hợp phân tích đối soát khoảng trống cơ sở dữ liệu (PostgreSQL Database Gap Analysis) cho hệ sinh thái **FitAI (Forange Next.js & Gym-Companion Go gRPC Backend)**.
 
-## Mục lục
+---
 
-- [Mục tiêu và phạm vi](#mục-tiêu-và-phạm-vi)
-- [Môi trường và dữ liệu](#môi-trường-và-dữ-liệu)
-- [Ma trận yêu cầu](#ma-trận-yêu-cầu)
-- [Kịch bản theo domain](#kịch-bản-theo-domain)
-- [Route và phạm vi bao phủ](#route-và-phạm-vi-bao-phủ)
-- [Câu hỏi mở](#câu-hỏi-mở)
-- [Thực thi và nghiệm thu](#thực-thi-và-nghiệm-thu)
-- [Allure và bằng chứng](#allure-và-bằng-chứng)
-- [Chuyển đổi bộ test hiện tại](#chuyển-đổi-bộ-test-hiện-tại)
+## 🎯 Mục Tiêu & Tiêu Chuẩn Kiểm Thử
 
-## Mục tiêu và phạm vi
+| Tiêu Chí                | Mô Tả Yêu Cầu                                                                                                                                                                                                                                                                |
+| :---------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Mục tiêu cốt lõi**    | Kiểm tra trọn vẹn dòng chảy nghiệp vụ từ UI $\rightarrow$ Next.js Server Actions $\rightarrow$ gRPC Gateway / Service $\rightarrow$ PostgreSQL $\rightarrow$ Transactional Outbox $\rightarrow$ Change Propagation.                                                          |
+| **Tiêu chuẩn Data Gap** | Mỗi kịch bản bắt buộc chạy hàm **Database Gap Analyzer** trực tiếp trên PostgreSQL container (`fitai-postgres-test`). Yêu cầu **0 DATA GAPS** (không thiếu trường, không sai lệch kiểu dữ liệu, không ghi đè mất mát mảng JSON, bảo toàn tính bất biến của lịch sử quá khứ). |
+| **Định danh UUID**      | Chuẩn hóa UUID thuần túy (`00000000-0000-0000-0000-000000000001`) theo đúng chuẩn thiết kế Bounded Context `profile.users`, `profile.body_metrics`, `profile.injuries`.                                                                                                      |
 
-Trong **5 ngày làm việc kể từ T0**, chạy bộ nghiệm thu P0 trong ma trận, giao Allure, kết quả theo yêu cầu, bằng chứng và danh sách ca còn vướng. T0 là ngày QA, backend và chủ nghiệp vụ xác nhận đủ điều kiện bắt đầu của P0. Hoàn thành mốc chạy và báo cáo được đánh giá riêng với kết luận đạt nghiệm thu. Sau P0, mở rộng P1 theo domain và P2 theo phạm vi đã chốt.
+---
 
-- **P0** · Đăng ký và kích hoạt đến roadmap, lưu buổi tự do, ghi bữa và tổng ngày, Solo hai người, từ chối truy cập trái quyền, lưu workout lặp. Bắt lỗi mất dữ liệu, sai chủ sở hữu hoặc kết quả ảnh hưởng luồng cốt lõi.
-- **P1** · Hành vi chính còn lại, phục hồi lỗi, tác vụ theo vai trò, ranh giới ngày, điều hướng, nội dung, giao diện và accessibility tự động.
-- **P2** · Kiểm tra bổ sung theo sandbox, trình bày và nhánh tiện ích có phạm vi hẹp.
+## 📑 Danh Mục Các Luồng Kiểm Thử (E2E Test Suites)
 
-ATDD dùng quy tắc và ví dụ được chủ nghiệp vụ, QA và dev chốt trước khi tự động hóa. Gherkin dùng Given cho fixture, When cho thao tác, Then cho kết quả có thể kiểm chứng. Phân lớp tương đương và giá trị biên tập trung ở schema khi có nhiều đầu vào cùng quy tắc. E2E chọn những ví dụ chứng minh UI nối đúng tới nghiệp vụ. Phạm vi, điều kiện bắt đầu và kết thúc, vai trò, rủi ro và báo cáo được trình bày theo các nội dung tham chiếu của test plan. [Gherkin Reference](https://cucumber.io/docs/gherkin/reference/) · [ISTQB CTFL v4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) · [ISO/IEC/IEEE 29119-3](https://www.iso.org/standard/79429.html)
+### 1. Luồng 1: Tập Tự Do / Kế Hoạch Tuỳ Biến (Ad-hoc Workout Execution)
 
-Báo cáo này gồm E2E hành vi, phân quyền trên hợp đồng ứng dụng, kiểm tra bố cục và nội dung, ảnh so sánh, keyboard và quét accessibility trong phạm vi chỉ định. Sơ đồ bằng chứng đi từ thao tác UI qua Next.js đến gateway và DB test, rồi đọc lại theo ID. Khi nghiệp vụ cần xác nhận outbox hoặc ledger, dùng bằng chứng theo đúng entity và event của lượt chạy. Production, preview, frontend local nối production, WebKit, Firefox, thiết bị thật, native app, locale ngoài cấu hình đã pin, chứng nhận accessibility, pentest, coverage mã, Sonar, Lighthouse và load test nằm ngoài phạm vi.
+- **File test**: [`workout-ad-hoc-and-plan.spec.ts`](file:///e:/LEARN/a/forange/tests/e2e/workout-ad-hoc-and-plan.spec.ts)
+- **Helper phân tích DB**: [`helpers/db-workout-analyzer.ts`](file:///e:/LEARN/a/forange/tests/e2e/helpers/db-workout-analyzer.ts)
+- **Mục tiêu**:
+  - Người dùng bấm "Quick Workout" từ màn hình chính.
+  - Tự động sinh phiên tập `USER_ADHOC` qua `CreateAdhocSessionHandler`.
+  - Nhập hiệp tập (Reps, Weight, RPE), bấm Complete Set và Finish Session.
+  - Kiểm tra DB: Bảng `workout_execution.workout_sessions` cập nhật `COMPLETED`, ghi nhận `workout_set_logs`, và sinh CloudEvents `workoutSessionStarted`, `workoutSessionCompleted` trong `workout_execution.outbox`.
 
-## Môi trường và dữ liệu
+---
 
-| Thành phần         | Thiết lập và bằng chứng                                                                                                                                                                                                                                                                                                                       |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend           | Build local của SHA được báo cáo. Pin browser, viewport, locale ứng dụng, fonts và `timezoneId: "Asia/Ho_Chi_Minh"`. Ghi trạng thái worktree và cấu hình build. Dùng Chromium desktop làm project chính, thêm mobile cho các ca chỉ định.                                                                                                     |
-| Gateway và DB      | `FITAI_RPC_URL` trỏ gateway test. Xác minh danh tính gateway, tên DB và cấu hình test trước khi seed hoặc chạy ca ghi. Dùng hợp đồng Protobuf có sẵn và typed ConnectRPC. Truy vấn SQL chỉ đọc khi cần bằng chứng cho ledger, outbox hoặc quan hệ bản ghi mà UI/RPC không cung cấp.                                                           |
-| Fixture            | `runId`, `caseId`, ID dữ liệu và tài khoản riêng cho ca ghi. Chuẩn bị khách, hội viên mới/đã kích hoạt, cặp Solo, ứng viên, hai đối tác và admin QA. Seed qua fixture test. So trước/sau theo đúng ID, ghi rõ lịch sử đối chứng. Cleanup đúng đối tượng do lượt chạy tạo.                                                                     |
-| Tính tái lập       | Có thể restore snapshot đã duyệt trước lượt regression đầy đủ trên DB test dành riêng sau khi xác minh đích và không có lượt chạy khác. Bộ fixture dùng chung lưu theo phiên bản. Ca ngày/ledger, OTP và cặp Solo chạy riêng khi chia sẻ tài nguyên. Ca dùng tài khoản riêng có thể tăng từ 1 lên 2 worker sau khi xác nhận chạy lặp ổn định. |
-| Tích hợp           | Hộp thư OTP test, OAuth và Firebase sandbox nếu có. AI dùng adapter backend test đã được xác nhận cho ca quyết định và provider thật trong môi trường test cho smoke riêng. Ghi rõ ranh giới tích hợp vào Allure.                                                                                                                             |
-| Camera và realtime | Hai browser context tách đăng nhập A/B. File camera giả lập theo process Chromium. Dùng chung file khi fixture cho phép và có oracle tỷ số, hoặc hai process nếu A/B cần hai video khác nhau. Cả hai dùng cùng gateway và trận.                                                                                                               |
+### 2. Luồng 2: Tập Theo Kế Hoạch AI Lộ Trình (Plan-based Workout Execution)
 
-**Thời gian.** Ghi múi giờ backend và timestamp theo UTC kèm giờ Việt Nam. Dùng đồng hồ browser cho thao tác hiển thị hoặc timer phía client. OTP hết hạn và access/refresh hết hạn cần TTL test hoặc cơ chế đồng hồ test bên backend. Tạo phiên ký thật và kiểm tra mốc hết hạn, tách trường hợp mất cookie. Dùng seed timestamp để thử đọc ngày lịch sử. Ca ghi mới gần ranh giới ngày cần đồng hồ backend kiểm soát được hoặc khung giờ test đã xác nhận. [Playwright Clock](https://playwright.dev/docs/clock)
+- **File test**: [`workout-ad-hoc-and-plan.spec.ts`](file:///e:/LEARN/a/forange/tests/e2e/workout-ad-hoc-and-plan.spec.ts)
+- **Helper phân tích DB**: [`helpers/db-workout-analyzer.ts`](file:///e:/LEARN/a/forange/tests/e2e/helpers/db-workout-analyzer.ts)
+- **Mục tiêu**:
+  - Người dùng truy cập Roadmap 4 tuần (`coaching.roadmaps`), chọn buổi tập được huấn luyện viên AI lên lịch sẵn (`COACH_SCHEDULED`).
+  - Giao diện Live Workout hiển thị bài tập mục tiêu (Bench Press, Pull Up).
+  - Hoàn thành các hiệp tập và kết thúc buổi tập.
+  - Kiểm tra DB: Khối lượng tập luyện (`total_volume_kg`), trạng thái hoàn tất và tính toàn vẹn của dữ liệu session plan.
 
-## Ma trận yêu cầu
+---
 
-Mỗi hàng là một yêu cầu có thể truy vết. Cột ca bắt buộc xác định điều kiện đạt của yêu cầu, ví dụ AUTH-01A/B nghĩa là AUTH-01A và AUTH-01B. Hậu tố .1/.2 xác định ví dụ bắt buộc trong cùng mã ca. Track là độ ưu tiên của yêu cầu. Ưu tiên tại từng ca dùng để xếp lịch chạy. Mỗi track dùng mẫu số yêu cầu đã phê duyệt trước lượt chạy.
+### 3. Luồng 3: Hệ Thống Thông Báo Nội Bộ (In-App Notification Flow)
 
-| Yêu cầu              | Quy tắc cần chứng minh                                                                | Ca bắt buộc        | Track |
-| -------------------- | ------------------------------------------------------------------------------------- | ------------------ | ----- |
-| `REQ-AUTH-SESSION`   | Phiên tồn tại đúng vòng đời, route bảo vệ theo đúng trạng thái đăng nhập              | AUTH-01A/B/D       | P1    |
-| `REQ-AUTH-INPUT`     | Form chặn đầu vào không hợp lệ và cho sửa                                             | AUTH-01C/F         | P1    |
-| `REQ-AUTH-RECOVERY`  | Đổi mật khẩu bằng OTP, dùng được mật khẩu mới                                         | AUTH-01E           | P1    |
-| `REQ-AUTH-PROVIDER`  | Callback OAuth test khôi phục đúng phiên                                              | AUTH-01G           | P2    |
-| `REQ-AUTH-OWNERSHIP` | Tài nguyên riêng thuộc đúng chủ sở hữu, thao tác đặc quyền chỉ dành cho role được cấp | AUTH-02A, AUTH-03D | P0    |
-| `REQ-AUTH-ABUSE`     | Lỗi đăng nhập chung và giới hạn sai/gửi lại theo policy test                          | AUTH-03A/B/C       | P1    |
-| `REQ-ACT-ROADMAP`    | Đăng ký OTP, lưu hồ sơ, tạo và mở buổi trong roadmap                                  | ACT-01A.1          | P0    |
-| `REQ-ACT-VALIDATION` | Xác minh OTP và hồ sơ, tiếp tục được sau gián đoạn                                    | ACT-01B/C/D        | P1    |
-| `REQ-PLAN-READ`      | Home, Schedule và Roadmap hiển thị đúng buổi và trạng thái                            | PLAN-01A/B/F       | P1    |
-| `REQ-PLAN-CHANGE`    | Theo dõi kết quả tạo, điều chỉnh đúng phần lịch tương lai                             | PLAN-01C/D/E       | P1    |
-| `REQ-EX-BUILDER`     | Tìm đúng bài, tạo đúng danh sách tập                                                  | EX-01A/B/C         | P1    |
-| `REQ-WKT-ADHOC`      | Lưu buổi tự do và đọc lại đúng hiệp trong phiên mới                                   | WKT-01A            | P0    |
-| `REQ-WKT-DEDUPE`     | Gửi lặp không tạo thêm hiệp hoặc phiên hoàn thành                                     | WKT-02F.1/.2       | P0    |
-| `REQ-WKT-PLAN`       | Buổi đã tập cập nhật đúng lịch, chỉ tiêu và liên kết                                  | WKT-01B            | P1    |
-| `REQ-WKT-RECOVERY`   | Tiếp tục, phục hồi mạng/camera hoặc dừng vì đau theo đúng trạng thái                  | WKT-02A/B/C/D/E    | P1    |
-| `REQ-NUT-LOG`        | Nhật ký bữa tự ghi và tổng ngày nhất quán sau reload                                  | NUT-01A            | P0    |
-| `REQ-NUT-DETAIL`     | Món đề xuất, trạng thái menu, lỗi lưu và ranh giới ngày đúng dữ liệu                  | NUT-01B/C/D/E      | P1    |
-| `REQ-PROFILE`        | Lưu hồ sơ, bảo toàn các trường khác và theo dõi chấn thương                           | PROFILE-01A/B      | P1    |
-| `REQ-PROGRESS`       | Lưu check-in, kiểm biên, hiển thị đúng số đo và ảnh                                   | PROG-01A/B/C       | P1    |
-| `REQ-REWARD`         | Đọc đúng XP theo phiên và cấp FitCoins theo điều kiện ngày                            | REWARD-01A/B       | P1    |
-| `REQ-SOLO-MATCH`     | A/B nhận lời, vào cùng trận và đọc cùng kết quả                                       | SOLO-01A           | P0    |
-| `REQ-SOLO-LIFECYCLE` | Giữ đích lời mời, xử lý hủy/mất kết nối, chia sẻ link được                            | SOLO-01B/C         | P1    |
-| `REQ-COMMUNITY`      | Feed và tương tác lưu đúng đối tượng, bảng tổng hiển thị đúng hạng                    | SOC-01A/B          | P1    |
-| `REQ-NOTIF-INAPP`    | Badge và trạng thái đọc nhất quán, tùy chọn được lưu                                  | NOTIF-01A/B        | P1    |
-| `REQ-NOTIF-PUSH`     | Cấu hình và nhận push QA qua Firebase sandbox                                         | NOTIF-01C          | P2    |
-| `REQ-PARTNER`        | Vào portal theo vai trò, duyệt hồ sơ và quản lý bài đúng chủ sở hữu                   | PART-01A/B/C       | P1    |
-| `REQ-ADMIN`          | Route quản trị và thao tác nhạy cảm giới hạn đúng quyền, đúng đối tượng               | ADMIN-01A/B/C      | P1    |
-| `REQ-WEB`            | Route công khai, điều hướng mobile và thao tác bàn phím dùng được                     | WEB-01A/B/C        | P1    |
-| `REQ-UI-REGRESSION`  | Nội dung và thao tác chính dùng được trên viewport đã chốt                            | UI-01/02/03/05     | P1    |
-| `REQ-UI-VISUAL`      | Màn hình đã duyệt giữ bố cục trong cấu hình ảnh đã pin                                | UI-04              | P2    |
+- **File test**: [`notification-flow.spec.ts`](file:///e:/LEARN/a/forange/tests/e2e/notification-flow.spec.ts)
+- **Helper phân tích DB**: [`helpers/db-notification-analyzer.ts`](file:///e:/LEARN/a/forange/tests/e2e/helpers/db-notification-analyzer.ts)
+- **Mục tiêu**:
+  - Hiển thị badge chấm đỏ thông báo chưa đọc trên thanh điều hướng (`/home`).
+  - Điều hướng vào `/notifications` và hiển thị danh sách 3 thông báo mẫu với metadata JSON đầy đủ.
+  - Click vào thông báo chưa đọc để gọi `MarkNotificationAsReadAction`.
+  - Kiểm tra DB: Bảng `notification.in_app_notifications` cập nhật chính xác cột `is_read = true` cho bản ghi tương ứng.
 
-Sáu yêu cầu P0 là mẫu số của gate P0. ACT-01A.2 bổ sung bằng chứng AI thật cho REQ-ACT-ROADMAP, WKT-02F.3 kiểm mất phản hồi cho REQ-WKT-DEDUPE, SOLO-01D kiểm thao tác lấy link cho REQ-SOLO-LIFECYCLE và RANK-01A kiểm bảng xếp hạng cho REQ-COMMUNITY.
+---
 
-## Kịch bản theo domain
+### 4. Luồng 4: Cập Nhật Profile & Tái Tạo Lịch Tập Thích Ứng (Profile & Adaptive Plan Regeneration)
 
-Các hàng là mã cha. Nội dung trong một hàng có thể được thực thi thành các ví dụ độc lập, mỗi ví dụ có dữ liệu và kết quả riêng. Dùng hậu tố `.1`, `.2` khi một yêu cầu chỉ bắt buộc một phần của outline. Mỗi lỗi phải chỉ ra ví dụ và project cụ thể.
+- **File test**: [`profile-and-regenerate-flow.spec.ts`](file:///e:/LEARN/a/forange/tests/e2e/profile-and-regenerate-flow.spec.ts)
+- **Helper phân tích DB**: [`helpers/db-profile-analyzer.ts`](file:///e:/LEARN/a/forange/tests/e2e/helpers/db-profile-analyzer.ts)
+- **Mục tiêu**:
+  - Truy cập `/profile`, mở Modal "Body Metrics", cập nhật cân nặng (`75kg`), cân nặng mục tiêu (`72kg`), tỉ lệ mỡ (`16%`).
+  - Mở Modal "Injury Management", ghi nhận chấn thương mới ở nhóm cơ vai (`Shoulders`, `Mild`).
+  - Kiểm tra DB:
+    - `profile.users` cập nhật `target_weight_kg`.
+    - `profile.body_metrics` lưu lịch sử chỉ số cơ thể mới nhất.
+    - `profile.injuries` lưu vết chấn thương đang hoạt động (`status = 'ACTIVE'`).
+    - **Anti Data-Overwrite Check**: Bảo toàn 100% các mảng cấu hình (`goals`, `available_equipment`, `preferred_muscle_groups`), không bị rỗng do merge payload.
+    - **Transactional Outbox**: Phát sinh các sự kiện `ProfileUpdated` và `InjuryReported`.
+    - **History Invariant Check**: Giữ nguyên vẹn 100% các buổi tập `COMPLETED` trong quá khứ, chỉ tác động điều chỉnh các buổi tập `PENDING` trong tương lai.
 
-### AUTH · Đăng nhập, phiên, sở hữu và vai trò
+---
 
-| Mã         | Ưu tiên | Given → When                                                                                                                   | Then                                                                                                                                                                                                                                                                       |
-| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AUTH-01A` | P1      | Khách mở `/home`, `/roadmap` hoặc `/settings`.                                                                                 | Chuyển tới `/login` với `redirect` chứa đúng đường dẫn.                                                                                                                                                                                                                    |
-| `AUTH-01B` | P1      | Hội viên QA đã kích hoạt đăng nhập, reload Home, đăng xuất và mở lại route.                                                    | Home tải đúng hồ sơ sau reload. Logout kết thúc phiên, mở lại Home phải đăng nhập.                                                                                                                                                                                         |
-| `AUTH-01C` | P1      | Gửi form với định danh rỗng, email sai định dạng, số điện thoại quá ngắn hoặc mật khẩu rỗng.                                   | Lỗi gắn đúng trường và biến mất khi đã sửa. Form cho gửi lại.                                                                                                                                                                                                              |
-| `AUTH-01D` | P1      | Hai phiên ký thật có access token hết hạn. Mở route bảo vệ với refresh còn hạn hoặc hết hạn.                                   | Phiên đầu refresh và vào đúng trang. Phiên sau quay về đăng nhập. Đối chiếu TTL và mốc thời gian của backend.                                                                                                                                                              |
-| `AUTH-01E` | P1      | Hội viên QA yêu cầu reset, xác minh OTP, đặt mật khẩu mới.                                                                     | Mật khẩu cũ bị từ chối, mật khẩu mới vào được đúng tài khoản.                                                                                                                                                                                                              |
-| `AUTH-01F` | P1      | Hội viên QA gửi sai mật khẩu một lần rồi sửa lại.                                                                              | Giữ form đăng nhập với phản hồi lỗi. Thử lại đúng thông tin vào được tài khoản.                                                                                                                                                                                            |
-| `AUTH-01G` | P2      | Provider OAuth sandbox có callback đã đăng ký. Dùng tài khoản QA hoàn tất callback hoặc hủy ở hai lượt.                        | Lượt hoàn tất tạo phiên đúng tài khoản. Lượt hủy về màn hình đăng nhập, chưa có phiên hội viên.                                                                                                                                                                            |
-| `AUTH-02A` | P0      | A sở hữu workout và check-in, A/B có nhật ký bữa khác nhau, Partner A/B có bài riêng. B dùng các bề mặt đọc/quản lý tương ứng. | Chi tiết workout và lịch sử check-in riêng của A chỉ trả cho đúng chủ thể theo hợp đồng. Nutrition của B chỉ hiện bữa B trên cùng ngày, kiểm đối chứng A. Partner B không quản lý được bài A, đối soát trạng thái trước/sau. Feed công khai vẫn hiển thị bài có quyền đọc. |
-| `AUTH-03A` | P1      | Nhập sai mật khẩu cho email QA tồn tại và email QA chưa đăng ký ở lượt độc lập.                                                | Hai lượt có cùng thông báo người dùng và cấu trúc kết quả theo policy, chưa tạo phiên.                                                                                                                                                                                     |
-| `AUTH-03B` | P1      | Có policy giới hạn/khóa `N` ở gateway test. Thực hiện các lần đăng nhập sai quanh ngưỡng với tài khoản QA riêng.               | Phản hồi tại và sau ngưỡng, trạng thái phiên và khả năng đăng nhập sau thời gian chờ khớp policy đã xác nhận.                                                                                                                                                              |
-| `AUTH-03C` | P1      | Inbox QA và quota OTP test đã cấu hình. Gửi và yêu cầu gửi lại OTP quanh ngưỡng.                                               | Backend giới hạn đúng policy và inbox không nhận thêm OTP trong thời gian giới hạn. UI thông báo và cho thử lại khi đủ điều kiện.                                                                                                                                          |
-| `AUTH-03D` | P0      | Có bài tập QA chờ duyệt. Dùng generated client với phiên hội viên để gọi `approveExercise`. Lượt đối chứng dùng admin.         | Hội viên bị từ chối theo mã hợp đồng, trạng thái bài giữ nguyên. Admin duyệt được bài QA và trạng thái chuyển đúng.                                                                                                                                                        |
+## 🚀 Hướng Dẫn Chạy Toàn Bộ Test Suite
 
-Kiểm tra route và kiểm tra quyền tài nguyên có mục đích riêng. `AUTH-01A` kiểm tra middleware giữ tham số. Sau đăng nhập, ngoại lệ quay về lời mời Solo thuộc `SOLO-01B`. Với check-in, API hiện gọi `getBodyMetricsHistory({ userId })`. Workout dùng session ID. Nutrition kiểm phạm vi bằng hai phiên đăng nhập. [Đích sau đăng nhập](../../src/shared/auth/solo-invite-redirect.ts) · [Đọc lịch sử chỉ số](../../src/features/progress/server/get-progress-dashboard-data.ts) · [Client Exercise](../../src/shared/api/gen/contracts/supporting/exercise/v1/service/exercise_service_pb.ts)
+```bash
+# Di chuyển vào thư mục frontend Forange
+cd e:\LEARN\a\forange
 
-### ACT và PLAN · Kích hoạt, Home, lịch và roadmap
-
-| Mã         | Ưu tiên | Given → When                                                                                                                                                                        | Then                                                                                                                                                                          |
-| ---------- | ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ACT-01A`  | P0      | Email QA mới, xác minh OTP, nhập hồ sơ/mục tiêu/lịch/thiết bị rồi yêu cầu roadmap. Ví dụ `.1` dùng adapter AI test, `.2` dùng provider thật trên backend test và chạy như smoke P1. | Một hồ sơ đúng chủ sở hữu được lưu và roadmap đạt tiêu chí cấu trúc đã duyệt. Reload giữ cùng kế hoạch, mở buổi hợp lệ. `.1` đối chiếu thêm kết quả fixture theo adapter.     |
-| `ACT-01B`  | P1      | Có OTP đã phát. Thử mã sai hoặc đã hết hạn, gửi lại rồi dùng mã hiệu lực. Thử nhập/paste ký tự và mã ngắn.                                                                          | Mã sai/hết hạn giữ ở xác minh. Gõ ký tự không phải số bị bỏ qua, paste lọc và giới hạn 6 số, chuỗi ngắn chưa tự gửi, đủ 6 số kích hoạt xác minh. Mã hiệu lực đi tiếp một lần. |
-| `ACT-01C`  | P1      | Mở bước nhập chỉ số và chạy fixture hợp lệ tại biên cùng fixture ngoài biên.                                                                                                        | UI chặn giá trị sai tại đúng trường. Giá trị hợp lệ chuyển bước và giữ dữ liệu đã nhập.                                                                                       |
-| `ACT-01D`  | P1      | Hội viên mới đã lưu một phần. Fixture khác vào từ Complete profile. Reload hoặc quay lại onboarding.                                                                                | Các trường đã lưu khôi phục đúng tài khoản. Complete profile đưa tới phần còn thiếu theo fixture.                                                                             |
-| `PLAN-01A` | P1      | Cùng một buổi đã biết, mở từ Home rồi Schedule.                                                                                                                                     | Dừng ở trang chuẩn bị. Cùng `sessionPlanId`, danh sách bài, số hiệp và chỉ tiêu khớp.                                                                                         |
-| `PLAN-01B` | P1      | Tách fixture chưa có, đang tạo và đã có roadmap. Mở Roadmap.                                                                                                                        | Mỗi fixture hiển thị đúng hành động tạo, trạng thái chờ hoặc nhóm tuần/buổi khớp dữ liệu.                                                                                     |
-| `PLAN-01C` | P1      | Một yêu cầu tạo đang chạy. Lần lượt reload, hủy hoặc thử lại sau lỗi trên các fixture độc lập.                                                                                      | Reload theo dõi cùng yêu cầu. Hủy hoặc lỗi đi đúng trạng thái. Lượt tạo lại nhận ID riêng và có kết quả độc lập.                                                              |
-| `PLAN-01D` | P1      | Có buổi `COMPLETED` và buổi tương lai. Đổi lịch và điều chỉnh roadmap.                                                                                                              | Buổi tương lai theo lịch mới. ID, thời gian và hiệp của buổi đã hoàn thành giữ nguyên.                                                                                        |
-| `PLAN-01E` | P1      | Coach có đề xuất vì bỏ buổi hoặc khung giờ. Chọn giảm tải, giữ nguyên, dời hoặc bỏ khung giờ theo fixture.                                                                          | Đúng buổi hoặc khung giờ thay đổi theo hành động. Lựa chọn giữ nguyên bảo toàn lịch.                                                                                          |
-| `PLAN-01F` | P1      | Có hai ngày lịch với buổi khác nhau và một ngày trống. Đổi ngày rồi chọn một buổi.                                                                                                  | Nhãn ngày và danh sách đúng fixture, ngày trống hiện empty state, CTA mở đúng `sessionPlanId`.                                                                                |
-
-Roadmap AI kiểm theo cấu hình fixture 4 tuần nếu đó là độ dài đã chốt, đúng chủ sở hữu, thứ tự ngày và tuần, kế hoạch mở được, buổi thuộc lịch và bài dùng thiết bị được phép theo quy tắc đã duyệt. Câu chữ AI được bỏ khỏi so khớp. Khi `.1` thiếu adapter hoặc oracle nghiệp vụ, ghi Blocked. `.2` ghi độc lập và theo dõi lỗi provider riêng. [Schema onboarding](../../src/features/onboarding/domain/onboarding-schema.ts) · [OTP input](../../src/features/auth/ui/otp-input-group.tsx) · [Khởi tạo live workout](../../src/features/workout/server/get-live-session-data.ts)
-
-### EX và WKT · Catalog, builder, lưu buổi và phục hồi
-
-| Mã        | Ưu tiên | Given → When                                                                                                                                                                                                                                           | Then                                                                                                                                                                                      |
-| --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `EX-01A`  | P1      | Có bài với tên, nhóm cơ và thiết bị đã biết. Tìm, lọc, mở chi tiết.                                                                                                                                                                                    | Danh sách chứa bài khớp. Chi tiết đúng `exerciseId`, tên và các thuộc tính đã seed.                                                                                                       |
-| `EX-01B`  | P1      | Catalog có kết quả. Tìm từ khóa không khớp rồi Reset search.                                                                                                                                                                                           | Thấy empty state. Reset xóa query/bộ lọc và trả kết quả.                                                                                                                                  |
-| `EX-01C`  | P1      | Builder trống. Thêm hai bài, đổi thứ tự, sửa chỉ tiêu, xóa rồi chọn lại từ chi tiết.                                                                                                                                                                   | Giữ đúng ID/thứ tự/chỉ tiêu. Builder trống chặn bắt đầu. Lượt chọn lại dùng builder mới khi luồng yêu cầu.                                                                                |
-| `WKT-01A` | P0      | Hội viên QA rảnh, đã ghi baseline lịch sử. Bắt đầu buổi tự do, ghi một hiệp 8 rep × 20 kg và kết thúc.                                                                                                                                                 | Summary có đúng hiệp. Context đăng nhập mới đọc được đúng một phiên `COMPLETED` mới, cùng ID và hiệp. Roadmap và các phiên cũ giữ nguyên.                                                 |
-| `WKT-01B` | P1      | Bắt đầu buổi theo roadmap có chỉ tiêu xác định, ghi hiệp rồi kết thúc.                                                                                                                                                                                 | Liên kết đúng `sessionPlanId`, lịch đánh dấu hoàn thành đúng buổi, hiệp và volume khớp fixture.                                                                                           |
-| `WKT-02A` | P1      | Đã ghi một hiệp, bấm Back rồi Keep training.                                                                                                                                                                                                           | Dialog đóng, còn cùng session và hiệp còn để tiếp tục.                                                                                                                                    |
-| `WKT-02B` | P1      | Có phiên đang tập. Reload hoặc mở buổi khác.                                                                                                                                                                                                           | Tải lại đúng phiên. Khi xung đột, người dùng được chọn tiếp tục hoặc xác nhận hủy trước khi chuyển buổi.                                                                                  |
-| `WKT-02C` | P1      | Đang nhập hiệp. Tắt mạng browser, thao tác ghi, bật lại rồi hoàn tất.                                                                                                                                                                                  | Có trạng thái lỗi/chờ theo luồng đã chốt, có thể phục hồi. Dữ liệu lưu cuối cùng chứa hiệp đúng một lần.                                                                                  |
-| `WKT-02D` | P1      | Bài có hỗ trợ camera. Chạy hai lượt với video fixture và với quyền camera bị từ chối.                                                                                                                                                                  | Video fixture vào trạng thái theo dõi có thể xác nhận. Nhánh từ chối cho chuyển ghi thủ công và lưu hiệp.                                                                                 |
-| `WKT-02E` | P1      | Đang tập và có lịch sử hoàn thành. Báo đau đúng vùng rồi chọn dừng.                                                                                                                                                                                    | Vào màn hình stopped, phiên không cộng vào số buổi hoàn thành. Lịch sử cũ giữ nguyên. Bản ghi đau nếu có phải đúng vùng chọn.                                                             |
-| `WKT-02F` | P0      | Cùng một execution ID, seed một hiệp. `.1` bấm kết thúc liên tiếp trong một tab. `.2` hai tab của cùng hội viên cùng gửi kết thúc. `.3` backend test xác nhận đã ghi nhưng phản hồi bị mất, sau đó đọc lại và thử thao tác tiếp tục theo luồng hỗ trợ. | Mỗi ví dụ có đúng một phiên hoàn thành và đúng một hiệp theo ID, đọc lại từ context mới. Thu request/response đã lọc để phân biệt chặn tại UI với hai lần gửi thực sự được backend xử lý. |
-
-`WKT-02F.2` cần hai tab mở cùng execution còn hoạt động và gửi được yêu cầu từ bề mặt UI. Nếu không xác minh được hai lần gửi, báo phạm vi quan sát và đánh dấu phần backend chưa kiểm chứng. `.3` là P1 khi có cơ chế test xác nhận đã ghi trước khi mất phản hồi, vì browser offline chỉ chứng minh hành vi khi gián đoạn mạng. [Nguồn dữ liệu Summary](../../src/features/workout/ui/live/workout-summary-view.tsx)
-
-### NUT · Nhật ký, tổng ngữ cảnh ngày và ranh giới ngày
-
-| Mã        | Ưu tiên | Given → When                                                                                                                   | Then                                                                                                                                       |
-| --------- | ------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `NUT-01A` | P0      | Có menu cùng ngày và tổng ban đầu `K`. Ghi thực phẩm tên QA riêng, Breakfast, 320 kcal.                                        | Reload hiện đúng một bữa mới ở Breakfast. Tổng ngày bằng `K + 320 kcal`, khớp chi tiết và tổng quan.                                       |
-| `NUT-01B` | P1      | Có món gợi ý đã biết macro và slot. Chọn ghi món.                                                                              | Bữa lưu đúng tên, slot và macro, đọc lại được.                                                                                             |
-| `NUT-01C` | P1      | Gửi thiếu tên hoặc gặp lỗi lưu trong fixture test. Sửa rồi thử lại.                                                            | Phản hồi đúng bước. Nhật ký và tổng chưa tăng trước khi lưu thành công, sau đó có đúng một bản ghi.                                        |
-| `NUT-01D` | P1      | Fixture thiếu hồ sơ, menu đang tạo, menu sẵn sàng và có lịch sử bảy ngày. Mở Nutrition và biểu đồ.                             | Mỗi fixture có hướng dẫn, trạng thái chờ hoặc dữ liệu tương ứng. Ngày, slot và số liệu trên biểu đồ khớp lịch sử.                          |
-| `NUT-01E` | P1      | So sánh bữa lúc 23:30, 00:30 ngày sau và trước/sau 07:00 giờ Việt Nam, bằng seed đọc lại hoặc ghi thật với backend clock test. | Từng bữa xuất hiện đúng day key đã chốt, ở đúng slot và chỉ cộng vào một tổng ngày tương ứng. UI tổng quan, chi tiết và lịch sử đồng nhất. |
-
-23:30 và 00:30 đổi ngày Việt Nam nhưng vẫn cùng ngày UTC. 07:00 giờ Việt Nam là mốc đổi ngày UTC. Chốt quy ước Nutrition theo nghiệp vụ và kiểm cả cách backend serialize `loggedAt`. Hàm key hiện có nhánh dùng phần ngày của chuỗi ISO và nhánh fallback UTC. Dùng tài khoản có menu cùng ngày cho `NUT-01A`, vì tải Home/Nutrition có thể khởi động tạo menu. [Quy tắc day key](../../src/shared/calendar/day-key.ts) · [Home tải menu](../../src/features/home/server/get-home-page-data.ts)
-
-### PROFILE, PROG và REWARD · Hồ sơ, chỉ số và thưởng
-
-| Mã            | Ưu tiên | Given → When                                                                                                              | Then                                                                                                                                                                                          |
-| ------------- | ------- | ------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `PROFILE-01A` | P1      | Hồ sơ có goals, thiết bị và ưu tiên đã lưu. Sửa một trường danh tính hoặc mục tiêu rồi reload.                            | Trường sửa đổi đúng. Các trường, mảng cấu hình, chủ sở hữu và lịch sử khác bằng baseline.                                                                                                     |
-| `PROFILE-01B` | P1      | Hội viên không có chấn thương hoạt động. Báo chấn thương QA rồi đánh dấu hồi phục.                                        | Bản ghi cùng ID đi từ active sang recovered. Vùng/mức độ đúng, lịch sử còn. Khi điều chỉnh roadmap, đối chiếu các buổi tương lai liên quan.                                                   |
-| `PROG-01A`    | P1      | Hội viên đã có lịch sử đo. Lưu check-in mới rồi reload.                                                                   | Có đúng một bản ghi ngày/giá trị mới, biểu đồ cập nhật và các lần đo trước còn nguyên.                                                                                                        |
-| `PROG-01B`    | P1      | Form check-in với fixture hợp lệ tại biên và ngoài biên.                                                                  | Giá trị trong miền tạo được bản ghi. Giá trị ngoài miền bị chặn tại trường, không tăng số bản ghi.                                                                                            |
-| `PROG-01C`    | P1      | Hai fixture có và chưa có số đo, có ảnh nếu tính năng hỗ trợ. Đổi chỉ số hoặc ảnh so sánh.                                | Đơn vị, ngày, điểm và ảnh khớp lựa chọn. Fixture trống hiện empty state và hành động phù hợp.                                                                                                 |
-| `REWARD-01A`  | P1      | Các phiên `COMPLETED` có `endedAt`, với 2 hoặc 3 hiệp và fixture đã/chưa có XP ledger. Mở Rewards rồi reload.             | Ledger XP của đúng session được ưu tiên. Không ledger và dưới 3 hiệp hiển thị 0. Từ 3 hiệp, khi chưa có ledger, thể hiện trạng thái XP chưa có kết quả theo UI. Reload không tạo thêm ledger. |
-| `REWARD-01B`  | P1      | Hai buổi đủ điều kiện chia sẻ của cùng tài khoản, ban đầu chưa có `EARN_SHARE` trong ngày UTC. Lần lượt chia sẻ hai buổi. | Feed có bài theo thao tác. Lượt hợp lệ đầu tiên ghi 5 FitCoins. Lượt thứ hai cùng ngày UTC không tạo bản ghi thưởng thứ hai. Đối chiếu theo ledger và UTC day key.                            |
-
-Biên schema kiểm ở tầng unit/component theo cả số nguyên và số thập phân nếu schema cho nhập. Onboarding hiện chấp nhận **35–300 kg**, **120–230 cm** và tuổi **14–90** theo mốc tính của schema. Dữ liệu cân nặng kiểm `34, 34.9, 35, 300, 300.1, 301`. Progress hiện có cân nặng **20–350 kg**, chiều cao **100–250 cm**. Dữ liệu cân nặng kiểm `19, 19.9, 20, 350, 350.1, 351`. Kiểm chiều cao sát từng đầu mút và ngày sinh ngay trước/sau mốc tuổi. E2E dùng một đầu vào hợp lệ và một đầu vào ngoài biên cho từng form. Chênh lệch hai miền là quan sát từ code hiện tại, chờ chủ nghiệp vụ chốt. Ngưỡng 3 hiệp trong giao diện Rewards mô tả cách đọc XP khi thiếu ledger. [Form check-in](../../src/features/progress/ui/log-metrics-modal.tsx) · [Ngưỡng XP](../../src/features/gamification/server/get-workout-completion-rewards.ts) · [Thưởng chia sẻ theo UTC](../../src/features/gamification/model/share-reward.ts)
-
-### SOLO, SOC và RANK · Trận hai người và hoạt động cộng đồng
-
-| Mã         | Ưu tiên | Given → When                                                                                               | Then                                                                                                                       |
-| ---------- | ------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `SOLO-01A` | P0      | Hai hội viên QA, hai context. A tạo link, B nhận lời, cả hai ready và chơi tới kết quả theo video fixture. | Hai phía cùng `matchId`, chuyển lobby → live → kết quả. Điểm từng phía và kết luận nhất quán theo fixture, còn sau reload. |
-| `SOLO-01B` | P1      | B chưa đăng nhập, có lời mời hợp lệ. Mở link rồi đăng nhập. Thử thêm mã sai và lời mời đã đóng.            | Lời mời mở quay lại đúng đích và có thể tham gia. Mã sai/đã đóng hiện trạng thái tương ứng, chưa vào live.                 |
-| `SOLO-01C` | P1      | Có lobby chưa ghép hoặc trận đã bắt đầu. Tách các lượt hủy tìm, hết hạn ready, ngắt kết nối và bỏ cuộc.    | Từng nhánh đi đúng trạng thái theo hợp đồng realtime. Khi trận có kết quả, hai phía và lịch sử cùng trạng thái và tỷ số.   |
-| `SOLO-01D` | P2      | Trình duyệt mobile từ chối Clipboard. A mở thao tác chia sẻ lời mời.                                       | Có thể chọn link thay thế. Link chứa đúng mã và B mở được đúng lời mời.                                                    |
-| `SOC-01A`  | P1      | Có bài QA, tác giả đã biết và dữ liệu Following riêng. Tìm bài, đổi feed rồi mở thread và tác giả.         | Kết quả khớp query, thẻ feed đúng tập dữ liệu, thread đúng `postId`, hồ sơ đúng tác giả.                                   |
-| `SOC-01B`  | P1      | Hai hội viên QA. Tách các lượt đăng bài, follow/unfollow, react/unreact và bình luận.                      | Bài, quan hệ, trạng thái react và bình luận đúng đối tượng, đúng trạng thái sau reload.                                    |
-| `RANK-01A` | P2      | Có bảng tổng với hạng đã seed. Mở Leaderboard và đổi tab Weekly League.                                    | Đúng thứ hạng và XP ở bảng tổng. Weekly hiển thị tab và nội dung hiện có theo fixture.                                     |
-
-Weekly League trong phạm vi này kiểm tab và phần trình bày, do dữ liệu đọc hiện tại là bảng tổng. Chốt hợp đồng xếp hạng theo tuần và mốc tuần trước khi bổ sung oracle nghiệp vụ.
-
-### NOTIF, PART và ADMIN · Hộp thông báo, đối tác và vận hành
-
-| Mã          | Ưu tiên | Given → When                                                                                                                  | Then                                                                                                                                                |
-| ----------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NOTIF-01A` | P1      | Có danh sách QA với thông báo chưa đọc và một thông báo có link. Mở danh sách rồi đọc thông báo chỉ định.                     | Badge/danh sách khớp trước thao tác. Chỉ bản ghi đã chọn đổi sang đã đọc, badge cập nhật, điều hướng đúng đích nếu có và trạng thái còn sau reload. |
-| `NOTIF-01B` | P1      | Có nhiều thông báo chưa đọc hoặc một tùy chọn cài đặt đã biết. Thực hiện đọc tất cả hoặc đổi tùy chọn ở lượt riêng.           | Danh sách và badge về trạng thái đã đọc, hoặc đúng tùy chọn mới. Reload giữ kết quả, thông báo của tài khoản khác giữ nguyên.                       |
-| `NOTIF-01C` | P2      | Browser QA có Firebase sandbox, permission và cấu hình test. Kích hoạt sự kiện QA đã chốt.                                    | Browser nhận được thông báo khớp event/đích. Ví dụ permission denied giữ ứng dụng sử dụng được và thể hiện trạng thái bật thông báo phù hợp.        |
-| `PART-01A`  | P1      | Khách, hội viên thường và đối tác QA mở Partner Dashboard.                                                                    | Khách tới đăng nhập, hội viên thấy yêu cầu quyền, đối tác thấy dashboard đúng tài khoản.                                                            |
-| `PART-01B`  | P1      | Hai hồ sơ ứng viên QA đang chờ. Admin duyệt một hồ sơ và từ chối hồ sơ còn lại với lý do.                                     | Portal admin lưu đúng trạng thái/lý do. Ứng viên đăng nhập lại có đúng quyền dashboard theo kết quả của từng hồ sơ.                                 |
-| `PART-01C`  | P1      | Đối tác QA có quyền quản lý bài tài trợ của mình. Tạo, sửa, kết thúc hoặc xóa theo từng fixture UI.                           | Portal và feed phản ánh đúng nội dung và trạng thái. Bản ghi của đối tác khác giữ nguyên.                                                           |
-| `ADMIN-01A` | P1      | Khách, hội viên thường và admin QA mở route quản trị.                                                                         | Khách tới trang đăng nhập quản trị, hội viên bị chặn, admin vào dashboard và đúng tài khoản.                                                        |
-| `ADMIN-01B` | P1      | Có hội viên QA và ledger baseline. Tách khóa, mở khóa và điều chỉnh FitCoins.                                                 | Chỉ hội viên được chọn thay đổi trạng thái. Giao dịch chỉnh số dư có đúng số tiền và một ledger entry.                                              |
-| `ADMIN-01C` | P1      | Có danh mục và motion spec QA. Thử tạo/sửa/duyệt/archive/restore theo các trạng thái hỗ trợ, thử cấu hình AI sai khi có form. | Admin và catalog hội viên nhất quán theo trạng thái công bố. Cấu hình sai hiện lỗi và giữ bản đang dùng.                                            |
-
-### WEB và UI · Route công khai, hồi quy giao diện và khả năng thao tác
-
-| Mã        | Ưu tiên | Given → When                                                                                                   | Then                                                                                                                                                                |
-| --------- | ------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `WEB-01A` | P1      | Khách ở landing, Movement Lab hoặc Guides. Mở CTA, chi tiết, glossary và slug Lab không tồn tại theo ví dụ.    | Trang đích có heading và nội dung nhận diện đúng. Slug Lab sai hiện `This route is not available.` và nút `Return home`.                                            |
-| `WEB-01B` | P1      | Hội viên QA trên mobile đi qua Today, Workout, Nutrition, Profile và mở Schedule từ Workout.                   | Đúng URL và mục `aria-current`. Schedule giữ Workout là mục hiện tại, thao tác quay về vẫn khả dụng.                                                                |
-| `WEB-01C` | P1      | Khách dùng bàn phím ở login. Dùng Tab, Shift+Tab và submit form thiếu dữ liệu.                                 | Thứ tự focus qua label/input và nút theo fixture, focus nhìn thấy. Trường lỗi có thông báo liên kết và có thể tiếp tục bằng bàn phím.                               |
-| `UI-01`   | P1      | Mở login/onboarding, Home, live workout, Summary và Nutrition ở các viewport đã pin. Cuộn vùng đúng thiết kế.  | Không tràn ngang ngoài vùng cho phép, CTA/chỉ tiêu chính nằm trong vùng thao tác, thanh cuộn panel và vùng an toàn mobile đúng layout.                              |
-| `UI-02`   | P1      | Fixture có dữ liệu, đang tải, trống và lỗi ở nhóm Home/Roadmap/Nutrition/Notifications theo trạng thái hỗ trợ. | Trạng thái có heading/message đúng bảng dữ liệu, chỉ render dữ liệu đúng ID, đơn vị và số đã biết. Có hành động tiếp tục hoặc thử lại đúng nơi.                     |
-| `UI-03`   | P1      | Thao tác ghi hiệp, ghi bữa, đọc thông báo hoặc mở dialog bỏ buổi trong fixture độc lập.                        | Toast hoặc inline status đúng kết quả, badge đổi đúng trước/sau, có thể đóng/hủy dialog, focus trở về phần tử phù hợp và nút đang lưu không nhận thao tác lặp ở UI. |
-| `UI-04`   | P2      | Seed dữ liệu ổn định, mở các màn hình chọn làm baseline, chờ fonts và trạng thái settled.                      | So ảnh login, Home, live workout, Summary và Nutrition trên cấu hình đã duyệt. Lỗi đính kèm expected, actual, diff theo project.                                    |
-| `UI-05`   | P1      | Quét bằng `@axe-core/playwright` sau khi trang sẵn sàng, với fixture đúng vai trò cho mười route.              | Không có vi phạm mới ngoài danh sách ngoại lệ đã duyệt theo rule, selector và lý do. Báo ID rule, impact và selector, giữ riêng ca thao tác bàn phím.               |
-
-`UI-05` quét `/`, `/login`, `/onboarding`, `/home`, `/roadmap`, `/workouts/adhoc`, `/workouts/live/[sessionId]`, `/nutrition`, `/progress` và `/notifications`. `UI-03` xác nhận trạng thái UI tại thời điểm thao tác. `NUT-01A`, `WKT-01A` và `NOTIF-01A` xác nhận dữ liệu lưu sau đó, cùng dùng helper chung để tránh viết hai luồng dựng dữ liệu. [Kiểm tra accessibility bằng Playwright](https://playwright.dev/docs/accessibility-testing)
-
-`WEB-01A` dùng 404 UI làm oracle khi điều hướng tới Lab slug không tồn tại. Kiểm HTTP status riêng khi hợp đồng của phương thức tải đảm bảo 404. [Route Lab](<../../src/app/(public)/lab/[slug]/page.tsx>) · [Giao diện not-found](../../src/app/not-found.tsx)
-
-## Route và phạm vi bao phủ
-
-Bảng dưới theo inventory `src/app/**/page.tsx`. **Hành vi** là route có assertion nghiệp vụ hoặc UI được chỉ định. **Đi ngang** là trang dẫn vào luồng, báo riêng nếu chỉ có assertion điều hướng. **Khoảng trống** được tách để số route có bằng chứng phản ánh đúng lượt chạy.
-
-| Domain     | Route                                                                                                                                                                  | Mã và mức bao phủ thiết kế                                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Công khai  | `/`, `/login`, `/lab`, `/lab/[slug]`, `/lab/glossary`, `/guides`, `/guides/[slug]`                                                                                     | WEB-01A/C, AUTH-01A/C, UI-05 · hành vi và điều hướng                                                                          |
-| Tài khoản  | `/onboarding`, `/settings`                                                                                                                                             | ACT-01A–D · hành vi onboarding. AUTH-01A và NOTIF-01B · guard và tùy chọn liên quan, các mục settings còn lại là khoảng trống |
-| Kế hoạch   | `/home`, `/roadmap`, `/schedule`, `/roadmap/[sessionPlanId]`                                                                                                           | PLAN-01A–F, ACT-01A · hành vi và điều hướng tới buổi chuẩn bị                                                                 |
-| Catalog    | `/search`, `/search/exercises/[exerciseId]`, `/workouts/adhoc`                                                                                                         | EX-01A–C, WKT-01A · hành vi                                                                                                   |
-| Buổi tập   | `/workouts/live/[sessionId]` và các trang con `/summary`, `/stopped`, `/rewards`                                                                                       | WKT-01A/B, WKT-02A–F, REWARD-01A/B · hành vi                                                                                  |
-| Dinh dưỡng | `/nutrition`, `/nutrition/[slot]`                                                                                                                                      | NUT-01A–E · hành vi                                                                                                           |
-| Hồ sơ      | `/profile`, `/progress`, `/profile/friends`, `/profile/badges`                                                                                                         | PROFILE-01A/B, PROG-01A–C · hành vi hồ sơ/tiến độ. Friends và Badges là khoảng trống route riêng                              |
-| Solo       | `/challenge`, `/challenge/invite`, `/challenge/invite/[code]`, `/challenge/[matchId]`, `/challenge/[matchId]/result`                                                   | SOLO-01A–D · hành vi                                                                                                          |
-| Cộng đồng  | `/community`, `/community/posts/[postId]`, `/community/users/[userId]`, `/leaderboard`                                                                                 | SOC-01A/B, RANK-01A · hành vi. Tính hạng tuần là khoảng trống nghiệp vụ                                                       |
-| Thông báo  | `/notifications`                                                                                                                                                       | NOTIF-01A–C · hành vi và tích hợp tuỳ sandbox                                                                                 |
-| Đối tác    | `/partner`, `/partner/login`, `/partner/dashboard`                                                                                                                     | PART-01A–C · hành vi dashboard và điều hướng, form login/đăng ký đối tác chưa có assertion riêng                              |
-| Quản trị   | `/admin`, `/admin/login`, `/admin/users`, `/admin/brands`, `/admin/exercises`, `/admin/exercises/new`, `/admin/exercises/[id]`, `/admin/motion-specs`, `/admin/admins` | ADMIN-01A–C, PART-01B · guard và hành vi. Form login quản trị và quản lý danh sách admin là khoảng trống riêng                |
-| Dev        | `/test-ui`                                                                                                                                                             | Trang nội bộ ngoài mẫu số route sản phẩm                                                                                      |
-
-Khi triển khai, trích route inventory theo SHA và khai báo route pattern trong metadata của từng test. Một route chỉ được tính đã kiểm tra hành vi khi assertion liên quan đã thực thi. Báo số liệu theo nhóm hành vi, điều hướng và khoảng trống, kể cả khi route đi ngang xuất hiện trong trace.
-
-## Câu hỏi mở
-
-Mốc T0 dành cho P0. P1/P2 phải chốt trước buổi duyệt ví dụ của wave chứa ca. Người chịu trách nhiệm được ghi theo vai trò để dùng khi phân việc. Ca chưa chốt oracle hoặc fixture có trạng thái **Chưa sẵn sàng** trong kế hoạch và **Blocked** nếu đến lịch chạy vẫn thiếu.
-
-| Ca                              | Cần xác nhận                                                                                                                              | Người chốt                         | Hạn                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- | -------------------------------------------------------------------- |
-| AUTH-02A, AUTH-03D              | Mã ConnectRPC và phản hồi UI cho mỗi hành vi từ chối. Chốt `PermissionDenied` hay `NotFound` theo tài nguyên, cùng đối chứng có quyền.    | Backend auth và chủ domain         | Trước T0                                                             |
-| ACT-01A                         | Adapter AI test, dữ liệu fixture, độ dài roadmap và tiêu chí lịch/thiết bị. Xác nhận tiêu chí fallback và cách ghi kết quả provider thật. | Backend coaching và chủ nghiệp vụ  | Trước T0 cho `.1`, trước wave P1 cho `.2`                            |
-| WKT-02F                         | Hai tab mở cùng execution và chốt bằng chứng hai lần gửi. Xác nhận fixture mất phản hồi sau ghi cho `.3`.                                 | Backend workout và QA              | Trước T0 cho `.1/.2`, trước wave P1 cho `.3`                         |
-| SOLO-01A/C                      | Video đủ tạo điểm như kỳ vọng, tie hoặc tỷ số cụ thể, realtime ready/disconnect và kết quả đối chiếu của từng nhánh.                      | Dev realtime và QA                 | Trước T0 cho 01A                                                     |
-| AUTH-01D, ACT-01B, AUTH-03A/B/C | Test TTL, thời gian chờ OTP, ngưỡng và phạm vi rate limit, thông báo lỗi chung.                                                           | Backend auth                       | TTL OTP cần cho ACT-01A trước T0, các biến thể còn lại trước wave P1 |
-| ACT-01C, PROG-01B               | Hai miền cân nặng/chiều cao có chủ ý hay là lỗi cần thống nhất. Thống nhất tính tuổi ở ngày sinh sát biên.                                | Chủ nghiệp vụ hồ sơ                | Trước wave P1                                                        |
-| NUT-01E                         | Ngày nghiệp vụ dùng UTC hay giờ địa phương, dạng timestamp API, khả năng điều khiển đồng hồ backend test.                                 | Backend nutrition và chủ nghiệp vụ | Trước wave P1                                                        |
-| REWARD-01A/B                    | Xác nhận ý nghĩa UI khi XP chờ ledger, fixture ledger seed, điều kiện đủ chuẩn chia sẻ của từng phiên.                                    | Chủ nghiệp vụ thưởng và backend    | Trước wave P1                                                        |
-| AUTH-01G, NOTIF-01C, UI-04      | Sẵn sàng của sandbox OAuth/Firebase và image baseline, dữ liệu/ảnh được phê duyệt.                                                        | Platform, QA và người duyệt UI     | Trước wave P2                                                        |
-
-## Thực thi và nghiệm thu
-
-**Bắt đầu.** Chốt commit frontend, phiên bản gateway/backend, kiểm gateway/DB test rồi seed các tài khoản, inbox và cặp Solo. Chốt các oracle P0, xác nhận adapter AI test, khả năng điều khiển fixture cần thiết và quyền gọi typed client. Xác nhận run smoke cho môi trường. Mỗi wave ghi mẫu số yêu cầu, ví dụ bắt buộc theo project và ca Blocked ngay trước khi chạy.
-
-**Tạm dừng và tiếp tục.** Gateway mất kết nối, DB sai đích hoặc sai fixture nền thì dừng các nhóm mà sự cố ảnh hưởng. Kiểm health, danh tính môi trường và đối chiếu ID trước khi chạy tiếp. Lỗi sandbox riêng dừng nhóm tích hợp tương ứng. Khi ca ghi bị ngắt, đọc lại trạng thái trước khi chạy lại với dữ liệu riêng. Một lỗi nghiệp vụ khiến luồng sau không còn đúng precondition được gắn phụ thuộc tới lỗi gốc.
-
-| Giai đoạn     | Kết quả bàn giao                                                                                                        |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Ngày 1 sau T0 | Pin Playwright, cấu hình `playwright-bdd`, Allure và fixture. Xuất thử hai cách xem từ một tập raw results.             |
-| Ngày 2        | `WKT-01A` và `NUT-01A` qua UI và đọc lại, có bằng chứng ID phiên và mức tăng calo.                                      |
-| Ngày 3        | `ACT-01A.1` và `SOLO-01A` có bằng chứng hồ sơ/roadmap và kết quả hai phía theo cùng match ID.                           |
-| Ngày 4        | Chạy AUTH-02A, AUTH-03D và WKT-02F bắt buộc. Hoàn thiện retry, gắn tag và thu artifact.                                 |
-| Ngày 5        | Chạy P0 theo mẫu số đã chốt, xuất Allure và kết luận theo yêu cầu. Mở wave P1/P2 theo độ ưu tiên và điều kiện sẵn sàng. |
-
-Dùng cùng test ID ở Gherkin, Playwright và Allure, gắn `@p0`, `@smoke`, `@ui` ở mức scenario hoặc feature có cùng phạm vi. Smoke chọn một tập ca nhanh và ổn định cho các bề mặt chính. Regression chạy toàn bộ ca thuộc wave đã sẵn sàng. Các dòng sau là giao diện lệnh **dự kiến** sau khi triển khai script local.
-
-```powershell
-pnpm test:e2e:local --list
-pnpm test:e2e:local --grep=@smoke
-pnpm test:e2e:local --grep=@p0
-pnpm test:e2e:local --grep=@ui
-pnpm test:e2e:local
+# Chạy toàn bộ 4 luồng E2E tuần tự (Chromium)
+pnpm exec playwright test tests/e2e/workout-ad-hoc-and-plan.spec.ts tests/e2e/notification-flow.spec.ts tests/e2e/profile-and-regenerate-flow.spec.ts --project=chromium
 ```
-
-**Retry.** Ca P0 và mọi ca ghi có 0 retry tự động. Ca P1/P2 chỉ đọc có thể retry một lần để chẩn đoán. Passed sau retry được đánh dấu Flaky, và không được coi là đạt ổn định trong bao phủ nghiệm thu. Lượt chạy lại sau sửa có `runId` riêng, dẫn tới kết quả trước đó và ghi nội dung đã sửa. [Allure History and Retries](https://allurereport.org/docs/history-and-retries/)
-
-**Kết thúc.** Mốc đã chạy và có báo cáo cần Allure, kết quả từng mã/ví dụ bắt buộc, rủi ro và lý do Blocked nếu có. Gate P0 chỉ đạt khi từng yêu cầu trong sáu yêu cầu P0 có tất cả ví dụ/project bắt buộc Passed ngay lần đầu và đủ bằng chứng. Một kết quả Failed, Broken, Unknown, Skipped, Flaky hoặc Blocked thuộc đường bắt buộc giữ yêu cầu ở trạng thái chưa nghiệm thu. P1/P2 tổng kết theo từng wave. P0 có ca Blocked vẫn được báo cáo đầy đủ nhưng chưa đạt mốc hoàn thành chạy.
-
-| Severity | Tiêu chí và triage                                                                                                                                               |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S1       | Lộ tài nguyên riêng, thao tác sai quyền trên backend, mất dữ liệu hoặc ghi lặp gây sai lịch sử/số dư. Giao ngay cho chủ domain và chặn gate liên quan.           |
-| S2       | Hỏng hành trình chính hoặc trạng thái quan trọng sai, ví dụ lưu buổi chưa đọc lại được, hai phía Solo có kết quả khác nhau. Triage trước khi nghiệm thu yêu cầu. |
-| S3       | Lỗi phục hồi có cách đi tiếp, nhãn/badge sai, vỡ bố cục ảnh hưởng một nhánh sử dụng. Giao chủ domain và hẹn triage trong wave.                                   |
-| S4       | Lỗi trình bày khu trú, dữ liệu và thao tác chính vẫn đúng. Ghi vào tracker với ảnh và viewport.                                                                  |
-
-Lỗi lưu trong issue tracker dự án theo chính sách của nhóm, link từ Allure theo ID. Mỗi lỗi có mã yêu cầu, mã test và ví dụ, SHA, môi trường, bước, actual/expected, artifact, severity và owner. QA giữ kết quả và lập lỗi, chủ nghiệp vụ chốt kỳ vọng, dev nhận triage và sửa theo domain.
-
-| Rủi ro                                           | Cách quản lý và người giữ                                                                                    |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Gateway, schema, dữ liệu test thay đổi           | Ghi build và snapshot fixture theo run. Backend và QA xác minh đích, version và seed trước wave.             |
-| AI, realtime, OAuth hoặc Firebase không sẵn sàng | Chạy fixture theo phạm vi xác nhận, giữ ca tích hợp và lý do Blocked riêng. Chủ tích hợp xác nhận readiness. |
-| Sai ngày/tài khoản dùng chung/đọng dữ liệu       | Pin timezone, dùng ID theo run, tách tài khoản và xác minh snapshot. QA vận hành fixture.                    |
-| Nhiễu ảnh hoặc camera                            | Pin môi trường browser/fonts, review baseline và video fixture. QA và reviewer UI xác nhận.                  |
-| Lộ dữ liệu test trong artifact                   | Dùng dữ liệu tổng hợp, redaction tự động và kiểm trước khi chia sẻ. QA quản lý artifact.                     |
-
-## Allure và bằng chứng
-
-Thực thi một lần và sinh hai báo cáo từ cùng thư mục raw results. Gắn đồng thời metadata nghiệp vụ và metadata thực thi cho mỗi kết quả. [Allure 3 Navigation](https://allurereport.org/docs/v3/navigation/)
-
-| Cách xem      | Cấu hình                                        | Ví dụ                                        |
-| ------------- | ----------------------------------------------- | -------------------------------------------- |
-| **Behaviors** | `groupBy: ["epic", "feature", "story"]`         | FITAI Web → Workout → WKT-01A Lưu buổi tự do |
-| **Suites**    | `groupBy: ["parentSuite", "suite", "subSuite"]` | Local P0 → Chromium desktop → Workout        |
-
-Ghi `runId`, test ID, requirement ID, ví dụ, URL local, project, locale, timezone, thời gian, frontend SHA từ `git rev-parse HEAD`, backend version, fixture version và worktree dirty/clean. Mỗi run dùng thư mục artifact riêng. Allure gốc có Passed, Failed, Broken, Skipped và Unknown. **Blocked** trong báo cáo quản lý dùng kết quả Skipped có nhãn `blocked` và lý do. Skipped do ngoài project hoặc ngoài phạm vi có lý do riêng. Broken dùng cho lỗi harness/môi trường trong ca theo kết quả reporter và được triage trước khi kết luận. [Allure Test Statuses](https://allurereport.org/docs/test-statuses/)
-
-| Chỉ số                   | Cách tính                                                                                                                                                               |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Bao phủ thiết kế yêu cầu | Số yêu cầu có đủ mã ca và oracle đã chốt / tổng yêu cầu trong track. Báo thêm số yêu cầu đã map nhưng đang mở oracle.                                                   |
-| Bao phủ thực thi yêu cầu | Số yêu cầu có mọi ví dụ bắt buộc đã tới assertion nghiệp vụ / tổng yêu cầu trong track.                                                                                 |
-| Bao phủ đạt yêu cầu      | Số yêu cầu có mọi ví dụ/project bắt buộc đạt gate / tổng yêu cầu trong track.                                                                                           |
-| Tỷ lệ pass lần đầu       | Số test instance Passed lần đầu / số instance có kết quả lần đầu Passed, Failed, Broken hoặc Unknown. Báo riêng Blocked, Skipped và lý do.                              |
-| Tỷ lệ pass cuối và flaky | Cùng mẫu số instance có kết quả chạy, dùng trạng thái lần cuối, ghi riêng số ca Passed sau retry. Ghi mẫu số và đơn vị thống kê, gồm mã ca, ví dụ, project và instance. |
-
-Dùng screenshot cho bằng chứng lựa chọn và khi fail, cùng các giá trị đối soát 320 kcal, số phiên mới, số hiệp và match ID hai phía. Khi test ảnh, chạy capture và compare trong cùng image Playwright Linux khớp phiên bản Playwright, pin tag/digest đã xác minh, fonts, viewport và DPR. Chờ trang ổn định và chỉ mask vùng thực sự biến động. Duyệt thay đổi baseline như thay đổi code. Khi thao tác mật khẩu, OTP hoặc credential sandbox, tắt trace/video và tránh ảnh, log hoặc network attachment chứa bí mật. [Playwright Visual Comparisons](https://playwright.dev/docs/test-snapshots) · [Playwright Docker](https://playwright.dev/docs/docker)
-
-## Chuyển đổi bộ test hiện tại
-
-Lệnh hiện có để kiểm inventory là `pnpm test:e2e --list`. [Cấu hình hiện tại](../../playwright.config.ts) dùng `chromium`, `mobile` và server dev. Cấu hình trong kế hoạch cần thiết lập và xác minh riêng trước khi chạy. Các spec cũ có helper reset chỉ được xem xét chạy với DB test đã xác minh.
-
-| Spec hiện tại                                                      | Mã kế thừa và bằng chứng                                                                                                                                 |
-| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [core-flow](core-flow.spec.ts)                                     | AUTH-01B, ACT-01D, WKT-01A, WEB-01B · giữ điều hướng và điểm đọc lại                                                                                     |
-| [exercise-start](exercise-start.spec.ts)                           | EX-01C · builder mới khi chọn lại bài                                                                                                                    |
-| [workout-ad-hoc-and-plan](workout-ad-hoc-and-plan.spec.ts)         | WKT-01A/B · lưu sets, volume, linked plan, outbox start/completed khi quy tắc cần. [DB analyzer](helpers/db-analyzer.ts)                                 |
-| [live-workout-layout](live-workout-layout.spec.ts)                 | UI-01/04 · vùng cuộn, safe area và styling trong phạm vi baseline được duyệt                                                                             |
-| [notification-flow](notification-flow.spec.ts)                     | NOTIF-01A · metadata, badge, trạng thái đã đọc. [DB analyzer](helpers/db-notification-analyzer.ts)                                                       |
-| [profile-and-regenerate-flow](profile-and-regenerate-flow.spec.ts) | PROFILE-01A/B, PROG-01A, PLAN-01D, WKT-02E · mảng hồ sơ, sự kiện profile/injury đã có và bất biến lịch sử. [DB analyzer](helpers/db-profile-analyzer.ts) |
-| [solo-invite](solo-invite.spec.ts)                                 | SOLO-01A/B/D · hai actor trong realtime và chọn link thay thế trên mobile                                                                                |
-
-Ưu tiên bằng chứng qua UI và phiên độc lập. Giữ đối chiếu DB/outbox cho các quy tắc cần kiểm ở các spec kế thừa, đọc đúng entity/event của lượt chạy. Khi chuyển ca, xác nhận hành vi và bằng chứng cũ còn được kiểm ở ca mới trước khi gỡ phần trùng.
-
-**Lịch sử đặc tả.** Bản kế hoạch chuyển 63 mã sang 69 mã khi bổ sung AUTH-03A/B/C/D, NUT-01E và UI-05. Các ví dụ AI và workout lặp nằm chung dưới mã cha.

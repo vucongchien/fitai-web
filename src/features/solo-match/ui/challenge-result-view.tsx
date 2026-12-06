@@ -3,10 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 
 import {
-  AvatarAppearanceScope,
-  SyncedFramedAvatar,
-} from "@/features/gamification/ui/synced-framed-avatar";
-import {
   computeRelativeLaneProgress,
   formatChallengeScore,
   resolveMatchOutcome,
@@ -94,17 +90,7 @@ function ScoreLane({
 
   return (
     <div className={styles.lane} data-side={side}>
-      <h3 className={styles.athlete}>
-        {participant ? (
-          <SyncedFramedAvatar
-            userId={participant.userId}
-            name={participant.displayName || name}
-            src={participant.avatarUrl}
-            size="compact"
-          />
-        ) : null}
-        <span>{name}</span>
-      </h3>
+      <h3 className={styles.athlete}>{name}</h3>
       <p
         className={styles.score}
         data-missing={score === null || undefined}
@@ -144,15 +130,13 @@ export function ChallengeScoreLanes({
   opponent: ScoreLaneSummary;
 }) {
   return (
-    <AvatarAppearanceScope userIds={[player.participant?.userId, opponent.participant?.userId]}>
-      <div className={styles.lanes}>
-        <ScoreLane {...player} challengeType={challengeType} side="me" />
-        <span aria-hidden="true" className={styles.versus}>
-          vs
-        </span>
-        <ScoreLane {...opponent} challengeType={challengeType} side="opponent" />
-      </div>
-    </AvatarAppearanceScope>
+    <div className={styles.lanes}>
+      <ScoreLane {...player} challengeType={challengeType} side="me" />
+      <span aria-hidden="true" className={styles.versus}>
+        vs
+      </span>
+      <ScoreLane {...opponent} challengeType={challengeType} side="opponent" />
+    </div>
   );
 }
 

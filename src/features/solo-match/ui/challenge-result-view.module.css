@@ -169,18 +169,11 @@
 }
 
 .athlete {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
   margin: 0;
   color: inherit;
   font-weight: 700;
   line-height: 1.25;
   overflow-wrap: anywhere;
-}
-
-.lane[data-side="opponent"] .athlete {
-  justify-content: flex-end;
 }
 
 .score {

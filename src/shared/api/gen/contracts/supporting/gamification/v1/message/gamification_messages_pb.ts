@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file contracts/supporting/gamification/v1/message/gamification_messages.proto.
  */
 export const file_contracts_supporting_gamification_v1_message_gamification_messages: GenFile = /*@__PURE__*/
-  fileDesc("Ckhjb250cmFjdHMvc3VwcG9ydGluZy9nYW1pZmljYXRpb24vdjEvbWVzc2FnZS9nYW1pZmljYXRpb25fbWVzc2FnZXMucHJvdG8SLGNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlIqgBCg1Vc2VyWHBTdW1tYXJ5Eg8KB3VzZXJfaWQYASABKAkSCgoCeHAYAiABKAMSDQoFbGV2ZWwYAyABKAUSGAoQeHBfdG9fbmV4dF9sZXZlbBgEIAEoAxIhChlsZXZlbF9wcm9ncmVzc19wZXJjZW50YWdlGAUgASgCEi4KCnVwZGF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrwBCg5YcEhpc3RvcnlFbnRyeRIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg4KBmFtb3VudBgDIAEoBRIOCgZzb3VyY2UYBCABKAkSFwoKc2Vzc2lvbl9pZBgFIAEoCUgAiAEBEhUKDWFjdGl2aXR5X2RhdGUYBiABKAkSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDQoLX3Nlc3Npb25faWQi0AEKDVN0cmVha1N1bW1hcnkSDwoHdXNlcl9pZBgBIAEoCRIWCg5jdXJyZW50X3N0cmVhaxgCIAEoBRIWCg5sb25nZXN0X3N0cmVhaxgDIAEoBRIYChBsYXN0X2FjdGl2ZV9kYXRlGAQgASgJEhcKD2lzX2FjdGl2ZV90b2RheRgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIbChNkYXlfY2xvc2luZ19wZW5kaW5nGAcgASgIIo8BChJTdHJlYWtIaXN0b3J5RW50cnkSCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIVCg1hY3Rpdml0eV9kYXRlGAMgASgJEhUKDWFjdGl2aXR5X3R5cGUYBCABKAkSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipgEKEExlYWRlcmJvYXJkRW50cnkSDAoEcmFuaxgBIAEoBRIPCgd1c2VyX2lkGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRISCgphdmF0YXJfdXJsGAQgASgJEgoKAnhwGAUgASgDEg0KBWxldmVsGAYgASgFEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhAKDkdldE15WHBSZXF1ZXN0ImIKD0dldE15WHBSZXNwb25zZRJPCgp4cF9zdW1tYXJ5GAEgASgLMjsuY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuVXNlclhwU3VtbWFyeSI2ChNHZXRYcEhpc3RvcnlSZXF1ZXN0EgwKBHBhZ2UYASABKAUSEQoJcGFnZV9zaXplGAIgASgFIpsBChRHZXRYcEhpc3RvcnlSZXNwb25zZRJNCgdlbnRyaWVzGAEgAygLMjwuY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuWHBIaXN0b3J5RW50cnkSEwoLdG90YWxfY291bnQYAiABKAUSDAoEcGFnZRgDIAEoBRIRCglwYWdlX3NpemUYBCABKAUiEgoQR2V0U3RyZWFrUmVxdWVzdCJoChFHZXRTdHJlYWtSZXNwb25zZRJTCg5zdHJlYWtfc3VtbWFyeRgBIAEoCzI7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlN0cmVha1N1bW1hcnkiLQoXR2V0U3RyZWFrSGlzdG9yeVJlcXVlc3QSEgoKbGltaXRfZGF5cxgBIAEoBSJtChhHZXRTdHJlYWtIaXN0b3J5UmVzcG9uc2USUQoHZW50cmllcxgBIAMoCzJALmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlN0cmVha0hpc3RvcnlFbnRyeSIsChtHZXRHbG9iYWxMZWFkZXJib2FyZFJlcXVlc3QSDQoFbGltaXQYASABKAUiyAEKHEdldEdsb2JhbExlYWRlcmJvYXJkUmVzcG9uc2USUwoLdG9wX2VudHJpZXMYASADKAsyPi5jb250cmFjdHMuc3VwcG9ydGluZy5nYW1pZmljYXRpb24udjEubWVzc2FnZS5MZWFkZXJib2FyZEVudHJ5ElMKC215X3N0YW5kaW5nGAIgASgLMj4uY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuTGVhZGVyYm9hcmRFbnRyeSLBAQoJQmFkZ2VJdGVtEhIKCmJhZGdlX2NvZGUYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghjYXRlZ29yeRgEIAEoCRIQCghpY29uX3VybBgFIAEoCRITCgtpc191bmxvY2tlZBgGIAEoCBI0Cgt1bmxvY2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAIgBAUIOCgxfdW5sb2NrZWRfYXQiFAoSR2V0TXlCYWRnZXNSZXF1ZXN0Io8BChNHZXRNeUJhZGdlc1Jlc3BvbnNlEkcKBmJhZGdlcxgBIAMoCzI3LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLkJhZGdlSXRlbRIWCg50b3RhbF91bmxvY2tlZBgCIAEoBRIXCg90b3RhbF9hdmFpbGFibGUYAyABKAUirQIKC0xlZGdlckVudHJ5EgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhUKDWJhbGFuY2VfYWZ0ZXIYBCABKAMSDgoGcmVhc29uGAUgASgJEhkKDHJlZmVyZW5jZV9pZBgGIAEoCUgAiAEBEhcKD2lkZW1wb3RlbmN5X2tleRgHIAEoCRIVCg1hY3Rpdml0eV9kYXRlGAggASgJEhUKCGFkbWluX2lkGAkgASgJSAGIAQESEQoEbm90ZRgKIAEoCUgCiAEBEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQg8KDV9yZWZlcmVuY2VfaWRCCwoJX2FkbWluX2lkQgcKBV9ub3RlIiMKEEdldFdhbGxldFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSJlChFHZXRXYWxsZXRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg8KB2JhbGFuY2UYAiABKAMSLgoKdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiSQoXTGlzdFRyYW5zYWN0aW9uc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGY3Vyc29yGAIgASgJEg8KB3VzZXJfaWQYAyABKAkiewoYTGlzdFRyYW5zYWN0aW9uc1Jlc3BvbnNlEkoKB2VudHJpZXMYASADKAsyOS5jb250cmFjdHMuc3VwcG9ydGluZy5nYW1pZmljYXRpb24udjEubWVzc2FnZS5MZWRnZXJFbnRyeRITCgtuZXh0X2N1cnNvchgCIAEoCSKSAQoIU2hvcEl0ZW0SCwoDc2t1GAEgASgJEkgKBnJld2FyZBgCIAEoDjI4LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlNob3BSZXdhcmQSDQoFcHJpY2UYAyABKAMSEQoJZnJhbWVfa2V5GAQgASgJEg0KBW93bmVkGAUgASgIIkgKEEF2YXRhckFwcGVhcmFuY2USDwoHdXNlcl9pZBgBIAEoCRIRCglmcmFtZV9rZXkYAiABKAkSEAoIcmV2aXNpb24YAyABKAMiEAoOR2V0U2hvcFJlcXVlc3QivQEKD0dldFNob3BSZXNwb25zZRIPCgdiYWxhbmNlGAEgASgDEkUKBWl0ZW1zGAIgAygLMjYuY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuU2hvcEl0ZW0SUgoKYXBwZWFyYW5jZRgDIAEoCzI+LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLkF2YXRhckFwcGVhcmFuY2UiVQoVUmVkZWVtU2hvcEl0ZW1SZXF1ZXN0EgsKA3NrdRgBIAEoCRIWCg5leHBlY3RlZF9wcmljZRgCIAEoAxIXCg9pZGVtcG90ZW5jeV9rZXkYAyABKAkiMAoWUmVkZWVtU2hvcEl0ZW1SZXNwb25zZRIWCg50cmFuc2FjdGlvbl9pZBgBIAEoCSIqChVTZXRBdmF0YXJGcmFtZVJlcXVlc3QSEQoJZnJhbWVfa2V5GAEgASgJImwKFlNldEF2YXRhckZyYW1lUmVzcG9uc2USUgoKYXBwZWFyYW5jZRgBIAEoCzI+LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLkF2YXRhckFwcGVhcmFuY2UiNAogQmF0Y2hHZXRBdmF0YXJBcHBlYXJhbmNlc1JlcXVlc3QSEAoIdXNlcl9pZHMYASADKAkieAohQmF0Y2hHZXRBdmF0YXJBcHBlYXJhbmNlc1Jlc3BvbnNlElMKC2FwcGVhcmFuY2VzGAEgAygLMj4uY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuQXZhdGFyQXBwZWFyYW5jZSJwChFTcGVuZENvaW5zUmVxdWVzdBIOCgZhbW91bnQYASABKAMSDgoGcmVhc29uGAIgASgJEhQKDHJlZmVyZW5jZV9pZBgDIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkSDAoEbm90ZRgFIAEoCSJDChJTcGVuZENvaW5zUmVzcG9uc2USFQoNYmFsYW5jZV9hZnRlchgBIAEoAxIWCg50cmFuc2FjdGlvbl9pZBgCIAEoCSJ4ChdBZG1pbkFkanVzdENvaW5zUmVxdWVzdBIWCg50YXJnZXRfdXNlcl9pZBgBIAEoCRIOCgZhbW91bnQYAiABKAMSDgoGcmVhc29uGAMgASgJEhcKD2lkZW1wb3RlbmN5X2tleRgEIAEoCRIMCgRub3RlGAUgASgJIkkKGEFkbWluQWRqdXN0Q29pbnNSZXNwb25zZRIVCg1iYWxhbmNlX2FmdGVyGAEgASgDEhYKDnRyYW5zYWN0aW9uX2lkGAIgASgJKmYKClNob3BSZXdhcmQSGwoXU0hPUF9SRVdBUkRfVU5TUEVDSUZJRUQQABIdChlTSE9QX1JFV0FSRF9TVFJFQUtfRlJFRVpFEAESHAoYU0hPUF9SRVdBUkRfQVZBVEFSX0ZSQU1FEAJCeVp3Z2l0aHViLmNvbS92aWV0aHVuZzIxMy9neW0tY29tcGFuaW9uL2ludGVybmFsL2dlbi9nby9jb250cmFjdHMvc3VwcG9ydGluZy9nYW1pZmljYXRpb24vdjEvbWVzc2FnZTtnYW1pZmljYXRpb252MW1lc3NhZ2ViBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("Ckhjb250cmFjdHMvc3VwcG9ydGluZy9nYW1pZmljYXRpb24vdjEvbWVzc2FnZS9nYW1pZmljYXRpb25fbWVzc2FnZXMucHJvdG8SLGNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlIqgBCg1Vc2VyWHBTdW1tYXJ5Eg8KB3VzZXJfaWQYASABKAkSCgoCeHAYAiABKAMSDQoFbGV2ZWwYAyABKAUSGAoQeHBfdG9fbmV4dF9sZXZlbBgEIAEoAxIhChlsZXZlbF9wcm9ncmVzc19wZXJjZW50YWdlGAUgASgCEi4KCnVwZGF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrwBCg5YcEhpc3RvcnlFbnRyeRIKCgJpZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEg4KBmFtb3VudBgDIAEoBRIOCgZzb3VyY2UYBCABKAkSFwoKc2Vzc2lvbl9pZBgFIAEoCUgAiAEBEhUKDWFjdGl2aXR5X2RhdGUYBiABKAkSLgoKY3JlYXRlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDQoLX3Nlc3Npb25faWQi0AEKDVN0cmVha1N1bW1hcnkSDwoHdXNlcl9pZBgBIAEoCRIWCg5jdXJyZW50X3N0cmVhaxgCIAEoBRIWCg5sb25nZXN0X3N0cmVhaxgDIAEoBRIYChBsYXN0X2FjdGl2ZV9kYXRlGAQgASgJEhcKD2lzX2FjdGl2ZV90b2RheRgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIbChNkYXlfY2xvc2luZ19wZW5kaW5nGAcgASgIIo8BChJTdHJlYWtIaXN0b3J5RW50cnkSCgoCaWQYASABKAkSDwoHdXNlcl9pZBgCIAEoCRIVCg1hY3Rpdml0eV9kYXRlGAMgASgJEhUKDWFjdGl2aXR5X3R5cGUYBCABKAkSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAipgEKEExlYWRlcmJvYXJkRW50cnkSDAoEcmFuaxgBIAEoBRIPCgd1c2VyX2lkGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRISCgphdmF0YXJfdXJsGAQgASgJEgoKAnhwGAUgASgDEg0KBWxldmVsGAYgASgFEi4KCnVwZGF0ZWRfYXQYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIhAKDkdldE15WHBSZXF1ZXN0ImIKD0dldE15WHBSZXNwb25zZRJPCgp4cF9zdW1tYXJ5GAEgASgLMjsuY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuVXNlclhwU3VtbWFyeSI2ChNHZXRYcEhpc3RvcnlSZXF1ZXN0EgwKBHBhZ2UYASABKAUSEQoJcGFnZV9zaXplGAIgASgFIpsBChRHZXRYcEhpc3RvcnlSZXNwb25zZRJNCgdlbnRyaWVzGAEgAygLMjwuY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuWHBIaXN0b3J5RW50cnkSEwoLdG90YWxfY291bnQYAiABKAUSDAoEcGFnZRgDIAEoBRIRCglwYWdlX3NpemUYBCABKAUiEgoQR2V0U3RyZWFrUmVxdWVzdCJoChFHZXRTdHJlYWtSZXNwb25zZRJTCg5zdHJlYWtfc3VtbWFyeRgBIAEoCzI7LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlN0cmVha1N1bW1hcnkiLQoXR2V0U3RyZWFrSGlzdG9yeVJlcXVlc3QSEgoKbGltaXRfZGF5cxgBIAEoBSJtChhHZXRTdHJlYWtIaXN0b3J5UmVzcG9uc2USUQoHZW50cmllcxgBIAMoCzJALmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlN0cmVha0hpc3RvcnlFbnRyeSIsChtHZXRHbG9iYWxMZWFkZXJib2FyZFJlcXVlc3QSDQoFbGltaXQYASABKAUiyAEKHEdldEdsb2JhbExlYWRlcmJvYXJkUmVzcG9uc2USUwoLdG9wX2VudHJpZXMYASADKAsyPi5jb250cmFjdHMuc3VwcG9ydGluZy5nYW1pZmljYXRpb24udjEubWVzc2FnZS5MZWFkZXJib2FyZEVudHJ5ElMKC215X3N0YW5kaW5nGAIgASgLMj4uY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuTGVhZGVyYm9hcmRFbnRyeSLBAQoJQmFkZ2VJdGVtEhIKCmJhZGdlX2NvZGUYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghjYXRlZ29yeRgEIAEoCRIQCghpY29uX3VybBgFIAEoCRITCgtpc191bmxvY2tlZBgGIAEoCBI0Cgt1bmxvY2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBIAIgBAUIOCgxfdW5sb2NrZWRfYXQiFAoSR2V0TXlCYWRnZXNSZXF1ZXN0Io8BChNHZXRNeUJhZGdlc1Jlc3BvbnNlEkcKBmJhZGdlcxgBIAMoCzI3LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLkJhZGdlSXRlbRIWCg50b3RhbF91bmxvY2tlZBgCIAEoBRIXCg90b3RhbF9hdmFpbGFibGUYAyABKAUirQIKC0xlZGdlckVudHJ5EgoKAmlkGAEgASgJEg8KB3VzZXJfaWQYAiABKAkSDgoGYW1vdW50GAMgASgDEhUKDWJhbGFuY2VfYWZ0ZXIYBCABKAMSDgoGcmVhc29uGAUgASgJEhkKDHJlZmVyZW5jZV9pZBgGIAEoCUgAiAEBEhcKD2lkZW1wb3RlbmN5X2tleRgHIAEoCRIVCg1hY3Rpdml0eV9kYXRlGAggASgJEhUKCGFkbWluX2lkGAkgASgJSAGIAQESEQoEbm90ZRgKIAEoCUgCiAEBEi4KCmNyZWF0ZWRfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQg8KDV9yZWZlcmVuY2VfaWRCCwoJX2FkbWluX2lkQgcKBV9ub3RlIiMKEEdldFdhbGxldFJlcXVlc3QSDwoHdXNlcl9pZBgBIAEoCSJlChFHZXRXYWxsZXRSZXNwb25zZRIPCgd1c2VyX2lkGAEgASgJEg8KB2JhbGFuY2UYAiABKAMSLgoKdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiSQoXTGlzdFRyYW5zYWN0aW9uc1JlcXVlc3QSDQoFbGltaXQYASABKAUSDgoGY3Vyc29yGAIgASgJEg8KB3VzZXJfaWQYAyABKAkiewoYTGlzdFRyYW5zYWN0aW9uc1Jlc3BvbnNlEkoKB2VudHJpZXMYASADKAsyOS5jb250cmFjdHMuc3VwcG9ydGluZy5nYW1pZmljYXRpb24udjEubWVzc2FnZS5MZWRnZXJFbnRyeRITCgtuZXh0X2N1cnNvchgCIAEoCSJ/CghTaG9wSXRlbRILCgNza3UYASABKAkSSAoGcmV3YXJkGAIgASgOMjguY29udHJhY3RzLnN1cHBvcnRpbmcuZ2FtaWZpY2F0aW9uLnYxLm1lc3NhZ2UuU2hvcFJld2FyZBINCgVwcmljZRgDIAEoAxINCgVvd25lZBgEIAEoCCIQCg5HZXRTaG9wUmVxdWVzdCJpCg9HZXRTaG9wUmVzcG9uc2USDwoHYmFsYW5jZRgBIAEoAxJFCgVpdGVtcxgCIAMoCzI2LmNvbnRyYWN0cy5zdXBwb3J0aW5nLmdhbWlmaWNhdGlvbi52MS5tZXNzYWdlLlNob3BJdGVtIlUKFVJlZGVlbVNob3BJdGVtUmVxdWVzdBILCgNza3UYASABKAkSFgoOZXhwZWN0ZWRfcHJpY2UYAiABKAMSFwoPaWRlbXBvdGVuY3lfa2V5GAMgASgJIjAKFlJlZGVlbVNob3BJdGVtUmVzcG9uc2USFgoOdHJhbnNhY3Rpb25faWQYASABKAkicAoRU3BlbmRDb2luc1JlcXVlc3QSDgoGYW1vdW50GAEgASgDEg4KBnJlYXNvbhgCIAEoCRIUCgxyZWZlcmVuY2VfaWQYAyABKAkSFwoPaWRlbXBvdGVuY3lfa2V5GAQgASgJEgwKBG5vdGUYBSABKAkiQwoSU3BlbmRDb2luc1Jlc3BvbnNlEhUKDWJhbGFuY2VfYWZ0ZXIYASABKAMSFgoOdHJhbnNhY3Rpb25faWQYAiABKAkieAoXQWRtaW5BZGp1c3RDb2luc1JlcXVlc3QSFgoOdGFyZ2V0X3VzZXJfaWQYASABKAkSDgoGYW1vdW50GAIgASgDEg4KBnJlYXNvbhgDIAEoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBCABKAkSDAoEbm90ZRgFIAEoCSJJChhBZG1pbkFkanVzdENvaW5zUmVzcG9uc2USFQoNYmFsYW5jZV9hZnRlchgBIAEoAxIWCg50cmFuc2FjdGlvbl9pZBgCIAEoCSpICgpTaG9wUmV3YXJkEhsKF1NIT1BfUkVXQVJEX1VOU1BFQ0lGSUVEEAASHQoZU0hPUF9SRVdBUkRfU1RSRUFLX0ZSRUVaRRABQnlad2dpdGh1Yi5jb20vdmlldGh1bmcyMTMvZ3ltLWNvbXBhbmlvbi9pbnRlcm5hbC9nZW4vZ28vY29udHJhY3RzL3N1cHBvcnRpbmcvZ2FtaWZpY2F0aW9uL3YxL21lc3NhZ2U7Z2FtaWZpY2F0aW9udjFtZXNzYWdlYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * UserXpSummary chứa thông tin tổng hợp về điểm kinh nghiệm và cấp độ của người dùng.
@@ -752,12 +752,7 @@ export type ShopItem = Message<"contracts.supporting.gamification.v1.message.Sho
   price: bigint;
 
   /**
-   * @generated from field: string frame_key = 4;
-   */
-  frameKey: string;
-
-  /**
-   * @generated from field: bool owned = 5;
+   * @generated from field: bool owned = 4;
    */
   owned: boolean;
 };
@@ -770,33 +765,6 @@ export const ShopItemSchema: GenMessage<ShopItem> = /*@__PURE__*/
   messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 23);
 
 /**
- * @generated from message contracts.supporting.gamification.v1.message.AvatarAppearance
- */
-export type AvatarAppearance = Message<"contracts.supporting.gamification.v1.message.AvatarAppearance"> & {
-  /**
-   * @generated from field: string user_id = 1;
-   */
-  userId: string;
-
-  /**
-   * @generated from field: string frame_key = 2;
-   */
-  frameKey: string;
-
-  /**
-   * @generated from field: int64 revision = 3;
-   */
-  revision: bigint;
-};
-
-/**
- * Describes the message contracts.supporting.gamification.v1.message.AvatarAppearance.
- * Use `create(AvatarAppearanceSchema)` to create a new message.
- */
-export const AvatarAppearanceSchema: GenMessage<AvatarAppearance> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 24);
-
-/**
  * @generated from message contracts.supporting.gamification.v1.message.GetShopRequest
  */
 export type GetShopRequest = Message<"contracts.supporting.gamification.v1.message.GetShopRequest"> & {
@@ -807,7 +775,7 @@ export type GetShopRequest = Message<"contracts.supporting.gamification.v1.messa
  * Use `create(GetShopRequestSchema)` to create a new message.
  */
 export const GetShopRequestSchema: GenMessage<GetShopRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 25);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 24);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.GetShopResponse
@@ -822,11 +790,6 @@ export type GetShopResponse = Message<"contracts.supporting.gamification.v1.mess
    * @generated from field: repeated contracts.supporting.gamification.v1.message.ShopItem items = 2;
    */
   items: ShopItem[];
-
-  /**
-   * @generated from field: contracts.supporting.gamification.v1.message.AvatarAppearance appearance = 3;
-   */
-  appearance?: AvatarAppearance | undefined;
 };
 
 /**
@@ -834,7 +797,7 @@ export type GetShopResponse = Message<"contracts.supporting.gamification.v1.mess
  * Use `create(GetShopResponseSchema)` to create a new message.
  */
 export const GetShopResponseSchema: GenMessage<GetShopResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 26);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 25);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.RedeemShopItemRequest
@@ -861,7 +824,7 @@ export type RedeemShopItemRequest = Message<"contracts.supporting.gamification.v
  * Use `create(RedeemShopItemRequestSchema)` to create a new message.
  */
 export const RedeemShopItemRequestSchema: GenMessage<RedeemShopItemRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 27);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 26);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.RedeemShopItemResponse
@@ -878,75 +841,7 @@ export type RedeemShopItemResponse = Message<"contracts.supporting.gamification.
  * Use `create(RedeemShopItemResponseSchema)` to create a new message.
  */
 export const RedeemShopItemResponseSchema: GenMessage<RedeemShopItemResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 28);
-
-/**
- * @generated from message contracts.supporting.gamification.v1.message.SetAvatarFrameRequest
- */
-export type SetAvatarFrameRequest = Message<"contracts.supporting.gamification.v1.message.SetAvatarFrameRequest"> & {
-  /**
-   * @generated from field: string frame_key = 1;
-   */
-  frameKey: string;
-};
-
-/**
- * Describes the message contracts.supporting.gamification.v1.message.SetAvatarFrameRequest.
- * Use `create(SetAvatarFrameRequestSchema)` to create a new message.
- */
-export const SetAvatarFrameRequestSchema: GenMessage<SetAvatarFrameRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 29);
-
-/**
- * @generated from message contracts.supporting.gamification.v1.message.SetAvatarFrameResponse
- */
-export type SetAvatarFrameResponse = Message<"contracts.supporting.gamification.v1.message.SetAvatarFrameResponse"> & {
-  /**
-   * @generated from field: contracts.supporting.gamification.v1.message.AvatarAppearance appearance = 1;
-   */
-  appearance?: AvatarAppearance | undefined;
-};
-
-/**
- * Describes the message contracts.supporting.gamification.v1.message.SetAvatarFrameResponse.
- * Use `create(SetAvatarFrameResponseSchema)` to create a new message.
- */
-export const SetAvatarFrameResponseSchema: GenMessage<SetAvatarFrameResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 30);
-
-/**
- * @generated from message contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesRequest
- */
-export type BatchGetAvatarAppearancesRequest = Message<"contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesRequest"> & {
-  /**
-   * @generated from field: repeated string user_ids = 1;
-   */
-  userIds: string[];
-};
-
-/**
- * Describes the message contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesRequest.
- * Use `create(BatchGetAvatarAppearancesRequestSchema)` to create a new message.
- */
-export const BatchGetAvatarAppearancesRequestSchema: GenMessage<BatchGetAvatarAppearancesRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 31);
-
-/**
- * @generated from message contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesResponse
- */
-export type BatchGetAvatarAppearancesResponse = Message<"contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesResponse"> & {
-  /**
-   * @generated from field: repeated contracts.supporting.gamification.v1.message.AvatarAppearance appearances = 1;
-   */
-  appearances: AvatarAppearance[];
-};
-
-/**
- * Describes the message contracts.supporting.gamification.v1.message.BatchGetAvatarAppearancesResponse.
- * Use `create(BatchGetAvatarAppearancesResponseSchema)` to create a new message.
- */
-export const BatchGetAvatarAppearancesResponseSchema: GenMessage<BatchGetAvatarAppearancesResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 32);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 27);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.SpendCoinsRequest
@@ -983,7 +878,7 @@ export type SpendCoinsRequest = Message<"contracts.supporting.gamification.v1.me
  * Use `create(SpendCoinsRequestSchema)` to create a new message.
  */
 export const SpendCoinsRequestSchema: GenMessage<SpendCoinsRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 33);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 28);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.SpendCoinsResponse
@@ -1005,7 +900,7 @@ export type SpendCoinsResponse = Message<"contracts.supporting.gamification.v1.m
  * Use `create(SpendCoinsResponseSchema)` to create a new message.
  */
 export const SpendCoinsResponseSchema: GenMessage<SpendCoinsResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 34);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 29);
 
 /**
  * Request / Response cho API AdminAdjustCoins
@@ -1044,7 +939,7 @@ export type AdminAdjustCoinsRequest = Message<"contracts.supporting.gamification
  * Use `create(AdminAdjustCoinsRequestSchema)` to create a new message.
  */
 export const AdminAdjustCoinsRequestSchema: GenMessage<AdminAdjustCoinsRequest> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 35);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 30);
 
 /**
  * @generated from message contracts.supporting.gamification.v1.message.AdminAdjustCoinsResponse
@@ -1066,10 +961,10 @@ export type AdminAdjustCoinsResponse = Message<"contracts.supporting.gamificatio
  * Use `create(AdminAdjustCoinsResponseSchema)` to create a new message.
  */
 export const AdminAdjustCoinsResponseSchema: GenMessage<AdminAdjustCoinsResponse> = /*@__PURE__*/
-  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 36);
+  messageDesc(file_contracts_supporting_gamification_v1_message_gamification_messages, 31);
 
 /**
- * Request / Response cho API SpendCoins
+ * Request / Response cho API Shop
  *
  * @generated from enum contracts.supporting.gamification.v1.message.ShopReward
  */
@@ -1083,11 +978,6 @@ export enum ShopReward {
    * @generated from enum value: SHOP_REWARD_STREAK_FREEZE = 1;
    */
   STREAK_FREEZE = 1,
-
-  /**
-   * @generated from enum value: SHOP_REWARD_AVATAR_FRAME = 2;
-   */
-  AVATAR_FRAME = 2,
 }
 
 /**

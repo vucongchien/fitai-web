@@ -1,9 +1,8 @@
 # FitCoins Shop
 
 1. [Mua và đồng bộ giữa hai phiên](#mua-và-đồng-bộ-giữa-hai-phiên)
-2. [Áp dụng phiên bản khung](#áp-dụng-phiên-bản-khung)
-3. [Làm mới tồn khiên](#làm-mới-tồn-khiên)
-4. [Kiểm tra contract cục bộ](#kiểm-tra-contract-cục-bộ)
+2. [Làm mới tồn khiên](#làm-mới-tồn-khiên)
+3. [Kiểm tra contract cục bộ](#kiểm-tra-contract-cục-bộ)
 
 ## Mua và đồng bộ giữa hai phiên
 
@@ -12,20 +11,13 @@ Chạy fixture `TestShopBrowserFixture` của `gym-companion` với
 là cổng loopback. Đặt `FITAI_RPC_URL` của Next dev trỏ vào fixture rồi truyền ID
 `FITAI_SHOP_AUTHOR` và `FITAI_SHOP_VIEWER` từ output fixture khi chạy
 `pnpm test:e2e tests/e2e/fitcoins-shop.spec.ts --project=chromium`.
-Fixture cấp sẵn 100 FitCoins cho người mua và chỉ dành cho một lượt chạy.
+Fixture cấp sẵn 100 FitCoins cho người mua và 15 FitCoins cho tài khoản đối chứng.
 
-Kiểm tra lối vào từ Home, xác nhận đổi, trang bị, thẻ bài Community đang mở trong
-phiên khác, hồ sơ công khai, kết quả Solo, tháo khung và số dư sau khi đổi khiên.
+Kiểm tra lối vào từ Home, xác nhận đổi khiên, trạng thái nút đã sở hữu sau khi đổi,
+số dư cập nhật giữa hai tab cùng tài khoản và trạng thái không đủ FitCoins.
 Trình duyệt chủ động hủy phản hồi sau lượt đổi đầu đã commit, sau đó tải lại
 trang và kiểm tra cùng mã yêu cầu để đối chiếu không trừ coin lần hai.
-Shop và dữ liệu quyền sở hữu đi qua PostgreSQL thật. Bài đăng và trận Solo là
-dữ liệu fixture cố định.
-
-## Áp dụng phiên bản khung
-
-Chạy `pnpm test tests/unit/avatar-appearances.test.ts`. Phản hồi cũ có khung
-không được ghi đè một lượt tháo đã được xác nhận. Phản hồi của một tác giả không
-được thay đổi khung của người dùng khác.
+Shop và dữ liệu quyền sở hữu đi qua PostgreSQL thật.
 
 ## Làm mới tồn khiên
 

@@ -6,7 +6,7 @@ const base = process.env.FITAI_SHOP_WEB_URL ?? "http://localhost:3000";
 
 test.skip(!authorId || !viewerId, "Requires the local Shop browser fixture from gym-companion");
 
-test("redeems and renders the owner's latest frame for another user", async ({ browser }) => {
+test("redeems streak freeze idempotently and syncs balance across tabs", async ({ browser }) => {
   const author = await browser.newContext();
   const viewer = await browser.newContext();
   try {
@@ -25,13 +25,12 @@ test("redeems and renders the owner's latest frame for another user", async ({ b
     await shop.getByRole("link", { name: /Open FitCoins Shop/ }).click();
     await expect(shop).toHaveURL(/\/shop$/);
 
-    const remote = await viewer.newPage();
-    await remote.goto(`${base}/community`);
-    const post = remote.locator("article").filter({ hasText: "Local FitCoins smoke test" });
-    await expect(post).toBeVisible();
-    await expect(post.locator('[data-avatar-frame="relay"]')).toHaveCount(0);
+    const inventoryTab = await author.newPage();
+    await inventoryTab.goto(`${base}/shop`);
+    const remoteFreeze = inventoryTab.locator("article").filter({ hasText: "Streak Freeze" });
+    await expect(remoteFreeze.getByRole("button", { name: "Redeem", exact: true })).toBeEnabled();
 
-    const frame = shop.locator("article").filter({ hasText: "Relay avatar frame" });
+    const freeze = shop.locator("article").filter({ hasText: "Streak Freeze" });
     await shop.route(
       /\/[^/]+\.GamificationService\/RedeemShopItem$/u,
       async (route) => {
@@ -41,70 +40,26 @@ test("redeems and renders the owner's latest frame for another user", async ({ b
       },
       { times: 1 },
     );
-    await frame.getByRole("button", { name: "Redeem", exact: true }).click();
-    await frame.getByRole("button", { name: "Confirm", exact: true }).click();
-    await expect(shop.getByText(/The result could not be confirmed/)).toBeVisible();
-    await shop.reload();
-    await frame.getByRole("button", { name: "Check redemption", exact: true }).click();
-    await expect(shop.getByText("Reward redeemed.", { exact: true })).toBeVisible();
-    await expect(shop.getByText("50 FitCoins", { exact: true }).first()).toBeVisible();
-    await frame.getByRole("button", { name: "Equip", exact: true }).click();
-    await expect(frame.getByText("Equipped", { exact: true })).toBeVisible();
-
-    const authorFeed = await author.newPage();
-    await authorFeed.goto(`${base}/community`);
-    const composer = authorFeed.getByRole("button", { name: "What's new?" });
-    const authorPost = authorFeed
-      .locator("article")
-      .filter({ hasText: "Local FitCoins smoke test" });
-    await expect(composer.locator('[data-avatar-frame="relay"]')).toHaveText("MA");
-    await expect(authorPost.locator('[data-avatar-frame="relay"]')).toHaveText("MA");
-    await authorFeed.getByRole("button", { name: "Post", exact: true }).click();
-    const dialog = authorFeed.getByRole("dialog", { name: "Create Post" });
-    await expect(dialog.locator('[data-avatar-frame="relay"]')).toHaveText("MA");
-    await dialog.getByRole("button", { name: "Close" }).click();
-    await authorPost.getByRole("link", { name: "Local FitCoins smoke test" }).click();
-    await expect(authorFeed).toHaveURL(/\/community\/posts\/shop-check-post$/);
-    await expect(
-      authorFeed
-        .getByRole("link", { name: "Minh Anh's profile" })
-        .locator('[data-avatar-frame="relay"]'),
-    ).toHaveText("MA");
-
-    await remote.bringToFront();
-    await remote.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await expect(post.locator('[data-avatar-frame="relay"]')).toBeVisible();
-    await post
-      .getByRole("link", { name: /profile/i })
-      .first()
-      .click();
-    await expect(remote.getByRole("heading", { name: "Minh Anh" })).toBeVisible();
-    await expect(remote.locator('[data-avatar-frame="relay"]').first()).toBeVisible();
-
-    await remote.goto(`${base}/challenge/shop-check-match/result`);
-    const opponent = remote.getByRole("heading", { name: "Minh Anh" });
-    await expect(opponent.locator('[data-avatar-frame="relay"]')).toBeVisible();
-    await frame.getByRole("button", { name: "Remove", exact: true }).click();
-    await expect(frame.getByRole("button", { name: "Equip", exact: true })).toBeEnabled();
-
-    await remote.bringToFront();
-    await remote.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await expect(opponent.locator('[data-avatar-frame="relay"]')).toHaveCount(0);
-
-    const inventoryTab = await author.newPage();
-    await inventoryTab.goto(`${base}/shop`);
-    const remoteFreeze = inventoryTab.locator("article").filter({ hasText: "Streak Freeze" });
-    await expect(remoteFreeze.getByRole("button", { name: "Redeem", exact: true })).toBeEnabled();
-
-    const freeze = shop.locator("article").filter({ hasText: "Streak Freeze" });
     await freeze.getByRole("button", { name: "Redeem", exact: true }).click();
     await freeze.getByRole("button", { name: "Confirm", exact: true }).click();
-    await expect(freeze.getByText("You have one", { exact: true })).toBeVisible();
-    await expect(shop.getByText("20 FitCoins", { exact: true })).toBeVisible();
+    await expect(shop.getByText(/The result could not be confirmed/)).toBeVisible();
+    await shop.reload();
+    await freeze.getByRole("button", { name: "Check redemption", exact: true }).click();
+    await expect(shop.getByText("Reward redeemed.", { exact: true })).toBeVisible();
+    await expect(freeze.getByRole("button", { name: "You have one", exact: true })).toBeDisabled();
+    await expect(shop.getByText("70 FitCoins", { exact: true }).first()).toBeVisible();
+
     await inventoryTab.bringToFront();
     await inventoryTab.evaluate(() => window.dispatchEvent(new Event("focus")));
-    await expect(remoteFreeze.getByText("You have one", { exact: true })).toBeVisible();
-    await expect(inventoryTab.getByText("20 FitCoins", { exact: true })).toBeVisible();
+    await expect(
+      remoteFreeze.getByRole("button", { name: "You have one", exact: true }),
+    ).toBeDisabled();
+    await expect(inventoryTab.getByText("70 FitCoins", { exact: true }).first()).toBeVisible();
+
+    const lowBalance = await viewer.newPage();
+    await lowBalance.goto(`${base}/shop`);
+    await expect(lowBalance.getByText("Not enough FitCoins", { exact: true })).toBeVisible();
+    await expect(lowBalance.getByRole("button", { name: "Redeem", exact: true })).toBeDisabled();
   } finally {
     await Promise.all([author.close(), viewer.close()]);
   }
