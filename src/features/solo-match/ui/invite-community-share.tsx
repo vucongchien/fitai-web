@@ -1,9 +1,9 @@
 "use client";
 
 import { UsersRound } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { FormEvent } from "react";
-import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
 import { createPostAction } from "@/features/social/server/social-actions";

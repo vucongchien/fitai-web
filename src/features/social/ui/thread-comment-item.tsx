@@ -1,9 +1,9 @@
 "use client";
 
 import { Heart, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";

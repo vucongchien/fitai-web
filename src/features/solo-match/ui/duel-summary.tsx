@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useCallback, useId } from "react";
 
 import { resolveParticipants } from "@/features/solo-match/domain/match-state";

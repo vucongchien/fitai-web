@@ -2,8 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowLeft, ArrowRight, Check, Scale, ShieldAlert } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 import { useCallback, useId, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -383,9 +383,7 @@ export function OnboardingFlow({
     <div className="onboarding-flow" onInput={() => saveDraft(userId, getValues())}>
       <header className="onboarding-progress">
         <div className="onboarding-progress__meta">
-          <span>
-            {t("stepCounter", { current: position + 1, total: steps.length })}
-          </span>
+          <span>{t("stepCounter", { current: position + 1, total: steps.length })}</span>
           <strong>{current.title}</strong>
           <button
             className="text-action"
@@ -790,7 +788,9 @@ export function OnboardingFlow({
                 <dt>{t("review.bodyFatTarget")}</dt>
                 <dd>
                   {bodyFatPercent ? `${bodyFatPercent}%` : "Not set"}{" "}
-                  {t("reviewTarget", { value: targetWeightKg ? `${targetWeightKg} kg` : "Not set" })}
+                  {t("reviewTarget", {
+                    value: targetWeightKg ? `${targetWeightKg} kg` : "Not set",
+                  })}
                 </dd>
               </div>
               {bmiInfo && (

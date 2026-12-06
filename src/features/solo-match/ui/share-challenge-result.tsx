@@ -1,8 +1,8 @@
 "use client";
 
 import { Share2 } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState } from "react";
 
 import { CreatePostModal } from "@/features/social/ui/create-post-modal";

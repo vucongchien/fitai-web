@@ -1,9 +1,9 @@
 "use client";
 
 import { Bell, MoreHorizontal, Settings, TrendingUp } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import type { ProfileGamificationOverviewVM } from "@/features/gamification/model/gamification.types";

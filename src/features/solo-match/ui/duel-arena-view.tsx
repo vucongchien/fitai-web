@@ -123,9 +123,7 @@ export function DuelArenaView({
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)]">
             <ShieldAlert aria-hidden="true" size={24} />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            {t("cannotStart")}
-          </h1>
+          <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">{t("cannotStart")}</h1>
           <p className="mt-2 text-sm text-[var(--color-text-muted)]">{blockedReason}</p>
           <div className="mt-6 flex justify-center">
             <Link
@@ -149,12 +147,8 @@ export function DuelArenaView({
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)]">
             <AlertCircle aria-hidden="true" size={24} />
           </div>
-          <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">
-            {t("notFound")}
-          </h1>
-          <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-            {t("notFoundDescription")}
-          </p>
+          <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">{t("notFound")}</h1>
+          <p className="mt-2 text-sm text-[var(--color-text-muted)]">{t("notFoundDescription")}</p>
           <div className="mt-6 flex justify-center">
             <Link
               className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[var(--color-action)] px-6 text-sm font-bold text-white transition-colors hover:opacity-90"
@@ -375,9 +369,7 @@ export function DuelArenaView({
             <h2 className="text-lg font-bold text-[var(--color-text)]" id="duel-forfeit-title">
               {t("forfeitTitle")}
             </h2>
-            <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              {t("forfeitMessage")}
-            </p>
+            <p className="mt-2 text-sm text-[var(--color-text-muted)]">{t("forfeitMessage")}</p>
             <div className="mt-6 flex gap-2.5">
               <Button
                 className="flex-1"

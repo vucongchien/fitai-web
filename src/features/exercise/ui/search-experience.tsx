@@ -1,8 +1,8 @@
 "use client";
 import { ArrowLeft, Loader2, Search, SearchX, SlidersHorizontal, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 
 import {
@@ -197,9 +197,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
       <main className="focused-main">
         <div className="search-meta">
-          <span>
-            {t("movementsCount", { shown: results.length, total: rawExercises.length })}
-          </span>
+          <span>{t("movementsCount", { shown: results.length, total: rawExercises.length })}</span>
           {activeCount > 0 ? (
             <button
               className="text-button text-xs font-semibold text-[var(--color-action)]"

@@ -1,8 +1,8 @@
 "use client";
 
 import { Award, ChevronRight } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 import type { BadgeItemVM } from "../model/gamification.types";
 import { AchievementRow } from "./achievement-row";

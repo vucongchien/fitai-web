@@ -193,9 +193,7 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
   if (!loaded) {
     return (
       <section className="space-y-2">
-        <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-          {t("title")}
-        </h2>
+        <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">{t("title")}</h2>
         <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs px-5 py-4 flex items-center justify-between gap-3">
           <p className="text-[14px] font-medium text-neutral-500">{t("loadError")}</p>
           <button
@@ -213,9 +211,7 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
 
   return (
     <section className="space-y-2">
-      <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">
-        {t("title")}
-      </h2>
+      <h2 className="text-[15px] font-bold text-neutral-500 px-1 tracking-tight">{t("title")}</h2>
       <div className="rounded-2xl border border-neutral-200/90 bg-white shadow-2xs divide-y divide-neutral-200/80">
         <ChannelToggleRow
           id="notif-push-toggle"
