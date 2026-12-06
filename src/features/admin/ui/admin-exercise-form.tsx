@@ -3,6 +3,7 @@
 import { Archive, ArrowLeft, CheckCircle2, Save, Sparkles, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import {
@@ -121,6 +122,7 @@ function UrlField({ id, label, value, placeholder, onChange }: UrlFieldProps) {
 
 /** Edits a saved exercise, or creates one on first save when `initialExercise` is null. */
 export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminExercise | null }) {
+  const t = useTranslations("common.adminExercises");
   const fieldIdBase = useId();
   const router = useRouter();
   const initial = initialExercise ?? NEW_ADMIN_EXERCISE;
@@ -231,7 +233,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-action)] transition-colors"
           >
             <ArrowLeft className="size-3.5" />
-            <span>Back to Exercise Catalog</span>
+            <span>{t("backToCatalog")}</span>
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-xl font-bold text-[var(--color-text)] font-display">
@@ -260,7 +262,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                 className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-input)] bg-[var(--color-action-soft)] hover:opacity-90 text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_25%,transparent)] text-xs font-bold transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <Sparkles className="size-4 text-[var(--color-action)]" />
-                <span>AI Rules & Voice</span>
+                <span>{t("aiRulesAndVoice")}</span>
               </button>
 
               {status === "created" && (
@@ -270,7 +272,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[var(--radius-input)] bg-[var(--color-recovery-soft)] hover:opacity-90 text-[var(--color-recovery-ink)] border border-[color-mix(in_srgb,var(--color-recovery)_25%,transparent)] text-xs font-bold transition-colors cursor-pointer"
                 >
                   <CheckCircle2 className="size-4" />
-                  <span>Approve Entry</span>
+                  <span>{t("approveEntry")}</span>
                 </button>
               )}
 
@@ -279,7 +281,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                   type="button"
                   onClick={() => handleArchive(exercise)}
                   className="p-2 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)] border border-[var(--color-border)] text-xs font-bold transition-colors cursor-pointer"
-                  title="Archive Exercise"
+                  title={t("archiveExercise")}
                 >
                   <Archive className="size-4" />
                 </button>
@@ -289,7 +291,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                 type="button"
                 onClick={() => handleDelete(exercise)}
                 className="p-2 rounded-[var(--radius-input)] bg-[var(--color-surface)] hover:bg-[var(--color-danger-soft)] text-[var(--color-text-muted)] hover:text-[var(--color-danger)] border border-[var(--color-border)] text-xs font-bold transition-colors cursor-pointer"
-                title="Delete Exercise"
+                title={t("deleteExercise")}
               >
                 <Trash2 className="size-4" />
               </button>
@@ -313,13 +315,13 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
         <div className="lg:col-span-2 space-y-6">
           <div className={CARD_CLASS}>
             <h3 className="text-sm font-bold text-[var(--color-text)] border-b border-[var(--color-border)] pb-3">
-              General Exercise Settings
+              {t("generalSettings")}
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5 sm:col-span-2">
                 <label className={LABEL_CLASS} htmlFor={`${fieldIdBase}-name`}>
-                  Exercise Title *
+                  {t("exerciseTitleLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-name`}
@@ -333,7 +335,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
 
               <div className="space-y-1.5">
                 <label className={LABEL_CLASS} htmlFor={`${fieldIdBase}-status`}>
-                  Status
+                  {t("statusLabel")}
                 </label>
                 <select
                   id={`${fieldIdBase}-status`}
@@ -341,43 +343,43 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                   onChange={(e) => setStatus(e.target.value as AdminExerciseStatus)}
                   className={`${FIELD_CLASS} cursor-pointer`}
                 >
-                  <option value="created">Draft</option>
-                  <option value="approved">Approved</option>
-                  <option value="archived">Archived</option>
+                  <option value="created">{t("statusDraft")}</option>
+                  <option value="approved">{t("statusApproved")}</option>
+                  <option value="archived">{t("statusArchived")}</option>
                 </select>
               </div>
 
               <EnumSelect
                 id={`${fieldIdBase}-level`}
-                label="Level *"
+                label={t("levelLabel")}
                 value={level}
                 options={LEVEL_OPTIONS}
                 onChange={setLevel}
               />
               <EnumSelect
                 id={`${fieldIdBase}-category`}
-                label="Category *"
+                label={t("categoryLabel")}
                 value={category}
                 options={CATEGORY_OPTIONS}
                 onChange={setCategory}
               />
               <EnumSelect
                 id={`${fieldIdBase}-primary`}
-                label="Primary Muscle *"
+                label={t("primaryMuscleLabel")}
                 value={primaryMuscle}
                 options={MUSCLE_GROUP_OPTIONS}
                 onChange={setPrimaryMuscle}
               />
               <EnumSelect
                 id={`${fieldIdBase}-equipment`}
-                label="Equipment *"
+                label={t("equipmentLabel")}
                 value={equipment}
                 options={EQUIPMENT_OPTIONS}
                 onChange={setEquipment}
               />
               <EnumSelect
                 id={`${fieldIdBase}-force`}
-                label="Force"
+                label={t("forceLabel")}
                 value={force}
                 options={FORCE_OPTIONS}
                 onChange={setForce}
@@ -385,7 +387,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
               />
               <EnumSelect
                 id={`${fieldIdBase}-mechanic`}
-                label="Mechanic"
+                label={t("mechanicLabel")}
                 value={mechanic}
                 options={MECHANIC_OPTIONS}
                 onChange={setMechanic}
@@ -394,7 +396,7 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
 
               <div className="space-y-1.5">
                 <label className={LABEL_CLASS} htmlFor={`${fieldIdBase}-rest`}>
-                  Default Rest Time (Seconds)
+                  {t("defaultRestLabel")}
                 </label>
                 <input
                   id={`${fieldIdBase}-rest`}
@@ -412,43 +414,43 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
               className="text-sm font-bold text-[var(--color-text)]"
               htmlFor={`${fieldIdBase}-steps`}
             >
-              Step-by-Step Instructions
+              {t("instructionsTitle")}
             </label>
-            <p className="text-xs text-[var(--color-text-muted)]">One step per line.</p>
+            <p className="text-xs text-[var(--color-text-muted)]">{t("instructionsHint")}</p>
             <textarea
               id={`${fieldIdBase}-steps`}
               rows={6}
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
-              placeholder="Stand with your feet shoulder-width apart..."
+              placeholder={t("instructionsPlaceholder")}
               className={FIELD_CLASS}
             />
           </div>
 
           <div className={CARD_CLASS}>
             <h3 className="text-sm font-bold text-[var(--color-text)] border-b border-[var(--color-border)] pb-3">
-              Media
+              {t("mediaTitle")}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <UrlField
                 id={`${fieldIdBase}-img-start`}
-                label="Start Position Image URL"
+                label={t("startImageLabel")}
                 value={startImage}
-                placeholder="https://.../0.jpg"
+                placeholder={t("startImagePlaceholder")}
                 onChange={setStartImage}
               />
               <UrlField
                 id={`${fieldIdBase}-img-end`}
-                label="End Position Image URL"
+                label={t("endImageLabel")}
                 value={endImage}
-                placeholder="https://.../1.jpg"
+                placeholder={t("endImagePlaceholder")}
                 onChange={setEndImage}
               />
               <UrlField
                 id={`${fieldIdBase}-video-url`}
-                label="Video URL (optional)"
+                label={t("videoUrlLabel")}
                 value={videoUrl}
-                placeholder="https://.../video.mp4"
+                placeholder={t("videoUrlPlaceholder")}
                 onChange={setVideoUrl}
               />
             </div>
@@ -458,21 +460,21 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
         <div className="space-y-6">
           <div className={CARD_CLASS}>
             <h3 className="text-sm font-bold text-[var(--color-text)] flex items-center justify-between">
-              <span>AI Form Tracking</span>
+              <span>{t("aiFormTracking")}</span>
               <span className="text-xs font-semibold text-[var(--color-text-muted)]">
                 {exercise?.hasAiSupported ? "On" : "Off"}
               </span>
             </h3>
             <div className="space-y-1.5">
               <label className={LABEL_CLASS} htmlFor={`${fieldIdBase}-motion-slug`}>
-                Motion Slug
+                {t("motionSlugLabel")}
               </label>
               <input
                 id={`${fieldIdBase}-motion-slug`}
                 type="text"
                 value={motionSlug}
                 onChange={(e) => setMotionSlug(e.target.value)}
-                placeholder="e.g. squat"
+                placeholder={t("motionSlugPlaceholder")}
                 {...invalidField(attempted && motionSlugError, feedbackId)}
                 className={`${FIELD_CLASS} font-mono`}
               />
@@ -482,9 +484,9 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
 
           <div className={CARD_CLASS}>
             <h3 className="text-sm font-bold text-[var(--color-text)] flex items-center justify-between">
-              <span>Secondary Muscles</span>
+              <span>{t("secondaryMuscles")}</span>
               <span className="text-xs text-[var(--color-action)] font-mono">
-                {secondaryMuscles.length} Selected
+                {t("selectedCount", { count: secondaryMuscles.length })}
               </span>
             </h3>
             <div className="flex flex-wrap gap-1.5">

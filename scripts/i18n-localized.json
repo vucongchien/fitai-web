@@ -43,6 +43,10 @@
     "src/app/[locale]/(admin)/admin/page.tsx",
     "src/app/[locale]/(admin)/admin/admins/page.tsx",
     "src/app/[locale]/(admin)/admin/users/page.tsx",
-    "src/app/[locale]/(admin)/admin/users/[userId]/page.tsx"
+    "src/app/[locale]/(admin)/admin/users/[userId]/page.tsx",
+    "src/app/[locale]/(admin)/admin/exercises/page.tsx",
+    "src/app/[locale]/(admin)/admin/exercises/new/page.tsx",
+    "src/app/[locale]/(admin)/admin/exercises/[id]/page.tsx",
+    "src/app/[locale]/(admin)/admin/motion-specs/page.tsx"
   ]
 }
