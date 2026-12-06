@@ -204,36 +204,36 @@ Quét toàn bộ `568` file nguồn (`84,487` NCLOC sau loại trừ file genera
 
 **Tồn đọng còn lại (minh bạch):** Toàn bộ **0 Bugs**, **0 Vulnerabilities**, **0 Security Hotspots**, **0 BLOCKER/HIGH**. Riêng chế độ MQR còn `41` cảnh báo `MEDIUM` thuộc nhóm JSX accessibility/style (`S6853` form label association, `S6848` interactive backdrop, `S7773` `Number.parseInt`) — không có lỗi logic/runtime; và điều kiện `new_coverage >= 80%` của Quality Gate mặc định `Sonar way` phản ánh các file UI mới được i18n hóa (thuộc phạm vi phủ E2E thay vì unit test jsdom).
 
-### 5. Báo cáo Kiểm thử Trực quan (Allure Report 3)
+### 5. Báo cáo Kiểm thử Trực quan (Allure Report 3 — Thuần Web)
 
-Hệ thống kiểm thử được tích hợp **Allure Report 3** (`allure@3.33.0`, `allure-vitest@3.16.0`, `allure-playwright@3.16.0`) theo chế độ opt-in (`ALLURE=1`) để không làm chậm CI mặc định. Toàn bộ test suites được gắn nhãn tự động vào **8 Epic nghiệp vụ**, **4 tầng kiểm thử** và **3 mức Severity** tại [tests/support/allure-taxonomy.ts](tests/support/allure-taxonomy.ts), kèm sổ tay chi tiết tại [tests/ALLURE_TEST_PLAN.md](tests/ALLURE_TEST_PLAN.md).
+Hệ thống kiểm thử được tích hợp **Allure Report 3** (`allure@3.33.0`, `allure-vitest@3.16.0`, `allure-playwright@3.16.0`) theo chế độ opt-in (`ALLURE=1`) để không làm chậm CI mặc định. Phạm vi Allure được lọc **thuần Web (`fitai-web`, loại trừ `tests/mobile/**`)**, tự động gắn nhãn vào **7 Epic nghiệp vụ**, **3 tầng kiểm thử**, **3 mức Severity** tại [tests/support/allure-taxonomy.ts](tests/support/allure-taxonomy.ts), kèm sổ tay chi tiết tại [tests/ALLURE_TEST_PLAN.md](tests/ALLURE_TEST_PLAN.md).
 
 ```bash
-# Chạy toàn bộ Vitest suites với Allure
-pnpm test:allure
+# Chạy Vitest thuần Web với Allure + tóm tắt Vitest V8 Coverage trong bảng Environment
+pnpm test:allure -- --with-coverage
 
-# Chạy kèm Playwright Public Smoke (chụp ảnh màn hình Desktop & Mobile)
-PLAYWRIGHT_BASE_URL=http://localhost:3100 PLAYWRIGHT_NO_WEBSERVER=1 pnpm test:allure -- --with-smoke
+# Chạy kèm Playwright Public Smoke (chụp ảnh màn hình Desktop Chromium)
+PLAYWRIGHT_BASE_URL=http://localhost:3100 PLAYWRIGHT_NO_WEBSERVER=1 pnpm test:allure -- --with-coverage --with-smoke
 
 # Xuất HTML single-file (Awesome + Classic) kèm lịch sử Trend
 pnpm report:allure
 ```
 
-#### Kết quả tổng hợp thực đo (06/12/2026 — 2 lượt chạy có Trend history)
+#### Kết quả tổng hợp thực đo (06/12/2026 — 2 lượt chạy thuần Web có Trend history)
 
-- **Tổng số kết quả trong Allure:** **`1,683` passed (`100%`)**, `0` failed, `0` broken (gồm `1,675` Vitest + `8` Playwright Public Smoke kèm **10 ảnh chụp màn hình PNG thật**).
-- **Theo tầng kiểm thử:** `unit` (`930`) · `component` (`450`) · `mobile` (`295`) · `e2e` public smoke (`8`).
-- **Theo mức độ (`Severity`):** `blocker` (`94`) · `critical` (`656`) · `normal` (`933`).
+- **Tổng số kết quả trong Allure:** **`1,384` passed (`100%`)**, `0` failed, `0` broken (gồm `1,380` Vitest Web + `4` Playwright Desktop Web Smoke kèm **5 ảnh chụp màn hình PNG thật**).
+- **Theo tầng kiểm thử:** `unit` (`930`) · `component` (`450`) · `e2e` public smoke (`4`).
+- **Theo mức độ (`Severity`):** `blocker` (`94`) · `critical` (`653`) · `normal` (`637`).
+- **Tóm tắt V8 Coverage Web `src/` gắn trong `Environment`:** `63.01%` Lines (`9,855/15,640`) · `57.42%` Branches (`8,031/13,985`) · `55.44%` Functions (`2,062/3,719`) · `62.09%` Statements (`10,291/16,574`). _(Chi tiết phủ từng dòng code xem tại `coverage/index.html` hoặc SonarQube.)_
 
-| Epic (Allure Behaviors)              | Số test case | Phạm vi chính                                                                                                                             |
+| Epic Web (Allure Behaviors)          | Số test case | Phạm vi chính                                                                                                                             |
 | :----------------------------------- | :----------: | :---------------------------------------------------------------------------------------------------------------------------------------- |
 | **Core AI Vision & Live Workout**    |   **400**    | ONNX YOLO26n decode, One-Euro filter, Pose metrics (`BR-CC-01`), Formula AST, EdgeReferee v2, Re-ID, Live guards (`BR-WL-01`, `BR-CC-02`) |
-| **Mobile Shared (`@fitai/mobile`)**  |   **295**    | 31 suites dùng chung logic với ứng dụng di động                                                                                           |
 | **Social, Challenge & Gamification** |   **228**    | Đấu 1v1 (Solo/Duel), chia sẻ buổi tập & thưởng FitCoins, cộng đồng, bình luận, bảng xếp hạng, thông báo                                   |
 | **Auth, Security & Transport**       |   **193**    | Đăng nhập/OAuth/OTP, quên mật khẩu chống enumeration, BFF `/rpc` single-flight refresh, Edge proxy, security headers, WebTransport        |
 | **Nutrition, Profile & Progress**    |   **163**    | Timeline 4 bữa ăn, log bữa ăn, biểu đồ tiến độ (BMI, Lean/Fat mass, Heatmap, Before/After), hồ sơ & chấn thương                           |
-| **Platform, SEO, i18n & Shared UI**  |   **147**    | Landing SSR EN/VI, i18n routing/audit, Lab catalog, layout primitives & 8 Playwright Public Smoke tests                                   |
+| **Platform, SEO, i18n & Shared UI**  |   **143**    | Landing SSR EN/VI, i18n routing/audit, Lab catalog, layout primitives & 4 Playwright Public Smoke tests                                   |
 | **Coaching, Roadmap & Schedule**     |   **134**    | Sinh/hủy lộ trình AI, xuất PDF/in lộ trình (chống XSS & page-break), lịch tập, onboarding, check-in                                       |
 | **Admin & Partner Portal**           |   **123**    | Thống kê hệ thống, chi phí AI model, quản lý bài tập, Brand Partner                                                                       |
 
-**Giới hạn phạm vi (minh bạch):** `1` file benchmark video cục bộ (`tests/integration/benchmark-12-exercises-e2e.test.ts`) bị skip khi thiếu tập tin `.mp4` local; `8` file E2E full-stack trong `tests/e2e/` đã nối sẵn `allure-playwright` nhưng yêu cầu backend Go gRPC + PostgreSQL container nên chưa chạy ở lượt standalone frontend này. Báo cáo HTML đầu ra nằm tại `reports/allure-report/index.html` (Awesome) và `reports/allure-classic/index.html` (Classic, gitignored).
+**Giới hạn phạm vi (minh bạch):** `tests/mobile/**` được loại trừ khỏi báo cáo Allure Web để tách bạch phạm vi đồ án Frontend Web (`pnpm test` mặc định vẫn kiểm thử đầy đủ); `1` file benchmark video cục bộ (`tests/integration/benchmark-12-exercises-e2e.test.ts`) bị skip khi thiếu tập tin `.mp4` local; `8` file E2E full-stack trong `tests/e2e/` đã nối sẵn `allure-playwright` nhưng yêu cầu backend Go gRPC + PostgreSQL container nên chưa chạy ở lượt standalone frontend này. Báo cáo HTML đầu ra nằm tại `reports/allure-report/index.html` (Awesome) và `reports/allure-classic/index.html` (Classic, gitignored).

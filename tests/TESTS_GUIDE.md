@@ -87,11 +87,11 @@ pnpm typecheck
 
 ## 4. Báo cáo Trực quan Allure Report & Kế hoạch Kiểm thử
 
-Xem chi tiết phân bổ **8 Epic (1,683 test cases)** và sổ tay các bài test trọng tâm tại [tests/ALLURE_TEST_PLAN.md](ALLURE_TEST_PLAN.md).
+Xem chi tiết phân bổ **7 Epic thuần Web (1,384 test cases)** và sổ tay các bài test trọng tâm tại [tests/ALLURE_TEST_PLAN.md](ALLURE_TEST_PLAN.md).
 
 ```bash
-# Sinh kết quả Allure cho toàn bộ Vitest suites
-pnpm test:allure
+# Sinh kết quả Allure thuần Web (loại trừ tests/mobile/**) kèm V8 Coverage summary
+pnpm test:allure -- --with-coverage
 
 # Sinh báo cáo HTML độc lập (Awesome + Classic) kèm lịch sử Trend
 pnpm report:allure
