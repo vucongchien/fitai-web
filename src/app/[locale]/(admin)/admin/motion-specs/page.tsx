@@ -111,9 +111,7 @@ export default function AdminMotionSpecsPage() {
           <h1 className="text-2xl font-bold text-[var(--color-text)] tracking-tight font-display">
             {t("motionSpecsTitle")}
           </h1>
-          <p className="text-xs text-[var(--color-text-muted)] mt-1">
-            {t("motionSpecsSubtitle")}
-          </p>
+          <p className="text-xs text-[var(--color-text-muted)] mt-1">{t("motionSpecsSubtitle")}</p>
         </div>
 
         <button

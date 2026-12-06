@@ -1,9 +1,9 @@
 "use client";
 
 import { Archive, ArrowLeft, CheckCircle2, Save, Sparkles, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 
 import {

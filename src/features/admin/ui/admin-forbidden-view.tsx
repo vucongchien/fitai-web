@@ -1,8 +1,8 @@
 "use client";
 
 import { ArrowLeft, KeyRound, ShieldAlert } from "lucide-react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import Link from "next/link";
 
 interface AdminForbiddenViewProps {
   userName?: string;
@@ -43,9 +43,7 @@ export function AdminForbiddenView({ userName, role }: AdminForbiddenViewProps) 
               {t("role")} {role || "USER"}
             </span>
           </div>
-          <p className="text-[11px] text-[var(--color-recovery)] pt-1">
-            {t("safeNote")}
-          </p>
+          <p className="text-[11px] text-[var(--color-recovery)] pt-1">{t("safeNote")}</p>
         </div>
 
         {/* Action Buttons */}

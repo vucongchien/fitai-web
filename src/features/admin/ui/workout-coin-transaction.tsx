@@ -52,9 +52,7 @@ export function WorkoutCoinTransaction({
         </div>
       )}
       {entry === null && (
-        <p className="text-sm text-[var(--color-text-muted)]">
-          {t("txNotFound")}
-        </p>
+        <p className="text-sm text-[var(--color-text-muted)]">{t("txNotFound")}</p>
       )}
       {entry && (
         <dl className="grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">

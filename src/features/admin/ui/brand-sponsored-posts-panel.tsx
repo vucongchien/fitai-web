@@ -12,9 +12,9 @@ import {
   Tag,
   X,
 } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
-import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -216,9 +216,7 @@ export function BrandSponsoredPostsPanel({
         </div>
 
         {isInvalidDateRange && (
-          <p className="text-xs font-medium text-[var(--color-danger)]">
-            {t("invalidDateRange")}
-          </p>
+          <p className="text-xs font-medium text-[var(--color-danger)]">{t("invalidDateRange")}</p>
         )}
       </div>
 
