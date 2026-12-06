@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const mockSetCookie = vi.fn();
+const mockGetCookie = vi.fn();
 vi.mock("next/headers", () => ({
   cookies: vi.fn(async () => ({
     set: mockSetCookie,
-    get: vi.fn(),
+    get: mockGetCookie,
   })),
 }));
 
 const mockSendOTP = vi.fn();
 const mockVerifyOTP = vi.fn();
 const mockResetPassword = vi.fn();
+const mockChangePassword = vi.fn();
 const mockLogin = vi.fn();
 const mockRegister = vi.fn();
 const mockGetProfile = vi.fn();
@@ -21,6 +23,7 @@ vi.mock("@connectrpc/connect", () => ({
     sendOTP: mockSendOTP,
     verifyOTP: mockVerifyOTP,
     resetPassword: mockResetPassword,
+    changePassword: mockChangePassword,
     login: mockLogin,
     registerVerified: mockRegister,
     getProfile: mockGetProfile,
@@ -33,6 +36,7 @@ vi.mock("@/shared/api/server/transport", () => ({
 }));
 
 import {
+  changePasswordAction,
   loginWithPasswordAction,
   registerAction,
   resetPasswordAction,
@@ -221,6 +225,51 @@ describe("auth-actions", () => {
       const res = await resetPasswordAction("tok_expired", "newpassword123", "newpassword123");
       expect(res.success).toBe(false);
       expect(res.error).toBe("Token has expired");
+    });
+  });
+
+  describe("changePasswordAction", () => {
+    it("persists rotated access and refresh cookies after password change", async () => {
+      mockGetCookie.mockImplementation((name: string) =>
+        name === "fitai_access_token" ? { value: "old_access_token" } : undefined,
+      );
+      mockChangePassword.mockResolvedValueOnce({
+        success: true,
+        message: "Đổi mật khẩu thành công",
+        accessToken: "rotated_access_token",
+        refreshToken: "rotated_refresh_token",
+      });
+
+      const res = await changePasswordAction("oldpass123", "newpass123", "newpass123");
+
+      expect(res.success).toBe(true);
+      expect(mockSetCookie).toHaveBeenCalledWith(
+        "fitai_access_token",
+        "rotated_access_token",
+        expect.objectContaining({ httpOnly: true }),
+      );
+      expect(mockSetCookie).toHaveBeenCalledWith(
+        "fitai_refresh_token",
+        "rotated_refresh_token",
+        expect.objectContaining({ httpOnly: true }),
+      );
+    });
+
+    it("does not overwrite cookies when backend omits rotated tokens", async () => {
+      mockGetCookie.mockImplementation((name: string) =>
+        name === "fitai_access_token" ? { value: "old_access_token" } : undefined,
+      );
+      mockChangePassword.mockResolvedValueOnce({
+        success: true,
+        message: "Password updated",
+        accessToken: "",
+        refreshToken: "",
+      });
+
+      const res = await changePasswordAction("oldpass123", "newpass123", "newpass123");
+
+      expect(res.success).toBe(true);
+      expect(mockSetCookie).not.toHaveBeenCalled();
     });
   });
 });

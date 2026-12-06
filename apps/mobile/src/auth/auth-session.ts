@@ -119,6 +119,11 @@ export class AuthSession {
     this.expiresAt = 0;
   };
 
+  adoptTokens = async (tokens: Tokens): Promise<void> => {
+    if (this.snapshot.status !== "signed-in") return;
+    await this.accept(this.snapshot.generation, tokens, true);
+  };
+
   private persist(generation: number, operation: () => Promise<void>) {
     const pending = this.storageWork
       .catch(() => undefined)

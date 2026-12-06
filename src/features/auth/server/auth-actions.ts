@@ -364,6 +364,19 @@ export async function changePasswordAction(
     if (!response.success) {
       return { success: false, error: response.message || "Failed to change password." };
     }
+    if (response.accessToken && response.refreshToken) {
+      const cookieStore = await cookies();
+      cookieStore.set(
+        "fitai_access_token",
+        response.accessToken,
+        createAuthCookieOptions({ maxAge: ACCESS_TOKEN_MAX_AGE }),
+      );
+      cookieStore.set(
+        "fitai_refresh_token",
+        response.refreshToken,
+        createAuthCookieOptions({ maxAge: REFRESH_TOKEN_MAX_AGE }),
+      );
+    }
     return {
       success: true,
       data: { message: response.message || "Password updated successfully." },

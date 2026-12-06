@@ -27,6 +27,7 @@ type AuthContextValue = AuthSnapshot & {
   signIn(identifier: string, password: string): Promise<void>;
   signInWithProvider(provider: OAuthProvider): Promise<void>;
   finishProviderLogin(url: string): Promise<void>;
+  adoptTokens(tokens: { accessToken: string; refreshToken: string }): Promise<void>;
   logOut(): Promise<void>;
   retry(): Promise<void>;
 };
@@ -115,6 +116,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         signIn: session?.signIn ?? unavailable,
         signInWithProvider: configuration.oauth?.start ?? unavailable,
         finishProviderLogin: configuration.oauth?.complete ?? unavailable,
+        adoptTokens: session?.adoptTokens ?? unavailable,
         logOut: async () => {
           if (session && session.getSnapshot().generation !== snapshot.generation) return;
           if (nativePushConfigured && snapshot.userId && session && configuration.clients) {

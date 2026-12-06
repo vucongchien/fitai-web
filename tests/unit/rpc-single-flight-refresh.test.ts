@@ -234,4 +234,57 @@ describe("bFF /rpc/[...path] Single-flight Token Refresh", () => {
     expect(mockCookieDelete).toHaveBeenCalledWith("fitai_user_id");
     expect(res.status).toBe(401);
   });
+
+  it("reuses recently rotated tokens for back-to-back requests to avoid reuse detection", async () => {
+    mockGetCookie.mockImplementation((name: string) => {
+      if (name === "fitai_access_token") {
+        return { value: "expired_before_cookie_update" };
+      }
+      if (name === "fitai_refresh_token") {
+        return { value: "pre_rotation_refresh_token" };
+      }
+      return;
+    });
+
+    const fetchMock = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
+      const headers = new Headers(init?.headers);
+      if (headers.get("authorization") === "Bearer expired_before_cookie_update") {
+        return new Response(new Uint8Array([]), { status: 401, statusText: "Unauthorized" });
+      }
+      return new Response(new Uint8Array([1]), { status: 200, statusText: "OK" });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    mockRefreshToken.mockResolvedValueOnce(
+      create(RefreshTokenResponseSchema, {
+        accessToken: "cached_access_token",
+        refreshToken: "cached_refresh_token",
+      }),
+    );
+
+    const { POST } = await import("@/app/rpc/[...path]/route");
+    const params = {
+      params: Promise.resolve({
+        path: ["contracts.supporting.profile.v1.service.ProfileService", "GetProfile"],
+      }),
+    };
+
+    const first = await POST(
+      makeRpcRequest("contracts.supporting.profile.v1.service.ProfileService/GetProfile"),
+      params,
+    );
+    const second = await POST(
+      makeRpcRequest("contracts.supporting.profile.v1.service.ProfileService/GetProfile"),
+      params,
+    );
+
+    expect(first.status).toBe(200);
+    expect(second.status).toBe(200);
+    expect(mockRefreshToken).toHaveBeenCalledTimes(1);
+    expect(mockCookieSet).toHaveBeenLastCalledWith(
+      "fitai_refresh_token",
+      "cached_refresh_token",
+      expect.objectContaining({ httpOnly: true }),
+    );
+  });
 });
