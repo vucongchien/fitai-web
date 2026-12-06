@@ -237,3 +237,40 @@ pnpm report:allure
 | **Admin & Partner Portal**           |   **123**    | Thống kê hệ thống, chi phí AI model, quản lý bài tập, Brand Partner                                                                       |
 
 **Giới hạn phạm vi (minh bạch):** `tests/mobile/**` được loại trừ khỏi báo cáo Allure Web để tách bạch phạm vi đồ án Frontend Web (`pnpm test` mặc định vẫn kiểm thử đầy đủ); `1` file benchmark video cục bộ (`tests/integration/benchmark-12-exercises-e2e.test.ts`) bị skip khi thiếu tập tin `.mp4` local; `8` file E2E full-stack trong `tests/e2e/` đã nối sẵn `allure-playwright` nhưng yêu cầu backend Go gRPC + PostgreSQL container nên chưa chạy ở lượt standalone frontend này. Báo cáo HTML đầu ra nằm tại `reports/allure-report/index.html` (Awesome) và `reports/allure-classic/index.html` (Classic, gitignored).
+
+### 6. Phân tích Bundle, Tải Lazy-Load AI & Tổng hợp Bảo mật (Bundle & Security Report)
+
+#### 6.1. Bundle Analysis & Cô lập AI Runtime (`@next/bundle-analyzer`)
+
+Biểu đồ Treemap tương tác được xuất bằng `ANALYZE=true pnpm exec next build --webpack` tại `reports/bundle/` (`client.html`, `nodejs.html`, `edge.html`, gitignored), kết hợp đo transfer thực tế bằng Chromium trên bản standalone production build (`06/12/2026`):
+
+| Route công khai | Số request | First-Load JS (Gzip / Raw) | CSS (Gzip) | Request AI / WASM (`/ort/`, `.onnx`) |
+| :-------------- | :--------: | :------------------------: | :--------: | :----------------------------------: |
+| `/login`        |     23     |  **198.2 KiB** (643 KiB)   |  44.2 KiB  |                **0**                 |
+| `/` (Landing)   |     33     |  **271.8 KiB** (876 KiB)   |  49.9 KiB  |                **0**                 |
+| `/guides`       |     54     |  **286.6 KiB** (920 KiB)   |  49.9 KiB  |                **0**                 |
+| `/lab`          |     56     |  **286.6 KiB** (920 KiB)   |  49.9 KiB  |                **0**                 |
+
+- **Chứng minh Code-Splitting:** Chunk lớn nhất toàn ứng dụng là `onnxruntime-web` (`815.8 KiB` parsed / `191.3 KiB` gzip) đã được tách hoàn toàn sang async chunk riêng nhờ dynamic `import("onnxruntime-web/all")` bên trong Web Worker (`src/features/workout/model/inference.worker.ts`), giúp 100% route công khai không gánh chi phí AI runtime.
+
+#### 6.2. Chi phí tải tài nguyên AI khi vào phiên tập Live Workout (Cold vs Warm Cache)
+
+| Tài nguyên AI (chỉ nạp khi tập AI)                           | Raw (RAM / Cache) | Nén Gzip (HTTP) | Nén Brotli (HTTP) | Chiến lược Cache                                            |
+| :----------------------------------------------------------- | :---------------: | :-------------: | :---------------: | :---------------------------------------------------------- |
+| `ort-wasm-simd-threaded.jsep.wasm` _(WebGPU/WebGL)_          |    `25.58 MiB`    |   `6.03 MiB`    |   **4.38 MiB**    | `Cache-Control: public, max-age=31536000, immutable`        |
+| `ort-wasm-simd-threaded.wasm` _(CPU WASM fallback)_          |    `12.86 MiB`    |   `3.30 MiB`    |   **2.52 MiB**    | `Cache-Control: public, max-age=31536000, immutable`        |
+| `ort.all.min.mjs` _(ONNX Runtime loader)_                    |    `792.4 KiB`    |   `186.2 KiB`   |   **170.0 KiB**   | `Cache-Control: public, max-age=31536000, immutable`        |
+| `yolo26n-pose.onnx` _(hoặc `yolo11n-pose.onnx` `11.30 MiB`)_ |    `11.55 MiB`    |  **10.13 MiB**  |    `10.38 MiB`    | Browser Cache API (`cache.put` trong `inference.worker.ts`) |
+| Rule + Dialogue JSON _(VD: Squat)_                           |    `14.7 KiB`     |    `3.3 KiB`    |    **3.1 KiB**    | Tải theo từng bài tập (`~15 KiB/bài`)                       |
+
+- **Lần tập đầu tiên (Cold Cache):** Tổng lưu lượng truyền mạng ước tính **`~14.7 MiB`** (WebGPU JSEP + `yolo26n-pose`) hoặc **`~12.8 MiB`** (CPU WASM fallback); riêng file WASM `25.58 MiB` giảm **83%** nhờ nén Brotli.
+- **Từ buổi tập thứ 2 trở đi (Warm Cache):** **`~0 KB`** tải mạng cho cả WASM runtime lẫn model `.onnx` (đọc trực tiếp từ HTTP immutable cache và Browser Cache API).
+
+#### 6.3. Tổng hợp Đánh giá Bảo mật (SAST + Headers + App Tests + SCA)
+
+| Lớp bảo mật                  | Công cụ / Bằng chứng                                                | Kết quả thực đo                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| :--------------------------- | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **SAST (Mã nguồn ứng dụng)** | SonarQube Community Build `26.12` (OWASP/CWE)                       | **Rating A** — `0` Vulnerabilities, `0` Security Hotspots (`568` file / `84,487` NCLOC)                                                                                                                                                                                                                                                                                                                                                                       |
+| **HTTP Security Headers**    | `next.config.ts` + `tests/unit/security-headers.test.ts`            | Bật toàn cục `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: camera=(self), microphone=(), geolocation=()`                                                                                                                                                                                                                                                               |
+| **Bảo mật luồng nghiệp vụ**  | Allure Epic `Auth, Security & Transport` (`193` tests) + Core tests | Đã kiểm thử Single-flight 401 refresh, Anti-enumeration quên mật khẩu, AST sandbox chặn prototype pollution (`formula-engine.test.ts`), chống XSS xuất PDF lộ trình & URL ảnh tiến độ                                                                                                                                                                                                                                                                         |
+| **SCA (Thư viện bên thứ 3)** | `pnpm audit --prod` (lọc riêng nhánh Web `fitai-web`)               | Ghi nhận `19` cảnh báo **transitive dependencies** (`1 Critical`, `12 High`, `2 Moderate`, `4 Low`) — chủ yếu nằm ở nhánh server/build không đụng attack surface web (`8` trong `firebase > @firebase/database > websocket-driver`, `4` trong `@grpc/grpc-js`, `1` `source-map-js` build-time, `1` `re2js`, `4` `fast-uri`, `1` `zod@4.4.3`); theo dõi nâng cấp định kỳ và lưu ý bật CSP enforcement/COOP sau khi kiểm thử đầy đủ OAuth popup + WebGPU worker |
