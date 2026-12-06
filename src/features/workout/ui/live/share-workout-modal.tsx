@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2, Share2, Sparkles, X } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
@@ -25,6 +26,8 @@ export function ShareWorkoutModal({
   onSuccess,
   rewardAvailable = false,
 }: ShareWorkoutModalProps) {
+  const t = useTranslations("live.shareUi");
+  const format = useFormatter();
   const [caption, setCaption] = useState("");
   const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
   const [isPending, startTransition] = useTransition();
@@ -32,7 +35,7 @@ export function ShareWorkoutModal({
 
   if (!isOpen) return null;
 
-  const formattedVolume = new Intl.NumberFormat("en-US").format(report.totalVolumeKg);
+  const formattedVolume = format.number(report.totalVolumeKg);
 
   const handleShare = () => {
     setErrorMsg(null);
@@ -72,17 +75,17 @@ export function ShareWorkoutModal({
             </div>
             <div>
               <h2 id="share-workout-title" className="text-base font-semibold leading-tight">
-                Share to Community
+                {t("title")}
               </h2>
               <p className="text-xs text-neutral-500">
-                Post your workout achievements to the Activity Feed
+                {t("subtitle")}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close dialog"
+            aria-label={t("closeAria")}
             className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 transition-colors"
           >
             <X size={18} />
@@ -93,26 +96,26 @@ export function ShareWorkoutModal({
         <div className="mt-4 rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-4">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
-              Workout Summary
+              {t("workoutSummary")}
             </span>
             <span className="text-xs font-medium text-neutral-500">
-              {report.durationMin}m session
+              {t("minutesSession", { minutes: report.durationMin })}
             </span>
           </div>
 
           <div className="mt-3 grid grid-cols-3 gap-2 text-center">
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">Sets</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">{t("setsLabel")}</span>
               <span className="text-sm font-bold text-neutral-800">{report.totalSets}</span>
             </div>
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">Volume</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">{t("volumeLabel")}</span>
               <span className="text-sm font-bold text-neutral-800">
                 {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
               </span>
             </div>
             <div className="rounded-lg bg-white p-2 border border-neutral-100 shadow-2xs">
-              <span className="text-[11px] font-medium text-neutral-400 block">Duration</span>
+              <span className="text-[11px] font-medium text-neutral-400 block">{t("durationLabel")}</span>
               <span className="text-sm font-bold text-neutral-800">{report.durationMin}m</span>
             </div>
           </div>
@@ -136,26 +139,26 @@ export function ShareWorkoutModal({
             htmlFor="share-caption"
             className="block text-xs font-semibold text-neutral-700 mb-1.5"
           >
-            Caption (optional)
+            {t("captionLabel")}
           </label>
           <textarea
             id="share-caption"
             rows={3}
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            placeholder="How did this workout feel? Add notes, thoughts, or celebrate milestones..."
+            placeholder={t("captionPlaceholder")}
             maxLength={500}
             className="w-full resize-none rounded-xl border border-neutral-300 p-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-hidden transition-all shadow-2xs"
           />
           <div className="mt-1 flex justify-between text-[11px] text-neutral-400">
-            <span>Visible to members in the community</span>
+            <span>{t("visibleNote")}</span>
             <span>{caption.length}/500</span>
           </div>
         </div>
 
         {/* Visibility selection */}
         <div className="mt-3 flex items-center gap-2">
-          <span className="text-xs font-medium text-neutral-600">Audience:</span>
+          <span className="text-xs font-medium text-neutral-600">{t("audience")}</span>
           <div className="inline-flex rounded-lg border border-neutral-200 p-0.5 bg-neutral-100 text-xs">
             <button
               type="button"
@@ -166,7 +169,7 @@ export function ShareWorkoutModal({
                   : "text-neutral-500 hover:text-neutral-900"
               }`}
             >
-              Public
+              {t("public")}
             </button>
             <button
               type="button"
@@ -177,7 +180,7 @@ export function ShareWorkoutModal({
                   : "text-neutral-500 hover:text-neutral-900"
               }`}
             >
-              Followers only
+              {t("followersOnly")}
             </button>
           </div>
         </div>
@@ -192,10 +195,10 @@ export function ShareWorkoutModal({
           {rewardAvailable ? (
             <>
               <CoinRewardChip amount={SHARE_COIN_REWARD} />
-              <span>for your first share today</span>
+              <span>{t("rewardAvailable")}</span>
             </>
           ) : (
-            <span>Today's share reward is already claimed.</span>
+            <span>{t("rewardClaimed")}</span>
           )}
         </div>
 
@@ -208,7 +211,7 @@ export function ShareWorkoutModal({
             onClick={onClose}
             disabled={isPending}
           >
-            Cancel
+            {t("cancel")}
           </Button>
           <Button
             type="button"
@@ -221,12 +224,12 @@ export function ShareWorkoutModal({
             {isPending ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                Sharing...
+                {t("sharing")}
               </>
             ) : (
               <>
                 <Share2 size={16} />
-                Share Post
+                {t("sharePost")}
               </>
             )}
           </Button>

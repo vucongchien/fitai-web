@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
@@ -25,19 +26,21 @@ function focusHeading(heading: HTMLHeadingElement | null) {
 }
 
 function RewardsHomeLink() {
+  const t = useTranslations("live.rewardsUi");
   return (
     <Link className={buttonVariants({ size: "large", variant: "primary" })} href="/home">
-      Back to Home
+      {t("backToHome")}
     </Link>
   );
 }
 
 function StreakScreen({ days, goBack }: { days: number; goBack: () => void }) {
+  const t = useTranslations("live.rewardsUi");
   return (
     <PageTransition className={styles.page}>
       <main className={styles.content}>
         <Button
-          aria-label="Back to workout rewards"
+          aria-label={t("backToRewards")}
           className={styles.back}
           onClick={goBack}
           size="icon"
@@ -49,13 +52,13 @@ function StreakScreen({ days, goBack }: { days: number; goBack: () => void }) {
         <header className={`${styles.hero} ${styles.streakHero}`}>
           <WorkoutMascot moment="streak" />
           <h1 ref={focusHeading} tabIndex={-1}>
-            Streak extended!
+            {t("streakExtended")}
           </h1>
           <p className={styles.streakTotal}>
             <strong>
               <RewardCount from={days - 1} value={days} delay={470} duration={520} />
             </strong>
-            <span>days in a row</span>
+            <span>{t("daysInARow")}</span>
           </p>
         </header>
         <RewardsHomeLink />
@@ -65,6 +68,7 @@ function StreakScreen({ days, goBack }: { days: number; goBack: () => void }) {
 }
 
 export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
+  const t = useTranslations("live.rewardsUi");
   const [screen, setScreen] = useState<RewardsScreen>({ view: "rewards" });
   const { data, isFetching, isPending, isError, refetch } = useQuery({
     queryKey: ["workout-completion-rewards", sessionId],
@@ -95,7 +99,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
       <main className={styles.content} data-reward-scene>
         <header className={styles.topbar}>
           <Link
-            aria-label="Back to workout summary"
+            aria-label={t("backToSummary")}
             className="summary-back"
             href={`/workouts/live/${encodeURIComponent(sessionId)}/summary`}
             transitionTypes={NAV_BACK}
@@ -108,7 +112,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
         <header className={styles.hero}>
           {isPending ? null : <WorkoutMascot moment="reward" />}
           <h1 ref={screen.view === "review" ? focusHeading : undefined} tabIndex={-1}>
-            Workout rewards
+            {t("title")}
           </h1>
         </header>
 
@@ -130,7 +134,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
                   type="button"
                   variant="quiet"
                 >
-                  Check again
+                  {t("checkAgain")}
                 </Button>
               ) : null}
             </div>
@@ -143,7 +147,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
             size="large"
             type="button"
           >
-            Continue <ArrowRight aria-hidden="true" size={18} />
+            {t("continue")} <ArrowRight aria-hidden="true" size={18} />
           </Button>
         ) : (
           <RewardsHomeLink />

@@ -1,4 +1,7 @@
+"use client";
+
 import { Coins, Wallet, Zap } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import type { WorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
 
@@ -13,12 +16,13 @@ type RewardsPresentation = {
 };
 
 export function WorkoutRewardTargets({ rewards, animate }: RewardsPresentation) {
+  const t = useTranslations("live.rewards");
   const progress = rewards?.xpProgress;
   const balance = rewards?.walletBalance ?? null;
   const coins = rewards?.coins ?? 0;
 
   return (
-    <div aria-label="Reward destinations" className={styles.targets} role="group">
+    <div aria-label={t("destinationsAria")} className={styles.targets} role="group">
       <div className={styles.destination} data-kind="xp">
         <span className={styles.receiver} data-reward-target="xp">
           <Zap aria-hidden="true" size={16} />
@@ -27,7 +31,7 @@ export function WorkoutRewardTargets({ rewards, animate }: RewardsPresentation) 
           <span>{progress ? `Level ${progress.level}` : "XP progress"}</span>
           {progress ? (
             <progress
-              aria-label="XP progress to the next level"
+              aria-label={t("xpProgressAria")}
               max={100}
               value={progress.percent}
             />
@@ -40,11 +44,11 @@ export function WorkoutRewardTargets({ rewards, animate }: RewardsPresentation) 
         </span>
         <span className={styles.destinationCopy}>
           <span>
-            <span className="sr-only">FitCoin </span>Wallet
+            {t("fitCoinWallet")}
           </span>
           {balance === null ? null : (
             <strong>
-              <span className="sr-only">Balance after reward: </span>
+              <span className="sr-only">{t("balanceAfter")} </span>
               <RewardCount
                 delay={1_030}
                 duration={animate && coins > 0 ? 430 : 0}

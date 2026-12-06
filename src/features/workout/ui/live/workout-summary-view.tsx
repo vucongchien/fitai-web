@@ -11,6 +11,7 @@ import {
   Trophy,
 } from "lucide-react";
 import Link from "next/link";
+import { useFormatter, useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
@@ -57,6 +58,9 @@ export function WorkoutSummaryView({
   /** Whether sharing still earns today's FitCoins. */
   shareRewardAvailable?: boolean;
 }) {
+  const t = useTranslations("live.summaryUi");
+  const tCommon = useTranslations("common");
+  const format = useFormatter();
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isShared, setIsShared] = useState(false);
 
@@ -81,7 +85,7 @@ export function WorkoutSummaryView({
         <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300 p-6 sm:p-8">
           <main className="summary-main !w-full !max-w-none !m-0 !p-0">
             <div className="completion-mark bg-[var(--color-surface-subtle)] animate-pulse" />
-            <p className="utility-label">Loading session summary...</p>
+            <p className="utility-label">{t("loading")}</p>
           </main>
         </div>
       </PageTransition>
@@ -97,14 +101,14 @@ export function WorkoutSummaryView({
               <AlertCircle aria-hidden="true" size={30} />
             </div>
 
-            <h1>Session Summary Unavailable</h1>
+            <h1>{t("unavailableTitle")}</h1>
             <p className="text-sm text-[var(--color-text-muted)] mb-6">
-              This session data could not be loaded.
+              {t("unavailableDescription")}
             </p>
 
             <div className="summary-actions">
               <Link className={buttonVariants({ size: "large", variant: "primary" })} href="/home">
-                Return Home
+                {t("returnHome")}
               </Link>
             </div>
           </main>
@@ -113,7 +117,7 @@ export function WorkoutSummaryView({
     );
   }
 
-  const formattedVolume = new Intl.NumberFormat("en-US").format(report.totalVolumeKg);
+  const formattedVolume = format.number(report.totalVolumeKg);
   const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg);
   const shareLabel = isShared ? "Shared to Community" : "Share to Community";
 
@@ -121,7 +125,7 @@ export function WorkoutSummaryView({
     <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">
       <div className="w-full max-w-[640px] mx-auto bg-white overflow-hidden shadow-none rounded-none border-0 sm:rounded-[24px] sm:border sm:border-neutral-300 p-6 sm:p-8">
         <main className="summary-main !w-full !max-w-none !m-0 !p-0">
-          <Link aria-label="Back to home" className="summary-back" href="/home">
+          <Link aria-label={t("backToHome")} className="summary-back" href="/home">
             <ArrowLeft aria-hidden="true" size={20} />
           </Link>
 
@@ -130,7 +134,7 @@ export function WorkoutSummaryView({
               <span className={styles.summaryCheck}>
                 <Check aria-hidden="true" size={16} />
               </span>
-              <h1>Session complete.</h1>
+              <h1>{t("title")}</h1>
             </div>
             <WorkoutMascot moment="complete" />
           </div>
@@ -148,21 +152,21 @@ export function WorkoutSummaryView({
               <>
                 <dl className="summary-stats summary-stats--pair" style={{ marginBottom: "20px" }}>
                   <div>
-                    <dt>Time</dt>
+                    <dt>{t("timeLabel")}</dt>
                     <dd className="data-value">{report.durationMin} min</dd>
                   </div>
                   <div>
-                    <dt>Volume</dt>
+                    <dt>{t("volumeLabel")}</dt>
                     <dd className="data-value">
                       {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
                     </dd>
                   </div>
                   <div>
-                    <dt>Completed Sets</dt>
+                    <dt>{t("completedSetsLabel")}</dt>
                     <dd className="data-value">{`${report.totalSets} sets`}</dd>
                   </div>
                   <div>
-                    <dt>Fatigue Level</dt>
+                    <dt>{t("fatigueLevelLabel")}</dt>
                     <dd className="data-value" style={{ color }}>
                       {fatiguePct}%
                     </dd>
@@ -189,7 +193,7 @@ export function WorkoutSummaryView({
                       marginBottom: "8px",
                     }}
                   >
-                    <span style={{ color: "var(--color-text)" }}>Physical Exertion Index</span>
+                    <span style={{ color: "var(--color-text)" }}>{t("rpeLabel")}</span>
                     <span style={{ color, fontWeight: 700 }}>{label}</span>
                   </div>
                   <div
@@ -249,7 +253,7 @@ export function WorkoutSummaryView({
               href={`/workouts/live/${encodeURIComponent(sessionId)}/rewards`}
               transitionTypes={NAV_FORWARD}
             >
-              Done
+              {tCommon("done")}
             </Link>
             <Button
               aria-label={shareLabel}

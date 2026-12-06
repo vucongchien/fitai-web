@@ -1,6 +1,7 @@
 "use client";
 
 import { FileCheck, Sliders, X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useCallback, useRef, useState } from "react";
 
 import type { CoachCue, FormRule, MotionSpec } from "@/features/workout/model/live-session.types";
@@ -17,6 +18,7 @@ export function RuleVoiceModal({
   spec: MotionSpec | null;
   onUpdateSpec?: (newSpec: MotionSpec) => void;
 }) {
+  const t = useTranslations("live.ruleVoice");
   const [rules, setRules] = useState<FormRule[]>(spec?.rules ?? []);
   const [cues, setCues] = useState<CoachCue[]>(spec?.cues ?? []);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -48,9 +50,9 @@ export function RuleVoiceModal({
             };
             onUpdateSpec(updated);
           }
-          toast.success("Rule and Voice configuration loaded successfully!");
+          toast.success(t("loadedToast"));
         } catch (err) {
-          toast.error("Invalid JSON file. Please check the format!");
+          toast.error(t("invalidJsonToast"));
           console.warn("[RuleVoiceModal] Invalid JSON file:", err);
         }
       };
@@ -70,10 +72,10 @@ export function RuleVoiceModal({
         <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]">
           <div className="flex items-center gap-2 font-semibold text-base text-[var(--color-text)]">
             <Sliders size={18} className="text-[var(--color-action)]" />
-            <span>Configure Rules</span>
+            <span>{t("title")}</span>
           </div>
           <button
-            aria-label="Close modal"
+            aria-label={t("closeModal")}
             className="p-1 rounded-full transition-colors cursor-pointer text-[var(--color-text-muted)] hover:text-[var(--color-text)]"
             onClick={onClose}
             type="button"
@@ -89,7 +91,7 @@ export function RuleVoiceModal({
             <div className="flex items-center justify-between">
               <span className="font-semibold flex items-center gap-1.5 text-[var(--color-action-ink)]">
                 <FileCheck size={16} />
-                <span>Load Rule File (Rule JSON)</span>
+                <span>{t("loadRuleFile")}</span>
               </span>
               <input
                 accept=".json"
@@ -103,23 +105,22 @@ export function RuleVoiceModal({
                 onClick={() => fileInputRef.current?.click()}
                 type="button"
               >
-                Upload .JSON
+                {t("uploadJson")}
               </button>
             </div>
             <p className="text-xs leading-relaxed text-[var(--color-text-muted)]">
-              Upload a JSON rule file to redefine joint thresholds (`thresholdDeg`), pose check
-              types, and cue alerts.
+              {t("uploadHint")}
             </p>
           </div>
 
           {/* Section 2: Active Rules & Cues List */}
           <div className="space-y-3">
             <h4 className="font-semibold text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
-              Active Rules ({rules.length}) & Cues ({cues.length})
+              {t("activeRules", { rules: rules.length, cues: cues.length })}
             </h4>
             {rules.length === 0 ? (
               <div className="p-3 text-center text-xs rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] text-[var(--color-text-muted)]">
-                No custom rules configured. Using default AI model rules.
+                {t("noRules")}
               </div>
             ) : (
               <div className="space-y-2 max-h-36 overflow-y-auto pr-1">
@@ -148,7 +149,7 @@ export function RuleVoiceModal({
             onClick={onClose}
             type="button"
           >
-            Close & Apply
+            {t("closeApply")}
           </button>
         </div>
       </div>

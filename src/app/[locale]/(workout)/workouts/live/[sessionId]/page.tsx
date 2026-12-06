@@ -1,14 +1,13 @@
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { getLiveSessionData } from "@/features/workout/server/get-live-session-data";
 import { LiveWorkout } from "@/features/workout/ui/live/live-workout";
+import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { LaneSkeleton } from "@/shared/ui/lane-skeleton";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Live workout" };
-
-/** Static element, hoisted so the fallback identity is stable across renders. */
-const LIVE_FALLBACK = <LaneSkeleton label="Loading your session" />;
 
 async function LiveWorkoutContent({ params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
@@ -16,12 +15,15 @@ async function LiveWorkoutContent({ params }: { params: Promise<{ sessionId: str
   return <LiveWorkout plan={plan} />;
 }
 
-export default function LiveWorkoutPage({ params }: { params: Promise<{ sessionId: string }> }) {
+export default async function LiveWorkoutPage({ params }: { params: Promise<{ sessionId: string }> }) {
+  const t = await getTranslations("common");
   return (
-    <PageTransition>
-      <Suspense fallback={LIVE_FALLBACK}>
-        <LiveWorkoutContent params={params} />
-      </Suspense>
-    </PageTransition>
+    <I18nClientProvider namespaces={["live"]}>
+      <PageTransition>
+        <Suspense fallback={<LaneSkeleton label={t("loading")} />}>
+          <LiveWorkoutContent params={params} />
+        </Suspense>
+      </PageTransition>
+    </I18nClientProvider>
   );
 }

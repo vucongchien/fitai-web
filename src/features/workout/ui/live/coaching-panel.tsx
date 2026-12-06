@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useState } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
@@ -14,6 +15,7 @@ function paragraphsFor(exercise: LiveExercise): string[] {
 }
 
 export function CoachingPanel({ exercise }: { exercise: LiveExercise }) {
+  const t = useTranslations("common.liveUi");
   const [scrollable, setScrollable] = useState(false);
 
   const panelRefCallback = useCallback(
@@ -49,7 +51,7 @@ export function CoachingPanel({ exercise }: { exercise: LiveExercise }) {
     <section
       // A named <section> is already a landmark, so no role="region". tabIndex={0} stays: a scroll
       // container must be keyboard-reachable, or pointer-less users cannot reach it (WCAG 2.1.1).
-      aria-label="Coaching instructions"
+      aria-label={t("coachingInstructions")}
       className="live-screen__coach"
       data-scrollable={scrollable}
       onScroll={onScroll}

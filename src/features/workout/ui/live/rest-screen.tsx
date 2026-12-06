@@ -1,6 +1,7 @@
 "use client";
 
 import { Maximize2, Plus, SkipForward, TriangleAlert, Volume2, VolumeX } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";
@@ -53,6 +54,7 @@ export function RestScreen({
   onAddTime: () => void;
   onSkipRest: () => void;
 }) {
+  const t = useTranslations("live.restScreen");
   const actions: HeaderAction[] = [
     {
       icon: <TriangleAlert aria-hidden="true" size={18} />,
@@ -89,7 +91,7 @@ export function RestScreen({
       <div className={coach ? styles.restNext : "contents"}>
         <div className={coach ? `live-next ${styles.restCopy}` : "live-next"}>
           <p className="live-next__badge">
-            Next{" "}
+            {t("next")}{" "}
             <span className="live-next__count">
               {exerciseNumber}/{totalExercises}
             </span>
@@ -102,7 +104,7 @@ export function RestScreen({
 
       <div className="live-rest">
         <button
-          aria-label="+10 Seconds"
+          aria-label={t("addTenSeconds")}
           className="live-timerbar__side"
           onClick={onAddTime}
           type="button"
@@ -113,23 +115,23 @@ export function RestScreen({
 
         <CountdownRing
           display={formatCountdown(Math.max(0, secondsLeft))}
-          label="Rest time remaining"
+          label={t("restTimeRemaining")}
           progress={totalSeconds > 0 ? Math.max(0, secondsLeft) / totalSeconds : null}
           tone="recovery"
         />
 
         <button
-          aria-label="Skip Rest"
+          aria-label={t("skipRest")}
           className="live-timerbar__side"
           onClick={onSkipRest}
           type="button"
         >
           <SkipForward aria-hidden="true" size={20} />
-          <span>Skip</span>
+          <span>{t("skip")}</span>
         </button>
       </div>
 
-      <p className="live-rest__note">Next exercise starts automatically at zero.</p>
+      <p className="live-rest__note">{t("autoStartHint")}</p>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
@@ -31,6 +31,7 @@ import { toast } from "@/shared/ui/toast";
 const ADD_SECONDS = 10;
 
 export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
+  const t = useTranslations("live.liveWorkout");
   const rawLocale = useLocale();
   const locale: AppLocale = isAppLocale(rawLocale) ? rawLocale : DEFAULT_LOCALE;
   const { toggleFullscreen } = useFullscreenScope();
@@ -220,7 +221,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
 
       if (!online && !notifiedRef.current.offlineShown) {
         notifiedRef.current.offlineShown = true;
-        toast.info("Offline Mode: You're offline. Sets are saved locally.");
+        toast.info(t("offlineBanner"));
       } else if (online) {
         notifiedRef.current.offlineShown = false;
       }
@@ -286,7 +287,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     // the wrap-up screen needs it too or the last set never completes.
     return (
       <main className="live-screen live-screen--empty" ref={stageRef}>
-        <h1>Wrapping up…</h1>
+        <h1>{t("wrappingUp")}</h1>
       </main>
     );
   }
@@ -312,7 +313,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
           <div
             className="absolute inset-0 z-40 flex items-center justify-center bg-black/40 backdrop-blur-xs pointer-events-auto cursor-pointer select-none"
             onClick={beginSetImmediately}
-            title="Bấm vào bất kỳ đâu để bắt đầu ngay"
+            title={t("tapToStart")}
           >
             <div className="text-8xl md:text-9xl font-black text-[var(--color-recovery)] drop-shadow-md animate-scale-up">
               {prepCountdown}

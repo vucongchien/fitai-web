@@ -255,6 +255,10 @@
     "trackingFromVideo": "Đang chấm từ Video",
     "removeCustomVideo": "Xóa video đã chọn",
     "cancelVideo": "Hủy video và quay lại webcam",
-    "switchCamera": "Đổi camera trước / sau"
+    "switchCamera": "Đổi camera trước / sau",
+    "openAiCamera": "Mở camera AI",
+    "closeVideo": "Đóng video",
+    "coachingInstructions": "Hướng dẫn từ HLV",
+    "completeThisSet": "Hoàn thành hiệp này"
   }
 }

@@ -355,75 +355,144 @@
       "exerciseFallback": "bài tập"
     }
   },
-  "painStop": {
+  "painStopUi": {
     "title": "Bạn đã quyết định đúng.",
-    "body": "Dừng lại khi thấy đau là tập luyện thông minh, không phải bỏ cuộc. Buổi tập hôm nay sẽ được tách riêng — không ảnh hưởng đến chuỗi ngày tập hay khối lượng của bạn.",
-    "care1": "Hãy để vùng bị đau nghỉ ngơi hôm nay. Chườm lạnh nếu có sưng hoặc đau khi chạm vào.",
-    "care2": "Nếu cơn đau nhói, lan rộng hoặc vẫn còn vào ngày mai, hãy đi khám chuyên gia.",
-    "note": "Lần điều chỉnh kế hoạch tiếp theo sẽ tránh vùng này. Hiện tại bạn không cần làm gì thêm.",
+    "subtitle": "Dừng lại khi có dấu hiệu đau là tập luyện thông minh, không phải bỏ cuộc.",
+    "tip1": "Hãy nghỉ ngơi vùng cơ đó hôm nay. Chườm đá nếu có sưng hoặc đau khi chạm.",
+    "tip2": "Nếu cơn đau nhói, lan rộng hoặc vẫn còn vào ngày mai, hãy đi khám bác sĩ.",
+    "tip3": "Lần điều chỉnh lộ trình tiếp theo sẽ tự động tránh vùng này. Bạn không cần làm gì thêm.",
     "backToHome": "Về trang chủ"
   },
-  "summary": {
+  "summaryUi": {
     "loading": "Đang tải tóm tắt buổi tập...",
-    "unavailableTitle": "Không có dữ liệu tóm tắt buổi tập",
-    "unavailableBody": "Không thể tải dữ liệu của buổi tập này.",
+    "unavailableTitle": "Không có tóm tắt buổi tập",
+    "unavailableDescription": "Không thể tải dữ liệu buổi tập này.",
     "returnHome": "Về trang chủ",
     "backToHome": "Về trang chủ",
-    "niceWork": "Làm tốt lắm",
-    "completeTitle": "Hoàn thành buổi tập.",
-    "stats": {
-      "time": "Thời gian",
-      "timeValue": "{minutes} phút",
-      "volume": "Khối lượng",
-      "volumeValue": "{volume} kg",
-      "bodyweight": "Tự trọng",
-      "completedSets": "Hiệp đã hoàn thành",
-      "setsValue": "{count} hiệp",
-      "fatigueLevel": "Mức độ mệt mỏi",
-      "exertionIndex": "Chỉ số gắng sức thể chất"
+    "title": "Hoàn thành buổi tập.",
+    "timeLabel": "Thời gian",
+    "volumeLabel": "Khối lượng",
+    "completedSetsLabel": "Số hiệp hoàn thành",
+    "fatigueLevelLabel": "Mức độ mỏi",
+    "rpeLabel": "Chỉ số gắng sức"
+  },
+  "stoppedPage": {
+    "title": "Đã dừng buổi tập",
+    "subtitle": "Các hiệp bạn đã ghi nhận vẫn được lưu trong lịch sử tập luyện.",
+    "trainAgain": "Tập lại",
+    "backToRoadmap": "Quay lại lộ trình",
+    "loading": "Đang tải kết quả buổi tập…"
+  },
+  "liveWorkout": {
+    "offlineBanner": "Chế độ ngoại tuyến: Bạn đang mất mạng. Các hiệp tập được lưu cục bộ.",
+    "wrappingUp": "Đang hoàn tất…",
+    "tapToStart": "Bấm vào bất kỳ đâu để bắt đầu ngay"
+  },
+  "restScreen": {
+    "next": "Tiếp theo",
+    "addTenSeconds": "+10 giây",
+    "restTimeRemaining": "Thời gian nghỉ còn lại",
+    "skipRest": "Bỏ qua nghỉ",
+    "skip": "Bỏ qua",
+    "autoStartHint": "Bài tập tiếp theo sẽ tự động bắt đầu khi hết giờ."
+  },
+  "ruleVoice": {
+    "loadedToast": "Đã tải cấu hình luật và giọng nói thành công!",
+    "invalidJsonToast": "Tệp JSON không hợp lệ. Vui lòng kiểm tra định dạng!",
+    "title": "Cấu hình luật",
+    "closeModal": "Đóng hộp thoại",
+    "loadRuleFile": "Tải tệp luật (Rule JSON)",
+    "uploadJson": "Tải lên .JSON",
+    "uploadHint": "Tải lên tệp JSON để tùy chỉnh ngưỡng khớp hoặc lời nhắc giọng nói.",
+    "activeRules": "Luật đang bật ({rules}) & Lời nhắc ({cues})",
+    "noRules": "Chưa có luật tùy chỉnh. Đang dùng luật mặc định của AI.",
+    "closeApply": "Đóng & Áp dụng"
+  },
+  "setConfirm": {
+    "setCounter": "Hiệp {current} / {total}",
+    "closeDialog": "Đóng hộp thoại",
+    "weightLabel": "Mức tạ (kg)",
+    "rpeLabel": "Mức độ gắng sức",
+    "retrySet": "Tập lại hiệp này",
+    "aiCounted": "AI đếm được {count} lần",
+    "confirmSave": "Xác nhận & Lưu hiệp"
+  },
+  "rewards": {
+    "destinationsAria": "Điểm nhận thưởng",
+    "xpProgressAria": "Tiến độ XP lên cấp tiếp theo",
+    "balanceAfter": "Số dư sau khi nhận:",
+    "fitCoinWallet": "Ví FitCoin"
+  },
+  "endDialogUi": {
+    "overload": {
+      "kicker": "Xác nhận buổi tập này",
+      "title": "Buổi tập này nặng hơn bình thường khá nhiều",
+      "saveAndAddRest": "Lưu và thêm một ngày nghỉ",
+      "keepTraining": "Tiếp tục tập",
+      "body": "Hôm nay nặng khoảng {pct}% mức trung bình gần đây. Chúng tôi có thể lưu lại và thêm một ngày phục hồi."
     },
-    "comparison": {
-      "level": "Rất sát với mức trung bình gần đây của bạn.",
-      "up": "Khối lượng nhiều hơn {percent}% so với trung bình gần đây.",
-      "down": "Khối lượng ít hơn {percent}% so với trung bình gần đây."
+    "cancel": {
+      "kicker": "Hủy buổi tập này?",
+      "title": "Chưa có hiệp nào được ghi nhận",
+      "confirm": "Hủy buổi tập",
+      "back": "Quay lại buổi tập",
+      "body": "Chưa có hiệp nào được lưu. Bạn có muốn hủy buổi tập này không?"
     },
-    "records": {
-      "singular": "Kỷ lục mới",
-      "plural": "Kỷ lục mới"
+    "stop": {
+      "kicker": "Dừng buổi tập",
+      "confirm": "Kết thúc buổi tập",
+      "title": "Dừng tại đây nhé",
+      "body": "Có chuyện gì vậy? Điều này giúp HLV điều chỉnh buổi sau — không mất dữ liệu nào cả.",
+      "painBody": "Đừng cố tập khi có cơn đau mới hoặc đau nhói. Buổi hôm nay sẽ không tính vào tải.",
+      "restBody": "Nghỉ ngơi hôm nay và thử lại vào ngày mai. Giãn cơ nhẹ nhàng là đủ."
     },
-    "actions": {
-      "shared": "Đã chia sẻ lên Cộng đồng",
-      "share": "Chia sẻ lên Cộng đồng",
-      "done": "Xong"
-    },
-    "toasts": {
-      "sharedWithReward": "Đã chia sẻ lên Cộng đồng · +{amount} FitCoins",
-      "shared": "Đã chia sẻ lên Cộng đồng"
-    },
-    "shareModal": {
-      "title": "Chia sẻ lên Cộng đồng",
-      "subtitle": "Đăng thành tích tập luyện của bạn lên Bảng tin hoạt động",
-      "closeAria": "Đóng hộp thoại",
-      "badge": "Tóm tắt buổi tập",
-      "sessionDuration": "Buổi tập {minutes} phút",
-      "sets": "Số hiệp",
-      "volume": "Khối lượng",
-      "duration": "Thời lượng",
-      "durationShort": "{minutes}p",
-      "prSingular": "1 Kỷ lục mới: ",
-      "prPlural": "{count} Kỷ lục mới: ",
-      "captionLabel": "Mô tả (tùy chọn)",
-      "captionPlaceholder": "Buổi tập hôm nay thế nào? Thêm ghi chú, cảm nhận hoặc chia sẻ cột mốc mới...",
-      "visibleNote": "Hiển thị với các thành viên trong cộng đồng",
-      "audience": "Đối tượng:",
-      "public": "Công khai",
-      "followersOnly": "Chỉ người theo dõi",
-      "failed": "Không thể chia sẻ buổi tập lên cộng đồng",
-      "rewardAvailable": "cho lần chia sẻ đầu tiên hôm nay",
-      "rewardClaimed": "Bạn đã nhận thưởng chia sẻ hôm nay rồi.",
-      "cancel": "Hủy",
-      "sharing": "Đang chia sẻ...",
-      "sharePost": "Đăng bài"
+    "finish": {
+      "kicker": "Hoàn thành buổi tập?",
+      "title": "Kết thúc tại đây?",
+      "confirm": "Hoàn thành và lưu",
+      "stopWithoutSaving": "Dừng không lưu",
+      "body": "Đã ghi nhận {count} hiệp. Chúng tôi sẽ lưu buổi tập và hiển thị tóm tắt."
     }
+  },
+  "painDialogUi": {
+    "title": "Dừng buổi tập?",
+    "whereLabel": "Bạn bị đau ở đâu? (tùy chọn)",
+    "sideLabel": "Bên",
+    "whatLabel": "Cảm giác đau thế nào? (tùy chọn)",
+    "whatPlaceholder": "VD: đau nhói ở đầu gối trái",
+    "confirmStop": "Có, dừng ngay",
+    "keepTraining": "Không, tiếp tục tập",
+    "body": "Đừng cố tập khi có cơn đau mới hoặc đau nhói. Chúng tôi sẽ dừng buổi hôm nay và ghi nhận cho HLV."
+  },
+  "shareUi": {
+    "title": "Chia sẻ lên Cộng đồng",
+    "subtitle": "Đăng thành tích tập luyện của bạn lên Bảng tin",
+    "closeAria": "Đóng hộp thoại",
+    "workoutSummary": "Tóm tắt buổi tập",
+    "setsLabel": "Số hiệp",
+    "volumeLabel": "Khối lượng",
+    "durationLabel": "Thời lượng",
+    "captionLabel": "Mô tả (tùy chọn)",
+    "captionPlaceholder": "Buổi tập hôm nay thế nào? Thêm ghi chú, cảm nhận hoặc chia sẻ cột mốc mới...",
+    "visibleNote": "Hiển thị với các thành viên trong cộng đồng",
+    "audience": "Đối tượng:",
+    "public": "Công khai",
+    "followersOnly": "Chỉ người theo dõi",
+    "rewardAvailable": "cho lần chia sẻ đầu tiên hôm nay",
+    "rewardClaimed": "Bạn đã nhận thưởng chia sẻ hôm nay rồi.",
+    "cancel": "Hủy",
+    "sharing": "Đang chia sẻ...",
+    "sharePost": "Đăng bài",
+    "minutesSession": "Buổi tập {minutes} phút"
+  },
+  "rewardsUi": {
+    "backToHome": "Về trang chủ",
+    "backToRewards": "Quay lại phần thưởng buổi tập",
+    "backToSummary": "Quay lại tóm tắt buổi tập",
+    "title": "Phần thưởng buổi tập",
+    "checkAgain": "Kiểm tra lại",
+    "continue": "Tiếp tục",
+    "streakExtended": "Chuỗi ngày tập được nối dài!",
+    "daysInARow": "ngày liên tiếp"
   }
 }

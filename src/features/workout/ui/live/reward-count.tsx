@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback } from "react";
-
-const numberFormat = new Intl.NumberFormat("en-US");
+import { useLocale } from "next-intl";
+import { useCallback, useMemo } from "react";
 
 export function RewardCount({
   delay = 0,
@@ -17,6 +16,8 @@ export function RewardCount({
   prefix?: string;
   value: number | null;
 }) {
+  const locale = useLocale();
+  const numberFormat = useMemo(() => new Intl.NumberFormat(locale), [locale]);
   const finalText = value === null ? "—" : `${prefix}${numberFormat.format(value)}`;
   const animate = useCallback(
     (node: HTMLSpanElement | null) => {
