@@ -91,7 +91,7 @@
 
 | File                                      | Scenarios                                                                                                                                                                                                                                   |
 | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `e2e/core-flow.spec.ts`                   | Login → onboarding, Home → preparation → live workout → summary, mobile navigation                                                                                                                                                          |
+| `e2e/public-smoke.spec.ts`                | Standalone FE smoke: English/Vietnamese landing SSR, single H1, Guides/Lab/Login pages, SEO/AEO/GEO endpoints (`/robots.txt`, `/sitemap.xml`, `/llms.txt`, `/knowledge.json`)                                                               |
 | `e2e/profile-and-regenerate-flow.spec.ts` | Profile & Adaptive Plan Regeneration: Flow 4.1 Body metrics & Anti-overwrite, Flow 4.2 Report Active Injury & InjuryReported event, Flow 4.3 Recover Injury & InjuryRecovered event, Flow 4.4 Live Workout Pain Stop & History Invariant D3 |
 
 ## Required UI states

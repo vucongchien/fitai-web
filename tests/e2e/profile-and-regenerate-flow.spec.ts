@@ -10,6 +10,11 @@ import {
 
 const TEST_USER_ID = "00000000-0000-0000-0000-000000000001";
 
+test.skip(
+  !process.env.FITAI_E2E_WITH_BACKEND,
+  "Requires local gym-companion backend and fitai-postgres-test container",
+);
+
 test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () => {
   test.beforeEach(async () => {
     // Seed baseline profile and roadmap with 1 past completed & 1 future pending session

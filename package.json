@@ -20,6 +20,7 @@
     "test:allure": "node scripts/run-allure-suite.mjs",
     "report:allure": "node scripts/generate-allure-report.mjs",
     "test:e2e": "playwright test",
+    "test:e2e:smoke": "playwright test tests/e2e/public-smoke.spec.ts",
     "proto:gen": "node scripts/check-contracts.mjs --write",
     "proto:check": "node scripts/check-contracts.mjs",
     "audit:deadcode": "pnpm dlx knip",

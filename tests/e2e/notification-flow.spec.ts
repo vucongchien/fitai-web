@@ -5,6 +5,11 @@ import {
   analyzeNotificationDatabase,
 } from "./helpers/db-notification-analyzer";
 
+test.skip(
+  !process.env.FITAI_E2E_WITH_BACKEND,
+  "Requires local gym-companion backend and fitai-postgres-test container",
+);
+
 test.describe("Notification System E2E & Database Gap Analysis", () => {
   test.beforeEach(async () => {
     // 1. Seed 3 in-app notifications vào PostgreSQL Container
