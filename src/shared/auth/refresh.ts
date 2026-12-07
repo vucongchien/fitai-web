@@ -25,6 +25,10 @@ function pruneRecentRotations(now: number) {
   }
 }
 
+export function forgetRefreshToken(refreshToken: string) {
+  recentRotations.delete(refreshToken);
+}
+
 export async function refreshSessionTokens(refreshToken: string): Promise<RefreshedTokens> {
   const now = Date.now();
   const cached = recentRotations.get(refreshToken);

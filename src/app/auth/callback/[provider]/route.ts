@@ -5,7 +5,11 @@ import { NextResponse } from "next/server";
 import { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
-import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import {
+  clearResponseAuthCookies,
+  createAuthCookieOptions,
+  OAUTH_COOKIE_NAMES,
+} from "@/shared/auth/cookies";
 import { parseMobileOAuthReturn } from "@/shared/auth/mobile-oauth-return";
 import { buildErrorPopupHtml, buildPopupHtml } from "@/shared/auth/popup-html";
 import { onboardingStateOf, resolveEntryRoute } from "@/shared/auth/route-decision";
@@ -98,10 +102,9 @@ export async function GET(request: Request, context: { params: Promise<{ provide
       result.userId,
       createAuthCookieOptions({ maxAge: 60 * 60 * 24 * 30 }),
     );
-    response.cookies.delete("fitai_oauth_state");
-    response.cookies.delete("fitai_oauth_popup");
+    clearResponseAuthCookies(response, OAUTH_COOKIE_NAMES);
     if (inviteCookie) {
-      response.cookies.delete(INVITE_REDIRECT_COOKIE);
+      clearResponseAuthCookies(response, [INVITE_REDIRECT_COOKIE], { domain: "" });
     }
 
     return response;

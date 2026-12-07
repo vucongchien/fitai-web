@@ -23,8 +23,9 @@ vi.mock("next/headers", () => ({
   }),
 }));
 
+const mockCreateServerTransport = vi.fn(() => ({}));
 vi.mock("@/shared/api/server/transport", () => ({
-  createServerTransport: vi.fn(() => ({})),
+  createServerTransport: (accessToken?: string) => mockCreateServerTransport(accessToken),
 }));
 
 import { adminLoginAction } from "@/features/auth/server/auth-actions";
@@ -47,8 +48,9 @@ describe("adminLoginAction", () => {
   });
 
   it("rejects non-admin accounts without persisting cookies and revokes refresh token", async () => {
+    const userToken = makeJwt({ sub: "u-1", role: "user" });
     mockLogin.mockResolvedValueOnce({
-      accessToken: makeJwt({ sub: "u-1", role: "user" }),
+      accessToken: userToken,
       refreshToken: "rt-user",
       userId: "u-1",
     });
@@ -62,6 +64,7 @@ describe("adminLoginAction", () => {
       errorCode: "adminForbidden",
     });
     expect(mockCookieSet).not.toHaveBeenCalled();
+    expect(mockCreateServerTransport).toHaveBeenCalledWith(userToken);
     expect(mockLogout).toHaveBeenCalledWith({ refreshToken: "rt-user" });
   });
 

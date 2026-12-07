@@ -20,6 +20,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 
+import { clearClientSessionStorage } from "@/shared/auth/client-logout";
+
 import { AdminObservabilityLinks } from "./admin-observability-links";
 
 export interface AdminSidebarProps {
@@ -44,6 +46,7 @@ export function AdminSidebar({
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      clearClientSessionStorage();
       router.push("/admin/login");
       router.refresh();
       setIsLoggingOut(false);

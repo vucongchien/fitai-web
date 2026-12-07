@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import {
+  clearAuthCookies,
+  createAuthCookieOptions,
+  SESSION_COOKIE_NAMES,
+} from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
 
 export async function GET() {
@@ -30,9 +34,7 @@ export async function GET() {
         );
         return refreshed.accessToken;
       } catch {
-        cookieStore.delete("fitai_access_token");
-        cookieStore.delete("fitai_refresh_token");
-        cookieStore.delete("fitai_user_id");
+        clearAuthCookies(cookieStore, SESSION_COOKIE_NAMES);
         return undefined;
       }
     };

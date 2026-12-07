@@ -1,7 +1,11 @@
 import { cookies } from "next/headers";
 
 import { isAllowedRpcPath } from "@/shared/api/bff/allowed-services";
-import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import {
+  clearAuthCookies,
+  createAuthCookieOptions,
+  SESSION_COOKIE_NAMES,
+} from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
 import { recordServerError } from "@/shared/observability/tracer";
 
@@ -105,9 +109,7 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
         upstream = await send(accessToken);
       } catch (refreshError) {
         console.warn("[rpc/refresh] Token refresh failed:", refreshError);
-        cookieStore.delete("fitai_access_token");
-        cookieStore.delete("fitai_refresh_token");
-        cookieStore.delete("fitai_user_id");
+        clearAuthCookies(cookieStore, SESSION_COOKIE_NAMES);
       }
     }
 

@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { clearClientSessionStorage } from "@/shared/auth/client-logout";
+
 export function PartnerLogoutButton() {
   const t = useTranslations("common.partnerDashboard");
   const router = useRouter();
@@ -16,6 +18,7 @@ export function PartnerLogoutButton() {
     try {
       await fetch("/api/auth/logout", { method: "POST" });
     } finally {
+      clearClientSessionStorage();
       router.push("/partner/login");
       router.refresh();
     }
