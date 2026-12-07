@@ -580,7 +580,7 @@ function auditProviders(info) {
       for (const ns of fileInfo.clientNamespaces) {
         if (!provided.has(ns)) {
           errors.push(
-            `${rel(page)}: client ${rel(file)} uses "${ns}" but no effective I18nClientProvider above it provides it`,
+            `${rel(page)}: client ${rel(file)} uses "${ns}" but no I18nClientProvider above it provides it`,
           );
         }
       }
