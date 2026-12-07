@@ -46,7 +46,7 @@ export async function GET() {
     }
 
     const fetchConfig = (token: string) =>
-      fetch(`${backendUrl}/api/v1/execution/wt-config?token=${encodeURIComponent(token)}`, {
+      fetch(`${backendUrl}/api/v1/execution/wt-config`, {
         cache: "no-store",
         headers: {
           authorization: `Bearer ${token}`,
@@ -75,11 +75,18 @@ export async function GET() {
     while (wsBaseUrl.endsWith("/")) {
       wsBaseUrl = wsBaseUrl.slice(0, -1);
     }
-    return NextResponse.json({
-      ...data,
-      token: data.token || accessToken,
-      wsBaseUrl: data.wsBaseUrl || data.ws_base_url || wsBaseUrl,
-    });
+    return NextResponse.json(
+      {
+        ...data,
+        token: accessToken,
+        wsBaseUrl: data.wsBaseUrl || data.ws_base_url || wsBaseUrl,
+      },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      },
+    );
   } catch (err) {
     return NextResponse.json(
       {
