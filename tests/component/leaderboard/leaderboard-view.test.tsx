@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { LeaderboardDataVM } from "@/features/leaderboard/model/leaderboard.types";
@@ -154,20 +154,12 @@ describe("Leaderboard UI", () => {
       expect(currentUserEntry).not.toBeNull();
     });
 
-    it("toggles between All-time and Weekly League tabs with zero layout shift banner", () => {
+    it("renders the All-time banner without a Weekly League tab", () => {
       renderWithIntl(<LeaderboardView initialData={mockLeaderboardData} />);
 
-      // All-time banner is present by default
       expect(screen.getByText(/GLOBAL HALL OF FAME • ALL-TIME/i)).toBeDefined();
-
-      const weeklyTab = screen.getByRole("tab", { name: /Weekly League/i });
-      expect(weeklyTab.getAttribute("aria-selected")).toBe("false");
-
-      fireEvent.click(weeklyTab);
-
-      expect(weeklyTab.getAttribute("aria-selected")).toBe("true");
-      expect(screen.getByText(/GOLD LEAGUE • DIVISION 1/i)).toBeDefined();
-      expect(screen.getByText(/Top 10 athletes advance to Diamond League/i)).toBeDefined();
+      expect(screen.queryByRole("tablist")).toBeNull();
+      expect(screen.queryByRole("tab", { name: /Weekly League/i })).toBeNull();
     });
 
     it("renders empty state when there are no athletes on the leaderboard", () => {

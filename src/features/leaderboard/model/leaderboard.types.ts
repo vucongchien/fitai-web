@@ -1,5 +1,3 @@
-export type LeaderboardFilterTab = "global" | "weekly";
-
 export interface LeaderboardEntryVM {
   rank: number;
   userId: string;
