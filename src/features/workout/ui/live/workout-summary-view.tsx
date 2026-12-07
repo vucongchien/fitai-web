@@ -13,6 +13,7 @@ import {
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
 import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
@@ -120,6 +121,8 @@ export function WorkoutSummaryView({
   const formattedVolume = format.number(report.totalVolumeKg);
   const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg);
   const shareLabel = isShared ? "Shared to Community" : "Share to Community";
+
+  preload("/workout-mascot/reward-sprites.webp", { as: "image", fetchPriority: "low" });
 
   return (
     <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">

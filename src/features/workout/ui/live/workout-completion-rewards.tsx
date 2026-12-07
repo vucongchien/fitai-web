@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { preload } from "react-dom";
 
 import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
@@ -90,6 +91,10 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
   const hasMissingReward = xp === null || coins === null;
   const animate = screen.view === "rewards";
 
+  if (streakDays !== null) {
+    preload("/workout-mascot/streak-sprites.webp", { as: "image", fetchPriority: "low" });
+  }
+
   if (screen.view === "streak") {
     return <StreakScreen days={screen.days} goBack={() => setScreen({ view: "review" })} />;
   }
@@ -110,7 +115,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
         </header>
 
         <header className={styles.hero}>
-          {isPending ? null : <WorkoutMascot moment="reward" />}
+          <WorkoutMascot moment="reward" />
           <h1 ref={screen.view === "review" ? focusHeading : undefined} tabIndex={-1}>
             {t("title")}
           </h1>

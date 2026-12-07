@@ -69,4 +69,19 @@ describe("WorkoutCompletionRewards", () => {
     expect(container.querySelector("[data-transfer]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Continue" })).toBeNull();
   });
+
+  it("starts loading the reward mascot immediately while rewards are still pending", () => {
+    vi.mocked(getWorkoutCompletionRewards).mockReturnValue(new Promise(() => {}));
+    const client = new QueryClient();
+    const { container } = renderWithIntl(
+      <QueryClientProvider client={client}>
+        <WorkoutCompletionRewards sessionId="pending-session" />
+      </QueryClientProvider>,
+    );
+
+    const mascot = container.querySelector('img[src="/workout-mascot/reward-sprites.webp"]');
+    expect(mascot).not.toBeNull();
+    expect(mascot).toHaveAttribute("decoding", "async");
+    expect(mascot).toHaveAttribute("fetchpriority", "high");
+  });
 });
