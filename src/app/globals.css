@@ -6455,7 +6455,8 @@ a.week-route__row:hover {
     object-fit: contain;
   }
 
-  .live-screen__coach {
+  .live-screen__coach,
+  .live-screen__rest-body {
     grid-column: 2;
     grid-row: 3;
   }
@@ -6498,11 +6499,6 @@ a.week-route__row:hover {
   /* Breathing room between the scrolling text and the controls, so the ring
      reads as a deliberate focal point rather than the end of the list. */
   padding-top: var(--space-2);
-}
-
-/* Rest variant: header, media, centered info, ring block, auto-transition note. */
-.live-screen--rest {
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
 }
 
 /* 1v1 Duel Arena variant: header, external scoreboard strip, maximized camera stage, footer. */
@@ -6915,6 +6911,10 @@ a.week-route__row:hover {
   justify-self: end;
 }
 
+.live-screen__footer > .countdown-ring {
+  justify-self: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .live-timerbar__side {
     transition: none;
@@ -6925,22 +6925,14 @@ a.week-route__row:hover {
   }
 }
 
-.live-next {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-2);
-  min-height: 0;
-  text-align: center;
-}
-
 /* Neutral, not tinted: Field Green is this screen's one accent and it belongs
    to the ring. A blue pill here would put two leaders on one screen. */
 .live-next__badge {
+  flex: none;
   display: flex;
   align-items: baseline;
   gap: 0.4em;
+  white-space: nowrap;
   color: var(--color-text-muted);
   font-family: var(--font-body);
   font-size: 0.75rem;
@@ -6960,61 +6952,23 @@ a.week-route__row:hover {
   color: var(--color-recovery);
 }
 
-/* The hero of this screen. Display face, capped at DESIGN.md's 2.5rem mobile
-   ceiling, tracking at the -0.035em the display style specifies. */
-.live-next__name {
-  font-family: var(--font-display);
-  font-size: clamp(1.625rem, 7.5vw, 2.25rem);
-  font-weight: 680;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-  color: var(--color-text);
-}
-
-.live-next__prescription {
-  font-family: var(--font-data);
-  font-variant-numeric: tabular-nums;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--color-text);
-}
-
-.live-next__progress {
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: var(--color-text-muted);
-}
-
-.live-rest {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-2);
+.live-screen__rest-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
   min-width: 0;
-  padding-top: var(--space-2);
-}
-
-/* Both action buttons are the same size — the spec asks for symmetry. */
-.live-rest > .live-timerbar__side:first-child {
-  justify-self: start;
-}
-
-.live-rest > .live-timerbar__side:last-child {
-  justify-self: end;
-}
-
-/* The ring is a direct grid child now that its duplicate label is gone. */
-.live-rest > .countdown-ring {
-  justify-self: center;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .live-rest__note {
+  margin: 0;
+  min-width: 0;
   font-family: var(--font-body);
-  font-size: 0.75rem;
-  text-align: center;
+  font-size: 0.9375rem;
+  line-height: 1.5;
   color: var(--color-text-muted);
-  padding-top: var(--space-3);
 }
 
 .live-screen--empty {

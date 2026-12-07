@@ -11,8 +11,6 @@ import { ExerciseMedia } from "@/features/workout/ui/live/exercise-media";
 import type { HeaderAction } from "@/features/workout/ui/live/session-header";
 import { SessionHeader } from "@/features/workout/ui/live/session-header";
 
-import styles from "./workout-mascot.module.css";
-
 /** "10 Reps" or "30 Seconds" — title-cased, matching the rest-screen copy. */
 function prescriptionLabel(exercise: LiveExercise): string {
   if (exercise.durationSeconds > 0) {
@@ -86,23 +84,29 @@ export function RestScreen({
     <div className="live-screen live-screen--rest">
       <SessionHeader actions={actions} onBack={onBack} title={workoutTitle} />
 
-      <ExerciseMedia exercise={nextExercise} />
+      <div className="live-screen__stage">
+        <ExerciseMedia exercise={nextExercise} />
+      </div>
 
-      <div className={coach ? styles.restNext : "contents"}>
-        <div className={coach ? `live-next ${styles.restCopy}` : "live-next"}>
+      <div className="live-meta">
+        <div className="live-meta__top">
+          <p className="live-meta__name">{nextExercise.name}</p>
           <p className="live-next__badge">
             {t("next")}{" "}
             <span className="live-next__count">
               {exerciseNumber}/{totalExercises}
             </span>
           </p>
-          <p className="live-next__name">{nextExercise.name}</p>
-          <p className="live-next__prescription">{prescriptionLabel(nextExercise)}</p>
         </div>
+        <p className="live-meta__target">{prescriptionLabel(nextExercise)}</p>
+      </div>
+
+      <div className="live-screen__rest-body">
+        <p className="live-rest__note">{t("autoStartHint")}</p>
         {coach}
       </div>
 
-      <div className="live-rest">
+      <div className="live-screen__footer">
         <button
           aria-label={t("addTenSeconds")}
           className="live-timerbar__side"
@@ -130,8 +134,6 @@ export function RestScreen({
           <span>{t("skip")}</span>
         </button>
       </div>
-
-      <p className="live-rest__note">{t("autoStartHint")}</p>
     </div>
   );
 }

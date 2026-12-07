@@ -141,4 +141,22 @@ describe(RestScreen, () => {
 
     expect(screen.queryByRole("button", { name: "Open AI camera" })).not.toBeInTheDocument();
   });
+
+  it("matches the active screen layout slots and places the coach in the middle body", () => {
+    const { container } = renderWithIntl(
+      <RestScreen {...baseProps} coach={<div data-testid="rest-coach" />} />,
+    );
+
+    const screenEl = container.querySelector(".live-screen.live-screen--rest");
+    const children = [...(screenEl?.children ?? [])];
+
+    expect(children.map((el) => el.className)).toEqual([
+      "live-screen__header",
+      "live-screen__stage",
+      "live-meta",
+      "live-screen__rest-body",
+      "live-screen__footer",
+    ]);
+    expect(children[3]?.querySelector('[data-testid="rest-coach"]')).not.toBeNull();
+  });
 });
