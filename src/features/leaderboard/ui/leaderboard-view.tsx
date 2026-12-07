@@ -1,13 +1,11 @@
 "use client";
 
-import { Award, Globe, Trophy, Users, Zap } from "lucide-react";
+import { Award, Globe, Trophy, Users } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
-import { cn } from "@/shared/lib/cn";
-
-import type { LeaderboardDataVM, LeaderboardFilterTab } from "../model/leaderboard.types";
+import type { LeaderboardDataVM } from "../model/leaderboard.types";
 import { LeaderboardList } from "./leaderboard-list";
 import { LeaderboardMyStanding } from "./leaderboard-my-standing";
 import { LeaderboardPodium } from "./leaderboard-podium";
@@ -19,11 +17,9 @@ interface LeaderboardViewProps {
 export function LeaderboardView({ initialData }: LeaderboardViewProps) {
   const t = useTranslations("profile.leaderboard");
   const format = useFormatter();
-  const [activeTab, setActiveTab] = useState<LeaderboardFilterTab>("global");
   const [isCurrentUserVisible, setIsCurrentUserVisible] = useState(false);
 
   const hasAthletes = initialData.topEntries.length > 0;
-  const isWeekly = activeTab === "weekly";
 
   // Ref callback to observe whether user's own ranking is in viewport without useEffect
   // RootMargin of -120px at bottom prevents boundary flicker against the floating bar
@@ -77,81 +73,19 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
         )}
       </header>
 
-      {/* Tab Controls (Triple Lane Pill Switcher) */}
+      {/* All-Time Meta Banner */}
       <div className="px-5 sm:px-6 pt-4 pb-2 bg-white">
-        <div
-          role="tablist"
-          aria-label={t("tabsAria")}
-          className="inline-flex p-1 rounded-xl bg-neutral-100/90 border border-neutral-200/80 w-full max-w-[340px]"
-        >
-          <button
-            role="tab"
-            type="button"
-            aria-selected={activeTab === "global"}
-            onClick={() => setActiveTab("global")}
-            className={cn(
-              "flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-[13px] font-bold whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-action",
-              activeTab === "global"
-                ? "bg-white text-action shadow-2xs font-black"
-                : "text-neutral-500 hover:text-neutral-900",
-            )}
-          >
-            <Globe className="size-3.5" />
-            <span>{t("allTime")}</span>
-          </button>
-
-          <button
-            role="tab"
-            type="button"
-            aria-selected={activeTab === "weekly"}
-            onClick={() => setActiveTab("weekly")}
-            className={cn(
-              "flex-1 flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg text-[13px] font-bold whitespace-nowrap transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-action",
-              activeTab === "weekly"
-                ? "bg-white text-action shadow-2xs font-black"
-                : "text-neutral-500 hover:text-neutral-900",
-            )}
-          >
-            <Zap className="size-3.5" />
-            <span>{t("weeklyLeague")}</span>
-          </button>
-        </div>
-
-        {/* Stable Meta Banner (Zero Layout Shift on Tab Switch) */}
-        <div
-          className={cn(
-            "mt-3 p-3 rounded-2xl border transition-colors min-h-[72px] flex flex-col justify-center",
-            isWeekly
-              ? "bg-amber-500/10 border-amber-500/20 text-neutral-800"
-              : "bg-action-soft/40 border-action/20 text-neutral-800",
-          )}
-        >
+        <div className="p-3 rounded-2xl border bg-action-soft/40 border-action/20 text-neutral-800 min-h-[72px] flex flex-col justify-center">
           <div className="flex items-center justify-between text-xs font-bold mb-1">
-            <span
-              className={cn(
-                "flex items-center gap-1.5 font-display tracking-tight",
-                isWeekly ? "text-amber-800" : "text-action",
-              )}
-            >
-              {isWeekly ? (
-                <>
-                  <Trophy className="size-3.5 text-amber-600" />
-                  {t("goldLeagueTitle")}
-                </>
-              ) : (
-                <>
-                  <Globe className="size-3.5 text-action" />
-                  {t("hallOfFameTitle")}
-                </>
-              )}
+            <span className="flex items-center gap-1.5 font-display tracking-tight text-action">
+              <Globe className="size-3.5 text-action" />
+              {t("hallOfFameTitle")}
             </span>
             <span className="text-[11px] font-medium text-neutral-500 font-data">
-              {isWeekly ? t("resetsWeekly") : t("updatedLive")}
+              {t("updatedLive")}
             </span>
           </div>
-          <p className="text-[12px] text-neutral-600 leading-snug">
-            {isWeekly ? t("weeklyDesc") : t("allTimeDesc")}
-          </p>
+          <p className="text-[12px] text-neutral-600 leading-snug">{t("allTimeDesc")}</p>
         </div>
       </div>
 
@@ -190,19 +124,11 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
               </span>
             </div>
 
-            <LeaderboardList
-              entries={initialData.rankedList}
-              isWeekly={isWeekly}
-              currentUserRef={currentUserRef}
-            />
+            <LeaderboardList entries={initialData.rankedList} currentUserRef={currentUserRef} />
           </div>
 
           {/* Sticky Floating My Standing Card (Hidden when user entry is visible in viewport) */}
-          <LeaderboardMyStanding
-            standing={initialData.myStanding}
-            hidden={isCurrentUserVisible}
-            isWeekly={isWeekly}
-          />
+          <LeaderboardMyStanding standing={initialData.myStanding} hidden={isCurrentUserVisible} />
         </div>
       )}
     </div>

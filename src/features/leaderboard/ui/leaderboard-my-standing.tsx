@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, Flame } from "lucide-react";
+import { Flame } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,14 +12,9 @@ import type { LeaderboardEntryVM } from "../model/leaderboard.types";
 interface LeaderboardMyStandingProps {
   standing: LeaderboardEntryVM | null;
   hidden?: boolean;
-  isWeekly?: boolean;
 }
 
-export function LeaderboardMyStanding({
-  standing,
-  hidden = false,
-  isWeekly = false,
-}: LeaderboardMyStandingProps) {
+export function LeaderboardMyStanding({ standing, hidden = false }: LeaderboardMyStandingProps) {
   const t = useTranslations("profile.leaderboard");
   const format = useFormatter();
   // Common transition and styling classes ensuring hardware acceleration and smooth transitions
@@ -75,8 +70,6 @@ export function LeaderboardMyStanding({
     standing.avatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(standing.displayName)}&background=random`;
 
-  const isPromotionZone = isWeekly && standing.rank <= 10;
-
   return (
     <div aria-hidden={hidden} className={floatingContainerClasses}>
       <div className="max-w-[580px] mx-auto pointer-events-auto">
@@ -119,12 +112,6 @@ export function LeaderboardMyStanding({
                 <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
                   {t("levelShort", { level: standing.level })}
                 </span>
-                {isPromotionZone && (
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-full leading-none">
-                    <ArrowUp className="size-2.5 text-emerald-600" />
-                    {t("promotion")}
-                  </span>
-                )}
               </div>
             </div>
 

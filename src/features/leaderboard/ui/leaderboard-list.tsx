@@ -8,15 +8,10 @@ import { LeaderboardRow } from "./leaderboard-row";
 
 interface LeaderboardListProps {
   entries: LeaderboardEntryVM[];
-  isWeekly?: boolean;
   currentUserRef?: (node: HTMLElement | null) => void;
 }
 
-export function LeaderboardList({
-  entries,
-  isWeekly = false,
-  currentUserRef,
-}: LeaderboardListProps) {
+export function LeaderboardList({ entries, currentUserRef }: LeaderboardListProps) {
   const t = useTranslations("profile.leaderboard");
 
   if (!entries || entries.length === 0) {
@@ -47,7 +42,6 @@ export function LeaderboardList({
         <LeaderboardRow
           key={`${entry.rank}-${entry.userId}`}
           entry={entry}
-          isWeekly={isWeekly}
           currentUserRef={currentUserRef}
         />
       ))}

@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUp } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,11 +10,10 @@ import type { LeaderboardEntryVM } from "../model/leaderboard.types";
 
 interface LeaderboardRowProps {
   entry: LeaderboardEntryVM;
-  isWeekly?: boolean;
   currentUserRef?: (node: HTMLElement | null) => void;
 }
 
-export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: LeaderboardRowProps) {
+export function LeaderboardRow({ entry, currentUserRef }: LeaderboardRowProps) {
   const t = useTranslations("profile.leaderboard");
   const format = useFormatter();
   const avatarSrc =
@@ -27,8 +25,6 @@ export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: Lead
       ? "/profile"
       : `/community/users/${entry.userId}`
     : undefined;
-
-  const isPromotionZone = isWeekly && entry.rank <= 10;
 
   const innerContent = (
     <>
@@ -81,12 +77,6 @@ export function LeaderboardRow({ entry, isWeekly = false, currentUserRef }: Lead
           <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
             {t("levelShort", { level: entry.level })}
           </span>
-          {isPromotionZone && (
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-1.5 py-0.2 rounded-full leading-none">
-              <ArrowUp className="size-2.5 text-emerald-600" />
-              {t("promotion")}
-            </span>
-          )}
         </div>
       </div>
 
