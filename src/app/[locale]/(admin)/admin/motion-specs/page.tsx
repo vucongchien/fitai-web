@@ -206,10 +206,10 @@ export default function AdminMotionSpecsPage() {
               }}
               className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-bold text-[var(--color-action)] focus:outline-hidden cursor-pointer"
             >
-              <option value={10}>{t("itemsPerPage", { count: 10 })}</option>
-              <option value={20}>{t("itemsPerPage", { count: 20 })}</option>
-              <option value={30}>{t("itemsPerPage", { count: 30 })}</option>
-              <option value={50}>{t("itemsPerPage", { count: 50 })}</option>
+              <option value={10}>{t("itemsPerPage", { n: 10 })}</option>
+              <option value={20}>{t("itemsPerPage", { n: 20 })}</option>
+              <option value={30}>{t("itemsPerPage", { n: 30 })}</option>
+              <option value={50}>{t("itemsPerPage", { n: 50 })}</option>
             </select>
           </div>
 
