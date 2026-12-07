@@ -14,7 +14,9 @@ export default defineConfig({
   workers: 1,
   reporter: isAllureEnabled
     ? [["list"], ["allure-playwright", { resultsDir: "allure-results" }]]
-    : "list",
+    : process.env.CI
+      ? [["list"], ["html", { open: "never" }]]
+      : "list",
   use: {
     baseURL,
     trace: "on-first-retry",
@@ -24,6 +26,7 @@ export default defineConfig({
     : {
         command: "pnpm dev",
         url: baseURL,
+        timeout: 120000,
         reuseExistingServer: !process.env.CI,
       },
   projects: [

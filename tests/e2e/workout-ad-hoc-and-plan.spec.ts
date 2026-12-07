@@ -3,6 +3,11 @@ import { expect, test } from "@playwright/test";
 import { analyzeWorkoutDatabase } from "./helpers/db-analyzer";
 import { cleanUserDatabase } from "./helpers/db-cleaner";
 
+test.skip(
+  !process.env.FITAI_E2E_WITH_BACKEND,
+  "Requires local gym-companion backend and fitai-postgres-test container",
+);
+
 test.describe.serial("Workout Execution E2E & Database Gap Analysis", () => {
   test.setTimeout(180000);
 
