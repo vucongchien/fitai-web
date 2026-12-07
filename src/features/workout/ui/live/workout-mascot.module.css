@@ -32,19 +32,6 @@
   color: var(--color-recovery-ink);
 }
 
-.restNext {
-  display: grid;
-  grid-template-columns: minmax(0, auto) auto;
-  align-items: center;
-  justify-content: center;
-  gap: clamp(0.5rem, 3vw, 1rem);
-}
-
-.restCopy {
-  align-items: flex-start;
-  text-align: start;
-}
-
 .summaryButtons {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
