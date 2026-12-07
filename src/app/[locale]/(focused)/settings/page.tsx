@@ -32,13 +32,11 @@ async function SettingsContent() {
     isBrand(),
   ]);
   return (
-    <I18nClientProvider namespaces={["profile"]}>
-      <ProfileSettingsView
-        initialNotificationSettings={notificationSettings}
-        isBrandAccount={isBrandAccount}
-        profile={profileData}
-      />
-    </I18nClientProvider>
+    <ProfileSettingsView
+      initialNotificationSettings={notificationSettings}
+      isBrandAccount={isBrandAccount}
+      profile={profileData}
+    />
   );
 }
 
@@ -62,7 +60,7 @@ function SettingsSkeleton() {
 
 export default function ProfileSettingsPage() {
   return (
-    <I18nClientProvider namespaces={["settings", "onboarding"]}>
+    <I18nClientProvider namespaces={["settings", "onboarding", "profile"]}>
       <PageTransition>
         <Suspense fallback={<SettingsSkeleton />}>
           <SettingsContent />

@@ -86,8 +86,8 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
     } catch (err) {
       const message =
         err instanceof Error && err.message === "UNAUTHENTICATED"
-          ? "Please log in again to load notification settings."
-          : "Unable to load notification preferences right now.";
+          ? t("unauthenticatedError")
+          : t("loadError");
       toast.error(message);
     } finally {
       setIsRetrying(false);
