@@ -7,6 +7,7 @@ import { useState } from "react";
 
 import type { NotificationSettings } from "@/features/notification/server/notification-actions";
 import { NotificationSettingsSection } from "@/features/notification/ui/notification-settings-section";
+import { clearClientSessionStorage } from "@/shared/auth/client-logout";
 import { equipmentLabel } from "@/shared/exercise/taxonomy";
 import { LOCALE_SWITCHING_ENABLED } from "@/shared/i18n/config";
 import { LocaleSwitcher } from "@/shared/i18n/locale-switcher";
@@ -59,6 +60,7 @@ export function ProfileSettingsView({
         method: "POST",
       });
       if (response.ok) {
+        clearClientSessionStorage();
         window.location.href = "/login";
       } else {
         console.error("Failed to log out");

@@ -229,9 +229,21 @@ describe("bFF /rpc/[...path] Single-flight Token Refresh", () => {
       },
     );
 
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_access_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_refresh_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_user_id");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_access_token",
+      "",
+      expect.objectContaining({ maxAge: 0, httpOnly: true, path: "/" }),
+    );
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_refresh_token",
+      "",
+      expect.objectContaining({ maxAge: 0, httpOnly: true, path: "/" }),
+    );
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_user_id",
+      "",
+      expect.objectContaining({ maxAge: 0, httpOnly: true, path: "/" }),
+    );
     expect(res.status).toBe(401);
   });
 

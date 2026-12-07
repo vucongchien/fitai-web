@@ -67,15 +67,22 @@ vi.mock<typeof import("@/shared/api/server/transport")>(
   }),
 );
 
-vi.mock<typeof import("@/shared/auth/cookies")>(import("@/shared/auth/cookies"), () => ({
-  createAuthCookieOptions: ({ maxAge }: { maxAge: number }) => ({
-    httpOnly: true,
-    maxAge,
-    path: "/",
-    sameSite: "lax",
-    secure: false,
-  }),
-}));
+vi.mock<typeof import("@/shared/auth/cookies")>(
+  import("@/shared/auth/cookies"),
+  async (importOriginal) => {
+    const actual = await importOriginal();
+    return {
+      ...actual,
+      createAuthCookieOptions: ({ maxAge }: { maxAge: number }) => ({
+        httpOnly: true as const,
+        maxAge,
+        path: "/" as const,
+        sameSite: "lax" as const,
+        secure: false,
+      }),
+    };
+  },
+);
 
 function makeRequest(url: string) {
   return new Request(url);
@@ -250,7 +257,11 @@ describe("/auth/callback/[provider] (callback route)", () => {
     );
     expect(res.headers.get("location")).toBe(`${ORIGIN}/challenge/invite/K7Q2M9XA`);
     expect(mockGetProfile).not.toHaveBeenCalled();
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_post_login_redirect");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_post_login_redirect",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
   });
 
   it("redirects to /onboarding when profile completion is low (<80)", async () => {
@@ -320,7 +331,11 @@ describe("/auth/callback/[provider] (callback route)", () => {
     expect(names).toContain("fitai_access_token");
     expect(names).toContain("fitai_refresh_token");
     expect(names).toContain("fitai_user_id");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_oauth_state");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_oauth_state",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
   });
 
   it("redirects to callback_failed when loginWithOAuth throws", async () => {

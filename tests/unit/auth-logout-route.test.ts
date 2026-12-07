@@ -2,12 +2,14 @@ import { create } from "@bufbuild/protobuf";
 import type { Client, Transport } from "@connectrpc/connect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { LogoutResponseSchema } from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
+import {
+  LogoutResponseSchema,
+  RefreshTokenResponseSchema,
+} from "@/shared/api/gen/contracts/generic/auth/v1/message/auth_messages_pb";
 import type { AuthService } from "@/shared/api/gen/contracts/generic/auth/v1/service/auth_service_pb";
 
 type AuthClient = Client<typeof AuthService>;
 
-const mockCookieDelete = vi.fn<(name: string) => void>();
 const mockCookieSet = vi.fn();
 const mockGetCookie = vi.fn<(name: string) => { value: string } | undefined>();
 
@@ -16,7 +18,7 @@ vi.mock<typeof import("next/server")>(import("next/server"), () => {
     status: number;
     headers: Headers;
     bodyText: string | null;
-    cookies = { set: mockCookieSet, delete: mockCookieDelete };
+    cookies = { set: mockCookieSet };
 
     constructor(bodyText: string | null, init?: ResponseInit) {
       this.status = init?.status ?? 200;
@@ -47,19 +49,32 @@ vi.mock<typeof import("next/headers")>(import("next/headers"), () => ({
 }));
 
 const mockLogout = vi.fn<AuthClient["logout"]>();
+const mockRefreshToken = vi.fn<AuthClient["refreshToken"]>();
+const mockCreateServerTransport = vi.fn<(accessToken?: string) => Transport>(
+  () => ({}) as Transport,
+);
 
 vi.mock<typeof import("@connectrpc/connect")>(import("@connectrpc/connect"), () => ({
   createClient: (_service: unknown, _transport: unknown) => ({
     logout: mockLogout,
+    refreshToken: mockRefreshToken,
   }),
 }));
 
 vi.mock<typeof import("@/shared/api/server/transport")>(
   import("@/shared/api/server/transport"),
   () => ({
-    createServerTransport: vi.fn<() => Transport>(() => ({}) as Transport),
+    createServerTransport: (accessToken?: string) => mockCreateServerTransport(accessToken),
   }),
 );
+
+function makeJwt(expOffsetSeconds: number): string {
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
+  const payload = Buffer.from(
+    JSON.stringify({ sub: "user-1", exp: Math.floor(Date.now() / 1000) + expOffsetSeconds }),
+  ).toString("base64url");
+  return `${header}.${payload}.sig`;
+}
 
 function makeRequest(url: string, init?: RequestInit) {
   return new Request(url, init);
@@ -72,16 +87,22 @@ describe("/api/auth/logout Route Handler", () => {
     vi.resetModules();
     vi.stubEnv("FITAI_RPC_URL", "http://backend:8080");
     mockLogout.mockReset();
+    mockRefreshToken.mockReset();
+    mockCreateServerTransport.mockClear();
     mockGetCookie.mockReset();
-    mockCookieDelete.mockReset();
+    mockCookieSet.mockReset();
   });
 
   afterEach(() => {
     vi.unstubAllEnvs();
   });
 
-  it("calls gRPC AuthService.Logout when refresh_token is present in cookies and deletes all auth cookies", async () => {
+  it("passes accessToken to AuthService.Logout and expires all auth cookies", async () => {
+    const validAccessToken = makeJwt(600);
     mockGetCookie.mockImplementation((name: string) => {
+      if (name === "fitai_access_token") {
+        return { value: validAccessToken };
+      }
       if (name === "fitai_refresh_token") {
         return { value: "valid_refresh_token_123" };
       }
@@ -100,18 +121,98 @@ describe("/api/auth/logout Route Handler", () => {
       }),
     );
 
+    expect(mockRefreshToken).not.toHaveBeenCalled();
+    expect(mockCreateServerTransport).toHaveBeenCalledWith(validAccessToken);
     expect(mockLogout).toHaveBeenCalledWith({ refreshToken: "valid_refresh_token_123" });
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_access_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_refresh_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_user_id");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_user_name");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_oauth_state");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_oauth_popup");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+
+    for (const cookieName of [
+      "fitai_access_token",
+      "fitai_refresh_token",
+      "fitai_user_id",
+      "fitai_user_name",
+      "fitai_oauth_state",
+      "fitai_oauth_popup",
+      "fitai_post_login_redirect",
+    ]) {
+      expect(mockCookieSet).toHaveBeenCalledWith(
+        cookieName,
+        "",
+        expect.objectContaining({ maxAge: 0, path: "/", httpOnly: true }),
+      );
+    }
+    expect(res.status).toBe(200);
+  });
+
+  it("refreshes an expired access token before revoking the rotated refresh token", async () => {
+    const expiredAccessToken = makeJwt(-60);
+    const freshAccessToken = makeJwt(900);
+    mockGetCookie.mockImplementation((name: string) => {
+      if (name === "fitai_access_token") {
+        return { value: expiredAccessToken };
+      }
+      if (name === "fitai_refresh_token") {
+        return { value: "stale_refresh_token" };
+      }
+      return;
+    });
+
+    mockRefreshToken.mockResolvedValue(
+      create(RefreshTokenResponseSchema, {
+        accessToken: freshAccessToken,
+        refreshToken: "rotated_refresh_token",
+      }),
+    );
+    mockLogout.mockResolvedValue(
+      create(LogoutResponseSchema, { success: true, message: "Revoked" }),
+    );
+
+    const { POST } = await import("@/app/api/auth/logout/route");
+    const res = await POST(makeRequest(`${ORIGIN}/api/auth/logout`, { method: "POST" }));
+
+    expect(mockRefreshToken).toHaveBeenCalledWith({ refreshToken: "stale_refresh_token" });
+    expect(mockCreateServerTransport).toHaveBeenCalledWith(freshAccessToken);
+    expect(mockLogout).toHaveBeenCalledWith({ refreshToken: "rotated_refresh_token" });
+    expect(res.status).toBe(200);
+  });
+
+  it("expires both domain-scoped and host-only cookies in production", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    mockGetCookie.mockReturnValue(undefined);
+
+    const { POST } = await import("@/app/api/auth/logout/route");
+    const res = await POST(makeRequest(`${ORIGIN}/api/auth/logout`, { method: "POST" }));
+
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_access_token",
+      "",
+      expect.objectContaining({
+        domain: ".chien.id.vn",
+        maxAge: 0,
+        path: "/",
+        secure: true,
+        httpOnly: true,
+      }),
+    );
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_refresh_token",
+      "",
+      expect.objectContaining({
+        domain: ".chien.id.vn",
+        maxAge: 0,
+        path: "/",
+        secure: true,
+        httpOnly: true,
+      }),
+    );
+    const hostFallbackHeader = res.headers.get("set-cookie");
+    expect(hostFallbackHeader).toContain("fitai_access_token=; Path=/; Max-Age=0;");
+    expect(hostFallbackHeader).toContain("fitai_refresh_token=; Path=/; Max-Age=0;");
     expect(res.status).toBe(200);
   });
 
   it("redirects to /login when request accepts text/html via POST", async () => {
-    mockGetCookie.mockReturnValue({ value: "token_abc" });
+    mockGetCookie.mockReturnValue({ value: makeJwt(600) });
     mockLogout.mockResolvedValue(create(LogoutResponseSchema, { success: true, message: "OK" }));
 
     const { POST } = await import("@/app/api/auth/logout/route");
@@ -124,8 +225,16 @@ describe("/api/auth/logout Route Handler", () => {
 
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toContain("/login");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_access_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_refresh_token");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_access_token",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_refresh_token",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
   });
 
   it("does not expose HTTP GET method to prevent CSRF logout attacks", async () => {
@@ -134,8 +243,8 @@ describe("/api/auth/logout Route Handler", () => {
     expect(typeof routeModule.POST).toBe("function");
   });
 
-  it("safely proceeds and deletes cookies even if gRPC AuthService.Logout throws", async () => {
-    mockGetCookie.mockReturnValue({ value: "failing_token" });
+  it("safely proceeds and clears cookies even if gRPC AuthService.Logout throws", async () => {
+    mockGetCookie.mockReturnValue({ value: makeJwt(600) });
     mockLogout.mockRejectedValue(new Error("gRPC server unreachable"));
 
     const { POST } = await import("@/app/api/auth/logout/route");
@@ -146,13 +255,21 @@ describe("/api/auth/logout Route Handler", () => {
     );
 
     expect(mockLogout).toHaveBeenCalled();
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_access_token");
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_refresh_token");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_access_token",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_refresh_token",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
     expect(res.status).toBe(200);
   });
 
   it("handles logout without refresh_token cookie gracefully", async () => {
-    mockGetCookie.mockReturnValue();
+    mockGetCookie.mockReturnValue(undefined);
 
     const { POST } = await import("@/app/api/auth/logout/route");
     const res = await POST(
@@ -162,7 +279,11 @@ describe("/api/auth/logout Route Handler", () => {
     );
 
     expect(mockLogout).not.toHaveBeenCalled();
-    expect(mockCookieDelete).toHaveBeenCalledWith("fitai_access_token");
+    expect(mockCookieSet).toHaveBeenCalledWith(
+      "fitai_access_token",
+      "",
+      expect.objectContaining({ maxAge: 0 }),
+    );
     expect(res.status).toBe(200);
   });
 });

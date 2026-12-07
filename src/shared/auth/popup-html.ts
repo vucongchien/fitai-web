@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 
+import { clearResponseAuthCookies, OAUTH_COOKIE_NAMES } from "@/shared/auth/cookies";
+
 export function popupResponse(
   message: { type: "OAUTH_COMPLETE"; dest?: string } | { type: "OAUTH_ERROR"; message?: string },
   fallbackUrl: string,
@@ -22,8 +24,7 @@ export function popupResponse(
 
   const res = new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8" } });
   if (message.type === "OAUTH_ERROR") {
-    res.cookies.delete("fitai_oauth_popup");
-    res.cookies.delete("fitai_oauth_state");
+    clearResponseAuthCookies(res, OAUTH_COOKIE_NAMES);
   }
   return res;
 }

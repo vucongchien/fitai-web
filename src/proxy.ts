@@ -1,7 +1,11 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
-import { createAuthCookieOptions } from "@/shared/auth/cookies";
+import {
+  clearResponseAuthCookies,
+  createAuthCookieOptions,
+  SESSION_COOKIE_NAMES,
+} from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
 import { isPublicSoloInvitePath } from "@/shared/auth/solo-invite-redirect";
 import { LOCALE_COOKIE_NAME, resolveLocale } from "@/shared/i18n/config";
@@ -157,16 +161,12 @@ export async function proxy(request: NextRequest) {
             { code: "unauthenticated", message: "Session expired, re-authentication required" },
             { status: 401 },
           );
-          apiResponse.cookies.delete("fitai_access_token");
-          apiResponse.cookies.delete("fitai_refresh_token");
-          apiResponse.cookies.delete("fitai_user_id");
+          clearResponseAuthCookies(apiResponse, SESSION_COOKIE_NAMES);
           return apiResponse;
         }
 
         const response = NextResponse.redirect(getLoginUrl(request, effectivePathname));
-        response.cookies.delete("fitai_access_token");
-        response.cookies.delete("fitai_refresh_token");
-        response.cookies.delete("fitai_user_id");
+        clearResponseAuthCookies(response, SESSION_COOKIE_NAMES);
         return response;
       }
     }

@@ -218,8 +218,9 @@ export async function adminLoginAction(
 
     const role = parseJWTRole(response.accessToken);
     if (!isAdminRole(role)) {
-      if (response.refreshToken) {
-        await client.logout({ refreshToken: response.refreshToken }).catch(() => {});
+      if (response.refreshToken && response.accessToken) {
+        const authClient = createClient(AuthService, createServerTransport(response.accessToken));
+        await authClient.logout({ refreshToken: response.refreshToken }).catch(() => {});
       }
       return {
         ...failure("adminForbidden", "This account does not have administrator privileges."),
