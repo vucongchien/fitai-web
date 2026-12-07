@@ -3,7 +3,7 @@
 import type { ExerciseDialogueFile } from "@/features/workout/model/live-session.types";
 import { resolveDialogueAssetUrl, resolveRulesAssetUrl } from "@/shared/motion/asset-url";
 
-const ASSET_CACHE_NAME = "fitai-motion-assets-v2";
+const ASSET_CACHE_NAME = "fitai-motion-assets-v3";
 const ASSET_FETCH_TIMEOUT_MS = 3000;
 const FAILED_FETCH_COOLDOWN_MS = 15_000;
 
@@ -52,8 +52,8 @@ async function fetchWithTimeout(
   const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
   try {
     const response = controller
-      ? await fetch(url, { signal: controller.signal })
-      : await fetch(url);
+      ? await fetch(url, { cache: "no-cache", signal: controller.signal })
+      : await fetch(url, { cache: "no-cache" });
     return response;
   } catch {
     return null;

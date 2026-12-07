@@ -132,11 +132,17 @@ export interface VoiceFeedbackMetric {
   };
 }
 
+export interface AudioCooldownSeconds {
+  warning?: number;
+  danger?: number;
+}
+
 export interface ExerciseDialogueFile {
   schema_version?: string;
   exercise?: string;
   display_name?: LocalizedText;
   description?: LocalizedText;
+  audio_cooldown_seconds?: AudioCooldownSeconds;
   voice_feedbacks?: Record<string, VoiceFeedbackMetric>;
 }
 

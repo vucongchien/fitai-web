@@ -26,6 +26,7 @@ import {
   resolveCachedAudioUrl,
   scheduleBackgroundWorkoutAudioPreload,
 } from "@/features/workout/domain/audio-cache";
+import { cancelAllSpeech } from "@/features/workout/domain/audio-cues";
 import { preloadMotionAssets } from "@/features/workout/domain/motion-asset-loader";
 import type { Pose } from "@/features/workout/domain/pose-metrics";
 import { isInferenceResponse } from "@/features/workout/model/inference-protocol";
@@ -50,6 +51,12 @@ import {
   SoloChallengeType,
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import type { StreamSoloMatchTrackingResponse } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import {
+  type AudioCooldownConfig,
+  DEFAULT_AUDIO_COOLDOWN_SECONDS,
+  getCooldownForSeverity,
+  resolveAudioCooldownSeconds,
+} from "@/shared/motion/rule-parser";
 
 export type SoloStreamStatusLabel =
   | "WAITING"
@@ -199,6 +206,10 @@ export function useSoloDuel({
   const comboStateRef = useRef<ComboState>(createInitialComboState());
   const lastRepConfirmedAtMsRef = useRef(0);
   const prevAudioCueRef = useRef("");
+  const audioPlayTokenRef = useRef(0);
+  const audioCooldownsRef = useRef<AudioCooldownConfig>(DEFAULT_AUDIO_COOLDOWN_SECONDS);
+  const cueAudioPlayingRef = useRef(false);
+  const lastCueAudioEndedAtMsRef = useRef(0);
   const voiceFeedbacksRef = useRef<Record<string, VoiceFeedbackMetric> | null>(null);
   const matchEndedHandledRef = useRef(false);
   const hasStartedRef = useRef(liveState.hasStarted);
@@ -237,15 +248,32 @@ export function useSoloDuel({
     setPose(null);
   }, []);
 
+  const stopVoiceAudio = useCallback(() => {
+    audioPlayTokenRef.current += 1;
+    cueAudioPlayingRef.current = false;
+    lastCueAudioEndedAtMsRef.current = 0;
+    prevAudioCueRef.current = "";
+    if (cueAudioRef.current) {
+      cueAudioRef.current.onended = null;
+      cueAudioRef.current.onerror = null;
+      cueAudioRef.current.pause();
+      cueAudioRef.current.currentTime = 0;
+      cueAudioRef.current.src = "";
+    }
+    cancelAllSpeech();
+  }, []);
+
   const stopAfterSubmission = useCallback(() => {
+    stopVoiceAudio();
     if (isSpectatingOrDoneRef.current) return;
     isSpectatingOrDoneRef.current = true;
     stopPoseWorkerLoop();
     cameraRef.current.stop();
-  }, [stopPoseWorkerLoop]);
+  }, [stopPoseWorkerLoop, stopVoiceAudio]);
 
   const saveRecordedResult = useCallback(
     (record: SoloMatchSummary) => {
+      stopVoiceAudio();
       if (matchEndedHandledRef.current) return;
       matchEndedHandledRef.current = true;
       clearFinishTimer();
@@ -259,7 +287,7 @@ export function useSoloDuel({
         finishRequest: undefined,
       }));
     },
-    [clearFinishTimer, stopAfterSubmission],
+    [clearFinishTimer, stopAfterSubmission, stopVoiceAudio],
   );
 
   const matchId = match?.matchId;
@@ -375,6 +403,9 @@ export function useSoloDuel({
     const client = new SoloRefereeClient();
     refereeClientRef.current = client;
     voiceFeedbacksRef.current = null;
+    audioCooldownsRef.current = DEFAULT_AUDIO_COOLDOWN_SECONDS;
+    cueAudioPlayingRef.current = false;
+    lastCueAudioEndedAtMsRef.current = 0;
 
     const handleRefereeResponse = (resp: StreamSoloMatchTrackingResponse) => {
       if (cancelled) {
@@ -416,37 +447,63 @@ export function useSoloDuel({
           };
       const resolvedCue = resolvedCueObj.text;
       const cueKey = resolvedCueObj.url || resolvedCue;
+      const cooldownSec = getCooldownForSeverity(audioCooldownsRef.current, cueSeverity);
+      const inCooldown =
+        cueAudioPlayingRef.current || nowMs - lastCueAudioEndedAtMsRef.current < cooldownSec * 1000;
 
-      if (!primaryError) {
+      const mappedMyStatus = mapStreamStatus(resp.myStatus);
+      const mappedOppStatus = mapStreamStatus(resp.opponentStatus);
+      const scoreConfirmed =
+        mappedMyStatus === "SPECTATING" || mappedMyStatus === "COMPLETED" || resp.isCompleted;
+      const sessionStopping = resp.matchEnded || scoreConfirmed || isSpectatingOrDoneRef.current;
+
+      if (sessionStopping) {
+        stopVoiceAudio();
+      } else if (!primaryError) {
         prevAudioCueRef.current = "";
-      } else if (cueKey && cueKey !== prevAudioCueRef.current) {
+      } else if (cueKey && !inCooldown) {
         prevAudioCueRef.current = cueKey;
         if (resolvedCueObj.url && typeof Audio !== "undefined") {
           const el = cueAudioRef.current ?? new Audio();
           cueAudioRef.current = el;
           el.pause();
           el.currentTime = 0;
+          cueAudioPlayingRef.current = true;
+          const finishAudio = () => {
+            el.onended = null;
+            el.onerror = null;
+            cueAudioPlayingRef.current = false;
+            lastCueAudioEndedAtMsRef.current = Date.now();
+          };
           const targetUrl = resolvedCueObj.url;
-          void resolveCachedAudioUrl(targetUrl).then((cachedSrc) => {
-            if (prevAudioCueRef.current !== cueKey) {
-              return;
-            }
-            el.src = cachedSrc;
-            void el.play().catch(() => {
-              if (resolvedCue) {
-                speakSoloAudioCue(resolvedCue, false, activeLocale);
+          audioPlayTokenRef.current += 1;
+          const playToken = audioPlayTokenRef.current;
+          void resolveCachedAudioUrl(targetUrl).then(
+            (cachedSrc) => {
+              if (cancelled || audioPlayTokenRef.current !== playToken) {
+                cueAudioPlayingRef.current = false;
+                return;
               }
-            });
-          });
-        } else if (resolvedCue) {
-          speakSoloAudioCue(resolvedCue, false, activeLocale);
+              el.src = cachedSrc;
+              el.onended = finishAudio;
+              el.onerror = () => {
+                finishAudio();
+                speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec);
+              };
+              void el.play().catch(() => {
+                finishAudio();
+                speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec);
+              });
+            },
+            () => {
+              cueAudioPlayingRef.current = false;
+            },
+          );
+        } else {
+          speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec);
         }
       }
 
-      const mappedMyStatus = mapStreamStatus(resp.myStatus);
-      const mappedOppStatus = mapStreamStatus(resp.opponentStatus);
-      const scoreConfirmed =
-        mappedMyStatus === "SPECTATING" || mappedMyStatus === "COMPLETED" || resp.isCompleted;
       if (mappedMyStatus === "ACTIVE" || scoreConfirmed) {
         hasStartedRef.current = true;
       }
@@ -529,15 +586,18 @@ export function useSoloDuel({
       exerciseName: match.exerciseName,
       mode: "solo",
     }).then((preloaded) => {
-      if (!cancelled && preloaded.dialogue?.voice_feedbacks) {
-        voiceFeedbacksRef.current = preloaded.dialogue.voice_feedbacks;
-        const activeStyle = resolveCoachingStyle(coachingStyleRef.current);
-        void preloadExerciseDialogueAudio(
-          preloaded.dialogue.voice_feedbacks,
-          localeRef.current,
-          activeStyle,
-        );
-        scheduleBackgroundWorkoutAudioPreload(localeRef.current, activeStyle);
+      if (!cancelled && preloaded.dialogue) {
+        audioCooldownsRef.current = resolveAudioCooldownSeconds(preloaded.dialogue);
+        if (preloaded.dialogue.voice_feedbacks) {
+          voiceFeedbacksRef.current = preloaded.dialogue.voice_feedbacks;
+          const activeStyle = resolveCoachingStyle(coachingStyleRef.current);
+          void preloadExerciseDialogueAudio(
+            preloaded.dialogue.voice_feedbacks,
+            localeRef.current,
+            activeStyle,
+          );
+          scheduleBackgroundWorkoutAudioPreload(localeRef.current, activeStyle);
+        }
       }
       return preloaded;
     });
@@ -716,10 +776,7 @@ export function useSoloDuel({
       cancelled = true;
       checkInRequest.abort();
       clearInterval(heartbeatTimer);
-      if (cueAudioRef.current) {
-        cueAudioRef.current.pause();
-        cueAudioRef.current.src = "";
-      }
+      stopVoiceAudio();
       stopPoseWorkerLoop();
       cameraRef.current.stop();
       client.close();
@@ -745,6 +802,7 @@ export function useSoloDuel({
     recommendedCameraAngle,
     stopAfterSubmission,
     stopPoseWorkerLoop,
+    stopVoiceAudio,
     submittedOnEntry,
   ]);
 
@@ -759,6 +817,7 @@ export function useSoloDuel({
       if (isSpectatingOrDoneRef.current || finishTimer.current || matchEndedHandledRef.current) {
         return;
       }
+      stopVoiceAudio();
       setLiveState((prev) => ({ ...prev, finishRequest: { action, phase: "pending" } }));
       function markUnconfirmed() {
         clearFinishTimer();
@@ -771,10 +830,11 @@ export function useSoloDuel({
       const sent = await request?.catch(() => false);
       if (!sent && finishTimer.current?.timer === timer) markUnconfirmed();
     },
-    [clearFinishTimer],
+    [clearFinishTimer, stopVoiceAudio],
   );
 
   const leaveMatch = useCallback(async () => {
+    stopVoiceAudio();
     if (!match?.matchId) {
       return null;
     }
@@ -782,7 +842,7 @@ export function useSoloDuel({
     const error = await leaveSoloMatch(match.matchId);
     if (error) leftByMeRef.current = false;
     return error;
-  }, [match?.matchId]);
+  }, [match?.matchId, stopVoiceAudio]);
 
   return {
     camera,

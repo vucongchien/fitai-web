@@ -58,7 +58,9 @@ export function useAudioCoach(playlists: Playlist[]) {
   const cueRef = useRef<HTMLAudioElement | null>(null);
   const cueQueue = useRef<CoachCue[]>([]);
   const cuePlaying = useRef(false);
+  const cuePlayToken = useRef(0);
   const lastCueAt = useRef<Record<string, number>>({});
+  const lastCueFinishedAt = useRef(0);
   const volumeRef = useRef(volume);
   const nextRef = useRef<() => void>(() => {});
 
@@ -200,6 +202,8 @@ export function useAudioCoach(playlists: Playlist[]) {
     }
 
     cuePlaying.current = true;
+    cuePlayToken.current += 1;
+    const myToken = cuePlayToken.current;
     setCueText(cue.text);
     duckMusic(true);
 
@@ -208,13 +212,20 @@ export function useAudioCoach(playlists: Playlist[]) {
     element.volume = 1;
 
     const finish = () => {
+      if (cuePlayToken.current !== myToken) {
+        return;
+      }
       element.onended = null;
       element.onerror = null;
+      lastCueFinishedAt.current = Date.now();
       cuePlaying.current = false;
       window.setTimeout(() => drainCueQueue(), 200);
     };
 
     const fallbackToTone = () => {
+      if (cuePlayToken.current !== myToken) {
+        return;
+      }
       setAudioUnavailable(true);
       playSyntheticCueTone(cue.severity === 2 ? "warning" : "good");
       finish();
@@ -222,7 +233,7 @@ export function useAudioCoach(playlists: Playlist[]) {
 
     void resolveCachedAudioUrl(cue.audioUrl).then(
       (resolvedUrl) => {
-        if (!cuePlaying.current) {
+        if (!cuePlaying.current || cuePlayToken.current !== myToken) {
           return;
         }
         element.src = resolvedUrl;
@@ -234,13 +245,22 @@ export function useAudioCoach(playlists: Playlist[]) {
     );
   }, [duckMusic]);
 
-  /** Queue a cue with per-code cooldown. */
+  /** Queue a cue with global post-speech and per-code cooldown. */
   const playCue = useCallback(
     (cue: CoachCue, cooldownSec = 0) => {
-      const last = lastCueAt.current[cue.code] ?? 0;
       const now = Date.now();
-      if (cooldownSec > 0 && now - last < cooldownSec * 1000) {
-        return;
+      if (cooldownSec > 0) {
+        if (cuePlaying.current) {
+          return;
+        }
+        const cooldownMs = cooldownSec * 1000;
+        if (now - lastCueFinishedAt.current < cooldownMs) {
+          return;
+        }
+        const last = lastCueAt.current[cue.code] ?? 0;
+        if (now - last < cooldownMs) {
+          return;
+        }
       }
       lastCueAt.current[cue.code] = now;
 
@@ -256,11 +276,17 @@ export function useAudioCoach(playlists: Playlist[]) {
   );
 
   const stopCues = useCallback(() => {
+    cuePlayToken.current += 1;
     cueQueue.current = [];
     cuePlaying.current = false;
+    lastCueFinishedAt.current = 0;
+    lastCueAt.current = {};
     if (cueRef.current) {
+      cueRef.current.onended = null;
+      cueRef.current.onerror = null;
       cueRef.current.pause();
       cueRef.current.currentTime = 0;
+      cueRef.current.src = "";
     }
     setCueText((prev) => (prev === null ? prev : null));
     cancelAllSpeech();
