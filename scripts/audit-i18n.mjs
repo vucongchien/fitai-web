@@ -482,11 +482,34 @@ function resolveImport(from, spec) {
   return null;
 }
 
+function wrapsChildrenExpression(node) {
+  if (!node || typeof node !== "object") return false;
+  if (
+    node.type === "JSXExpressionContainer" &&
+    node.expression?.type === "Identifier" &&
+    node.expression.name === "children"
+  ) {
+    return true;
+  }
+  for (const key of Object.keys(node)) {
+    if (key === "loc" || key === "start" || key === "end") continue;
+    const value = node[key];
+    if (Array.isArray(value)) {
+      if (value.some((item) => wrapsChildrenExpression(item))) return true;
+    } else if (value && typeof value === "object" && typeof value.type === "string") {
+      if (wrapsChildrenExpression(value)) return true;
+    }
+  }
+  return false;
+}
+
 function providedNamespaces(ast) {
-  const provided = new Set();
+  const providers = [];
   visit(ast, (node) => {
-    if (node.type !== "JSXOpeningElement" || node.name.name !== "I18nClientProvider") return;
-    const attr = node.attributes.find((a) => a.name?.name === "namespaces");
+    if (node.type !== "JSXElement" || node.openingElement?.name?.name !== "I18nClientProvider") {
+      return;
+    }
+    const attr = node.openingElement.attributes.find((a) => a.name?.name === "namespaces");
     const array = attr?.value?.expression;
     if (array?.type !== "ArrayExpression") {
       errors.push(
@@ -494,12 +517,14 @@ function providedNamespaces(ast) {
       );
       return;
     }
+    const namespaces = new Set(ROOT_PROVIDED);
     for (const el of array.elements) {
       const ns = literalOf(el);
-      if (ns !== null) provided.add(ns);
+      if (ns !== null) namespaces.add(ns);
     }
+    providers.push({ namespaces, wrapsChildren: wrapsChildrenExpression(node) });
   });
-  return provided;
+  return providers;
 }
 
 /** A page plus every layout above it: what renders when the route is visited. */
@@ -524,13 +549,32 @@ function reachable(entries, info) {
   return seen;
 }
 
+function effectivePageNamespaces(page, info) {
+  const pageProviders = info.get(page)?.provided ?? [];
+  if (pageProviders.length > 0) {
+    const [first, ...rest] = pageProviders;
+    const common = new Set(first.namespaces);
+    for (const provider of rest) {
+      for (const ns of common) {
+        if (!provider.namespaces.has(ns)) common.delete(ns);
+      }
+    }
+    return common;
+  }
+  for (const layout of routeEntries(page).slice(1)) {
+    const wrapping = (info.get(layout)?.provided ?? []).filter((p) => p.wrapsChildren);
+    if (wrapping.length > 0) {
+      return new Set(wrapping[wrapping.length - 1].namespaces);
+    }
+  }
+  return new Set(ROOT_PROVIDED);
+}
+
 function auditProviders(info) {
   const pages = walk(APP_DIR, (f) => /[\\/]page\.tsx$/.test(f));
   for (const page of pages) {
-    const entries = routeEntries(page);
-    const provided = new Set(ROOT_PROVIDED);
-    for (const entry of entries) for (const ns of info.get(entry)?.provided ?? []) provided.add(ns);
-    for (const file of reachable(entries, info)) {
+    const provided = effectivePageNamespaces(page, info);
+    for (const file of reachable([page], info)) {
       const fileInfo = info.get(file);
       if (!fileInfo.isClient) continue;
       for (const ns of fileInfo.clientNamespaces) {

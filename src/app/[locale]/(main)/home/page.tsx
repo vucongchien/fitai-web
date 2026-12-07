@@ -41,7 +41,7 @@ function HomeSkeleton({ label }: { label: string }) {
 export default async function HomePage() {
   const t = await getTranslations("home");
   return (
-    <I18nClientProvider namespaces={["home"]}>
+    <I18nClientProvider namespaces={["home", "workout"]}>
       <PageTransition className="w-full">
         {/* Static Shell: LCP Title 'Today' and chassis header paint immediately (0ms) */}
         <TodayHeader />
