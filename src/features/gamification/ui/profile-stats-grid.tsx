@@ -55,12 +55,12 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
       <div className="text-[13px] font-bold tracking-wider text-neutral-400 uppercase mb-3 px-1">
         {t("title")}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 auto-rows-fr gap-3">
         {items.map((item) => {
           const content = (
             <div
               className={cn(
-                "flex items-center gap-3.5 p-3.5 rounded-2xl border border-neutral-200/90 bg-white shadow-2xs transition-all",
+                "flex h-full items-center gap-3.5 p-3.5 rounded-2xl border border-neutral-200/90 bg-white shadow-2xs transition-all",
                 item.href
                   ? "hover:border-action/40 hover:shadow-xs group cursor-pointer"
                   : "hover:shadow-xs",
@@ -77,7 +77,10 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
                     {item.value}
                   </div>
                   {item.href && (
-                    <span className="text-[11px] text-action font-bold opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span
+                      aria-hidden="true"
+                      className="text-[11px] leading-none text-[var(--color-action)] font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
                       →
                     </span>
                   )}
@@ -94,7 +97,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
               <Link
                 key={item.id}
                 href={item.href}
-                className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-2xl"
+                className="block h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-action rounded-2xl"
                 aria-label={`View ${item.label}: ${item.value}`}
               >
                 {content}
@@ -102,7 +105,11 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
             );
           }
 
-          return <div key={item.id}>{content}</div>;
+          return (
+            <div key={item.id} className="h-full">
+              {content}
+            </div>
+          );
         })}
       </div>
     </div>

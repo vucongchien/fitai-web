@@ -5,6 +5,7 @@ import type { BadgeItemVM } from "@/features/gamification/model/gamification.typ
 import { ProfileBadgesView } from "@/features/gamification/ui/profile-badges-view";
 import { ProfileFriendsCard } from "@/features/gamification/ui/profile-friends-card";
 import { ProfileFriendsView } from "@/features/gamification/ui/profile-friends-view";
+import { ProfileStatsGrid } from "@/features/gamification/ui/profile-stats-grid";
 
 import { renderWithIntl } from "../../support/intl";
 
@@ -106,6 +107,41 @@ describe("Gamification Views", () => {
       expect(screen.getByText("FOLLOWING")).toBeDefined();
       expect(screen.getByText("FOLLOWERS")).toBeDefined();
       expect(screen.getByPlaceholderText("Search friends by name...")).toBeDefined();
+    });
+  });
+
+  describe("ProfileStatsGrid", () => {
+    it("renders uniform stat cards without colliding with global .text-action min-height", () => {
+      const { container } = renderWithIntl(
+        <ProfileStatsGrid
+          stats={{
+            streakDays: 0,
+            totalXp: 0,
+            completedWorkouts: 0,
+            leaderboardRank: 15,
+          }}
+        />,
+      );
+
+      expect(screen.getByText("#15")).toBeDefined();
+      expect(screen.getByRole("link", { name: "View League rank: #15" })).toBeDefined();
+      expect(container.querySelector(".text-action")).toBeNull();
+      expect(container.querySelector(".auto-rows-fr")).not.toBeNull();
+    });
+
+    it("falls back to -- when leaderboardRank is null", () => {
+      renderWithIntl(
+        <ProfileStatsGrid
+          stats={{
+            streakDays: 3,
+            totalXp: 120,
+            completedWorkouts: 2,
+            leaderboardRank: null,
+          }}
+        />,
+      );
+
+      expect(screen.getByText("--")).toBeDefined();
     });
   });
 });
