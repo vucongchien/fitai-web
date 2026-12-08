@@ -2,6 +2,9 @@
 // ExerciseInfo, GetMotionSpecificationResponse, LogWorkoutSetRequest) so the swap stays mechanical.
 
 import type { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import type { AudioCooldownSeconds } from "@/shared/motion/types";
+
+export type { AudioCooldownSeconds };
 
 export type AppLocale = "vi" | "en";
 
@@ -130,11 +133,6 @@ export interface VoiceFeedbackMetric {
     danger?: VoiceSeverityItem;
     [key: string]: VoiceSeverityItem | undefined;
   };
-}
-
-export interface AudioCooldownSeconds {
-  warning?: number;
-  danger?: number;
 }
 
 export interface ExerciseDialogueFile {

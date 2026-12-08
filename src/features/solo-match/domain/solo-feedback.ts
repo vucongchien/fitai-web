@@ -36,12 +36,15 @@ export function speakSoloAudioCue(
   muted = false,
   locale: AppLocale = "vi",
   cooldownSec?: number,
+  onEnd?: () => void,
 ): void {
   if (muted || !cue || typeof window === "undefined") {
+    onEnd?.();
     return;
   }
   const normalized = mapCueToSpokenText(cue, locale).trim();
   if (!normalized) {
+    onEnd?.();
     return;
   }
   const now = Date.now();
@@ -50,9 +53,11 @@ export function speakSoloAudioCue(
       ? cooldownSec * 1000
       : SPEECH_COOLDOWN_MS;
   if (normalized === lastSpokenText && now - lastSpokenTimeMs < cooldownMs * 2) {
+    onEnd?.();
     return;
   }
   if (now - lastSpokenTimeMs < cooldownMs) {
+    onEnd?.();
     return;
   }
 
@@ -60,11 +65,14 @@ export function speakSoloAudioCue(
   if (systemUrl) {
     const spoken = playPrerecordedAudio(systemUrl, {
       cooldownGapSec: cooldownSec ?? 2.0,
+      onEnd,
       priority: "error",
     });
     if (spoken) {
       lastSpokenText = normalized;
       lastSpokenTimeMs = now;
+    } else {
+      onEnd?.();
     }
     return;
   }
@@ -72,4 +80,5 @@ export function speakSoloAudioCue(
   playSyntheticCueTone("warning");
   lastSpokenText = normalized;
   lastSpokenTimeMs = now;
+  onEnd?.();
 }

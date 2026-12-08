@@ -469,34 +469,56 @@ export function useSoloDuel({
           el.pause();
           el.currentTime = 0;
           cueAudioPlayingRef.current = true;
+          const targetUrl = resolvedCueObj.url;
+          audioPlayTokenRef.current += 1;
+          const playToken = audioPlayTokenRef.current;
+
+          let settled = false;
+          const isCurrent = () => !settled && !cancelled && audioPlayTokenRef.current === playToken;
           const finishAudio = () => {
+            if (!isCurrent()) {
+              return;
+            }
+            settled = true;
             el.onended = null;
             el.onerror = null;
             cueAudioPlayingRef.current = false;
             lastCueAudioEndedAtMsRef.current = Date.now();
           };
-          const targetUrl = resolvedCueObj.url;
-          audioPlayTokenRef.current += 1;
-          const playToken = audioPlayTokenRef.current;
+          const fallbackOnce = () => {
+            if (!isCurrent()) {
+              return;
+            }
+            settled = true;
+            el.onended = null;
+            el.onerror = null;
+            speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec, () => {
+              if (audioPlayTokenRef.current === playToken) {
+                cueAudioPlayingRef.current = false;
+                lastCueAudioEndedAtMsRef.current = Date.now();
+              }
+            });
+          };
+
           void resolveCachedAudioUrl(targetUrl).then(
             (cachedSrc) => {
-              if (cancelled || audioPlayTokenRef.current !== playToken) {
-                cueAudioPlayingRef.current = false;
+              if (!isCurrent()) {
                 return;
               }
               el.src = cachedSrc;
               el.onended = finishAudio;
-              el.onerror = () => {
-                finishAudio();
-                speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec);
-              };
-              void el.play().catch(() => {
-                finishAudio();
-                speakSoloAudioCue(primaryError, false, activeLocale, cooldownSec);
+              el.onerror = fallbackOnce;
+              void el.play().catch((error: unknown) => {
+                if (error instanceof DOMException && error.name === "AbortError") {
+                  return;
+                }
+                fallbackOnce();
               });
             },
             () => {
-              cueAudioPlayingRef.current = false;
+              if (audioPlayTokenRef.current === playToken) {
+                cueAudioPlayingRef.current = false;
+              }
             },
           );
         } else {
