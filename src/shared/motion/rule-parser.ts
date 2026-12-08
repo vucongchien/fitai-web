@@ -75,6 +75,38 @@ export interface AudioCooldownConfig {
   danger: number;
 }
 
+export const DEFAULT_AUDIO_COOLDOWN_SECONDS: AudioCooldownConfig = {
+  danger: 1.5,
+  warning: 3.0,
+};
+
+export function resolveAudioCooldownSeconds(
+  dialogue?: ExerciseDialogueFile | null,
+  fallbackRuleCooldowns?: Partial<AudioCooldownConfig> | null,
+): AudioCooldownConfig {
+  const diagCooldowns = dialogue?.audio_cooldown_seconds;
+  const rawDanger = diagCooldowns?.danger ?? fallbackRuleCooldowns?.danger;
+  const rawWarning = diagCooldowns?.warning ?? fallbackRuleCooldowns?.warning;
+  return {
+    danger:
+      typeof rawDanger === "number" && Number.isFinite(rawDanger) && rawDanger >= 0
+        ? rawDanger
+        : DEFAULT_AUDIO_COOLDOWN_SECONDS.danger,
+    warning:
+      typeof rawWarning === "number" && Number.isFinite(rawWarning) && rawWarning >= 0
+        ? rawWarning
+        : DEFAULT_AUDIO_COOLDOWN_SECONDS.warning,
+  };
+}
+
+export function getCooldownForSeverity(
+  cooldowns: AudioCooldownConfig | null | undefined,
+  severity: CueSeverity,
+): number {
+  const resolved = cooldowns ?? DEFAULT_AUDIO_COOLDOWN_SECONDS;
+  return severity === 2 ? resolved.danger : resolved.warning;
+}
+
 export interface ExerciseMotionRule {
   schemaVersion: string;
   exerciseId: string;
@@ -474,11 +506,10 @@ export function parseMotionRule(
     }
   }
 
-  const rawCooldowns = rawRule.audio_cooldown_seconds || {};
-  const audioCooldownSeconds: AudioCooldownConfig = {
-    danger: typeof rawCooldowns.danger === "number" ? rawCooldowns.danger : 1.5,
-    warning: typeof rawCooldowns.warning === "number" ? rawCooldowns.warning : 3.0,
-  };
+  const audioCooldownSeconds = resolveAudioCooldownSeconds(
+    dialogue,
+    rawRule.audio_cooldown_seconds,
+  );
 
   return {
     audioCooldownSeconds,

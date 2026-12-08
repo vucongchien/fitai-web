@@ -79,7 +79,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         error.message,
         error.metric,
       );
-      const gapSec = error.severity === 2 ? 1.5 : 3.0;
+      const gapSec = workoutEffects.getAudioCooldownSec(error.severity);
       if (cue.url) {
         audio.playCue(
           {

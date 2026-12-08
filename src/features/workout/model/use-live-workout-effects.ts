@@ -31,7 +31,12 @@ import type { LiveSessionController } from "@/features/workout/model/use-live-se
 import type { useMotionEngine } from "@/features/workout/model/use-motion-engine";
 import { useWorkoutSessionSync } from "@/features/workout/model/use-workout-session-sync";
 import { resolveDialogueAssetUrl } from "@/shared/motion/asset-url";
-import { extractLocalizedStyleEntry } from "@/shared/motion/rule-parser";
+import {
+  DEFAULT_AUDIO_COOLDOWN_SECONDS,
+  extractLocalizedStyleEntry,
+  getCooldownForSeverity,
+  resolveAudioCooldownSeconds,
+} from "@/shared/motion/rule-parser";
 import { toast } from "@/shared/ui/toast";
 
 const subscribeOnline = (callback: () => void) => {
@@ -209,7 +214,7 @@ export function useLiveWorkoutEffects({
     [exercise?.name, spec],
   );
 
-  const { data: fetchedVoiceFeedbacks } = useQuery({
+  const { data: fetchedDialogue } = useQuery({
     enabled: Boolean(normalizedDialogueUrl),
     queryFn: async () => {
       if (!normalizedDialogueUrl) return null;
@@ -219,6 +224,7 @@ export function useLiveWorkoutEffects({
         exercise?.name,
       );
       const feedbacks = dialogue?.voice_feedbacks ?? null;
+      const audioCooldownSeconds = resolveAudioCooldownSeconds(dialogue);
       const activeStyle = resolveCoachingStyle(plan.coachingStyle);
       if (feedbacks) {
         // Tier 1: preload only this exercise's MP3s immediately
@@ -226,12 +232,14 @@ export function useLiveWorkoutEffects({
       }
       // Tier 2: schedule idle background cache for counts, system cues, and other exercises
       scheduleBackgroundWorkoutAudioPreload(locale, activeStyle);
-      return feedbacks;
+      return { audioCooldownSeconds, feedbacks };
     },
     queryKey: ["dialogue-engine", normalizedDialogueUrl, locale, plan.coachingStyle ?? "auto"],
     staleTime: 5 * 60_000,
   });
-  const voiceFeedbacks = fetchedVoiceFeedbacks ?? null;
+  const voiceFeedbacks = fetchedDialogue?.feedbacks ?? null;
+  const audioCooldownSeconds =
+    fetchedDialogue?.audioCooldownSeconds ?? DEFAULT_AUDIO_COOLDOWN_SECONDS;
 
   const cameraRef = useRef(camera);
   const motionRef = useRef(motion);
@@ -327,6 +335,11 @@ export function useLiveWorkoutEffects({
     (code: string, severity: CueSeverity, fallbackMessage: string, metric?: string): string =>
       getCueForError(code, severity, fallbackMessage, metric).text,
     [getCueForError],
+  );
+
+  const getAudioCooldownSec = useCallback(
+    (severity: CueSeverity): number => getCooldownForSeverity(audioCooldownSeconds, severity),
+    [audioCooldownSeconds],
   );
 
   const { abortSession, clearSyncTimer, finishSession, finishSet, finishing, recordFormError } =
@@ -545,6 +558,7 @@ export function useLiveWorkoutEffects({
     finishSession,
     finishSet,
     finishing,
+    getAudioCooldownSec,
     getCueForError,
     getCueTextForError,
     manualForSet,

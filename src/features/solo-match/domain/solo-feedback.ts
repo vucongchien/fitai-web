@@ -31,31 +31,48 @@ let lastSpokenText = "";
 let lastSpokenTimeMs = 0;
 const SPEECH_COOLDOWN_MS = 3500;
 
-export function speakSoloAudioCue(cue: string, muted = false, locale: AppLocale = "vi"): void {
+export function speakSoloAudioCue(
+  cue: string,
+  muted = false,
+  locale: AppLocale = "vi",
+  cooldownSec?: number,
+  onEnd?: () => void,
+): void {
   if (muted || !cue || typeof window === "undefined") {
+    onEnd?.();
     return;
   }
   const normalized = mapCueToSpokenText(cue, locale).trim();
   if (!normalized) {
+    onEnd?.();
     return;
   }
   const now = Date.now();
-  if (normalized === lastSpokenText && now - lastSpokenTimeMs < SPEECH_COOLDOWN_MS * 2) {
+  const cooldownMs =
+    typeof cooldownSec === "number" && Number.isFinite(cooldownSec) && cooldownSec >= 0
+      ? cooldownSec * 1000
+      : SPEECH_COOLDOWN_MS;
+  if (normalized === lastSpokenText && now - lastSpokenTimeMs < cooldownMs * 2) {
+    onEnd?.();
     return;
   }
-  if (now - lastSpokenTimeMs < SPEECH_COOLDOWN_MS) {
+  if (now - lastSpokenTimeMs < cooldownMs) {
+    onEnd?.();
     return;
   }
 
   const systemUrl = getSystemCueAudioUrl(cue, locale);
   if (systemUrl) {
     const spoken = playPrerecordedAudio(systemUrl, {
-      cooldownGapSec: 2.0,
+      cooldownGapSec: cooldownSec ?? 2.0,
+      onEnd,
       priority: "error",
     });
     if (spoken) {
       lastSpokenText = normalized;
       lastSpokenTimeMs = now;
+    } else {
+      onEnd?.();
     }
     return;
   }
@@ -63,4 +80,5 @@ export function speakSoloAudioCue(cue: string, muted = false, locale: AppLocale 
   playSyntheticCueTone("warning");
   lastSpokenText = normalized;
   lastSpokenTimeMs = now;
+  onEnd?.();
 }

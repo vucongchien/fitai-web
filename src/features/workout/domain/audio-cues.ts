@@ -274,6 +274,7 @@ export function mapCueToSpokenText(raw: string, targetLang: "vi" | "en" = "vi"):
 }
 
 let lastErrorFinishedTime = 0;
+let activeErrorPlaying = false;
 let activePrerecordedAudio: HTMLAudioElement | null = null;
 let prerecordedPlayToken = 0;
 
@@ -301,7 +302,7 @@ export function playPrerecordedAudio(
   const now = Date.now();
   if (isErrorPriority) {
     const gapMs = (options.cooldownGapSec ?? 1.5) * 1000;
-    if (now - lastErrorFinishedTime < gapMs) {
+    if (activeErrorPlaying || now - lastErrorFinishedTime < gapMs) {
       return false;
     }
   }
@@ -314,6 +315,7 @@ export function playPrerecordedAudio(
     audioEl.pause();
     audioEl.currentTime = 0;
 
+    activeErrorPlaying = isErrorPriority;
     prerecordedPlayToken += 1;
     const playToken = prerecordedPlayToken;
 
@@ -325,6 +327,9 @@ export function playPrerecordedAudio(
         return;
       }
       settled = true;
+      if (isErrorPriority) {
+        activeErrorPlaying = false;
+      }
       handleFailure();
     };
 
@@ -341,6 +346,7 @@ export function playPrerecordedAudio(
         }
         settled = true;
         if (isErrorPriority) {
+          activeErrorPlaying = false;
           lastErrorFinishedTime = Date.now();
         }
         options.onEnd?.();
@@ -356,18 +362,25 @@ export function playPrerecordedAudio(
     });
     return true;
   } catch {
+    if (isErrorPriority) {
+      activeErrorPlaying = false;
+    }
     handleFailure();
     return false;
   }
 }
 
 export function cancelAllSpeech(): void {
+  activeErrorPlaying = false;
   lastErrorFinishedTime = 0;
   prerecordedPlayToken += 1;
   if (activePrerecordedAudio) {
     try {
+      activePrerecordedAudio.onended = null;
+      activePrerecordedAudio.onerror = null;
       activePrerecordedAudio.pause();
       activePrerecordedAudio.currentTime = 0;
+      activePrerecordedAudio.src = "";
     } catch {
       // Ignore
     }
