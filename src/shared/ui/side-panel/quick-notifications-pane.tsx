@@ -56,6 +56,7 @@ class NotificationListStore {
       this.notifications = res.notifications || [];
       this.totalCount = res.totalCount;
       this.fetched = true;
+      notificationBadgeStore.setHasUnread(this.notifications.some((n) => !n.isRead));
     } catch {
       this.notifications = [];
       this.totalCount = 0;
@@ -87,16 +88,21 @@ class NotificationListStore {
   markReadOptimistic(id: string) {
     if (id === "all") {
       this.notifications = this.notifications.map((n) => ({ ...n, isRead: true }));
+      notificationBadgeStore.setHasUnread(false);
     } else {
       this.notifications = this.notifications.map((n) =>
         n.id === id ? { ...n, isRead: true } : n,
       );
+      if (this.fetched) {
+        notificationBadgeStore.setHasUnread(this.notifications.some((n) => !n.isRead));
+      }
     }
     this.emit();
   }
 
   revertRead(id: string) {
     this.notifications = this.notifications.map((n) => (n.id === id ? { ...n, isRead: false } : n));
+    notificationBadgeStore.setHasUnread(true);
     this.emit();
   }
 
@@ -148,7 +154,11 @@ export function QuickNotificationsPane() {
 
     startTransition(async () => {
       try {
-        await markNotificationAsReadAction(id);
+        const ok = await markNotificationAsReadAction(id);
+        if (!ok) {
+          notificationListStore.revertRead(id);
+          return;
+        }
         void notificationBadgeStore.refresh();
       } catch {
         notificationListStore.revertRead(id);
@@ -172,7 +182,11 @@ export function QuickNotificationsPane() {
 
     startTransition(async () => {
       try {
-        await markNotificationAsReadAction("all");
+        const ok = await markNotificationAsReadAction("all");
+        if (!ok) {
+          void notificationListStore.refresh();
+          return;
+        }
         void notificationBadgeStore.refresh();
       } catch {
         void notificationListStore.refresh();

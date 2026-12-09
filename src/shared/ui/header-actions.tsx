@@ -18,6 +18,7 @@ class NotificationBadgeStore {
   private hasUnread = false;
   private fetched = false;
   private fetching = false;
+  private version = 0;
   private listeners = new Set<() => void>();
 
   subscribe = (listener: () => void) => {
@@ -32,17 +33,37 @@ class NotificationBadgeStore {
 
   getSnapshot = () => this.hasUnread;
 
+  setHasUnread(value: boolean) {
+    this.version += 1;
+    this.fetched = true;
+    if (this.hasUnread === value) {
+      return;
+    }
+    this.hasUnread = value;
+    this.listeners.forEach((l) => l());
+  }
+
   async refresh() {
+    const requestVersion = ++this.version;
     this.fetching = true;
     try {
       const res = await listNotificationsAction(10, 0);
+      if (requestVersion !== this.version) {
+        return;
+      }
       this.hasUnread = res.notifications.some((n) => !n.isRead);
       this.fetched = true;
       this.listeners.forEach((l) => l());
     } catch {
+      if (requestVersion !== this.version) {
+        return;
+      }
       this.hasUnread = false;
+      this.listeners.forEach((l) => l());
     } finally {
-      this.fetching = false;
+      if (requestVersion === this.version) {
+        this.fetching = false;
+      }
     }
   }
 }

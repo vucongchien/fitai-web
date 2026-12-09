@@ -6,6 +6,7 @@ import {
   listNotificationsAction,
   markNotificationAsReadAction,
 } from "@/features/notification/server/notification-actions";
+import { notificationBadgeStore } from "@/shared/ui/header-actions";
 import {
   notificationListStore,
   QuickNotificationsPane,
@@ -26,6 +27,7 @@ vi.mock("@/features/notification/server/notification-actions", () => ({
 vi.mock("@/shared/ui/header-actions", () => ({
   notificationBadgeStore: {
     refresh: vi.fn().mockResolvedValue(undefined),
+    setHasUnread: vi.fn(),
   },
 }));
 
@@ -85,5 +87,7 @@ describe("QuickNotificationsPane", () => {
     expect(pushMock).toHaveBeenCalledWith("/nutrition");
     expect(sidePanelStore.getSnapshot()).toBeNull();
     expect(markNotificationAsReadAction).toHaveBeenCalled();
+    // Both notifications are now read, so badge turns off immediately without waiting for refresh
+    expect(notificationBadgeStore.setHasUnread).toHaveBeenLastCalledWith(false);
   });
 });
