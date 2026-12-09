@@ -11,7 +11,7 @@
 ## 1. Dialogue `audio_cooldown_seconds` resolution
 
 - **Đọc cấu hình từ dialogue JSON**: Xác minh `resolveAudioCooldownSeconds` và `getCooldownForSeverity` trả đúng giá trị `warning` (severity 1) và `danger` (severity 2) từ `audio_cooldown_seconds` trong file `*_dialogue.json`.
-- **Ưu tiên dialogue hơn rule fallback**: Xác minh `parseMotionRule` ưu tiên `audio_cooldown_seconds` từ `dialogue` JSON khi cả `rule` và `dialogue` cùng khai báo.
+- **Bỏ qua `audio_cooldown_seconds` trong rule JSON**: Xác minh `parseMotionRule` không còn đọc hay gắn `audioCooldownSeconds` từ file rule; cấu hình cooldown chỉ được đọc từ `*_dialogue.json`.
 - **Fallback mặc định**: Khi `audio_cooldown_seconds` bị thiếu hoặc không hợp lệ (`< 0`, `NaN`), hệ thống rơi về mặc định `{ warning: 3.0, danger: 1.5 }`.
 
 ## 2. `useAudioCoach` post-speech cooldown

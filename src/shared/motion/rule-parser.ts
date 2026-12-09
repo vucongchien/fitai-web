@@ -82,11 +82,10 @@ export const DEFAULT_AUDIO_COOLDOWN_SECONDS: AudioCooldownConfig = {
 
 export function resolveAudioCooldownSeconds(
   dialogue?: ExerciseDialogueFile | null,
-  fallbackRuleCooldowns?: Partial<AudioCooldownConfig> | null,
 ): AudioCooldownConfig {
   const diagCooldowns = dialogue?.audio_cooldown_seconds;
-  const rawDanger = diagCooldowns?.danger ?? fallbackRuleCooldowns?.danger;
-  const rawWarning = diagCooldowns?.warning ?? fallbackRuleCooldowns?.warning;
+  const rawDanger = diagCooldowns?.danger;
+  const rawWarning = diagCooldowns?.warning;
   return {
     danger:
       typeof rawDanger === "number" && Number.isFinite(rawDanger) && rawDanger >= 0
@@ -120,7 +119,6 @@ export interface ExerciseMotionRule {
   prerequisites: RulePrerequisite[];
   requiredRepTravel: RequiredRepTravel | null;
   rules: RuleCriterion[];
-  audioCooldownSeconds: AudioCooldownConfig;
   passCondition: string;
   timeCeilingMs: number;
   violationMaxDurationMs: number;
@@ -506,13 +504,7 @@ export function parseMotionRule(
     }
   }
 
-  const audioCooldownSeconds = resolveAudioCooldownSeconds(
-    dialogue,
-    rawRule.audio_cooldown_seconds,
-  );
-
   return {
-    audioCooldownSeconds,
     challengeType,
     dialogue,
     displayName,
