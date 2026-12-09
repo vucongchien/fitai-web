@@ -44,22 +44,14 @@ describe("Dialogue audio_cooldown_seconds resolution", () => {
     expect(getCooldownForSeverity(resolved, 2)).toBe(2.0);
   });
 
-  it("prefers dialogue audio_cooldown_seconds over rule fallback in parseMotionRule", () => {
-    const rule = parseMotionRule(
-      "chair_dips",
-      {
-        audio_cooldown_seconds: { danger: 5.0, warning: 8.0 },
-        exercise: "chair_dips",
-        rules: [],
-      },
-      {
-        audio_cooldown_seconds: { danger: 1.5, warning: 3.0 },
-        exercise: "chair_dips",
-        schema_version: "2.0",
-      },
-    );
+  it("ignores audio_cooldown_seconds in rule JSON when parsing motion rules", () => {
+    const rule = parseMotionRule("chair_dips", {
+      audio_cooldown_seconds: { danger: 5.0, warning: 8.0 },
+      exercise: "chair_dips",
+      rules: [],
+    });
 
-    expect(rule.audioCooldownSeconds).toEqual({ danger: 1.5, warning: 3.0 });
+    expect("audioCooldownSeconds" in rule).toBe(false);
   });
 
   it("falls back to defaults when audio_cooldown_seconds is missing or invalid", () => {
