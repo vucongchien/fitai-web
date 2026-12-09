@@ -19,8 +19,9 @@ import {
 } from "@/features/notification/server/notification-actions";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { EmptyState } from "@/shared/ui/empty-state";
-import { HeaderActions } from "@/shared/ui/header-actions";
+import { HeaderActions, notificationBadgeStore } from "@/shared/ui/header-actions";
 import { PullToRefresh } from "@/shared/ui/pull-to-refresh";
+import { notificationListStore } from "@/shared/ui/side-panel/quick-notifications-pane";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
 export type NotificationItem = NotificationItemViewModel;
@@ -56,10 +57,14 @@ export function NotificationsView({
       return;
     }
 
-    // Optimistic UI update
+    const nextHasUnread = notifications.some((item) => item.id !== id && !item.read);
+
+    // Optimistic UI and badge sync
     setNotifications((prev) =>
       prev.map((item) => (item.id === id ? { ...item, read: true } : item)),
     );
+    notificationBadgeStore.setHasUnread(nextHasUnread);
+    notificationListStore.markReadOptimistic(id);
 
     try {
       const success = await markNotificationAsReadAction(id);
@@ -67,12 +72,18 @@ export function NotificationsView({
         setNotifications((prev) =>
           prev.map((item) => (item.id === id ? { ...item, read: false } : item)),
         );
+        notificationListStore.revertRead(id);
+        notificationBadgeStore.setHasUnread(true);
+        return;
       }
+      void notificationBadgeStore.refresh();
     } catch (error) {
       console.error("[NotificationsView] failed to mark as read:", error);
       setNotifications((prev) =>
         prev.map((item) => (item.id === id ? { ...item, read: false } : item)),
       );
+      notificationListStore.revertRead(id);
+      notificationBadgeStore.setHasUnread(true);
     }
   };
 
@@ -113,11 +124,24 @@ export function NotificationsView({
 
   const handleMarkAllAsRead = async () => {
     if (!hasUnread) return;
+    const previousNotifications = notifications;
     setNotifications((prev) => prev.map((item) => ({ ...item, read: true })));
+    notificationBadgeStore.setHasUnread(false);
+    notificationListStore.markReadOptimistic("all");
     try {
-      await markNotificationAsReadAction("all");
+      const success = await markNotificationAsReadAction("all");
+      if (!success) {
+        setNotifications(previousNotifications);
+        notificationBadgeStore.setHasUnread(true);
+        void notificationListStore.refresh();
+        return;
+      }
+      void notificationBadgeStore.refresh();
     } catch (err) {
       console.error("[NotificationsView] failed to mark all as read:", err);
+      setNotifications(previousNotifications);
+      notificationBadgeStore.setHasUnread(true);
+      void notificationListStore.refresh();
     }
   };
 
