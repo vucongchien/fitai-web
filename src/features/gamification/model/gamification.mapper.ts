@@ -10,6 +10,7 @@ import type { UserSocialSummary } from "@/shared/api/gen/contracts/supporting/so
 import type {
   BadgeItemVM,
   HomeGamificationVM,
+  LevelProgressVM,
   ProfileStatsVM,
   UserFriendVM,
 } from "./gamification.types";
@@ -33,15 +34,37 @@ export function protoTimestampToISO(ts?: { seconds?: bigint | number }): string 
   return new Date(Number(ts.seconds) * 1000).toISOString();
 }
 
+export function mapLevelProgress(
+  xpSummary?:
+    | (Pick<UserXpSummary, "xp" | "level"> &
+        Partial<Pick<UserXpSummary, "xpToNextLevel" | "levelProgressPercentage">>)
+    | null,
+): LevelProgressVM | null {
+  if (!xpSummary || !Number.isFinite(xpSummary.level) || xpSummary.level <= 0) {
+    return null;
+  }
+  const percent = xpSummary.levelProgressPercentage;
+  const hasProgress = xpSummary.xpToNextLevel !== undefined && Number.isFinite(percent);
+  return {
+    level: xpSummary.level,
+    totalXp: safeBigIntToNumber(xpSummary.xp),
+    xpToNextLevel: hasProgress ? safeBigIntToNumber(xpSummary.xpToNextLevel) : null,
+    progressPercent: hasProgress ? Math.max(0, Math.min(100, percent as number)) : null,
+  };
+}
+
 export function mapHomeGamification(
   streakRes?: GetStreakResponse | null,
   walletRes?: GetWalletResponse | null,
+  xpSummary?: UserXpSummary | null,
 ): HomeGamificationVM {
   const summary = streakRes?.streakSummary;
+  const levelProgress = mapLevelProgress(xpSummary);
   const base: HomeGamificationVM = {
     streakDays: summary?.currentStreak ?? 0,
     isActiveToday: summary?.isActiveToday ?? false,
     coins: safeBigIntToNumber(walletRes?.balance),
+    ...(levelProgress ? { levelProgress } : {}),
   };
 
   if (!summary?.canRepair) {
@@ -113,7 +136,7 @@ export function mapUserSocialSummary(item: UserSocialSummary): UserFriendVM {
 
 export function mapProfileStats(options: {
   streakSummary?: StreakSummary | null;
-  xpSummary?: UserXpSummary | null;
+  xpSummary?: Parameters<typeof mapLevelProgress>[0];
   totalWorkouts: number;
   rank?: number | null;
 }): ProfileStatsVM {
@@ -122,5 +145,6 @@ export function mapProfileStats(options: {
     totalXp: safeBigIntToNumber(options.xpSummary?.xp),
     completedWorkouts: options.totalWorkouts ?? 0,
     leaderboardRank: options.rank ?? null,
+    levelProgress: mapLevelProgress(options.xpSummary),
   };
 }

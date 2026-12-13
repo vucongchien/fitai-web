@@ -5,7 +5,11 @@
     "totalXp": "Total XP",
     "workoutsCompleted": "Workouts completed",
     "leagueRank": "League rank",
-    "viewStatAria": "View {label}: {value}"
+    "viewStatAria": "View {label}: {value}",
+    "levelTitle": "Level {level}",
+    "levelXp": "{xp} XP",
+    "levelXpOf": "{xp}/{target} XP",
+    "levelToNext": "{xp} XP to Level {next}"
   },
   "achievements": {
     "title": "Achievements",

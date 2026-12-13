@@ -119,6 +119,7 @@ describe("Gamification Views", () => {
             totalXp: 0,
             completedWorkouts: 0,
             leaderboardRank: 15,
+            levelProgress: null,
           }}
         />,
       );
@@ -137,11 +138,36 @@ describe("Gamification Views", () => {
             totalXp: 120,
             completedWorkouts: 2,
             leaderboardRank: null,
+            levelProgress: null,
           }}
         />,
       );
 
       expect(screen.getByText("--")).toBeDefined();
+    });
+
+    it("replaces the Total XP card with level, XP and progress", () => {
+      renderWithIntl(
+        <ProfileStatsGrid
+          stats={{
+            streakDays: 3,
+            totalXp: 1240,
+            completedWorkouts: 2,
+            leaderboardRank: null,
+            levelProgress: {
+              level: 5,
+              totalXp: 1240,
+              xpToNextLevel: 760,
+              progressPercent: 62.5,
+            },
+          }}
+        />,
+      );
+
+      expect(screen.getByText("Level 5")).toBeDefined();
+      expect(screen.getByText("1,240/2,000 XP")).toBeDefined();
+      expect(screen.queryByText("Total XP")).toBeNull();
+      expect(screen.getByRole("progressbar", { name: "760 XP to Level 6" })).toBeDefined();
     });
   });
 });

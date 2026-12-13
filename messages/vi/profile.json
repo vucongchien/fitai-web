@@ -5,7 +5,11 @@
     "totalXp": "Tổng XP",
     "workoutsCompleted": "Buổi tập hoàn thành",
     "leagueRank": "Hạng giải đấu",
-    "viewStatAria": "Xem {label}: {value}"
+    "viewStatAria": "Xem {label}: {value}",
+    "levelTitle": "Cấp {level}",
+    "levelXp": "{xp} XP",
+    "levelXpOf": "{xp}/{target} XP",
+    "levelToNext": "Còn {xp} XP để lên Cấp {next}"
   },
   "achievements": {
     "title": "Thành tích",

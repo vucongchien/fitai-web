@@ -34,15 +34,17 @@ export async function getHomeGamificationData(): Promise<HomeGamificationVM> {
     const transport = createServerTransport(accessToken);
     const client = createClient(GamificationService, transport);
 
-    const [streakResult, walletResult] = await Promise.allSettled([
+    const [streakResult, walletResult, xpResult] = await Promise.allSettled([
       client.getStreak({}),
       client.getWallet({}),
+      client.getMyXp({}),
     ]);
 
     const streakRes = streakResult.status === "fulfilled" ? streakResult.value : null;
     const walletRes = walletResult.status === "fulfilled" ? walletResult.value : null;
+    const xpSummary = xpResult.status === "fulfilled" ? xpResult.value.xpSummary : null;
 
-    return mapHomeGamification(streakRes, walletRes);
+    return mapHomeGamification(streakRes, walletRes, xpSummary);
   } catch (error) {
     console.warn("[getHomeGamificationData] failed to load gamification data:", error);
     return {
@@ -70,6 +72,7 @@ export async function getUserGamificationOverview(
       totalXp: 0,
       completedWorkouts: 0,
       leaderboardRank: null,
+      levelProgress: null,
     },
     badges: [],
     totalUnlockedBadges: 0,
@@ -169,17 +172,20 @@ export async function getUserGamificationOverview(
 
     let rank: number | null = null;
     let peerXp = 0;
+    let peerLevel = 0;
     if (leaderboardRes.status === "fulfilled" && leaderboardRes.value.topEntries) {
       const match = leaderboardRes.value.topEntries.find((e) => e.userId === userId);
       if (match) {
         rank = match.rank;
         peerXp = Number(match.xp ?? 0n);
+        peerLevel = match.level ?? 0;
       }
     }
 
     const stats = mapProfileStats({
       streakSummary: null,
-      xpSummary: peerXp > 0 ? ({ xp: BigInt(peerXp), level: 1 } as any) : null,
+      // Leaderboard entries carry level and XP but not in-level progress.
+      xpSummary: peerLevel > 0 ? { xp: BigInt(peerXp), level: peerLevel } : null,
       totalWorkouts: 0,
       rank,
     });

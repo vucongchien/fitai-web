@@ -1,7 +1,10 @@
 {
   "gamification": {
     "streakDays": "{count} days streak",
-    "fitCoins": "{count} FitCoins"
+    "fitCoins": "{count} FitCoins",
+    "level": "Lv.{level}",
+    "levelTitle": "Level {level}",
+    "levelTitleWithProgress": "Level {level} · {percent}% to Level {next}"
   },
   "streakRepair": {
     "bannerAria": "Restore missed streak",

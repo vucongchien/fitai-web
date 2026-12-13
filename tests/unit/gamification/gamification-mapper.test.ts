@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   mapBadgeItem,
   mapHomeGamification,
+  mapLevelProgress,
   mapProfileStats,
   mapUserSocialSummary,
   safeBigIntToNumber,
@@ -107,6 +108,12 @@ describe("gamification.mapper", () => {
         totalXp: 4927,
         completedWorkouts: 24,
         leaderboardRank: 12,
+        levelProgress: {
+          level: 12,
+          totalXp: 4927,
+          xpToNextLevel: null,
+          progressPercent: null,
+        },
       });
       expect(typeof stats.totalXp).toBe("number");
     });
@@ -124,6 +131,7 @@ describe("gamification.mapper", () => {
         totalXp: 0,
         completedWorkouts: 0,
         leaderboardRank: null,
+        levelProgress: null,
       });
     });
   });
@@ -164,6 +172,42 @@ describe("gamification.mapper", () => {
         isFollowing: true,
         level: 1,
         xp: 0,
+      });
+    });
+  });
+  describe("mapLevelProgress", () => {
+    it("maps level, remaining XP and clamps progress percentage", () => {
+      const result = mapLevelProgress({
+        xp: 1240n,
+        level: 5,
+        xpToNextLevel: 760n,
+        levelProgressPercentage: 120,
+      } as any);
+      expect(result).toEqual({
+        level: 5,
+        totalXp: 1240,
+        xpToNextLevel: 760,
+        progressPercent: 100,
+      });
+    });
+
+    it("returns null when level is missing or zero", () => {
+      expect(mapLevelProgress(null)).toBeNull();
+      expect(mapLevelProgress({ xp: 0n, level: 0 } as any)).toBeNull();
+    });
+
+    it("adds levelProgress to home gamification when XP summary is available", () => {
+      const result = mapHomeGamification(null, null, {
+        xp: 300n,
+        level: 2,
+        xpToNextLevel: 200n,
+        levelProgressPercentage: 60,
+      } as any);
+      expect(result.levelProgress).toEqual({
+        level: 2,
+        totalXp: 300,
+        xpToNextLevel: 200,
+        progressPercent: 60,
       });
     });
   });

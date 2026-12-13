@@ -1,7 +1,10 @@
 {
   "gamification": {
     "streakDays": "Chuỗi {count} ngày",
-    "fitCoins": "{count} FitCoins"
+    "fitCoins": "{count} FitCoins",
+    "level": "Cấp {level}",
+    "levelTitle": "Cấp {level}",
+    "levelTitleWithProgress": "Cấp {level} · {percent}% lên Cấp {next}"
   },
   "streakRepair": {
     "bannerAria": "Khôi phục chuỗi bị gián đoạn",

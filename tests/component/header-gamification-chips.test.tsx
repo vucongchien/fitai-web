@@ -17,6 +17,21 @@ describe("HeaderGamificationChips", () => {
     expect(screen.getByTitle("150 FitCoins")).toBeDefined();
   });
 
+  it("shows a level chip when level progress is provided", () => {
+    renderWithIntl(
+      <HeaderGamificationChips
+        streakDays={1}
+        isActiveToday={true}
+        coins={0}
+        levelProgress={{ level: 7, totalXp: 900, xpToNextLevel: 100, progressPercent: 45 }}
+        usePortal={false}
+      />,
+    );
+
+    expect(screen.getByText("Lv.7")).toBeDefined();
+    expect(screen.getByTitle("Level 7 · 45% to Level 8")).toBeDefined();
+  });
+
   it("portals into target element when usePortal is true and target exists", () => {
     const target = document.createElement("div");
     target.id = "today-header-badges";

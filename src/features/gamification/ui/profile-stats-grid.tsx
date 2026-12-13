@@ -3,6 +3,7 @@
 import { Award, Dumbbell, Flame, Zap } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
@@ -15,7 +16,21 @@ interface ProfileStatsGridProps {
 export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
   const t = useTranslations("profile.stats");
   const format = useFormatter();
-  const items = [
+  const level = stats.levelProgress;
+  const levelHint =
+    level && level.xpToNextLevel !== null
+      ? t("levelToNext", { xp: format.number(level.xpToNextLevel), next: level.level + 1 })
+      : undefined;
+  const items: {
+    id: string;
+    label: string;
+    value: string;
+    icon: ReactNode;
+    bg: string;
+    href?: string;
+    progress?: number | null;
+    hint?: string;
+  }[] = [
     {
       id: "streak",
       label: t("dayStreak"),
@@ -24,14 +39,29 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
       bg: "bg-amber-500/10",
       href: undefined,
     },
-    {
-      id: "xp",
-      label: t("totalXp"),
-      value: format.number(stats.totalXp),
-      icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
-      bg: "bg-indigo-500/10",
-      href: undefined,
-    },
+    level
+      ? {
+          id: "level",
+          label:
+            level.xpToNextLevel === null
+              ? t("levelXp", { xp: format.number(level.totalXp) })
+              : t("levelXpOf", {
+                  xp: format.number(level.totalXp),
+                  target: format.number(level.totalXp + level.xpToNextLevel),
+                }),
+          value: t("levelTitle", { level: level.level }),
+          icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
+          bg: "bg-indigo-500/10",
+          progress: level.progressPercent,
+          hint: levelHint,
+        }
+      : {
+          id: "xp",
+          label: t("totalXp"),
+          value: format.number(stats.totalXp),
+          icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
+          bg: "bg-indigo-500/10",
+        },
     {
       id: "workouts",
       label: t("workoutsCompleted"),
@@ -85,9 +115,29 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
                     </span>
                   )}
                 </div>
-                <div className="text-[12px] font-medium text-neutral-500 leading-tight mt-0.5 truncate">
-                  {item.label}
-                </div>
+                {item.progress !== undefined && item.progress !== null ? (
+                  <div
+                    aria-label={item.hint}
+                    aria-valuemax={100}
+                    aria-valuemin={0}
+                    aria-valuenow={Math.round(item.progress)}
+                    className="relative mt-1 h-4 w-full overflow-hidden rounded-full bg-indigo-500/15"
+                    role="progressbar"
+                    title={item.hint}
+                  >
+                    <div
+                      className="absolute inset-y-0 left-0 rounded-full bg-indigo-300"
+                      style={{ width: `${item.progress}%` }}
+                    />
+                    <span className="relative flex h-full items-center justify-center text-[10px] font-semibold tabular-nums leading-none text-indigo-900">
+                      {item.label}
+                    </span>
+                  </div>
+                ) : (
+                  <div className="text-[12px] font-medium text-neutral-500 leading-tight mt-0.5 truncate">
+                    {item.label}
+                  </div>
+                )}
               </div>
             </div>
           );
