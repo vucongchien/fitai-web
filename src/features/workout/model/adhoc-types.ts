@@ -1,5 +1,20 @@
+import { type ExerciseSummary, isWeightedEquipment } from "@/features/exercise/domain/exercise";
 import type { ExerciseResult } from "@/features/workout/model/workout.types";
 import type { PrescribedExercise } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+
+export function toExerciseResult(ex: ExerciseSummary): ExerciseResult {
+  const isWeighted = isWeightedEquipment(ex.equipment);
+  return {
+    id: ex.id,
+    name: ex.name,
+    equipment: ex.equipment,
+    isWeighted,
+    defaultWeightKg: isWeighted ? 10 : undefined,
+    prescription: "3 × 10",
+    rest: `${ex.defaultRestSeconds || 90} sec`,
+    note: ex.instructions.join(" "),
+  };
+}
 
 export interface AdhocExercise {
   id: string;

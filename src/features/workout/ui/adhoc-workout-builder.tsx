@@ -15,6 +15,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 
+import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { useAdhocWorkout } from "@/features/workout/model/use-adhoc-workout";
 import type { AdhocConfig } from "@/features/workout/model/workout.types";
 import { AdhocAiGeneratorModal } from "@/features/workout/ui/adhoc-ai-generator-modal";
@@ -28,9 +29,13 @@ import { buttonVariants } from "@/shared/ui/button";
 
 interface AdhocWorkoutBuilderProps {
   initialConfig?: AdhocConfig;
+  initialExercises?: ExerciseSummary[];
 }
 
-export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps = {}) {
+export function AdhocWorkoutBuilder({
+  initialConfig,
+  initialExercises,
+}: AdhocWorkoutBuilderProps = {}) {
   const t = useTranslations("live.adhocUi");
   const {
     mounted,
@@ -195,6 +200,7 @@ export function AdhocWorkoutBuilder({ initialConfig }: AdhocWorkoutBuilderProps 
       )}
 
       <ExerciseSearchSheet
+        initialExercises={initialExercises}
         isOpen={isSearchOpen}
         onAddExercise={handleAddExercise}
         onClose={() => setIsSearchOpen(false)}

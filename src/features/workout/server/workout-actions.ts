@@ -4,14 +4,14 @@ import { Code, ConnectError, createClient } from "@connectrpc/connect";
 import { revalidatePath } from "next/cache";
 
 import { exerciseSearchRepository } from "@/features/exercise/api/search-repository";
-import { EMPTY_FILTERS, isWeightedEquipment } from "@/features/exercise/domain/exercise";
+import { EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
 import {
   averageFormScore,
   averageRpe,
   bestOneRepMaxByExercise,
   sessionVolumeKg,
 } from "@/features/workout/domain/training-load";
-import type { AdhocPrescription } from "@/features/workout/model/adhoc-types";
+import { type AdhocPrescription, toExerciseResult } from "@/features/workout/model/adhoc-types";
 import { NO_PLAN_MESSAGE } from "@/features/workout/model/begin-session-messages";
 import type { AbortReason, SetLogDraft } from "@/features/workout/model/live-session.types";
 import type { AdhocConfig, ExerciseResult } from "@/features/workout/model/workout.types";
@@ -24,20 +24,7 @@ import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
 // Search exercise library via ExerciseService with repository fallback.
 export async function searchExercises(query: string): Promise<ExerciseResult[]> {
   const results = await exerciseSearchRepository.search({ ...EMPTY_FILTERS, q: query });
-
-  return results.map((ex) => {
-    const isWeighted = isWeightedEquipment(ex.equipment);
-    return {
-      id: ex.id,
-      name: ex.name,
-      equipment: ex.equipment,
-      isWeighted,
-      defaultWeightKg: isWeighted ? 10 : undefined,
-      prescription: "3 × 10",
-      rest: `${ex.defaultRestSeconds || 90} sec`,
-      note: ex.instructions.join(" "),
-    };
-  });
+  return results.map(toExerciseResult);
 }
 
 // Fetch config for Adhoc Workout builder.

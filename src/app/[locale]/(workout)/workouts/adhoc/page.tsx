@@ -4,6 +4,8 @@ import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
+import { searchExercisesCached } from "@/features/exercise/server/search-exercises-cached";
 import { getAdhocConfig } from "@/features/workout/server/workout-actions";
 import { AdhocWorkoutBuilder } from "@/features/workout/ui/adhoc-workout-builder";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
@@ -25,14 +27,17 @@ async function loadAdhocConfig() {
 const NAV_BACK = ["nav-back"];
 
 async function AdhocWorkoutContent() {
-  const config = await loadAdhocConfig();
-  return <AdhocWorkoutBuilder initialConfig={config} />;
+  const [config, catalog] = await Promise.all([
+    loadAdhocConfig(),
+    searchExercisesCached(EMPTY_FILTERS),
+  ]);
+  return <AdhocWorkoutBuilder initialConfig={config} initialExercises={catalog} />;
 }
 
 export default async function AdhocWorkoutPage() {
   const t = await getTranslations("live.adhocUi");
   return (
-    <I18nClientProvider namespaces={["live"]}>
+    <I18nClientProvider namespaces={["live", "workout"]}>
       <PageTransition className="min-h-screen bg-white sm:bg-canvas">
         <header className="focused-header">
           <Link
