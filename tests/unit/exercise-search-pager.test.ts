@@ -43,6 +43,53 @@ describe("ExerciseSearchPager", () => {
     vi.useRealTimers();
   });
 
+  it("drops a row the next page repeats after the list shifted", async () => {
+    const { fetchPage, calls } = manualFetch();
+    const pager = new ExerciseSearchPager(fetchPage, {
+      filters: EMPTY_FILTERS,
+      page: { items: ids("ex", 0, 50), total: 150 },
+    });
+
+    // An exercise approved mid-browse sorts first, so ex-49 slides onto page two.
+    pager.loadMore();
+    calls[0].resolve({ items: ids("ex", 49, 50), total: 150 });
+    await Promise.resolve();
+
+    const shown = pager.getSnapshot().items.map((e) => e.id);
+    expect(new Set(shown).size).toBe(shown.length);
+    expect(shown).toHaveLength(99);
+  });
+
+  it("pages on by the rows served, not the rows kept", async () => {
+    const { fetchPage, calls } = manualFetch();
+    const pager = new ExerciseSearchPager(fetchPage, {
+      filters: EMPTY_FILTERS,
+      page: { items: ids("ex", 0, 50), total: 150 },
+    });
+
+    pager.loadMore();
+    calls[0].resolve({ items: ids("ex", 49, 50), total: 150 });
+    await Promise.resolve();
+    pager.loadMore();
+
+    // Offset 99 would ask again for the row already shown at the end of page two.
+    expect(calls[1].offset).toBe(100);
+  });
+
+  it("stops once the server has served every row, even after dropping a repeat", async () => {
+    const { fetchPage, calls } = manualFetch();
+    const pager = new ExerciseSearchPager(fetchPage, {
+      filters: EMPTY_FILTERS,
+      page: { items: ids("ex", 0, 50), total: 100 },
+    });
+
+    pager.loadMore();
+    calls[0].resolve({ items: ids("ex", 49, 50), total: 100 });
+    await Promise.resolve();
+
+    expect(pager.getSnapshot().hasMore).toBe(false);
+  });
+
   it("cancel drops in-flight work but keeps the list on screen", async () => {
     const { fetchPage, calls } = manualFetch();
     const pager = new ExerciseSearchPager(fetchPage, {

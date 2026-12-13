@@ -10,6 +10,8 @@ export type FetchExercisePage = (filters: ExerciseFilters, offset: number) => Pr
 export interface ExerciseSearchState {
   filters: ExerciseFilters;
   items: ExerciseSummary[];
+  /** Rows the server has served; the next offset. Can exceed `items` after a repeat is dropped. */
+  served: number;
   /** Every match on the server; `items` holds the pages loaded so far. */
   total: number;
   hasMore: boolean;
@@ -23,6 +25,7 @@ export interface ExerciseSearchState {
 export const INITIAL_SEARCH_STATE: ExerciseSearchState = {
   filters: EMPTY_FILTERS,
   items: [],
+  served: 0,
   total: 0,
   hasMore: false,
   isLoading: false,
@@ -44,11 +47,7 @@ export class ExerciseSearchPager {
     initial?: { filters: ExerciseFilters; page: ExercisePage },
   ) {
     this.state = initial
-      ? withPage(
-          { ...INITIAL_SEARCH_STATE, filters: initial.filters },
-          initial.page.items,
-          initial.page,
-        )
+      ? withPage({ ...INITIAL_SEARCH_STATE, filters: initial.filters }, [], 0, initial.page)
       : INITIAL_SEARCH_STATE;
   }
 
@@ -85,20 +84,20 @@ export class ExerciseSearchPager {
   };
 
   loadMore = () => {
-    const { hasMore, isLoading, isLoadingMore, filters, items } = this.state;
+    const { hasMore, isLoading, isLoadingMore, filters, served } = this.state;
     if (!hasMore || isLoading || isLoadingMore) {
       return;
     }
     const generation = this.generation;
     this.setState({ ...this.state, isLoadingMore: true, loadMoreError: false });
-    void this.runLoadMore(filters, items.length, generation);
+    void this.runLoadMore(filters, served, generation);
   };
 
   /** Shows a page already in hand (e.g. the server-rendered first page) without a request. */
   show = (filters: ExerciseFilters, page: ExercisePage) => {
     this.cancelDebounce();
     this.generation += 1;
-    this.setState(withPage({ ...INITIAL_SEARCH_STATE, filters }, page.items, page));
+    this.setState(withPage({ ...INITIAL_SEARCH_STATE, filters }, [], 0, page));
   };
 
   /** Drops pending and in-flight requests but keeps what is on screen. */
@@ -120,13 +119,14 @@ export class ExerciseSearchPager {
     try {
       const page = await this.fetchPage(filters, 0);
       if (generation === this.generation) {
-        this.setState(withPage({ ...this.state, isLoading: false }, page.items, page));
+        this.setState(withPage({ ...this.state, isLoading: false }, [], 0, page));
       }
     } catch {
       if (generation === this.generation) {
         this.setState({
           ...this.state,
           items: [],
+          served: 0,
           total: 0,
           hasMore: false,
           isLoading: false,
@@ -142,11 +142,7 @@ export class ExerciseSearchPager {
       const page = await this.fetchPage(filters, offset);
       if (generation === this.generation) {
         this.setState(
-          withPage(
-            { ...this.state, isLoadingMore: false },
-            [...this.state.items, ...page.items],
-            page,
-          ),
+          withPage({ ...this.state, isLoadingMore: false }, this.state.items, offset, page),
         );
       }
     } catch {
@@ -171,17 +167,22 @@ export class ExerciseSearchPager {
   }
 }
 
-/** An empty page ends the list even if `total` says more: rows can vanish mid-browse. */
+// Rows shift when the catalog changes mid-browse: a repeated row is dropped but still counts toward the next offset.
 function withPage(
   state: ExerciseSearchState,
-  items: ExerciseSummary[],
+  shown: ExerciseSummary[],
+  offset: number,
   page: ExercisePage,
 ): ExerciseSearchState {
+  const seen = new Set(shown.map((e) => e.id));
+  const items = [...shown, ...page.items.filter((e) => !seen.has(e.id))];
+  const served = offset + page.items.length;
   return {
     ...state,
     items,
+    served,
     total: page.total,
-    hasMore: page.items.length > 0 && items.length < page.total,
+    hasMore: page.items.length > 0 && served < page.total,
     hasLoaded: true,
     error: false,
     loadMoreError: false,
