@@ -1,7 +1,11 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EMPTY_FILTERS, type ExerciseSummary } from "@/features/exercise/domain/exercise";
+import {
+  EMPTY_FILTERS,
+  type ExercisePage,
+  type ExerciseSummary,
+} from "@/features/exercise/domain/exercise";
 import { toExerciseResult } from "@/features/workout/model/adhoc-types";
 import { ExerciseSearchSheet } from "@/features/workout/ui/exercise-search-sheet";
 import {
@@ -78,6 +82,10 @@ const BACK_SQUAT: ExerciseSummary = {
   motionSlug: "squat",
 };
 
+function page(items: ExerciseSummary[], total = items.length): ExercisePage {
+  return { items, total };
+}
+
 describe("ExerciseSearchSheet", () => {
   beforeEach(() => {
     mockSearchExercisesServerAction.mockReset();
@@ -85,6 +93,51 @@ describe("ExerciseSearchSheet", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  it("keeps the server-rendered first page under React StrictMode", async () => {
+    renderWithIntl(
+      <ExerciseSearchSheet
+        initialPage={page([BENCH_PRESS, DUMBBELL_CURL], 2)}
+        isOpen
+        onAddExercise={vi.fn()}
+        onClose={vi.fn()}
+      />,
+      { reactStrictMode: true },
+    );
+
+    // StrictMode detaches and reattaches refs once; the first page must survive that.
+    expect(await screen.findByText("Barbell Bench Press")).toBeTruthy();
+    expect(screen.getByText("Dumbbell Bicep Curl")).toBeTruthy();
+    expect(mockSearchExercisesServerAction).not.toHaveBeenCalled();
+  });
+
+  it("still loads the catalog under React StrictMode without a server page", async () => {
+    mockSearchExercisesServerAction.mockResolvedValue(page([BACK_SQUAT]));
+    renderWithIntl(<ExerciseSearchSheet isOpen onAddExercise={vi.fn()} onClose={vi.fn()} />, {
+      reactStrictMode: true,
+    });
+
+    expect(await screen.findByText("Back Squat")).toBeTruthy();
+  });
+
+  it("scrolls the list back to the top when the search changes", async () => {
+    mockSearchExercisesServerAction.mockResolvedValue(page([DUMBBELL_CURL]));
+    renderWithIntl(
+      <ExerciseSearchSheet
+        initialPage={page([BENCH_PRESS, DUMBBELL_CURL, BACK_SQUAT])}
+        isOpen
+        onAddExercise={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+    const list = document.querySelector<HTMLElement>(".bottom-search-sheet__list");
+    if (!list) throw new Error("list not rendered");
+    list.scrollTop = 900;
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "curl" } });
+
+    expect(list.scrollTop).toBe(0);
   });
 
   it("does not render or call search action when closed", () => {
@@ -96,8 +149,8 @@ describe("ExerciseSearchSheet", () => {
     expect(mockSearchExercisesServerAction).not.toHaveBeenCalled();
   });
 
-  it("fetches initial catalog at most once when opened without initialExercises (no infinite loop)", async () => {
-    mockSearchExercisesServerAction.mockResolvedValue([BENCH_PRESS]);
+  it("fetches initial catalog at most once when opened without initialPage (no infinite loop)", async () => {
+    mockSearchExercisesServerAction.mockResolvedValue(page([BENCH_PRESS]));
     const onAddExercise = vi.fn();
 
     const { rerender } = renderWithIntl(
@@ -118,13 +171,13 @@ describe("ExerciseSearchSheet", () => {
     });
 
     expect(mockSearchExercisesServerAction).toHaveBeenCalledTimes(1);
-    expect(mockSearchExercisesServerAction).toHaveBeenCalledWith(EMPTY_FILTERS);
+    expect(mockSearchExercisesServerAction).toHaveBeenCalledWith(EMPTY_FILTERS, 0);
   });
 
-  it("renders preloaded initialExercises immediately without calling server action on open", () => {
+  it("renders the preloaded first page immediately without calling server action on open", () => {
     renderWithIntl(
       <ExerciseSearchSheet
-        initialExercises={[BENCH_PRESS, BACK_SQUAT]}
+        initialPage={page([BENCH_PRESS, BACK_SQUAT])}
         isOpen={true}
         onAddExercise={vi.fn()}
         onClose={vi.fn()}
@@ -138,17 +191,17 @@ describe("ExerciseSearchSheet", () => {
 
   it("filters client-side immediately on keystroke without wiping the list while debounced server sync is pending", async () => {
     vi.useFakeTimers();
-    let resolveServer!: (value: ExerciseSummary[]) => void;
+    let resolveServer!: (value: ExercisePage) => void;
     mockSearchExercisesServerAction.mockImplementationOnce(
       () =>
-        new Promise<ExerciseSummary[]>((resolve) => {
+        new Promise<ExercisePage>((resolve) => {
           resolveServer = resolve;
         }),
     );
 
     renderWithIntl(
       <ExerciseSearchSheet
-        initialExercises={[BENCH_PRESS, BACK_SQUAT]}
+        initialPage={page([BENCH_PRESS, BACK_SQUAT])}
         isOpen={true}
         onAddExercise={vi.fn()}
         onClose={vi.fn()}
@@ -169,15 +222,18 @@ describe("ExerciseSearchSheet", () => {
     });
 
     expect(mockSearchExercisesServerAction).toHaveBeenCalledTimes(1);
-    expect(mockSearchExercisesServerAction).toHaveBeenCalledWith({ ...EMPTY_FILTERS, q: "squat" });
+    expect(mockSearchExercisesServerAction).toHaveBeenCalledWith(
+      { ...EMPTY_FILTERS, q: "squat" },
+      0,
+    );
     expect(screen.getByText("Back Squat")).toBeInTheDocument();
 
     await act(async () => {
-      resolveServer([BACK_SQUAT]);
+      resolveServer(page([BACK_SQUAT]));
       await Promise.resolve();
     });
 
-    // Clearing restores initialExercises without another server call.
+    // Clearing restores the preloaded first page without another server call.
     fireEvent.change(input, { target: { value: "" } });
     await act(async () => {
       await vi.advanceTimersByTimeAsync(250);
@@ -189,11 +245,11 @@ describe("ExerciseSearchSheet", () => {
   });
 
   it("supports filtering by facets via FilterPanel and clearing active filter chips", async () => {
-    mockSearchExercisesServerAction.mockResolvedValue([DUMBBELL_CURL]);
+    mockSearchExercisesServerAction.mockResolvedValue(page([DUMBBELL_CURL]));
 
     renderWithIntl(
       <ExerciseSearchSheet
-        initialExercises={[BENCH_PRESS, DUMBBELL_CURL, BACK_SQUAT]}
+        initialPage={page([BENCH_PRESS, DUMBBELL_CURL, BACK_SQUAT])}
         isOpen={true}
         onAddExercise={vi.fn()}
         onClose={vi.fn()}
@@ -210,10 +266,10 @@ describe("ExerciseSearchSheet", () => {
 
     // Server sync runs with the selected equipment filter.
     await waitFor(() => {
-      expect(mockSearchExercisesServerAction).toHaveBeenCalledWith({
-        ...EMPTY_FILTERS,
-        equipment: [Equipment.DUMBBELL],
-      });
+      expect(mockSearchExercisesServerAction).toHaveBeenCalledWith(
+        { ...EMPTY_FILTERS, equipment: [Equipment.DUMBBELL] },
+        0,
+      );
     });
 
     // Close FilterPanel and verify active chip can remove the filter.
@@ -226,26 +282,26 @@ describe("ExerciseSearchSheet", () => {
 
   it("ignores stale out-of-order search responses when user types faster than the server", async () => {
     vi.useFakeTimers();
-    let resolveSlow!: (value: ExerciseSummary[]) => void;
-    let resolveFast!: (value: ExerciseSummary[]) => void;
+    let resolveSlow!: (value: ExercisePage) => void;
+    let resolveFast!: (value: ExercisePage) => void;
 
     mockSearchExercisesServerAction
       .mockImplementationOnce(
         () =>
-          new Promise<ExerciseSummary[]>((resolve) => {
+          new Promise<ExercisePage>((resolve) => {
             resolveSlow = resolve;
           }),
       )
       .mockImplementationOnce(
         () =>
-          new Promise<ExerciseSummary[]>((resolve) => {
+          new Promise<ExercisePage>((resolve) => {
             resolveFast = resolve;
           }),
       );
 
     renderWithIntl(
       <ExerciseSearchSheet
-        initialExercises={[BENCH_PRESS, BACK_SQUAT]}
+        initialPage={page([BENCH_PRESS, BACK_SQUAT])}
         isOpen={true}
         onAddExercise={vi.fn()}
         onClose={vi.fn()}
@@ -265,14 +321,14 @@ describe("ExerciseSearchSheet", () => {
     });
 
     await act(async () => {
-      resolveFast([BACK_SQUAT]);
+      resolveFast(page([BACK_SQUAT]));
       await Promise.resolve();
     });
     expect(screen.getByText("Back Squat")).toBeInTheDocument();
 
     // Older slow response arrives later and must be dropped.
     await act(async () => {
-      resolveSlow([BENCH_PRESS]);
+      resolveSlow(page([BENCH_PRESS]));
       await Promise.resolve();
     });
     expect(screen.getByText("Back Squat")).toBeInTheDocument();
@@ -285,7 +341,7 @@ describe("ExerciseSearchSheet", () => {
 
     renderWithIntl(
       <ExerciseSearchSheet
-        initialExercises={[BENCH_PRESS]}
+        initialPage={page([BENCH_PRESS])}
         isOpen={true}
         onAddExercise={onAddExercise}
         onClose={onClose}
@@ -298,5 +354,115 @@ describe("ExerciseSearchSheet", () => {
 
     fireEvent.keyDown(globalThis, { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("loads the next page of the catalog past the preloaded one", async () => {
+    mockSearchExercisesServerAction.mockResolvedValue(page([DUMBBELL_CURL], 3));
+
+    renderWithIntl(
+      <ExerciseSearchSheet
+        initialPage={page([BENCH_PRESS, BACK_SQUAT], 3)}
+        isOpen={true}
+        onAddExercise={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("2 of 3 movements")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+
+    await waitFor(() => {
+      expect(screen.getByText("Dumbbell Bicep Curl")).toBeInTheDocument();
+    });
+    expect(mockSearchExercisesServerAction).toHaveBeenCalledExactlyOnceWith(EMPTY_FILTERS, 2);
+    expect(screen.getByText("Barbell Bench Press")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  });
+
+  it("offers to show every match in the filter panel, not just the loaded rows", () => {
+    renderWithIntl(
+      <ExerciseSearchSheet
+        initialPage={page([BENCH_PRESS, BACK_SQUAT], 873)}
+        isOpen={true}
+        onAddExercise={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /^Filters/i }));
+
+    expect(screen.getByRole("button", { name: /Show 873/i })).toBeInTheDocument();
+  });
+
+  it("pages through keyword results too, not only the unfiltered catalog", async () => {
+    vi.useFakeTimers();
+    mockSearchExercisesServerAction
+      .mockResolvedValueOnce(page([BACK_SQUAT], 2))
+      .mockResolvedValueOnce(page([BENCH_PRESS], 2));
+
+    renderWithIntl(
+      <ExerciseSearchSheet
+        initialPage={page([DUMBBELL_CURL], 3)}
+        isOpen={true}
+        onAddExercise={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "ba" } });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(250);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    expect(mockSearchExercisesServerAction).toHaveBeenLastCalledWith(
+      { ...EMPTY_FILTERS, q: "ba" },
+      1,
+    );
+    expect(screen.getByText("Back Squat")).toBeInTheDocument();
+    expect(screen.getByText("Barbell Bench Press")).toBeInTheDocument();
+  });
+
+  it("loads the next page by itself when the end of the list scrolls into view", async () => {
+    let onIntersect!: IntersectionObserverCallback;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: IntersectionObserverCallback) {
+          onIntersect = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    mockSearchExercisesServerAction.mockResolvedValue(page([DUMBBELL_CURL], 2));
+
+    try {
+      renderWithIntl(
+        <ExerciseSearchSheet
+          initialPage={page([BENCH_PRESS], 2)}
+          isOpen={true}
+          onAddExercise={vi.fn()}
+          onClose={vi.fn()}
+        />,
+      );
+
+      act(() => {
+        onIntersect(
+          [{ isIntersecting: true } as IntersectionObserverEntry],
+          {} as IntersectionObserver,
+        );
+      });
+
+      await waitFor(() => {
+        expect(screen.getByText("Dumbbell Bicep Curl")).toBeInTheDocument();
+      });
+      expect(mockSearchExercisesServerAction).toHaveBeenCalledWith(EMPTY_FILTERS, 1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

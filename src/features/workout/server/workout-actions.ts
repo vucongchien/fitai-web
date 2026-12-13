@@ -23,8 +23,8 @@ import { getAccessToken, getAuthenticatedUserId } from "@/shared/auth/session";
 
 // Search exercise library via ExerciseService with repository fallback.
 export async function searchExercises(query: string): Promise<ExerciseResult[]> {
-  const results = await exerciseSearchRepository.search({ ...EMPTY_FILTERS, q: query });
-  return results.map(toExerciseResult);
+  const { items } = await exerciseSearchRepository.search({ ...EMPTY_FILTERS, q: query });
+  return items.map(toExerciseResult);
 }
 
 // Fetch config for Adhoc Workout builder.

@@ -23,11 +23,11 @@ function toUrlSearchParams(raw: Awaited<SearchParams>): URLSearchParams {
 
 async function SearchResults({ searchParams }: { searchParams?: SearchParams }) {
   const rawParams = searchParams ? await searchParams : {};
-  const exercises = await searchExercisesCached(parseFilterParams(toUrlSearchParams(rawParams)));
+  const firstPage = await searchExercisesCached(parseFilterParams(toUrlSearchParams(rawParams)));
 
   return (
     <I18nClientProvider namespaces={["workout"]}>
-      <SearchExperience initialExercises={exercises} />
+      <SearchExperience initialPage={firstPage} />
     </I18nClientProvider>
   );
 }

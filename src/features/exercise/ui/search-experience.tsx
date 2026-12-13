@@ -3,7 +3,7 @@ import { ArrowLeft, Loader2, Search, SearchX, SlidersHorizontal, X } from "lucid
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 
 import {
   countActiveFilters,
@@ -16,11 +16,14 @@ import {
 } from "@/features/exercise/domain/exercise";
 import type {
   ExerciseFilters,
-  ExerciseSummary,
+  ExercisePage,
   FilterFacet,
 } from "@/features/exercise/domain/exercise";
+import { ExerciseSearchPager } from "@/features/exercise/model/exercise-search-pager";
+import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
 import { ExerciseCard } from "@/features/exercise/ui/exercise-card";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
+import { LoadMoreFooter } from "@/features/exercise/ui/load-more-footer";
 import { EmptyState } from "@/shared/ui/empty-state";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
@@ -28,7 +31,8 @@ import { NAV_BACK } from "@/shared/ui/transition-types";
 const QUERY_DEBOUNCE_MS = 300;
 
 interface SearchExperienceProps {
-  initialExercises: ExerciseSummary[];
+  /** First page for the URL's filters, rendered on the server. */
+  initialPage: ExercisePage;
 }
 
 interface ActiveChip {
@@ -38,7 +42,7 @@ interface ActiveChip {
   value: number;
 }
 
-export function SearchExperience({ initialExercises }: SearchExperienceProps) {
+export function SearchExperience({ initialPage }: SearchExperienceProps) {
   const t = useTranslations("common.exerciseSearch");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -53,7 +57,19 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
     [searchParamsString],
   );
   const [panelOpen, setPanelOpen] = useState(false);
-  const rawExercises = initialExercises;
+
+  // A new server page (new URL filters) starts a fresh pager, dropping pages appended to the old one.
+  const [paging, setPaging] = useState(() => ({
+    page: initialPage,
+    pager: new ExerciseSearchPager(searchExercisesServerAction, { filters, page: initialPage }),
+  }));
+  let { pager } = paging;
+  if (paging.page !== initialPage) {
+    pager = new ExerciseSearchPager(searchExercisesServerAction, { filters, page: initialPage });
+    setPaging({ page: initialPage, pager });
+  }
+  const catalog = useSyncExternalStore(pager.subscribe, pager.getSnapshot, pager.getSnapshot);
+  const rawExercises = catalog.items;
 
   // The input owns what the user types, so keystrokes never wait on a server round trip.
   const [query, setQueryState] = useState(filters.q);
@@ -69,6 +85,8 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
     (next: ExerciseFilters) => {
       const qs = toFilterSearchString(next);
       const target = qs ? `${pathname}?${qs}` : pathname;
+      // New results start at the top; a kept offset would also trip the auto-load at once.
+      globalThis.scrollTo({ top: 0 });
       startTransition(() => {
         router.replace(target, { scroll: false });
       });
@@ -197,7 +215,7 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
 
       <main className="focused-main">
         <div className="search-meta">
-          <span>{t("movementsCount", { shown: results.length, total: rawExercises.length })}</span>
+          <span>{t("movementsCount", { shown: results.length, total: catalog.total })}</span>
           {activeCount > 0 ? (
             <button
               className="text-button text-xs font-semibold text-[var(--color-action)]"
@@ -254,20 +272,30 @@ export function SearchExperience({ initialExercises }: SearchExperienceProps) {
             ) : null}
           </div>
         ) : (
-          <ol className="ex-grid">
-            {results.map((exercise) => (
-              <li key={exercise.id}>
-                <ExerciseCard exercise={exercise} />
-              </li>
-            ))}
-          </ol>
+          <>
+            <ol className="ex-grid">
+              {results.map((exercise) => (
+                <li key={exercise.id}>
+                  <ExerciseCard exercise={exercise} />
+                </li>
+              ))}
+            </ol>
+            <LoadMoreFooter
+              hasMore={catalog.hasMore}
+              isLoadingMore={catalog.isLoadingMore}
+              onLoadMore={pager.loadMore}
+              shown={rawExercises.length}
+              showCount={false}
+              total={catalog.total}
+            />
+          </>
         )}
       </main>
 
       <FilterPanel
         open={panelOpen}
         filters={currentFilters}
-        resultCount={results.length}
+        resultCount={query === filters.q ? catalog.total : results.length}
         onChange={updateFilters}
         onClear={clearFacets}
         onClose={closePanel}

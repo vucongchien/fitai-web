@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
 import {
   Equipment,
@@ -47,7 +48,7 @@ const BENCH = {
 };
 
 vi.mock("@/features/exercise/server/catalog-actions", () => ({
-  searchExercisesServerAction: vi.fn(async () => [BENCH]),
+  searchExercisesServerAction: vi.fn(async () => ({ items: [BENCH], total: 1 })),
 }));
 
 vi.mock("@/features/notification/server/notification-actions", () => ({
@@ -121,7 +122,7 @@ describe("SideInspectorPanel", () => {
   it("shows an error state and retries when initial search fails", async () => {
     vi.mocked(searchExercisesServerAction)
       .mockRejectedValueOnce(new Error("RPC unavailable"))
-      .mockResolvedValueOnce([BENCH]);
+      .mockResolvedValueOnce({ items: [BENCH], total: 1 });
 
     renderWithIntl(
       <SidePanelProvider>
@@ -134,6 +135,49 @@ describe("SideInspectorPanel", () => {
     expect(await screen.findByText(/could not load movements/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /try again/i }));
     expect(await screen.findByText("Barbell Bench Press")).toBeInTheDocument();
+  });
+
+  it("counts every match and loads movements past the first page", async () => {
+    const squat = { ...BENCH, id: "back-squat", name: "Back Squat" };
+    vi.mocked(searchExercisesServerAction)
+      .mockResolvedValueOnce({ items: [BENCH], total: 2 })
+      .mockResolvedValueOnce({ items: [squat], total: 2 });
+
+    renderWithIntl(
+      <SidePanelProvider>
+        <PanelTestConsumer />
+      </SidePanelProvider>,
+    );
+    fireEvent.click(screen.getByText("Trigger Search"));
+    expect(await screen.findByText("Barbell Bench Press")).toBeInTheDocument();
+    expect(screen.getByText("2 movements")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Load more" }));
+
+    expect(await screen.findByText("Back Squat")).toBeInTheDocument();
+    expect(searchExercisesServerAction).toHaveBeenLastCalledWith(EMPTY_FILTERS, 1);
+    expect(screen.queryByRole("button", { name: "Load more" })).not.toBeInTheDocument();
+  });
+
+  it("scrolls the results back to the top when the search changes", async () => {
+    vi.mocked(searchExercisesServerAction).mockResolvedValue({ items: [BENCH], total: 1 });
+    renderWithIntl(
+      <SidePanelProvider>
+        <PanelTestConsumer />
+      </SidePanelProvider>,
+    );
+    fireEvent.click(screen.getByText("Trigger Search"));
+    const results = (await screen.findByText("Barbell Bench Press")).closest<HTMLElement>(
+      ".overflow-y-auto",
+    );
+    if (!results) throw new Error("results list not rendered");
+    results.scrollTop = 900;
+
+    fireEvent.change(screen.getByPlaceholderText(/search movements/i), {
+      target: { value: "squat" },
+    });
+
+    expect(results.scrollTop).toBe(0);
   });
 
   it("switches to notifications when clicking notifications tab", async () => {

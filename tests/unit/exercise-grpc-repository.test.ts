@@ -2,7 +2,7 @@ import { create } from "@bufbuild/protobuf";
 import type { Client } from "@connectrpc/connect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
+import { EMPTY_FILTERS, EXERCISE_PAGE_SIZE } from "@/features/exercise/domain/exercise";
 import {
   GetExerciseResponseSchema,
   SearchExercisesResponseSchema,
@@ -87,15 +87,32 @@ describe("exercise catalog gRPC repository", () => {
         hasAiSupported: true,
       }),
     );
-    expect(results).toHaveLength(1);
-    expect(results[0]).toMatchObject({
+    expect(results.total).toBe(1);
+    expect(results.items).toHaveLength(1);
+    expect(results.items[0]).toMatchObject({
       primaryMuscle: MuscleGroup.CHEST,
       secondaryMuscles: [MuscleGroup.TRICEPS, MuscleGroup.SHOULDERS],
       instructions: ["Lie back on the bench.", "Press the bar up."],
       images: ["https://img/0.jpg", "https://img/1.jpg"],
       motionSlug: "bench_press",
     });
-    expect(results[0]).not.toHaveProperty("$typeName");
+    expect(results.items[0]).not.toHaveProperty("$typeName");
+  });
+
+  it("search asks for one page and reports the catalog total", async () => {
+    mockSearchExercises.mockResolvedValue(
+      create(SearchExercisesResponseSchema, { exercises: [BENCH], totalCount: 873 }),
+    );
+    const { exerciseSearchRepository } = await import("@/features/exercise/api/search-repository");
+
+    const page = await exerciseSearchRepository.search(EMPTY_FILTERS, { offset: 100 });
+
+    expect(mockSearchExercises.mock.calls[0][0]).toMatchObject({
+      limit: EXERCISE_PAGE_SIZE,
+      offset: 100,
+    });
+    expect(page.total).toBe(873);
+    expect(page.items).toHaveLength(1);
   });
 
   it("search leaves hasAiSupported unset when the AI filter is off", async () => {
@@ -108,7 +125,10 @@ describe("exercise catalog gRPC repository", () => {
   it("search returns an empty list when the RPC fails", async () => {
     mockSearchExercises.mockRejectedValue(new Error("down"));
     const { exerciseSearchRepository } = await import("@/features/exercise/api/search-repository");
-    await expect(exerciseSearchRepository.search(EMPTY_FILTERS)).resolves.toEqual([]);
+    await expect(exerciseSearchRepository.search(EMPTY_FILTERS)).resolves.toEqual({
+      items: [],
+      total: 0,
+    });
   });
 
   it("getById maps the exercise", async () => {
