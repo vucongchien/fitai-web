@@ -162,4 +162,23 @@ describe("nutrition gRPC Actions & Services", () => {
     });
     expect(res.success).toBe(true);
   });
+
+  it("recalibratePantryAction sends wire mealType when slot is provided", async () => {
+    mockRecalibratePlanWithPantry.mockResolvedValue(
+      create(RecalibratePlanWithPantryResponseSchema, {
+        targetCalories: 2100,
+        message: "Recalibrated",
+      }),
+    );
+
+    const { recalibratePantryAction } =
+      await import("@/features/nutrition/server/nutrition-actions");
+    const res = await recalibratePantryAction(["Eggs", "Oats"], "breakfast");
+
+    expect(mockRecalibratePlanWithPantry).toHaveBeenCalledWith({
+      availableIngredients: ["Eggs", "Oats"],
+      mealType: "BREAKFAST",
+    });
+    expect(res.success).toBe(true);
+  });
 });

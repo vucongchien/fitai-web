@@ -1,5 +1,7 @@
+import { ArrowLeft, Coffee, Moon, Sun, Sunrise } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { cacheLife } from "next/cache";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
@@ -62,6 +64,13 @@ function MealSkeleton({ label }: { label: string }) {
   );
 }
 
+const SLOT_TABS: readonly { slot: MealSlot; Icon: typeof Sunrise }[] = [
+  { slot: "breakfast", Icon: Sunrise },
+  { slot: "lunch", Icon: Sun },
+  { slot: "dinner", Icon: Moon },
+  { slot: "snack", Icon: Coffee },
+];
+
 async function MealHeading({ paramsPromise }: { paramsPromise: Promise<{ slot: string }> }) {
   const [{ slot }, t] = await Promise.all([paramsPromise, getTranslations("nutrition")]);
   const resolved = SLOT_BY_SLUG[slot];
@@ -69,14 +78,40 @@ async function MealHeading({ paramsPromise }: { paramsPromise: Promise<{ slot: s
     return <h1>{t("meal")}</h1>;
   }
 
-  return <h1>{t(`slots.${resolved}`)}</h1>;
+  return (
+    <div className="space-y-3">
+      <Link className="meal-back-link" href="/nutrition">
+        <ArrowLeft aria-hidden="true" size={15} />
+        <span>{t("detail.backToNutrition")}</span>
+      </Link>
+      <h1>{t(`slots.${resolved}`)}</h1>
+      <nav aria-label={t("todayMeals.title")} className="meal-slot-nav">
+        {SLOT_TABS.map(({ slot: tab, Icon }) => {
+          const active = tab === resolved;
+          return (
+            <Link
+              aria-current={active ? "page" : undefined}
+              className="meal-slot-nav__pill"
+              data-active={active || undefined}
+              href={`/nutrition/${tab}`}
+              key={tab}
+              prefetch={true}
+            >
+              <Icon aria-hidden="true" size={14} />
+              <span>{t(`slots.${tab}`)}</span>
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
+  );
 }
 
 /** Forward params promise to Suspense children to prevent route blocking. */
 export default async function MealDetailPage({ params }: { params: Promise<{ slot: string }> }) {
   const t = await getTranslations("nutrition");
   return (
-    <I18nClientProvider namespaces={["nutrition"]}>
+    <I18nClientProvider namespaces={["nutrition", "home"]}>
       <PageTransition className="w-full">
         <header className="page-heading px-5 sm:px-6 pt-6 pb-2">
           <div>

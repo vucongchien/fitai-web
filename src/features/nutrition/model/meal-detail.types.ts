@@ -1,3 +1,4 @@
+import type { TodayMenuState } from "@/features/nutrition/model/today-menu-state";
 import type {
   LoggedMeal,
   MealIngredient,
@@ -43,6 +44,8 @@ export interface MealDetailPageData {
   loggedCalories: number;
   /** What was actually eaten in this slot today. */
   loggedMeals: LoggedMealDetail[];
+  menuState?: TodayMenuState;
+  missingFields?: string[];
   slot: MealSlot;
   slotLabel: string;
 }

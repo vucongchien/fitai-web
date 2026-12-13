@@ -4,6 +4,7 @@ import { createClient } from "@connectrpc/connect";
 import { adaptMealDetailPageData } from "@/features/nutrition/model/meal-detail.mapper";
 import type { DailyMenuRows } from "@/features/nutrition/model/meal-detail.mapper";
 import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
+import { todayMenuState } from "@/features/nutrition/model/today-menu-state";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
 import type { MealSlot } from "@/shared/api/bff/aggregate/nutrition-daily";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
@@ -48,12 +49,29 @@ export async function getMealDetailData(slot: MealSlot): Promise<MealDetailPageD
         historyRes.status === "fulfilled" && historyRes.value?.meals ? historyRes.value.meals : [];
       const rows = deduplicateMealRows(history, timeZone);
 
+      const missingFields =
+        profileRes.status === "fulfilled" ? [...profileRes.value.missingFields] : [];
+      const menuState = todayMenuState({
+        hasMenu: menuRes.status === "fulfilled" && Boolean(menuRes.value),
+        missingFields,
+        profileUpdatedAt: profileRes.status === "fulfilled" ? profileRes.value.updatedAt : "",
+        now: Date.now(),
+      });
+
       if (menuRes.status === "fulfilled" && menuRes.value) {
         const menu = (menuRes.value.meals as any) || menuRes.value;
-        return adaptMealDetailPageData(menu, rows, slot, today, timeZone);
+        return {
+          ...adaptMealDetailPageData(menu, rows, slot, today, timeZone),
+          menuState,
+          missingFields,
+        };
       }
 
-      return adaptMealDetailPageData(EMPTY_DAILY_MENU, rows, slot, today, timeZone);
+      return {
+        ...adaptMealDetailPageData(EMPTY_DAILY_MENU, rows, slot, today, timeZone),
+        menuState,
+        missingFields,
+      };
     } catch (error) {
       console.warn("[getMealDetailData] gRPC error:", error);
     }
