@@ -12,6 +12,8 @@ import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 interface LogMealFormProps {
   slot: MealSlot;
   slotLabel: string;
+  defaultOpen?: boolean;
+  embedded?: boolean;
 }
 
 const INITIAL: LogMealState = { status: "idle" };
@@ -22,10 +24,15 @@ const MACROS = [
 ] as const;
 type MealField = "mealName" | "calories" | (typeof MACROS)[number][0];
 
-export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
+export function LogMealForm({
+  slot,
+  slotLabel,
+  defaultOpen = false,
+  embedded = false,
+}: LogMealFormProps) {
   const t = useTranslations("nutrition");
   const nameRef = useRef<HTMLInputElement>(null);
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [macrosOpen, setMacrosOpen] = useState(false);
   const [validationError, setValidationError] = useState<{
     field: MealField;
@@ -70,7 +77,7 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
   }, []);
 
   // Collapse once the write has landed; the logged row above carries the confirmation.
-  if (!open || state.status === "saved") {
+  if (!open || (!embedded && state.status === "saved")) {
     return (
       <button className="log-open" onClick={openForm} type="button">
         <ChevronDown aria-hidden="true" size={16} />
@@ -86,7 +93,12 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
   }
 
   return (
-    <form action={formAction} className="log-form" noValidate onSubmit={handleSubmit}>
+    <form
+      action={formAction}
+      className={embedded ? "log-form log-form--embedded" : "log-form"}
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <input name="slot" type="hidden" value={slot} />
       <FormFeedback id={feedbackId} messages={[validationError?.message ?? serverError]} />
 
@@ -159,14 +171,16 @@ export function LogMealForm({ slot, slotLabel }: LogMealFormProps) {
             {pending ? t("logForm.saving") : t("logForm.save")}
           </span>
         </button>
-        <button
-          className="ui-button ui-button--quiet ui-button--medium"
-          disabled={pending}
-          onClick={closeForm}
-          type="button"
-        >
-          <span className="ui-button__label">{t("logForm.cancel")}</span>
-        </button>
+        {!embedded ? (
+          <button
+            className="ui-button ui-button--quiet ui-button--medium"
+            disabled={pending}
+            onClick={closeForm}
+            type="button"
+          >
+            <span className="ui-button__label">{t("logForm.cancel")}</span>
+          </button>
+        ) : null}
       </div>
     </form>
   );

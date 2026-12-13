@@ -185,16 +185,25 @@ export interface PantryRecalibrateResult {
 
 export async function recalibratePantryAction(
   availableIngredients: string[],
+  slot?: MealSlot,
 ): Promise<PantryRecalibrateResult> {
   try {
     const accessToken = await getAccessToken();
     const client = createClient(NutritionService, createServerTransport(accessToken));
 
-    const res = await client.recalibratePlanWithPantry({
+    const payload: { availableIngredients: string[]; mealType?: string } = {
       availableIngredients,
-    });
+    };
+    if (slot && WIRE_MEAL_TYPE[slot]) {
+      payload.mealType = WIRE_MEAL_TYPE[slot];
+    }
+
+    const res = await client.recalibratePlanWithPantry(payload);
 
     revalidatePath("/nutrition");
+    if (slot) {
+      revalidatePath(`/nutrition/${slot}`);
+    }
 
     const mapOptions = (opts?: any[]): PantryMealOption[] =>
       (opts || []).map((o) => ({
@@ -224,7 +233,14 @@ export async function recalibratePantryAction(
     };
   } catch (error: any) {
     console.error("[recalibratePantryAction] Error:", error);
-    return { message: error?.message || "Failed to recalibrate menu", success: false };
+    const raw = typeof error?.message === "string" ? error.message : "";
+    if (/plan not found/i.test(raw)) {
+      return {
+        message: "No menu for today yet. Create today's menu first before recalibrating.",
+        success: false,
+      };
+    }
+    return { message: raw || "Failed to recalibrate menu", success: false };
   }
 }
 

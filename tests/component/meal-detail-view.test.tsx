@@ -1,10 +1,14 @@
-import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import type { MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
 import { MealDetailView } from "@/features/nutrition/ui/meal-detail-view";
 
 import { renderWithIntl } from "../support/intl";
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ refresh: vi.fn() }),
+}));
 
 const MOCK_DATA_WITH_RECIPE: MealDetailPageData = {
   slot: "breakfast",
@@ -111,5 +115,61 @@ describe(MealDetailView, () => {
     );
 
     expect(screen.getByText(/Nothing logged for/)).toBeInTheDocument();
+    expect(screen.getByText("0 kcal logged")).toBeInTheDocument();
+  });
+
+  it("switches between Log what I ate and Cook from pantry tabs in MealActionWorkspace", () => {
+    renderWithIntl(
+      <MealDetailView
+        data={{
+          slot: "breakfast",
+          slotLabel: "Breakfast",
+          loggedMeals: [],
+          loggedCalories: 0,
+          choices: [],
+        }}
+      />,
+    );
+
+    // Default tab is Log what I ate with the form ready immediately.
+    expect(screen.getByRole("tab", { name: "Log what I ate" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByLabelText(/What did you eat/i)).toBeInTheDocument();
+
+    // Switching to Cook from pantry reveals toggleable ingredient chips.
+    fireEvent.click(screen.getByRole("tab", { name: "Cook from pantry" }));
+    expect(screen.getByRole("tab", { name: "Cook from pantry" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    const eggsChip = screen.getByRole("button", { name: "Chicken Eggs" });
+    expect(eggsChip).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(eggsChip);
+    expect(eggsChip).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("shows Complete your profile notice in Cook from pantry tab when profile is incomplete", () => {
+    renderWithIntl(
+      <MealDetailView
+        data={{
+          slot: "dinner",
+          slotLabel: "Dinner",
+          loggedMeals: [],
+          loggedCalories: 0,
+          choices: [],
+          menuState: "incomplete",
+          missingFields: ["height", "weight"],
+        }}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: "Cook from pantry" }));
+
+    expect(screen.getByText("Complete your profile")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Complete profile/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Chicken Eggs" })).not.toBeInTheDocument();
   });
 });

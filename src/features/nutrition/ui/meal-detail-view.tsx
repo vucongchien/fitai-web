@@ -3,8 +3,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import type { MealChoice, MealDetailPageData } from "@/features/nutrition/model/meal-detail.types";
 import { LogMealButton } from "@/features/nutrition/ui/log-meal-button";
-import { LogMealForm } from "@/features/nutrition/ui/log-meal-form";
-import { PantryRecalibrateCard } from "@/features/nutrition/ui/pantry-recalibrate-card";
+import { MealActionWorkspace } from "@/features/nutrition/ui/meal-action-workspace";
 import type { MealIngredient } from "@/shared/api/bff/aggregate/nutrition-daily";
 
 interface MealDetailViewProps {
@@ -198,13 +197,18 @@ export function MealDetailView({ data }: MealDetailViewProps) {
           </ul>
         </section>
       ) : (
-        <div className="meal-empty-card">
-          <Utensils size={24} className="meal-empty-card__icon" />
-          <p className="meal-empty">
-            {t("detail.emptyBefore")}
-            <strong>{localizedSlotLabel.toLowerCase()}</strong>
-            {t("detail.emptyAfter")}
-          </p>
+        <div className="meal-status-strip">
+          <div className="meal-status-strip__lead">
+            <span aria-hidden="true" className="meal-status-strip__icon">
+              <Utensils size={16} />
+            </span>
+            <p className="meal-status-strip__text">
+              {t("detail.emptyBefore")}
+              <strong>{localizedSlotLabel.toLowerCase()}</strong>
+              {data.choices.length > 0 ? t("detail.emptyAfter") : t("detail.emptyNoSuggestions")}
+            </p>
+          </div>
+          <span className="meal-status-strip__badge data-value">{t("detail.notLoggedBadge")}</span>
         </div>
       )}
 
@@ -282,15 +286,12 @@ export function MealDetailView({ data }: MealDetailViewProps) {
         </section>
       ) : null}
 
-      <PantryRecalibrateCard />
-
-      <section className="content-section">
-        <div className="content-section__header">
-          <h2>{t("detail.customMealTitle")}</h2>
-          <p>{t("detail.customMealSubtitle")}</p>
-        </div>
-        <LogMealForm slot={data.slot} slotLabel={localizedSlotLabel} />
-      </section>
+      <MealActionWorkspace
+        menuState={data.menuState}
+        missingFields={data.missingFields}
+        slot={data.slot}
+        slotLabel={localizedSlotLabel}
+      />
     </>
   );
 }
