@@ -1,16 +1,20 @@
 "use client";
 
-import { Flame } from "lucide-react";
-import { useFormatter } from "next-intl";
+import { Flame, Zap } from "lucide-react";
+import { useFormatter, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/shared/lib/cn";
 
+import type { LevelProgressVM } from "../model/gamification.types";
+
 interface HeaderGamificationChipsProps {
   streakDays: number;
   isActiveToday: boolean;
   coins: number;
+  levelProgress?: LevelProgressVM;
   usePortal?: boolean;
 }
 
@@ -38,14 +42,38 @@ export function HeaderGamificationChips({
   streakDays,
   isActiveToday,
   coins,
+  levelProgress,
   usePortal = true,
 }: HeaderGamificationChipsProps) {
   const format = useFormatter();
+  const t = useTranslations("home.gamification");
+  const levelTitle = levelProgress
+    ? levelProgress.progressPercent === null
+      ? t("levelTitle", { level: levelProgress.level })
+      : t("levelTitleWithProgress", {
+          level: levelProgress.level,
+          next: levelProgress.level + 1,
+          percent: Math.floor(levelProgress.progressPercent),
+        })
+    : "";
   const mounted = useMounted();
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
 
   const content = (
     <div className="flex items-center gap-2">
+      {/* Level Chip */}
+      {levelProgress ? (
+        <Link
+          href="/profile"
+          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-indigo-500/10 text-indigo-600 border border-indigo-500/20 shadow-xs hover:bg-indigo-500/15 transition-colors"
+          title={levelTitle}
+          aria-label={levelTitle}
+        >
+          <Zap aria-hidden="true" size={13} className="text-indigo-500 fill-indigo-500" />
+          <span>{t("level", { level: levelProgress.level })}</span>
+        </Link>
+      ) : null}
+
       {/* Streak Chip */}
       <div
         className={cn(

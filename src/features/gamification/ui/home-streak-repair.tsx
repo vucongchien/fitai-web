@@ -173,6 +173,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
               streakDays: gamification.streakDays,
               isActiveToday: gamification.isActiveToday,
               coins: gamification.coins,
+              levelProgress: gamification.levelProgress,
             },
           });
           setNotice({ kind: "notRepairable" });
@@ -191,6 +192,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
           streakDays: result.streakDays,
           isActiveToday: result.isActiveToday,
           coins: result.coins,
+          levelProgress: gamification.levelProgress,
         },
       });
       setNotice({ kind: "repaired", streak: result.streakDays });
@@ -211,6 +213,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
         streakDays={gamification.streakDays}
         isActiveToday={gamification.isActiveToday}
         coins={gamification.coins}
+        levelProgress={gamification.levelProgress}
         usePortal={usePortal}
       />
 
