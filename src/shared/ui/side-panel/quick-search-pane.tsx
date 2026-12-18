@@ -2,13 +2,19 @@
 
 import { AlertCircle, Dumbbell, Loader2, Search, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 
 import { countActiveFilters, EMPTY_FILTERS } from "@/features/exercise/domain/exercise";
-import type { ExerciseFilters, ExerciseSummary } from "@/features/exercise/domain/exercise";
+import type { ExerciseFilters } from "@/features/exercise/domain/exercise";
+import {
+  type ExerciseSearchState,
+  ExerciseSearchPager,
+  INITIAL_SEARCH_STATE,
+} from "@/features/exercise/model/exercise-search-pager";
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
 import { ExerciseCard } from "@/features/exercise/ui/exercise-card";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
+import { LoadMoreFooter } from "@/features/exercise/ui/load-more-footer";
 import { MuscleGroup } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 
 import { muscleGroupCode } from "../../exercise/taxonomy";
@@ -24,116 +30,28 @@ const QUICK_MUSCLES: MuscleGroup[] = [
 
 const SEARCH_DEBOUNCE_MS = 200;
 
-interface QuickSearchState {
-  filters: ExerciseFilters;
-  results: ExerciseSummary[];
-  isLoading: boolean;
-  hasLoaded: boolean;
-  error: boolean;
-}
-
-const INITIAL_SEARCH_STATE: QuickSearchState = {
-  filters: EMPTY_FILTERS,
-  results: [],
-  isLoading: false,
-  hasLoaded: false,
-  error: false,
-};
-
+/** The side panel's search outlives the pane, so reopening keeps the results and pages. */
 class QuickSearchStore {
-  private state: QuickSearchState = INITIAL_SEARCH_STATE;
-  private fetching = false;
-  private requestId = 0;
-  private debounceTimer: ReturnType<typeof setTimeout> | null = null;
-  private listeners = new Set<() => void>();
+  private pager = new ExerciseSearchPager((filters, offset) =>
+    searchExercisesServerAction(filters, offset),
+  );
 
   subscribe = (listener: () => void) => {
-    this.listeners.add(listener);
-    if (!this.state.hasLoaded && !this.fetching && typeof globalThis.window !== "undefined") {
-      void this.search(this.state.filters);
+    const unsubscribe = this.pager.subscribe(listener);
+    const state = this.pager.getSnapshot();
+    if (!state.hasLoaded && !state.isLoading && typeof globalThis.window !== "undefined") {
+      this.pager.search(state.filters);
     }
-    return () => {
-      this.listeners.delete(listener);
-    };
+    return unsubscribe;
   };
 
-  getSnapshot = () => this.state;
+  getSnapshot = () => this.pager.getSnapshot();
   getServerSnapshot = () => INITIAL_SEARCH_STATE;
 
-  search = (newFilters: ExerciseFilters, options?: { debounceMs?: number }) => {
-    if (this.debounceTimer !== null) {
-      clearTimeout(this.debounceTimer);
-      this.debounceTimer = null;
-    }
-
-    const currentRequestId = ++this.requestId;
-    this.fetching = true;
-    this.state = {
-      ...this.state,
-      filters: newFilters,
-      isLoading: true,
-      error: false,
-    };
-    this.emit();
-
-    const debounceMs = options?.debounceMs ?? 0;
-    if (debounceMs > 0) {
-      this.debounceTimer = setTimeout(() => {
-        this.debounceTimer = null;
-        void this.executeSearch(newFilters, currentRequestId);
-      }, debounceMs);
-      return;
-    }
-
-    void this.executeSearch(newFilters, currentRequestId);
-  };
-
-  reset = () => {
-    if (this.debounceTimer !== null) {
-      clearTimeout(this.debounceTimer);
-      this.debounceTimer = null;
-    }
-    this.requestId += 1;
-    this.fetching = false;
-    this.state = INITIAL_SEARCH_STATE;
-    this.emit();
-  };
-
-  private async executeSearch(filters: ExerciseFilters, requestId: number) {
-    try {
-      const res = await searchExercisesServerAction(filters);
-      if (requestId !== this.requestId) {
-        return;
-      }
-      this.state = {
-        ...this.state,
-        results: res || [],
-        isLoading: false,
-        hasLoaded: true,
-        error: false,
-      };
-    } catch {
-      if (requestId !== this.requestId) {
-        return;
-      }
-      this.state = {
-        ...this.state,
-        results: [],
-        isLoading: false,
-        hasLoaded: true,
-        error: true,
-      };
-    } finally {
-      if (requestId === this.requestId) {
-        this.fetching = false;
-        this.emit();
-      }
-    }
-  }
-
-  private emit() {
-    this.listeners.forEach((l) => l());
-  }
+  search = (filters: ExerciseFilters, options?: { debounceMs?: number }) =>
+    this.pager.search(filters, options);
+  loadMore = () => this.pager.loadMore();
+  reset = () => this.pager.reset();
 }
 
 export const quickSearchStore = new QuickSearchStore();
@@ -142,17 +60,29 @@ function QuickSearchResults({
   searchState,
   onRetry,
 }: {
-  searchState: QuickSearchState;
+  searchState: ExerciseSearchState;
   onRetry: () => void;
 }) {
   const t = useTranslations("common");
 
-  if (searchState.results.length > 0) {
-    return searchState.results.map((exercise) => (
-      <div key={exercise.id} className="py-2.5 first:pt-0 last:pb-0">
-        <ExerciseCard exercise={exercise} />
-      </div>
-    ));
+  if (searchState.items.length > 0) {
+    return (
+      <>
+        {searchState.items.map((exercise) => (
+          <div key={exercise.id} className="py-2.5 first:pt-0 last:pb-0">
+            <ExerciseCard exercise={exercise} />
+          </div>
+        ))}
+        <LoadMoreFooter
+          hasMore={searchState.hasMore}
+          isLoadingMore={searchState.isLoadingMore}
+          onLoadMore={quickSearchStore.loadMore}
+          shown={searchState.items.length}
+          showCount={false}
+          total={searchState.total}
+        />
+      </>
+    );
   }
 
   if (searchState.isLoading) {
@@ -200,7 +130,16 @@ export function QuickSearchPane() {
     quickSearchStore.getServerSnapshot,
   );
 
-  const { filters, results, isLoading, hasLoaded } = searchState;
+  const { filters, total, isLoading, hasLoaded } = searchState;
+
+  const resultsRef = useRef<HTMLDivElement>(null);
+  // New results start at the top; a kept offset would also trip the auto-load at once.
+  const runSearch: typeof quickSearchStore.search = (next, options) => {
+    if (resultsRef.current) {
+      resultsRef.current.scrollTop = 0;
+    }
+    quickSearchStore.search(next, options);
+  };
 
   const activeCount = countActiveFilters(filters);
 
@@ -216,10 +155,7 @@ export function QuickSearchPane() {
             className="w-full text-sm"
             inputMode="search"
             onChange={(e) =>
-              quickSearchStore.search(
-                { ...filters, q: e.target.value },
-                { debounceMs: SEARCH_DEBOUNCE_MS },
-              )
+              runSearch({ ...filters, q: e.target.value }, { debounceMs: SEARCH_DEBOUNCE_MS })
             }
             placeholder={t("sidePanel.searchPlaceholder")}
             type="search"
@@ -231,7 +167,7 @@ export function QuickSearchPane() {
             <button
               aria-label={tSearch("clearSearchAria")}
               className="search-field__clear cursor-pointer"
-              onClick={() => quickSearchStore.search({ ...filters, q: "" })}
+              onClick={() => runSearch({ ...filters, q: "" })}
               type="button"
             >
               <X aria-hidden="true" size={16} />
@@ -262,7 +198,7 @@ export function QuickSearchPane() {
           aria-pressed={filters.muscles.length === 0}
           className="chip cursor-pointer"
           data-active={filters.muscles.length === 0 || undefined}
-          onClick={() => quickSearchStore.search({ ...filters, muscles: [] })}
+          onClick={() => runSearch({ ...filters, muscles: [] })}
           type="button"
         >
           {t("sidePanel.allMuscles")}
@@ -275,7 +211,7 @@ export function QuickSearchPane() {
               aria-pressed={active}
               className="chip cursor-pointer"
               data-active={active || undefined}
-              onClick={() => quickSearchStore.search({ ...filters, muscles: [muscle] })}
+              onClick={() => runSearch({ ...filters, muscles: [muscle] })}
               type="button"
             >
               {t(`taxonomy.${muscleGroupCode(muscle)}`)}
@@ -289,12 +225,12 @@ export function QuickSearchPane() {
         <span>
           {isLoading && !hasLoaded
             ? t("sidePanel.loadingMovements")
-            : t("sidePanel.movementsCount", { count: results.length })}
+            : t("sidePanel.movementsCount", { count: total })}
         </span>
         {activeCount > 0 && (
           <button
             className="text-xs font-semibold text-[var(--color-action)] hover:underline cursor-pointer"
-            onClick={() => quickSearchStore.search(EMPTY_FILTERS)}
+            onClick={() => runSearch(EMPTY_FILTERS)}
             type="button"
           >
             {t("sidePanel.resetFilters", { count: activeCount })}
@@ -303,21 +239,21 @@ export function QuickSearchPane() {
       </div>
 
       {/* 4. Exercise Card Results using standard ExerciseCard component */}
-      <div className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-neutral-100">
-        <QuickSearchResults
-          searchState={searchState}
-          onRetry={() => quickSearchStore.search(filters)}
-        />
+      <div
+        className="flex-1 overflow-y-auto px-4 py-3 divide-y divide-neutral-100"
+        ref={resultsRef}
+      >
+        <QuickSearchResults searchState={searchState} onRetry={() => runSearch(filters)} />
       </div>
 
       {/* 5. Mobile-style FilterPanel Sheet */}
       <FilterPanel
         filters={filters}
-        onChange={(nextFilters) => quickSearchStore.search(nextFilters)}
-        onClear={() => quickSearchStore.search({ ...EMPTY_FILTERS, q: filters.q })}
+        onChange={(nextFilters) => runSearch(nextFilters)}
+        onClear={() => runSearch({ ...EMPTY_FILTERS, q: filters.q })}
         onClose={() => setPanelOpen(false)}
         open={panelOpen}
-        resultCount={results.length}
+        resultCount={total}
       />
     </div>
   );

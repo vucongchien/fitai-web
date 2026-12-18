@@ -62,6 +62,28 @@ describe("Middleware Proxy Auto-refresh (src/proxy.ts)", () => {
     expect(vietnamese.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/vi");
   });
 
+  it("keeps the query string when serving from the locale tree", async () => {
+    const { proxy } = await import("@/proxy");
+
+    const res = await proxy(makeNextRequest("/guides?q=press&level=1"));
+    expect(res.headers.get("x-middleware-rewrite")).toBe(
+      "http://localhost:3000/en/guides?q=press&level=1",
+    );
+  });
+
+  it("keeps the query string when a refreshed session is served from the locale tree", async () => {
+    mockRefreshToken.mockResolvedValue(
+      create(RefreshTokenResponseSchema, {
+        accessToken: "new-access",
+        refreshToken: "new-refresh",
+      }),
+    );
+    const { proxy } = await import("@/proxy");
+
+    const res = await proxy(makeNextRequest("/search?q=press", { fitai_refresh_token: "old" }));
+    expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3000/en/search?q=press");
+  });
+
   it("redirects a typed locale prefix to the unprefixed URL", async () => {
     const { proxy } = await import("@/proxy");
     const res = await proxy(makeNextRequest("/vi/guides?ref=x"));

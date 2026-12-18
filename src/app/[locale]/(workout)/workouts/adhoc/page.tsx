@@ -31,7 +31,7 @@ async function AdhocWorkoutContent() {
     loadAdhocConfig(),
     searchExercisesCached(EMPTY_FILTERS),
   ]);
-  return <AdhocWorkoutBuilder initialConfig={config} initialExercises={catalog} />;
+  return <AdhocWorkoutBuilder initialConfig={config} initialPage={catalog} />;
 }
 
 export default async function AdhocWorkoutPage() {

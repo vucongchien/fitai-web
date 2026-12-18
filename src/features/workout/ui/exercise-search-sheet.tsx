@@ -2,11 +2,12 @@
 
 import { Loader2, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 import {
   countActiveFilters,
   EMPTY_FILTERS,
+  EMPTY_PAGE,
   exerciseMetaCodes,
   FILTER_FACETS,
   filterExercises,
@@ -14,11 +15,13 @@ import {
 } from "@/features/exercise/domain/exercise";
 import type {
   ExerciseFilters,
-  ExerciseSummary,
+  ExercisePage,
   FilterFacet,
 } from "@/features/exercise/domain/exercise";
+import { ExerciseSearchPager } from "@/features/exercise/model/exercise-search-pager";
 import { searchExercisesServerAction } from "@/features/exercise/server/catalog-actions";
 import { FilterPanel } from "@/features/exercise/ui/filter-panel";
+import { LoadMoreFooter } from "@/features/exercise/ui/load-more-footer";
 import { toExerciseResult } from "@/features/workout/model/adhoc-types";
 import type { ExerciseResult } from "@/features/workout/model/workout.types";
 
@@ -26,7 +29,8 @@ interface ExerciseSearchSheetProps {
   isOpen: boolean;
   onClose: () => void;
   onAddExercise: (exercise: ExerciseResult) => void;
-  initialExercises?: ExerciseSummary[];
+  /** First page rendered on the server; later pages load as the list scrolls. */
+  initialPage?: ExercisePage;
 }
 
 interface ActiveChip {
@@ -36,8 +40,6 @@ interface ActiveChip {
   value: number;
 }
 
-const EMPTY_CATALOG: ExerciseSummary[] = [];
-
 function isFilterEmpty(filters: ExerciseFilters): boolean {
   return filters.q.trim() === "" && countActiveFilters(filters) === 0;
 }
@@ -46,7 +48,7 @@ export function ExerciseSearchSheet({
   isOpen,
   onClose,
   onAddExercise,
-  initialExercises = EMPTY_CATALOG,
+  initialPage = EMPTY_PAGE,
 }: ExerciseSearchSheetProps) {
   if (!isOpen) {
     return null;
@@ -54,7 +56,7 @@ export function ExerciseSearchSheet({
 
   return (
     <ExerciseSearchSheetContent
-      initialExercises={initialExercises}
+      initialPage={initialPage}
       key="exercise-search-sheet-open"
       onAddExercise={onAddExercise}
       onClose={onClose}
@@ -65,33 +67,21 @@ export function ExerciseSearchSheet({
 function ExerciseSearchSheetContent({
   onClose,
   onAddExercise,
-  initialExercises,
-}: Omit<ExerciseSearchSheetProps, "isOpen"> & { initialExercises: ExerciseSummary[] }) {
+  initialPage,
+}: Omit<ExerciseSearchSheetProps, "isOpen"> & { initialPage: ExercisePage }) {
   const t = useTranslations("live.adhocUi");
   const tCommon = useTranslations("common");
-  const [pool, setPool] = useState<ExerciseSummary[]>(initialExercises);
-  const [filters, setFilters] = useState<ExerciseFilters>(EMPTY_FILTERS);
+  const hasInitialPage = initialPage.items.length > 0;
+  const [pager] = useState(
+    () =>
+      new ExerciseSearchPager(
+        searchExercisesServerAction,
+        hasInitialPage ? { filters: EMPTY_FILTERS, page: initialPage } : undefined,
+      ),
+  );
+  const search = useSyncExternalStore(pager.subscribe, pager.getSnapshot, pager.getSnapshot);
+  const { filters } = search;
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [isSyncing, setIsSyncing] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const didInitialFetchRef = useRef(initialExercises.length > 0);
-  const requestSeqRef = useRef(0);
-
-  const runSearch = useCallback(async (nextFilters: ExerciseFilters) => {
-    const seq = ++requestSeqRef.current;
-    setIsSyncing(true);
-    try {
-      const data = await searchExercisesServerAction(nextFilters);
-      if (requestSeqRef.current === seq) {
-        setPool(data);
-        setIsSyncing(false);
-      }
-    } catch {
-      if (requestSeqRef.current === seq) {
-        setIsSyncing(false);
-      }
-    }
-  }, []);
 
   const lifecycleRef = useCallback(
     (node: HTMLDivElement | null) => {
@@ -99,19 +89,16 @@ function ExerciseSearchSheetContent({
         return;
       }
 
-      if (!didInitialFetchRef.current) {
-        didInitialFetchRef.current = true;
-        void runSearch(EMPTY_FILTERS);
+      // Asks the pager, not a flag: a StrictMode remount cancels the first fetch and must retry it.
+      const { hasLoaded, isLoading } = pager.getSnapshot();
+      if (!hasLoaded && !isLoading) {
+        pager.search(EMPTY_FILTERS);
       }
 
-      return () => {
-        requestSeqRef.current += 1;
-        if (timerRef.current) {
-          clearTimeout(timerRef.current);
-        }
-      };
+      // Closing the sheet drops any pending search so it cannot land after unmount.
+      return () => pager.cancel();
     },
-    [runSearch],
+    [pager],
   );
 
   const escapeKeyRef = useCallback(
@@ -137,29 +124,21 @@ function ExerciseSearchSheetContent({
     [isFilterOpen, onClose],
   );
 
+  const listRef = useRef<HTMLDivElement>(null);
+
   const applyFilters = useCallback(
     (next: ExerciseFilters, debounceMs: number) => {
-      setFilters(next);
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
+      // New results start at the top; a kept offset would also trip the auto-load at once.
+      if (listRef.current) {
+        listRef.current.scrollTop = 0;
       }
-
-      if (isFilterEmpty(next) && initialExercises.length > 0) {
-        requestSeqRef.current += 1;
-        setPool(initialExercises);
-        setIsSyncing(false);
+      if (isFilterEmpty(next) && hasInitialPage) {
+        pager.show(next, initialPage);
         return;
       }
-
-      if (debounceMs > 0) {
-        timerRef.current = setTimeout(() => {
-          void runSearch(next);
-        }, debounceMs);
-      } else {
-        void runSearch(next);
-      }
+      pager.search(next, { debounceMs });
     },
-    [initialExercises, runSearch],
+    [hasInitialPage, initialPage, pager],
   );
 
   const handleQueryChange = (val: string) => {
@@ -188,10 +167,12 @@ function ExerciseSearchSheetContent({
     );
   };
 
+  // Narrows the loaded rows at once while typing; the server search catches up after the debounce.
   const results = useMemo(
-    () => sortExercises(filterExercises(pool, filters), "relevance"),
-    [pool, filters],
+    () => sortExercises(filterExercises(search.items, filters), "relevance"),
+    [search.items, filters],
   );
+  const isSyncing = search.isLoading;
 
   const activeCount = countActiveFilters(filters);
 
@@ -216,7 +197,7 @@ function ExerciseSearchSheetContent({
     return chips;
   }, [filters, tCommon]);
 
-  const showInitialLoading = isSyncing && pool.length === 0;
+  const showInitialLoading = isSyncing && search.items.length === 0;
 
   return (
     <div ref={lifecycleRef} className="bottom-search-sheet-container">
@@ -309,7 +290,7 @@ function ExerciseSearchSheetContent({
           </div>
         ) : null}
 
-        <div aria-busy={isSyncing} className="bottom-search-sheet__list">
+        <div aria-busy={isSyncing} className="bottom-search-sheet__list" ref={listRef}>
           {showInitialLoading ? (
             <p aria-live="polite" className="bottom-search-sheet__empty">
               {t("searching")}
@@ -345,6 +326,15 @@ function ExerciseSearchSheetContent({
               );
             })
           )}
+          {showInitialLoading ? null : (
+            <LoadMoreFooter
+              hasMore={search.hasMore}
+              isLoadingMore={search.isLoadingMore}
+              onLoadMore={pager.loadMore}
+              shown={search.items.length}
+              total={search.total}
+            />
+          )}
         </div>
       </div>
 
@@ -354,7 +344,7 @@ function ExerciseSearchSheetContent({
         onClear={handleClearFacets}
         onClose={() => setIsFilterOpen(false)}
         open={isFilterOpen}
-        resultCount={results.length}
+        resultCount={isSyncing ? results.length : search.total}
       />
     </div>
   );
