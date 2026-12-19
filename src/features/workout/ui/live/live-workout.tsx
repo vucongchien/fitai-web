@@ -2,6 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 
 import {
   cancelAllSpeech,
@@ -26,6 +27,7 @@ import { DEFAULT_LOCALE, isAppLocale } from "@/shared/i18n/config";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 import { useFullscreenScope } from "@/shared/lib/use-fullscreen-scope";
 import { useWakeLock } from "@/shared/lib/use-wake-lock";
+import { workoutSprites } from "@/shared/mascots/sprites";
 import { toast } from "@/shared/ui/toast";
 
 const ADD_SECONDS = 10;
@@ -290,6 +292,14 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         <h1>{t("wrappingUp")}</h1>
       </main>
     );
+  }
+
+  if (session.status === "working") {
+    if (!session.nextStep) {
+      preload(workoutSprites.complete, { as: "image", fetchPriority: "low" });
+    } else if (session.loggedSets.length === 0 && session.upcomingRestSeconds > 0) {
+      preload(workoutSprites.rest, { as: "image", fetchPriority: "low" });
+    }
   }
 
   const isPreSetReady = sessionStatus === "ready" && cameraActive;

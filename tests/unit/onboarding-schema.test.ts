@@ -224,8 +224,8 @@ describe("onboarding Zod Schema & Validation Rules", () => {
       ).toBe(false);
     });
 
-    it("rejects empty equipment", () => {
-      expect(onboardingSchema.safeParse({ ...validDefaults, equipment: [] }).success).toBe(false);
+    it("accepts empty equipment", () => {
+      expect(onboardingSchema.safeParse({ ...validDefaults, equipment: [] }).success).toBe(true);
     });
   });
 

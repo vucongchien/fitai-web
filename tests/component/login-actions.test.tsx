@@ -247,7 +247,7 @@ describe(LoginActions, () => {
     expect(mockWindowOpen).toHaveBeenCalledTimes(1);
   });
 
-  it("does not render dev-login shortcut buttons even in development mode", () => {
+  it("renders only the provider buttons, even in development mode", () => {
     vi.stubEnv("NODE_ENV", "development");
     renderWithIntl(<LoginActions />);
 

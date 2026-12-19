@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import {
-  DEFAULT_SOLO_CEILING_SECONDS,
   formatSecondsClock,
   resolveParticipants,
+  soloCeilingSeconds,
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
@@ -176,10 +176,7 @@ export function DuelArenaView({
   const submitting = requestPending && liveState.finishRequest?.action === "submit";
   const forfeiting = requestPending && liveState.finishRequest?.action === "forfeit";
 
-  const totalCeiling =
-    match.ceilingSeconds && match.ceilingSeconds > 0
-      ? match.ceilingSeconds
-      : DEFAULT_SOLO_CEILING_SECONDS;
+  const totalCeiling = soloCeilingSeconds(match);
   const ceilingProgress = Math.max(
     0,
     Math.min(1, liveState.remainingCeilingSeconds / totalCeiling),

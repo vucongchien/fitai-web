@@ -14,9 +14,14 @@ interface BrandMarkProps {
 export function BrandMark({ className, href = "/home" }: BrandMarkProps) {
   const t = useTranslations("common.brand");
   return (
-    <Link aria-label={t("homeAria")} className={cn("brand-mark", className)} href={href}>
+    <Link
+      aria-label={t("homeAria")}
+      className={cn("brand-mark cursor-default select-none", className)}
+      draggable={false}
+      href={href}
+    >
       <FitAiMascotSvg className="brand-mark__icon" decorative />
-      <span className="brand-mark__wordmark">
+      <span className="brand-mark__wordmark pointer-events-none">
         <span>{WORDMARK_PREFIX}</span>
         <span className="brand-mark__ai">AI</span>
       </span>

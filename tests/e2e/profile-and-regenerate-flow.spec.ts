@@ -7,6 +7,7 @@ import {
   analyzeInjuryRecovery,
   analyzeWorkoutAbortAndHistory,
 } from "./helpers/db-profile-analyzer";
+import { hasMemberAccount, logInAsMember } from "./helpers/member-login";
 
 const TEST_USER_ID = "00000000-0000-0000-0000-000000000001";
 
@@ -16,6 +17,8 @@ test.skip(
 );
 
 test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () => {
+  test.skip(!hasMemberAccount, "requires E2E_MEMBER_IDENTIFIER and E2E_MEMBER_PASSWORD");
+
   test.beforeEach(async () => {
     // Seed baseline profile and roadmap with 1 past completed & 1 future pending session
     seedProfileAndRoadmapForTest(TEST_USER_ID);
@@ -27,8 +30,7 @@ test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () =
     test.setTimeout(120000);
 
     // 1. Login Dev New User
-    await page.goto("/api/auth/dev-login?target=new");
-    await page.waitForLoadState("networkidle");
+    await logInAsMember(page);
 
     // 2. Navigate to /profile
     await page.goto("/profile");
@@ -80,8 +82,7 @@ test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () =
     test.setTimeout(120000);
 
     // 1. Login Dev New User
-    await page.goto("/api/auth/dev-login?target=new");
-    await page.waitForLoadState("networkidle");
+    await logInAsMember(page);
 
     // 2. Navigate to /profile
     await page.goto("/profile");
@@ -154,8 +155,7 @@ test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () =
     seedActiveInjury(TEST_USER_ID, "22222222-2222-2222-2222-222222222222", "Knee");
 
     // 2. Login & Navigate to /profile
-    await page.goto("/api/auth/dev-login?target=new");
-    await page.waitForLoadState("networkidle");
+    await logInAsMember(page);
     await page.goto("/profile");
     await page.waitForLoadState("networkidle");
 
@@ -190,8 +190,7 @@ test.describe("Profile & Adaptive Plan Regeneration E2E & DB Gap Analysis", () =
     test.setTimeout(120000);
 
     // 1. Login Dev New User
-    await page.goto("/api/auth/dev-login?target=new");
-    await page.waitForLoadState("networkidle");
+    await logInAsMember(page);
 
     // 2. Open Live Workout page for the pending session
     const pendingSessionId = `sp_e2e_prof_pending_${TEST_USER_ID}`;

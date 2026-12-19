@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 import { analyzeWorkoutDatabase } from "./helpers/db-analyzer";
 import { cleanUserDatabase } from "./helpers/db-cleaner";
+import { hasMemberAccount, logInAsMember } from "./helpers/member-login";
 
 test.skip(
   !process.env.FITAI_E2E_WITH_BACKEND,
@@ -9,6 +10,8 @@ test.skip(
 );
 
 test.describe.serial("Workout Execution E2E & Database Gap Analysis", () => {
+  test.skip(!hasMemberAccount, "requires E2E_MEMBER_IDENTIFIER and E2E_MEMBER_PASSWORD");
+
   test.setTimeout(180000);
 
   test.beforeAll(() => {
@@ -25,8 +28,7 @@ test.describe.serial("Workout Execution E2E & Database Gap Analysis", () => {
       await expect(page.getByRole("heading", { name: /Know what to train next/i })).toBeVisible();
 
       // Trigger dev login
-      await page.goto("/api/auth/dev-login?target=new");
-      await page.waitForLoadState("networkidle");
+      await logInAsMember(page);
 
       // B. Điều hướng tới Custom Ad-hoc Workout Builder
       await page.goto("/workouts/adhoc");
@@ -119,8 +121,7 @@ test.describe.serial("Workout Execution E2E & Database Gap Analysis", () => {
       test.setTimeout(180000);
 
       // A. Login với Dev New User
-      await page.goto("/api/auth/dev-login?target=new");
-      await page.waitForLoadState("networkidle");
+      await logInAsMember(page);
 
       // Điều hướng vào Roadmap
       await page.goto("/roadmap");

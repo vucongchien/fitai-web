@@ -17,7 +17,7 @@ export function FitAiMascotSvg({
     <svg
       aria-hidden={decorative ? "true" : undefined}
       aria-label={decorative ? undefined : "FitAI waving mascot"}
-      className={cn("shrink-0 select-none", className)}
+      className={cn("pointer-events-none shrink-0 select-none", className)}
       fill="none"
       role={decorative ? undefined : "img"}
       viewBox="0 0 100 100"

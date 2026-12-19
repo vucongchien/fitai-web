@@ -2,6 +2,7 @@
 
 import { create, fromBinary, toBinary } from "@bufbuild/protobuf";
 
+import { DEFAULT_SOLO_CEILING_SECONDS } from "@/features/solo-match/domain/match-state";
 import {
   UvarintFrameDecoder,
   encodeUvarintPrefixed,
@@ -426,7 +427,7 @@ export class SoloRefereeClient {
           exerciseId: this.options.exerciseId,
           matchId: this.options.matchId,
           planId: this.options.planId || "",
-          timeCeilingSeconds: this.options.timeCeilingSeconds ?? 300,
+          timeCeilingSeconds: this.options.timeCeilingSeconds ?? DEFAULT_SOLO_CEILING_SECONDS,
         }),
       },
     });

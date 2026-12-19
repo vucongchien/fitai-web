@@ -6,6 +6,7 @@ import type { NutritionPageData } from "@/features/nutrition/model/nutrition-pag
 import { MealTimeline } from "@/features/nutrition/ui/meal-timeline";
 import { TodayMenuStatus } from "@/features/nutrition/ui/today-menu-status";
 import { weekdayLabel } from "@/shared/calendar/day-key";
+import { progressMascots } from "@/shared/mascots/progress";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
 import { signedDelta } from "@/shared/ui/charts/signed-delta";
 import { TrendLineChart } from "@/shared/ui/charts/trend-line-chart";
@@ -33,7 +34,7 @@ export function NutritionView({ data }: NutritionViewProps) {
             ? t("overview.calorieHeroTarget", { current: todayCalories, target })
             : t("overview.calorieHero", { current: todayCalories })
         }
-        artworkSrc={`/images/progress-mascot/nutrition-${stage}.webp`}
+        artworkSrc={progressMascots.nutrition[stage]}
         dateLabel={data.dateLabel}
         max={target}
         note={

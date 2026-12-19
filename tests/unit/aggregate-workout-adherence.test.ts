@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import type { SessionPlanRow } from "@/shared/api/bff/aggregate/workout-adherence";
 import {
-  flattenSessionPlans,
   planAdherence,
   SESSION_PLAN_STATUS,
   toAdherence,
@@ -28,30 +27,6 @@ describe(toAdherence, () => {
 
   it("clamps above one hundred", () => {
     expect(toAdherence(14, 10).percentage).toBe(100);
-  });
-});
-
-describe(flattenSessionPlans, () => {
-  it("walks weekPlans -> dayPlans -> sessionPlans", () => {
-    const plans = flattenSessionPlans({
-      weekPlans: [
-        { dayPlans: [{ sessionPlans: [plan(3, SESSION_PLAN_STATUS.COMPLETED)] }] },
-        {
-          dayPlans: [
-            { sessionPlans: [plan(5, SESSION_PLAN_STATUS.PENDING)] },
-            { sessionPlans: [] },
-          ],
-        },
-      ],
-    });
-
-    expect(plans).toHaveLength(2);
-  });
-
-  it("tolerates a roadmap with no weeks, days, or sessions", () => {
-    expect(flattenSessionPlans({})).toStrictEqual([]);
-    expect(flattenSessionPlans({ weekPlans: [{}] })).toStrictEqual([]);
-    expect(flattenSessionPlans({ weekPlans: [{ dayPlans: [{}] }] })).toStrictEqual([]);
   });
 });
 

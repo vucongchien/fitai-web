@@ -77,7 +77,16 @@ function DingToastItem({ t, i, labels }: ToastItemProps) {
           key={t.image ? JSON.stringify([t.image, t.title, t.description]) : "status"}
         >
           {t.image ? (
-            <Image alt="" className="tst-media" height={28} src={t.image} unoptimized width={28} />
+            <Image
+              alt=""
+              className="tst-media pointer-events-none select-none"
+              draggable={false}
+              height={28}
+              loading="eager"
+              src={t.image}
+              unoptimized
+              width={28}
+            />
           ) : (
             <div className="tst-badge">
               <svg

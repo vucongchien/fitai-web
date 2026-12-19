@@ -84,7 +84,10 @@
       "thisWeek": "This Week",
       "sets": "sets",
       "weeklySessions": "{count, plural, one {# session} other {# sessions}} · {minutes} min",
-      "trainingUnavailable": "Training summary unavailable"
+      "trainingUnavailable": "Training summary unavailable",
+      "noWorkoutsYet": "No workouts yet",
+      "lifetimeSets": "{count, plural, one {# workout} other {# workouts}} · {sets, plural, one {# set} other {# sets}} done",
+      "lifetimeSessionsOnly": "{count, plural, one {# workout} other {# workouts}} so far"
     },
     "body": {
       "sectionAria": "Body composition and silhouette",
@@ -156,7 +159,8 @@
       "hasPhotoAria": "Has photo",
       "showLess": "Show less",
       "showAll": "Show all ({count})",
-      "logged": "Logged"
+      "logged": "Logged",
+      "needTwoCheckIns": "Log one more check-in to see a trend line."
     },
     "photos": {
       "sectionAria": "Progress photo comparison",
@@ -267,7 +271,18 @@
       "strengthAria": "Estimated 1-rep max for {exercise}",
       "estimated": "Estimated 1RM",
       "versusDate": "vs {label}",
-      "emptyStrength": "Log weighted sets to see how your strength grows week by week."
+      "emptyStrength": "Log weighted sets to see how your strength grows week by week.",
+      "title": "Training"
+    },
+    "gettingStarted": {
+      "title": "Get started",
+      "subtitle": "A few steps and this page starts showing your progress.",
+      "workout": "Finish your first workout",
+      "workoutCta": "Open plan",
+      "bodyFat": "Log your body fat %",
+      "photo": "Add a progress photo",
+      "logCta": "Log check-in",
+      "doneAria": "Done"
     }
   },
   "leaderboard": {

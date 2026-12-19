@@ -135,9 +135,11 @@ describe("useLiveSession rest clock", () => {
     const { result } = renderHook(() => useLiveSession(makePlan(exercise)));
 
     act(() => result.current.actions.startSet(30));
+    expect(result.current.upcomingRestSeconds).toBe(60);
     act(() => result.current.actions.saveSet(logSet(exercise, 1)));
 
     expect(result.current.status).toBe("resting");
+    expect(result.current.upcomingRestSeconds).toBe(0);
     expect(result.current.restLeft).toBe(60);
     expect(result.current.restTotal).toBe(60);
 

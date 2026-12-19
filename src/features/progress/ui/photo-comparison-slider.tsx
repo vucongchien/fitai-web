@@ -61,14 +61,16 @@ export function PhotoComparisonSlider({ photos, onOpenLogModal }: PhotoCompariso
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onOpenLogModal}
-          className="inline-flex items-center gap-1 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:bg-neutral-50 cursor-pointer"
-        >
-          <Plus size={14} />
-          {t("addPhoto")}
-        </button>
+        {photos.length > 0 ? (
+          <button
+            type="button"
+            onClick={onOpenLogModal}
+            className="inline-flex items-center gap-1 rounded-xl border border-neutral-200 px-3 py-1.5 text-xs font-semibold text-[var(--color-text)] hover:bg-neutral-50 cursor-pointer"
+          >
+            <Plus size={14} />
+            {t("addPhoto")}
+          </button>
+        ) : null}
       </div>
 
       {photos.length === 0 ? (

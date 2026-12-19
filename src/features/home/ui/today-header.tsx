@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
+import { todayHeaderSlot } from "@/shared/ui/header-badge-slots";
 import { useSidePanel } from "@/shared/ui/side-panel/side-panel-context";
 
 interface TodayHeaderProps {
@@ -31,7 +32,7 @@ export function TodayHeader({ dateLabel }: TodayHeaderProps) {
 
       <div className="flex items-center gap-2.5">
         {/* Gamification Badges (Streak & Coins portalled here on desktop) */}
-        <div className="today-header__badges flex items-center" id="today-header-badges" />
+        <div className="today-header__badges flex items-center" ref={todayHeaderSlot.ref} />
 
         {/* Desktop In-Content Quick Triggers (Search & Notifications for Home only) */}
         <div className="hidden md:flex items-center gap-2">

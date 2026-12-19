@@ -8,9 +8,10 @@ import { CheckInCard } from "@/features/check-in/ui/check-in-card";
 import type { HomePageData } from "@/features/home/model/home-page.types";
 import { CoachNote } from "@/features/home/ui/coach-note";
 import { CoachStatusCard } from "@/features/home/ui/coach-status-card";
-import { EvidenceSection } from "@/features/home/ui/evidence-section";
 import { ExerciseShowcaseSection } from "@/features/home/ui/exercise-showcase-section";
+import { LastWorkoutSection } from "@/features/home/ui/last-workout-section";
 import { MuscleGroupSelector } from "@/features/home/ui/muscle-group-selector";
+import { NextWorkoutRow } from "@/features/home/ui/next-workout-row";
 import { QuickActionsFab } from "@/features/home/ui/quick-actions-fab";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
 import { AIAdjustmentBanner } from "@/features/roadmap/ui/ai-adjustment-banner";
@@ -52,6 +53,8 @@ export function HomeView({ data }: HomeViewProps) {
               <h2>{t("schedule.title")}</h2>
             </div>
 
+            {data.nextWorkout ? <NextWorkoutRow workout={data.nextWorkout} /> : null}
+
             <TodayTimeline items={data.todayTimeline} />
 
             {/* The empty (rest day) card carries its own roadmap button. */}
@@ -64,11 +67,7 @@ export function HomeView({ data }: HomeViewProps) {
           </section>
         ) : null}
 
-        {data.evidenceItems && data.evidenceItems.length > 0 ? (
-          <aside className="home-side">
-            <EvidenceSection items={data.evidenceItems} />
-          </aside>
-        ) : null}
+        {data.lastWorkout ? <LastWorkoutSection workout={data.lastWorkout} /> : null}
       </div>
 
       {/* Target Muscle Group Categories (Navigates to /search with body filter applied!) */}

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { GetTrainingProgressResponse } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import {
   classifySets,
-  formatTonnes,
+  formatLiftedVolume,
   mapTrainingInsights,
   setsForMuscle,
   trainedMuscles,
@@ -98,8 +98,9 @@ describe("training-insights", () => {
     ]);
   });
 
-  it("formats lifetime volume in tonnes", () => {
-    expect(formatTonnes(438_123)).toBe("438 t");
-    expect(formatTonnes(2_450)).toBe("2.5 t");
+  it("formats lifetime volume in tonnes, or kg below one tonne", () => {
+    expect(formatLiftedVolume(438_123)).toBe("438 t");
+    expect(formatLiftedVolume(2_450)).toBe("2.5 t");
+    expect(formatLiftedVolume(850)).toBe("850 kg");
   });
 });

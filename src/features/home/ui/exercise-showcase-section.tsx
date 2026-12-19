@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Camera, Clock, Play } from "lucide-react";
+import { ArrowRight, Camera, Play } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -56,7 +56,9 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
       <div className="exercise-card-grid">
         {exercises.map((ex) => {
           const groupLabel = cleanLabel(ex.muscleGroup, t("fullBody"));
-          const equipmentLabel = cleanLabel(ex.equipment, "");
+          // "Other" tells the user nothing, so it is left blank.
+          const equipment = cleanLabel(ex.equipment, "");
+          const equipmentLabel = equipment.toLowerCase() === "other" ? "" : equipment;
 
           return (
             <div className="exercise-showcase-card" key={ex.id}>
@@ -73,11 +75,6 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
                   <div className="exercise-showcase-card__fallback-img" />
                 )}
                 <div className="exercise-showcase-card__overlay" />
-
-                <div className="exercise-showcase-card__duration">
-                  <Clock size={11} />
-                  <span>{t("durationMins", { mins: ex.durationMins })}</span>
-                </div>
               </div>
 
               <div className="exercise-showcase-card__body">
@@ -96,7 +93,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
 
                 <Link
                   className="exercise-showcase-card__title"
-                  href={`/search?query=${encodeURIComponent(ex.name)}`}
+                  href={`/search/exercises/${encodeURIComponent(ex.id)}`}
                   transitionTypes={NAV_FORWARD}
                 >
                   <h3>{ex.name}</h3>

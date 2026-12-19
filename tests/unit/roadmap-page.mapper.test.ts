@@ -152,37 +152,58 @@ describe("adaptRoadmapPageData", () => {
   });
 });
 
-describe("adaptWorkoutStatsData window sync", () => {
-  it("uses upcoming week plan dates when current week has no plans", () => {
-    const plans = [
-      {
-        sessionPlanId: "sp-1",
-        scheduledDate: { day: 10, month: 8, year: 2026 }, // Aug 10
-        status: 1, // PENDING
-      },
-      {
-        sessionPlanId: "sp-2",
-        scheduledDate: { day: 11, month: 8, year: 2026 }, // Aug 11
-        status: 1,
-      },
-    ];
+describe("adaptWorkoutStatsData roadmap week", () => {
+  const coach = (id: string, day: number, status: number) => ({
+    sessionPlanId: id,
+    scheduledDate: { day, month: 12, year: 2026 },
+    status,
+    source: SessionPlanSource.COACH_SCHEDULED,
+    kind: SessionKind.TRAINING,
+  });
+  // Week 1 starts on a Saturday, the day the plan was generated.
+  const weeks = [
+    {
+      startDate: { day: 19, month: 12, year: 2026 },
+      dayPlans: [
+        { sessionPlans: [coach("sun", 20, 2)] },
+        { sessionPlans: [coach("mon", 21, 1)] },
+        { sessionPlans: [coach("fri", 25, 1)] },
+      ],
+    },
+    {
+      startDate: { day: 26, month: 12, year: 2026 },
+      dayPlans: [{ sessionPlans: [coach("next", 27, 1)] }],
+    },
+  ];
 
-    const stats = adaptWorkoutStatsData(plans, "2026-08-08", { status: "unavailable" });
-    expect(stats.dateLabel).toBe("10 – 16 August");
-    expect(stats.adherence.scheduled).toBe(2);
-    expect(stats.adherence.completed).toBe(0);
+  it("counts the roadmap week holding today, not the Monday-to-Sunday week", () => {
+    const stats = adaptWorkoutStatsData(weeks, "2026-12-19", { status: "unavailable" });
+    expect(stats.dateLabel).toBe("19 – 25 December");
+    expect(stats.adherence).toStrictEqual({ completed: 1, percentage: 33, scheduled: 3 });
   });
 
-  it("counts the Monday-to-Sunday week rather than the trailing seven days", () => {
-    const plans = [
-      { sessionPlanId: "last-sat", scheduledDate: { day: 1, month: 8, year: 2026 }, status: 2 },
-      { sessionPlanId: "mon", scheduledDate: { day: 3, month: 8, year: 2026 }, status: 2 },
-      { sessionPlanId: "sun", scheduledDate: { day: 9, month: 8, year: 2026 }, status: 1 },
-    ];
+  it("uses the first week before the plan starts and the last week after it ends", () => {
+    expect(adaptWorkoutStatsData(weeks, "2026-12-10", { status: "unavailable" }).dateLabel).toBe(
+      "19 – 25 December",
+    );
+    expect(adaptWorkoutStatsData(weeks, "2027-01-15", { status: "unavailable" }).dateLabel).toBe(
+      "26 December – 1 January",
+    );
+  });
 
-    const stats = adaptWorkoutStatsData(plans, "2026-08-06", { status: "unavailable" });
-    expect(stats.dateLabel).toBe("3 – 9 August");
-    expect(stats.adherence).toStrictEqual({ completed: 1, percentage: 50, scheduled: 2 });
+  it("leaves ad-hoc and recovery sessions out of the goal", () => {
+    const withExtras = [
+      {
+        ...weeks[0],
+        dayPlans: [
+          ...weeks[0].dayPlans,
+          { sessionPlans: [{ ...coach("adhoc", 22, 2), source: SessionPlanSource.USER_ADHOC }] },
+          { sessionPlans: [{ ...coach("rest", 23, 1), kind: SessionKind.RECOVERY }] },
+        ],
+      },
+    ];
+    const stats = adaptWorkoutStatsData(withExtras, "2026-12-19", { status: "unavailable" });
+    expect(stats.adherence.scheduled).toBe(3);
   });
 });
 

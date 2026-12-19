@@ -54,7 +54,6 @@ describe("Progress UI components", () => {
       />,
     );
 
-    expect(screen.getByText("73.2 kg")).toBeInTheDocument();
     expect(screen.getByText("175 cm")).toBeInTheDocument();
     expect(screen.getByText("23.9")).toBeInTheDocument();
     expect(screen.getByText("Healthy")).toBeInTheDocument();
@@ -68,12 +67,7 @@ describe("Progress UI components", () => {
 
   it("toggles metric trend between Weight and Body Fat and shows history rows", () => {
     renderWithIntl(
-      <MetricTrendSection
-        entries={SAMPLE_ENTRIES}
-        targetWeightKg={70}
-        targetBodyFatPercent={15}
-        onOpenLogModal={vi.fn()}
-      />,
+      <MetricTrendSection entries={SAMPLE_ENTRIES} targetWeightKg={70} targetBodyFatPercent={15} />,
     );
 
     expect(screen.getByText(/Down 1.8 kg across 2 check-ins/i)).toBeInTheDocument();

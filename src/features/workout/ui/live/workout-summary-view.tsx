@@ -21,6 +21,7 @@ import type { SessionReport } from "@/features/workout/model/live-session.types"
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
+import { workoutSprites } from "@/shared/mascots/sprites";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { toast } from "@/shared/ui/toast";
@@ -122,7 +123,7 @@ export function WorkoutSummaryView({
   const comparison = volumeComparison(report.totalVolumeKg, report.recentAvgVolumeKg);
   const shareLabel = isShared ? "Shared to Community" : "Share to Community";
 
-  preload("/workout-mascot/reward-sprites.webp", { as: "image", fetchPriority: "low" });
+  preload(workoutSprites.reward, { as: "image", fetchPriority: "low" });
 
   return (
     <PageTransition className="min-h-screen bg-white sm:bg-canvas px-0 sm:px-4 pt-4 sm:pt-6 pb-12">

@@ -7,6 +7,7 @@ import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
 import { cn } from "@/shared/lib/cn";
+import { appHeaderSlot, todayHeaderSlot } from "@/shared/ui/header-badge-slots";
 
 import type { LevelProgressVM } from "../model/gamification.types";
 
@@ -18,13 +19,7 @@ interface HeaderGamificationChipsProps {
   usePortal?: boolean;
 }
 
-const emptySubscribe = () => () => {};
-const useMounted = () =>
-  useSyncExternalStore(
-    emptySubscribe,
-    () => true,
-    () => false,
-  );
+const getServerSlot = () => null;
 
 const subscribeMedia = (callback: () => void) => {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
@@ -56,7 +51,16 @@ export function HeaderGamificationChips({
           percent: Math.floor(levelProgress.progressPercent),
         })
     : "";
-  const mounted = useMounted();
+  const todaySlot = useSyncExternalStore(
+    todayHeaderSlot.subscribe,
+    todayHeaderSlot.getSnapshot,
+    getServerSlot,
+  );
+  const appSlot = useSyncExternalStore(
+    appHeaderSlot.subscribe,
+    appHeaderSlot.getSnapshot,
+    getServerSlot,
+  );
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
 
   const content = (
@@ -113,19 +117,6 @@ export function HeaderGamificationChips({
     return content;
   }
 
-  if (!mounted) {
-    return null;
-  }
-
-  const portalTarget = isDesktop
-    ? document.querySelector("#today-header-badges") ||
-      document.querySelector("#app-header-gamification")
-    : document.querySelector("#app-header-gamification") ||
-      document.querySelector("#today-header-badges");
-
-  if (!portalTarget) {
-    return null;
-  }
-
-  return createPortal(content, portalTarget);
+  const portalTarget = isDesktop ? (todaySlot ?? appSlot) : (appSlot ?? todaySlot);
+  return portalTarget ? createPortal(content, portalTarget) : null;
 }

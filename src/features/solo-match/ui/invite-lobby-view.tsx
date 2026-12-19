@@ -3,7 +3,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { Copy, Link2, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { cancelSoloInvite, createSoloInvite } from "@/features/solo-match/api/solo-match-client";
@@ -16,6 +15,7 @@ import {
   useInviteSeconds,
 } from "@/features/solo-match/model/use-invite-lobby";
 import { ChallengeMatchedCard } from "@/features/solo-match/ui/challenge-matched-card";
+import { ChallengeResultLink } from "@/features/solo-match/ui/challenge-result-link";
 import { copyInviteLink } from "@/features/solo-match/ui/copy-invite-link";
 import { InviteCommunityShare } from "@/features/solo-match/ui/invite-community-share";
 import { InviteNotificationStatus } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
@@ -158,12 +158,13 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
       ) : match ? (
         <div className="mt-6 space-y-3">
           <h2 className="text-lg font-semibold">{t("matchClosed")}</h2>
-          <Link
+          <ChallengeResultLink
             className={buttonVariants({ variant: "secondary" })}
-            href={`/challenge/${match.matchId}/result`}
+            currentUserId={userId}
+            match={match}
           >
             {t("viewResult")}
-          </Link>
+          </ChallengeResultLink>
         </div>
       ) : state?.phase === "signed-out" ? (
         <p className="mt-6" role="status">

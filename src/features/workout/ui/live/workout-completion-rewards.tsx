@@ -9,6 +9,7 @@ import { preload } from "react-dom";
 
 import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
+import { workoutSprites } from "@/shared/mascots/sprites";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { NAV_BACK } from "@/shared/ui/transition-types";
@@ -92,7 +93,7 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
   const animate = screen.view === "rewards";
 
   if (streakDays !== null) {
-    preload("/workout-mascot/streak-sprites.webp", { as: "image", fetchPriority: "low" });
+    preload(workoutSprites.streak, { as: "image", fetchPriority: "low" });
   }
 
   if (screen.view === "streak") {

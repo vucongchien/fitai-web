@@ -4,7 +4,6 @@ import "server-only";
 
 import { weeklyPlanAdherence } from "@/features/workout-stats/model/workout-stats.mapper";
 import { deduplicateMealRows } from "@/shared/api/bff/aggregate/nutrition-daily";
-import { flattenSessionPlans } from "@/shared/api/bff/aggregate/workout-adherence";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { NutritionService } from "@/shared/api/gen/contracts/core/nutrition/v1/service/nutrition_service_pb";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
@@ -141,8 +140,7 @@ export async function getProgressDashboardData(locale = "en-US"): Promise<Progre
 
     const streakDays = calculateConsecutiveStreakDays(historySessions, timeZone, now);
 
-    const sessionPlans = roadmap ? flattenSessionPlans(roadmap as any) : [];
-    const { adherence } = weeklyPlanAdherence(sessionPlans, todayStr);
+    const { adherence } = weeklyPlanAdherence(roadmap?.weekPlans ?? [], todayStr);
 
     const { scheduled, completed } = adherence;
     const weeklyGoal =

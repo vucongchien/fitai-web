@@ -23,6 +23,8 @@ import { InjuryFields } from "@/features/profile/components/injury-fields";
 import { calculateBMI } from "@/features/profile/model/profile.mapper";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import { startRoadmapGenerationAction } from "@/features/roadmap/server/coaching-actions";
+import { Equipment } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { EquipmentHint } from "@/shared/exercise/equipment-hint";
 import {
   equipmentLabel,
   EQUIPMENT_OPTIONS,
@@ -224,7 +226,8 @@ export function OnboardingFlow({
     watch,
   } = useForm<OnboardingValues>({
     defaultValues: withDraft(initialValues, userId),
-    mode: "onChange",
+    // Typed fields are checked when the user leaves them or presses Continue, never mid-typing.
+    mode: "onBlur",
     resolver: zodResolver(onboardingSchema),
   });
 
@@ -654,7 +657,10 @@ export function OnboardingFlow({
                     key={eq.value}
                     onClick={() => toggleList("equipment", eq.value)}
                   >
-                    <span>{eq.label}</span>
+                    <span>
+                      {eq.label}
+                      <EquipmentHint equipment={eq.value} />
+                    </span>
                   </ChoiceButton>
                 ))}
               </div>
@@ -821,7 +827,10 @@ export function OnboardingFlow({
               </div>
               <div>
                 <dt>{t("review.equipment")}</dt>
-                <dd>{(equipment || []).map(equipmentLabel).join(", ") || "Not set"}</dd>
+                <dd>
+                  {(equipment || []).map(equipmentLabel).join(", ") ||
+                    equipmentLabel(Equipment.BODY_ONLY)}
+                </dd>
               </div>
             </dl>
           </section>

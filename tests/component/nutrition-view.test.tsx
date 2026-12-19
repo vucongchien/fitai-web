@@ -43,7 +43,10 @@ describe(NutritionView, () => {
       />,
     );
     const mascot = container.querySelector(".progress-ring--recovery .progress-ring__artwork");
-    expect(mascot).toHaveAttribute("src", `/images/progress-mascot/nutrition-${stage}.webp`);
+    expect(mascot).toHaveAttribute("src", expect.stringContaining(`/nutrition-${stage}.webp`));
+    expect(mascot).toHaveAttribute("fetchpriority", "high");
     expect(mascot).toHaveAttribute("alt", "");
+    expect(mascot).toHaveAttribute("draggable", "false");
+    expect(mascot).toHaveClass("pointer-events-none", "select-none");
   });
 });

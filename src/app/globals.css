@@ -23,25 +23,28 @@ body {
   background: var(--color-canvas);
 }
 
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+/* Layered so Tailwind utilities on buttons and links still win. */
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
 
-button,
-a {
-  -webkit-tap-highlight-color: transparent;
-}
+  button,
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-button {
-  border: 0;
+  button {
+    border: 0;
+  }
 }
 
 ::selection {
@@ -1022,7 +1025,7 @@ button {
   left: 1.22rem;
   width: 2px;
   max-height: calc(100% - 3.6rem);
-  background: var(--color-recovery, #10b981);
+  background: var(--color-border-strong);
   content: "";
   z-index: 1;
   transition: height 0.4s ease-out;
@@ -1067,8 +1070,14 @@ a.week-route__row:hover {
 
 .week-route__item--passed-time .week-route__marker {
   color: var(--color-text-muted);
-  background: var(--color-surface);
-  border-color: var(--color-recovery, #10b981);
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
+}
+
+.week-route__missed {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 .week-route__item--skipped .week-route__marker,
@@ -1383,6 +1392,39 @@ a.week-route__row:hover {
 
 .home-fab-trigger--active .home-fab-trigger__icon {
   transform: rotate(135deg);
+}
+
+.home-fab-trigger__label {
+  display: none;
+}
+
+/* Desktop: pin to the 640px content column and show the label. */
+@media (min-width: 48rem) {
+  .home-fab-container {
+    right: max(1.25rem, calc((100% - 4.5rem - 40rem) / 2 + 1.25rem));
+    bottom: 1.5rem;
+  }
+
+  .home-fab-trigger {
+    display: flex;
+    width: auto;
+    height: 3rem;
+    gap: 0.4rem;
+    padding: 0 1.1rem 0 0.9rem;
+    border-radius: 9999px;
+  }
+
+  .home-fab-trigger__label {
+    display: inline;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-fab-container {
+    right: max(1.25rem, calc((100% - 16rem - 40rem) / 2 + 1.25rem));
+  }
 }
 
 .home-fab-menu {
@@ -2622,6 +2664,64 @@ a.week-route__row:hover {
 .input-with-unit input {
   min-width: 0;
   border: 0;
+}
+
+/* The bubble anchors to the control's right edge so it stays on screen. */
+button:has(.info-hint) {
+  position: relative;
+}
+
+.info-hint {
+  display: inline-flex;
+  margin-left: 0.35rem;
+  color: var(--color-text-muted);
+  vertical-align: middle;
+}
+
+.info-hint__bubble {
+  position: absolute;
+  z-index: 20;
+  right: 0;
+  bottom: calc(100% + 0.5rem);
+  display: none;
+  width: min(20rem, 80vw);
+  padding: 0.75rem 0.9rem;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-float);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.choice-button > span:has(> .info-hint) {
+  flex-direction: row;
+  align-items: center;
+}
+
+.info-hint__bubble strong {
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.info-hint:hover .info-hint__bubble,
+button:focus-visible .info-hint__bubble {
+  display: flex;
+}
+
+.input-with-unit:has(> input:focus-visible) {
+  border-color: var(--color-action);
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.input-with-unit > input:focus-visible {
+  outline: none;
 }
 
 .input-with-unit > span {
@@ -4588,10 +4688,6 @@ a.week-route__row:hover {
   background: var(--color-surface);
 }
 
-.detail-main {
-  padding-bottom: 6.5rem;
-}
-
 .detail-thumb {
   position: relative;
   display: grid;
@@ -4641,10 +4737,9 @@ a.week-route__row:hover {
 .detail-facts {
   display: grid;
   margin: 1.5rem 0 0;
-  padding: 1.25rem 0;
+  padding: 1.25rem 0 0;
   gap: 1rem;
   border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .detail-facts > div {
@@ -4679,6 +4774,12 @@ a.week-route__row:hover {
 .detail-section {
   padding: 1.5rem 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+.detail-main .detail-section {
+  margin-top: 1.5rem;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .detail-section h2 {
@@ -4721,12 +4822,12 @@ a.week-route__row:hover {
 }
 
 .detail-action {
-  position: fixed;
+  position: sticky;
   z-index: 20;
-  right: 0;
   bottom: 0;
-  left: 0;
+  margin-top: auto;
   display: flex;
+  justify-content: center;
   padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
   gap: 0.5rem;
   background: color-mix(in srgb, var(--color-surface) 96%, transparent);
@@ -4736,6 +4837,7 @@ a.week-route__row:hover {
 
 .detail-action > * {
   flex: 1;
+  max-width: 28rem;
 }
 
 .route-loading,
@@ -9365,9 +9467,10 @@ details[open] > .meal-recipe__summary::after {
 
 .muscle-category-card {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 0.9rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.85rem;
@@ -9390,6 +9493,7 @@ details[open] > .meal-recipe__summary::after {
 }
 
 .muscle-category-card__title {
+  white-space: nowrap;
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--color-text);
@@ -9408,14 +9512,6 @@ details[open] > .meal-recipe__summary::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.exercise-showcase-header h2 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--color-text);
 }
 
 .exercise-showcase-link {
@@ -9488,22 +9584,6 @@ details[open] > .meal-recipe__summary::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
-}
-
-.exercise-showcase-card__duration {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.45rem;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.15rem 0.45rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
-  border-radius: 9999px;
 }
 
 .exercise-showcase-card__body {

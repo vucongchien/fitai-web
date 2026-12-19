@@ -2,7 +2,6 @@ import "server-only";
 import { Code, ConnectError, createClient } from "@connectrpc/connect";
 
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
-import { flattenSessionPlans } from "@/shared/api/bff/aggregate/workout-adherence";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
@@ -73,8 +72,7 @@ export async function getWorkoutStatsData(): Promise<WorkoutStatsData> {
       };
     }
 
-    const sessionPlans = roadmapRes.roadmap ? flattenSessionPlans(roadmapRes.roadmap) : [];
-    return adaptWorkoutStatsData(sessionPlans, todayStr, training);
+    return adaptWorkoutStatsData(roadmapRes.roadmap?.weekPlans ?? [], todayStr, training);
   } catch (error) {
     console.warn("[getWorkoutStatsData] gRPC call failed:", error);
     return {

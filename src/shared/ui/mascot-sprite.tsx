@@ -27,12 +27,17 @@ export function MascotSprite({
   );
 
   return (
-    <span aria-hidden="true" className={className} data-ready={readySrc === src || undefined}>
+    <span
+      aria-hidden="true"
+      className={`${className} pointer-events-none select-none`}
+      data-ready={readySrc === src || undefined}
+    >
       <span className={styles.viewport} data-slot="mascot-sprite-viewport">
         <Image
           alt=""
           className={styles.atlas}
           decoding="async"
+          draggable={false}
           fetchPriority="high"
           height={224}
           loading="eager"

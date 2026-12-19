@@ -13,13 +13,14 @@ import {
 import type { ExerciseSummary } from "@/features/exercise/domain/exercise";
 import { getHomeGamificationData } from "@/features/gamification/server/get-gamification";
 import type {
-  EvidenceItem,
+  LastWorkout,
   FeaturedExerciseItem,
   HomePageData,
   MuscleGroupCategoryItem,
   QuickAction,
   TodayTimelineItem,
 } from "@/features/home/model/home-page.types";
+import { findNextWorkout } from "@/features/home/model/next-workout";
 import {
   cleanMealDisplayName,
   normalizeTodayMenu,
@@ -152,9 +153,6 @@ function toFeaturedExercise(ex: ExerciseSummary): FeaturedExerciseItem {
     name: ex.name,
     muscleGroup: muscleGroupLabel(ex.primaryMuscle).toUpperCase() || "FULL BODY",
     equipment: equipmentLabel(ex.equipment),
-    durationMins: ex.defaultRestSeconds
-      ? Math.max(5, Math.round((ex.defaultRestSeconds * 3) / 60))
-      : 10,
     isWeighted: ex.equipment !== Equipment.BODY_ONLY,
     hasAiSupported: ex.hasAiSupported,
     imageUrl: ex.images[0] || undefined,
@@ -175,7 +173,8 @@ function computeProfileCompletion(profileVm: ProfileViewModel): number {
   return filled.filter(Boolean).length * 20;
 }
 
-export async function getHomePageData(locale = "en-US"): Promise<HomePageData> {
+// The locale only keys the cache entry; numbers are formatted on the client.
+export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> {
   const { accessToken, userId, userName } = await getAuthenticatedSession();
   if (!accessToken) {
     redirect("/login");
@@ -407,24 +406,35 @@ export async function getHomePageData(locale = "en-US"): Promise<HomePageData> {
       }
 
       const lastSession = history.length > 0 ? history[0] : null;
-      // A zero means "not measured" (bodyweight work, no camera), so it is left out.
-      const evidenceItems: EvidenceItem[] = [];
-      if (lastSession?.totalVolume) {
-        evidenceItems.push({
-          id: "total-volume",
-          icon: "dumbbell",
-          value: `${Math.round(lastSession.totalVolume).toLocaleString(locale)} kg`,
-          label: "Weight lifted in total (sets × reps × kg)",
-        });
-      }
-      if (lastSession?.averageFormScore) {
-        evidenceItems.push({
-          id: "form-score",
-          icon: "zap",
-          value: `${Math.round(lastSession.averageFormScore)}%`,
-          label: "Form score: how closely your reps matched good technique",
-        });
-      }
+      const lastWorkout: LastWorkout | null = lastSession
+        ? {
+            date: lastSession.date
+              ? new Date(Number(lastSession.date.seconds) * 1000).toISOString()
+              : undefined,
+            totalSets: lastSession.totalSets,
+            totalVolumeKg: Math.round(lastSession.totalVolume),
+            formScore: Math.round(lastSession.averageFormScore ?? 0),
+          }
+        : null;
+
+      const hasWorkoutToday = todayTimeline.some((item) => item.category === "workout");
+      const nextWorkout = hasWorkoutToday
+        ? null
+        : findNextWorkout(
+            (roadmap?.weekPlans ?? []).flatMap((wp) =>
+              (wp.dayPlans ?? []).map((dp) => ({
+                scheduledDate: dp.scheduledDate,
+                sessions: (dp.sessionPlans ?? []).map((sp) => ({
+                  sessionPlanId: sp.sessionPlanId,
+                  targetMuscleGroups: sp.targetMuscleGroups,
+                  completed: sp.status === SessionPlanStatus.COMPLETED,
+                  recovery: sp.kind === SessionKind.RECOVERY,
+                })),
+              })),
+            ),
+            todayStr,
+            muscleGroupCodeLabel,
+          );
 
       const activeSession = matchedDayPlan?.sessionPlans?.[0];
       const coachNote = activeSession?.reasoning || null;
@@ -447,7 +457,8 @@ export async function getHomePageData(locale = "en-US"): Promise<HomePageData> {
         generation,
         missingFields: [...(profileProto?.missingFields ?? [])],
         todayTimeline,
-        evidenceItems,
+        lastWorkout,
+        nextWorkout,
         nutritionSummary: {
           loggedKcal: nutrition?.consumedCalories ?? 0,
           targetKcal: nutrition?.targetCalories ?? 2000,
@@ -532,7 +543,8 @@ export async function getHomePageData(locale = "en-US"): Promise<HomePageData> {
     generation: null,
     missingFields: [],
     todayTimeline: fallbackTodayTimeline,
-    evidenceItems: [],
+    lastWorkout: null,
+    nextWorkout: null,
     nutritionSummary: {
       loggedKcal: 0,
       targetKcal: 2000,

@@ -38,6 +38,7 @@ const nextConfig: NextConfig = {
     ],
   },
   experimental: {
+    agentUpgrade: false,
     useTypeScriptCli: true,
     optimizePackageImports: [
       "lucide-react",

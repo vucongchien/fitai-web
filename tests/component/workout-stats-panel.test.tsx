@@ -51,7 +51,8 @@ describe(WorkoutStatsPanel, () => {
       />,
     );
     const mascot = container.querySelector(".progress-ring--action .progress-ring__artwork");
-    expect(mascot).toHaveAttribute("src", `/images/progress-mascot/workout-${stage}.webp`);
+    expect(mascot).toHaveAttribute("src", expect.stringContaining(`/workout-${stage}.webp`));
+    expect(mascot).toHaveAttribute("fetchpriority", "high");
     expect(mascot).toHaveAttribute("alt", "");
   });
 

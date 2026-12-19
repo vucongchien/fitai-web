@@ -23,6 +23,7 @@ import {
   JointRegion,
   MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
+import { EquipmentHint } from "@/shared/exercise/equipment-hint";
 import {
   EQUIPMENT_OPTIONS,
   injurySeverityLabel,
@@ -161,7 +162,7 @@ function SelectableTile({
   selected,
   onClick,
 }: {
-  label: string;
+  label: React.ReactNode;
   description?: string;
   selected: boolean;
   onClick: () => void;
@@ -596,7 +597,12 @@ function EquipmentForm({
         {EQUIPMENT_OPTIONS.map((item) => (
           <SelectableTile
             key={item.value}
-            label={item.label}
+            label={
+              <>
+                {item.label}
+                <EquipmentHint equipment={item.value} />
+              </>
+            }
             selected={equipment.includes(item.value)}
             onClick={() => toggleEquipment(item.value)}
           />

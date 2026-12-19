@@ -63,29 +63,36 @@
     "startExtraWorkout": "Start Extra Workout",
     "nextUp": "Next up",
     "beginSession": "Begin session",
-    "viewItem": "View {title}"
+    "viewItem": "View {title}",
+    "notLogged": "Not logged",
+    "notDone": "Not done",
+    "nextWorkout": "Next workout · {day}"
   },
-  "evidence": {
-    "title": "Recent evidence",
-    "lastWorkout": "Last workout"
+  "lastWorkout": {
+    "title": "Last workout",
+    "sets": "Sets",
+    "volume": "Lifted",
+    "form": "Form",
+    "formHint": "Form score: how closely your reps matched good technique.",
+    "seeProgress": "See your progress"
   },
   "muscleGroups": {
     "title": "Target Muscle Groups",
     "exploreAria": "Explore {name} exercises"
   },
   "exercises": {
-    "title": "Featured Workouts",
+    "title": "Featured Exercises",
     "seeAllAria": "See all exercises",
     "seeAll": "See all",
     "fullBody": "FULL BODY",
-    "durationMins": "{mins}m",
     "aiTrackingAria": "AI form tracking",
-    "startExercise": "Start Exercise"
+    "startExercise": "Start"
   },
   "quickActions": {
     "menuAria": "Quick action options",
     "closeAria": "Close quick actions",
-    "openAria": "Open quick actions"
+    "openAria": "Open quick actions",
+    "label": "Quick add"
   },
   "loading": "Loading home content",
   "checkIn": {

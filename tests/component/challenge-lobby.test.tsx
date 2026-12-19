@@ -1,5 +1,6 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { preload } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createPostAction } from "@/features/social/server/social-actions";
@@ -17,6 +18,11 @@ import { ChallengeLobbyView } from "@/features/solo-match/ui/challenge-lobby-vie
 import { ChallengeResultView } from "@/features/solo-match/ui/challenge-result-view";
 
 import { renderWithIntl } from "../support/intl";
+
+vi.mock(import("react-dom"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  preload: vi.fn(),
+}));
 
 vi.mock<typeof import("next/link")>(import("next/link"), () => ({
   default: ({
@@ -106,6 +112,37 @@ afterEach(() => {
 });
 
 describe("Solo Challenge Lobby & Result Views", () => {
+  it("preloads only the recorded outcome on navigation intent", () => {
+    expect.hasAssertions();
+    const hint = vi.mocked(preload).mockClear();
+    const { rerender } = renderWithIntl(
+      <ChallengeHistoryList currentUserId="user-me" matches={[buildSampleMatch()]} />,
+    );
+    expect(hint).not.toHaveBeenCalled();
+    fireEvent.pointerEnter(screen.getByRole("link"));
+    expect(hint).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("/victory-sprites.webp"), {
+      as: "image",
+      fetchPriority: "low",
+    });
+
+    hint.mockClear();
+    rerender(<ChallengeHistoryList currentUserId="user-rival" matches={[buildSampleMatch()]} />);
+    fireEvent.focus(screen.getByRole("link"));
+    expect(hint).toHaveBeenCalledExactlyOnceWith(expect.stringContaining("/duel.webp"), {
+      as: "image",
+      fetchPriority: "low",
+    });
+
+    hint.mockClear();
+    for (const status of ["CANCELLED", "IN_PROGRESS"] as const) {
+      rerender(
+        <ChallengeHistoryList currentUserId="user-me" matches={[buildSampleMatch({ status })]} />,
+      );
+      fireEvent.focus(screen.getByRole("link"));
+    }
+    expect(hint).not.toHaveBeenCalled();
+  });
+
   it("renders idle lobby with Find Match CTA and recent match history", () => {
     renderWithIntl(
       <>
@@ -446,14 +483,13 @@ describe("Solo Challenge Lobby & Result Views", () => {
       <ChallengeResultView currentUserId="user-me" match={match} />,
     );
 
-    expect(
-      container.querySelector('img[src="/images/solo-match/victory-sprites.webp"]'),
-    ).toHaveAttribute("alt", "");
+    expect(container.querySelector('img[src$="/victory-sprites.webp"]')).toHaveAttribute("alt", "");
 
     rerender(<ChallengeResultView currentUserId="user-rival" match={match} />);
-    expect(
-      container.querySelector('img[src="/images/solo-match/victory-sprites.webp"]'),
-    ).not.toBeInTheDocument();
+    expect(container.querySelector('img[src$="/victory-sprites.webp"]')).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Defeat" })).toBeInTheDocument();
+    const mascot = container.querySelector('img[src$="/duel.webp"]');
+    expect(mascot).toHaveAttribute("draggable", "false");
+    expect(mascot).toHaveClass("pointer-events-none", "select-none");
   });
 });

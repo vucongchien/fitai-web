@@ -84,7 +84,10 @@
       "thisWeek": "Tuần này",
       "sets": "hiệp",
       "weeklySessions": "{count, plural, other {# buổi tập}} · {minutes} phút",
-      "trainingUnavailable": "Chưa có thống kê tập luyện"
+      "trainingUnavailable": "Chưa có thống kê tập luyện",
+      "noWorkoutsYet": "Chưa có buổi tập nào",
+      "lifetimeSets": "{count, plural, other {# buổi tập}} · {sets, plural, other {# set}} đã tập",
+      "lifetimeSessionsOnly": "Đã tập {count, plural, other {# buổi}}"
     },
     "body": {
       "sectionAria": "Thành phần cơ thể và mô phỏng",
@@ -156,7 +159,8 @@
       "hasPhotoAria": "Có ảnh",
       "showLess": "Thu gọn",
       "showAll": "Xem tất cả ({count})",
-      "logged": "Đã ghi"
+      "logged": "Đã ghi",
+      "needTwoCheckIns": "Check-in thêm một lần để thấy đường xu hướng."
     },
     "photos": {
       "sectionAria": "So sánh ảnh tiến độ",
@@ -267,7 +271,18 @@
       "strengthAria": "1RM ước tính cho {exercise}",
       "estimated": "1RM ước tính",
       "versusDate": "so với {label}",
-      "emptyStrength": "Ghi các hiệp tập có tạ để theo dõi sức mạnh qua từng tuần."
+      "emptyStrength": "Ghi các hiệp tập có tạ để theo dõi sức mạnh qua từng tuần.",
+      "title": "Tập luyện"
+    },
+    "gettingStarted": {
+      "title": "Bắt đầu",
+      "subtitle": "Vài bước nữa là trang này bắt đầu hiện tiến độ của bạn.",
+      "workout": "Hoàn thành buổi tập đầu tiên",
+      "workoutCta": "Mở lộ trình",
+      "bodyFat": "Nhập tỉ lệ mỡ cơ thể",
+      "photo": "Thêm ảnh tiến độ",
+      "logCta": "Check-in",
+      "doneAria": "Đã xong"
     }
   },
   "leaderboard": {

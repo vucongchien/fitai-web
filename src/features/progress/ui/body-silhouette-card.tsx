@@ -223,7 +223,7 @@ export function BodySilhouetteCard({
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[270px_1fr] gap-6 items-center">
-        <div className="flex flex-col items-center justify-center rounded-xl bg-neutral-50/70 px-3 py-4 border border-neutral-100">
+        <div className="flex flex-col items-center justify-center rounded-xl bg-neutral-50 px-3 py-4">
           <svg
             viewBox={viewBox}
             className="w-full max-w-[260px] h-64 select-none"
@@ -390,30 +390,20 @@ export function BodySilhouetteCard({
             </div>
           )}
 
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="flex flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 min-w-0">
-              <span className="text-[11px] font-medium text-neutral-500 truncate">
-                {t("weight")}
-              </span>
-              <p className="mt-1 font-display text-base font-bold text-[var(--color-text)] tabular-nums truncate">
-                {weightKg >= 20 ? `${weightKg} kg` : "—"}
-              </p>
-            </div>
-            <div className="flex flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/70 p-3 min-w-0">
-              <span className="text-[11px] font-medium text-neutral-500 truncate">
-                {t("height")}
-              </span>
-              <p className="mt-1 font-display text-base font-bold text-[var(--color-text)] tabular-nums truncate">
+          <div className="grid grid-cols-2 gap-2.5">
+            <div className="flex flex-col justify-between rounded-xl bg-neutral-50 p-3 min-w-0">
+              <span className="text-[11px] font-medium text-neutral-500">{t("height")}</span>
+              <p className="mt-1 font-display text-base font-bold text-[var(--color-text)] tabular-nums whitespace-nowrap">
                 {heightCm >= 100 ? `${heightCm} cm` : "—"}
               </p>
             </div>
             <div
-              className={`flex flex-col justify-between rounded-xl border p-3 transition-colors min-w-0 ${
+              className={`flex flex-col justify-between rounded-xl p-3 transition-colors min-w-0 ${
                 bmiInfo.tone === "recovery"
-                  ? "border-emerald-200/90 bg-emerald-50/40"
+                  ? "bg-emerald-50/70"
                   : bmiInfo.tone === "effort"
-                    ? "border-amber-200/90 bg-amber-50/40"
-                    : "border-neutral-200/80 bg-neutral-50/70"
+                    ? "bg-amber-50/70"
+                    : "bg-neutral-50"
               }`}
             >
               <span className="text-[11px] font-medium text-neutral-500 truncate">{t("bmi")}</span>
@@ -465,19 +455,22 @@ export function BodySilhouetteCard({
 
           {muscleSets && setRange ? (
             <div>
-              <div className="flex items-center justify-between text-xs mb-1.5">
-                <span className="font-semibold text-neutral-600 whitespace-nowrap">
-                  {t("weeklySets")}
-                </span>
-                <span className="text-[11px] text-neutral-500 whitespace-nowrap">
-                  0 · &lt;{setRange.min} · {setRange.min}–{setRange.max} · {setRange.max}+
-                </span>
-              </div>
+              <span className="mb-1.5 block text-xs font-semibold text-neutral-600">
+                {t("weeklySets")}
+              </span>
               <div className="flex h-2.5 w-full overflow-hidden rounded-full" aria-hidden="true">
                 <div className="flex-1 bg-neutral-300" />
                 <div className="flex-1 bg-linear-to-r from-[var(--color-action)]/20 to-[var(--color-action)]/75" />
                 <div className="flex-1 bg-[var(--color-action)]" />
                 <div className="flex-1 bg-[var(--color-effort)]" />
+              </div>
+              <div className="mt-1 grid grid-cols-4 text-center text-[11px] text-neutral-500 tabular-nums">
+                <span>0</span>
+                <span>&lt;{setRange.min}</span>
+                <span>
+                  {setRange.min}–{setRange.max}
+                </span>
+                <span>{setRange.max}+</span>
               </div>
             </div>
           ) : null}

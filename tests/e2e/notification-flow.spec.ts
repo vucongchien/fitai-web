@@ -4,6 +4,7 @@ import {
   seedNotificationsForTest,
   analyzeNotificationDatabase,
 } from "./helpers/db-notification-analyzer";
+import { hasMemberAccount, logInAsMember } from "./helpers/member-login";
 
 test.skip(
   !process.env.FITAI_E2E_WITH_BACKEND,
@@ -11,6 +12,8 @@ test.skip(
 );
 
 test.describe("Notification System E2E & Database Gap Analysis", () => {
+  test.skip(!hasMemberAccount, "requires E2E_MEMBER_IDENTIFIER and E2E_MEMBER_PASSWORD");
+
   test.beforeEach(async () => {
     // 1. Seed 3 in-app notifications vào PostgreSQL Container
     seedNotificationsForTest("00000000-0000-0000-0000-000000000001");
@@ -22,8 +25,7 @@ test.describe("Notification System E2E & Database Gap Analysis", () => {
     test.setTimeout(90000);
 
     // A. Login Dev New User
-    await page.goto("/api/auth/dev-login?target=new");
-    await page.waitForLoadState("networkidle");
+    await logInAsMember(page);
 
     // B. Kiểm tra Header icon chuông có chấm đỏ unread trên /home
     await page.goto("/home");

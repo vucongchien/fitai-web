@@ -1,6 +1,6 @@
-import type {
+import {
   Equipment,
-  MuscleGroup,
+  type MuscleGroup,
 } from "@/shared/api/gen/contracts/supporting/exercise/v1/message/taxonomy_pb";
 import type { InjuryInputInit } from "@/shared/profile/injury";
 import { toInjuryInput } from "@/shared/profile/injury";
@@ -121,8 +121,10 @@ export function saveInputForFields(
     );
     if (times.length > 0) input.preferredWorkoutTimes = times;
   }
-  if (has("equipment") && values.equipment.length > 0) {
-    input.availableEquipment = [...values.equipment];
+  if (has("equipment")) {
+    // Nothing picked means no equipment: plan bodyweight exercises.
+    input.availableEquipment =
+      values.equipment.length > 0 ? [...values.equipment] : [Equipment.BODY_ONLY];
   }
   if (has("muscleFocus") && values.muscleFocus.length > 0) {
     input.preferredMuscleGroups = [...values.muscleFocus];

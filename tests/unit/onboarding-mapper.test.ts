@@ -41,9 +41,15 @@ describe("onboarding mapper: nothing is filled in for the user", () => {
       {},
     );
     expect(saveInputForFields(onboardingDefaults, ["preferredWorkoutTimes"])).toEqual({});
-    expect(saveInputForFields(onboardingDefaults, ["equipment", "muscleFocus"])).toEqual({});
+    expect(saveInputForFields(onboardingDefaults, ["muscleFocus"])).toEqual({});
     expect(saveInputForFields(onboardingDefaults, ["injuryStatus", "injuryRegion"])).toEqual({});
     expect(saveInputForFields(onboardingDefaults, ["coachStyle"])).toEqual({});
+  });
+
+  it("saves bodyweight only when the setup step picks no equipment", () => {
+    expect(saveInputForFields(onboardingDefaults, ["equipment", "muscleFocus"])).toEqual({
+      availableEquipment: [Equipment.BODY_ONLY],
+    });
   });
 
   it("maps a filled body step with gender in upper case", () => {
