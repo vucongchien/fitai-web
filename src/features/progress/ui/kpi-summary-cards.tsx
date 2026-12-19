@@ -10,7 +10,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { formatTonnes, type TrainingInsights } from "@/shared/training/training-insights";
+import { formatLiftedVolume, type TrainingInsights } from "@/shared/training/training-insights";
 
 import type { BodyMetricEntry, ProgressNutritionSummary } from "../model/types";
 
@@ -48,6 +48,28 @@ export function KpiSummaryCards({
   const t = useTranslations("profile.progress.kpi");
   const locale = useLocale();
   const weightDelta = computeDelta(entries, "weightKg");
+
+  // Bodyweight-only training has no volume, so sets stand in when the window covers every session.
+  const lifetimeLine = (insights: TrainingInsights) => {
+    if (insights.status !== "ready") {
+      return t("lifetimeUnavailable");
+    }
+    const count = insights.lifetimeSessions;
+    if (count === 0) {
+      return t("noWorkoutsYet");
+    }
+    if (insights.lifetimeVolumeKg > 0) {
+      return t("lifetimeTotals", {
+        count,
+        volume: formatLiftedVolume(insights.lifetimeVolumeKg, locale),
+      });
+    }
+    const windowSessions = insights.weeks.reduce((sum, week) => sum + week.sessions, 0);
+    const sets = insights.weeks.reduce((sum, week) => sum + week.sets, 0);
+    return windowSessions >= count && sets > 0
+      ? t("lifetimeSets", { count, sets })
+      : t("lifetimeSessionsOnly", { count });
+  };
   const bfDelta = computeDelta(entries, "bodyFatPercent");
 
   return (
@@ -58,7 +80,7 @@ export function KpiSummaryCards({
           <span className="text-xs font-semibold text-neutral-500 truncate">
             {t("currentWeight")}
           </span>
-          <Scale aria-hidden="true" className="shrink-0 text-[var(--color-action)]" size={16} />
+          <Scale aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -91,7 +113,7 @@ export function KpiSummaryCards({
       <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-neutral-500 truncate">{t("bodyFat")}</span>
-          <Activity aria-hidden="true" className="shrink-0 text-[var(--color-effort)]" size={16} />
+          <Activity aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -128,7 +150,7 @@ export function KpiSummaryCards({
           <span className="text-xs font-semibold text-neutral-500 truncate">
             {t("activeStreak")}
           </span>
-          <Flame aria-hidden="true" className="shrink-0 text-[var(--color-effort)]" size={16} />
+          <Flame aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
         </div>
         <div className="mt-2 flex items-baseline gap-1.5">
           <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -138,14 +160,7 @@ export function KpiSummaryCards({
             {streakDays === 1 ? t("daySingular") : t("dayPlural")}
           </span>
         </div>
-        <p className="mt-1.5 text-[11px] text-neutral-500">
-          {training.status === "ready"
-            ? t("lifetimeTotals", {
-                count: training.lifetimeSessions,
-                volume: formatTonnes(training.lifetimeVolumeKg, locale),
-              })
-            : t("lifetimeUnavailable")}
-        </p>
+        <p className="mt-1.5 text-[11px] text-neutral-500">{lifetimeLine(training)}</p>
       </div>
 
       <ThisWeekCard training={training} />
@@ -157,7 +172,7 @@ export function KpiSummaryCards({
       >
         <div>
           <div className="flex items-center gap-1.5">
-            <Utensils aria-hidden="true" className="text-[var(--color-action)]" size={14} />
+            <Utensils aria-hidden="true" className="text-neutral-400" size={14} />
             <span className="text-xs font-semibold text-neutral-500">{t("calorieAdherence")}</span>
           </div>
           <div className="mt-1.5 flex items-baseline gap-1.5">
@@ -220,7 +235,7 @@ function ThisWeekCard({ training }: { training: TrainingInsights }) {
     <div className="rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
       <div className="flex items-center justify-between gap-2">
         <span className="text-xs font-semibold text-neutral-500">{t("thisWeek")}</span>
-        <CalendarDays aria-hidden="true" className="text-[var(--color-action)]" size={16} />
+        <CalendarDays aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
       </div>
       <div className="mt-2 flex items-baseline gap-1.5">
         <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
@@ -234,7 +249,9 @@ function ThisWeekCard({ training }: { training: TrainingInsights }) {
             <span>
               {t("weeklySessions", { count: current.sessions, minutes: current.minutes })}
             </span>
-            {previous ? <WeekDelta current={current.sets} previous={previous.sets} /> : null}
+            {previous && (current.sets > 0 || previous.sets > 0) ? (
+              <WeekDelta current={current.sets} previous={previous.sets} />
+            ) : null}
           </>
         ) : (
           <span>{t("trainingUnavailable")}</span>

@@ -14,8 +14,6 @@ Tài liệu này mô tả chi tiết mục lục, kịch bản kiểm thử (Tes
    - Cơ chế Single-flight / Mutex đảm bảo khi 10 RPC gọi đồng thời bị 401 thì chỉ phát đi **duy nhất 1 lệnh Refresh Token**.
 3. **Đăng xuất & Thu hồi Phiên (Logout & Session Revocation)**:
    - Endpoint `/api/auth/logout` thu hồi Refresh Token trên gRPC backend (`AuthService.Logout`) và dọn dẹp sạch toàn bộ cookie.
-4. **Cô lập Môi trường (Environment Isolation)**:
-   - Tuyệt đối chặn các route dev-login trên môi trường Production (`NODE_ENV === 'production'`).
 
 ---
 
@@ -63,5 +61,4 @@ Tài liệu này mô tả chi tiết mục lục, kịch bản kiểm thử (Tes
 | `tests/unit/oauth-bff-routes.test.ts`          | Khởi tạo OAuth và Xử lý Callback gRPC            |
 | `tests/unit/auth-logout-route.test.ts`         | Endpoint Đăng xuất và Xóa cookie                 |
 | `tests/unit/rpc-single-flight-refresh.test.ts` | Cơ chế Auto Refresh và Single-flight Concurrency |
-| `tests/unit/dev-login-route.test.ts`           | Cô lập Dev Route trong môi trường Development    |
 | `tests/component/login-actions.test.tsx`       | Trạng thái UI và Tương tác Popup Đăng nhập       |

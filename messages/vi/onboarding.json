@@ -183,7 +183,7 @@
   "setup": {
     "heading": "Xây dựng theo thiết bị bạn có.",
     "subtitle": "Lộ trình sẽ chỉ đề xuất các bài tập phù hợp với thiết bị của bạn.",
-    "availableEquipment": "Thiết bị hiện có",
+    "availableEquipment": "Thiết bị hiện có (Tùy chọn, để trống sẽ tập không dụng cụ)",
     "focusAreas": "Nhóm cơ ưu tiên (Tùy chọn)"
   },
   "safety": {

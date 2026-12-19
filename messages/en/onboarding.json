@@ -183,7 +183,7 @@
   "setup": {
     "heading": "Build around what you have.",
     "subtitle": "The plan will only prescribe exercises matching your equipment setup.",
-    "availableEquipment": "Available equipment",
+    "availableEquipment": "Available equipment (Optional, bodyweight only if left blank)",
     "focusAreas": "Focus areas (Optional)"
   },
   "safety": {

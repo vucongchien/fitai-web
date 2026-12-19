@@ -2,7 +2,7 @@
 
 import { CalendarCheck2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 
 import type { HeatmapDay, HeatmapWeek } from "../model/types";
 
@@ -43,7 +43,7 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
       aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-3"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-2">
         <div>
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
             {t("title")}
@@ -59,57 +59,48 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
           </p>
         </div>
 
-        <CalendarCheck2
-          aria-hidden="true"
-          className="text-[var(--color-recovery-strong)]"
-          size={18}
-        />
+        <CalendarCheck2 aria-hidden="true" className="shrink-0 text-neutral-400" size={18} />
       </div>
 
-      {/* Heatmap Grid */}
-      <div className="overflow-x-auto pb-1">
-        <div className="inline-flex flex-col gap-1 min-w-full">
-          {/* Month labels row */}
-          <div className="flex items-center pl-7 gap-1.5 text-[10px] font-medium text-neutral-400 h-4">
-            {weeks.map((week) => (
-              <div key={week.weekIndex} className="w-5 shrink-0 text-left">
-                {week.monthLabel ?? ""}
-              </div>
-            ))}
-          </div>
+      {/* Heatmap grid: day-of-week rows, one stretching column per week. */}
+      <div
+        className="grid items-center gap-1 sm:gap-1.5"
+        style={{ gridTemplateColumns: `1.75rem repeat(${weeks.length}, minmax(0, 1fr))` }}
+      >
+        <span />
+        {weeks.map((week) => (
+          <span
+            key={week.weekIndex}
+            className="h-4 overflow-visible whitespace-nowrap text-[10px] font-medium text-neutral-400"
+          >
+            {week.monthLabel ?? ""}
+          </span>
+        ))}
 
-          <div className="flex gap-1.5">
-            {/* Weekday labels column */}
-            <div className="flex flex-col gap-1.5 pr-1 text-[10px] text-neutral-400">
-              {weekdayLabels.map((label, idx) => (
-                <div key={idx} className="h-5 flex items-center justify-end w-5">
-                  {label}
-                </div>
-              ))}
-            </div>
-
-            {/* Weeks columns */}
-            {weeks.map((week) => (
-              <div key={week.weekIndex} className="flex flex-col gap-1.5 shrink-0">
-                {week.days.map((day) => {
-                  const isSelected = selectedDay?.date === day.date;
-                  return (
-                    <button
-                      key={day.date}
-                      type="button"
-                      onClick={() => setSelectedDay(day)}
-                      onMouseEnter={() => setSelectedDay(day)}
-                      aria-label={t("dayAria", { day: day.dayLabel, count: day.count })}
-                      className={`h-5 w-5 rounded-[5px] border transition-transform cursor-pointer ${cellColorClass(
-                        day.intensity,
-                      )} ${isSelected ? "ring-2 ring-neutral-900 scale-105" : ""}`}
-                    />
-                  );
-                })}
-              </div>
-            ))}
-          </div>
-        </div>
+        {weekdayLabels.map((label, row) => (
+          <Fragment key={row}>
+            <span className="text-[10px] text-neutral-400">{label}</span>
+            {weeks.map((week) => {
+              const day = week.days[row];
+              if (!day) {
+                return <span key={week.weekIndex} />;
+              }
+              const isSelected = selectedDay?.date === day.date;
+              return (
+                <button
+                  key={day.date}
+                  type="button"
+                  onClick={() => setSelectedDay(day)}
+                  onMouseEnter={() => setSelectedDay(day)}
+                  aria-label={t("dayAria", { day: day.dayLabel, count: day.count })}
+                  className={`h-6 w-full rounded-[5px] border transition-transform cursor-pointer ${cellColorClass(
+                    day.intensity,
+                  )} ${isSelected ? "ring-2 ring-neutral-900 scale-105" : ""}`}
+                />
+              );
+            })}
+          </Fragment>
+        ))}
       </div>
 
       {/* Footer: Day Inspector + Legend */}

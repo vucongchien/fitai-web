@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { ProgressDashboardData } from "../model/types";
 import { BodySilhouetteCard } from "./body-silhouette-card";
 import { ConsistencyHeatmap } from "./consistency-heatmap";
+import { GettingStartedCard } from "./getting-started-card";
 import { KpiSummaryCards } from "./kpi-summary-cards";
 import { LogMetricsModal } from "./log-metrics-modal";
 import { MetricTrendSection } from "./metric-trend-section";
@@ -45,6 +46,13 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
           {t("logCheckIn")}
         </button>
       </header>
+
+      <GettingStartedCard
+        hasWorkout={training.status === "ready" && training.lifetimeSessions > 0}
+        hasBodyFat={data.currentBodyFatPercent > 0}
+        hasPhoto={data.photos.length > 0}
+        onOpenLogModal={() => setIsLogModalOpen(true)}
+      />
 
       {data.weeklyGoal ? (
         <WeeklyGoalRing
@@ -96,7 +104,6 @@ export function ProgressDashboardView({ data }: ProgressDashboardViewProps) {
         targetWeightKg={data.targetWeightKg}
         targetBodyFatPercent={data.targetBodyFatPercent}
         nutrition={data.nutrition}
-        onOpenLogModal={() => setIsLogModalOpen(true)}
       />
 
       {/* Before / After Comparison Photo Slider & Gallery */}

@@ -80,7 +80,7 @@ const onboardingObjectSchema = z.object({
     .refine((val) => countWorkoutSlots(val) <= MAX_WEEKLY_SLOTS, {
       message: `Choose at most ${MAX_WEEKLY_SLOTS} weekly slots.`,
     }),
-  equipment: z.array(onboardingEquipmentEnum).min(1, "Choose at least one equipment option."),
+  equipment: z.array(onboardingEquipmentEnum),
   muscleFocus: z.array(onboardingMuscleGroupEnum),
   injuryStatus: z.enum(["none", "active"]),
   injuryRegion: z.enum(JointRegion),

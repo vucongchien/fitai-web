@@ -1,4 +1,15 @@
 {
+  "equipmentHint": {
+    "otherLabel": "Nhóm Other gồm những gì",
+    "otherTitle": "Other là dụng cụ ngoài các nhóm chính, ví dụ:",
+    "otherGroups": {
+      "pullUpBar": "Xà đơn: One Arm Chin-Up, Kipping Muscle Up, Gironda Sternum Chins",
+      "plyoBox": "Hộp nhảy (plyo): Box Skip, Depth Jump Leap, Single-Leg High Box Squat",
+      "strongman": "Strongman: Log Lift, Rickshaw Carry, Sled Reverse Flye, Backward Drag",
+      "misc": "Dụng cụ lẻ: Trap Bar Deadlift, Ab Roller, Wrist Roller, Rope Jumping, khung TRX (Suspended Reverse Crunch), dây kéo cổ (Head Harness)",
+      "stretch": "Giãn cơ cần ghế, tường hoặc khung: Chair Upper Body Stretch, Foot-SMR"
+    }
+  },
   "language": {
     "vi": "Tiếng Việt",
     "en": "English",

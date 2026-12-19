@@ -80,6 +80,16 @@ describe("training progress cards", () => {
     expect(screen.queryByText(/% plan/)).toBeNull();
   });
 
+  it("shows sets instead of zero volume for bodyweight-only training", () => {
+    renderKpis({ ...READY, lifetimeSessions: 5, lifetimeVolumeKg: 0 });
+    expect(screen.getByText("5 workouts · 43 sets done")).toBeTruthy();
+  });
+
+  it("falls back to the session count when history predates the loaded weeks", () => {
+    renderKpis({ ...READY, lifetimeVolumeKg: 0 });
+    expect(screen.getByText("108 workouts so far")).toBeTruthy();
+  });
+
   it("shows dashes instead of zeros when training progress is unavailable", () => {
     renderKpis({ status: "unavailable" });
 

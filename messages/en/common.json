@@ -1,4 +1,15 @@
 {
+  "equipmentHint": {
+    "otherLabel": "What counts as Other",
+    "otherTitle": "Other covers gear outside the main groups, for example:",
+    "otherGroups": {
+      "pullUpBar": "Pull-up bar: One Arm Chin-Up, Kipping Muscle Up, Gironda Sternum Chins",
+      "plyoBox": "Plyo box: Box Skip, Depth Jump Leap, Single-Leg High Box Squat",
+      "strongman": "Strongman: Log Lift, Rickshaw Carry, Sled Reverse Flye, Backward Drag",
+      "misc": "Single tools: Trap Bar Deadlift, Ab Roller, Wrist Roller, Rope Jumping, TRX (Suspended Reverse Crunch), Head Harness",
+      "stretch": "Stretches using a chair, wall or rack: Chair Upper Body Stretch, Foot-SMR"
+    }
+  },
   "language": {
     "vi": "Tiếng Việt",
     "en": "English",

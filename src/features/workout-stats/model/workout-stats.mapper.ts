@@ -2,13 +2,18 @@ import { formatRangeLabel } from "@/features/nutrition/model/nutrition-page.mapp
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
 import type { SessionPlanRow } from "@/shared/api/bff/aggregate/workout-adherence";
 import { planAdherence } from "@/shared/api/bff/aggregate/workout-adherence";
-import type { DayKey } from "@/shared/calendar/day-key";
-import { dayKeyFromCalendarDate, weekStartKey } from "@/shared/calendar/day-key";
+import {
+  SessionKind,
+  SessionPlanSource,
+} from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
+import type { CalendarDateLike, DayKey } from "@/shared/calendar/day-key";
+import { dayKeyFromCalendarDate } from "@/shared/calendar/day-key";
 import type { TrainingInsights } from "@/shared/training/training-insights";
 
-function weekOf(key: DayKey): { start: DayKey; end: DayKey } {
-  const start = weekStartKey(key) ?? key;
-  return { start, end: addDays(start, 6) };
+/** Structural subset of a roadmap `WeekPlan`. */
+export interface RoadmapWeekRow {
+  startDate?: CalendarDateLike;
+  dayPlans?: { sessionPlans?: SessionPlanRow[] }[];
 }
 
 function addDays(key: DayKey, days: number): DayKey {
@@ -17,37 +22,43 @@ function addDays(key: DayKey, days: number): DayKey {
   return date.toISOString().slice(0, 10);
 }
 
-function plansBetween(plans: readonly SessionPlanRow[], start: DayKey, end: DayKey) {
-  return plans.filter((plan) => {
-    const key = dayKeyFromCalendarDate(plan.scheduledDate);
-    return key !== null && key >= start && key <= end;
-  });
+function isCoachTraining(plan: SessionPlanRow): boolean {
+  const scheduled =
+    plan.source === undefined ||
+    plan.source === SessionPlanSource.COACH_SCHEDULED ||
+    plan.source === SessionPlanSource.UNSPECIFIED;
+  return scheduled && plan.kind !== SessionKind.RECOVERY;
 }
 
-// Counts the Monday-to-Sunday week, or the first planned week when this one has no plan.
-export function weeklyPlanAdherence(plans: readonly SessionPlanRow[], today: DayKey) {
-  let { start, end } = weekOf(today);
-  let targetPlans = plansBetween(plans, start, end);
+// Roadmap weeks start on the day the plan began, not on Monday, so the goal follows them.
+export function weeklyPlanAdherence(weeks: readonly RoadmapWeekRow[], today: DayKey) {
+  const dated = weeks
+    .flatMap((week) => {
+      const start = dayKeyFromCalendarDate(week.startDate);
+      return start ? [{ week, start, end: addDays(start, 6) }] : [];
+    })
+    .sort((a, b) => a.start.localeCompare(b.start));
 
-  if (targetPlans.length === 0) {
-    const nextPlanned = plans
-      .map((plan) => dayKeyFromCalendarDate(plan.scheduledDate))
-      .filter((key): key is DayKey => key !== null && key > end)
-      .sort((a, b) => a.localeCompare(b))[0];
-    if (nextPlanned) {
-      ({ start, end } = weekOf(nextPlanned));
-      targetPlans = plansBetween(plans, start, end);
-    }
+  const first = dated[0];
+  if (!first) {
+    return { adherence: planAdherence([]), start: today, end: today };
   }
 
-  return { adherence: planAdherence(targetPlans), start, end };
+  const current =
+    dated.find(({ start, end }) => today >= start && today <= end) ??
+    (today < first.start ? first : dated.at(-1)!);
+  const plans = (current.week.dayPlans ?? [])
+    .flatMap((day) => day.sessionPlans ?? [])
+    .filter(isCoachTraining);
+
+  return { adherence: planAdherence(plans), start: current.start, end: current.end };
 }
 
 export function adaptWorkoutStatsData(
-  plans: readonly SessionPlanRow[],
+  weeks: readonly RoadmapWeekRow[],
   today: DayKey,
   training: TrainingInsights,
 ): WorkoutStatsData {
-  const { adherence, start, end } = weeklyPlanAdherence(plans, today);
+  const { adherence, start, end } = weeklyPlanAdherence(weeks, today);
   return { adherence, dateLabel: formatRangeLabel(start, end), training };
 }

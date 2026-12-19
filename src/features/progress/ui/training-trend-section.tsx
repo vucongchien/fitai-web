@@ -55,6 +55,9 @@ export function TrainingTrendSection({
       aria-label={t("sectionAria")}
       className="rounded-2xl border border-neutral-200 bg-white p-4 sm:p-5 space-y-4"
     >
+      <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
+        {t("title")}
+      </h2>
       <div
         className="flex items-center gap-1 rounded-xl bg-neutral-100 p-1 w-fit max-w-full"
         role="tablist"

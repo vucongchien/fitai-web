@@ -130,7 +130,11 @@ export function setsForMuscle(week: TrainingWeekSummary, muscle: string | null):
   return week.muscles.find((entry) => entry.muscle === muscle)?.sets ?? 0;
 }
 
-export function formatTonnes(volumeKg: number, locale = "en-US"): string {
+/** Lifted volume in tonnes, or in kg below one tonne so small totals do not read as "0 t". */
+export function formatLiftedVolume(volumeKg: number, locale = "en-US"): string {
+  if (volumeKg < 1000) {
+    return `${Math.round(volumeKg).toLocaleString(locale)} kg`;
+  }
   const tonnes = volumeKg / 1000;
   return `${tonnes.toLocaleString(locale, { maximumFractionDigits: tonnes < 10 ? 1 : 0 })} t`;
 }

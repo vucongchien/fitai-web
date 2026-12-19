@@ -32,6 +32,15 @@ interface TrendChartProps {
   /** Horizontal target line, drawn behind the series. */
   reference?: { label: string; value: number };
   yLabel?: string;
+  /** Y axis hugs the data instead of starting at zero. */
+  fitDomain?: boolean;
+}
+
+function fittedDomain(values: readonly number[]): [number, number] {
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const pad = Math.max((hi - lo) * 0.25, 1);
+  return [Math.floor(lo - pad), Math.ceil(hi + pad)];
 }
 
 interface TrendSeries {
@@ -55,9 +64,10 @@ export function TrendLineChart({
   points: readonly TrendPoint[];
   tone?: keyof typeof toneColors;
 }) {
+  // An area fill always reaches down to zero, so a fitted axis drops it.
   const series = useMemo(
-    () => [{ points, color: toneColors[tone], fillOpacity: 0.1 }],
-    [points, tone],
+    () => [{ points, color: toneColors[tone], fillOpacity: props.fitDomain ? undefined : 0.1 }],
+    [points, tone, props.fitDomain],
   );
   return <TrendLinesChart {...props} series={series} />;
 }
@@ -71,6 +81,7 @@ export function TrendLinesChart({
   series,
   reference,
   yLabel,
+  fitDomain = false,
 }: TrendChartProps & { series: readonly TrendSeries[] }) {
   const definition = useMemo(() => {
     const marks = series.flatMap(({ points, color, dash, fillOpacity }) => {
@@ -107,6 +118,16 @@ export function TrendLinesChart({
     }
 
     const hasTooltips = series.some(({ points }) => points.some((point) => point.tooltip));
+    const loggedValues = series.flatMap(({ points }) =>
+      points.flatMap((point) => (point.value === null ? [] : [point.value])),
+    );
+    if (reference) {
+      loggedValues.push(reference.value);
+    }
+    const yScale =
+      fitDomain && loggedValues.length > 0
+        ? scaleLinear().domain(fittedDomain(loggedValues))
+        : scaleLinear;
 
     return defineChart({
       marks,
@@ -128,10 +149,10 @@ export function TrendLinesChart({
         axis: yLabel ? { label: yLabel } : undefined,
         grid: true,
         nice: true,
-        scale: scaleLinear,
+        scale: yScale,
       },
     });
-  }, [series, reference, yLabel]);
+  }, [series, reference, yLabel, fitDomain]);
 
   if (!series.some(({ points }) => points.some(({ value }) => value !== null))) {
     return <ChartEmpty height={height} message={emptyMessage} />;

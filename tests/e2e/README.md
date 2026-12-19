@@ -71,6 +71,8 @@ Tài liệu này tổng hợp mục tiêu kiểm thử, kiến trúc kiểm th�
 
 ## 🚀 Hướng Dẫn Chạy Toàn Bộ Test Suite
 
+Ba luồng dưới đây đăng nhập qua form bằng tài khoản thành viên lấy từ `E2E_MEMBER_IDENTIFIER` và `E2E_MEMBER_PASSWORD`, ví dụ tài khoản `user@fitai.local` do `local-dev/seed-accounts.mjs` tạo. Thiếu hai biến này thì các luồng tự bỏ qua.
+
 ```bash
 # Di chuyển vào thư mục frontend Forange
 cd e:\LEARN\a\forange

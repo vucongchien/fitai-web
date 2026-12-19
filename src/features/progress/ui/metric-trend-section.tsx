@@ -1,9 +1,10 @@
 "use client";
 
-import { Camera, ChevronDown, ChevronUp, Plus } from "lucide-react";
+import { Camera, ChevronDown, ChevronUp } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { ChartEmpty } from "@/shared/ui/charts/chart-empty";
 import { signedDelta } from "@/shared/ui/charts/signed-delta";
 import { TrendLineChart, type TrendPoint } from "@/shared/ui/charts/trend-line-chart";
 
@@ -15,7 +16,6 @@ interface MetricTrendSectionProps {
   targetWeightKg: number;
   targetBodyFatPercent: number;
   nutrition?: ProgressNutritionSummary;
-  onOpenLogModal: () => void;
 }
 
 function goalRow(value: number, goal: number, unit: string, isCalories: boolean) {
@@ -34,7 +34,6 @@ export function MetricTrendSection({
   targetWeightKg,
   targetBodyFatPercent,
   nutrition,
-  onOpenLogModal,
 }: MetricTrendSectionProps) {
   const t = useTranslations("profile.progress.trend");
   const locale = useLocale();
@@ -108,6 +107,7 @@ export function MetricTrendSection({
     return { label: point.label, value: point.value, tooltip: { title: point.label, rows } };
   });
 
+  const loggedCount = chartPoints.filter((point) => point.value !== null).length;
   const newestFirst = [...entries].reverse();
   const visibleRows = showAllRows ? newestFirst : newestFirst.slice(0, 5);
 
@@ -121,12 +121,7 @@ export function MetricTrendSection({
           <h2 className="font-display text-base sm:text-lg font-bold text-[var(--color-text)]">
             {t("title")}
           </h2>
-          <p
-            className="text-xs sm:text-[13px] text-neutral-600 mt-0.5 truncate"
-            title={summaryLine}
-          >
-            {summaryLine}
-          </p>
+          <p className="text-xs sm:text-[13px] text-neutral-600 mt-0.5">{summaryLine}</p>
         </div>
 
         <div
@@ -177,47 +172,42 @@ export function MetricTrendSection({
 
       {/* Single-metric Trend Chart */}
       <div>
-        <TrendLineChart
-          ariaLabel={
-            isCalories
-              ? t("chartAriaCalories")
-              : selectedMetric === "weightKg"
-                ? t("chartAriaWeight")
-                : t("chartAriaBodyFat")
-          }
-          emptyMessage={isCalories ? t("emptyCalories") : t("emptyMetric")}
-          height={190}
-          locale={locale}
-          seriesLabel={t("logged")}
-          points={chartPoints}
-          reference={
-            targetValue > 0
-              ? {
-                  label: t("goalLabel"),
-                  value: targetValue,
-                }
-              : undefined
-          }
-          tone={selectedMetric === "weightKg" ? "action" : "effort"}
-          yLabel={isCalories ? "kcal" : selectedMetric === "weightKg" ? "kg" : "%"}
-        />
+        {!isCalories && loggedCount === 1 ? (
+          <ChartEmpty height={190} message={t("needTwoCheckIns")} />
+        ) : (
+          <TrendLineChart
+            ariaLabel={
+              isCalories
+                ? t("chartAriaCalories")
+                : selectedMetric === "weightKg"
+                  ? t("chartAriaWeight")
+                  : t("chartAriaBodyFat")
+            }
+            emptyMessage={isCalories ? t("emptyCalories") : t("emptyMetric")}
+            height={190}
+            locale={locale}
+            seriesLabel={t("logged")}
+            points={chartPoints}
+            reference={
+              targetValue > 0
+                ? {
+                    label: t("goalLabel"),
+                    value: targetValue,
+                  }
+                : undefined
+            }
+            tone={selectedMetric === "weightKg" ? "action" : "effort"}
+            yLabel={isCalories ? "kcal" : selectedMetric === "weightKg" ? "kg" : "%"}
+            fitDomain={!isCalories}
+          />
+        )}
       </div>
 
       {/* Compact History Table */}
       <div className="pt-2 border-t border-neutral-100">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
-            {t("historyTitle")}
-          </h3>
-          <button
-            type="button"
-            onClick={onOpenLogModal}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-action)] hover:underline cursor-pointer"
-          >
-            <Plus size={13} />
-            {t("logCheckIn")}
-          </button>
-        </div>
+        <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-neutral-500">
+          {t("historyTitle")}
+        </h3>
 
         {newestFirst.length === 0 ? (
           <div className="rounded-xl bg-neutral-50 border border-dashed border-neutral-200 p-4 text-center">

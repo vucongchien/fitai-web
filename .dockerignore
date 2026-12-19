@@ -21,11 +21,17 @@ playwright-report
 
 # Dev tools / Agent files
 .agents
+.claude
 .codex
 .impeccable
 skills-lock.json
 .github/skills
 .github/hooks
+
+# Not part of the web app
+apps
+datasets
+reports
 
 # Logs
 *.log

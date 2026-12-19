@@ -18,6 +18,8 @@ export interface SessionPlanRow {
   slotTime?: string;
   status: number;
   targetMuscleGroups?: string[];
+  source?: number;
+  kind?: number;
 }
 
 export interface Adherence {
@@ -31,23 +33,6 @@ export function toAdherence(completed: number, scheduled: number): Adherence {
   const percentage =
     scheduled <= 0 ? 0 : Math.min(100, Math.max(0, Math.round((completed / scheduled) * 100)));
   return { completed, percentage, scheduled };
-}
-
-/** Flattens a roadmap response into its session plans. */
-export function flattenSessionPlans(roadmap: {
-  weekPlans?: { dayPlans?: { sessionPlans?: SessionPlanRow[] }[] }[];
-}): SessionPlanRow[] {
-  const plans: SessionPlanRow[] = [];
-
-  for (const week of roadmap.weekPlans ?? []) {
-    for (const day of week.dayPlans ?? []) {
-      for (const plan of day.sessionPlans ?? []) {
-        plans.push(plan);
-      }
-    }
-  }
-
-  return plans;
 }
 
 function isCompleted(plan: SessionPlanRow) {
