@@ -247,7 +247,9 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
           ? exerciseRes.value.exercises
               .slice(0, 4)
               .map((ex) => toFeaturedExercise(toExerciseSummary(ex)))
-          : (await exerciseSearchRepository.search(EMPTY_FILTERS, 4)).map(toFeaturedExercise);
+          : (await exerciseSearchRepository.search(EMPTY_FILTERS, { limit: 4 })).items.map(
+              toFeaturedExercise,
+            );
 
       const profileVm = await profileVmPromise;
       let completionRate = computeProfileCompletion(profileVm);
@@ -475,7 +477,7 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
 
   const fallbackFeatured: FeaturedExerciseItem[] = (
     await exerciseSearchRepository.search(EMPTY_FILTERS)
-  ).map(toFeaturedExercise);
+  ).items.map(toFeaturedExercise);
 
   const todayLoggedMeals: any[] = [];
 

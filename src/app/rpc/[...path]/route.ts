@@ -7,10 +7,12 @@ import {
   SESSION_COOKIE_NAMES,
 } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
+import { isAppLocale, LOCALE_COOKIE_NAME, resolveLocale } from "@/shared/i18n/config";
 import { recordServerError } from "@/shared/observability/tracer";
 
 const forwardedRequestHeaders = [
   "accept",
+  "accept-language",
   "connect-protocol-version",
   "connect-timeout-ms",
   "content-encoding",
@@ -18,6 +20,7 @@ const forwardedRequestHeaders = [
   "grpc-encoding",
   "grpc-timeout",
   "x-grpc-web",
+  "x-locale",
 ] as const;
 
 const forwardedResponseHeaders = [
@@ -72,6 +75,14 @@ export async function POST(request: Request, context: { params: Promise<{ path: 
   const cookieStore = await cookies();
   let accessToken = cookieStore.get("fitai_access_token")?.value;
   const refreshToken = cookieStore.get("fitai_refresh_token")?.value;
+  const explicitLocale = request.headers.get("x-locale");
+  const resolvedLocale = isAppLocale(explicitLocale)
+    ? explicitLocale
+    : resolveLocale(
+        cookieStore.get(LOCALE_COOKIE_NAME)?.value,
+        request.headers.get("accept-language"),
+      );
+  requestHeaders.set("x-locale", resolvedLocale);
   requestHeaders.set("x-fitai-request-id", crypto.randomUUID());
 
   try {

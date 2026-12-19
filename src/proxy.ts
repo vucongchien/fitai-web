@@ -38,6 +38,13 @@ function localizedRewrite(request: NextRequest, pathname: string): string | null
   return toLocalizedPath(pathname, locale);
 }
 
+// Rewrites to an internal path while keeping the query string the page reads.
+function rewriteUrl(request: NextRequest, rewritePath: string): URL {
+  const url = new URL(rewritePath, request.url);
+  url.search = request.nextUrl.search;
+  return url;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const unprefixed = isLocalizedPagePath(pathname) ? stripLocalePrefix(pathname) : null;
@@ -131,7 +138,7 @@ export async function proxy(request: NextRequest) {
         requestHeaders.set("cookie", updatedCookies.join("; "));
 
         const response = rewritePath
-          ? NextResponse.rewrite(new URL(rewritePath, request.url), {
+          ? NextResponse.rewrite(rewriteUrl(request, rewritePath), {
               request: {
                 headers: requestHeaders,
               },
@@ -182,7 +189,7 @@ export async function proxy(request: NextRequest) {
   }
 
   if (rewritePath) {
-    return NextResponse.rewrite(new URL(rewritePath, request.url));
+    return NextResponse.rewrite(rewriteUrl(request, rewritePath));
   }
 
   return NextResponse.next();

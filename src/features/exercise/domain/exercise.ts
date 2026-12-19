@@ -100,6 +100,17 @@ export interface ExerciseFilters {
   aiOnly: boolean;
 }
 
+/** One page of a catalog search; `total` counts every match, not just `items`. */
+export interface ExercisePage {
+  items: ExerciseSummary[];
+  total: number;
+}
+
+/** Rows per catalog request; later pages load on demand. */
+export const EXERCISE_PAGE_SIZE = 50;
+
+export const EMPTY_PAGE: ExercisePage = { items: [], total: 0 };
+
 export const EMPTY_FILTERS: ExerciseFilters = {
   q: "",
   muscles: [],
