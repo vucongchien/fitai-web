@@ -68,7 +68,10 @@ export function QuickActionsFab({ actions }: QuickActionsFabProps) {
         onClick={toggleMenu}
         type="button"
       >
-        <Plus className="home-fab-trigger__icon" size={24} />
+        <Plus className="home-fab-trigger__icon" size={22} />
+        <span aria-hidden="true" className="home-fab-trigger__label">
+          {t("label")}
+        </span>
       </button>
     </div>
   );

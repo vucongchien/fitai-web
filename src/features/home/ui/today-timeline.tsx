@@ -121,6 +121,11 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
                 {item.status === "next" ? (
                   <span className="timeline-next-badge">{t("nextUp")}</span>
                 ) : null}
+                {effectiveStatus === "passed-time" ? (
+                  <span className="week-route__missed">
+                    {item.category === "workout" ? t("notDone") : t("notLogged")}
+                  </span>
+                ) : null}
               </div>
               <span>{item.subtitle}</span>
             </div>

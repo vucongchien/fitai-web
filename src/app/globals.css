@@ -1025,7 +1025,7 @@ body {
   left: 1.22rem;
   width: 2px;
   max-height: calc(100% - 3.6rem);
-  background: var(--color-recovery, #10b981);
+  background: var(--color-border-strong);
   content: "";
   z-index: 1;
   transition: height 0.4s ease-out;
@@ -1070,8 +1070,14 @@ a.week-route__row:hover {
 
 .week-route__item--passed-time .week-route__marker {
   color: var(--color-text-muted);
-  background: var(--color-surface);
-  border-color: var(--color-recovery, #10b981);
+  background: var(--color-surface-subtle);
+  border-color: var(--color-border-strong);
+}
+
+.week-route__missed {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
 }
 
 .week-route__item--skipped .week-route__marker,
@@ -1386,6 +1392,39 @@ a.week-route__row:hover {
 
 .home-fab-trigger--active .home-fab-trigger__icon {
   transform: rotate(135deg);
+}
+
+.home-fab-trigger__label {
+  display: none;
+}
+
+/* Desktop: pin to the 640px content column and show the label. */
+@media (min-width: 48rem) {
+  .home-fab-container {
+    right: max(1.25rem, calc((100% - 4.5rem - 40rem) / 2 + 1.25rem));
+    bottom: 1.5rem;
+  }
+
+  .home-fab-trigger {
+    display: flex;
+    width: auto;
+    height: 3rem;
+    gap: 0.4rem;
+    padding: 0 1.1rem 0 0.9rem;
+    border-radius: 9999px;
+  }
+
+  .home-fab-trigger__label {
+    display: inline;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-fab-container {
+    right: max(1.25rem, calc((100% - 16rem - 40rem) / 2 + 1.25rem));
+  }
 }
 
 .home-fab-menu {
@@ -9428,9 +9467,10 @@ details[open] > .meal-recipe__summary::after {
 
 .muscle-category-card {
   display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.75rem 0.9rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 0.85rem;
@@ -9453,6 +9493,7 @@ details[open] > .meal-recipe__summary::after {
 }
 
 .muscle-category-card__title {
+  white-space: nowrap;
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--color-text);
@@ -9471,14 +9512,6 @@ details[open] > .meal-recipe__summary::after {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.exercise-showcase-header h2 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: var(--color-text);
 }
 
 .exercise-showcase-link {
@@ -9551,22 +9584,6 @@ details[open] > .meal-recipe__summary::after {
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 50%, rgba(0, 0, 0, 0.5) 100%);
-}
-
-.exercise-showcase-card__duration {
-  position: absolute;
-  top: 0.45rem;
-  right: 0.45rem;
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding: 0.15rem 0.45rem;
-  font-size: 0.68rem;
-  font-weight: 700;
-  color: #ffffff;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(8px);
-  border-radius: 9999px;
 }
 
 .exercise-showcase-card__body {

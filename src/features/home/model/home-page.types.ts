@@ -15,11 +15,21 @@ export interface TodayTimelineItem {
   href?: string;
 }
 
-export interface EvidenceItem {
-  id: string;
-  icon: "dumbbell" | "shield-check" | "flame" | "zap";
-  value: string;
-  label: string;
+export interface LastWorkout {
+  /** ISO timestamp of the session; absent when the service gave none. */
+  date?: string;
+  totalSets: number;
+  /** Zero means not measured (bodyweight work). */
+  totalVolumeKg: number;
+  /** Zero means not measured (no camera). */
+  formScore: number;
+}
+
+export interface NextWorkout {
+  /** Day key, YYYY-MM-DD. */
+  date: string;
+  title: string;
+  href: string;
 }
 
 export interface NutritionSummary {
@@ -55,7 +65,6 @@ export interface FeaturedExerciseItem {
   name: string;
   muscleGroup: string;
   equipment: string;
-  durationMins: number;
   prescription?: string;
   isWeighted: boolean;
   hasAiSupported?: boolean;
@@ -80,7 +89,9 @@ export interface HomePageData {
   /** Profile field codes still missing; the plan and the menu start once it is empty. */
   missingFields?: string[];
   todayTimeline: TodayTimelineItem[];
-  evidenceItems: EvidenceItem[];
+  lastWorkout: LastWorkout | null;
+  /** The next scheduled session, set only when today has none. */
+  nextWorkout: NextWorkout | null;
   nutritionSummary: NutritionSummary;
   quickActions: QuickAction[];
   featuredExercises: FeaturedExerciseItem[];

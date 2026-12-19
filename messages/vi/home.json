@@ -63,11 +63,18 @@
     "startExtraWorkout": "Bắt đầu bài tập bổ sung",
     "nextUp": "Tiếp theo",
     "beginSession": "Bắt đầu buổi tập",
-    "viewItem": "Xem {title}"
+    "viewItem": "Xem {title}",
+    "notLogged": "Chưa ghi",
+    "notDone": "Chưa tập",
+    "nextWorkout": "Buổi tập kế tiếp · {day}"
   },
-  "evidence": {
-    "title": "Minh chứng gần đây",
-    "lastWorkout": "Buổi tập gần nhất"
+  "lastWorkout": {
+    "title": "Buổi tập gần nhất",
+    "sets": "Số set",
+    "volume": "Khối lượng",
+    "form": "Kỹ thuật",
+    "formHint": "Điểm kỹ thuật: mức độ các rep của bạn khớp với kỹ thuật chuẩn.",
+    "seeProgress": "Xem tiến độ"
   },
   "muscleGroups": {
     "title": "Nhóm cơ mục tiêu",
@@ -78,14 +85,14 @@
     "seeAllAria": "Xem tất cả bài tập",
     "seeAll": "Xem tất cả",
     "fullBody": "TOÀN THÂN",
-    "durationMins": "{mins} phút",
     "aiTrackingAria": "Theo dõi kỹ thuật bằng AI",
-    "startExercise": "Bắt đầu tập"
+    "startExercise": "Bắt đầu"
   },
   "quickActions": {
     "menuAria": "Tùy chọn thao tác nhanh",
     "closeAria": "Đóng thao tác nhanh",
-    "openAria": "Mở thao tác nhanh"
+    "openAria": "Mở thao tác nhanh",
+    "label": "Thêm nhanh"
   },
   "loading": "Đang tải trang chủ",
   "checkIn": {
