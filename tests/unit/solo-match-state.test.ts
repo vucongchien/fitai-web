@@ -75,6 +75,16 @@ describe("Solo Match Domain State & Invariants", () => {
     expect(soloRoundDeadlineMs(activeMatch, startedAt + 20_000)).toBe(timeoutAt);
   });
 
+  it("gives rep rounds ten minutes and hold rounds thirty when the match carries no ceiling", () => {
+    const startedAt = 1_700_000_000_000;
+    const activeMatch = makeMockMatch({ status: "IN_PROGRESS" });
+
+    expect(soloRoundDeadlineMs(activeMatch, startedAt + 20_000)).toBe(startedAt + 600_000);
+    expect(
+      soloRoundDeadlineMs({ ...activeMatch, challengeType: "DURATION" }, startedAt + 20_000),
+    ).toBe(startedAt + 1_800_000);
+  });
+
   it("restores PENDING_READY match on page reload and blocks starting a duplicate queue", () => {
     const nowMs = 1_700_000_000_000;
     const activeMatch = makeMockMatch({

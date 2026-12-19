@@ -10,9 +10,9 @@ import {
 import type { ComboState } from "@/features/solo-match/domain/combo-tracker";
 import {
   checkInDeadlineMs,
-  DEFAULT_SOLO_CEILING_SECONDS,
   getSubmittedSoloParticipant,
   isActiveSoloMatch,
+  soloCeilingSeconds,
   soloRoundDeadlineMs,
 } from "@/features/solo-match/domain/match-state";
 import { speakSoloAudioCue, triggerSoloHaptic } from "@/features/solo-match/domain/solo-feedback";
@@ -667,7 +667,7 @@ export function useSoloDuel({
             }
           },
           onResponse: handleRefereeResponse,
-          timeCeilingSeconds: match.ceilingSeconds || DEFAULT_SOLO_CEILING_SECONDS,
+          timeCeilingSeconds: soloCeilingSeconds(match),
         })
         .catch(() => {
           // Initial failure triggers SoloRefereeClient auto-reconnect via onReconnecting/onClose

@@ -201,11 +201,26 @@ describe("Solo duel submission", () => {
     expect(result.current.recordedResult?.matchId).toBe(MATCH.matchId);
   });
 
-  it("resumes the existing five-minute clock and ignores a late thirty-minute ceiling", async () => {
+  it("gives a hold duel the thirty-minute clock the referee enforces", async () => {
     vi.advanceTimersByTime(60_000);
-    const { result } = openDuel({ ...MATCH, timeoutAtIso: "2026-12-01T00:30:00.000Z" });
+    const { result } = openDuel();
     await act(async () => undefined);
-    expect(result.current.liveState.remainingCeilingSeconds).toBe(240);
+
+    expect(result.current.liveState.remainingCeilingSeconds).toBe(1740);
+    expect(connect.mock.calls[0]![0].timeCeilingSeconds).toBe(1800);
+  });
+
+  it("resumes the existing ten-minute clock and ignores a late thirty-minute ceiling", async () => {
+    vi.advanceTimersByTime(60_000);
+    const { result } = openDuel({
+      ...MATCH,
+      challengeType: "REPS",
+      exerciseId: "squat",
+      exerciseName: "Squat",
+      timeoutAtIso: "2026-12-01T00:30:00.000Z",
+    });
+    await act(async () => undefined);
+    expect(result.current.liveState.remainingCeilingSeconds).toBe(540);
     const sendRemaining = (seconds: number) => {
       act(() =>
         connect.mock.calls[0]![0].onResponse(
@@ -218,7 +233,7 @@ describe("Solo duel submission", () => {
     };
 
     sendRemaining(1740);
-    expect(result.current.liveState.remainingCeilingSeconds).toBe(240);
+    expect(result.current.liveState.remainingCeilingSeconds).toBe(540);
     sendRemaining(230);
     await act(() => vi.advanceTimersByTimeAsync(1000));
     expect(result.current.liveState.remainingCeilingSeconds).toBe(229);

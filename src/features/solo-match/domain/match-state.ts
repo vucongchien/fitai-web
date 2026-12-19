@@ -13,7 +13,9 @@ import type { SoloMatchView } from "@/shared/api/gen/contracts/core/solo_match/v
 import { computeAngleRomPercent } from "@/shared/motion/edge-referee";
 
 export const CHECKIN_WINDOW_SECONDS = 60;
-export const DEFAULT_SOLO_CEILING_SECONDS = 300;
+export const DEFAULT_SOLO_CEILING_SECONDS = 600;
+// Matches the referee, which always gives hold exercises 30 minutes.
+export const HOLD_SOLO_CEILING_SECONDS = 1800;
 export const BOT_FALLBACK_NOTICE_SECONDS = 240;
 export const BOT_FALLBACK_MAX_SECONDS = 300;
 
@@ -86,15 +88,20 @@ export function checkInDeadlineMs(match: SoloMatchSummary | null, nowMs = Date.n
     : nowMs + match.readyWindowMs;
 }
 
+export function soloCeilingSeconds(
+  match: Pick<SoloMatchSummary, "ceilingSeconds" | "challengeType">,
+): number {
+  if (match.ceilingSeconds && match.ceilingSeconds > 0) return match.ceilingSeconds;
+  return match.challengeType === "DURATION"
+    ? HOLD_SOLO_CEILING_SECONDS
+    : DEFAULT_SOLO_CEILING_SECONDS;
+}
+
 export function soloRoundDeadlineMs(match: SoloMatchSummary, nowMs = Date.now()): number {
   const startedAt = match.status === "IN_PROGRESS" ? Date.parse(match.startedAtIso ?? "") : NaN;
   const start = Number.isFinite(startedAt) && startedAt <= nowMs ? startedAt : nowMs;
   const timeout = Date.parse(match.timeoutAtIso ?? "");
-  const ceiling =
-    match.ceilingSeconds && match.ceilingSeconds > 0
-      ? match.ceilingSeconds
-      : DEFAULT_SOLO_CEILING_SECONDS;
-  const roundEnd = start + ceiling * 1000;
+  const roundEnd = start + soloCeilingSeconds(match) * 1000;
   return Number.isFinite(timeout) && timeout >= start ? Math.min(roundEnd, timeout) : roundEnd;
 }
 
