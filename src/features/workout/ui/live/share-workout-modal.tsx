@@ -6,6 +6,8 @@ import { useState, useTransition } from "react";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
 import { CoinRewardChip } from "@/features/gamification/ui/coin-reward-chip";
+import { POST_VISIBILITIES } from "@/features/social/model/post-visibility";
+import type { PostVisibility } from "@/features/social/model/post-visibility";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { shareWorkoutSessionAction } from "@/features/workout/server/workout-actions";
 import { Button } from "@/shared/ui/button";
@@ -14,7 +16,7 @@ interface ShareWorkoutModalProps {
   isOpen: boolean;
   onClose: () => void;
   report: SessionReport;
-  onSuccess: () => void;
+  onSuccess: (visibility: PostVisibility) => void;
   /** Whether this share still earns today's FitCoins. */
   rewardAvailable?: boolean;
 }
@@ -29,12 +31,17 @@ export function ShareWorkoutModal({
   const t = useTranslations("live.shareUi");
   const format = useFormatter();
   const [caption, setCaption] = useState("");
-  const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
+  const [visibility, setVisibility] = useState<PostVisibility>("PUBLIC");
   const [isPending, startTransition] = useTransition();
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
+  const visibilityLabels: Record<PostVisibility, string> = {
+    FOLLOWERS_ONLY: t("followersOnly"),
+    PRIVATE: t("private"),
+    PUBLIC: t("public"),
+  };
   const formattedVolume = format.number(report.totalVolumeKg);
 
   const handleShare = () => {
@@ -47,7 +54,7 @@ export function ShareWorkoutModal({
       });
 
       if (res.success) {
-        onSuccess();
+        onSuccess(visibility);
         onClose();
       } else {
         setErrorMsg(res.message || "Failed to share workout to community");
@@ -155,37 +162,30 @@ export function ShareWorkoutModal({
             className="w-full resize-none rounded-xl border border-neutral-300 p-3 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-hidden transition-all shadow-2xs"
           />
           <div className="mt-1 flex justify-between text-[11px] text-neutral-400">
-            <span>{t("visibleNote")}</span>
+            <span>{visibility === "PUBLIC" ? t("visibleNote") : null}</span>
             <span>{caption.length}/500</span>
           </div>
         </div>
 
         {/* Visibility selection */}
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <span className="text-xs font-medium text-neutral-600">{t("audience")}</span>
           <div className="inline-flex rounded-lg border border-neutral-200 p-0.5 bg-neutral-100 text-xs">
-            <button
-              type="button"
-              onClick={() => setVisibility("PUBLIC")}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                visibility === "PUBLIC"
-                  ? "bg-white text-neutral-900 shadow-2xs"
-                  : "text-neutral-500 hover:text-neutral-900"
-              }`}
-            >
-              {t("public")}
-            </button>
-            <button
-              type="button"
-              onClick={() => setVisibility("FOLLOWERS_ONLY")}
-              className={`px-2.5 py-1 rounded-md font-medium transition-all ${
-                visibility === "FOLLOWERS_ONLY"
-                  ? "bg-white text-neutral-900 shadow-2xs"
-                  : "text-neutral-500 hover:text-neutral-900"
-              }`}
-            >
-              {t("followersOnly")}
-            </button>
+            {POST_VISIBILITIES.map((value) => (
+              <button
+                aria-pressed={visibility === value}
+                className={`px-2.5 py-1 rounded-md font-medium transition-all ${
+                  visibility === value
+                    ? "bg-white text-neutral-900 shadow-2xs"
+                    : "text-neutral-500 hover:text-neutral-900"
+                }`}
+                key={value}
+                onClick={() => setVisibility(value)}
+                type="button"
+              >
+                {visibilityLabels[value]}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -196,7 +196,9 @@ export function ShareWorkoutModal({
         )}
 
         <div className="mt-4 flex items-center gap-2 text-xs text-neutral-500">
-          {rewardAvailable ? (
+          {visibility === "PRIVATE" ? (
+            <span>{t("privateNoReward")}</span>
+          ) : rewardAvailable ? (
             <>
               <CoinRewardChip amount={SHARE_COIN_REWARD} />
               <span>{t("rewardAvailable")}</span>

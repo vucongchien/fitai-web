@@ -63,6 +63,7 @@ export function WorkoutSummaryView({
   const t = useTranslations("live.summaryUi");
   const tCommon = useTranslations("common");
   const format = useFormatter();
+  const tShare = useTranslations("live.shareUi");
   const [shareModalOpen, setShareModalOpen] = useState(false);
   const [isShared, setIsShared] = useState(false);
 
@@ -281,8 +282,12 @@ export function WorkoutSummaryView({
             onClose={() => setShareModalOpen(false)}
             report={report}
             rewardAvailable={shareRewardAvailable}
-            onSuccess={() => {
+            onSuccess={(visibility) => {
               setIsShared(true);
+              if (visibility === "PRIVATE") {
+                toast.success(tShare("privateShared"));
+                return;
+              }
               toast.success(
                 shareRewardAvailable
                   ? `Shared to Community · +${SHARE_COIN_REWARD} FitCoins`
