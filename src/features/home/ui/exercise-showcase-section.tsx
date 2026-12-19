@@ -96,7 +96,7 @@ export function ExerciseShowcaseSection({ exercises }: ExerciseShowcaseSectionPr
 
                 <Link
                   className="exercise-showcase-card__title"
-                  href={`/search?query=${encodeURIComponent(ex.name)}`}
+                  href={`/search/exercises/${encodeURIComponent(ex.id)}`}
                   transitionTypes={NAV_FORWARD}
                 >
                   <h3>{ex.name}</h3>

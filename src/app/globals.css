@@ -4588,10 +4588,6 @@ a.week-route__row:hover {
   background: var(--color-surface);
 }
 
-.detail-main {
-  padding-bottom: 6.5rem;
-}
-
 .detail-thumb {
   position: relative;
   display: grid;
@@ -4641,10 +4637,9 @@ a.week-route__row:hover {
 .detail-facts {
   display: grid;
   margin: 1.5rem 0 0;
-  padding: 1.25rem 0;
+  padding: 1.25rem 0 0;
   gap: 1rem;
   border-top: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
 }
 
 .detail-facts > div {
@@ -4679,6 +4674,12 @@ a.week-route__row:hover {
 .detail-section {
   padding: 1.5rem 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+.detail-main .detail-section {
+  margin-top: 1.5rem;
+  padding-bottom: 0;
+  border-bottom: 0;
 }
 
 .detail-section h2 {
@@ -4721,12 +4722,12 @@ a.week-route__row:hover {
 }
 
 .detail-action {
-  position: fixed;
+  position: sticky;
   z-index: 20;
-  right: 0;
   bottom: 0;
-  left: 0;
+  margin-top: auto;
   display: flex;
+  justify-content: center;
   padding: 0.75rem 1.25rem max(0.75rem, env(safe-area-inset-bottom));
   gap: 0.5rem;
   background: color-mix(in srgb, var(--color-surface) 96%, transparent);
@@ -4736,6 +4737,7 @@ a.week-route__row:hover {
 
 .detail-action > * {
   flex: 1;
+  max-width: 28rem;
 }
 
 .route-loading,
