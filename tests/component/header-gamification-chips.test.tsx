@@ -1,7 +1,9 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { HeaderGamificationChips } from "@/features/gamification/ui/header-gamification-chips";
+import { TodayHeader } from "@/features/home/ui/today-header";
+import { SidePanelProvider } from "@/shared/ui/side-panel/side-panel-context";
 
 import { renderWithIntl } from "../support/intl";
 
@@ -32,24 +34,35 @@ describe("HeaderGamificationChips", () => {
     expect(screen.getByTitle("Level 7 · 45% to Level 8")).toBeDefined();
   });
 
-  it("portals into target element when usePortal is true and target exists", () => {
-    const target = document.createElement("div");
-    target.id = "today-header-badges";
-    document.body.appendChild(target);
-
+  it("fills the header even when both mount in the same commit", () => {
     renderWithIntl(
-      <HeaderGamificationChips
-        streakDays={12}
-        isActiveToday={false}
-        coins={500}
-        usePortal={true}
-      />,
+      <SidePanelProvider>
+        <TodayHeader />
+        <HeaderGamificationChips streakDays={12} isActiveToday={false} coins={500} />
+      </SidePanelProvider>,
     );
 
-    expect(target.querySelector("[title='12 days streak']")).not.toBeNull();
-    expect(target.textContent).toContain("12");
-    expect(target.textContent).toContain("500");
+    const header = within(screen.getByRole("banner"));
+    expect(header.getByTitle("12 days streak")).toBeDefined();
+    expect(header.getByTitle("500 FitCoins")).toBeDefined();
+  });
 
-    document.body.removeChild(target);
+  it("follows the header when it is replaced", () => {
+    const tree = (headerKey: string) => (
+      <SidePanelProvider>
+        <TodayHeader key={headerKey} />
+        <HeaderGamificationChips streakDays={12} isActiveToday={false} coins={500} />
+      </SidePanelProvider>
+    );
+    const { rerender } = renderWithIntl(tree("first"));
+    rerender(tree("second"));
+
+    expect(within(screen.getByRole("banner")).getByTitle("500 FitCoins")).toBeDefined();
+  });
+
+  it("renders nothing while no header is mounted", () => {
+    renderWithIntl(<HeaderGamificationChips streakDays={12} isActiveToday={false} coins={500} />);
+
+    expect(screen.queryByTitle("500 FitCoins")).toBeNull();
   });
 });

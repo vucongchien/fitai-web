@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/shared/lib/cn";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { HeaderActions } from "@/shared/ui/header-actions";
+import { appHeaderSlot } from "@/shared/ui/header-badge-slots";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
 export function AppHeader() {
@@ -47,7 +48,7 @@ export function AppHeader() {
         <BrandMark />
       )}
       <span aria-hidden="true" className="app-header__spacer" />
-      <div id="app-header-gamification" className="flex items-center gap-2 mr-2" />
+      <div ref={appHeaderSlot.ref} className="flex items-center gap-2 mr-2" />
       <HeaderActions
         search={
           pathname === "/community" ||
