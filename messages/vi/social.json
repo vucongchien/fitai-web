@@ -29,6 +29,8 @@
     "close": "Đóng",
     "public": "Công khai",
     "followersOnly": "Chỉ người theo dõi",
+    "private": "Chỉ mình tôi",
+    "audience": "Đối tượng",
     "placeholder": "Chia sẻ hành trình tập luyện, câu hỏi hoặc thành tích của bạn...",
     "attachmentAlt": "Ảnh đính kèm {index}",
     "mediaUrlPlaceholder": "Dán liên kết hình ảnh (https://...)",

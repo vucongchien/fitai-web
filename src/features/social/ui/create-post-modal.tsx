@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe, ImagePlus, Link2, Loader2, Users, X } from "lucide-react";
+import { Globe, ImagePlus, Link2, Loader2, Lock, Users, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { type ChangeEvent, useId, useRef, useState, useTransition } from "react";
@@ -9,10 +9,13 @@ import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image"
 import { Button } from "@/shared/ui/button";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
+import { POST_VISIBILITIES } from "../model/post-visibility";
+import type { PostVisibility } from "../model/post-visibility";
 import type { FeedItemVM } from "../model/social.types";
 import { createImageUploadAction, createPostAction } from "../server/social-actions";
 
 const MAX_POST_IMAGES = 4;
+const VISIBILITY_ICONS = { FOLLOWERS_ONLY: Users, PRIVATE: Lock, PUBLIC: Globe } as const;
 
 interface CreatePostModalProps {
   initialCaption?: string;
@@ -35,7 +38,7 @@ export function CreatePostModal({
   const feedbackId = useId();
   const [invalid, setInvalid] = useState<"caption" | "url" | null>(null);
   const [caption, setCaption] = useState(initialCaption);
-  const [visibility, setVisibility] = useState<"PUBLIC" | "FOLLOWERS_ONLY">("PUBLIC");
+  const [visibility, setVisibility] = useState<PostVisibility>("PUBLIC");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
   const [showMediaInput, setShowMediaInput] = useState(false);
   const [mediaUrls, setMediaUrls] = useState<string[]>([]);
@@ -46,6 +49,12 @@ export function CreatePostModal({
 
   if (!isOpen) return null;
 
+  const visibilityLabels: Record<PostVisibility, string> = {
+    FOLLOWERS_ONLY: t("followersOnly"),
+    PRIVATE: t("private"),
+    PUBLIC: t("public"),
+  };
+  const VisibilityIcon = VISIBILITY_ICONS[visibility];
   const isUploading = uploadingCount > 0;
   const roomLeft = MAX_POST_IMAGES - mediaUrls.length - uploadingCount;
 
@@ -172,25 +181,21 @@ export function CreatePostModal({
               {userName}
             </span>
             <div className="mt-1 flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
-                  setVisibility((prev) => (prev === "PUBLIC" ? "FOLLOWERS_ONLY" : "PUBLIC"))
-                }
-                className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 hover:bg-neutral-200 transition-colors"
-              >
-                {visibility === "PUBLIC" ? (
-                  <>
-                    <Globe size={11} />
-                    <span>{t("public")}</span>
-                  </>
-                ) : (
-                  <>
-                    <Users size={11} />
-                    <span>{t("followersOnly")}</span>
-                  </>
-                )}
-              </button>
+              <label className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 hover:bg-neutral-200 transition-colors">
+                <VisibilityIcon aria-hidden size={11} />
+                <select
+                  aria-label={t("audience")}
+                  className="cursor-pointer bg-transparent"
+                  onChange={(e) => setVisibility(e.target.value as PostVisibility)}
+                  value={visibility}
+                >
+                  {POST_VISIBILITIES.map((value) => (
+                    <option key={value} value={value}>
+                      {visibilityLabels[value]}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
           </div>
         </div>

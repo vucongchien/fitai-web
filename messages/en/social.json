@@ -29,6 +29,8 @@
     "close": "Close",
     "public": "Public",
     "followersOnly": "Followers only",
+    "private": "Only me",
+    "audience": "Audience",
     "placeholder": "Share your training journey, questions, or achievements...",
     "attachmentAlt": "Attachment {index}",
     "mediaUrlPlaceholder": "Paste image URL (https://...)",

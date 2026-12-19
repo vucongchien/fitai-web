@@ -55,6 +55,22 @@ describe("ShareWorkoutModal", () => {
     expect(screen.getByText(/today's share reward is already claimed/i)).toBeInTheDocument();
   });
 
+  it("promises no coins for a share only the owner can see", () => {
+    renderWithIntl(
+      <ShareWorkoutModal
+        isOpen
+        onClose={vi.fn()}
+        onSuccess={vi.fn()}
+        report={report}
+        rewardAvailable
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Only me" }));
+    expect(screen.queryByText("+5 FitCoins")).not.toBeInTheDocument();
+    expect(screen.getByText(/earns no FitCoins/i)).toBeInTheDocument();
+    expect(screen.queryByText(/visible to members/i)).not.toBeInTheDocument();
+  });
+
   it("reports success to the caller", async () => {
     vi.mocked(shareWorkoutSessionAction).mockResolvedValue({ success: true } as never);
     const onSuccess = vi.fn();
@@ -69,5 +85,23 @@ describe("ShareWorkoutModal", () => {
     );
     fireEvent.click(screen.getByRole("button", { name: /share post/i }));
     await waitFor(() => expect(onSuccess).toHaveBeenCalled());
+  });
+
+  it.each([
+    ["Public", "PUBLIC"],
+    ["Followers only", "FOLLOWERS_ONLY"],
+    ["Only me", "PRIVATE"],
+  ])("shares with the %s audience", async (label, visibility) => {
+    vi.mocked(shareWorkoutSessionAction).mockResolvedValue({ success: true } as never);
+    renderWithIntl(
+      <ShareWorkoutModal isOpen onClose={vi.fn()} onSuccess={vi.fn()} report={report} />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    fireEvent.click(screen.getByRole("button", { name: /share post/i }));
+    await waitFor(() =>
+      expect(shareWorkoutSessionAction).toHaveBeenCalledWith(
+        expect.objectContaining({ visibility }),
+      ),
+    );
   });
 });
