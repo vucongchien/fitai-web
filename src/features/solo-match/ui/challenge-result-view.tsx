@@ -293,7 +293,8 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
           ) : (
             <Image
               alt=""
-              className={styles.mascot}
+              className={`${styles.mascot} pointer-events-none select-none`}
+              draggable={false}
               height={224}
               loading="eager"
               src="/images/notification-mascots/duel.webp"

@@ -13,6 +13,7 @@
   inline-size: var(--notification-mascot-size);
   block-size: var(--notification-mascot-size);
   margin-inline: auto;
+  cursor: default;
   transform-origin: center top;
 }
 

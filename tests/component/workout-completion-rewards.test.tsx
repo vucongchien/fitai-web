@@ -82,6 +82,11 @@ describe("WorkoutCompletionRewards", () => {
     const mascot = container.querySelector('img[src="/workout-mascot/reward-sprites.webp"]');
     expect(mascot).not.toBeNull();
     expect(mascot).toHaveAttribute("decoding", "async");
+    expect(mascot).toHaveAttribute("draggable", "false");
+    expect(mascot?.closest('[aria-hidden="true"]')).toHaveClass(
+      "pointer-events-none",
+      "select-none",
+    );
     expect(mascot).toHaveAttribute("fetchpriority", "high");
   });
 });

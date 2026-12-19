@@ -68,6 +68,9 @@ it("queues new badges separately and opens achievements when selected", async ()
   });
 
   expect(screen.getByRole("heading", { name: "First Workout" })).toBeVisible();
+  const mascot = screen.getByRole("complementary").querySelector("img");
+  expect(mascot).toHaveAttribute("draggable", "false");
+  expect(mascot).toHaveClass("pointer-events-none", "select-none");
   expect(mocks.showToast).toHaveBeenCalledExactlyOnceWith(
     "Xem huy hiệu của bạn",
     expect.any(Object),

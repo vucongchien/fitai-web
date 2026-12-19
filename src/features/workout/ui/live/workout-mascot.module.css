@@ -47,7 +47,6 @@
   width: var(--scene-size);
   height: var(--scene-size);
   color: var(--color-recovery-strong);
-  pointer-events: none;
 }
 
 .scene::before {

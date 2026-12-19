@@ -42,7 +42,8 @@ export function AchievementCelebration({ notice, onDismiss, onView }: Achievemen
           <span className={styles.spark} />
           <Image
             alt=""
-            className={styles.mascot}
+            className={`${styles.mascot} pointer-events-none select-none`}
+            draggable={false}
             height={176}
             src="/images/notification-mascots/achievement.webp"
             width={176}

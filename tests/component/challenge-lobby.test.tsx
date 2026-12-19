@@ -455,5 +455,8 @@ describe("Solo Challenge Lobby & Result Views", () => {
       container.querySelector('img[src="/images/solo-match/victory-sprites.webp"]'),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Defeat" })).toBeInTheDocument();
+    const mascot = container.querySelector('img[src="/images/notification-mascots/duel.webp"]');
+    expect(mascot).toHaveAttribute("draggable", "false");
+    expect(mascot).toHaveClass("pointer-events-none", "select-none");
   });
 });

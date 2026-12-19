@@ -23,12 +23,28 @@ vi.mock("@/features/landing/server/viewer-sections", async () => {
 });
 
 describe("LandingPage", () => {
+  it("keeps both FITAI logos as non-draggable home links and ignores pointer hits on artwork", async () => {
+    expect.hasAssertions();
+    await renderServerWithIntl(LandingPage());
+    const logos = screen.getAllByRole("link", { name: "FITAI home" });
+    expect(logos).toHaveLength(2);
+    for (const logo of logos) {
+      expect(logo).toHaveAttribute("href", "/");
+      expect(logo).toHaveAttribute("draggable", "false");
+      expect(logo).toHaveClass("select-none", "cursor-default");
+      expect(logo.querySelector("svg")).toHaveClass("pointer-events-none");
+    }
+    expect(screen.getByRole("img", { name: /FitAI waving mascot/i })).toHaveClass(
+      "pointer-events-none",
+      "select-none",
+    );
+  });
+
   it("renders a single hero h1 and primary CTAs", async () => {
     await renderServerWithIntl(LandingPage());
     const headings = screen.getAllByRole("heading", { level: 1 });
     expect(headings).toHaveLength(1);
     expect(headings[0]).toHaveTextContent(/Ready for your 4-week plan\?/i);
-    expect(screen.getByRole("img", { name: /FitAI waving mascot/i })).toBeTruthy();
     expect(
       screen.getAllByRole("link", {
         name: /Start training|Start your 4-week plan|Start 4-week trial/i,

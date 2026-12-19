@@ -143,6 +143,8 @@ describe("Ding toast integration", () => {
     });
 
     const notification = screen.getByRole("button", { name: "Workout reminder" });
+    expect(notification.querySelector("img")).toHaveAttribute("draggable", "false");
+    expect(notification.querySelector("img")).toHaveClass("pointer-events-none", "select-none");
     expect(notification.querySelector("img")).toHaveAttribute(
       "src",
       "/images/notification-mascots/workout.webp",

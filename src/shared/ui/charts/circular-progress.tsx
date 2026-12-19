@@ -50,7 +50,8 @@ export function CircularProgress({
 
       <Image
         alt=""
-        className="progress-ring__artwork"
+        className="progress-ring__artwork pointer-events-none select-none"
+        draggable={false}
         height={192}
         loading="eager"
         src={artworkSrc}
