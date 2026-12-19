@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { isShareRewardAvailable } from "@/features/gamification/server/get-share-reward";
 import { WorkoutSummaryView } from "@/features/workout/ui/live/workout-summary-view";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
+import { workoutSprites } from "@/shared/mascots/sprites";
 
 export const metadata = { title: "Workout Summary | FITAI" };
 
@@ -42,6 +43,7 @@ async function SummarySkeleton() {
 export default function WorkoutSummaryPage({ params }: { params: Promise<{ sessionId: string }> }) {
   return (
     <I18nClientProvider namespaces={["live"]}>
+      <link rel="preload" as="image" href={workoutSprites.complete} fetchPriority="high" />
       <Suspense fallback={<SummarySkeleton />}>
         <SummaryContent paramsPromise={params} />
       </Suspense>

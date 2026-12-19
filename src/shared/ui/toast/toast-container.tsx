@@ -82,6 +82,7 @@ function DingToastItem({ t, i, labels }: ToastItemProps) {
               className="tst-media pointer-events-none select-none"
               draggable={false}
               height={28}
+              loading="eager"
               src={t.image}
               unoptimized
               width={28}

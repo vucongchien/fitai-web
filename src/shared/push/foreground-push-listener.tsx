@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { onMessage } from "firebase/messaging";
 import { useRouter } from "next/navigation";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
+import { preload } from "react-dom";
 
 import {
   getNotificationArtworkKind,
@@ -12,6 +13,7 @@ import {
 import { markNotificationAsReadAction } from "@/features/notification/server/notification-actions";
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import { invalidateCachedThread, socialQueryKeys } from "@/features/social/lib/post-cache";
+import { notificationMascots } from "@/shared/mascots/notifications";
 import { getMessagingIfSupported } from "@/shared/push/firebase-app";
 import { usePushRegistration } from "@/shared/push/use-push-registration";
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
@@ -168,6 +170,8 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
     return;
   }
 
+  const image = notificationMascots[getNotificationArtworkKind(title, data)];
+  preload(image, { as: "image", fetchPriority: "high" });
   playNotificationChime();
   if (isBadgeUnlock && activeCelebrate) {
     activeCelebrate({ id: key, title, body, data });
@@ -175,15 +179,11 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
     return;
   }
 
-  const artworkKind = getNotificationArtworkKind(title, data);
   const targetHref = resolveNotificationHref(data) ?? "/notifications";
   toast.info(title, {
     className: styles.notification,
     description: body || undefined,
-    image:
-      artworkKind === "general"
-        ? "/icons/icon-192.png"
-        : `/images/notification-mascots/${artworkKind}.webp`,
+    image,
     onClick: () => navigateFromPushToast(targetHref, data),
   });
   pushRefreshCoalescer.schedule(data?.feedItemId);

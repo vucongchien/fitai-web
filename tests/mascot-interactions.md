@@ -5,6 +5,7 @@
 - [Logo and SVG](#logo-and-svg)
 - [Progress, workouts and challenges](#progress-workouts-and-challenges)
 - [Notifications](#notifications)
+- [Loading and cache](#loading-and-cache)
 
 ## Logo and SVG
 
@@ -27,3 +28,16 @@ All three image types must disable native dragging.
 `unit/toast-ding.test.tsx` and `component/achievement-celebration.test.tsx` check that the
 notification artwork ignores pointer input, selection and dragging. The toast still supports
 keyboard activation and swipe dismissal, and the achievement buttons open or dismiss the notice.
+
+## Loading and cache
+
+- `component/mascot-preload.test.tsx` verifies that each progress fallback emits the three
+  low-priority image hints for its own ring. The nutrition and workout stats tests check
+  the selected stage and its high fetch priority.
+- `unit/live-session-timers.test.ts` checks the upcoming rest interval used to anticipate
+  the first rest screen. Check the final set, summary, rewards and extended streak in order.
+  Each sprite should reuse the URL requested by the preceding screen.
+- `component/challenge-lobby.test.tsx` checks pointer and keyboard intent for wins and losses
+  and skips active and cancelled matches. The achievement test checks direct, eager loading.
+- In a production build, check for hashed URLs under `/_next/static/media/`, a one-year
+  immutable cache header and zero transferred bytes on a cached revisit.

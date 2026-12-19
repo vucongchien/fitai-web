@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { WorkoutStatsData } from "@/features/workout-stats/model/workout-stats.types";
+import { progressMascots } from "@/shared/mascots/progress";
 import type { TrainingInsights } from "@/shared/training/training-insights";
 import { MetricHero } from "@/shared/ui/charts/metric-hero";
 import { progressStage } from "@/shared/ui/charts/use-circular-progress";
@@ -34,7 +35,7 @@ export function WorkoutMetricHero({ data }: { data: WorkoutStatsData }) {
         scheduled: adherence.scheduled,
         completed: adherence.completed,
       })}
-      artworkSrc={`/images/progress-mascot/workout-${stage}.webp`}
+      artworkSrc={progressMascots.workout[stage]}
       dateLabel={data.dateLabel}
       max={adherence.scheduled}
       stats={[

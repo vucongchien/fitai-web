@@ -17,6 +17,7 @@ import type {
   SoloMatchSummary,
   SoloParticipant,
 } from "@/features/solo-match/model/solo-match.types";
+import { notificationMascots } from "@/shared/mascots/notifications";
 import { buttonVariants } from "@/shared/ui/button";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -295,9 +296,10 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
               alt=""
               className={`${styles.mascot} pointer-events-none select-none`}
               draggable={false}
+              fetchPriority="high"
               height={224}
               loading="eager"
-              src="/images/notification-mascots/duel.webp"
+              src={notificationMascots.duel}
               unoptimized
               width={224}
             />

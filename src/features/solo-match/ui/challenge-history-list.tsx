@@ -2,7 +2,6 @@
 
 import { ChevronRight, History, Trophy } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 
 import {
   isActiveSoloMatch,
@@ -14,6 +13,7 @@ import type {
   SoloChallengeType,
   SoloMatchSummary,
 } from "@/features/solo-match/model/solo-match.types";
+import { ChallengeResultLink } from "@/features/solo-match/ui/challenge-result-link";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface ChallengeHistoryListProps {
@@ -99,9 +99,10 @@ export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistor
         const dateLabel = match.endedAtIso || match.startedAtIso;
 
         return (
-          <Link
+          <ChallengeResultLink
             className="group flex items-center justify-between gap-3.5 rounded-xl border border-neutral-200/90 bg-neutral-50/70 p-3.5 transition-all hover:bg-white hover:border-[var(--color-border)] hover:shadow-xs active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)] cursor-pointer"
-            href={`/challenge/${match.matchId}/result`}
+            currentUserId={currentUserId}
+            match={match}
             key={match.matchId}
             transitionTypes={NAV_FORWARD}
           >
@@ -148,7 +149,7 @@ export function ChallengeHistoryList({ currentUserId, matches }: ChallengeHistor
                 size={16}
               />
             </div>
-          </Link>
+          </ChallengeResultLink>
         );
       })}
     </div>

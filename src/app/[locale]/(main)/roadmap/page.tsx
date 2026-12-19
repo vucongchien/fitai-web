@@ -8,6 +8,7 @@ import { RoadmapView } from "@/features/roadmap/ui/roadmap-view";
 import { getWorkoutStatsData } from "@/features/workout-stats/server/get-workout-stats-data";
 import { WorkoutStatsPanel } from "@/features/workout-stats/ui/workout-stats-panel";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
+import { ProgressMascotPreload } from "@/shared/mascots/progress";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export async function generateMetadata() {
@@ -43,6 +44,7 @@ async function RoadmapContent() {
 function StatsSkeleton({ label }: { label: string }) {
   return (
     <div aria-busy="true" aria-label={label} className="nutrition-skeleton">
+      <ProgressMascotPreload kind="workout" />
       <div className="nutrition-skeleton__dial" />
       <div className="nutrition-skeleton__line" />
     </div>

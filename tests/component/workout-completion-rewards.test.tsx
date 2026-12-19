@@ -55,7 +55,7 @@ describe("WorkoutCompletionRewards", () => {
     expect(screen.queryByText("FitCoins")).toBeNull();
     expect(container.querySelector("img")).toHaveAttribute(
       "src",
-      "/workout-mascot/streak-sprites.webp",
+      expect.stringContaining("/streak-sprites.webp"),
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Back to workout rewards" }));
@@ -79,7 +79,7 @@ describe("WorkoutCompletionRewards", () => {
       </QueryClientProvider>,
     );
 
-    const mascot = container.querySelector('img[src="/workout-mascot/reward-sprites.webp"]');
+    const mascot = container.querySelector('img[src$="/reward-sprites.webp"]');
     expect(mascot).not.toBeNull();
     expect(mascot).toHaveAttribute("decoding", "async");
     expect(mascot).toHaveAttribute("draggable", "false");

@@ -427,15 +427,16 @@ export function useLiveSession(plan: LiveSessionPlan) {
   );
   const completeSession = useCallback(() => dispatch({ type: "complete" }), []);
 
+  const upcomingRestSeconds = restSecondsAfter(timeline, state.stepIndex);
   const saveSet = useCallback(
     (set: Omit<SetLogDraft, "loggedAt" | "synced">) => {
       dispatch({
         type: "save-set",
         set: { ...set, loggedAt: Date.now(), synced: false },
-        restSeconds: restSecondsAfter(timeline, state.stepIndex),
+        restSeconds: upcomingRestSeconds,
       });
     },
-    [state.stepIndex, timeline],
+    [upcomingRestSeconds],
   );
 
   const markSetSynced = useCallback((exerciseId: string, setNumber: number) => {
@@ -449,6 +450,7 @@ export function useLiveSession(plan: LiveSessionPlan) {
     timeline,
     step,
     nextStep,
+    upcomingRestSeconds,
     status: state.status,
     review: state.review,
     loggedSets: state.loggedSets,

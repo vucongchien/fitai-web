@@ -4,6 +4,8 @@ import { ArrowUpRight, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 
+import { notificationMascots } from "@/shared/mascots/notifications";
+
 import styles from "./achievement-celebration.module.css";
 
 export interface AchievementNotice {
@@ -44,8 +46,11 @@ export function AchievementCelebration({ notice, onDismiss, onView }: Achievemen
             alt=""
             className={`${styles.mascot} pointer-events-none select-none`}
             draggable={false}
+            fetchPriority="high"
             height={176}
-            src="/images/notification-mascots/achievement.webp"
+            loading="eager"
+            src={notificationMascots.achievement}
+            unoptimized
             width={176}
           />
         </div>
