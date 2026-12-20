@@ -5,9 +5,16 @@ import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createPostAction } from "@/features/social/server/social-actions";
-import { createSoloInvite, watchSoloInvite } from "@/features/solo-match/api/solo-match-client";
+import {
+  createSoloInvite,
+  leaveMatchClient,
+  watchSoloInvite,
+} from "@/features/solo-match/api/solo-match-client";
 import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
-import { CreateInviteResponseSchema } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
+import {
+  CreateInviteResponseSchema,
+  WatchInviteResponseSchema,
+} from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
 
 import { renderWithIntl } from "../support/intl";
 import { chooseOption } from "../support/select-field";
@@ -16,6 +23,8 @@ vi.mock("@/features/social/server/social-actions", () => ({ createPostAction: vi
 vi.mock("@/features/solo-match/api/solo-match-client", () => ({
   cancelSoloInvite: vi.fn(),
   createSoloInvite: vi.fn(),
+  fetchMatchByIdClient: vi.fn(),
+  leaveMatchClient: vi.fn(),
   watchSoloInvite: vi.fn(),
 }));
 vi.mock("@/features/solo-match/model/use-duel-camera-gate", () => ({
@@ -94,4 +103,40 @@ it("publishes a confirmed invitation with the selected Community audience", asyn
     caption: "Squats tonight?\n\n/challenge/invite/ABCDEFGH",
     visibility: "FOLLOWERS_ONLY",
   });
+});
+
+async function openMatchedInvite() {
+  localStorage.setItem("fitai:solo-invite:v1:me", "ABCDEFGH");
+  vi.mocked(watchSoloInvite).mockImplementation(async function* () {
+    yield create(WatchInviteResponseSchema, {
+      event: {
+        case: "matched",
+        value: {
+          matchId: "match-1",
+          readyDeadline: timestampFromDate(new Date(Date.now() + 170_000)),
+          status: "PENDING_READY",
+        },
+      },
+    });
+  });
+  renderWithIntl(<InviteLobbyView following={[]} userId="me" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Leave match" }));
+  expect(leaveMatchClient).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Yes, leave" }));
+}
+
+it("returns to link creation after the host leaves the matched duel", async () => {
+  await openMatchedInvite();
+
+  expect(await screen.findByRole("button", { name: "Create invite link" })).toBeInTheDocument();
+  expect(leaveMatchClient).toHaveBeenCalledWith("match-1");
+  expect(screen.queryByTestId("enter-arena-link")).toBeNull();
+});
+
+it("keeps the matched duel open when leaving fails", async () => {
+  vi.mocked(leaveMatchClient).mockRejectedValue(new ConnectError("down", Code.Unavailable));
+  await openMatchedInvite();
+
+  expect(await screen.findByRole("alert")).toHaveTextContent("Could not leave the match");
+  expect(screen.getByTestId("enter-arena-link")).toBeInTheDocument();
 });
