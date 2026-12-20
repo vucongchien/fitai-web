@@ -33,17 +33,17 @@ export interface EdgeFrameUpdate {
   repCount: number;
   holdDurationSeconds: number;
   currentAngle: number;
-  rom: number;
+  rom: number | null;
   startDeg: number;
   endDeg: number;
   metricName: string;
   repPhase: RefereeRepPhase;
-  formScore: number;
+  formScore: number | null;
   isValidForm: boolean;
   personDetected: boolean;
   detectedErrors: string[];
   audioCue: string;
-  repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
+  repCompleted: { count: number; romPercentage: number | null; counted: boolean } | null;
   newFormErrors: EdgeFormErrorEvent[];
 }
 
@@ -62,8 +62,10 @@ export function resolvePhaseRomBounds(rule: ExerciseMotionRule): {
   if (restGt !== undefined && activeLte !== undefined) {
     return { endDeg: activeLte, metricName: pd.metric || "primary", startDeg: restGt };
   }
-  const restLte = th.rest?.lte ?? th.rest?.lt ?? 28;
-  const activeGte = th.active?.gte ?? th.active?.gt ?? 75;
+  const restLte = th.rest?.lte ?? th.rest?.lt;
+  const activeGte = th.active?.gte ?? th.active?.gt;
+  if (restLte === undefined || activeGte === undefined)
+    return { endDeg: 0, startDeg: 0, metricName: pd.metric || "primary" };
   return { endDeg: activeGte, metricName: pd.metric || "primary", startDeg: restLte };
 }
 
@@ -135,10 +137,10 @@ export class EdgeRefereeSession {
   private baselinesRest: Record<number, number> = {};
   private maxTravelInRep: Record<number, number> = {};
 
-  private currentRepPeakRom = 0;
+  private currentRepPeakRom: number | null = null;
   private currentRepPeakAngles: Record<string, number> = {};
   private pendingRepErrors = new Set<string>();
-  private recordedReps: RepLogEntry[] = [];
+  private recordedReps: EdgeCheckpoint["reps"] = [];
   private totalErrorEvents = 0;
 
   constructor(rule: ExerciseMotionRule, cameraAngleOrOptions?: string | EdgeRefereeOptions) {
@@ -172,9 +174,9 @@ export class EdgeRefereeSession {
     return this.confirmedValue;
   }
 
-  getAverageFormScore(): number {
+  getAverageFormScore(): number | null {
     if (this.scoreCount === 0) {
-      return 100;
+      return null;
     }
     return Math.round(this.scoreSum / this.scoreCount);
   }
@@ -233,7 +235,7 @@ export class EdgeRefereeSession {
     this.phaseFrames = 0;
     this.phaseDurationMs = 0;
     this.consecutiveViolationDurationMs = 0;
-    this.currentRepPeakRom = 0;
+    this.currentRepPeakRom = null;
     this.currentRepPeakAngles = {};
     this.pendingRepErrors.clear();
     this.errorStreakFrames.clear();
@@ -248,9 +250,9 @@ export class EdgeRefereeSession {
       repCount: this.confirmedValue,
       holdDurationSeconds: this.rule.challengeType === "DURATION" ? this.confirmedValue : 0,
       currentAngle: 0,
-      rom: 0,
+      rom: null,
       repPhase: "REST",
-      formScore: this.getAverageFormScore(),
+      formScore: null,
       isValidForm: false,
       personDetected: false,
       detectedErrors: [],
@@ -363,7 +365,7 @@ export class EdgeRefereeSession {
     const { persistedErrors, persistedViolations, filteredScore, filteredCue } =
       this.applyPersistenceFilter(rawResult, deltaMs, isNoPerson);
 
-    if (!isNoPerson && filteredScore >= 0) {
+    if (filteredScore !== null && Number.isFinite(filteredScore)) {
       this.scoreSum += filteredScore;
       this.scoreCount += 1;
     }
@@ -388,15 +390,16 @@ export class EdgeRefereeSession {
 
     const { startDeg, endDeg, metricName } = resolvePhaseRomBounds(this.rule);
     const rom =
-      this.rule.challengeType === "DURATION"
-        ? 100
+      this.rule.challengeType === "DURATION" || !hasAngle || startDeg === endDeg
+        ? null
         : computeAngleRomPercent(this.currentAngle, startDeg, endDeg);
 
     const prereqCodes = new Set(this.rule.prerequisites.map((p) => p.errorCode));
     const persistedPrereqsPassed =
       prereqCodes.size === 0 || !persistedErrors.some((code) => prereqCodes.has(code));
 
-    let repCompleted: { count: number; romPercentage: number; counted: boolean } | null = null;
+    let repCompleted: { count: number; romPercentage: number | null; counted: boolean } | null =
+      null;
     if (!this.isCompleted) {
       if (this.rule.challengeType === "DURATION") {
         repCompleted = this.processDurationFrame(
@@ -443,7 +446,7 @@ export class EdgeRefereeSession {
       frameIndex: this.frameIndex,
       holdDurationSeconds:
         this.rule.challengeType === "DURATION" ? Math.floor(this.accumulatedDurationMs / 1000) : 0,
-      isValidForm: persistedErrors.length === 0 && !isNoPerson,
+      isValidForm: persistedErrors.length === 0 && filteredScore !== null,
       metricName,
       newFormErrors,
       personDetected: this.personDetected,
@@ -478,7 +481,7 @@ export class EdgeRefereeSession {
   ): {
     persistedErrors: string[];
     persistedViolations: EvaluatedViolation[];
-    filteredScore: number;
+    filteredScore: number | null;
     filteredCue: string;
   } {
     if (isNoPerson) {
@@ -495,7 +498,7 @@ export class EdgeRefereeSession {
       this.errorStreakDurationMs.clear();
       return {
         filteredCue: "",
-        filteredScore: 100,
+        filteredScore: rawResult.formScore,
         persistedErrors: [],
         persistedViolations: [],
       };
@@ -532,7 +535,7 @@ export class EdgeRefereeSession {
     if (persistedErrors.length === 0) {
       return {
         filteredCue: "",
-        filteredScore: 100,
+        filteredScore: rawResult.formScore === null ? null : 100,
         persistedErrors: [],
         persistedViolations: [],
       };
@@ -553,7 +556,7 @@ export class EdgeRefereeSession {
     hasAngle: boolean,
     prereqsPassed: boolean,
     deltaMs: number,
-  ): { count: number; romPercentage: number; counted: boolean } | null {
+  ): { count: number; romPercentage: number | null; counted: boolean } | null {
     if (this.rule.phaseDetection && hasAngle) {
       const th = this.rule.phaseDetection.thresholds;
       const isActive =
@@ -588,17 +591,9 @@ export class EdgeRefereeSession {
       this.consecutiveViolationDurationMs = 0;
       const nextSec = Math.floor(this.accumulatedDurationMs / 1000);
       if (nextSec > this.confirmedValue) {
-        for (let s = this.confirmedValue + 1; s <= nextSec; s++) {
-          this.recordedReps.push({
-            errorCodes: Array.from(this.pendingRepErrors),
-            jointAngles: { primary: Math.round(angle) },
-            repNumber: s,
-            romPercentage: 100,
-          });
-        }
         this.pendingRepErrors.clear();
         this.confirmedValue = nextSec;
-        return { count: nextSec, counted: true, romPercentage: 100 };
+        return { count: nextSec, counted: true, romPercentage: null };
       }
       return null;
     }
@@ -639,13 +634,13 @@ export class EdgeRefereeSession {
   private processRepFrame(
     angle: number,
     hasAngle: boolean,
-    rom: number,
+    rom: number | null,
     metricValues: Record<string, number>,
     prereqsPassed: boolean,
     persistedPrereqsPassed: boolean,
     deltaMs: number,
   ): {
-    repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
+    repCompleted: { count: number; romPercentage: number | null; counted: boolean } | null;
     repError: EdgeFormErrorEvent | null;
   } {
     if (!hasAngle || !this.rule.phaseDetection) {
@@ -660,7 +655,7 @@ export class EdgeRefereeSession {
       : !isRest && !isActive;
 
     const recordPeak = () => {
-      if (rom >= this.currentRepPeakRom) {
+      if (rom !== null && (this.currentRepPeakRom === null || rom >= this.currentRepPeakRom)) {
         this.currentRepPeakRom = rom;
         const snapshot: Record<string, number> = { primary: Math.round(angle) };
         for (const [k, v] of Object.entries(metricValues)) {
@@ -671,7 +666,7 @@ export class EdgeRefereeSession {
     };
 
     const completeRep = (): {
-      repCompleted: { count: number; romPercentage: number; counted: boolean } | null;
+      repCompleted: { count: number; romPercentage: number | null; counted: boolean } | null;
       travelError: EdgeFormErrorEvent | null;
     } => {
       const travelCheck = this.checkRequiredRepTravel();
@@ -706,7 +701,7 @@ export class EdgeRefereeSession {
       }
 
       this.confirmedValue += 1;
-      const romPercentage = Math.max(70, Math.min(100, Math.round(this.currentRepPeakRom || 85)));
+      const romPercentage = this.currentRepPeakRom;
       this.recordedReps.push({
         errorCodes: Array.from(this.pendingRepErrors),
         jointAngles:
@@ -730,7 +725,7 @@ export class EdgeRefereeSession {
       this.hasTransitionedOut = false;
       this.phaseFrames = 0;
       this.phaseDurationMs = 0;
-      this.currentRepPeakRom = 0;
+      this.currentRepPeakRom = null;
       this.currentRepPeakAngles = {};
       this.maxTravelInRep = {};
     };
@@ -744,7 +739,7 @@ export class EdgeRefereeSession {
           this.hasTransitionedOut = false;
           this.phaseFrames = 1;
           this.phaseDurationMs = deltaMs;
-          this.currentRepPeakRom = 0;
+          this.currentRepPeakRom = null;
           this.currentRepPeakAngles = {};
           recordPeak();
         } else if (isActive) {
@@ -755,7 +750,7 @@ export class EdgeRefereeSession {
           this.hasTransitionedOut = false;
           this.phaseFrames = 1;
           this.phaseDurationMs = deltaMs;
-          this.currentRepPeakRom = 0;
+          this.currentRepPeakRom = null;
           this.currentRepPeakAngles = {};
           recordPeak();
         }
@@ -776,8 +771,11 @@ export class EdgeRefereeSession {
         }
 
         if (isRest) {
-          let repCompleted: { count: number; romPercentage: number; counted: boolean } | null =
-            null;
+          let repCompleted: {
+            count: number;
+            romPercentage: number | null;
+            counted: boolean;
+          } | null = null;
           let repError: EdgeFormErrorEvent | null = null;
 
           if (this.hasTransitionedIn && this.hasReachedActive && this.hasTransitionedOut) {
@@ -835,8 +833,11 @@ export class EdgeRefereeSession {
         }
 
         if (isRest) {
-          let repCompleted: { count: number; romPercentage: number; counted: boolean } | null =
-            null;
+          let repCompleted: {
+            count: number;
+            romPercentage: number | null;
+            counted: boolean;
+          } | null = null;
           let repError: EdgeFormErrorEvent | null = null;
           if (
             this.hasTransitionedIn &&
@@ -869,23 +870,17 @@ export class EdgeRefereeSession {
   buildSetTelemetry(validFrameRatio: number): SetTelemetry {
     const countedReps = this.confirmedValue;
     const elapsedSec = Math.max(0.1, this.elapsedDurationMs / 1000);
+    const reps = this.recordedReps.filter((rep): rep is RepLogEntry => rep.romPercentage !== null);
     const averageRom =
-      this.recordedReps.length > 0
-        ? Math.round(
-            this.recordedReps.reduce((sum, r) => sum + r.romPercentage, 0) /
-              this.recordedReps.length,
-          )
-        : countedReps > 0
-          ? 100
-          : 0;
-    const formScore = this.scoreCount > 0 ? Math.round(this.scoreSum / this.scoreCount) : null;
-
+      reps.length > 0
+        ? Math.round(reps.reduce((sum, r) => sum + r.romPercentage, 0) / reps.length)
+        : null;
     return {
       averageRom,
       countedReps,
       errorCount: this.totalErrorEvents,
-      formScore,
-      reps: [...this.recordedReps],
+      formScore: this.getAverageFormScore(),
+      reps,
       secondsPerRep: countedReps > 0 ? Number((elapsedSec / countedReps).toFixed(2)) : 0,
       validFrameRatio,
     };

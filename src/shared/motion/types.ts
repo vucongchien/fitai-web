@@ -67,7 +67,7 @@ export interface SetTelemetry {
   reps: RepLogEntry[];
   countedReps: number;
   /** Mean ROM of counted reps, 0-100. */
-  averageRom: number;
+  averageRom: number | null;
   errorCount: number;
   /** Share of frames with a usable skeleton — BR-CC-02. */
   validFrameRatio: number;

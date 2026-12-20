@@ -62,7 +62,6 @@ function member(userId: string, displayName: string): AdminUser {
     provider: "email",
     createdAt: date,
     updatedAt: date,
-    lastActiveAt: date,
   };
 }
 

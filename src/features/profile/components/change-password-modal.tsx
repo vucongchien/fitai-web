@@ -124,7 +124,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               {t("currentPassword")}
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
+            <div className="password-field flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:bg-white">
               <input
                 id="old-password"
                 {...invalidField(attempted && currentError, feedbackId)}
@@ -132,7 +132,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 value={oldPassword}
                 onChange={(e) => setOldPassword(e.target.value)}
                 autoComplete="current-password"
-                className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900"
                 placeholder={t("currentPlaceholder")}
               />
               <button
@@ -153,7 +153,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               {t("newPassword")}
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
+            <div className="password-field flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:bg-white">
               <input
                 id="new-password"
                 {...invalidField(attempted && newError, feedbackId)}
@@ -161,7 +161,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 autoComplete="new-password"
-                className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900"
                 placeholder={t("newPlaceholder")}
               />
               <button
@@ -182,7 +182,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             >
               {t("confirmPassword")}
             </label>
-            <div className="flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:border-[var(--color-action)] focus-within:bg-white">
+            <div className="password-field flex items-center rounded-xl border border-neutral-200 bg-neutral-50/50 focus-within:bg-white">
               <input
                 id="confirm-password"
                 {...invalidField(attempted && confirmError, feedbackId)}
@@ -190,7 +190,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 autoComplete="new-password"
-                className="w-full flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900 outline-none"
+                className="min-w-0 flex-1 bg-transparent px-3 py-2.5 text-[14px] text-neutral-900"
                 placeholder={t("confirmPlaceholder")}
               />
               <button

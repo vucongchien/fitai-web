@@ -72,14 +72,14 @@ function adaptLiveSessionPlan({
       name: prescribed.exerciseName || info?.name || "Exercise",
       phase,
       equipment,
-      targetSets: prescribed.targetSets || 3,
+      targetSets: prescribed.targetSets ?? 0,
       targetReps: prescribed.targetReps || 0,
       durationSeconds: prescribed.durationSeconds || 0,
       targetWeightKg: prescribed.targetWeight || 0,
       isWeighted: isWeightedEquipment(equipment),
-      restSetSec: prescribed.restSetSec || 60,
-      restExerciseSec: prescribed.restExerciseSec || 90,
-      targetRpe: prescribed.targetRpe || 7,
+      restSetSec: prescribed.restSetSec ?? 0,
+      restExerciseSec: prescribed.restExerciseSec ?? 0,
+      targetRpe: prescribed.targetRpe ?? 0,
       notes: prescribed.notes || "",
       instructions: info?.instructions ?? [],
       formCues: [],
@@ -202,7 +202,7 @@ function adaptLiveSessionPlan({
       (sessionRes.targetMuscleGroups as string[] | undefined)
         ?.map(muscleGroupCodeLabel)
         .join(", ") || "Workout Session",
-    targetRpe: mainExercises?.[0]?.targetRpe || 7,
+    targetRpe: mainExercises?.[0]?.targetRpe ?? 0,
     estimatedDurationMin: 0,
     warmUps,
     mainExercises,
@@ -395,8 +395,8 @@ function buildAi12ExercisesSessionPlan(sessionId: string): LiveSessionPlan {
   for (const cfg of AI_12_EXERCISES_CONFIG) {
     motionSpecs[cfg.id] = {
       exerciseId: cfg.id,
-      onnxPoseUrl: "/models/halpe_best.onnx",
-      onnxReidUrl: "/models/osnet_x0_25_msmt17.onnx",
+      onnxPoseUrl: "/models/yolo11n-pose.onnx",
+      onnxReidUrl: "",
       localRulesUrl: resolveRulesAssetUrl(undefined, cfg.id, cfg.name),
       dialogueEngineUrl: resolveDialogueAssetUrl(undefined, cfg.id, cfg.name),
       recommendedCameraAngle: cfg.angle,

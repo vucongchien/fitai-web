@@ -52,7 +52,6 @@ import {
 import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
-import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 // Home waits at most this long for today's menu: a cache miss makes the backend generate it
 // with the LLM (30s+), and it keeps going after we give up, so the next load shows the meals.
@@ -298,14 +297,14 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
             if (hasMuscles) {
               todayTimeline.push({
                 id: session.sessionPlanId || `today-workout-${todayTimeline.length}`,
-                time: session.slotTime || "17:30",
+                time: session.slotTime || "",
                 title:
                   (session.kind === SessionKind.RECOVERY ? "Recovery · " : "") +
                   session.targetMuscleGroups!.map(muscleGroupCodeLabel).join(", "),
                 subtitle:
                   session.reasoning ||
-                  (matchedWeekPlan
-                    ? `Target RPE ${matchedWeekPlan.targetRpe || 7.5}`
+                  (matchedWeekPlan && matchedWeekPlan.targetRpe > 0
+                    ? `Target RPE ${matchedWeekPlan.targetRpe}`
                     : "Planned Workout"),
                 category: "workout",
                 status: session.status === SessionPlanStatus.COMPLETED ? "complete" : "planned",
@@ -320,35 +319,30 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
 
       const mealSlotsConfig: Array<{
         slot: "breakfast" | "lunch" | "dinner" | "snack";
-        time: string;
         title: string;
         category: "meal" | "snack";
         href: string;
       }> = [
         {
           slot: "breakfast",
-          time: "07:30",
           title: "Breakfast",
           category: "meal",
           href: "/nutrition/breakfast",
         },
         {
           slot: "lunch",
-          time: "12:30",
           title: "Lunch",
           category: "meal",
           href: "/nutrition/lunch",
         },
         {
           slot: "snack",
-          time: "15:30",
           title: "Snack",
           category: "snack",
           href: "/nutrition/snack",
         },
         {
           slot: "dinner",
-          time: "19:30",
           title: "Dinner",
           category: "meal",
           href: "/nutrition/dinner",
@@ -364,7 +358,7 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
         if (loggedForSlot) {
           todayTimeline.push({
             id: `logged-${config.slot}`,
-            time: config.time,
+            time: clockLabel(loggedForSlot.loggedAt, timeZone) ?? "",
             title: config.title,
             subtitle: cleanMealDisplayName(loggedForSlot.mealName),
             category: config.category,
@@ -376,7 +370,7 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
           if (options && options.length > 0) {
             todayTimeline.push({
               id: `menu-${config.slot}`,
-              time: config.time,
+              time: "",
               title: config.title,
               subtitle: cleanMealDisplayName(options[0].mealName) || `${config.title} Plan`,
               category: config.category,
@@ -387,7 +381,9 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
         }
       }
 
-      todayTimeline.sort((a, b) => a.time.localeCompare(b.time));
+      todayTimeline.sort(
+        (a, b) => Number(!a.time) - Number(!b.time) || a.time.localeCompare(b.time),
+      );
 
       // Compare against the user's wall clock, not the server's.
       const nowTimeStr = clockLabel(now.toISOString(), timeZone) ?? "00:00";
@@ -413,7 +409,10 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
               : undefined,
             totalSets: lastSession.totalSets,
             totalVolumeKg: Math.round(lastSession.totalVolume),
-            formScore: Math.round(lastSession.averageFormScore ?? 0),
+            formScore:
+              lastSession.averageFormScore == null
+                ? null
+                : Math.round(lastSession.averageFormScore),
           }
         : null;
 
@@ -439,15 +438,11 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
       const activeSession = matchedDayPlan?.sessionPlans?.[0];
       const coachNote = activeSession?.reasoning || null;
 
-      const streakDays = calculateConsecutiveStreakDays(history, timeZone);
       const gamification =
-        gamificationRes.status === "fulfilled"
-          ? gamificationRes.value
-          : { streakDays, isActiveToday: false, coins: 0 };
+        gamificationRes.status === "fulfilled" ? gamificationRes.value : undefined;
 
       return {
         hasActiveRoadmap: Boolean(roadmap?.weekPlans?.length),
-        streak: { days: gamification.streakDays || streakDays },
         gamification,
         coachNote,
         checkIn,
@@ -461,7 +456,6 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
         nextWorkout,
         nutritionSummary: {
           loggedKcal: nutrition?.consumedCalories ?? 0,
-          targetKcal: nutrition?.targetCalories ?? 2000,
         },
         quickActions: DEFAULT_QUICK_ACTIONS,
         featuredExercises,
@@ -479,75 +473,18 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
     await exerciseSearchRepository.search(EMPTY_FILTERS)
   ).items.map(toFeaturedExercise);
 
-  const todayLoggedMeals: any[] = [];
-
-  const fallbackTodayTimeline: TodayTimelineItem[] = [];
-  const fallbackMealSlots: Array<{
-    slot: "breakfast" | "lunch" | "dinner" | "snack";
-    time: string;
-    title: string;
-    category: "meal" | "snack";
-    href: string;
-  }> = [
-    {
-      slot: "breakfast",
-      time: "07:30",
-      title: "Breakfast",
-      category: "meal",
-      href: "/nutrition/breakfast",
-    },
-    { slot: "lunch", time: "12:30", title: "Lunch", category: "meal", href: "/nutrition/lunch" },
-    { slot: "snack", time: "15:30", title: "Snack", category: "snack", href: "/nutrition/snack" },
-    { slot: "dinner", time: "19:30", title: "Dinner", category: "meal", href: "/nutrition/dinner" },
-  ];
-
-  for (const config of fallbackMealSlots) {
-    const loggedForSlot = todayLoggedMeals.find((row) => toMealSlot(row.mealType) === config.slot);
-    if (loggedForSlot) {
-      fallbackTodayTimeline.push({
-        id: `local-logged-${config.slot}`,
-        time: config.time,
-        title: config.title,
-        subtitle: cleanMealDisplayName(loggedForSlot.mealName),
-        category: config.category,
-        status: "complete",
-        href: config.href,
-      });
-    }
-  }
-  fallbackTodayTimeline.sort((a, b) => a.time.localeCompare(b.time));
-
-  const fallbackNow = new Date();
-  const fallbackNowTimeStr = `${String(fallbackNow.getHours()).padStart(2, "0")}:${String(fallbackNow.getMinutes()).padStart(2, "0")}`;
-
-  let fallbackNextItem = fallbackTodayTimeline.find(
-    (item) =>
-      item.time >= fallbackNowTimeStr && item.status !== "complete" && item.status !== "skipped",
-  );
-  if (!fallbackNextItem) {
-    fallbackNextItem = fallbackTodayTimeline.find(
-      (item) => item.status !== "complete" && item.status !== "skipped",
-    );
-  }
-  if (fallbackNextItem) {
-    fallbackNextItem.status = "next";
-  }
-
   return {
     hasActiveRoadmap: false,
-    streak: { days: 0 },
-    gamification: { streakDays: 0, isActiveToday: false, coins: 0 },
     coachNote: null,
     userName,
     profileCompletionRate: computedRate,
     generation: null,
     missingFields: [],
-    todayTimeline: fallbackTodayTimeline,
+    todayTimeline: [],
     lastWorkout: null,
     nextWorkout: null,
     nutritionSummary: {
       loggedKcal: 0,
-      targetKcal: 2000,
     },
     quickActions: DEFAULT_QUICK_ACTIONS,
     featuredExercises: fallbackFeatured,

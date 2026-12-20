@@ -25,6 +25,7 @@ import {
 } from "@/features/admin/api/admin-motion-spec-service";
 import { MotionSpecDialog } from "@/features/admin/ui/motion-spec-dialog";
 import { useDebounce } from "@/shared/lib/use-debounce";
+import { SelectField } from "@/shared/ui/compact-select";
 
 export default function AdminMotionSpecsPage() {
   const t = useTranslations("common.adminExercises");
@@ -198,19 +199,16 @@ export default function AdminMotionSpecsPage() {
           <div className="flex items-center gap-1.5 font-semibold text-[var(--color-text-muted)]">
             <SlidersHorizontal className="size-4 text-[var(--color-text-dim)]" />
             <span>{t("pageSizeLabel")}</span>
-            <select
+            <SelectField
+              label={t("pageSizeLabel")}
               value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
+              onChange={(value) => {
+                setPageSize(value);
                 setCurrentPage(1);
               }}
-              className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-bold text-[var(--color-action)] focus:outline-hidden cursor-pointer"
-            >
-              <option value={10}>{t("itemsPerPage", { n: 10 })}</option>
-              <option value={20}>{t("itemsPerPage", { n: 20 })}</option>
-              <option value={30}>{t("itemsPerPage", { n: 30 })}</option>
-              <option value={50}>{t("itemsPerPage", { n: 50 })}</option>
-            </select>
+              options={[10, 20, 30, 50].map((n) => ({ value: n, label: t("itemsPerPage", { n }) }))}
+              className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] font-bold text-[var(--color-action)]"
+            />
           </div>
 
           {/* Top Pagination Buttons Bar */}

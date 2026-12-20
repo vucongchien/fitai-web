@@ -11,10 +11,10 @@ import type { SessionPlanPageData } from "@/shared/roadmap/roadmap-page.types";
 const getEmptySessionPlanData = (sessionPlanId: string): SessionPlanPageData => ({
   sessionPlanId,
   title: "Workout Session",
-  day: "Mon",
+  day: "",
   date: "",
-  duration: 45,
-  targetRpe: 7,
+  duration: null,
+  targetRpe: null,
   sessionDescription: "No details available.",
   exercises: [],
   readinessNote: {

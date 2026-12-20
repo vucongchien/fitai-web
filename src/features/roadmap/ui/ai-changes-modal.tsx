@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, ShieldAlert, Sparkles, X } from "lucide-react";
+import { Circle, ShieldAlert, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import type { AIAdjustmentContext } from "@/features/roadmap/model/ai-adjustment-store";
@@ -82,7 +82,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
 
           <div className="rounded-[var(--radius-input)] border border-[var(--color-border)] divide-y divide-[var(--color-border)] text-xs">
             <div className="p-3.5 flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
+              <Circle className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
                   {t("aiAdjustment.modal.ruleSafetyTitle")}
@@ -94,7 +94,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
             </div>
 
             <div className="p-3.5 flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
+              <Circle className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
                   {t("aiAdjustment.modal.ruleHistoryTitle")}
@@ -106,7 +106,7 @@ export function AIChangesModal({ isOpen, onClose, context }: AIChangesModalProps
             </div>
 
             <div className="p-3.5 flex items-start gap-2.5">
-              <CheckCircle2 className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
+              <Circle className="h-4 w-4 text-[var(--color-recovery-strong)] shrink-0 mt-0.5" />
               <div>
                 <strong className="text-[var(--color-text)]">
                   {t("aiAdjustment.modal.ruleVolumeTitle")}

@@ -42,15 +42,17 @@ export function ExerciseMetaRow({
         {/* Spaces sit inside the spans, not in a flex gap */}
         <p className="live-meta__sets">
           <span className="live-meta__sets-current">{currentSet}</span>
-          <span className="live-meta__sets-total">
-            {" / "}
-            {totalSets} {totalSets === 1 ? "Set" : "Sets"}
-          </span>
+          {totalSets > 0 && (
+            <span className="live-meta__sets-total">
+              {" / "}
+              {totalSets} {totalSets === 1 ? "Set" : "Sets"}
+            </span>
+          )}
         </p>
       </div>
 
       {/* Row two: the prescription */}
-      <p className="live-meta__target">{target}</p>
+      {target && <p className="live-meta__target">{target}</p>}
     </div>
   );
 }

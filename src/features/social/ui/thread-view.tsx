@@ -51,7 +51,7 @@ function collectDeletedBranchIds(allComments: CommentVM[], seedIds: Set<string>)
 }
 
 function sortRepliesChronologically(nodes: ThreadCommentWithReplies[]) {
-  nodes.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  nodes.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
   for (const node of nodes) {
     if (node.replies && node.replies.length > 0) {
       sortRepliesChronologically(node.replies);
@@ -133,9 +133,7 @@ export function ThreadView({
     }
 
     if (sortOrder === "newest") {
-      return [...rootComments].sort(
-        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-      );
+      return [...rootComments].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
     }
 
     // "top" sorting: prioritize items with more total descendant replies

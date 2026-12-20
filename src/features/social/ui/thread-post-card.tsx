@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpDown, ChevronRight, MoreHorizontal } from "lucide-react";
+import { ArrowUpDown, ChevronRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -47,62 +47,51 @@ export function ThreadPostCard({
   return (
     <div className="bg-white px-4 sm:px-6 pt-5 pb-3">
       {/* 1. Author row */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          {/* Avatar with Threads '+' badge */}
-          <div className="relative flex-shrink-0">
-            <Link
-              href={`/community/users/${post.userId}`}
-              aria-label={`${post.authorName}'s profile`}
-              className="block active:scale-95 transition-transform"
+      <div className="flex min-w-0 items-center gap-3">
+        {/* Avatar with Threads '+' badge */}
+        <div className="relative flex-shrink-0">
+          <Link
+            href={`/community/users/${post.userId}`}
+            aria-label={`${post.authorName}'s profile`}
+            className="block active:scale-95 transition-transform"
+          >
+            <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
+              <Image
+                src={avatarSrc}
+                alt={post.authorName}
+                fill
+                sizes="40px"
+                className="object-cover"
+                unoptimized={avatarSrc.includes("ui-avatars.com")}
+              />
+            </div>
+          </Link>
+          {!isSelf && (
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neutral-900 text-[11px] font-bold text-white ring-2 ring-white select-none pointer-events-none"
             >
-              <div className="relative h-10 w-10 overflow-hidden rounded-full ring-1 ring-neutral-200/80 bg-neutral-100">
-                <Image
-                  src={avatarSrc}
-                  alt={post.authorName}
-                  fill
-                  sizes="40px"
-                  className="object-cover"
-                  unoptimized={avatarSrc.includes("ui-avatars.com")}
-                />
-              </div>
-            </Link>
-            {!isSelf && (
-              <div
-                aria-hidden="true"
-                className="absolute -bottom-0.5 -right-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-neutral-900 text-[11px] font-bold text-white ring-2 ring-white select-none pointer-events-none"
-              >
-                +
-              </div>
-            )}
-          </div>
-
-          {/* Name & time */}
-          <div className="flex items-center gap-1.5">
-            <Link
-              href={`/community/users/${post.userId}`}
-              className="truncate text-[15px] font-semibold text-neutral-900 hover:underline block leading-tight"
-            >
-              {post.authorName}
-            </Link>
-            {post.itemType === "SPONSORED" ? (
-              <span className="sponsored-post__label">{t("sponsored")}</span>
-            ) : (
-              <span className="text-xs text-neutral-400 font-normal">
-                · {timeAgo(post.createdAt)}
-              </span>
-            )}
-          </div>
+              +
+            </div>
+          )}
         </div>
 
-        {/* More options button */}
-        <button
-          type="button"
-          aria-label={t("moreOptions")}
-          className="flex h-8 w-8 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
-        >
-          <MoreHorizontal size={18} />
-        </button>
+        {/* Name & time */}
+        <div className="flex min-w-0 items-center gap-1.5">
+          <Link
+            href={`/community/users/${post.userId}`}
+            className="truncate text-[15px] font-semibold text-neutral-900 hover:underline block leading-tight"
+          >
+            {post.authorName}
+          </Link>
+          {post.itemType === "SPONSORED" ? (
+            <span className="sponsored-post__label">{t("sponsored")}</span>
+          ) : post.createdAt ? (
+            <span className="text-xs text-neutral-400 font-normal">
+              · {timeAgo(post.createdAt)}
+            </span>
+          ) : null}
+        </div>
       </div>
 
       {post.itemType === "SPONSORED" && post.sponsored ? (

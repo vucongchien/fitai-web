@@ -26,7 +26,7 @@ export function mapLeaderboardEntry(
     displayName: entry.displayName?.trim() || "Athlete",
     avatarUrl: entry.avatarUrl || "",
     xp: safeBigIntToNumber(entry.xp),
-    level: entry.level && entry.level > 0 ? entry.level : 1,
+    level: entry.level && entry.level > 0 ? entry.level : null,
     isCurrentUser,
   };
 }
@@ -41,7 +41,6 @@ export function mapLeaderboardResponse(
       podium: [],
       rankedList: [],
       myStanding: null,
-      totalParticipants: 0,
     };
   }
 
@@ -74,6 +73,5 @@ export function mapLeaderboardResponse(
     podium,
     rankedList,
     myStanding,
-    totalParticipants: Math.max(topEntries.length, myStanding?.rank ?? topEntries.length),
   };
 }

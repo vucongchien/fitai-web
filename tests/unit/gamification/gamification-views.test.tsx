@@ -41,8 +41,6 @@ describe("Gamification Views", () => {
       description: "Maintain a 7-day discipline streak",
       iconUrl: "",
       isUnlocked: false,
-      progressCurrent: 1,
-      progressTarget: 7,
     } satisfies BadgeItemVM;
     const workout = {
       badgeCode: "FIRST_WORKOUT",
@@ -51,8 +49,6 @@ describe("Gamification Views", () => {
       description: "Complete your very first gym workout",
       iconUrl: "",
       isUnlocked: true,
-      progressCurrent: 10,
-      progressTarget: 10,
     } satisfies BadgeItemVM;
     const streakFirst = [streak, workout];
     const workoutFirst = [workout, streak];
@@ -73,9 +69,7 @@ describe("Gamification Views", () => {
       expect(screen.getByText("1 of 2 unlocked")).toBeDefined();
       expect(screen.getByRole("heading", { name: "7-Day Warrior (Locked)" })).toBeDefined();
       expect(screen.getByRole("heading", { name: "First Workout (Unlocked)" })).toBeDefined();
-      expect(screen.getByRole("progressbar", { name: "Progress for 7-Day Warrior" })).toMatchObject(
-        { value: 1, max: 7 },
-      );
+      expect(screen.getAllByRole("progressbar")).toHaveLength(1);
       expect(screen.getByRole("progressbar", { name: "Achievements" })).toMatchObject({
         value: 1,
         max: 2,
@@ -143,6 +137,23 @@ describe("Gamification Views", () => {
         />,
       );
 
+      expect(screen.getByText("--")).toBeDefined();
+    });
+
+    it("distinguishes unknown stats from zero and shows a lower bound for a full history page", () => {
+      renderWithIntl(
+        <ProfileStatsGrid
+          stats={{
+            streakDays: 0,
+            totalXp: null,
+            completedWorkouts: 100,
+            leaderboardRank: 9,
+            levelProgress: null,
+          }}
+        />,
+      );
+      expect(screen.getByText("100+")).toBeDefined();
+      expect(screen.getByText("0")).toBeDefined();
       expect(screen.getByText("--")).toBeDefined();
     });
 

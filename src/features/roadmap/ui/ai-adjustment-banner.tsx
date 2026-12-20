@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, Eye, RefreshCw, Sparkles, X } from "lucide-react";
+import { Info, Eye, RefreshCw, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 
@@ -8,12 +8,9 @@ import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-
 import { clearAIAdjustment } from "@/features/roadmap/model/ai-adjustment-store";
 import { AIChangesModal } from "@/features/roadmap/ui/ai-changes-modal";
 
-const STAGE_KEYS = ["stage1", "stage2", "stage3", "stage4"] as const;
-
 export function AIAdjustmentBanner() {
   const t = useTranslations("workout");
   const { context, refreshNow } = useAIAdjustmentSync();
-  const [currentStageIndex, setCurrentStageIndex] = useState(0);
   const [isChangesModalOpen, setIsChangesModalOpen] = useState(false);
 
   // Derived state without useEffect: retain last non-null context across unmount/close
@@ -26,7 +23,7 @@ export function AIAdjustmentBanner() {
   const getTargetTitle = () => {
     if (!activeContext) return t("aiAdjustment.defaultTitle");
     if (activeContext.status === "completed") {
-      return t("aiAdjustment.completedTitle");
+      return t("aiAdjustment.reviewTitle");
     }
     switch (activeContext.reason) {
       case "injury_reported":
@@ -44,31 +41,16 @@ export function AIAdjustmentBanner() {
     }
   };
 
-  const getDynamicMessage = () => {
-    if (!activeContext) return "";
-    if (activeContext.status === "completed") {
-      return t("aiAdjustment.completedMessage");
-    }
-    return t(`aiAdjustment.${STAGE_KEYS[currentStageIndex]}`);
-  };
-
-  const isCompleted = context?.status === "completed";
+  const refreshRequested = context?.status === "completed";
 
   return (
     <>
       {context && (
         <div
-          ref={(el) => {
-            if (!el || context.status !== "in_progress") return;
-            const interval = setInterval(() => {
-              setCurrentStageIndex((prev) => (prev + 1) % STAGE_KEYS.length);
-            }, 2500);
-            return () => clearInterval(interval);
-          }}
           role="status"
           aria-live="polite"
           className={`mb-4 w-full rounded-[var(--radius-card)] p-4 transition-all duration-300 border shadow-xs ${
-            isCompleted
+            refreshRequested
               ? "bg-[var(--color-recovery-soft)] border-[color-mix(in_srgb,var(--color-recovery-strong)_30%,transparent)] text-[var(--color-text)]"
               : "bg-[var(--color-action-soft)] border-[color-mix(in_srgb,var(--color-action)_30%,transparent)] text-[var(--color-text)]"
           }`}
@@ -77,13 +59,13 @@ export function AIAdjustmentBanner() {
             <div className="flex items-start sm:items-center gap-3">
               <div
                 className={`p-2.5 rounded-[var(--radius-input)] shrink-0 ${
-                  isCompleted
+                  refreshRequested
                     ? "bg-[var(--color-surface)] text-[var(--color-recovery-strong)] border border-[color-mix(in_srgb,var(--color-recovery-strong)_20%,transparent)]"
                     : "bg-[var(--color-surface)] text-[var(--color-action)] border border-[color-mix(in_srgb,var(--color-action)_20%,transparent)]"
                 }`}
               >
-                {isCompleted ? (
-                  <CheckCircle2 className="h-5 w-5" />
+                {refreshRequested ? (
+                  <Info className="h-5 w-5" />
                 ) : (
                   <Sparkles className="h-5 w-5 animate-pulse" />
                 )}
@@ -94,7 +76,7 @@ export function AIAdjustmentBanner() {
                   <span className="text-xs font-bold uppercase tracking-wider opacity-85">
                     {t("aiAdjustment.coachPrefix", { title: getTargetTitle() })}
                   </span>
-                  {!isCompleted && (
+                  {!refreshRequested && (
                     <span className="flex h-2 w-2 relative">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-action)] opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-[var(--color-action)]"></span>
@@ -102,20 +84,22 @@ export function AIAdjustmentBanner() {
                   )}
                 </div>
                 <p className="text-xs sm:text-sm font-medium mt-0.5 transition-all duration-300">
-                  {getDynamicMessage()}
+                  {refreshRequested
+                    ? t("aiAdjustment.reviewMessage")
+                    : t("aiAdjustment.pendingMessage")}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-              {isCompleted ? (
+              {refreshRequested ? (
                 <button
                   type="button"
                   onClick={() => setIsChangesModalOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-[var(--radius-input)] bg-[var(--color-surface)] border border-[color-mix(in_srgb,var(--color-recovery-strong)_40%,transparent)] text-[var(--color-recovery-strong)] hover:bg-[var(--color-recovery-soft)] transition-colors cursor-pointer shadow-xs"
                 >
                   <Eye className="h-3.5 w-3.5" />
-                  <span>{t("aiAdjustment.viewChanges")}</span>
+                  <span>{t("aiAdjustment.reviewGuide")}</span>
                 </button>
               ) : (
                 <button

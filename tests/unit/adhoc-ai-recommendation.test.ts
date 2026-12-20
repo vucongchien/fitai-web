@@ -100,6 +100,24 @@ describe("Adhoc AI Recommendation Server Action", () => {
     expect(res.coolDowns).toHaveLength(1);
   });
 
+  it("does not invent an effort estimate or rationale when the coach supplies neither", async () => {
+    mockSuggestAdHocSession.mockResolvedValue(
+      create(SuggestAdHocSessionResponseSchema, {
+        prescription: { mainExercises: [{ exerciseId: "squat" }] },
+      }),
+    );
+    const { getAiRecommendation } = await import("@/features/workout/server/workout-actions");
+    const result = await getAiRecommendation({ freeText: "Squat", durationMinutes: 30 });
+    expect(result.estimatedRpe).toBe(0);
+    expect(result.reasoning).toBe("");
+    expect(result.exercises[0]).toMatchObject({
+      targetReps: 0,
+      targetSets: 0,
+      restSetSec: 0,
+      restExerciseSec: 0,
+    });
+  });
+
   it("throws error when gRPC returns error directly without offline fallback", async () => {
     mockSuggestAdHocSession.mockRejectedValue(new Error("ConnectRPC connection timeout"));
 

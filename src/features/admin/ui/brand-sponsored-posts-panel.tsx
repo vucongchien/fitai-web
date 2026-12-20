@@ -22,6 +22,7 @@ import {
   type SponsoredPostSortBy,
 } from "@/features/admin/api/admin-brand-stats-service";
 import { Button } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 
 import { SponsoredPostsSummaryCards } from "./brand-sponsored-summary-cards";
 import { AdminStatsPagination, BrandStatsDateRange } from "./brand-stats-date-range";
@@ -171,25 +172,18 @@ export function BrandSponsoredPostsPanel({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex items-center gap-1.5 text-xs text-[var(--color-text-muted)]">
-              <ArrowUpDown className="size-3.5" />
-              <span className="sr-only">{t("sortSponsoredPosts")}</span>
-              <select
-                aria-label={t("sortSponsoredPosts")}
-                value={sortBy}
-                onChange={(e) => {
-                  setSortBy(e.target.value as SponsoredPostSortBy);
-                  setPage(1);
-                }}
-                className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text)] focus:border-[var(--color-action)] focus:outline-none"
-              >
-                {POST_SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <SelectField
+              label={t("sortSponsoredPosts")}
+              value={sortBy}
+              options={POST_SORT_OPTIONS}
+              onChange={(value) => {
+                setSortBy(value);
+                setPage(1);
+              }}
+              className="px-2.5 py-1.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface-subtle)] text-xs font-semibold text-[var(--color-text)] focus:border-[var(--color-action)]"
+            >
+              <ArrowUpDown aria-hidden className="size-3.5 text-[var(--color-text-muted)]" />
+            </SelectField>
 
             <button
               type="button"

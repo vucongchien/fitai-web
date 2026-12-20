@@ -56,9 +56,7 @@ export async function fetchUserWallet(userId: string): Promise<UserWalletSummary
     return {
       userId: res.userId || userId,
       balance: Number(res.balance || 0n),
-      updatedAt: res.updatedAt
-        ? new Date(Number(res.updatedAt.seconds) * 1000).toISOString()
-        : new Date().toISOString(),
+      updatedAt: res.updatedAt ? new Date(Number(res.updatedAt.seconds) * 1000).toISOString() : "",
     };
   } catch (error) {
     console.warn(`[fetchUserWallet] RPC failed for ${userId}:`, error);
@@ -95,9 +93,7 @@ export async function fetchUserTransactions(
       activityDate: e.activityDate,
       adminId: e.adminId || undefined,
       note: e.note || undefined,
-      createdAt: e.createdAt
-        ? new Date(Number(e.createdAt.seconds) * 1000).toISOString()
-        : new Date().toISOString(),
+      createdAt: e.createdAt ? new Date(Number(e.createdAt.seconds) * 1000).toISOString() : "",
     }));
 
     return {

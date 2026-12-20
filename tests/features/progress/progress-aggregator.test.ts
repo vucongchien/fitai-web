@@ -153,6 +153,7 @@ describe("progress-aggregator", () => {
     const allDays = weeks.flatMap((w) => w.days);
     const nov12 = allDays.find((d) => d.date === "2026-11-12");
     expect(nov12?.count).toBe(2);
+    expect(nov12?.totalSets).toBe(25);
     expect(nov12?.intensity).toBe(3);
     expect(allDays.find((d) => d.date === "2026-11-14")?.count).toBe(1);
     expect(allDays.find((d) => d.date === "2026-11-13")?.count).toBe(0);

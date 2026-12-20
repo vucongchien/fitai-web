@@ -34,10 +34,9 @@ vi.mock("../../../src/features/profile/server/profile-actions", () => ({
 
 describe("profile UI Components - ProfileSettingsView", () => {
   const mockProfileData = mapRawDataToProfileViewModel({
-    user: { name: "Emma Nguyen", level: 10 },
+    user: { name: "Emma Nguyen" },
     profileProto: { weightKg: 68.5, heightCm: 175, targetWeightKg: 65, bodyFatPercent: 18.5 },
     prListProto: [{ exerciseName: "Barbell Deadlift", weight: 140, reps: 1, oneRepMax: 140 }],
-    statsProto: { totalWorkouts: 48, activeStreakDays: 12, totalCaloriesKcal: 12_500 },
   });
 
   it("renders profile settings page with exact Duolingo layout sections", () => {

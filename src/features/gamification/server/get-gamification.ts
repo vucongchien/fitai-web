@@ -12,22 +12,18 @@ import {
   mapHomeGamification,
   mapProfileStats,
   mapUserSocialSummary,
-  safeBigIntToNumber,
 } from "../model/gamification.mapper";
-import type {
-  HomeGamificationVM,
-  ProfileGamificationOverviewVM,
+import {
+  PROFILE_HISTORY_LIMIT,
+  type HomeGamificationVM,
+  type ProfileGamificationOverviewVM,
 } from "../model/gamification.types";
 
 export async function getHomeGamificationData(): Promise<HomeGamificationVM> {
   const accessToken = await getAccessToken();
 
   if (!process.env.FITAI_RPC_URL || !accessToken) {
-    return {
-      streakDays: 0,
-      isActiveToday: false,
-      coins: 0,
-    };
+    return mapHomeGamification();
   }
 
   try {
@@ -47,11 +43,7 @@ export async function getHomeGamificationData(): Promise<HomeGamificationVM> {
     return mapHomeGamification(streakRes, walletRes, xpSummary);
   } catch (error) {
     console.warn("[getHomeGamificationData] failed to load gamification data:", error);
-    return {
-      streakDays: 0,
-      isActiveToday: false,
-      coins: 0,
-    };
+    return mapHomeGamification();
   }
 }
 
@@ -68,9 +60,9 @@ export async function getUserGamificationOverview(
 
   const defaultOverview: ProfileGamificationOverviewVM = {
     stats: {
-      streakDays: 0,
-      totalXp: 0,
-      completedWorkouts: 0,
+      streakDays: null,
+      totalXp: null,
+      completedWorkouts: null,
       leaderboardRank: null,
       levelProgress: null,
     },
@@ -100,7 +92,7 @@ export async function getUserGamificationOverview(
           gamificationClient.getMyXp({}),
           gamificationClient.getMyBadges({}),
           gamificationClient.getGlobalLeaderboard({ limit: 50 }),
-          workoutClient.getWorkoutHistory({ limit: 100, offset: 0 }),
+          workoutClient.getWorkoutHistory({ limit: PROFILE_HISTORY_LIMIT, offset: 0 }),
           socialClient.getFollowers({ userId }),
           socialClient.getFollowing({ userId }),
         ]);
@@ -110,16 +102,10 @@ export async function getUserGamificationOverview(
       const myStanding =
         leaderboardRes.status === "fulfilled" ? leaderboardRes.value.myStanding : null;
       const totalWorkouts =
-        historyRes.status === "fulfilled" ? historyRes.value.sessions.length : 0;
+        historyRes.status === "fulfilled" ? historyRes.value.sessions.length : null;
 
       const rawBadges = badgesRes.status === "fulfilled" ? badgesRes.value.badges || [] : [];
-      const badges = rawBadges.map((b) =>
-        mapBadgeItem(b, {
-          streakDays: streakSummary?.currentStreak,
-          totalXp: safeBigIntToNumber(xpSummary?.xp),
-          totalWorkouts,
-        }),
-      );
+      const badges = rawBadges.map(mapBadgeItem);
       const totalUnlockedBadges =
         badgesRes.status === "fulfilled"
           ? badgesRes.value.totalUnlocked
@@ -186,7 +172,7 @@ export async function getUserGamificationOverview(
       streakSummary: null,
       // Leaderboard entries carry level and XP but not in-level progress.
       xpSummary: peerLevel > 0 ? { xp: BigInt(peerXp), level: peerLevel } : null,
-      totalWorkouts: 0,
+      totalWorkouts: null,
       rank,
     });
 

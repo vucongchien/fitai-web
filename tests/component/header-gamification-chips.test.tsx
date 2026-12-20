@@ -8,6 +8,28 @@ import { SidePanelProvider } from "@/shared/ui/side-panel/side-panel-context";
 import { renderWithIntl } from "../support/intl";
 
 describe("HeaderGamificationChips", () => {
+  it("hides missing metrics independently and preserves real zeros", () => {
+    const { rerender } = renderWithIntl(
+      <HeaderGamificationChips
+        streakDays={null}
+        isActiveToday={false}
+        coins={0}
+        usePortal={false}
+      />,
+    );
+    expect(screen.getByTitle("0 FitCoins")).toBeInTheDocument();
+    expect(screen.queryByTitle(/days streak/)).toBeNull();
+    rerender(
+      <HeaderGamificationChips
+        streakDays={0}
+        isActiveToday={false}
+        coins={null}
+        usePortal={false}
+      />,
+    );
+    expect(screen.getByTitle("0 days streak")).toBeInTheDocument();
+    expect(screen.queryByTitle(/FitCoins/)).toBeNull();
+  });
   it("renders inline when usePortal is false", () => {
     renderWithIntl(
       <HeaderGamificationChips streakDays={7} isActiveToday={true} coins={150} usePortal={false} />,

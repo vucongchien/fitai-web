@@ -1,4 +1,5 @@
 import type { CheckInView } from "@/features/check-in/model/check-in.types";
+import type { HomeGamificationVM } from "@/features/gamification/model/gamification.types";
 import type { RoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
 
 export type TodayItemCategory = "meal" | "snack" | "workout";
@@ -22,7 +23,7 @@ export interface LastWorkout {
   /** Zero means not measured (bodyweight work). */
   totalVolumeKg: number;
   /** Zero means not measured (no camera). */
-  formScore: number;
+  formScore: number | null;
 }
 
 export interface NextWorkout {
@@ -34,7 +35,6 @@ export interface NextWorkout {
 
 export interface NutritionSummary {
   loggedKcal: number;
-  targetKcal: number;
 }
 
 export interface QuickAction {
@@ -43,10 +43,6 @@ export interface QuickAction {
   href: string;
   icon: "dumbbell" | "scale" | "utensils" | "plus";
   colorVariant: string;
-}
-
-export interface StreakInfo {
-  days: number;
 }
 
 export interface MuscleGroupCategoryItem {
@@ -73,12 +69,7 @@ export interface FeaturedExerciseItem {
 
 export interface HomePageData {
   hasActiveRoadmap?: boolean;
-  streak: StreakInfo;
-  gamification?: {
-    streakDays: number;
-    isActiveToday: boolean;
-    coins: number;
-  };
+  gamification?: HomeGamificationVM;
   coachNote: string | null;
   checkIn?: CheckInView;
   coachStyle?: string;

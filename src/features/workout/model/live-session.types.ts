@@ -232,7 +232,6 @@ export interface SessionReport {
   totalVolumeKg: number;
   averageRpe: number | null;
   averageFormScore: number | null;
-  estimatedCalories: number;
   durationMin: number;
   /** Set to true when < 50% of camera frames tracked — BR-CC-02. */
   hasUnverifiedSets: boolean;

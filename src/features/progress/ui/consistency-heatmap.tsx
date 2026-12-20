@@ -113,12 +113,12 @@ export function ConsistencyHeatmap({ weeks }: ConsistencyHeatmapProps) {
                   ? t("dayDetailOne", {
                       day: selectedDay.dayLabel,
                       count: selectedDay.count,
-                      mins: selectedDay.totalMinutes,
+                      sets: selectedDay.totalSets,
                     })
                   : t("dayDetailMany", {
                       day: selectedDay.dayLabel,
                       count: selectedDay.count,
-                      mins: selectedDay.totalMinutes,
+                      sets: selectedDay.totalSets,
                     })}
               </strong>
             ) : (

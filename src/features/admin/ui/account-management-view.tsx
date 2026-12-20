@@ -115,7 +115,7 @@ function buildUserColumns({
       header: "Joined Date",
       cell: (u) => (
         <span className="text-xs text-[var(--color-text)] font-mono">
-          {format.dateTime(new Date(u.createdAt))}
+          {u.createdAt ? format.dateTime(new Date(u.createdAt)) : "—"}
         </span>
       ),
     },

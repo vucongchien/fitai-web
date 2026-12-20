@@ -36,14 +36,15 @@ const levelIcons: Readonly<Partial<Record<number, typeof Award>>> = {
   100: Mountain,
 };
 
-function getBadgeArtwork({ badgeCode, category, progressTarget }: BadgeItemVM) {
+function getBadgeArtwork({ badgeCode, category }: BadgeItemVM) {
+  const milestone = Number(badgeCode.match(/\d+/u)?.[0]);
   const identity = `${badgeCode}_${category}`.toUpperCase();
 
   if (identity.includes("STREAK")) {
-    return { family: "streak", Icon: streakIcons[progressTarget] ?? Flame };
+    return { family: "streak", Icon: streakIcons[milestone] ?? Flame };
   }
   if (/(?:^|_)(?:LEVEL|XP)(?:_|$)/u.test(identity)) {
-    return { family: "level", Icon: levelIcons[progressTarget] ?? TrendingUp };
+    return { family: "level", Icon: levelIcons[milestone] ?? TrendingUp };
   }
   if (/(?:^|_)PR(?:_|$)|PERSONAL_RECORD/u.test(identity)) {
     return { family: "record", Icon: Zap };
@@ -108,27 +109,15 @@ export function AchievementRow({ badge }: { badge: BadgeItemVM }) {
     >
       <AchievementArtwork badge={badge} />
       <div className="min-w-0">
-        <div className="flex items-baseline justify-between gap-3">
-          <h3
-            className="min-w-0 text-base leading-tight font-bold text-ink wrap-break-word"
-            aria-label={`${badge.name} (${badge.isUnlocked ? "Unlocked" : "Locked"})`}
-          >
-            {badge.name}
-          </h3>
-          <span className="shrink-0 font-data text-xs font-bold text-graphite tabular-nums">
-            {badge.progressCurrent}/{badge.progressTarget}
-          </span>
-        </div>
+        <h3
+          className="min-w-0 text-base leading-tight font-bold text-ink wrap-break-word"
+          aria-label={`${badge.name} (${badge.isUnlocked ? "Unlocked" : "Locked"})`}
+        >
+          {badge.name}
+        </h3>
         {badge.description ? (
           <p className="mt-1 text-sm leading-snug text-graphite">{badge.description}</p>
         ) : null}
-        <div className="mt-2.5">
-          <AchievementProgress
-            label={`Progress for ${badge.name}`}
-            current={badge.progressCurrent}
-            target={badge.progressTarget}
-          />
-        </div>
       </div>
     </li>
   );

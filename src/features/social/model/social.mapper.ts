@@ -17,7 +17,7 @@ import type {
 } from "./social.types";
 
 function protoTimestampToISO(ts?: { seconds: bigint | number }): string {
-  if (!ts) return new Date().toISOString();
+  if (!ts) return "";
   return new Date(Number(ts.seconds) * 1000).toISOString();
 }
 
@@ -64,7 +64,7 @@ export function mapFeedItem(item: FeedItem): FeedItemVM {
     reactionCount: item.reactionCount,
     commentCount: item.commentCount,
     userReaction: (item.userReaction ?? "") as ReactionType,
-    createdAt: protoTimestampToISO(item.createdAt as any),
+    createdAt: protoTimestampToISO(item.createdAt),
     workoutData: item.workoutData ? mapWorkoutMetrics(item.workoutData) : undefined,
     ...(sponsored ? { sponsored: mapSponsored(sponsored) } : {}),
   };
@@ -92,6 +92,6 @@ export function mapComment(c: CommentItem): CommentVM {
     feedItemId: c.feedItemId,
     parentId: c.parentId ?? undefined,
     content: c.content,
-    createdAt: protoTimestampToISO(c.createdAt as any),
+    createdAt: protoTimestampToISO(c.createdAt),
   };
 }

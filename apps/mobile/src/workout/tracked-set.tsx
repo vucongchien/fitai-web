@@ -1,9 +1,4 @@
-import { create } from "@bufbuild/protobuf";
-import {
-  LogWorkoutSetRequestSchema,
-  RepLogSchema,
-  type LogWorkoutSetRequest,
-} from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import type { LogWorkoutSetRequest } from "@fitai/contracts/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import { EdgeRefereeSession, type EdgeFrameUpdate } from "@fitai/motion/edge-referee";
 import { useFocusEffect } from "expo-router";
 import { speak, stop } from "expo-speech";
@@ -18,6 +13,7 @@ import type { PoseFrame } from "../camera/native-pose";
 import { Action, Body, ErrorMessage, Loading } from "../ui/primitives";
 import type { CameraKey } from "./camera-checkpoint-store";
 import { cameraCheckpoints } from "./camera-checkpoints";
+import { trackedRequest } from "./camera-result";
 
 type Tracker = {
   referee: EdgeRefereeSession;
@@ -27,25 +23,6 @@ type Tracker = {
   base: LogWorkoutSetRequest;
   calibrated: boolean;
 };
-
-function trackedRequest(current: Tracker, timed: boolean) {
-  const telemetry = current.referee.buildSetTelemetry(current.valid / Math.max(1, current.frames));
-  if (
-    !Number.isInteger(telemetry.countedReps) ||
-    telemetry.countedReps < 1 ||
-    telemetry.formScore === null ||
-    telemetry.formScore === undefined ||
-    !Number.isFinite(telemetry.formScore)
-  )
-    throw new Error("Complete a valid movement before saving this result.");
-  return create(LogWorkoutSetRequestSchema, {
-    ...current.base,
-    actualReps: telemetry.countedReps,
-    cameraAngle: current.referee.getRule().recommendedCameraAngle || "side",
-    formScore: telemetry.formScore,
-    reps: timed ? [] : telemetry.reps.map((rep) => create(RepLogSchema, rep)),
-  });
-}
 
 export function TrackedSet({
   exerciseId,
@@ -404,7 +381,9 @@ export function TrackedSet({
         <>
           <Body>
             Tracked: {timed ? result.holdDurationSeconds : result.repCount}{" "}
-            {timed ? "seconds" : "reps"} · Form {Math.round(result.formScore)} · {result.repPhase}
+            {timed ? "seconds" : "reps"}
+            {result.formScore != null && ` · Form ${Math.round(result.formScore)}`} ·{" "}
+            {result.repPhase}
           </Body>
           <Body>
             {result.personDetected

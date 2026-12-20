@@ -110,7 +110,8 @@ export default function TodayScreen() {
                       "Training session"}
                   </Text>
                   <Text style={home.caption}>
-                    {session.estimatedDurationMinutes} min ·{" "}
+                    {session.estimatedDurationMinutes > 0 &&
+                      `${session.estimatedDurationMinutes} min · `}
                     {SessionPlanStatus[session.status]?.toLowerCase().replaceAll("_", " ")}
                   </Text>
                 </View>

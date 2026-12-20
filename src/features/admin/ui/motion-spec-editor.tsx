@@ -30,6 +30,7 @@ import type {
   DialogueSeverities,
   PoseRuleConfig,
 } from "@/features/admin/domain/admin-motion-spec-types";
+import { SelectField } from "@/shared/ui/compact-select";
 import { toast } from "@/shared/ui/toast";
 
 export interface MotionSpecEditorProps {
@@ -433,17 +434,19 @@ export function MotionSpecEditor({ spec, onSaveSuccess }: MotionSpecEditorProps)
                 >
                   {t("recommendedCameraAngleLabel")}
                 </label>
-                <select
+                <SelectField
                   id={`${fieldIdBase}-recommendedCameraAngle`}
+                  label={t("recommendedCameraAngleLabel")}
                   value={recommendedCameraAngle}
-                  onChange={(e) => setRecommendedCameraAngle(e.target.value)}
-                  className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] focus:outline-hidden focus:ring-2 focus:ring-[var(--color-action-soft)] font-semibold cursor-pointer"
-                >
-                  <option value="side">{t("cameraAngleSide")}</option>
-                  <option value="front">{t("cameraAngleFront")}</option>
-                  <option value="45_degree">{t("cameraAngleDiagonal")}</option>
-                  <option value="overhead">{t("cameraAngleOverhead")}</option>
-                </select>
+                  onChange={setRecommendedCameraAngle}
+                  className="w-full text-xs px-3 py-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] text-[var(--color-text)] focus:ring-2 focus:ring-[var(--color-action-soft)] font-semibold"
+                  options={[
+                    { value: "side", label: t("cameraAngleSide") },
+                    { value: "front", label: t("cameraAngleFront") },
+                    { value: "45_degree", label: t("cameraAngleDiagonal") },
+                    { value: "overhead", label: t("cameraAngleOverhead") },
+                  ]}
+                />
               </div>
             </div>
 

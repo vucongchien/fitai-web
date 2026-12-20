@@ -17,7 +17,6 @@
     "profileAria": "Hồ sơ của {name}",
     "verifiedPartner": "Đối tác đã xác minh",
     "sponsored": "Được tài trợ",
-    "moreOptions": "Tùy chọn khác",
     "timeJustNow": "vừa xong",
     "timeMinutes": "{count} phút",
     "timeHours": "{count} giờ",
@@ -103,36 +102,6 @@
       "media": "Phương tiện"
     }
   },
-  "thread": {
-    "title": "Bài viết",
-    "back": "Quay lại",
-    "options": "Tùy chọn bài viết",
-    "viewsCount": "{count} lượt xem",
-    "viewsCountK": "{count}K lượt xem",
-    "notFoundTitle": "Không tìm thấy bài viết",
-    "notFoundDescription": "Bài viết này có thể đã bị xóa hoặc không còn khả dụng.",
-    "backToCommunity": "Quay lại cộng đồng",
-    "sortTop": "Nổi bật",
-    "sortNewest": "Mới nhất",
-    "viewActivity": "Xem hoạt động",
-    "replyingTo": "Đang trả lời",
-    "cancelReply": "Hủy trả lời",
-    "youAlt": "Bạn",
-    "replyToMention": "Trả lời @{name}…",
-    "replyToAuthor": "Trả lời {name}…",
-    "sendReply": "Gửi bình luận",
-    "loadingReplies": "Đang tải bình luận…",
-    "loadRepliesError": "Không thể tải bình luận.",
-    "tryAgain": "Thử lại",
-    "noReplies": "Chưa có bình luận nào. Hãy là người đầu tiên bắt đầu cuộc trò chuyện!",
-    "authorBadge": "· Tác giả",
-    "commentOptions": "Tùy chọn bình luận",
-    "replyOptions": "Tùy chọn trả lời",
-    "delete": "Xóa",
-    "likeReply": "Thích bình luận",
-    "replyToComment": "Trả lời bình luận",
-    "shareReply": "Chia sẻ bình luận"
-  },
   "notifications": {
     "back": "Quay lại",
     "title": "Thông báo",
@@ -162,8 +131,6 @@
     "notFoundTitle": "Không tìm thấy bài viết",
     "notFoundDescription": "Bài viết này có thể đã bị xóa hoặc không khả dụng.",
     "backToCommunity": "Quay lại Cộng đồng",
-    "title": "Bài viết",
-    "options": "Tùy chọn bài viết",
     "loadingComments": "Đang tải bình luận"
   },
   "threadReplies": {
@@ -178,7 +145,6 @@
   },
   "threadPost": {
     "sponsored": "Được tài trợ",
-    "moreOptions": "Tùy chọn khác",
     "viewActivity": "Xem hoạt động"
   },
   "threadComment": {
@@ -186,7 +152,6 @@
     "commentOptions": "Tùy chọn bình luận",
     "replyOptions": "Tùy chọn phản hồi",
     "delete": "Xóa",
-    "likeReply": "Thích phản hồi",
     "replyToComment": "Trả lời bình luận",
     "shareReply": "Chia sẻ phản hồi"
   }

@@ -81,9 +81,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 <p className="text-[13px] font-bold text-neutral-900 group-hover:text-action truncate leading-snug transition-colors">
                   {second.displayName}
                 </p>
-                <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
-                  {t("levelShort", { level: second.level })}
-                </p>
+                {second.level !== null && (
+                  <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
+                    {t("levelShort", { level: second.level })}
+                  </p>
+                )}
                 <p className="text-[12px] font-bold text-slate-700 font-data leading-tight mt-0.5">
                   {format.number(second.xp)} <span className="text-[10px]">XP</span>
                 </p>
@@ -148,9 +150,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 <p className="text-[14px] sm:text-[15px] font-bold text-neutral-900 group-hover:text-action truncate leading-snug transition-colors">
                   {first.displayName}
                 </p>
-                <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-tight">
-                  {t("levelShort", { level: first.level })}
-                </p>
+                {first.level !== null && (
+                  <p className="text-[10px] font-semibold text-amber-700 uppercase tracking-tight">
+                    {t("levelShort", { level: first.level })}
+                  </p>
+                )}
                 <p className="text-[13px] sm:text-[14px] font-bold text-amber-600 font-data leading-tight mt-0.5">
                   {format.number(first.xp)} <span className="text-[10px]">XP</span>
                 </p>
@@ -213,9 +217,11 @@ export function LeaderboardPodium({ podium, currentUserRef }: LeaderboardPodiumP
                 <p className="text-[13px] font-bold text-neutral-900 group-hover:text-action truncate leading-snug transition-colors">
                   {third.displayName}
                 </p>
-                <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
-                  {t("levelShort", { level: third.level })}
-                </p>
+                {third.level !== null && (
+                  <p className="text-[10px] font-semibold text-neutral-500 uppercase tracking-tight">
+                    {t("levelShort", { level: third.level })}
+                  </p>
+                )}
                 <p className="text-[12px] font-bold text-amber-800 font-data leading-tight mt-0.5">
                   {format.number(third.xp)} <span className="text-[10px]">XP</span>
                 </p>

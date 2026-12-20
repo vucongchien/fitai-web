@@ -7,9 +7,7 @@ import { NotificationService } from "@/shared/api/gen/contracts/generic/notifica
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
 import { getAuthenticatedSession } from "@/shared/auth/session";
-import { resolveTimeZone } from "@/shared/calendar/day-key";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
-import { calculateConsecutiveStreakDays } from "@/shared/utils/streak";
 
 import { mapRawDataToProfileViewModel } from "../model/profile.mapper";
 
@@ -29,7 +27,7 @@ export async function getProfileData(): Promise<ProfileViewModel> {
       const notificationClient = createClient(NotificationService, transport);
 
       console.info("[getProfileData] Calling gRPC for userId=", userId);
-      const [profileRes, prsRes, notificationRes, historyRes] = await Promise.allSettled([
+      const [profileRes, prsRes, notificationRes] = await Promise.allSettled([
         typeof profileClient.getProfile === "function"
           ? profileClient.getProfile({ userId: userId || "" })
           : Promise.resolve(undefined),
@@ -39,9 +37,6 @@ export async function getProfileData(): Promise<ProfileViewModel> {
         typeof notificationClient.getNotificationSettings === "function"
           ? notificationClient.getNotificationSettings({})
           : Promise.resolve(undefined),
-        typeof workoutClient.getWorkoutHistory === "function"
-          ? workoutClient.getWorkoutHistory({ limit: 50, offset: 0 })
-          : Promise.resolve({ sessions: [] }),
       ]);
 
       console.info(
@@ -54,20 +49,8 @@ export async function getProfileData(): Promise<ProfileViewModel> {
       const prListProto = prsRes.status === "fulfilled" ? prsRes.value.records : [];
       const notificationProto =
         notificationRes.status === "fulfilled" ? notificationRes.value : undefined;
-      const historySessions = historyRes.status === "fulfilled" ? historyRes.value.sessions : [];
 
       if (profileProto) {
-        const totalWorkouts = historySessions.length;
-        const totalCalories = historySessions.reduce(
-          (sum, s) => sum + (s.totalVolume ? Math.round(s.totalVolume * 0.15) : 0),
-          0,
-        );
-        const streakDays = calculateConsecutiveStreakDays(
-          historySessions,
-          resolveTimeZone(profileProto.timezone),
-        );
-        const userLevel = Math.max(1, Math.floor(totalWorkouts / 4));
-
         const prListWithNames = await Promise.all(
           prListProto.map(async (pr) => {
             let name = pr.exerciseId;
@@ -91,7 +74,7 @@ export async function getProfileData(): Promise<ProfileViewModel> {
               oneRepMax: pr.oneRepMax,
               achievedAt: pr.achievedAt
                 ? new Date(Number(pr.achievedAt.seconds) * 1000).toISOString().split("T")[0]
-                : "2026-08-01",
+                : null,
             };
           }),
         );
@@ -103,15 +86,9 @@ export async function getProfileData(): Promise<ProfileViewModel> {
             avatarUrl:
               profileProto.avatarUrl ||
               "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-            level: userLevel,
           },
           profileProto,
           prListProto: prListWithNames,
-          statsProto: {
-            totalWorkouts,
-            activeStreakDays: streakDays,
-            totalCaloriesKcal: totalCalories,
-          },
           notificationProto: notificationProto
             ? {
                 enablePush: notificationProto.enablePush,
@@ -134,7 +111,6 @@ export async function getProfileData(): Promise<ProfileViewModel> {
       name: athleteName,
       avatarUrl:
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-      level: 1,
     },
     profileProto: {
       userId: userId || "usr-me",
@@ -153,11 +129,6 @@ export async function getProfileData(): Promise<ProfileViewModel> {
       injuries: [],
     },
     prListProto: [],
-    statsProto: {
-      totalWorkouts: 0,
-      activeStreakDays: 0,
-      totalCaloriesKcal: 0,
-    },
   };
 
   return mapRawDataToProfileViewModel(cleanRawData);

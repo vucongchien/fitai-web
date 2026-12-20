@@ -23,7 +23,6 @@ export function ThreadCommentsSkeleton() {
             <div className="flex items-center gap-2">
               <div className="h-3.5 w-28 rounded-full bg-neutral-100 animate-pulse" />
               <div className="h-3.5 w-10 rounded-full bg-neutral-100 animate-pulse" />
-              <div className="ml-auto h-3.5 w-3.5 rounded-full bg-neutral-100 animate-pulse" />
             </div>
 
             <div className="h-3.5 w-full rounded-full bg-neutral-100 animate-pulse" />
@@ -48,10 +47,7 @@ export function ThreadPageSkeleton() {
       <div className="flex gap-3.5 px-4 sm:px-6 pt-5 pb-4">
         <div className="h-10 w-10 rounded-full bg-neutral-100 animate-pulse flex-shrink-0" />
         <div className="flex-1 space-y-3 pt-0.5">
-          <div className="flex items-center justify-between">
-            <div className="h-4 w-32 rounded-full bg-neutral-100 animate-pulse" />
-            <div className="h-4 w-6 rounded-full bg-neutral-100 animate-pulse" />
-          </div>
+          <div className="h-4 w-32 rounded-full bg-neutral-100 animate-pulse" />
           <div className="h-4 w-full rounded-full bg-neutral-100 animate-pulse" />
           <div className="h-4 w-2/3 rounded-full bg-neutral-100 animate-pulse" />
           <div className="flex gap-6 pt-2">

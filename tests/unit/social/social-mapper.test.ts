@@ -18,6 +18,7 @@ describe("social mapper", () => {
         createdAt: { seconds: 1729000000n, nanos: 0 },
       };
 
+      expect(mapFeedItem({ ...protoItem, createdAt: undefined }).createdAt).toBe("");
       const result = mapFeedItem(protoItem);
 
       expect(result).toEqual({

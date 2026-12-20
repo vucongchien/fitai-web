@@ -4,7 +4,6 @@ import {
   averageFormScore,
   averageRpe,
   epley1RM,
-  estimateCalories,
   findNewPersonalRecords,
   isAnomalousLoad,
   isNewPersonalRecord,
@@ -76,16 +75,13 @@ describe("training load", () => {
 
   it("averages RPE over scored sets only, and returns null when all are N/A", () => {
     expect(averageRpe([set({ rpe: 6 }), set({ rpe: 8 }), set({ rpe: null })])).toBe(7);
+    expect(averageRpe([set({ rpe: 0 }), set({ rpe: 8 })])).toBe(8);
     expect(averageRpe([set({ rpe: null })])).toBeNull();
   });
 
   it("returns no average form score when every set was manual (BR-WL-03)", () => {
+    expect(averageFormScore([set({ formScore: 0 }), set({ formScore: 90 }), set()])).toBe(45);
     expect(averageFormScore([set(), set()])).toBeNull();
     expect(averageFormScore([set({ formScore: 80 }), set({ formScore: 90 })])).toBe(85);
-  });
-
-  it("estimates calories from duration and volume", () => {
-    expect(estimateCalories(30, 1000)).toBe(200);
-    expect(estimateCalories(0, 0)).toBe(0);
   });
 });

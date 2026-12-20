@@ -8,6 +8,10 @@ import type {
   AdminUserStatus,
   UserAdminFilters,
 } from "@/features/admin/domain/admin-types";
+import { SelectField } from "@/shared/ui/compact-select";
+
+const SELECT_CLASS =
+  "w-full px-3 py-2 text-xs bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] rounded-[var(--radius-input)] text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] transition-all cursor-pointer";
 
 export interface UserFiltersProps {
   filters: UserAdminFilters;
@@ -71,34 +75,34 @@ export function UserFilters({
         {/* Role Filter (Optional) */}
         {showRoleFilter && (
           <div>
-            <select
+            <SelectField<AdminUserRole | "all">
+              label={t("allRoles")}
               value={filters.role ?? "all"}
-              onChange={(e) =>
-                onChange({ ...filters, role: e.target.value as AdminUserRole | "all" })
-              }
-              className="w-full px-3 py-2 text-xs bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] rounded-[var(--radius-input)] text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] transition-all cursor-pointer"
-            >
-              <option value="all">{t("allRoles")}</option>
-              <option value="admin">{t("roleAdmin")}</option>
-              <option value="brand">{t("roleBrand")}</option>
-              <option value="user">{t("roleMember")}</option>
-            </select>
+              onChange={(role) => onChange({ ...filters, role })}
+              className={SELECT_CLASS}
+              options={[
+                { value: "all", label: t("allRoles") },
+                { value: "admin", label: t("roleAdmin") },
+                { value: "brand", label: t("roleBrand") },
+                { value: "user", label: t("roleMember") },
+              ]}
+            />
           </div>
         )}
 
         {/* Status Filter */}
         <div>
-          <select
+          <SelectField<AdminUserStatus | "all">
+            label={t("allStatuses")}
             value={filters.status}
-            onChange={(e) =>
-              onChange({ ...filters, status: e.target.value as AdminUserStatus | "all" })
-            }
-            className="w-full px-3 py-2 text-xs bg-[var(--color-surface-subtle)] border border-[var(--color-border)] focus:border-[var(--color-action)] focus:bg-[var(--color-surface)] rounded-[var(--radius-input)] text-[var(--color-text)] focus:outline-none focus:ring-2 focus:ring-[var(--color-action-soft)] transition-all cursor-pointer"
-          >
-            <option value="all">{t("allStatuses")}</option>
-            <option value="active">{t("statusActive")}</option>
-            <option value="banned">{t("statusBanned")}</option>
-          </select>
+            onChange={(status) => onChange({ ...filters, status })}
+            className={SELECT_CLASS}
+            options={[
+              { value: "all", label: t("allStatuses") },
+              { value: "active", label: t("statusActive") },
+              { value: "banned", label: t("statusBanned") },
+            ]}
+          />
         </div>
       </div>
     </div>

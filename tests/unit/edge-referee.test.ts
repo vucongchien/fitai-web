@@ -6,7 +6,11 @@ import { describe, expect, it } from "vitest";
 import { isTimedExercise } from "@/features/workout/domain/session-guards";
 import { isPoseMatchingStencil } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { CANONICAL_EXERCISE_SLUGS } from "@/shared/motion/asset-url";
-import { EdgeRefereeSession, keypointsToSkeletonPoints } from "@/shared/motion/edge-referee";
+import {
+  EdgeRefereeSession,
+  keypointsToSkeletonPoints,
+  resolvePhaseRomBounds,
+} from "@/shared/motion/edge-referee";
 import { evaluateMotionRule, type SkeletonPoint } from "@/shared/motion/rule-evaluator";
 import { parseMotionRule } from "@/shared/motion/rule-parser";
 
@@ -65,6 +69,31 @@ function loadRuleAndDialogue(slug: string, lang: "vi" | "en" = "vi") {
 }
 
 describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
+  it("keeps unscorable frames out of scores and ROM", () => {
+    const rule = loadRuleAndDialogue("squat", "vi");
+    const session = new EdgeRefereeSession(rule, {
+      cameraAngle: "side",
+      lang: "vi",
+      style: "normal",
+    });
+    const obscured = makeBaseSkeleton().map((p) => ({ ...p, visibility: 0 }));
+    expect(session.getAverageFormScore()).toBeNull();
+    expect(evaluateMotionRule([], rule).formScore).toBeNull();
+    expect(evaluateMotionRule(obscured, rule).formScore).toBeNull();
+    for (let i = 1; i <= 10; i++) {
+      expect(session.processFrame(obscured, i * 50, "side")).toMatchObject({
+        formScore: null,
+        rom: null,
+        isValidForm: false,
+      });
+    }
+    expect(session.buildSetTelemetry(0)).toMatchObject({
+      formScore: null,
+      averageRom: null,
+      countedReps: 0,
+    });
+  });
+
   it("parses all 12 v2 exercises cleanly with valid compute.formula and dialogue maps", () => {
     for (const slug of CANONICAL_EXERCISE_SLUGS) {
       const rule = loadRuleAndDialogue(slug, "vi");
@@ -75,6 +104,8 @@ describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
       expect(rule.voiceFeedbacks).toBeDefined();
 
       const expectedTimed = slug === "plank" || slug === "side_plank" || slug === "tree_pose";
+      const bounds = resolvePhaseRomBounds(rule);
+      expect(bounds.startDeg !== bounds.endDeg).toBe(!expectedTimed);
       expect(rule.challengeType).toBe(expectedTimed ? "DURATION" : "REPS");
       expect(
         isTimedExercise(
@@ -143,6 +174,10 @@ describe("EdgeRefereeSession v2 (100% Formula-Driven Rule Engine)", () => {
       }
     }
     expect(session.getConfirmedValue()).toBe(2);
+    const before = session.getAverageFormScore();
+    expect(before).not.toBeNull();
+    expect(session.processFrame([], (nowMs += 50), "side").formScore).toBeNull();
+    expect(session.getAverageFormScore()).toBe(before);
 
     // Fault detection in Vietnamese (leanDeg = 32 keeps standing prereq >= 45° while exceeding 25° danger lean)
     let lastSnap = session.processFrame(makeSquatPose(85, 32), (nowMs += 50), "side");

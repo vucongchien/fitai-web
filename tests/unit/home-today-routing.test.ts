@@ -8,7 +8,9 @@ import {
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 
 const mockGetActiveRoadmap = vi.fn();
+const mockGetWorkoutHistory = vi.fn();
 const mockGetTodayMenu = vi.fn();
+const mockGetNutritionHistory = vi.fn();
 const mockGetActiveCheckIn = vi.fn();
 
 vi.mock("@connectrpc/connect", () => ({
@@ -18,10 +20,13 @@ vi.mock("@connectrpc/connect", () => ({
     getActiveCheckIn: mockGetActiveCheckIn,
     getRoadmapGeneration: vi.fn().mockResolvedValue({}),
     getNutritionSummary: vi.fn().mockResolvedValue({ consumedCalories: 0, targetCalories: 2000 }),
-    getNutritionHistory: vi.fn().mockResolvedValue({ meals: [] }),
+    getNutritionHistory: mockGetNutritionHistory,
+    getStreak: vi.fn().mockResolvedValue({}),
+    getWallet: vi.fn().mockResolvedValue({}),
+    getMyXp: vi.fn().mockResolvedValue({}),
     getProfile: vi.fn().mockResolvedValue({ profile: {} }),
     getPersonalRecords: vi.fn().mockResolvedValue({ records: [] }),
-    getWorkoutHistory: vi.fn().mockResolvedValue({ sessions: [] }),
+    getWorkoutHistory: mockGetWorkoutHistory,
     searchExercises: vi.fn().mockResolvedValue({ exercises: [] }),
   }),
 }));
@@ -45,8 +50,10 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
   beforeEach(() => {
     vi.stubEnv("FITAI_RPC_URL", "http://localhost:8080");
     mockGetActiveRoadmap.mockReset();
+    mockGetWorkoutHistory.mockResolvedValue({ sessions: [] });
     mockGetTodayMenu.mockReset();
     mockGetTodayMenu.mockResolvedValue({ meals: null });
+    mockGetNutritionHistory.mockResolvedValue({ meals: [] });
     mockGetActiveCheckIn.mockReset();
     mockGetActiveCheckIn.mockResolvedValue({});
   });
@@ -146,12 +153,39 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
     const mealItems = data.todayTimeline.filter((item) => item.category === "meal");
 
     expect(mealItems).toHaveLength(2);
+    expect(mealItems.map((item) => item.time)).toEqual(["", ""]);
     expect(mealItems[0]?.title).toBe("Breakfast");
     expect(mealItems[0]?.subtitle).toBe("Pho Bo Dac Biet");
     expect(mealItems[0]?.href).toBe("/nutrition/breakfast");
     expect(mealItems[1]?.title).toBe("Lunch");
     expect(mealItems[1]?.subtitle).toBe("Com Tam Suon Nuong");
     expect(mealItems[1]?.href).toBe("/nutrition/lunch");
+  });
+
+  it.each([
+    [undefined, null],
+    [0, 0],
+    [88.6, 89],
+  ])("preserves a last workout form score of %s", async (averageFormScore, expected) => {
+    mockGetActiveRoadmap.mockResolvedValue({ roadmap: null });
+    mockGetWorkoutHistory.mockResolvedValue({
+      sessions: [{ averageFormScore, totalSets: 2, totalVolume: 0 }],
+    });
+    expect((await getHomePageData()).lastWorkout?.formScore).toBe(expected);
+  });
+
+  it("shows the log time for a recorded meal", async () => {
+    mockGetActiveRoadmap.mockResolvedValue({ roadmap: null });
+    const loggedAt = new Date().toISOString();
+    mockGetNutritionHistory.mockResolvedValueOnce({
+      meals: [{ mealType: "Breakfast", mealName: "Pho", loggedAt }],
+    });
+
+    const data = await getHomePageData();
+    expect(data.todayTimeline.find((item) => item.id === "logged-breakfast")).toMatchObject({
+      time: loggedAt.slice(11, 16),
+      status: "complete",
+    });
   });
 
   it("maps the active check-in with formatted missed dates", async () => {

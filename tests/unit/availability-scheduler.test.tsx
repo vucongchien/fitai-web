@@ -3,6 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { AvailabilityScheduler } from "../../src/features/onboarding/ui/components/scheduler/availability-scheduler";
 import { defaultWeek } from "../../src/features/onboarding/ui/components/scheduler/types";
 import { renderWithIntl } from "../support/intl";
+import { chooseOption } from "../support/select-field";
 
 describe("availabilityScheduler Component", () => {
   it("renders 7 weekday rows with 3-letter labels", () => {
@@ -36,8 +37,7 @@ describe("availabilityScheduler Component", () => {
     const handleChange = vi.fn();
     renderWithIntl(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
 
-    const startSelect = screen.getByLabelText("Start time for Mon");
-    fireEvent.change(startSelect, { target: { value: "06:00" } });
+    chooseOption("Start time for Mon", "06:00");
 
     expect(handleChange).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -52,8 +52,7 @@ describe("availabilityScheduler Component", () => {
     const handleChange = vi.fn();
     renderWithIntl(<AvailabilityScheduler defaultValue={defaultWeek()} onChange={handleChange} />);
 
-    const endSelect = screen.getByLabelText("End time for Mon");
-    fireEvent.change(endSelect, { target: { value: "07:30" } });
+    chooseOption("End time for Mon", "07:30");
 
     expect(handleChange).toHaveBeenCalledWith(
       expect.objectContaining({

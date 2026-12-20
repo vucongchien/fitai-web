@@ -1,16 +1,23 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, screen } from "@testing-library/react";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { describe, expect, it, vi } from "vitest";
 
-import { cacheFeedItem, invalidateCachedThread } from "@/features/social/lib/post-cache";
+import {
+  cacheFeedItem,
+  invalidateCachedThread,
+  socialQueryKeys,
+} from "@/features/social/lib/post-cache";
 import type { CommentVM, FeedItemVM } from "@/features/social/model/social.types";
 import * as socialActions from "@/features/social/server/social-actions";
 import { FeedCard } from "@/features/social/ui/feed-card";
+import { ThreadDetailShell } from "@/features/social/ui/thread-detail-shell";
 import { ThreadView } from "@/features/social/ui/thread-view";
 
 import { renderWithIntl } from "../support/intl";
 
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
+  useParams: vi.fn(),
   useRouter: vi.fn(),
   usePathname: vi.fn(),
 }));
@@ -65,6 +72,36 @@ const mockComments: CommentVM[] = [
 ];
 
 describe("Thread Comments Flow (Threads-style)", () => {
+  it.each([0, 100])("shows the post without invented views for %i reactions", (reactionCount) => {
+    const client = new QueryClient();
+    const post = { ...mockPost, id: `detail-${reactionCount}`, reactionCount };
+    vi.mocked(useParams).mockReturnValue({ postId: post.id });
+    client.setQueryData(socialQueryKeys.threadBootstrap(post.id), { post });
+    client.setQueryData(socialQueryKeys.comments(post.id), { comments: [], nextCursor: "" });
+    renderWithIntl(
+      <QueryClientProvider client={client}>
+        <ThreadDetailShell />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole("heading", { name: "Post" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+    expect(screen.queryByText(/\d[\d.,]*k? views/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /options/i })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["user-2", "Comment options"],
+    ["author-1", "Reply options"],
+  ])("only offers a working delete menu to %s", (currentUserId, label) => {
+    renderWithIntl(
+      <ThreadView post={mockPost} initialComments={mockComments} currentUserId={currentUserId} />,
+    );
+    expect(screen.getAllByRole("button", { name: /options/i })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    expect(screen.getByRole("button", { name: "Delete" })).toBeInTheDocument();
+  });
+
   it("links to the same Solo invite from the feed and the post thread", () => {
     vi.mocked(useRouter).mockReturnValue({ push: vi.fn() } as any);
     const post = {
@@ -89,6 +126,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
 
     renderWithIntl(<FeedCard item={mockPost} currentUserId="author-1" />);
 
+    expect(screen.queryByRole("button", { name: "More options" })).not.toBeInTheDocument();
     const commentButton = screen.getByRole("button", { name: /comments/i });
     fireEvent.click(commentButton);
 
@@ -245,6 +283,7 @@ describe("Thread Comments Flow (Threads-style)", () => {
     expect(screen.getByText("@microsoftsecurity Reply to a reply!")).toBeInTheDocument();
 
     const replyButtons = screen.getAllByRole("button", { name: /reply to comment/i });
+    expect(screen.queryByRole("button", { name: /like reply/i })).toBeNull();
     fireEvent.click(replyButtons[2]);
 
     const desktopInput = screen.getByPlaceholderText(/reply to @arhitekta haosa/i);

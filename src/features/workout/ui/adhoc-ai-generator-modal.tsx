@@ -178,9 +178,7 @@ function AdhocAiGeneratorModalContent({
       setResult(res);
       setEditableExercises(combinedExercises);
       setSelectedIndices(combinedExercises.map((_, idx) => idx));
-      toast.success(
-        `AI Coach đã tạo xong buổi tập ${targetDuration} phút (${combinedExercises.length} bài)!`,
-      );
+      toast.success(`AI Coach đã gợi ý bài tập (${combinedExercises.length} bài)!`);
     } catch (error: any) {
       const msg =
         error?.message || "Unable to generate workout recommendations right now. Please try again.";
@@ -209,8 +207,21 @@ function AdhocAiGeneratorModalContent({
     );
   };
 
+  const canApply =
+    selectedIndices.length > 0 &&
+    selectedIndices.every((index) => {
+      const item = editableExercises[index];
+      return (
+        item &&
+        item.targetSets > 0 &&
+        Number.isInteger(item.targetSets) &&
+        ((item.durationSeconds ?? 0) > 0 ||
+          (item.targetReps > 0 && Number.isInteger(item.targetReps))) &&
+        item.restSetSec >= 0
+      );
+    });
   const handleApply = (mode: "replace" | "append") => {
-    if (!result || selectedIndices.length === 0) {
+    if (!result || !canApply) {
       return;
     }
 
@@ -226,7 +237,7 @@ function AdhocAiGeneratorModalContent({
           prescription: isTimeBased
             ? `${ex.targetSets} × ${ex.durationSeconds}s`
             : `${ex.targetSets} × ${ex.targetReps}`,
-          rest: `${ex.restSetSec} sec`,
+          rest: ex.restSetSec > 0 ? `${ex.restSetSec} sec` : "",
           note: ex.notes || "AI Coach Prescribed",
           sets: ex.targetSets,
           reps: ex.targetReps,
@@ -339,7 +350,7 @@ function AdhocAiGeneratorModalContent({
                     <div className="flex flex-wrap items-center gap-2 pt-1">
                       <button
                         className="inline-flex items-center gap-1.5 min-h-10 rounded-[var(--radius-input)] bg-[var(--color-action)] px-3.5 text-xs! font-semibold! text-white transition-colors hover:bg-[var(--color-action-hover)] disabled:opacity-50 cursor-pointer"
-                        disabled={selectedIndices.length === 0}
+                        disabled={!canApply}
                         onClick={() => handleApply("replace")}
                         type="button"
                       >
@@ -354,7 +365,7 @@ function AdhocAiGeneratorModalContent({
                       {currentExerciseCount > 0 && (
                         <button
                           className="inline-flex min-h-10 items-center gap-1.5 rounded-[var(--radius-input)] border! border-[var(--color-action)]/40! bg-[var(--color-surface)] px-3 text-xs! font-semibold! text-[var(--color-action-ink)] transition-colors hover:bg-[var(--color-action-soft)] disabled:opacity-50 cursor-pointer"
-                          disabled={selectedIndices.length === 0}
+                          disabled={!canApply}
                           onClick={() => handleApply("append")}
                           type="button"
                         >

@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { TodayTimelineItem } from "@/features/home/model/home-page.types";
+import { LastWorkoutSection } from "@/features/home/ui/last-workout-section";
 import { TodayTimeline } from "@/features/home/ui/today-timeline";
 
 import { renderWithIntl } from "../support/intl";
@@ -95,4 +96,14 @@ describe("todayTimeline Component", () => {
     expect(links[0]).toHaveAttribute("href", "/nutrition/breakfast");
     expect(links[3]).toHaveAttribute("href", "/roadmap/upper-control");
   });
+});
+
+it("distinguishes a measured zero from missing technique on the last workout", () => {
+  const workout = { totalSets: 2, totalVolumeKg: 0, formScore: 0 };
+  const { rerender } = renderWithIntl(<LastWorkoutSection workout={workout} />);
+  expect(screen.getByText("0%")).toBeInTheDocument();
+  rerender(<LastWorkoutSection workout={{ ...workout, formScore: null }} />);
+  expect(screen.queryByText("0%")).not.toBeInTheDocument();
+  rerender(<LastWorkoutSection workout={{ ...workout, formScore: 92 }} />);
+  expect(screen.getByText("92%")).toBeInTheDocument();
 });

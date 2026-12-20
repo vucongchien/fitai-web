@@ -56,7 +56,7 @@ export async function getProgressDashboardData(locale = "en-US"): Promise<Progre
     entries: [],
     photos: [],
     weeklyGoal: null,
-    streakDays: 0,
+    streakDays: null,
     training: { status: "unavailable" },
     heatmapWeeks: buildConsistencyHeatmap([], DEFAULT_TIME_ZONE, now, 12, locale),
     preferredMuscleGroups: [],
@@ -138,7 +138,10 @@ export async function getProgressDashboardData(locale = "en-US"): Promise<Progre
 
     const photos = entries.filter((e) => Boolean(e.progressPhotoUrl));
 
-    const streakDays = calculateConsecutiveStreakDays(historySessions, timeZone, now);
+    const streakDays =
+      workoutHistoryRes.status === "fulfilled"
+        ? calculateConsecutiveStreakDays(historySessions, timeZone, now)
+        : null;
 
     const { adherence } = weeklyPlanAdherence(roadmap?.weekPlans ?? [], todayStr);
 
@@ -189,7 +192,7 @@ export async function getProgressDashboardData(locale = "en-US"): Promise<Progre
       weeklyGoal,
       streakDays,
       training: await trainingRequest,
-      heatmapWeeks: buildConsistencyHeatmap(historySessions as any, timeZone, now, 12, locale),
+      heatmapWeeks: buildConsistencyHeatmap(historySessions, timeZone, now, 12, locale),
       preferredMuscleGroups: (profileProto?.preferredMuscleGroups ?? []).map(muscleGroupLabel),
       activeInjuries,
       gender: profileProto?.gender ?? "",

@@ -26,8 +26,8 @@ export interface SessionSummary {
   date: string;
   title: string;
   time: string;
-  duration: number;
-  targetRpe: number;
+  duration: number | null;
+  targetRpe: number | null;
   muscles: string[];
   status: SessionStatus;
   reasoning?: string;
@@ -101,8 +101,8 @@ export interface SessionPlanPageData {
   title: string;
   day: string;
   date: string;
-  duration: number;
-  targetRpe: number;
+  duration: number | null;
+  targetRpe: number | null;
   sessionDescription: string;
   exercises: PrescribedExercise[];
   readinessNote: ReadinessNote;

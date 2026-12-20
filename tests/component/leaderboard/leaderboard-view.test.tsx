@@ -114,7 +114,6 @@ const mockLeaderboardData: LeaderboardDataVM = {
     level: 7,
     isCurrentUser: true,
   },
-  totalParticipants: 5,
 };
 
 describe("Leaderboard UI", () => {
@@ -168,7 +167,6 @@ describe("Leaderboard UI", () => {
         podium: [],
         rankedList: [],
         myStanding: null,
-        totalParticipants: 0,
       };
 
       renderWithIntl(<LeaderboardView initialData={emptyData} />);

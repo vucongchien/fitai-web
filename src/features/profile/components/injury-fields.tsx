@@ -15,6 +15,7 @@ import {
 } from "@/shared/exercise/taxonomy";
 import { cn } from "@/shared/lib/cn";
 import type { InjuryDraft } from "@/shared/profile/injury";
+import { SelectField } from "@/shared/ui/compact-select";
 
 const SEVERITY_HINT: Record<InjurySeverity, string> = {
   [InjurySeverity.UNSPECIFIED]: "",
@@ -72,19 +73,17 @@ export function InjuryFields({ value, onChange, regionFeedback }: InjuryFieldsPr
           >
             {t("specificMuscle")}
           </label>
-          <select
+          <SelectField
             id={muscleId}
+            label={t("specificMuscle")}
             value={value.muscle}
-            onChange={(e) => onChange({ ...value, muscle: Number(e.target.value) as MuscleGroup })}
-            className="w-full h-10 px-3 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] outline-none focus:border-[var(--color-action)] cursor-pointer"
-          >
-            <option value={MuscleGroup.UNSPECIFIED}>{t("notSure")}</option>
-            {MUSCLE_GROUP_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+            onChange={(muscle) => onChange({ ...value, muscle })}
+            options={[
+              { value: MuscleGroup.UNSPECIFIED, label: t("notSure") },
+              ...MUSCLE_GROUP_OPTIONS,
+            ]}
+            className="w-full h-10 px-3 text-xs rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] focus:border-[var(--color-action)]"
+          />
         </div>
 
         <fieldset className="space-y-1.5">

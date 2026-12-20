@@ -12,6 +12,7 @@ import { AdminGetCoachingModelUsageResponseSchema } from "@/shared/api/gen/contr
 import { AdminGetNutritionModelUsageResponseSchema } from "@/shared/api/gen/contracts/core/nutrition/v1/message/nutrition_messages_pb";
 
 import { IntlTestProvider } from "../support/intl";
+import { chooseOption } from "../support/select-field";
 
 vi.mock("@/features/admin/api/model-usage", () => ({
   fetchCoachingModelUsage: vi.fn(),
@@ -69,10 +70,10 @@ describe("admin model usage", () => {
     expect(within(table).getAllByText("—")).toHaveLength(2);
     expect(screen.getByText("2 / 4 calls with token data")).toBeInTheDocument();
 
-    fireEvent.change(screen.getByLabelText("Model"), { target: { value: "groq" } });
+    chooseOption("Model", "groq");
     expect(within(table).queryByText("gemini")).not.toBeInTheDocument();
     expect(screen.getByText("0 / 1 calls with token data")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Feature"), { target: { value: "INITIATE_4_WEEK" } });
+    chooseOption("Feature", "Tạo giáo án");
     expect(screen.getByText("No data matching filter.")).toBeInTheDocument();
   });
 
@@ -86,7 +87,7 @@ describe("admin model usage", () => {
     expect(
       await screen.findByText("No calls recorded Coaching in this period."),
     ).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Date Range"), { target: { value: "30" } });
+    chooseOption("Date Range", "30 days");
     expect(
       await screen.findByText("No calls recorded Coaching in this period."),
     ).toBeInTheDocument();
@@ -112,7 +113,7 @@ describe("admin model usage", () => {
       }),
     );
     showUsage();
-    fireEvent.change(screen.getByLabelText("AI Group"), { target: { value: "nutrition" } });
+    chooseOption("AI Group", "Dinh dưỡng");
     expect(await screen.findByRole("alert")).toHaveTextContent("Không tải được số liệu Dinh dưỡng");
     fireEvent.click(screen.getByRole("button", { name: "Retry" }));
 

@@ -8,7 +8,6 @@ import {
   createRepCounter,
   evaluateRules,
   feedRepCounter,
-  formScore,
   isPoseUsable,
   jointAngle,
   romPercent,
@@ -135,19 +134,6 @@ describe("form rules and score", () => {
 
   it("skips rules whose keypoints are missing rather than firing falsely", () => {
     expect(evaluateRules([hipSag], pose({ left_shoulder: [100, 100] }))).toStrictEqual([]);
-  });
-
-  it("scores clean full-range work near 100 and sloppy work lower", () => {
-    const clean = formScore({ averageRom: 95, errorCount: 0, repCount: 10, secondsPerRep: 2.5 });
-    const sloppy = formScore({ averageRom: 60, errorCount: 8, repCount: 10, secondsPerRep: 0.8 });
-    expect(clean).toBeGreaterThan(90);
-    expect(sloppy).toBeLessThan(clean);
-    expect(sloppy).toBeGreaterThanOrEqual(0);
-  });
-
-  it("keeps the score inside 0-100 for extreme input", () => {
-    expect(formScore({ averageRom: 200, errorCount: 0, repCount: 1 })).toBeLessThanOrEqual(100);
-    expect(formScore({ averageRom: -50, errorCount: 100, repCount: 1 })).toBeGreaterThanOrEqual(0);
   });
 });
 

@@ -79,10 +79,8 @@ describe("AIAdjustmentBanner & useAIAdjustmentSync", () => {
     expect(screen.getByRole("status")).toBeInTheDocument();
     expect(mockRefresh).toHaveBeenCalledTimes(1);
 
-    const viewChangesBtn = screen.queryByRole("button", { name: /View Changes/i });
-    if (viewChangesBtn) {
-      fireEvent.click(viewChangesBtn);
-      expect(screen.getByTestId("ai-changes-modal")).toBeInTheDocument();
-    }
+    expect(screen.getByText("aiAdjustment.reviewMessage")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "aiAdjustment.reviewGuide" }));
+    expect(screen.getByTestId("ai-changes-modal")).toBeInTheDocument();
   });
 });

@@ -14,6 +14,7 @@ import {
   LEVEL_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
 } from "@/shared/exercise/taxonomy";
+import { SelectField } from "@/shared/ui/compact-select";
 
 type EnumFilterKey = "primaryMuscle" | "equipment" | "category" | "level";
 
@@ -67,35 +68,29 @@ export function ExerciseFilters({ filters, onChange, onReset }: ExerciseFiltersP
 
         {/* Status Filter */}
         <div>
-          <select
+          <SelectField<AdminExerciseStatus | "all">
+            label={t("allStatuses")}
             value={filters.status}
-            onChange={(e) =>
-              onChange({ ...filters, status: e.target.value as AdminExerciseStatus | "all" })
-            }
+            onChange={(status) => onChange({ ...filters, status })}
             className={SELECT_CLASS}
-          >
-            <option value="all">{t("allStatuses")}</option>
-            <option value="created">{t("draft")}</option>
-            <option value="approved">{t("approved")}</option>
-            <option value="archived">{t("archived")}</option>
-          </select>
+            options={[
+              { value: "all", label: t("allStatuses") },
+              { value: "created", label: t("draft") },
+              { value: "approved", label: t("approved") },
+              { value: "archived", label: t("archived") },
+            ]}
+          />
         </div>
 
         {ENUM_FILTERS.map(({ key, allLabel, options }) => (
           <div key={key}>
-            <select
-              aria-label={allLabel}
+            <SelectField
+              label={allLabel}
               value={filters[key]}
-              onChange={(e) => onChange({ ...filters, [key]: Number(e.target.value) })}
+              onChange={(value) => onChange({ ...filters, [key]: value })}
               className={SELECT_CLASS}
-            >
-              <option value={0}>{allLabel}</option>
-              {options.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+              options={[{ value: 0, label: allLabel }, ...options]}
+            />
           </div>
         ))}
       </div>

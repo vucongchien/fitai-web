@@ -47,12 +47,12 @@ describe("gamification.mapper", () => {
       expect(typeof result.coins).toBe("number");
     });
 
-    it("falls back to safe defaults when responses are empty or null", () => {
+    it("keeps missing streak and wallet distinct from real zeros", () => {
       const result = mapHomeGamification(null, null);
       expect(result).toEqual({
-        streakDays: 0,
+        streakDays: null,
         isActiveToday: false,
-        coins: 0,
+        coins: null,
       });
     });
 
@@ -127,8 +127,8 @@ describe("gamification.mapper", () => {
       });
 
       expect(stats).toEqual({
-        streakDays: 0,
-        totalXp: 0,
+        streakDays: null,
+        totalXp: null,
         completedWorkouts: 0,
         leaderboardRank: null,
         levelProgress: null,
@@ -137,7 +137,7 @@ describe("gamification.mapper", () => {
   });
 
   describe("mapBadgeItem", () => {
-    it("maps badge item with progress and status", () => {
+    it("keeps unlock status without inferring progress from the badge code", () => {
       const badge: any = {
         badgeCode: "STREAK_7",
         name: "Chiến Binh 7 Ngày",
@@ -150,8 +150,8 @@ describe("gamification.mapper", () => {
       const result = mapBadgeItem(badge);
       expect(result.name).toBe("Chiến Binh 7 Ngày");
       expect(result.isUnlocked).toBe(true);
-      expect(result.progressCurrent).toBe(7);
-      expect(result.progressTarget).toBe(7);
+      expect(result).not.toHaveProperty("progressCurrent");
+      expect(result).not.toHaveProperty("progressTarget");
     });
   });
 
@@ -170,8 +170,6 @@ describe("gamification.mapper", () => {
         fullName: "Lani",
         avatarUrl: "https://example.com/avatar.jpg",
         isFollowing: true,
-        level: 1,
-        xp: 0,
       });
     });
   });

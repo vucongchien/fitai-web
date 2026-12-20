@@ -21,7 +21,6 @@ const report: SessionReport = {
   totalVolumeKg: 1500,
   averageRpe: 7,
   averageFormScore: 90,
-  estimatedCalories: 250,
   durationMin: 30,
   hasUnverifiedSets: false,
   personalRecords: [],

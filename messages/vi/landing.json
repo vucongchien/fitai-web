@@ -17,15 +17,15 @@
     "goals": {
       "lose_fat": {
         "label": "Giảm mỡ",
-        "mascotLine": "Để mình tạo lộ trình giảm mỡ 4 tuần & thực đơn 1.850 kcal giàu đạm cho bạn!"
+        "mascotLine": "Để mình tạo lộ trình giảm mỡ 4 tuần & thực đơn giàu đạm cho bạn!"
       },
       "build_muscle": {
         "label": "Tăng cơ",
-        "mascotLine": "Để mình tạo lộ trình tăng cơ 4 tuần & thực đơn 2.350 kcal hỗ trợ phát triển cơ!"
+        "mascotLine": "Để mình tạo lộ trình tăng cơ 4 tuần & thực đơn hỗ trợ phát triển cơ!"
       },
       "get_stronger": {
         "label": "Tăng sức mạnh",
-        "mascotLine": "Để mình tạo lộ trình sức mạnh 4 tuần & thực đơn 2.600 kcal phục hồi tối ưu!"
+        "mascotLine": "Để mình tạo lộ trình sức mạnh 4 tuần & thực đơn phục hồi tối ưu!"
       }
     },
     "ctaStart": "Dùng thử 4 tuần",
@@ -34,7 +34,7 @@
     "ctaOpenRoadmap": "Mở lộ trình của tôi"
   },
   "adaptiveRoadmap": {
-    "kicker": "TẬP LUYỆN & DINH DƯỠNG AI",
+    "kicker": "LỊCH TẬP VÀ THỰC ĐƠN MẪU",
     "heading": "Thiết kế theo mục tiêu và nhịp sống của bạn.",
     "plans": {
       "beginners": {
@@ -90,11 +90,11 @@
   "communitySolo": {
     "kicker": "CỘNG ĐỒNG & ĐẤU ĐƠN",
     "heading": "Tập một mình. Thi đấu cùng nhau.",
-    "soloCardKicker": "ĐẤU ĐƠN · TRỰC TIẾP 1V1",
+    "soloCardKicker": "ĐẤU ĐƠN · MINH HỌA 1V1",
     "youLabel": "Bạn",
-    "communityCardKicker": "BẢNG TIN CỘNG ĐỒNG",
+    "communityCardKicker": "BẢNG TIN · BÀI ĐĂNG MẪU",
     "demoFeed": {
-      "caption": "Hoàn thành đủ 4 buổi tuần này với độ chuẩn kỹ thuật 96%.",
+      "caption": "Hoàn thành đủ 4 buổi tuần này.",
       "workoutTitle": "Kỹ thuật Thân dưới & Squat · Chuẩn Form"
     }
   },
@@ -113,12 +113,12 @@
     },
     "galleryAriaLabel": "So sánh ảnh tiến trình",
     "galleryTitle": "Thư viện Biến đổi",
-    "gallerySubtitle": "Kéo thanh trượt để so sánh ảnh check-in Trước & Sau",
+    "gallerySubtitle": "Kéo thanh trượt để so sánh hai ảnh minh họa.",
     "afterPhotoAlt": "Ảnh sau tập ở Tuần 8",
     "beforePhotoAlt": "Ảnh trước tập ở Tuần 1",
     "sliderAriaLabel": "Thanh trượt so sánh trước và sau",
-    "beforeBadge": "Trước · Tuần 1 (74,5 kg)",
-    "afterBadge": "Sau · Tuần 8 (70 kg)"
+    "beforeBadge": "Trước · Tuần 1",
+    "afterBadge": "Sau · Tuần 8"
   },
   "closingCta": {
     "heading": "Hiểu rõ cơ thể. Làm chủ từng rep.",

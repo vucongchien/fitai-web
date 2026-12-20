@@ -256,9 +256,10 @@ export function computeSoloRepProgressPercent(params: {
   challengeType: SoloChallengeType;
   currentAngle: number;
   exerciseId: string;
-  myFormScore: number;
-}): number {
+  myFormScore: number | null;
+}): number | null {
   if (params.challengeType === "DURATION") {
+    if (params.myFormScore === null) return null;
     return Math.max(0, Math.min(100, Math.round(params.myFormScore)));
   }
 

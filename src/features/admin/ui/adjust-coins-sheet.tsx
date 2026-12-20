@@ -4,6 +4,7 @@ import { Loader2, Sparkles, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 
+import { SelectField } from "@/shared/ui/compact-select";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 interface AdjustCoinsSheetProps {
@@ -16,6 +17,7 @@ interface AdjustCoinsSheetProps {
 export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: AdjustCoinsSheetProps) {
   const t = useTranslations("common.adminUsers");
   const tCommon = useTranslations("common");
+  const reasonId = useId();
   const feedbackId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
   const [amountInput, setAmountInput] = useState<string>("50");
@@ -81,19 +83,25 @@ export function AdjustCoinsSheet({ isOpen, onClose, onSubmit, isPending }: Adjus
         </div>
 
         <div>
-          <label className="block text-[11px] font-semibold text-neutral-600 mb-1">
+          <label
+            htmlFor={reasonId}
+            className="block text-[11px] font-semibold text-neutral-600 mb-1"
+          >
             {t("reasonLabel")}
           </label>
-          <select
+          <SelectField
+            id={reasonId}
+            label={t("reasonLabel")}
             value={reasonInput}
-            onChange={(e) => setReasonInput(e.target.value)}
-            className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs focus:outline-none focus:border-neutral-400 cursor-pointer"
-          >
-            <option value="COMPENSATION">{t("reasonComp")}</option>
-            <option value="ADMIN_ADJUST">{t("reasonAdmin")}</option>
-            <option value="EVENT_REWARD">{t("reasonEvent")}</option>
-            <option value="FRAUD_REVOCATION">{t("reasonFraud")}</option>
-          </select>
+            onChange={setReasonInput}
+            className="w-full px-3 py-2 rounded-lg bg-white border border-neutral-200 text-neutral-900 text-xs focus:border-neutral-400"
+            options={[
+              { value: "COMPENSATION", label: t("reasonComp") },
+              { value: "ADMIN_ADJUST", label: t("reasonAdmin") },
+              { value: "EVENT_REWARD", label: t("reasonEvent") },
+              { value: "FRAUD_REVOCATION", label: t("reasonFraud") },
+            ]}
+          />
         </div>
 
         <div>

@@ -35,7 +35,6 @@
     "emptyPageTitle": "Chưa có ai ở đây",
     "emptyPageSubtitle": "Khám phá cộng đồng FITAI để kết nối với các vận động viên khác.",
     "exploreCommunity": "Khám phá cộng đồng",
-    "level": "Cấp {level}",
     "viewMore": "Xem thêm {count} người"
   },
   "progress": {
@@ -193,8 +192,8 @@
       "summaryActive": "{sessions} buổi tập trong {days} ngày hoạt động suốt {weeks} tuần qua",
       "summaryEmpty": "{weeks} tuần qua — hoàn thành một buổi tập để thắp sáng lịch của bạn",
       "dayAria": "{day}: {count} buổi tập",
-      "dayDetailOne": "{day} · {count} buổi tập (~{mins} phút)",
-      "dayDetailMany": "{day} · {count} buổi tập (~{mins} phút)",
+      "dayDetailOne": "{day} · {count} buổi tập · {sets, plural, other {# hiệp}}",
+      "dayDetailMany": "{day} · {count} buổi tập · {sets, plural, other {# hiệp}}",
       "restDay": "{day} · Ngày nghỉ",
       "inspectHint": "Chạm hoặc di chuột vào bất kỳ ô nào để xem chi tiết",
       "less": "Ít",
@@ -289,9 +288,7 @@
     "title": "BẢNG XẾP HẠNG",
     "badge": "ĐẤU TRƯỜNG XP",
     "subtitle": "Các vận động viên dẫn đầu theo nỗ lực và kỷ luật",
-    "athletesCount": "{count} Vận động viên",
     "hallOfFameTitle": "BẢNG VÀNG TOÀN CẦU • MỌI THỜI ĐẠI",
-    "updatedLive": "Cập nhật trực tiếp",
     "allTimeDesc": "Tổng XP tích lũy trọn đời qua tất cả buổi tập, thử thách và kỷ luật.",
     "emptyTitle": "Hãy là người đầu tiên lên bảng!",
     "emptyBody": "Hoàn thành buổi tập, duy trì chuỗi ngày và ghi nhận dinh dưỡng để tích lũy XP.",

@@ -61,13 +61,19 @@ export function mapHomeGamification(
   const summary = streakRes?.streakSummary;
   const levelProgress = mapLevelProgress(xpSummary);
   const base: HomeGamificationVM = {
-    streakDays: summary?.currentStreak ?? 0,
+    streakDays: summary?.currentStreak ?? null,
     isActiveToday: summary?.isActiveToday ?? false,
-    coins: safeBigIntToNumber(walletRes?.balance),
+    coins: walletRes?.balance == null ? null : safeBigIntToNumber(walletRes.balance),
     ...(levelProgress ? { levelProgress } : {}),
   };
 
-  if (!summary?.canRepair) {
+  if (
+    !summary?.canRepair ||
+    base.coins === null ||
+    summary.repairCost == null ||
+    summary.repairableStreak == null ||
+    summary.missedDays == null
+  ) {
     return base;
   }
 
@@ -75,51 +81,23 @@ export function mapHomeGamification(
     ...base,
     streakRepair: {
       canRepair: true,
-      missedDays: summary.missedDays ?? 0,
-      repairableStreak: summary.repairableStreak ?? 0,
+      missedDays: summary.missedDays,
+      repairableStreak: summary.repairableStreak,
       repairCost: safeBigIntToNumber(summary.repairCost),
       lastActiveDate: summary.lastActiveDate ?? "",
     },
   };
 }
 
-export function mapBadgeItem(
-  item: BadgeItem,
-  context?: {
-    streakDays?: number;
-    totalXp?: number;
-    totalWorkouts?: number;
-  },
-): BadgeItemVM {
-  const isUnlocked = item.isUnlocked ?? false;
-  const match = item.badgeCode.match(/(\d+)/);
-  const target = match ? parseInt(match[1], 10) : 10;
-
-  let current = 0;
-  if (isUnlocked) {
-    current = target;
-  } else if (context) {
-    const cat = (item.category || "").toUpperCase();
-    const code = (item.badgeCode || "").toUpperCase();
-    if (cat.includes("STREAK") || code.includes("STREAK")) {
-      current = Math.min(target, context.streakDays ?? 0);
-    } else if (cat.includes("XP") || code.includes("XP") || cat.includes("LEVEL")) {
-      current = Math.min(target, context.totalXp ?? 0);
-    } else if (cat.includes("WORKOUT") || code.includes("WORKOUT")) {
-      current = Math.min(target, context.totalWorkouts ?? 0);
-    }
-  }
-
+export function mapBadgeItem(item: BadgeItem): BadgeItemVM {
   return {
     badgeCode: item.badgeCode || "BADGE",
     name: item.name || "Achievement",
     description: item.description || "",
     category: item.category || "GENERAL",
     iconUrl: hostedIconUrl(item.iconUrl),
-    isUnlocked,
-    unlockedAt: protoTimestampToISO(item.unlockedAt as any),
-    progressCurrent: current,
-    progressTarget: target,
+    isUnlocked: item.isUnlocked,
+    unlockedAt: protoTimestampToISO(item.unlockedAt),
   };
 }
 
@@ -129,21 +107,19 @@ export function mapUserSocialSummary(item: UserSocialSummary): UserFriendVM {
     fullName: item.fullName || "Athlete",
     avatarUrl: item.avatarUrl || "",
     isFollowing: item.isFollowing ?? false,
-    level: 1,
-    xp: 0,
   };
 }
 
 export function mapProfileStats(options: {
   streakSummary?: StreakSummary | null;
   xpSummary?: Parameters<typeof mapLevelProgress>[0];
-  totalWorkouts: number;
+  totalWorkouts: number | null;
   rank?: number | null;
 }): ProfileStatsVM {
   return {
-    streakDays: options.streakSummary?.currentStreak ?? 0,
-    totalXp: safeBigIntToNumber(options.xpSummary?.xp),
-    completedWorkouts: options.totalWorkouts ?? 0,
+    streakDays: options.streakSummary?.currentStreak ?? null,
+    totalXp: options.xpSummary ? safeBigIntToNumber(options.xpSummary.xp) : null,
+    completedWorkouts: options.totalWorkouts,
     leaderboardRank: options.rank ?? null,
     levelProgress: mapLevelProgress(options.xpSummary),
   };

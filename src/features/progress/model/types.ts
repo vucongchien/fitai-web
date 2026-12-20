@@ -83,7 +83,7 @@ export interface HeatmapDay {
   date: string; // YYYY-MM-DD
   dayLabel: string; // e.g. "Nov 12"
   count: number;
-  totalMinutes: number;
+  totalSets: number;
   intensity: 0 | 1 | 2 | 3;
 }
 
@@ -116,7 +116,7 @@ export interface ProgressDashboardData {
     target: number;
     percentage: number;
   } | null;
-  streakDays: number;
+  streakDays: number | null;
   training: TrainingInsights;
   heatmapWeeks: HeatmapWeek[];
   preferredMuscleGroups: string[];

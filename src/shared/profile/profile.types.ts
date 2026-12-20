@@ -10,7 +10,6 @@ export interface ProfileUser {
   id: string;
   name: string;
   avatarUrl: string;
-  level: number;
   experienceLevel: string;
   dateOfBirth: string;
   gender: string;
@@ -20,15 +19,9 @@ export interface BestPersonalRecord {
   exerciseId: string;
   exerciseName: string;
   weightKg: number;
-  reps: number;
+  reps: number | null;
   oneRepMax: number;
-  achievedAt: string;
-}
-
-export interface ProfileQuickStats {
-  totalWorkouts: number;
-  activeStreakDays: number;
-  totalCaloriesKcal: number;
+  achievedAt: string | null;
 }
 
 export interface ProfileHighlightMetrics {
@@ -66,7 +59,6 @@ export interface ProfileSettings {
 export interface ProfileViewModel {
   user: ProfileUser;
   bestPr: BestPersonalRecord | null;
-  stats: ProfileQuickStats;
   highlights: ProfileHighlightMetrics;
   healthMetrics: HealthMetricsDetail;
   injuries: InjuryItem[];

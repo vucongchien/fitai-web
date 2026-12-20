@@ -230,10 +230,9 @@ export function translateGender(gender: string): string {
 }
 
 export function mapRawDataToProfileViewModel(raw: {
-  user?: { id?: string; name?: string; avatarUrl?: string; level?: number };
+  user?: { id?: string; name?: string; avatarUrl?: string };
   profileProto?: any;
   prListProto?: any[];
-  statsProto?: { totalWorkouts?: number; activeStreakDays?: number; totalCaloriesKcal?: number };
   notificationProto?: {
     enablePush?: boolean;
     enableEmail?: boolean;
@@ -250,15 +249,15 @@ export function mapRawDataToProfileViewModel(raw: {
     raw.prListProto && raw.prListProto.length > 0
       ? raw.prListProto.map((pr) => {
           const w = pr.weight || pr.weightKg || 0;
-          const r = pr.reps || 1;
-          const calculated1RM = pr.oneRepMax || calculateOneRepMax(w, r);
+          const r = pr.reps > 0 ? pr.reps : null;
+          const calculated1RM = pr.oneRepMax || (r ? calculateOneRepMax(w, r) : 0);
           return {
             exerciseId: pr.exerciseId || "ex-1",
             exerciseName: pr.exerciseName || translateMuscleGroup(pr.exerciseId) || "Exercise",
             weightKg: w,
             reps: r,
             oneRepMax: calculated1RM,
-            achievedAt: pr.achievedAt || new Date().toISOString().split("T")[0],
+            achievedAt: pr.achievedAt || null,
           };
         })
       : [];
@@ -284,17 +283,11 @@ export function mapRawDataToProfileViewModel(raw: {
         raw.user?.avatarUrl ||
         profile.avatarUrl ||
         "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
-      level: raw.user?.level || 1,
       experienceLevel: translateExperienceLevel(profile.experienceLevel || ""),
       dateOfBirth: profile.dateOfBirth || "",
       gender: translateGender(profile.gender || ""),
     },
     bestPr,
-    stats: {
-      totalWorkouts: raw.statsProto?.totalWorkouts ?? 0,
-      activeStreakDays: raw.statsProto?.activeStreakDays ?? 0,
-      totalCaloriesKcal: raw.statsProto?.totalCaloriesKcal ?? 0,
-    },
     highlights: {
       currentWeightKg: weight,
       bodyFatPercent: profile.bodyFatPercent || 0,

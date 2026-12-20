@@ -47,7 +47,8 @@ export default function SessionPlanScreen() {
             {plan.scheduledDate
               ? `${plan.scheduledDate.day}/${plan.scheduledDate.month}/${plan.scheduledDate.year}`
               : "Date pending"}{" "}
-            · {plan.slotTime} · {plan.estimatedDurationMinutes} min
+            {plan.slotTime && `· ${plan.slotTime}`}
+            {plan.estimatedDurationMinutes > 0 && ` · ${plan.estimatedDurationMinutes} min`}
           </Body>
           <Body>
             {SessionPlanStatus[plan.status]?.toLowerCase().replaceAll("_", " ")} ·{" "}

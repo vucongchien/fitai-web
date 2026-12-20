@@ -39,7 +39,7 @@ export interface EvaluationOptions {
 
 export interface EvaluationResult {
   passed: boolean;
-  formScore: number;
+  formScore: number | null;
   overallStatus: "Correct" | "Warning" | "Danger" | "Unknown";
   detectedErrors: string[];
   violations: EvaluatedViolation[];
@@ -201,7 +201,7 @@ export function evaluateMotionRule(
       calculatedAngle: 0,
       detectedErrors: ["ERR_RULE_NOT_CONFIGURED"],
       detectedView: "side",
-      formScore: 0,
+      formScore: null,
       hasCalculatedAngle: false,
       metricValues: {},
       overallStatus: "Unknown",
@@ -221,7 +221,7 @@ export function evaluateMotionRule(
       calculatedAngle: 0,
       detectedErrors: ["ERR_NO_PERSON_DETECTED"],
       detectedView: "side",
-      formScore: 0,
+      formScore: null,
       hasCalculatedAngle: false,
       metricValues: {},
       overallStatus: "Unknown",
@@ -247,7 +247,7 @@ export function evaluateMotionRule(
       calculatedAngle: 0,
       detectedErrors: ["ERR_LOW_KEYPOINT_VISIBILITY"],
       detectedView: "side",
-      formScore: 80,
+      formScore: null,
       hasCalculatedAngle: false,
       metricValues: {},
       overallStatus: "Warning",
@@ -283,7 +283,7 @@ export function evaluateMotionRule(
   const violations: EvaluatedViolation[] = [];
   const metricValues: Record<string, number> = {};
   let worstSeverity = 0;
-  let totalScore = 100.0;
+  let totalScore: number | null = 100;
   let primaryMetricVal: number | null = null;
   let activePhaseName = opts.activePhaseOverride ?? "rest";
 
@@ -300,7 +300,7 @@ export function evaluateMotionRule(
         calculatedAngle: 0,
         detectedErrors: ["ERR_MISSING_LANDMARKS"],
         detectedView,
-        formScore: 80,
+        formScore: null,
         hasCalculatedAngle: false,
         metricValues: {},
         overallStatus: "Warning",
@@ -353,7 +353,7 @@ export function evaluateMotionRule(
         value: val ?? 0,
       });
       worstSeverity = 2;
-      totalScore -= 15.0;
+      totalScore = val === null || totalScore === null ? null : totalScore - 15;
     }
   }
 
@@ -368,6 +368,7 @@ export function evaluateMotionRule(
 
     const val = evaluateFormula(kpts, criterion.compute, ctx);
     if (val === null) {
+      totalScore = null;
       continue;
     }
 
@@ -409,7 +410,9 @@ export function evaluateMotionRule(
       if (cueSeverity > worstSeverity) {
         worstSeverity = cueSeverity;
       }
-      totalScore -= criterion.penaltyPerError > 0 ? criterion.penaltyPerError : 10.0;
+      if (totalScore !== null) {
+        totalScore -= criterion.penaltyPerError > 0 ? criterion.penaltyPerError : 10.0;
+      }
     }
   }
 
@@ -429,7 +432,10 @@ export function evaluateMotionRule(
     calculatedAngle: primaryMetricVal ?? 0,
     detectedErrors,
     detectedView,
-    formScore: Math.max(0, totalScore),
+    formScore:
+      totalScore !== null && (primaryMetricVal !== null || Object.keys(metricValues).length > 0)
+        ? Math.max(0, totalScore)
+        : null,
     hasCalculatedAngle: primaryMetricVal !== null,
     metricValues,
     overallStatus,

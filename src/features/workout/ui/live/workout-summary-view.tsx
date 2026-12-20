@@ -16,7 +16,6 @@ import { useState, useSyncExternalStore } from "react";
 import { preload } from "react-dom";
 
 import { SHARE_COIN_REWARD } from "@/features/gamification/model/share-reward";
-import { getFatigueLevel } from "@/features/workout/domain/pose-metrics";
 import type { SessionReport } from "@/features/workout/model/live-session.types";
 import { reportStorageKey } from "@/features/workout/model/live-session.types";
 import { ShareWorkoutModal } from "@/features/workout/ui/live/share-workout-modal";
@@ -144,86 +143,30 @@ export function WorkoutSummaryView({
             <WorkoutMascot moment="complete" />
           </div>
 
-          {/* Calculate fatigue percentage on a 100% scale */}
-          {(() => {
-            const fatiguePct =
-              report.averageRpe && report.averageRpe > 0
-                ? Math.min(100, Math.max(10, Math.round((report.averageRpe / 10) * 100)))
-                : Math.min(100, Math.max(30, Math.round((report.totalSets / 10) * 75)));
-
-            const { color, label } = getFatigueLevel(fatiguePct);
-
-            return (
-              <>
-                <dl className="summary-stats summary-stats--pair" style={{ marginBottom: "20px" }}>
-                  <div>
-                    <dt>{t("timeLabel")}</dt>
-                    <dd className="data-value">{report.durationMin} min</dd>
-                  </div>
-                  <div>
-                    <dt>{t("volumeLabel")}</dt>
-                    <dd className="data-value">
-                      {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>{t("completedSetsLabel")}</dt>
-                    <dd className="data-value">{`${report.totalSets} sets`}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("fatigueLevelLabel")}</dt>
-                    <dd className="data-value" style={{ color }}>
-                      {fatiguePct}%
-                    </dd>
-                  </div>
-                </dl>
-
-                {/* Visual Fatigue Progress Bar */}
-                <div
-                  style={{
-                    background: "var(--color-surface-subtle)",
-                    padding: "14px 18px",
-                    borderRadius: "var(--radius-card)",
-                    border: "1px solid var(--color-border)",
-                    marginBottom: "32px",
-                    marginTop: "8px",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      fontSize: "14px",
-                      fontWeight: 600,
-                      marginBottom: "8px",
-                    }}
-                  >
-                    <span style={{ color: "var(--color-text)" }}>{t("rpeLabel")}</span>
-                    <span style={{ color, fontWeight: 700 }}>{label}</span>
-                  </div>
-                  <div
-                    style={{
-                      width: "100%",
-                      height: "10px",
-                      background: "var(--color-border)",
-                      borderRadius: "999px",
-                      overflow: "hidden",
-                    }}
-                  >
-                    <div
-                      style={{
-                        width: `${fatiguePct}%`,
-                        height: "100%",
-                        background: color,
-                        borderRadius: "999px",
-                        transition: "width 0.5s ease",
-                      }}
-                    />
-                  </div>
-                </div>
-              </>
-            );
-          })()}
+          <dl className="summary-stats summary-stats--pair" style={{ marginBottom: "20px" }}>
+            <div>
+              <dt>{t("timeLabel")}</dt>
+              <dd className="data-value">{report.durationMin} min</dd>
+            </div>
+            <div>
+              <dt>{t("volumeLabel")}</dt>
+              <dd className="data-value">
+                {report.totalVolumeKg > 0 ? `${formattedVolume} kg` : "Bodyweight"}
+              </dd>
+            </div>
+            <div>
+              <dt>{t("completedSetsLabel")}</dt>
+              <dd className="data-value">{`${report.totalSets} sets`}</dd>
+            </div>
+            <div>
+              <dt>{t("rpeLabel")}</dt>
+              <dd className="data-value">
+                {report.averageRpe != null && report.averageRpe > 0
+                  ? `${format.number(report.averageRpe, { maximumFractionDigits: 1 })}/10`
+                  : "—"}
+              </dd>
+            </div>
+          </dl>
 
           {comparison ? (
             <section className="summary-compare" data-direction={comparison.direction}>

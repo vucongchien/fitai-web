@@ -1,7 +1,6 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { MoreHorizontal } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useParams } from "next/navigation";
 
@@ -102,30 +101,13 @@ export function ThreadDetailShell() {
     );
   }
 
-  const viewsCount = Math.max(post.reactionCount * 18 + 124, 270);
-  const formattedViews =
-    viewsCount >= 1000 ? `${(viewsCount / 1000).toFixed(1)}K views` : `${viewsCount} views`;
-
   return (
     <div className="max-w-[640px] w-full mx-auto">
-      <div className="flex items-center justify-between px-4 sm:px-0 mb-3">
-        <div className="flex items-center gap-4">
-          <BackButton fallbackHref="/community" ariaLabel={tCommon("back")} />
-          <div>
-            <h1 className="text-[17px] font-bold text-neutral-900 leading-tight">{t("title")}</h1>
-            <span className="text-[11px] text-neutral-400 font-normal select-none">
-              {formattedViews}
-            </span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          aria-label={t("options")}
-          className="flex h-8 w-8 items-center justify-center rounded-full border border-neutral-200 text-neutral-700 hover:bg-neutral-100 active:scale-90 transition-all cursor-pointer"
-        >
-          <MoreHorizontal size={17} />
-        </button>
+      <div className="mb-3 flex items-center gap-4 px-4 sm:px-0">
+        <BackButton fallbackHref="/community" ariaLabel={tCommon("back")} />
+        <h1 className="text-[17px] font-bold text-neutral-900 leading-tight">
+          {tCommon("meta.thread")}
+        </h1>
       </div>
 
       <SocialContainer hasDividers={false}>

@@ -17,15 +17,15 @@
     "goals": {
       "lose_fat": {
         "label": "Lose Fat",
-        "mascotLine": "Let me generate your 4-week fat-loss plan & 1,850 kcal high-protein meals!"
+        "mascotLine": "Let me generate your 4-week fat-loss plan & high-protein meals!"
       },
       "build_muscle": {
         "label": "Build Muscle",
-        "mascotLine": "Let me generate your 4-week hypertrophy plan & 2,350 kcal muscle-building meals!"
+        "mascotLine": "Let me generate your 4-week hypertrophy plan & muscle-building meals!"
       },
       "get_stronger": {
         "label": "Get Stronger",
-        "mascotLine": "Let me generate your 4-week strength plan & 2,600 kcal recovery meals!"
+        "mascotLine": "Let me generate your 4-week strength plan & recovery meals!"
       }
     },
     "ctaStart": "Start 4-week trial",
@@ -34,7 +34,7 @@
     "ctaOpenRoadmap": "Open my roadmap"
   },
   "adaptiveRoadmap": {
-    "kicker": "AI WORKOUT & NUTRITION",
+    "kicker": "SAMPLE WORKOUT & NUTRITION PLANS",
     "heading": "Built for your goal and lifestyle.",
     "plans": {
       "beginners": {
@@ -90,11 +90,11 @@
   "communitySolo": {
     "kicker": "COMMUNITY & SOLO",
     "heading": "Train solo. Compete together.",
-    "soloCardKicker": "SOLO MATCH · LIVE 1V1",
+    "soloCardKicker": "SOLO MATCH · 1V1 DEMO",
     "youLabel": "You",
-    "communityCardKicker": "COMMUNITY FEED",
+    "communityCardKicker": "COMMUNITY FEED · SAMPLE POST",
     "demoFeed": {
-      "caption": "Hit all 4 slots this week with 96% form accuracy.",
+      "caption": "Hit all 4 slots this week.",
       "workoutTitle": "Lower & Squat Mechanics · Clean Form"
     }
   },
@@ -113,12 +113,12 @@
     },
     "galleryAriaLabel": "Progress photo comparison",
     "galleryTitle": "Transformation Gallery",
-    "gallerySubtitle": "Drag the slider to compare Before & After check-ins",
+    "gallerySubtitle": "Drag the slider to compare sample check-in photos.",
     "afterPhotoAlt": "After photo from Week 8",
     "beforePhotoAlt": "Before photo from Week 1",
     "sliderAriaLabel": "Before and after comparison slider",
-    "beforeBadge": "Before · Week 1 (74.5 kg)",
-    "afterBadge": "After · Week 8 (70 kg)"
+    "beforeBadge": "Before · Week 1",
+    "afterBadge": "After · Week 8"
   },
   "closingCta": {
     "heading": "Understand your body. Own every rep.",

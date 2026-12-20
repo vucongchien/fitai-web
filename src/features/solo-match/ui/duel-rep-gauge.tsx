@@ -8,7 +8,7 @@ export interface DuelRepGaugeProps {
   currentAngle: number;
   exerciseId: string;
   lastRepConfirmedAtMs?: number;
-  myFormScore: number;
+  myFormScore: number | null;
 }
 
 const REP_THRESHOLD_PERCENT = 85;
@@ -26,6 +26,8 @@ export function DuelRepGauge({
     exerciseId,
     myFormScore,
   });
+
+  if (percent === null) return null;
 
   const showRepThreshold = challengeType !== "DURATION";
   const isAboveThreshold = showRepThreshold && percent >= REP_THRESHOLD_PERCENT;

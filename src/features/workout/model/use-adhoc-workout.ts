@@ -70,8 +70,7 @@ export function useAdhocWorkout(options: UseAdhocWorkoutOptions = {}) {
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [aiReasoning, setAiReasoning] = useState<string | null>(null);
   const [editingExercise, setEditingExercise] = useState<AdhocExercise | null>(null);
-  const [customTargetRpe] = useState<number | null>(null);
-  const targetRpe = customTargetRpe ?? config?.targetRpe ?? 6.5;
+  const targetRpe = config?.targetRpe;
 
   const [sessionPending, startSessionTransition] = useTransition();
 

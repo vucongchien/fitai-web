@@ -133,6 +133,8 @@ describe("getLiveSessionData gRPC Live Session Execution", () => {
     const { getLiveSessionData } = await import("@/features/workout/server/get-live-session-data");
 
     const plan = await getLiveSessionData("ai-12-exercises");
+    expect(plan.motionSpecs.lateral_raise?.onnxPoseUrl).toBe("/models/yolo11n-pose.onnx");
+    expect(plan.motionSpecs.lateral_raise?.onnxReidUrl).toBe("");
 
     expect(plan.mainExercises).toHaveLength(12);
     const lateralRaise = plan.mainExercises.find((ex) => ex.exerciseId === "lateral_raise");

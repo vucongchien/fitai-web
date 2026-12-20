@@ -16,14 +16,9 @@ export const prefetch = "partial";
 
 async function HomeContent() {
   const data = await getCachedHomePageData(await getLocale());
-  const gamification = data.gamification ?? {
-    streakDays: data.streak.days,
-    isActiveToday: false,
-    coins: 0,
-  };
   return (
     <>
-      <HomeStreakRepair initialGamification={gamification} />
+      {data.gamification && <HomeStreakRepair initialGamification={data.gamification} />}
       <HomeView data={data} />
     </>
   );

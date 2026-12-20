@@ -8,12 +8,10 @@ import { EMPTY_TELEMETRY } from "@/features/workout/domain/motion-engine";
 import type { SetTelemetry } from "@/features/workout/domain/motion-engine";
 import type { PainReport } from "@/features/workout/domain/pain-report";
 import { toPainInjuryDraft } from "@/features/workout/domain/pain-report";
-import { formScore } from "@/features/workout/domain/pose-metrics";
-import { countUnverifiedSets } from "@/features/workout/domain/session-guards";
+import { countUnverifiedSets, isTimedExercise } from "@/features/workout/domain/session-guards";
 import {
   averageFormScore,
   averageRpe,
-  estimateCalories,
   findNewPersonalRecords,
   sessionVolumeKg,
 } from "@/features/workout/domain/training-load";
@@ -67,6 +65,18 @@ export function useWorkoutSessionSync({
   const router = useRouter();
   const [finishing, setFinishing] = useState(false);
   const { step } = session;
+
+  const [snapshot, setSnapshot] = useState<{
+    step: typeof step;
+    count: number;
+    telemetry: Promise<SetTelemetry>;
+  } | null>(null);
+  const captured = !cameraBranch && snapshot?.step === step ? snapshot : null;
+  const preserveCameraSet = useCallback(() => {
+    if (cameraBranch && session.status === "working") {
+      setSnapshot({ step, count: motion.repCount, telemetry: motion.stopSet() });
+    }
+  }, [cameraBranch, motion, session.status, step]);
 
   const pendingErrorsRef = useRef<SyncErrorItem[]>([]);
   const syncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -142,58 +152,32 @@ export function useWorkoutSessionSync({
       }
       audio.stopCues();
       playCueByCode("set-end", listening);
-      const isCamera = cameraBranch && camera.state === "ready";
-      const timed = exercise.durationSeconds > 0;
+      const isCamera = (captured?.count ?? 0) > 0 || (cameraBranch && camera.state === "ready");
+      const timed = isTimedExercise(exercise, spec);
 
       let telemetry: SetTelemetry = EMPTY_TELEMETRY;
       if (isCamera) {
-        telemetry = await motion.stopSet();
+        telemetry = await (captured?.telemetry ?? motion.stopSet());
       }
 
-      let actualReps =
-        isCamera && telemetry.countedReps > 0
+      const entered = timed ? customData?.actualSeconds : customData?.actualReps;
+      const measured = isCamera
+        ? telemetry.countedReps > 0
           ? telemetry.countedReps
-          : motion.repCount > 0
-            ? motion.repCount
-            : (exercise.targetReps ?? 10);
-      if (timed) {
-        actualReps =
-          customData?.actualSeconds !== undefined
-            ? customData.actualSeconds
-            : isCamera && telemetry.countedReps > 0
-              ? telemetry.countedReps
-              : motion.repCount > 0
-                ? motion.repCount
-                : exercise.durationSeconds > 0
-                  ? exercise.durationSeconds
-                  : 30;
-      } else if (customData?.actualReps !== undefined) {
-        actualReps = customData.actualReps;
-      }
-
-      const weightKg =
-        customData?.weightKg !== undefined ? customData.weightKg : (exercise.targetWeightKg ?? 0);
-      // Unrated stays null: a made-up RPE 8 hid "effort not reported" and skewed ΔRPE.
+          : (captured?.count ?? motion.repCount)
+        : null;
+      const actualReps = entered ?? measured;
+      if (actualReps == null || !Number.isInteger(actualReps) || actualReps <= 0) return;
+      if ((exercise.isWeighted || exercise.targetWeightKg > 0) && customData?.weightKg == null)
+        return;
+      const weightKg = customData?.weightKg ?? 0;
       const rpe = customData?.rpe ?? null;
-
-      let calculatedFormScore: number | null = null;
-      if (isCamera) {
-        calculatedFormScore =
-          telemetry.formScore !== undefined && telemetry.formScore !== null
-            ? telemetry.formScore
-            : formScore({
-                averageRom: telemetry.averageRom,
-                errorCount: telemetry.errorCount,
-                repCount: actualReps,
-                secondsPerRep: telemetry.secondsPerRep,
-              });
-      }
-
       const setDraft: Omit<SetLogDraft, "loggedAt" | "synced"> = {
         actualReps,
-        cameraAngle: spec?.recommendedCameraAngle ?? "",
+        cameraAngle: isCamera ? (spec?.recommendedCameraAngle ?? "") : "",
         exerciseId: exercise.exerciseId,
-        formScore: calculatedFormScore,
+        formScore:
+          isCamera && Number.isFinite(telemetry.formScore) ? (telemetry.formScore ?? null) : null,
         phase: exercise.phase,
         reps: telemetry.reps,
         rpe,
@@ -231,6 +215,7 @@ export function useWorkoutSessionSync({
     [
       audio,
       camera.state,
+      captured,
       cameraBranch,
       exercise,
       motion,
@@ -251,12 +236,11 @@ export function useWorkoutSessionSync({
         ]),
       );
       const volume = sessionVolumeKg(sets);
-      const durationMin = Math.max(1, Math.round(elapsedSecRef.current / 60));
+      const durationMin = Math.round(elapsedSecRef.current / 60);
       return {
         averageFormScore: averageFormScore(sets),
         averageRpe: averageRpe(sets),
         durationMin,
-        estimatedCalories: estimateCalories(durationMin, volume),
         hasUnverifiedSets: countUnverifiedSets(sets) > 0,
         personalRecords: findNewPersonalRecords(sets, plan.personalRecords).map((record) => ({
           exerciseId: record.exerciseId,
@@ -356,6 +340,8 @@ export function useWorkoutSessionSync({
   return {
     abortSession,
     clearSyncTimer,
+    capturedCount: captured?.count,
+    preserveCameraSet,
     finishSession,
     finishSet,
     finishing,

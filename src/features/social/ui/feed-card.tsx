@@ -1,6 +1,6 @@
 "use client";
 
-import { BadgeCheck, MoreHorizontal } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -109,39 +109,28 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
 
       {/* 2. Content column */}
       <div className="flex-1 min-w-0 pt-0.5">
-        {/* Header row: Author Name, time, more options */}
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 min-w-0">
-            <Link
-              href={`/community/users/${item.userId}`}
-              className="truncate text-[14.5px] font-semibold text-neutral-900 hover:underline block leading-tight"
-            >
-              {item.authorName}
-            </Link>
-            {sponsored ? (
-              <>
-                <BadgeCheck
-                  aria-label={t("verifiedPartner")}
-                  className="sponsored-post__badge"
-                  role="img"
-                  size={15}
-                />
-                <span className="sponsored-post__label">{t("sponsored")}</span>
-              </>
-            ) : (
-              <span className="text-xs text-neutral-400 font-normal select-none">
-                {timeAgo(item.createdAt, t)}
-              </span>
-            )}
-          </div>
-
-          <button
-            type="button"
-            aria-label={t("moreOptions")}
-            className="flex h-7 w-7 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all -mr-1 cursor-pointer"
+        <div className="flex items-center gap-2 min-w-0">
+          <Link
+            href={`/community/users/${item.userId}`}
+            className="truncate text-[14.5px] font-semibold text-neutral-900 hover:underline block leading-tight"
           >
-            <MoreHorizontal size={16} />
-          </button>
+            {item.authorName}
+          </Link>
+          {sponsored ? (
+            <>
+              <BadgeCheck
+                aria-label={t("verifiedPartner")}
+                className="sponsored-post__badge"
+                role="img"
+                size={15}
+              />
+              <span className="sponsored-post__label">{t("sponsored")}</span>
+            </>
+          ) : item.createdAt ? (
+            <span className="text-xs text-neutral-400 font-normal select-none">
+              {timeAgo(item.createdAt, t)}
+            </span>
+          ) : null}
         </div>
 
         {sponsored ? (

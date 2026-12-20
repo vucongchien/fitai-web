@@ -12,9 +12,9 @@ import { appHeaderSlot, todayHeaderSlot } from "@/shared/ui/header-badge-slots";
 import type { LevelProgressVM } from "../model/gamification.types";
 
 interface HeaderGamificationChipsProps {
-  streakDays: number;
+  streakDays: number | null;
   isActiveToday: boolean;
-  coins: number;
+  coins: number | null;
   levelProgress?: LevelProgressVM;
   usePortal?: boolean;
 }
@@ -63,6 +63,7 @@ export function HeaderGamificationChips({
   );
   const isDesktop = useSyncExternalStore(subscribeMedia, getMediaSnapshot, () => false);
 
+  if (streakDays == null && coins == null && !levelProgress) return null;
   const content = (
     <div className="flex items-center gap-2">
       {/* Level Chip */}
@@ -78,38 +79,39 @@ export function HeaderGamificationChips({
         </Link>
       ) : null}
 
-      {/* Streak Chip */}
-      <div
-        className={cn(
-          "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight transition-all",
-          isActiveToday
-            ? "bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-xs"
-            : "bg-neutral-100 text-neutral-600 border border-neutral-200",
-        )}
-        title={`${streakDays} days streak`}
-        aria-label={`${streakDays} days streak`}
-      >
-        <Flame
-          size={14}
+      {streakDays != null && (
+        <div
           className={cn(
-            "transition-colors",
-            isActiveToday ? "text-amber-500 fill-amber-500" : "text-neutral-400",
+            "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight transition-all",
+            isActiveToday
+              ? "bg-amber-500/10 text-amber-600 border border-amber-500/20 shadow-xs"
+              : "bg-neutral-100 text-neutral-600 border border-neutral-200",
           )}
-        />
-        <span>{streakDays}</span>
-      </div>
-
-      {/* FitCoins Chip */}
-      <div
-        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-yellow-500/10 text-yellow-700 border border-yellow-500/20 shadow-xs"
-        title={`${format.number(coins)} FitCoins`}
-        aria-label={`${format.number(coins)} FitCoins`}
-      >
-        <span aria-hidden="true" className="text-xs leading-none">
-          🪙
-        </span>
-        <span>{format.number(coins)}</span>
-      </div>
+          title={`${streakDays} days streak`}
+          aria-label={`${streakDays} days streak`}
+        >
+          <Flame
+            size={14}
+            className={cn(
+              "transition-colors",
+              isActiveToday ? "text-amber-500 fill-amber-500" : "text-neutral-400",
+            )}
+          />
+          <span>{streakDays}</span>
+        </div>
+      )}
+      {coins != null && (
+        <div
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold tracking-tight bg-yellow-500/10 text-yellow-700 border border-yellow-500/20 shadow-xs"
+          title={`${format.number(coins)} FitCoins`}
+          aria-label={`${format.number(coins)} FitCoins`}
+        >
+          <span aria-hidden="true" className="text-xs leading-none">
+            🪙
+          </span>
+          <span>{format.number(coins)}</span>
+        </div>
+      )}
     </div>
   );
 

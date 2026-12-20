@@ -4,7 +4,7 @@ export interface LeaderboardEntryVM {
   displayName: string;
   avatarUrl: string;
   xp: number;
-  level: number;
+  level: number | null;
   isCurrentUser: boolean;
 }
 
@@ -13,5 +13,4 @@ export interface LeaderboardDataVM {
   podium: LeaderboardEntryVM[];
   rankedList: LeaderboardEntryVM[];
   myStanding: LeaderboardEntryVM | null;
-  totalParticipants: number;
 }

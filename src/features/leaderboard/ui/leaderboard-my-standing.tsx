@@ -108,11 +108,13 @@ export function LeaderboardMyStanding({ standing, hidden = false }: LeaderboardM
                   {t("you")}
                 </span>
               </div>
-              <div className="flex items-center gap-2 mt-0.5">
-                <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
-                  {t("levelShort", { level: standing.level })}
-                </span>
-              </div>
+              {standing.level !== null && (
+                <div className="flex items-center gap-2 mt-0.5">
+                  <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
+                    {t("levelShort", { level: standing.level })}
+                  </span>
+                </div>
+              )}
             </div>
 
             {/* XP Points - EXACT match to LeaderboardRow */}

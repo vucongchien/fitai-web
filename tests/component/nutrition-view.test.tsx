@@ -25,6 +25,21 @@ describe(NutritionView, () => {
     todayStats: { calories: 0, carbs: 0, fat: 0, protein: 0, targetCalories: 2000 },
   };
 
+  it("leaves out the target and comparison when no daily target is set", () => {
+    const { getByText, queryByText } = renderWithIntl(
+      <NutritionView
+        data={{
+          ...mockData,
+          caloriesTargetPerDay: 0,
+          todayStats: { ...mockData.todayStats, targetCalories: 0 },
+        }}
+      />,
+    );
+    expect(getByText("No daily calorie target set")).toBeInTheDocument();
+    expect(queryByText("Target")).toBeNull();
+    expect(queryByText("vs target")).toBeNull();
+  });
+
   it.each([
     [0, 2000, "ready"],
     [1450, 2000, "in-progress"],

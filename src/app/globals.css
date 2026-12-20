@@ -2714,13 +2714,13 @@ button:focus-visible .info-hint__bubble {
   display: flex;
 }
 
-.input-with-unit:has(> input:focus-visible) {
+:is(.input-with-unit, .password-field):has(> input:focus-visible) {
   border-color: var(--color-action);
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
-.input-with-unit > input:focus-visible {
+:is(.input-with-unit, .password-field) > input:focus-visible {
   outline: none;
 }
 
@@ -3750,14 +3750,6 @@ button:focus-visible .info-hint__bubble {
   gap: 0.35rem;
   color: var(--color-text-muted);
   font-size: 0.82rem;
-}
-
-.edit-field__select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  padding-right: 2rem;
 }
 
 .safety-status span,
@@ -5266,14 +5258,6 @@ button:focus-visible .info-hint__bubble {
   gap: 0.35rem;
   color: var(--color-text-muted);
   font-size: 0.82rem;
-}
-
-.edit-field__select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 0.75rem center;
-  padding-right: 2rem;
 }
 
 .adhoc-estimates-bottom {
@@ -10137,17 +10121,17 @@ details[open] > .meal-recipe__summary::after {
   outline-offset: 4px;
 }
 
-.input-with-unit:has(> input[aria-invalid="true"]) {
+:is(.input-with-unit, .password-field):has(> input[aria-invalid="true"]) {
   border-color: var(--color-danger);
 }
 
-.input-with-unit:has(> input:focus-visible[aria-invalid="true"]) {
+:is(.input-with-unit, .password-field):has(> input:focus-visible[aria-invalid="true"]) {
   outline: 2px solid var(--color-danger);
   outline-offset: 2px;
 }
 
-.input-with-unit > input[aria-invalid="true"],
-.input-with-unit > input[aria-invalid="true"]:focus-visible {
+:is(.input-with-unit, .password-field) > input[aria-invalid="true"],
+:is(.input-with-unit, .password-field) > input[aria-invalid="true"]:focus-visible {
   outline: none;
 }
 
@@ -10182,8 +10166,16 @@ details[open] > .meal-recipe__summary::after {
 .select-menu {
   inset: auto;
   margin: 0.375rem 0 0;
+  max-height: min(18rem, 50dvh - 2rem);
   position-area: bottom span-left;
-  position-try-fallbacks: flip-block;
+  position-try-fallbacks:
+    flip-inline,
+    flip-block,
+    flip-block flip-inline;
+}
+
+.select-menu > button:focus-visible {
+  outline-offset: -2px;
 }
 
 @supports not (anchor-name: --a) {

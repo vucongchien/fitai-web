@@ -78,10 +78,10 @@ export interface SoloDuelLiveState {
   lastMilestone?: number | null;
   lastRepConfirmedAtMs?: number;
   matchEnded: boolean;
-  myFormScore: number;
+  myFormScore: number | null;
   myStatus: SoloStreamStatusLabel;
   myValue: number;
-  opponentFormScore: number;
+  opponentFormScore: number | null;
   opponentStatus: SoloStreamStatusLabel;
   opponentValue: number;
   personDetected: boolean;
@@ -169,10 +169,10 @@ export function useSoloDuel({
       lastMilestone: null,
       lastRepConfirmedAtMs: 0,
       matchEnded: match !== null && !isActiveSoloMatch(match),
-      myFormScore: 100,
+      myFormScore: null,
       myStatus: submittedOnEntry ? "SPECTATING" : "WAITING",
       myValue: initialPlayer?.scoreValue ?? 0,
-      opponentFormScore: 100,
+      opponentFormScore: null,
       opponentStatus: initialOpponent?.isCompleted ? "COMPLETED" : "WAITING",
       opponentValue: submittedOnEntry ? (initialOpponent?.scoreValue ?? 0) : 0,
       personDetected: false,

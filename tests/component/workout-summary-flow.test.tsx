@@ -51,7 +51,6 @@ describe("workoutSummaryView Component", () => {
       averageFormScore: 92,
       averageRpe: 7.5,
       durationMin: 30,
-      estimatedCalories: 250,
       hasUnverifiedSets: false,
       personalRecords: [{ exerciseId: "ex_1", name: "Barbell Squat", oneRepMaxKg: 100 }],
       recentAvgVolumeKg: 1200,
@@ -68,11 +67,9 @@ describe("workoutSummaryView Component", () => {
     const mascot = container.querySelector('img[src$="/complete-sprites.webp"]');
     expect(mascot).toHaveAttribute("alt", "");
     expect(mascot?.closest('[aria-hidden="true"]')).not.toBeNull();
-    // Time and volume are the two numbers the summary keeps; set count, RPE and
-    // Form score were dropped so the page has a focus.
     expect(screen.getByText("30 min")).toBeInTheDocument();
     expect(screen.getByText(/1,500 kg/i)).toBeInTheDocument();
-    expect(screen.queryByText(/RPE/i)).not.toBeInTheDocument();
+    expect(screen.getByText("7.5/10")).toBeInTheDocument();
     expect(screen.getByText(/barbell squat/i)).toBeInTheDocument();
     // 1500 vs a 1200 average is +25%.
     expect(screen.getByText("25% more volume than your recent average.")).toBeInTheDocument();
@@ -90,7 +87,6 @@ describe("workoutSummaryView Component", () => {
       averageFormScore: null,
       averageRpe: null,
       durationMin: 20,
-      estimatedCalories: 100,
       hasUnverifiedSets: false,
       personalRecords: [],
       recentAvgVolumeKg: 0,
@@ -102,6 +98,7 @@ describe("workoutSummaryView Component", () => {
 
     renderWithIntl(<WorkoutSummaryView sessionId={sessionId} />);
 
+    expect(screen.getByText("Average effort").nextElementSibling).toHaveTextContent("—");
     expect(screen.getByRole("link", { name: "Back to home" })).toHaveAttribute("href", "/home");
   });
 
@@ -111,7 +108,6 @@ describe("workoutSummaryView Component", () => {
       averageFormScore: null,
       averageRpe: null,
       durationMin: 20,
-      estimatedCalories: 100,
       hasUnverifiedSets: false,
       personalRecords: [],
       recentAvgVolumeKg: 0,
@@ -134,7 +130,6 @@ describe("workoutSummaryView Component", () => {
         averageFormScore: null,
         averageRpe: null,
         durationMin: 20,
-        estimatedCalories: 100,
         hasUnverifiedSets: false,
         personalRecords: [],
         recentAvgVolumeKg: 0,

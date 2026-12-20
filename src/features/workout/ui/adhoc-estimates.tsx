@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 interface AdhocEstimatesProps {
   estimatedDuration: number;
   exerciseCount: number;
-  targetRpe: number;
+  targetRpe?: number;
 }
 
 export function AdhocEstimates({
@@ -41,7 +41,7 @@ export function AdhocEstimates({
         <Gauge aria-hidden="true" size={17} />
         {exerciseCount} {exerciseCount === 1 ? "movement" : "movements"}
       </span>
-      <span>{t("estTarget", { rpe: targetRpe })}</span>
+      {targetRpe != null && targetRpe > 0 && <span>{t("estTarget", { rpe: targetRpe })}</span>}
     </div>
   );
 }

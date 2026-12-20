@@ -1,7 +1,7 @@
 "use client";
 
-import { Award, Globe, Trophy, Users } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { Award, Globe, Trophy } from "lucide-react";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCallback, useState } from "react";
 
@@ -16,7 +16,6 @@ interface LeaderboardViewProps {
 
 export function LeaderboardView({ initialData }: LeaderboardViewProps) {
   const t = useTranslations("profile.leaderboard");
-  const format = useFormatter();
   const [isCurrentUserVisible, setIsCurrentUserVisible] = useState(false);
 
   const hasAthletes = initialData.topEntries.length > 0;
@@ -62,15 +61,6 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
           </div>
           <p className="text-[12px] sm:text-[13px] text-neutral-500 mt-0.5">{t("subtitle")}</p>
         </div>
-
-        {hasAthletes && (
-          <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-neutral-100 text-neutral-600 text-[12px] font-semibold">
-            <Users className="size-3.5 text-neutral-400" />
-            <span className="font-data">
-              {t("athletesCount", { count: format.number(initialData.totalParticipants) })}
-            </span>
-          </div>
-        )}
       </header>
 
       {/* All-Time Meta Banner */}
@@ -80,9 +70,6 @@ export function LeaderboardView({ initialData }: LeaderboardViewProps) {
             <span className="flex items-center gap-1.5 font-display tracking-tight text-action">
               <Globe className="size-3.5 text-action" />
               {t("hallOfFameTitle")}
-            </span>
-            <span className="text-[11px] font-medium text-neutral-500 font-data">
-              {t("updatedLive")}
             </span>
           </div>
           <p className="text-[12px] text-neutral-600 leading-snug">{t("allTimeDesc")}</p>

@@ -35,8 +35,13 @@ export function Prescription({ prescription }: { prescription?: WorkoutPrescript
                 </Body>
                 {exercise.restSetSec > 0 || exercise.restExerciseSec > 0 ? (
                   <Body>
-                    Rest: {exercise.restSetSec}s between sets · {exercise.restExerciseSec}s before
-                    the next exercise
+                    {[
+                      exercise.restSetSec > 0 && `${exercise.restSetSec}s between sets`,
+                      exercise.restExerciseSec > 0 &&
+                        `${exercise.restExerciseSec}s before the next exercise`,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </Body>
                 ) : null}
                 {exercise.notes ? <Body>{exercise.notes}</Body> : null}

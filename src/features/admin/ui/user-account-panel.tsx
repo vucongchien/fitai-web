@@ -71,7 +71,7 @@ export function UserAccountPanel({
             <div className="flex justify-between gap-3">
               <dt className="text-[var(--color-text-muted)]">{t("createdAt")}</dt>
               <dd className="font-medium tabular-nums">
-                {format.dateTime(new Date(user.createdAt))}
+                {user.createdAt ? format.dateTime(new Date(user.createdAt)) : "—"}
               </dd>
             </div>
             <div className="flex justify-between gap-3">

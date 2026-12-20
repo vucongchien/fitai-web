@@ -96,7 +96,7 @@ export function adaptNutritionPageData(
       carbs: todayCarbs,
       fat: todayFat,
       protein: todayProtein,
-      targetCalories: Math.round(summary.targetCalories || 2000),
+      targetCalories: Math.round(summary.targetCalories),
       targetCarbs: summary.targetMacros?.carbGrams
         ? Math.round(summary.targetMacros.carbGrams)
         : undefined,

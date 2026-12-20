@@ -63,7 +63,8 @@ export function WeekRoute({ sessions }: WeekRouteProps) {
                 )}
               </strong>
               <span>
-                {statusLabel[session.status]} · {session.time}
+                {statusLabel[session.status]}
+                {session.time && ` · ${session.time}`}
               </span>
               {session.isAdapted && !session.isRecovery && session.reasoning && (
                 <p className="text-[11px] text-[var(--color-action)] mt-1 line-clamp-1 italic">
