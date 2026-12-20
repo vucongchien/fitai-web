@@ -5,7 +5,6 @@ import {
   checkInDeadlineMs,
   computeRelativeLaneProgress,
   computeRemainingReadySeconds,
-  computeSoloRepProgressPercent,
   computeTugOfWarSplit,
   createInitialMatchmakingState,
   formatChallengeScore,
@@ -286,47 +285,6 @@ describe("Solo Match Domain State & Invariants", () => {
       myShare: 12,
       opponentShare: 88,
     });
-  });
-
-  it("has no form percentage before receiving a score in a timed duel", () => {
-    expect(
-      computeSoloRepProgressPercent({
-        challengeType: "DURATION",
-        currentAngle: 0,
-        exerciseId: "plank",
-        myFormScore: null,
-      }),
-    ).toBeNull();
-  });
-
-  it("computes solo rep progress percent for REPS and DURATION modes", () => {
-    expect(
-      computeSoloRepProgressPercent({
-        challengeType: "DURATION",
-        currentAngle: 0,
-        exerciseId: "plank",
-        myFormScore: 92,
-      }),
-    ).toBe(92);
-
-    // Push-up: 170 deg (start) -> 0%, 90 deg (bottom) -> 85%
-    expect(
-      computeSoloRepProgressPercent({
-        challengeType: "REPS",
-        currentAngle: 170,
-        exerciseId: "push_up",
-        myFormScore: 100,
-      }),
-    ).toBe(0);
-
-    expect(
-      computeSoloRepProgressPercent({
-        challengeType: "REPS",
-        currentAngle: 90,
-        exerciseId: "push_up",
-        myFormScore: 100,
-      }),
-    ).toBe(85);
   });
 
   it("maps proto SoloMatchView participant xp (including bigint and negative clamp)", () => {

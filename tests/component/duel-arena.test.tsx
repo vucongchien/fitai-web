@@ -139,13 +139,7 @@ describe(DuelArenaView, () => {
     expect(tugBar).toHaveAttribute("data-my-share", "69");
     expect(within(tugBar).getByTestId("duel-my-score")).toHaveTextContent("18");
     expect(within(tugBar).getByTestId("duel-opponent-score")).toHaveTextContent("15");
-    const repGauge = screen.getByTestId("duel-rep-gauge");
-    expect(repGauge).toBeInTheDocument();
-    expect(within(repGauge).queryByText(/%|REP|FORM/i)).not.toBeInTheDocument();
-    const repThreshold = screen.getByTestId("duel-rep-threshold");
-    expect(repThreshold).toHaveAttribute("data-threshold", "85");
-    expect(repThreshold).toHaveStyle({ bottom: "85%" });
-    expect(repThreshold).toHaveTextContent("");
+    expect(screen.queryByTestId("duel-rep-gauge")).not.toBeInTheDocument();
     expect(screen.getByTestId("duel-particle-canvas")).toBeInTheDocument();
     expect(screen.getByTestId("duel-ceiling-timer")).toHaveTextContent("03:35");
     expect(screen.queryByText("Solid squat depth!")).not.toBeInTheDocument();
@@ -320,7 +314,7 @@ describe(DuelArenaView, () => {
     }
   });
 
-  it("keeps the tug-of-war divider mounted across score updates and shows FORM gauge for DURATION", () => {
+  it("keeps the tug-of-war divider mounted across score updates", () => {
     const baseState = {
       connectionPhase: "connected" as const,
       currentAngle: 0,
@@ -377,11 +371,6 @@ describe(DuelArenaView, () => {
 
     const dividerBefore = screen.getByTestId("duel-tug-of-war-divider");
     expect(dividerBefore).toHaveStyle({ left: "50%" });
-    const repGauge = screen.getByTestId("duel-rep-gauge");
-    expect(repGauge).toHaveAttribute("data-percent", "88");
-    expect(repGauge).toHaveAttribute("aria-label", "FORM progress 88%");
-    expect(within(repGauge).queryByText(/%|REP|FORM/i)).not.toBeInTheDocument();
-    expect(screen.queryByTestId("duel-rep-threshold")).not.toBeInTheDocument();
 
     vi.mocked(useSoloDuel).mockReturnValue({
       camera: {
@@ -416,7 +405,7 @@ describe(DuelArenaView, () => {
     expect(dividerAfter).toHaveStyle({ left: "82%" });
   });
 
-  it("renders in-bar scores at 12% minimum clamp width and highlights 85% rep threshold", () => {
+  it("renders in-bar scores at 12% minimum clamp width", () => {
     vi.mocked(useSoloDuel).mockReturnValue({
       camera: {
         clearCustomVideo: vi.fn(),
@@ -467,7 +456,6 @@ describe(DuelArenaView, () => {
     expect(tugBar).toHaveAttribute("data-opponent-share", "88");
     expect(within(tugBar).getByTestId("duel-my-score")).toHaveTextContent("100");
     expect(within(tugBar).getByTestId("duel-opponent-score")).toHaveTextContent("1000");
-    expect(screen.getByTestId("duel-rep-threshold")).toHaveAttribute("data-threshold", "85");
     expect(screen.queryByText("Keep going!")).not.toBeInTheDocument();
   });
 
