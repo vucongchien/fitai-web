@@ -11,11 +11,11 @@ export default async function ChallengeResultPage({
   params: Promise<{ matchId: string }>;
 }) {
   const { matchId } = await params;
-  const { currentUserId, match } = await getSoloMatchResultData(matchId);
+  const data = await getSoloMatchResultData(matchId);
   return (
     <I18nClientProvider namespaces={["social", "challenge"]}>
       <PageTransition className="w-full">
-        <ChallengeResultView currentUserId={currentUserId} match={match} />
+        <ChallengeResultView {...data} />
       </PageTransition>
     </I18nClientProvider>
   );

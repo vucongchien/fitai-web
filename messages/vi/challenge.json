@@ -59,7 +59,7 @@
     "scoreSubmitted": "Đã nộp điểm",
     "finalizingResult": "Đang chốt kết quả",
     "waitingForOpponent": "Đang chờ đối thủ",
-    "watchDuel": "Xem trận đấu"
+    "viewResult": "Xem kết quả"
   },
   "history": {
     "emptyTitle": "Chưa có thử thách nào gần đây",
@@ -287,6 +287,10 @@
     "postInvite": "Đăng lời mời"
   },
   "resultPage": {
+    "retrying": "Chưa tải được kết quả. Trang sẽ tự thử lại sau vài giây.",
+    "automaticUpdate": "Trang này sẽ tự cập nhật khi có kết quả chính thức.",
+    "repChallenge": "Thử thách đếm lần",
+    "holdChallenge": "Thử thách giữ tư thế",
     "form": "Kỹ thuật",
     "vs": "vs",
     "playAgain": "Đấu lại",

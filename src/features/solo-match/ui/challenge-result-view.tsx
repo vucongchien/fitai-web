@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Clock, RotateCcw } from "lucide-react";
+import { AlertCircle, Clock, LoaderCircle, RotateCcw } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
@@ -8,6 +8,7 @@ import Link from "next/link";
 import {
   computeRelativeLaneProgress,
   formatChallengeScore,
+  isActiveSoloMatch,
   resolveMatchOutcome,
   resolveParticipants,
   type MatchOutcome,
@@ -17,20 +18,16 @@ import type {
   SoloMatchSummary,
   SoloParticipant,
 } from "@/features/solo-match/model/solo-match.types";
+import type { SoloMatchResultPageData } from "@/features/solo-match/server/get-challenge-page-data";
 import { notificationMascots } from "@/shared/mascots/notifications";
 import { buttonVariants } from "@/shared/ui/button";
-import { NAV_FORWARD } from "@/shared/ui/transition-types";
+import { NAV_BACK, NAV_FORWARD } from "@/shared/ui/transition-types";
 
 import { RefreshPendingResult } from "./refresh-pending-result";
 import { ShareChallengeResult } from "./share-challenge-result";
 import { SoloVictoryMascot } from "./solo-victory-mascot";
 
 import styles from "./challenge-result-view.module.css";
-
-export interface ChallengeResultViewProps {
-  currentUserId: string;
-  match: SoloMatchSummary | null;
-}
 
 function describeOutcome(
   outcome: MatchOutcome,
@@ -89,20 +86,25 @@ function ScoreLane({
   challengeType: SoloChallengeType;
   status?: string;
 }) {
-  const t = useTranslations("challenge.resultPage");
-  const name = side === "me" ? "You" : participant?.displayName || "Opponent";
-  const form = participant?.formScore;
+  const challenge = useTranslations("challenge");
+  const name =
+    side === "me"
+      ? challenge("matched.you")
+      : participant?.displayName || challenge("matched.opponent");
+  const form = status && score === null ? undefined : participant?.formScore;
 
   return (
     <div className={styles.lane} data-side={side}>
       <h3 className={styles.athlete}>{name}</h3>
-      <p
-        className={styles.score}
-        data-missing={score === null || undefined}
-        data-testid={`result-${side === "me" ? "my" : "opponent"}-score`}
-      >
-        {score === null ? "Unavailable" : formatChallengeScore(score, challengeType)}
-      </p>
+      {score !== null || !status ? (
+        <p
+          className={styles.score}
+          data-missing={score === null || undefined}
+          data-testid={`result-${side === "me" ? "my" : "opponent"}-score`}
+        >
+          {score === null ? "Unavailable" : formatChallengeScore(score, challengeType)}
+        </p>
+      ) : null}
       {status ? <p className={styles.form}>{status}</p> : null}
       {percent !== undefined ? (
         <div aria-hidden="true" className={styles.track}>
@@ -111,7 +113,8 @@ function ScoreLane({
       ) : null}
       {form !== undefined && Number.isFinite(form) && form >= 0 && form <= 100 ? (
         <p className={styles.form}>
-          {t("form")} <span className={styles.formScore}>{Math.round(form)}%</span>
+          {challenge("resultPage.form")}{" "}
+          <span className={styles.formScore}>{Math.round(form)}%</span>
         </p>
       ) : null}
     </div>
@@ -125,7 +128,7 @@ interface ScoreLaneSummary {
   status?: string;
 }
 
-export function ChallengeScoreLanes({
+function ChallengeScoreLanes({
   challengeType,
   player,
   opponent,
@@ -146,7 +149,7 @@ export function ChallengeScoreLanes({
   );
 }
 
-export function getRecordedChallengeResult(match: SoloMatchSummary, currentUserId: string) {
+function getRecordedChallengeResult(match: SoloMatchSummary, currentUserId: string) {
   const { me, opponent } = resolveParticipants(match, currentUserId);
   const outcome = resolveMatchOutcome(match, currentUserId);
   const { title, description } = describeOutcome(outcome, opponent, match.status);
@@ -175,7 +178,7 @@ export function getRecordedChallengeResult(match: SoloMatchSummary, currentUserI
   };
 }
 
-export function ChallengeResultActions({ shareCaption }: { shareCaption?: string }) {
+function ChallengeResultActions({ shareCaption }: { shareCaption: string }) {
   const t = useTranslations("challenge.resultPage");
   return (
     <div className={styles.actions}>
@@ -189,7 +192,7 @@ export function ChallengeResultActions({ shareCaption }: { shareCaption?: string
         <RotateCcw aria-hidden="true" size={17} />
         {t("playAgain")}
       </Link>
-      {shareCaption ? <ShareChallengeResult caption={shareCaption} /> : null}
+      <ShareChallengeResult caption={shareCaption} />
     </div>
   );
 }
@@ -229,30 +232,30 @@ function ResultNotice({
   );
 }
 
-export function ChallengeResultView({ currentUserId, match }: ChallengeResultViewProps) {
+export function ChallengeResultView({ currentUserId, match, loadError }: SoloMatchResultPageData) {
   const t = useTranslations("challenge.resultPage");
-  if (!match) {
-    return (
-      <ResultNotice
-        action={{ href: "/challenge", label: "Return to Solo Challenge" }}
-        description="The record for this challenge could not be found or has expired."
-        icon={AlertCircle}
-        title={t("unavailable")}
-      />
-    );
-  }
-
-  if (match.status === "PENDING_READY" || match.status === "IN_PROGRESS") {
+  const challenge = useTranslations("challenge");
+  if (loadError === "temporary") {
     return (
       <>
         <RefreshPendingResult />
         <ResultNotice
-          action={{ href: "/challenge", label: "Back to Solo Challenge" }}
-          description="The match is still in progress or the result is being recorded. This page updates automatically."
+          action={{ href: "/challenge", label: challenge("arenaPage.backToChallenge") }}
+          description={t("retrying")}
           icon={Clock}
           title={t("pending")}
         />
       </>
+    );
+  }
+  if (!match) {
+    return (
+      <ResultNotice
+        action={{ href: "/challenge", label: challenge("result.returnToLobby") }}
+        description={challenge("result.unavailableDescription")}
+        icon={AlertCircle}
+        title={t("unavailable")}
+      />
     );
   }
 
@@ -267,29 +270,45 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
     );
   }
 
-  const {
-    description,
-    elapsed,
-    me,
-    myScore,
-    opponent,
-    opponentScore,
-    outcome,
-    shareCaption,
-    title,
-  } = getRecordedChallengeResult(match, currentUserId);
+  const result = isActiveSoloMatch(match) ? null : getRecordedChallengeResult(match, currentUserId);
+  const { me, opponent } = result ?? resolveParticipants(match, currentUserId);
+  const inProgress = match.status === "IN_PROGRESS";
+  const title =
+    result?.title ??
+    (inProgress && me?.isCompleted && opponent
+      ? opponent.isCompleted
+        ? challenge("matched.finalizingResult")
+        : challenge("matched.waitingForOpponent")
+      : t("pending"));
   const lanes =
-    myScore !== null && opponentScore !== null
-      ? computeRelativeLaneProgress(myScore, opponentScore)
+    result && result.myScore !== null && result.opponentScore !== null
+      ? computeRelativeLaneProgress(result.myScore, result.opponentScore)
       : null;
-  const isHold = match.challengeType === "DURATION";
-  const isVictory = outcome === "win";
+
+  function pendingLane(participant: SoloParticipant | null): ScoreLaneSummary {
+    const submitted = inProgress && participant?.isCompleted;
+    return {
+      participant,
+      score: submitted ? recordedScore(participant) : null,
+      status: submitted
+        ? challenge("matched.scoreSubmitted")
+        : inProgress && participant
+          ? challenge("history.inProgress")
+          : t("pending"),
+    };
+  }
 
   return (
     <article className={styles.page}>
-      <header className={styles.hero} data-outcome={outcome}>
+      {!result ? <RefreshPendingResult /> : null}
+      <header
+        className={styles.hero}
+        data-outcome={result?.outcome ?? "pending"}
+        aria-live="polite"
+        aria-atomic="true"
+      >
         <div aria-hidden="true" className={styles.scene}>
-          {isVictory ? (
+          {result?.outcome === "win" ? (
             <SoloVictoryMascot key={match.matchId} />
           ) : (
             <Image
@@ -307,33 +326,66 @@ export function ChallengeResultView({ currentUserId, match }: ChallengeResultVie
         </div>
         <h1 data-testid="match-outcome-badge">{title}</h1>
         <p className={styles.exercise}>
-          {match.exerciseName} · {isHold ? "Hold challenge" : "Rep challenge"}
+          {match.exerciseName} ·{" "}
+          {match.challengeType === "DURATION" ? t("holdChallenge") : t("repChallenge")}
         </p>
-        {description ? <p className={styles.description}>{description}</p> : null}
+        {!result ? (
+          <p className={styles.description}>
+            <LoaderCircle
+              aria-hidden="true"
+              size={16}
+              className="me-2 inline-block motion-safe:animate-spin"
+            />
+            {t("automaticUpdate")}
+          </p>
+        ) : result.description ? (
+          <p className={styles.description}>{result.description}</p>
+        ) : null}
       </header>
 
       <section aria-label={t("summary")} className={styles.section}>
         <h2>{t("summary")}</h2>
         <div className={styles.matchup}>
-          {elapsed ? (
+          {result?.elapsed ? (
             <dl className={styles.elapsed}>
               <dt>{t("matchTime")}</dt>
-              <dd>{elapsed}</dd>
+              <dd>{result.elapsed}</dd>
             </dl>
           ) : null}
           <ChallengeScoreLanes
             challengeType={match.challengeType}
-            player={{ participant: me, percent: lanes?.myPercent, score: myScore }}
-            opponent={{
-              participant: opponent,
-              percent: lanes?.opponentPercent,
-              score: opponentScore,
-            }}
+            player={
+              result
+                ? { participant: me, percent: lanes?.myPercent, score: result.myScore }
+                : pendingLane(me)
+            }
+            opponent={
+              result
+                ? {
+                    participant: opponent,
+                    percent: lanes?.opponentPercent,
+                    score: result.opponentScore,
+                  }
+                : pendingLane(opponent)
+            }
           />
         </div>
       </section>
 
-      <ChallengeResultActions shareCaption={shareCaption} />
+      {result ? (
+        <ChallengeResultActions shareCaption={result.shareCaption} />
+      ) : (
+        <div className={styles.actions}>
+          <Link
+            className={buttonVariants({ size: "large", variant: "secondary" })}
+            href="/challenge"
+            prefetch={false}
+            transitionTypes={NAV_BACK}
+          >
+            {challenge("arenaPage.backToChallenge")}
+          </Link>
+        </div>
+      )}
     </article>
   );
 }
