@@ -28,7 +28,7 @@
   "conflict": {
     "title": "You have a workout in progress",
     "confirmDescription": "Cancel that workout? It ends now and can't be resumed.",
-    "defaultDescription": "Continue it, or cancel it to start this one.",
+    "defaultDescription": "Continue it, or cancel it to start another one.",
     "confirmCancelButton": "Yes, cancel it",
     "keepButton": "Keep it",
     "continueButton": "Continue workout",

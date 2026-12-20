@@ -12,8 +12,10 @@ import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface ActiveSessionConflictBannerProps {
   sessionId: string;
-  continueHref: string;
-  afterCancelHref: string;
+  /** Omit when the open session has no page to return to. */
+  continueHref?: string;
+  /** Omit to reload the current page after the cancel. */
+  afterCancelHref?: string;
 }
 
 export function ActiveSessionConflictBanner({
@@ -37,7 +39,8 @@ export function ActiveSessionConflictBanner({
     startTransition(async () => {
       const result = await cancelActiveSessionAction(sessionId);
       if (result.ok) {
-        router.replace(afterCancelHref);
+        if (afterCancelHref) router.replace(afterCancelHref);
+        else router.refresh();
         return;
       }
       setConfirming(false);
@@ -75,13 +78,15 @@ export function ActiveSessionConflictBanner({
           </div>
         ) : (
           <div className="flex shrink-0 flex-wrap gap-2">
-            <Link
-              href={continueHref}
-              className={buttonVariants({ variant: "primary" })}
-              transitionTypes={NAV_FORWARD}
-            >
-              <span className="ui-button__label">{t("conflict.continueButton")}</span>
-            </Link>
+            {continueHref ? (
+              <Link
+                href={continueHref}
+                className={buttonVariants({ variant: "primary" })}
+                transitionTypes={NAV_FORWARD}
+              >
+                <span className="ui-button__label">{t("conflict.continueButton")}</span>
+              </Link>
+            ) : null}
             <Button variant="secondary" onClick={askToConfirm}>
               {t("conflict.cancelButton")}
             </Button>

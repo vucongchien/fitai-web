@@ -7,7 +7,10 @@ import { CreateAdhocSessionPlanResponseSchema } from "@/shared/api/gen/contracts
 import type { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { GetMatchResponseSchema } from "@/shared/api/gen/contracts/core/solo_match/v1/message/match_message_pb";
 import type { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
-import { GetMotionSpecificationResponseSchema } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
+import {
+  GetActiveWorkoutSessionResponseSchema,
+  GetMotionSpecificationResponseSchema,
+} from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import type { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 
 type CoachingClient = Client<typeof CoachingService>;
@@ -18,12 +21,16 @@ const mockCreateAdhocSessionPlan = vi.fn<CoachingClient["createAdhocSessionPlan"
 const mockGetMatch = vi.fn<SoloClient["getMatch"]>();
 const mockGetMotionSpecification = vi.fn<WorkoutClient["getMotionSpecification"]>();
 
+const mockGetActiveWorkoutSession = vi.fn<WorkoutClient["getActiveWorkoutSession"]>();
+
+vi.mock("server-only", () => ({}));
 vi.mock<typeof import("@connectrpc/connect")>(
   import("@connectrpc/connect"),
   async (importOriginal) => ({
     ...(await importOriginal()),
     createClient: (_service: unknown, _transport: unknown) => ({
       createAdhocSessionPlan: mockCreateAdhocSessionPlan,
+      getActiveWorkoutSession: mockGetActiveWorkoutSession,
       getMatch: mockGetMatch,
       getMotionSpecification: mockGetMotionSpecification,
       getProfile: vi.fn().mockResolvedValue({}),
@@ -54,6 +61,10 @@ describe("solo match session data", () => {
     vi.resetModules();
     vi.stubEnv("FITAI_RPC_URL", "http://backend:8080");
     mockCreateAdhocSessionPlan.mockReset();
+    mockGetActiveWorkoutSession.mockReset();
+    mockGetActiveWorkoutSession.mockResolvedValue(
+      create(GetActiveWorkoutSessionResponseSchema, {}),
+    );
     mockGetMatch.mockReset();
     mockGetMotionSpecification.mockReset();
     mockGetMatch.mockResolvedValue(
@@ -109,6 +120,44 @@ describe("solo match session data", () => {
     expect(data.blockedReason).toBeUndefined();
     expect(data.planId).toBe("plan-9");
   });
+
+  it.each([
+    { label: "before", startedAt: 900n, unfinished: "old-session", planId: "solo-m-1" },
+    { label: "after", startedAt: 1010n, unfinished: undefined, planId: "plan-open" },
+  ])(
+    "handles an open session started $label the match was created",
+    async ({ planId, startedAt, unfinished }) => {
+      // Created at 1000s: the deadline minus the 60s check-in window.
+      mockGetMatch.mockResolvedValue(
+        create(GetMatchResponseSchema, {
+          match: {
+            checkInSeconds: 60,
+            exerciseId: "bench",
+            matchId: "m-1",
+            readyDeadline: { seconds: 1060n },
+            status: "IN_PROGRESS",
+          },
+        }),
+      );
+      mockGetActiveWorkoutSession.mockResolvedValue(
+        create(GetActiveWorkoutSessionResponseSchema, {
+          session: {
+            planId: "plan-open",
+            sessionId: "old-session",
+            startedAt: { seconds: startedAt },
+          },
+        }),
+      );
+
+      const { getSoloMatchSessionData } =
+        await import("@/features/solo-match/server/get-challenge-page-data");
+      const data = await getSoloMatchSessionData("m-1");
+
+      expect(data.unfinishedWorkout?.sessionId).toBe(unfinished);
+      expect(data.planId).toBe(planId);
+      expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
+    },
+  );
 
   it("loads the result page without creating a session plan", async () => {
     const { getSoloMatchResultData } =

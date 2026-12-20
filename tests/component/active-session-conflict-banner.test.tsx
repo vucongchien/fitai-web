@@ -3,12 +3,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { renderWithIntl } from "../support/intl";
 const mocks = vi.hoisted(() => ({
+  refresh: vi.fn(),
   replace: vi.fn(),
   cancelActiveSessionAction: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ replace: mocks.replace, push: vi.fn() }),
+  useRouter: () => ({ refresh: mocks.refresh, replace: mocks.replace, push: vi.fn() }),
 }));
 vi.mock("@/features/roadmap/server/cancel-active-session-action", () => ({
   cancelActiveSessionAction: mocks.cancelActiveSessionAction,
@@ -80,6 +81,18 @@ describe("ActiveSessionConflictBanner", () => {
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/workouts/live/plan-b"));
     expect(mocks.cancelActiveSessionAction).toHaveBeenCalledTimes(1);
     expect(mocks.cancelActiveSessionAction).toHaveBeenCalledWith("session-1");
+  });
+
+  it("reloads the current page after cancel when there is nowhere else to go", async () => {
+    mocks.cancelActiveSessionAction.mockResolvedValue({ ok: true });
+    renderWithIntl(<ActiveSessionConflictBanner sessionId="session-1" />);
+    expect(screen.queryByRole("link")).toBeNull();
+
+    startCancel();
+    fireEvent.click(screen.getByRole("button", { name: "Yes, cancel it" }));
+
+    await waitFor(() => expect(mocks.refresh).toHaveBeenCalledTimes(1));
+    expect(mocks.replace).not.toHaveBeenCalled();
   });
 
   it("keeps the banner and announces the error when cancel fails", async () => {
