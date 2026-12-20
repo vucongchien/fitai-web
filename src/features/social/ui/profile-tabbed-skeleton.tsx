@@ -11,7 +11,6 @@ export function ProfileTabbedSkeleton() {
         <div className="flex items-start justify-between gap-4">
           <div className="flex-1 space-y-2">
             <div className="h-7 w-48 rounded-md bg-neutral-100 animate-pulse" />
-            <div className="h-4 w-28 rounded-md bg-neutral-100 animate-pulse" />
             <div className="h-4 w-64 rounded-md bg-neutral-100 animate-pulse pt-2" />
           </div>
           <div className="h-20 w-20 sm:h-24 sm:w-24 rounded-full bg-neutral-100 animate-pulse shrink-0" />
@@ -19,10 +18,6 @@ export function ProfileTabbedSkeleton() {
 
         <div className="mt-4 flex items-center justify-between">
           <div className="h-4 w-24 rounded-md bg-neutral-100 animate-pulse" />
-          <div className="flex gap-2">
-            <div className="h-7 w-7 rounded-full bg-neutral-100 animate-pulse" />
-            <div className="h-7 w-7 rounded-full bg-neutral-100 animate-pulse" />
-          </div>
         </div>
 
         <div className="mt-4 flex gap-3">
@@ -32,7 +27,7 @@ export function ProfileTabbedSkeleton() {
       </div>
 
       <div className="flex border-b border-neutral-200 bg-white">
-        {["Overview", "Posts", "Replies", "Media"].map((t, idx) => (
+        {["Overview", "Posts"].map((t, idx) => (
           <div
             key={t}
             className={[
