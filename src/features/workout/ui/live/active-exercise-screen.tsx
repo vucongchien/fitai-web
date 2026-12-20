@@ -19,9 +19,10 @@ function targetLabel(exercise: LiveExercise, spec?: MotionSpec | null): string {
   const isTimed = isTimedExercise(exercise, spec);
 
   if (isTimed) {
-    const sec = exercise.durationSeconds > 0 ? exercise.durationSeconds : 30;
-    return `${sec} sec`;
+    const sec = exercise.durationSeconds;
+    return sec > 0 ? `${sec} sec` : "";
   }
+  if (exercise.targetReps <= 0) return "";
   const reps = `${exercise.targetReps} reps`;
   const weighted = exercise.isWeighted && exercise.targetWeightKg > 0;
   return weighted ? `${reps} · ${exercise.targetWeightKg} kg` : reps;
@@ -61,7 +62,7 @@ export function ActiveExerciseScreen({
   repCount?: number;
   metrics?: {
     angle: number;
-    rom: number;
+    rom: number | null;
     phase: string;
     startDeg: number;
     endDeg: number;
@@ -115,27 +116,22 @@ export function ActiveExerciseScreen({
 
   const timed = isTimedExercise(exercise, spec);
 
-  const durationTarget = exercise.durationSeconds > 0 ? exercise.durationSeconds : 30;
+  const durationTarget = exercise.durationSeconds;
   const setTotal = setTotalSeconds > 0 ? setTotalSeconds : durationTarget;
-  const tracking = !timed && repCount !== undefined && exercise.targetReps > 0;
-  const hasInstrument = timed || tracking;
-
-  const display = timed
-    ? repCount && repCount > 0
-      ? `${repCount}s / ${setTotal}s`
-      : formatCountdown(Math.max(0, secondsLeft))
-    : `${repCount ?? 0} / ${exercise.targetReps}`;
-
-  const ringLabel = timed ? "Time remaining in this set" : "Reps completed in this set";
-  const progress = timed
-    ? repCount && repCount > 0
-      ? Math.min(1, repCount / setTotal)
-      : setTotal > 0
-        ? Math.max(0, secondsLeft) / setTotal
-        : null
-    : tracking
-      ? repCount! / exercise.targetReps
-      : null;
+  const tracking = repCount !== undefined;
+  const target = timed ? setTotal : exercise.targetReps;
+  const hasInstrument = tracking || (timed && setTotal > 0);
+  const unit = timed ? "s" : "";
+  const display = tracking
+    ? String(repCount) + unit + (target > 0 ? " / " + target + unit : "")
+    : formatCountdown(Math.max(0, secondsLeft));
+  const ringLabel = timed
+    ? tracking
+      ? "Verified hold time in this set"
+      : "Time remaining in this set"
+    : "Reps completed in this set";
+  const progress =
+    hasInstrument && target > 0 ? (repCount ?? Math.max(0, secondsLeft)) / target : null;
 
   const volumeLabel = totalVolumeKg > 0 ? `Volume: ${format.number(totalVolumeKg)} kg` : undefined;
 

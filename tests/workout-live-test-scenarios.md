@@ -49,8 +49,8 @@ Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành
 
 ### 3. `tests/unit/training-load.test.ts`
 
-- **Mục tiêu**: Kiểm thử các công thức tính toán tải tập luyện (`sessionVolumeKg`, `averageRpe`, `averageFormScore`, `estimateCalories`).
-- **Kịch bản**: Đảm bảo Calories và Volume được tính đúng chuẩn thể thao thay vì công thức hardcode.
+- Kiểm tra tổng khối lượng, mức gắng sức trung bình và điểm kỹ thuật trung bình từ các hiệp đã lưu.
+- Khi chưa có đánh giá hoặc điểm kỹ thuật, kết quả trung bình tương ứng phải để trống. Không suy ra kcal từ khối lượng tạ.
 
 ---
 

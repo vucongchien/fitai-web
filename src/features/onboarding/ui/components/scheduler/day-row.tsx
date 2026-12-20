@@ -4,6 +4,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { cn } from "@/shared/lib/cn";
+import { SelectField } from "@/shared/ui/compact-select";
 
 import type { DayAvailability, DayKey, TimeOption, TimeRange } from "./types";
 
@@ -118,36 +119,26 @@ export function DayRow({ day, label, state, options, onChange }: DayRowProps) {
             {state.ranges.map((range, index) => (
               <div key={range.id} className="flex items-center gap-1.5 flex-wrap sm:flex-nowrap">
                 {/* Start Time Select */}
-                <select
+                <SelectField
+                  label={`Start time for ${label}`}
                   value={range.start}
-                  onChange={(e) => handleUpdateRange(range.id, "start", e.target.value)}
-                  className="h-8.5 px-2.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-mono font-medium text-[var(--color-text)] shadow-2xs focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
-                  aria-label={`Start time for ${label}`}
-                >
-                  {options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(time) => handleUpdateRange(range.id, "start", time)}
+                  options={options}
+                  className="h-8.5 px-2 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-mono font-medium text-[var(--color-text)] shadow-2xs focus:border-[var(--color-action)]"
+                />
 
                 <span className="text-[var(--color-text-muted)] text-xs font-medium">
                   {t("to")}
                 </span>
 
                 {/* End Time Select */}
-                <select
+                <SelectField
+                  label={`End time for ${label}`}
                   value={range.end}
-                  onChange={(e) => handleUpdateRange(range.id, "end", e.target.value)}
-                  className="h-8.5 px-2.5 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-mono font-medium text-[var(--color-text)] shadow-2xs focus:outline-none focus:border-[var(--color-action)] cursor-pointer"
-                  aria-label={`End time for ${label}`}
-                >
-                  {options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(time) => handleUpdateRange(range.id, "end", time)}
+                  options={options}
+                  className="h-8.5 px-2 rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] text-xs font-mono font-medium text-[var(--color-text)] shadow-2xs focus:border-[var(--color-action)]"
+                />
 
                 {/* Delete Slot Button */}
                 <button

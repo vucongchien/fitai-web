@@ -143,7 +143,7 @@
     "todayMealsDescription": "Thực đơn theo lịch và các bữa đã ghi",
     "trendTitle": "Xu hướng calo trong 7 ngày",
     "trendDescription": "Đã ghi <countLabel>{count}</countLabel> trong {days} ngày qua",
-    "trendAria": "Lượng calo đã ghi mỗi ngày trong tuần so với mục tiêu",
+    "trendAria": "Lượng calo đã ghi mỗi ngày trong tuần",
     "trendEmpty": "Chưa ghi bữa ăn nào trong tuần này.",
     "target": "Mục tiêu",
     "versusTarget": "so với mục tiêu",

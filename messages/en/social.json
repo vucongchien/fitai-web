@@ -17,7 +17,6 @@
     "profileAria": "{name}'s profile",
     "verifiedPartner": "Verified partner",
     "sponsored": "Sponsored",
-    "moreOptions": "More options",
     "timeJustNow": "just now",
     "timeMinutes": "{count}m",
     "timeHours": "{count}h",
@@ -103,36 +102,6 @@
       "media": "Media"
     }
   },
-  "thread": {
-    "title": "Thread",
-    "back": "Back",
-    "options": "Thread options",
-    "viewsCount": "{count} views",
-    "viewsCountK": "{count}K views",
-    "notFoundTitle": "Thread not found",
-    "notFoundDescription": "This post may have been deleted or is unavailable.",
-    "backToCommunity": "Back to Community",
-    "sortTop": "Top",
-    "sortNewest": "Newest",
-    "viewActivity": "View activity",
-    "replyingTo": "Replying to",
-    "cancelReply": "Cancel reply",
-    "youAlt": "You",
-    "replyToMention": "Reply to @{name}…",
-    "replyToAuthor": "Reply to {name}…",
-    "sendReply": "Send reply",
-    "loadingReplies": "Loading replies…",
-    "loadRepliesError": "Could not load replies.",
-    "tryAgain": "Try again",
-    "noReplies": "No replies yet. Be the first to start the conversation!",
-    "authorBadge": "· Author",
-    "commentOptions": "Comment options",
-    "replyOptions": "Reply options",
-    "delete": "Delete",
-    "likeReply": "Like reply",
-    "replyToComment": "Reply to comment",
-    "shareReply": "Share reply"
-  },
   "notifications": {
     "back": "Back",
     "title": "Notifications",
@@ -159,11 +128,9 @@
     "athleteProfile": "Athlete Profile"
   },
   "threadDetail": {
-    "notFoundTitle": "Thread not found",
+    "notFoundTitle": "Post not found",
     "notFoundDescription": "This post may have been deleted or is unavailable.",
     "backToCommunity": "Back to Community",
-    "title": "Thread",
-    "options": "Thread options",
     "loadingComments": "Loading comments"
   },
   "threadReplies": {
@@ -178,7 +145,6 @@
   },
   "threadPost": {
     "sponsored": "Sponsored",
-    "moreOptions": "More options",
     "viewActivity": "View activity"
   },
   "threadComment": {
@@ -186,7 +152,6 @@
     "commentOptions": "Comment options",
     "replyOptions": "Reply options",
     "delete": "Delete",
-    "likeReply": "Like reply",
     "replyToComment": "Reply to comment",
     "shareReply": "Share reply"
   }

@@ -373,8 +373,7 @@
     "timeLabel": "Time",
     "volumeLabel": "Volume",
     "completedSetsLabel": "Completed Sets",
-    "fatigueLevelLabel": "Fatigue Level",
-    "rpeLabel": "Physical Exertion Index"
+    "rpeLabel": "Average effort"
   },
   "stoppedPage": {
     "title": "Workout stopped",
@@ -409,8 +408,13 @@
     "closeApply": "Close & Apply"
   },
   "setConfirm": {
+    "currentSet": "Set {current}",
     "setCounter": "Set {current} of {total}",
     "closeDialog": "Close dialog",
+    "actualSeconds": "Actual Duration (seconds)",
+    "actualReps": "Actual Completed Reps",
+    "unrated": "Unrated",
+    "weightRequired": "Actual weight (kg, required)",
     "weightLabel": "Weight (kg)",
     "rpeLabel": "Perceived Exertion",
     "retrySet": "Retry Set",

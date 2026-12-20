@@ -135,17 +135,6 @@ describe("user Health Profile gRPC Services & Actions", () => {
       }),
     );
 
-    mockGetWorkoutHistory.mockResolvedValue({
-      sessions: [
-        {
-          sessionId: "sess-1",
-          totalSets: 3,
-          totalVolume: 2400,
-          averageFormScore: 92,
-        },
-      ],
-    } as any);
-
     const { getProfileData } = await import("@/features/profile/server/get-profile-data");
     const result = await getProfileData();
 
@@ -153,6 +142,10 @@ describe("user Health Profile gRPC Services & Actions", () => {
     expect(result.user.experienceLevel).toBe("Advanced");
     expect(result.highlights.currentWeightKg).toBe(70);
     expect(result.bestPr?.oneRepMax).toBe(160);
+    expect(result.bestPr?.achievedAt).toBeNull();
+    expect(result.user).not.toHaveProperty("level");
+    expect(result).not.toHaveProperty("stats");
+    expect(mockGetWorkoutHistory).not.toHaveBeenCalled();
     expect(result.injuries).toHaveLength(1);
     expect(result.injuries[0]).toMatchObject({
       id: "inj-99",

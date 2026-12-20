@@ -143,7 +143,7 @@
     "todayMealsDescription": "Scheduled menu options and logged meals",
     "trendTitle": "7-Day Calorie Trend",
     "trendDescription": "Logged <countLabel>{count}</countLabel> of the last {days} days",
-    "trendAria": "Calories logged each day this week against the daily target",
+    "trendAria": "Calories logged each day this week",
     "trendEmpty": "No meals logged this week.",
     "target": "Target",
     "versusTarget": "vs target",

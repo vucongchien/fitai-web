@@ -76,6 +76,8 @@ describe("LandingPage", () => {
     expect(screen.getByText("Minh K.")).toBeTruthy();
     expect(screen.getByText("Linh T.")).toBeTruthy();
     expect(screen.getByText("Lower & Squat Mechanics · Clean Form")).toBeTruthy();
+    expect(screen.getByText(/1v1 demo/i)).toBeTruthy();
+    expect(screen.getByText(/sample post/i)).toBeTruthy();
     expect(screen.getByText("24")).toBeTruthy();
   });
 
@@ -86,6 +88,7 @@ describe("LandingPage", () => {
     expect(screen.getByText("Transformation Gallery")).toBeTruthy();
     expect(screen.getByText("Ready for your 4-week plan?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Lose Fat" }));
-    expect(screen.getByText(/1,850 kcal high-protein meals/i)).toBeTruthy();
+    expect(screen.getByText(/fat-loss plan & high-protein meals/i)).toBeTruthy();
+    expect(screen.queryByText(/1,850 kcal high-protein meals/i)).toBeNull();
   });
 });

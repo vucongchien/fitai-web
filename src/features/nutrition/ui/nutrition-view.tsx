@@ -92,22 +92,22 @@ export function NutritionView({ data }: NutritionViewProps) {
                         label: t("macros.calories"),
                         value: `${day.calories.toLocaleString(locale)} kcal`,
                       },
-                      {
-                        label: t("overview.target"),
-                        value: `${data.caloriesTargetPerDay.toLocaleString(locale)} kcal`,
-                      },
-                      {
-                        label: t("overview.versusTarget"),
-                        value: signedDelta(
-                          day.calories - data.caloriesTargetPerDay,
-                          " kcal",
-                          locale,
-                        ),
-                      },
+                      ...(hasTarget
+                        ? [
+                            {
+                              label: t("overview.target"),
+                              value: `${target.toLocaleString(locale)} kcal`,
+                            },
+                            {
+                              label: t("overview.versusTarget"),
+                              value: signedDelta(day.calories - target, " kcal", locale),
+                            },
+                          ]
+                        : []),
                     ],
                   },
           }))}
-          reference={{ label: t("overview.target"), value: data.caloriesTargetPerDay }}
+          reference={hasTarget ? { label: t("overview.target"), value: target } : undefined}
           tone="recovery"
           yLabel="kcal"
         />

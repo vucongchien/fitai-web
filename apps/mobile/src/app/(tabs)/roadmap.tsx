@@ -91,7 +91,8 @@ export default function RoadmapScreen() {
               </Body>
               <Body>
                 {SessionPlanStatus[session.status]?.toLowerCase().replaceAll("_", " ")} ·{" "}
-                {session.estimatedDurationMinutes} min ·{" "}
+                {session.estimatedDurationMinutes > 0 &&
+                  `${session.estimatedDurationMinutes} min · `}
                 {RoadmapPhase[week.phase]?.toLowerCase().replaceAll("_", " ")}
               </Body>
             </View>

@@ -1,11 +1,3 @@
-/**
- * Training load, 1RM and anomaly detection.
- *
- * BR-WL-02: load > 250% of the mean of the last 5 comparable sessions requires
- *           confirmation before saving.
- * BR-WL-04 / FR-WL-04: estimated 1RM via the Epley formula, celebrated on a PR.
- */
-
 import type { SetLogDraft } from "@/features/workout/model/live-session.types";
 
 /** BR-WL-02 threshold: 250% of the recent average. */
@@ -26,10 +18,6 @@ export function totalReps(sets: Pick<SetLogDraft, "actualReps">[]): number {
   return sets.reduce((total, set) => total + Math.max(0, set.actualReps), 0);
 }
 
-/**
- * BR-WL-02. Returns false when there is no usable baseline (first sessions, or a
- * bodyweight-only history where volume is 0) — we never block on a zero divisor.
- */
 export function isAnomalousLoad(currentVolumeKg: number, recentAvgVolumeKg: number): boolean {
   if (recentAvgVolumeKg <= 0) {
     return false;
@@ -90,7 +78,7 @@ export function findNewPersonalRecords(
 }
 
 export function averageRpe(sets: SetLogDraft[]): number | null {
-  const scored = sets.filter((set) => typeof set.rpe === "number");
+  const scored = sets.filter((set) => typeof set.rpe === "number" && set.rpe > 0);
   if (scored.length === 0) {
     return null;
   }
@@ -104,13 +92,4 @@ export function averageFormScore(sets: SetLogDraft[]): number | null {
     return null;
   }
   return scored.reduce((total, set) => total + (set.formScore ?? 0), 0) / scored.length;
-}
-
-/**
- * Rough session burn. Deliberately coarse: ~6 kcal/min of work at moderate
- * effort, nudged by the volume actually moved. Report copy calls it an estimate.
- */
-export function estimateCalories(durationMin: number, volumeKg: number): number {
-  const base = Math.max(0, durationMin) * 6;
-  return Math.round(base + volumeKg * 0.02);
 }

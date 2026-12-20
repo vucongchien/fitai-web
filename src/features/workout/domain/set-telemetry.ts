@@ -1,9 +1,3 @@
-/**
- * Accumulates what happens during one tracked set: reps, ROM, rule violations and
- * how many frames actually tracked. Shared by the ONNX and simulated engines so
- * both produce identical telemetry for the review sheet and LogWorkoutSet.
- */
-
 import { EMPTY_TELEMETRY } from "@/features/workout/domain/motion-engine";
 import type { SetTelemetry } from "@/features/workout/domain/motion-engine";
 import { createRepCounter, feedRepCounter } from "@/features/workout/domain/pose-metrics";
@@ -83,11 +77,7 @@ export function summarise(accumulator: Accumulator, endedAt = Date.now()): SetTe
   const seconds = (endedAt - accumulator.startedAt) / 1000;
   const countedReps = accumulator.counter.count;
   const averageRom =
-    counted.length === 0
-      ? countedReps > 0
-        ? 100
-        : 0
-      : counted.reduce((total, rom) => total + rom, 0) / counted.length;
+    counted.length === 0 ? null : counted.reduce((total, rom) => total + rom, 0) / counted.length;
   return {
     averageRom,
     countedReps,

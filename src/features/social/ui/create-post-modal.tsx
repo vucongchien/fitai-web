@@ -7,6 +7,7 @@ import { type ChangeEvent, useId, useRef, useState, useTransition } from "react"
 
 import { UPLOADABLE_IMAGE_ACCEPT, uploadImage } from "@/shared/lib/upload-image";
 import { Button } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 
 import { POST_VISIBILITIES } from "../model/post-visibility";
@@ -176,26 +177,23 @@ export function CreatePostModal({
               </span>
             )}
           </div>
-          <div>
+          <div className="min-w-0">
             <span className="text-sm font-semibold text-neutral-900 block leading-tight">
               {userName}
             </span>
             <div className="mt-1 flex items-center gap-1.5">
-              <label className="inline-flex items-center gap-1 rounded-md bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-600 hover:bg-neutral-200 transition-colors">
+              <SelectField
+                label={t("audience")}
+                className="gap-1 rounded-md bg-neutral-100 px-2 py-1 text-[11px] font-medium text-neutral-600 transition-colors hover:bg-neutral-200"
+                value={visibility}
+                options={POST_VISIBILITIES.map((value) => ({
+                  value,
+                  label: visibilityLabels[value],
+                }))}
+                onChange={setVisibility}
+              >
                 <VisibilityIcon aria-hidden size={11} />
-                <select
-                  aria-label={t("audience")}
-                  className="cursor-pointer bg-transparent"
-                  onChange={(e) => setVisibility(e.target.value as PostVisibility)}
-                  value={visibility}
-                >
-                  {POST_VISIBILITIES.map((value) => (
-                    <option key={value} value={value}>
-                      {visibilityLabels[value]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              </SelectField>
             </div>
           </div>
         </div>

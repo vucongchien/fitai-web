@@ -57,7 +57,8 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
   const baseKey = `${initialGamification.streakDays}:${initialGamification.isActiveToday}:${initialGamification.coins}:${initialGamification.streakRepair?.lastActiveDate ?? ""}:${initialGamification.streakRepair?.missedDays ?? 0}`;
   const gamification =
     overrideState?.baseKey === baseKey ? overrideState.value : initialGamification;
-  const offer = gamification.streakRepair;
+  const { coins } = gamification;
+  const offer = coins == null ? undefined : gamification.streakRepair;
   const offerSignature = offer?.canRepair ? `${offer.lastActiveDate}:${offer.missedDays}` : "";
   const idempotencyRef = useRef<{ signature: string; key: string }>({
     signature: "",
@@ -141,8 +142,8 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
     }
   };
 
-  const canAfford = offer ? gamification.coins >= offer.repairCost : false;
-  const missingCoins = offer ? Math.max(0, offer.repairCost - gamification.coins) : 0;
+  const canAfford = offer && coins != null && coins >= offer.repairCost;
+  const missingCoins = offer && coins != null ? Math.max(0, offer.repairCost - coins) : 0;
 
   const handleRepair = async () => {
     if (!offer?.canRepair || !canAfford || submitting) {
@@ -195,7 +196,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
           levelProgress: gamification.levelProgress,
         },
       });
-      setNotice({ kind: "repaired", streak: result.streakDays });
+      setNotice(result.streakDays == null ? null : { kind: "repaired", streak: result.streakDays });
       if (dialogRef.current?.open) {
         dialogRef.current.close();
       }
@@ -240,7 +241,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
         </div>
       ) : null}
 
-      {offer?.canRepair ? (
+      {offer?.canRepair && coins != null ? (
         <>
           <div className="px-5 sm:px-6 pt-3">
             <section aria-label={t("bannerAria")} className={styles.banner}>
@@ -305,7 +306,7 @@ export function HomeStreakRepair({ initialGamification, usePortal = true }: Home
               <div className={styles.summaryRow}>
                 <span className={styles.summaryLabel}>{t("balanceLabel")}</span>
                 <span className={styles.summaryValue}>
-                  🪙 {t("coinsAmount", { count: format.number(gamification.coins) })}
+                  🪙 {t("coinsAmount", { count: format.number(coins) })}
                 </span>
               </div>
 

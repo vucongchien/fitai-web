@@ -85,6 +85,7 @@ export function isTimedExercise(
   exercise?: Partial<LiveExercise> | null,
   spec?: Partial<MotionSpec> | null,
 ): boolean {
+  if ((exercise?.durationSeconds ?? 0) > 0) return true;
   if (spec) {
     const generic = spec as {
       rep_type?: string;
@@ -99,10 +100,6 @@ export function isTimedExercise(
     if (generic.phase_detection?.metric !== undefined) {
       return generic.phase_detection.metric === "none";
     }
-  }
-
-  if (exercise && (exercise.durationSeconds ?? 0) > 0) {
-    return true;
   }
 
   return false;

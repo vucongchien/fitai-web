@@ -288,6 +288,17 @@ describe("Solo Match Domain State & Invariants", () => {
     });
   });
 
+  it("has no form percentage before receiving a score in a timed duel", () => {
+    expect(
+      computeSoloRepProgressPercent({
+        challengeType: "DURATION",
+        currentAngle: 0,
+        exerciseId: "plank",
+        myFormScore: null,
+      }),
+    ).toBeNull();
+  });
+
   it("computes solo rep progress percent for REPS and DURATION modes", () => {
     expect(
       computeSoloRepProgressPercent({

@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/cn";
 
-import type { ProfileStatsVM } from "../model/gamification.types";
+import { PROFILE_HISTORY_LIMIT, type ProfileStatsVM } from "../model/gamification.types";
 
 interface ProfileStatsGridProps {
   stats: ProfileStatsVM;
@@ -34,7 +34,7 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
     {
       id: "streak",
       label: t("dayStreak"),
-      value: stats.streakDays.toString(),
+      value: stats.streakDays?.toString() ?? "--",
       icon: <Flame className="h-5 w-5 text-amber-500 fill-amber-500" />,
       bg: "bg-amber-500/10",
       href: undefined,
@@ -58,14 +58,17 @@ export function ProfileStatsGrid({ stats }: ProfileStatsGridProps) {
       : {
           id: "xp",
           label: t("totalXp"),
-          value: format.number(stats.totalXp),
+          value: stats.totalXp === null ? "--" : format.number(stats.totalXp),
           icon: <Zap className="h-5 w-5 text-indigo-500 fill-indigo-500" />,
           bg: "bg-indigo-500/10",
         },
     {
       id: "workouts",
       label: t("workoutsCompleted"),
-      value: stats.completedWorkouts.toString(),
+      value:
+        stats.completedWorkouts === PROFILE_HISTORY_LIMIT
+          ? `${PROFILE_HISTORY_LIMIT}+`
+          : (stats.completedWorkouts?.toString() ?? "--"),
       icon: <Dumbbell className="h-5 w-5 text-emerald-500" />,
       bg: "bg-emerald-500/10",
       href: undefined,

@@ -31,6 +31,28 @@ describe("HomeStreakRepair", () => {
     });
   });
 
+  it("does not offer to spend coins when the wallet is unavailable", () => {
+    renderWithIntl(
+      <HomeStreakRepair
+        usePortal={false}
+        initialGamification={{
+          streakDays: 0,
+          isActiveToday: false,
+          coins: null,
+          streakRepair: {
+            canRepair: true,
+            missedDays: 1,
+            repairableStreak: 14,
+            repairCost: 30,
+            lastActiveDate: "2026-12-04",
+          },
+        }}
+      />,
+    );
+    expect(screen.getByTitle("0 days streak")).toBeInTheDocument();
+    expect(screen.queryByTitle(/FitCoins/)).toBeNull();
+    expect(HTMLDialogElement.prototype.showModal).not.toHaveBeenCalled();
+  });
   it("auto-opens modal on a broken streak, repairs immediately, and updates chips", async () => {
     repairStreakActionMock.mockResolvedValueOnce({
       ok: true,

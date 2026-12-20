@@ -41,7 +41,7 @@ export interface MotionEngineOptions {
   /** Tracking gave up (dark room, floor exercise) — hand over to manual logging. */
   onFallback?: (reason: string) => void;
   /** Called when a rep closes, counted or not. */
-  onRep?: (rep: { count: number; romPercentage: number; counted: boolean }) => void;
+  onRep?: (rep: { count: number; romPercentage: number | null; counted: boolean }) => void;
 }
 
 // Owns the motion engine lifecycle for current exercise
@@ -61,7 +61,7 @@ export function useMotionEngine(options: MotionEngineOptions = {}) {
     frameIndex: number;
     metricName: string;
     angle: number;
-    rom: number;
+    rom: number | null;
     phase: string;
     repCount: number;
     startDeg: number;

@@ -13,6 +13,7 @@ import {
 } from "../../src/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import {
   GetWorkoutSessionDetailResponseSchema,
+  LogWorkoutSetRequestSchema,
   LogWorkoutSetVersionedResponseSchema,
   WorkoutSetDetailSchema,
 } from "../../src/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
@@ -389,12 +390,16 @@ describe("mobile manual workout UI with synthetic contract data", () => {
     );
     mount(<SessionScreen />);
     await screen.findByText("Squat · Set 2");
+    expect(screen.getByLabelText("Actual repetitions")).toHaveValue("");
+    fireEvent.click(screen.getByText("Record set"));
+    expect(mocks.write).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText("Actual repetitions"), { target: { value: "6" } });
     fireEvent.click(screen.getByText("Record set"));
     await screen.findByText("Push-up · Set 1");
     expect(screen.getByText(/0:4[45] rest remaining/)).toBeInTheDocument();
     expect(mocks.write).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
-        set: expect.objectContaining({ exerciseId: "squat", setNumber: 2 }),
+        set: expect.objectContaining({ exerciseId: "squat", setNumber: 2, actualReps: 6, rpe: 0 }),
       }),
       expect.anything(),
     );
@@ -432,7 +437,29 @@ describe("mobile manual workout UI with synthetic contract data", () => {
     );
     expect(mocks.replace).toHaveBeenCalledOnce();
   });
+  it("keeps a tracked draft without rendering an unknown form score", async () => {
+    state.draft = {
+      state: "draft",
+      expectedVersion: 0n,
+      request: create(LogWorkoutSetRequestSchema, {
+        sessionId: "session-1",
+        exerciseId: "squat",
+        setNumber: 2,
+        actualReps: 6,
+        targetReps: 8,
+        weight: 20,
+        cameraAngle: "side",
+      }),
+    };
+    mount(<SessionScreen />);
+    const label = await screen.findByText(/Saved camera result/);
+    expect(label).not.toHaveTextContent("Form");
+    expect(screen.getByLabelText("Actual repetitions")).toHaveValue("6");
+    expect(mocks.write).not.toHaveBeenCalled();
+  });
+
   it("seeds edits from the saved set and writes its captured version", async () => {
+    state.detail.sets[0]!.cameraAngle = "front";
     mount(<SessionScreen />);
     fireEvent.click(await screen.findByText("Edit set 1"));
     expect(screen.getByLabelText("Actual repetitions")).toHaveValue("9");

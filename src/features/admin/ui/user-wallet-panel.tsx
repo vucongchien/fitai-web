@@ -329,13 +329,15 @@ export function UserWalletPanel({ userId }: UserWalletPanelProps) {
                           </span>
                         )}
                       </div>
-                      <p className="text-[10px] text-neutral-400 pt-0.5 font-mono">
-                        {new Date(tx.createdAt).toLocaleTimeString(locale, {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}{" "}
-                        · {new Date(tx.createdAt).toLocaleDateString(locale)}
-                      </p>
+                      {tx.createdAt && (
+                        <p className="text-[10px] text-neutral-400 pt-0.5 font-mono">
+                          {new Date(tx.createdAt).toLocaleTimeString(locale, {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}{" "}
+                          · {new Date(tx.createdAt).toLocaleDateString(locale)}
+                        </p>
+                      )}
                     </div>
                   </div>
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronRight, Search, UserPlus, Users } from "lucide-react";
-import { useFormatter, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -20,7 +20,6 @@ interface ProfileFriendsViewProps {
 
 export function ProfileFriendsView({ followers, following }: ProfileFriendsViewProps) {
   const t = useTranslations("profile.friends");
-  const format = useFormatter();
   const [activeTab, setActiveTab] = useState<"following" | "followers">("following");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -131,11 +130,6 @@ export function ProfileFriendsView({ followers, following }: ProfileFriendsViewP
                       <div className="min-w-0">
                         <div className="text-[15px] font-bold text-neutral-800 group-hover:text-neutral-900 truncate">
                           {user.fullName}
-                        </div>
-                        <div className="text-[13px] font-medium text-neutral-400 mt-0.5">
-                          {user.xp
-                            ? `${format.number(user.xp)} XP`
-                            : t("level", { level: user.level || 1 })}
                         </div>
                       </div>
                     </Link>

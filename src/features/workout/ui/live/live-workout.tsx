@@ -22,6 +22,7 @@ import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { LiveWorkoutModals } from "@/features/workout/ui/live/live-workout-modals";
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 import { RestScreen } from "@/features/workout/ui/live/rest-screen";
+import type { SetConfirmData } from "@/features/workout/ui/live/set-confirm-dialog";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
 import { DEFAULT_LOCALE, isAppLocale } from "@/shared/i18n/config";
 import { hapticFeedback } from "@/shared/lib/haptic-feedback";
@@ -58,6 +59,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       if (camera.isCustomVideo) {
         return;
       }
+      workoutEffects.preserveCameraSet();
       workoutEffects.setManualForSet(true);
       toast.info(
         reason === "low-light"
@@ -108,7 +110,18 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     },
   });
 
+  const reviewedStep = useRef<typeof session.step>(null);
+  const reviewSet = useCallback(() => {
+    reviewedStep.current = session.step;
+    audio.stopCues();
+    session.actions.pauseSet();
+    setConfirmSetOpen(true);
+  }, [audio, session.actions, session.step]);
+  const reviewOnce = useCallback(() => {
+    if (reviewedStep.current !== session.step) reviewSet();
+  }, [reviewSet, session.step]);
   const workoutEffects = useLiveWorkoutEffects({
+    reviewSet: reviewOnce,
     audio,
     camera,
     cameraOn,
@@ -133,7 +146,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
   }, [audio]);
 
   const sessionStatus = session.status;
-  const cameraActive = (cameraBranch || Boolean(workoutEffects.spec)) && cameraOn;
+  const cameraActive = Boolean(workoutEffects.spec) && cameraOn;
 
   const durationWarning =
     session.duration === "long" || session.duration === "very-long"
@@ -204,7 +217,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
       if (!node) return;
 
       if (sessionStatus === "ready") {
-        if (cameraActive) {
+        if (cameraBranch) {
           motionRef.current.startCalibration();
         } else {
           startSetRef.current(listeningRef.current);
@@ -248,7 +261,18 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         cleanupEffects?.();
       };
     },
-    [cameraActive, durationWarning, locale, online, protectionNote, sessionStatus],
+    [
+      cameraActive,
+      cameraBranch,
+      durationWarning,
+      locale,
+      online,
+      protectionNote,
+      sessionStatus,
+      workoutEffects.completedValue,
+      exercise?.exerciseId,
+      camera.customVideoSrc,
+    ],
   );
 
   // Clean up media and engine resources safely on unmount without trigger ref loops
@@ -259,6 +283,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         prepTimerRef.current = null;
       }
       audio.stopAll();
+      workoutEffectsRef.current.resetCameraSync();
       camera.stop();
       motion.dispose();
     };
@@ -302,7 +327,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     }
   }
 
-  const isPreSetReady = sessionStatus === "ready" && cameraActive;
+  const isPreSetReady = sessionStatus === "ready" && cameraBranch;
 
   const cameraStage = cameraActive ? (
     <CameraStage
@@ -335,7 +360,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
             exerciseName={exercise.name}
             onAlignedLock={triggerStartAfterCountdown}
             onSkip={beginSetImmediately}
-            onSwitchManual={() => workoutEffects.setManualForSet(true)}
+            onSwitchManual={() => setCameraOn(false)}
             pose={motion.pose}
             recommendedAngle={plan.motionSpecs?.[exercise.exerciseId]?.recommendedCameraAngle}
             rulesUrl={workoutEffects.spec?.localRulesUrl}
@@ -346,11 +371,18 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     </CameraStage>
   ) : null;
 
-  const onToggleCamera =
-    cameraBranch || Boolean(workoutEffects.spec) ? () => setCameraOn((value) => !value) : undefined;
+  const onToggleCamera = workoutEffects.spec
+    ? () => {
+        if (cameraBranch) workoutEffects.preserveCameraSet();
+        workoutEffects.setManualForSet(false);
+        setCameraOn(!cameraOn);
+      }
+    : undefined;
 
-  const secondsElapsed = session.setTotal > 0 ? session.setTotal - session.setLeft : 0;
-  const aiCountedReps = cameraActive ? (motion.repCount ?? 0) : 0;
+  const cameraCount = cameraBranch ? motion.repCount : workoutEffects.capturedCount;
+  const secondsElapsed =
+    cameraCount ?? (session.setTotal > 0 ? session.setTotal - session.setLeft : 0);
+  const aiCountedReps = cameraCount ?? 0;
 
   const modalsProps = {
     aiCountedReps,
@@ -370,12 +402,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
     onClosePain: () => setPainOpen(false),
     onCloseRuleModal: () => setRuleModalOpen(false),
     onCloseVideo: () => setVideoOpen(false),
-    onConfirmSet: (data: {
-      actualReps: number;
-      actualSeconds: number;
-      weightKg: number;
-      rpe?: number;
-    }) => {
+    onConfirmSet: (data: SetConfirmData) => {
       audio.stopCues();
       setConfirmSetOpen(false);
       void finishSet(listening, data);
@@ -426,11 +453,7 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         metrics={motion.metrics}
         onAddTime={() => session.actions.addSetTime(ADD_SECONDS)}
         onBack={onBack}
-        onDone={() => {
-          audio.stopCues();
-          session.actions.pauseSet();
-          setConfirmSetOpen(true);
-        }}
+        onDone={reviewSet}
         onOpenGuide={() => setGuideOpen(true)}
         onReportPain={() => setPainOpen(true)}
         onToggleCamera={onToggleCamera}
@@ -438,11 +461,11 @@ export function LiveWorkout({ plan }: { plan: LiveSessionPlan }) {
         onToggleVoice={onToggleVoice}
         onWatchVideo={undefined}
         recommendedAngle={plan.motionSpecs?.[exercise.exerciseId]?.recommendedCameraAngle}
-        repCount={aiCountedReps}
+        repCount={cameraBranch || cameraCount ? cameraCount : undefined}
         secondsLeft={session.setLeft}
         setTotalSeconds={session.setTotal}
         spec={workoutEffects.spec}
-        totalSets={Math.max(1, exercise.targetSets)}
+        totalSets={exercise.targetSets}
         totalVolumeKg={totalVolumeKg}
         voiceOn={listening}
       />

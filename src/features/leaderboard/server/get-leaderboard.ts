@@ -19,7 +19,6 @@ export async function getLeaderboardData(limit: number = 50): Promise<Leaderboar
     podium: [],
     rankedList: [],
     myStanding: null,
-    totalParticipants: 0,
   };
 
   if (!process.env.FITAI_RPC_URL) {

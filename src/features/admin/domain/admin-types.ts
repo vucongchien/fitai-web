@@ -108,7 +108,6 @@ export interface AdminUser {
   isBot?: boolean;
   createdAt: string;
   updatedAt: string;
-  lastActiveAt: string;
 }
 
 /** UNSPECIFIED (0) on an enum filter means "all". */

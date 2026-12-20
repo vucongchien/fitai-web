@@ -17,7 +17,7 @@ export type EdgeCheckpoint = {
   errorCount: number;
   completed: boolean;
   reason: string;
-  reps: RepLogEntry[];
+  reps: (Omit<RepLogEntry, "romPercentage"> & { romPercentage: number | null })[];
 };
 
 export function readEdgeCheckpoint(
@@ -36,7 +36,7 @@ export function readEdgeCheckpoint(
     !whole(item.value, timed ? MAX_HOLD_SECONDS : MAX_RECORDED_REPS) ||
     !whole(item.frameIndex, MAX_TRACKED_FRAMES) ||
     !whole(item.scoreCount, item.frameIndex) ||
-    (item.value > 0 && item.scoreCount === 0) ||
+    (item.value > 0 && item.frameIndex === 0) ||
     !whole(item.errorCount, MAX_TRACKED_ERRORS) ||
     !Number.isFinite(item.scoreSum) ||
     item.scoreSum < 0 ||
@@ -59,9 +59,10 @@ export function readEdgeCheckpoint(
     if (
       !rep ||
       rep.repNumber !== index + 1 ||
-      !Number.isFinite(rep.romPercentage) ||
-      rep.romPercentage < 0 ||
-      rep.romPercentage > 100 ||
+      (rep.romPercentage !== null &&
+        (!Number.isFinite(rep.romPercentage) ||
+          rep.romPercentage < 0 ||
+          rep.romPercentage > 100)) ||
       !Array.isArray(rep.errorCodes) ||
       rep.errorCodes.length > 128 ||
       rep.errorCodes.some((code) => typeof code !== "string" || code.length > 128) ||

@@ -32,8 +32,8 @@ export function formatDate(
   dayStr: string;
   dateStr: string;
 } {
-  if (!dateProto || !dateProto.year) {
-    return { dayStr: "Mon", dateStr: "" };
+  if (!dateProto?.year || !dateProto.month || !dateProto.day) {
+    return { dayStr: "", dateStr: "" };
   }
   const date = new Date(dateProto.year, dateProto.month - 1, dateProto.day);
   const dayStr = date.toLocaleDateString(locale, { weekday: "short" });
@@ -175,7 +175,7 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
       reps: ex.targetReps,
       durationSeconds: ex.durationSeconds,
       weightKg: ex.targetWeight,
-      restSec: ex.restSetSec > 0 ? ex.restSetSec : 60,
+      restSec: ex.restSetSec,
       notes: ex.notes?.trim() || undefined,
     }));
 
@@ -259,8 +259,8 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
           date: dateStr,
           title: "Recovery Day",
           time: "All day",
-          duration: 20,
-          targetRpe: activeWeekPlan.targetRpe || 6,
+          duration: null,
+          targetRpe: null,
           muscles: [],
           status: "rest",
         });
@@ -270,20 +270,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
         const isRest = sp.targetMuscleGroups?.length === 0;
         const isNext = sp.sessionPlanId === targetNextSessionId;
 
-        const duration =
-          sp.estimatedDurationMinutes && sp.estimatedDurationMinutes > 0
-            ? sp.estimatedDurationMinutes
-            : sp.prescription
-              ? Math.round(
-                  [
-                    ...(sp.prescription.warmUps || []),
-                    ...(sp.prescription.mainExercises || []),
-                    ...(sp.prescription.coolDowns || []),
-                  ].reduce((acc, curr) => acc + (curr.durationSeconds || 0), 0) / 60,
-                ) || 45
-              : isRest
-                ? 20
-                : 40;
+        const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
         const reasoning = sp.reasoning?.trim() || "";
         const isAdapted = Boolean(
@@ -304,9 +291,9 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
           day: dayStr,
           date: dateStr,
           title: muscles.join(", ") || (isRest ? "Recovery Day" : "Workout Session"),
-          time: sp.slotTime || "18:30",
+          time: sp.slotTime || "",
           duration,
-          targetRpe: activeWeekPlan.targetRpe || 7,
+          targetRpe: activeWeekPlan.targetRpe > 0 ? activeWeekPlan.targetRpe : null,
           muscles,
           status: isRest ? "rest" : mapSessionStatus(sp.status, isNext),
           reasoning: reasoning || undefined,
@@ -328,13 +315,15 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
       title: `${countPlanned(activeWeekPlan, false)} strength sessions`,
       description: recoveryLine(countPlanned(activeWeekPlan, true)),
     },
-    {
+  ];
+  if (activeWeekPlan && activeWeekPlan.targetRpe > 0) {
+    contextItems.push({
       id: "effort-target",
       iconName: "gauge",
-      title: `Target effort ${activeWeekPlan?.targetRpe || "6–7"} RPE`,
+      title: `Target effort ${activeWeekPlan.targetRpe} RPE`,
       description: "Progress with challenge and control",
-    },
-  ];
+    });
+  }
 
   const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks, locale);
 
@@ -370,8 +359,8 @@ function mapScheduleWeeks(
             date: dateStr,
             title: "Recovery Day",
             time: "All day",
-            duration: 20,
-            targetRpe: wp.targetRpe || 6,
+            duration: null,
+            targetRpe: null,
             muscles: [],
             status: "rest",
           });
@@ -385,19 +374,7 @@ function mapScheduleWeeks(
             nextFound = true;
           }
 
-          const duration =
-            (sp as any).estimatedDurationMinutes ??
-            (sp.prescription
-              ? Math.round(
-                  [
-                    ...(sp.prescription.warmUps || []),
-                    ...(sp.prescription.mainExercises || []),
-                    ...(sp.prescription.coolDowns || []),
-                  ].reduce((acc, curr) => acc + (curr.durationSeconds || 0), 0) / 60,
-                ) || 45
-              : isRest
-                ? 20
-                : 40);
+          const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
           const reasoning = sp.reasoning?.trim() || "";
           const isAdapted = Boolean(
@@ -418,9 +395,9 @@ function mapScheduleWeeks(
             day: dayStr,
             date: dateStr,
             title: muscles.join(", ") || (isRest ? "Recovery Day" : "Workout Session"),
-            time: sp.slotTime || "18:30",
+            time: sp.slotTime || "",
             duration,
-            targetRpe: wp.targetRpe || 7,
+            targetRpe: wp.targetRpe > 0 ? wp.targetRpe : null,
             muscles,
             status: isRest ? "rest" : mapSessionStatus(sp.status, isNext),
             reasoning: reasoning || undefined,
@@ -460,6 +437,7 @@ export function formatPrescriptionLine(ex: {
   durationSeconds?: number;
   targetWeight?: number;
 }): string {
+  if (!(ex.targetSets > 0) || (!(ex.targetReps > 0) && !((ex.durationSeconds ?? 0) > 0))) return "";
   if ((ex.durationSeconds ?? 0) > 0 && !(ex.targetReps > 0)) {
     return `${ex.targetSets} × ${ex.durationSeconds}s`;
   }
@@ -495,18 +473,8 @@ export function adaptSessionPlanPageData(
   const { dayStr, dateStr } = formatDate(sessionRes.scheduledDate as any, locale);
 
   const duration =
-    sessionRes.estimatedDurationMinutes && sessionRes.estimatedDurationMinutes > 0
-      ? sessionRes.estimatedDurationMinutes
-      : sessionRes.prescription
-        ? Math.round(
-            [
-              ...(sessionRes.prescription.warmUps || []),
-              ...(sessionRes.prescription.mainExercises || []),
-              ...(sessionRes.prescription.coolDowns || []),
-            ].reduce((acc, curr) => acc + (curr.durationSeconds || 0), 0) / 60,
-          ) || 45 //Hard code: default workout duration
-        : 45; //Hard code: fallback default duration
-
+    sessionRes.estimatedDurationMinutes > 0 ? sessionRes.estimatedDurationMinutes : null;
+  const targetRpe = sessionRes.prescription?.mainExercises?.[0]?.targetRpe;
   const exercises = sessionRes.prescription
     ? [
         ...(sessionRes.prescription.warmUps || []),
@@ -516,7 +484,7 @@ export function adaptSessionPlanPageData(
         exerciseId: ex.exerciseId,
         name: ex.exerciseName,
         prescription: formatPrescriptionLine(ex),
-        rest: `${ex.restSetSec > 0 ? ex.restSetSec : 60} sec`,
+        rest: ex.restSetSec > 0 ? `${ex.restSetSec} sec` : "",
         notes: ex.notes || "Maintain controlled range of motion.", //Hard code: default instructions note
       }))
     : [];
@@ -540,7 +508,7 @@ export function adaptSessionPlanPageData(
     day: dayStr,
     date: dateStr,
     duration,
-    targetRpe: sessionRes.prescription?.mainExercises?.[0]?.targetRpe || 7, //Hard code: default RPE fallback
+    targetRpe: targetRpe && targetRpe > 0 ? targetRpe : null,
     sessionDescription:
       sessionRes.reasoning || "Personalized workout session tailored for your roadmap.", //Hard code: fallback reasoning string
     exercises,

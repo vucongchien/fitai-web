@@ -191,7 +191,7 @@ describe("admin User Service (ConnectRPC Aligned)", () => {
       userId: "usr-1",
       reason: "Account locked by administrator",
     });
-    expect(updated.status).toBe("banned");
+    expect(updated).toEqual({ userId: "usr-1", status: "banned" });
   });
 
   it("should call unlockUser when current status is banned", async () => {

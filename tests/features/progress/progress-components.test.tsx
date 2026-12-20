@@ -108,13 +108,13 @@ describe("Progress UI components", () => {
             weekIndex: 0,
             monthLabel: "Nov",
             days: [
-              { date: "2026-11-09", dayLabel: "Nov 9", count: 1, totalMinutes: 45, intensity: 2 },
-              { date: "2026-11-10", dayLabel: "Nov 10", count: 0, totalMinutes: 0, intensity: 0 },
-              { date: "2026-11-11", dayLabel: "Nov 11", count: 0, totalMinutes: 0, intensity: 0 },
-              { date: "2026-11-12", dayLabel: "Nov 12", count: 0, totalMinutes: 0, intensity: 0 },
-              { date: "2026-11-13", dayLabel: "Nov 13", count: 0, totalMinutes: 0, intensity: 0 },
-              { date: "2026-11-14", dayLabel: "Nov 14", count: 0, totalMinutes: 0, intensity: 0 },
-              { date: "2026-11-15", dayLabel: "Nov 15", count: 0, totalMinutes: 0, intensity: 0 },
+              { date: "2026-11-09", dayLabel: "Nov 9", count: 1, totalSets: 15, intensity: 2 },
+              { date: "2026-11-10", dayLabel: "Nov 10", count: 0, totalSets: 0, intensity: 0 },
+              { date: "2026-11-11", dayLabel: "Nov 11", count: 0, totalSets: 0, intensity: 0 },
+              { date: "2026-11-12", dayLabel: "Nov 12", count: 0, totalSets: 0, intensity: 0 },
+              { date: "2026-11-13", dayLabel: "Nov 13", count: 0, totalSets: 0, intensity: 0 },
+              { date: "2026-11-14", dayLabel: "Nov 14", count: 0, totalSets: 0, intensity: 0 },
+              { date: "2026-11-15", dayLabel: "Nov 15", count: 0, totalSets: 0, intensity: 0 },
             ],
           },
         ]}
@@ -122,6 +122,6 @@ describe("Progress UI components", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Nov 9: 1 workouts" }));
-    expect(screen.getByText(/Nov 9 · 1 workout \(~45 min\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nov 9 · 1 workout · 15 sets/i)).toBeInTheDocument();
   });
 });

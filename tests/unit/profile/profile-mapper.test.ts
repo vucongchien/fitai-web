@@ -99,18 +99,16 @@ describe("profile Mapper", () => {
     it("converts empty data into safe default ViewModel", () => {
       const vm = mapRawDataToProfileViewModel({});
       expect(vm.user.name).toBe("Athlete");
-      expect(vm.user.level).toBe(1);
       expect(vm.user.dateOfBirth).toBe("");
       expect(vm.user.gender).toBe("Not set");
       expect(vm.highlights.currentWeightKg).toBe(0);
       expect(vm.bestPr).toBeNull();
-      expect(vm.stats.totalWorkouts).toBe(0);
       expect(vm.settings.coachStyle).toBe("Motivational");
     });
 
     it("converts specific protobuf raw data with exact DOB and Other gender", () => {
       const vm = mapRawDataToProfileViewModel({
-        user: { name: "Taylor Swift", level: 12 },
+        user: { name: "Taylor Swift" },
         profileProto: {
           weightKg: 58,
           heightCm: 178,
@@ -133,11 +131,9 @@ describe("profile Mapper", () => {
             oneRepMax: 104,
           },
         ],
-        statsProto: { totalWorkouts: 85, activeStreakDays: 20, totalCaloriesKcal: 32_000 },
       });
 
       expect(vm.user.name).toBe("Taylor Swift");
-      expect(vm.user.level).toBe(12);
       expect(vm.user.experienceLevel).toBe("Advanced");
       expect(vm.user.dateOfBirth).toBe("1989-12-13");
       expect(vm.user.gender).toBe("Other");
@@ -154,7 +150,6 @@ describe("profile Mapper", () => {
       expect(vm.highlights.currentWeightKg).toBe(58);
       expect(vm.bestPr?.exerciseName).toBe("Barbell Back Squat");
       expect(vm.bestPr?.weightKg).toBe(95);
-      expect(vm.stats.totalWorkouts).toBe(85);
     });
   });
 });

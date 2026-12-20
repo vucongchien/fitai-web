@@ -43,16 +43,22 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
           </p>
           <h1>{data.title}</h1>
           <p>{data.sessionDescription}</p>
-          <div className="session-facts">
-            <span>
-              <Clock3 aria-hidden="true" size={17} />
-              {t("durationMin", { duration: data.duration })}
-            </span>
-            <span>
-              <Gauge aria-hidden="true" size={17} />
-              {t("targetRpe", { rpe: data.targetRpe })}
-            </span>
-          </div>
+          {(data.duration != null || data.targetRpe != null) && (
+            <div className="session-facts">
+              {data.duration != null && (
+                <span>
+                  <Clock3 aria-hidden="true" size={17} />
+                  {t("durationMin", { duration: data.duration })}
+                </span>
+              )}
+              {data.targetRpe != null && (
+                <span>
+                  <Gauge aria-hidden="true" size={17} />
+                  {t("targetRpe", { rpe: data.targetRpe })}
+                </span>
+              )}
+            </div>
+          )}
         </section>
 
         <div className="flex flex-col gap-6">
@@ -68,7 +74,12 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
                   <div>
                     <strong>{exercise.name}</strong>
                     <span>
-                      {exercise.prescription} · {t("restSuffix", { rest: exercise.rest })}
+                      {[
+                        exercise.prescription,
+                        exercise.rest && t("restSuffix", { rest: exercise.rest }),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </div>
                 </li>

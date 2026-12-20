@@ -373,8 +373,7 @@
     "timeLabel": "Thời gian",
     "volumeLabel": "Khối lượng",
     "completedSetsLabel": "Số hiệp hoàn thành",
-    "fatigueLevelLabel": "Mức độ mỏi",
-    "rpeLabel": "Chỉ số gắng sức"
+    "rpeLabel": "Mức gắng sức trung bình"
   },
   "stoppedPage": {
     "title": "Đã dừng buổi tập",
@@ -409,8 +408,13 @@
     "closeApply": "Đóng & Áp dụng"
   },
   "setConfirm": {
+    "currentSet": "Hiệp {current}",
     "setCounter": "Hiệp {current} / {total}",
     "closeDialog": "Đóng hộp thoại",
+    "actualSeconds": "Thời gian thực tế (giây)",
+    "actualReps": "Số lần đã tập",
+    "unrated": "Chưa đánh giá",
+    "weightRequired": "Mức tạ thực tế (kg, bắt buộc)",
     "weightLabel": "Mức tạ (kg)",
     "rpeLabel": "Mức độ gắng sức",
     "retrySet": "Tập lại hiệp này",

@@ -8,10 +8,13 @@ import { useId, useState, useTransition } from "react";
 
 import { createPostAction } from "@/features/social/server/social-actions";
 import { Button } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 
 export function InviteCommunityShare({ path }: { path: string }) {
   const t = useTranslations("challenge.inviteShare");
   const formId = useId();
+  const audienceId = useId();
+  const [visibility, setVisibility] = useState("PUBLIC");
   const [expanded, setExpanded] = useState(false);
   const [postId, setPostId] = useState("");
   const [error, setError] = useState("");
@@ -22,7 +25,6 @@ export function InviteCommunityShare({ path }: { path: string }) {
     if (pending || postId) return;
     const fields = new FormData(event.currentTarget);
     const caption = String(fields.get("caption") ?? "").trim();
-    const visibility = String(fields.get("visibility") ?? "PUBLIC");
     setError("");
 
     startTransition(async () => {
@@ -91,16 +93,22 @@ export function InviteCommunityShare({ path }: { path: string }) {
           {t("linkAttached")}
         </p>
         <div className="grid items-end gap-3 sm:grid-cols-[1fr_auto]">
-          <label className="block space-y-1.5 text-sm font-semibold">
-            {t("audienceLabel")}
-            <select
-              className="block min-h-12 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 font-normal"
-              name="visibility"
-            >
-              <option value="PUBLIC">{t("public")}</option>
-              <option value="FOLLOWERS_ONLY">{t("followersOnly")}</option>
-            </select>
-          </label>
+          <div className="space-y-1.5 text-sm font-semibold">
+            <label htmlFor={audienceId} className="block">
+              {t("audienceLabel")}
+            </label>
+            <SelectField
+              id={audienceId}
+              label={t("audienceLabel")}
+              className="min-h-12 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3 font-normal"
+              value={visibility}
+              onChange={setVisibility}
+              options={[
+                { value: "PUBLIC", label: t("public") },
+                { value: "FOLLOWERS_ONLY", label: t("followersOnly") },
+              ]}
+            />
+          </div>
           <Button loading={pending} size="large" type="submit">
             {t("postInvite")}
           </Button>

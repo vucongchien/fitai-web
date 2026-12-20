@@ -3,7 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { useFormatter, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import {
   fetchCoachingModelUsage,
@@ -17,6 +17,7 @@ import {
   usageModules,
 } from "@/features/admin/model/model-usage";
 import { Button } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 
 const selectClass =
   "min-h-10 w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-sm text-[var(--color-text)]";
@@ -32,6 +33,7 @@ function tokenLabel(
 
 export function ModelUsageView({ initialModule = "coaching" }: { initialModule?: UsageModule }) {
   const t = useTranslations("common.adminRest");
+  const fieldId = useId();
   const [module, setModule] = useState<UsageModule>(initialModule);
   const [rangeDays, setRangeDays] = useState<7 | 30>(7);
   const moduleLabel = usageModules[module];
@@ -53,33 +55,34 @@ export function ModelUsageView({ initialModule = "coaching" }: { initialModule?:
           <p className="mt-1 text-sm text-[var(--color-text-muted)]">{t("aiUsageSubtitle")}</p>
         </div>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            {t("aiGroup")}
-            <select
+          <div className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            <label htmlFor={`${fieldId}-aiGroup`}>{t("aiGroup")}</label>
+            <SelectField<UsageModule>
+              id={`${fieldId}-aiGroup`}
+              label={t("aiGroup")}
               className={selectClass}
               value={module}
-              onChange={(event) =>
-                setModule(event.currentTarget.value === "nutrition" ? "nutrition" : "coaching")
-              }
-            >
-              {Object.entries(usageModules).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            {t("dateRange")}
-            <select
+              onChange={setModule}
+              options={Object.entries(usageModules).map(([value, label]) => ({
+                value: value as UsageModule,
+                label,
+              }))}
+            />
+          </div>
+          <div className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            <label htmlFor={`${fieldId}-dateRange`}>{t("dateRange")}</label>
+            <SelectField<7 | 30>
+              id={`${fieldId}-dateRange`}
+              label={t("dateRange")}
               className={selectClass}
               value={rangeDays}
-              onChange={(event) => setRangeDays(event.currentTarget.value === "30" ? 30 : 7)}
-            >
-              <option value={7}>{t("days7")}</option>
-              <option value={30}>{t("days30")}</option>
-            </select>
-          </label>
+              onChange={setRangeDays}
+              options={[
+                { value: 7, label: t("days7") },
+                { value: 30, label: t("days30") },
+              ]}
+            />
+          </div>
           {report.data && !report.isError && (
             <Button
               type="button"
@@ -143,6 +146,7 @@ function UsageReport({
   moduleLabel: string;
 }) {
   const t = useTranslations("common.adminRest");
+  const fieldId = useId();
   const format = useFormatter();
   const [model, setModel] = useState("");
   const [feature, setFeature] = useState("");
@@ -166,34 +170,34 @@ function UsageReport({
           {t("usageLevel")} {moduleLabel}
         </h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            {t("model")}
-            <select
+          <div className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            <label htmlFor={`${fieldId}-model`}>{t("model")}</label>
+            <SelectField
+              id={`${fieldId}-model`}
+              label={t("model")}
               className={selectClass}
               value={selectedModel}
-              onChange={(event) => setModel(event.currentTarget.value)}
-            >
-              <option value="">{t("allModels")}</option>
-              {models.map((value) => (
-                <option key={value}>{value}</option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
-            {t("feature")}
-            <select
+              onChange={setModel}
+              options={[
+                { value: "", label: t("allModels") },
+                ...models.map((value) => ({ value, label: value })),
+              ]}
+            />
+          </div>
+          <div className="grid gap-1 text-xs font-medium text-[var(--color-text-muted)]">
+            <label htmlFor={`${fieldId}-feature`}>{t("feature")}</label>
+            <SelectField
+              id={`${fieldId}-feature`}
+              label={t("feature")}
               className={selectClass}
               value={selectedFeature}
-              onChange={(event) => setFeature(event.currentTarget.value)}
-            >
-              <option value="">{t("allFeatures")}</option>
-              {features.map((value) => (
-                <option key={value} value={value}>
-                  {usageFeatureLabel(value)}
-                </option>
-              ))}
-            </select>
-          </label>
+              onChange={setFeature}
+              options={[
+                { value: "", label: t("allFeatures") },
+                ...features.map((value) => ({ value, label: usageFeatureLabel(value) })),
+              ]}
+            />
+          </div>
         </div>
         {visible.length > 0 && (
           <>

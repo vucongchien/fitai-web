@@ -127,8 +127,8 @@ function renderExercisesTable(
             <span class="phase-tag phase-${ex.phase}">${escapeHtml(phaseLabel(ex.phase))}</span>
             <strong>${escapeHtml(ex.name)}</strong>
           </td>
-          <td class="mono">${ex.sets} × ${ex.durationSeconds ? `${ex.durationSeconds} ${t.sec}` : ex.reps}${ex.weightKg ? ` · ${ex.weightKg} kg` : ""}</td>
-          <td class="mono">${ex.restSec} ${t.sec}</td>
+          <td class="mono">${ex.sets > 0 && (ex.durationSeconds || ex.reps) ? `${ex.sets} × ${ex.durationSeconds ? `${ex.durationSeconds} ${t.sec}` : ex.reps}${ex.weightKg ? ` · ${ex.weightKg} kg` : ""}` : ""}</td>
+          <td class="mono">${ex.restSec > 0 ? `${ex.restSec} ${t.sec}` : ""}</td>
           ${notesCell}
         </tr>`;
     })
@@ -163,7 +163,13 @@ function renderSessionCard(
   const meta =
     s.status === "rest"
       ? t.restRecovery
-      : `${s.duration} ${t.min} · ${t.targetRpe} ${s.targetRpe}${s.muscles.length > 0 ? ` · ${s.muscles.join(", ")}` : ""}`;
+      : [
+          s.duration != null ? `${s.duration} ${t.min}` : "",
+          s.targetRpe != null ? `${t.targetRpe} ${s.targetRpe}` : "",
+          s.muscles.join(", "),
+        ]
+          .filter(Boolean)
+          .join(" · ");
   const note =
     options.includeReasoning && s.reasoning ? `<p class="note">${escapeHtml(s.reasoning)}</p>` : "";
   const exercisesHtml = renderExercisesTable(s.exercises || [], options, t);

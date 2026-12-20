@@ -16,13 +16,14 @@ export function LastWorkoutSection({ workout }: LastWorkoutSectionProps) {
   const format = useFormatter();
   const now = useNow({ updateInterval: 60_000 });
 
-  // Zero volume or form score means "not measured", so those tiles are left out.
   const stats = [
     { id: "sets", value: format.number(workout.totalSets), label: t("sets") },
     workout.totalVolumeKg > 0
       ? { id: "volume", value: `${format.number(workout.totalVolumeKg)} kg`, label: t("volume") }
       : null,
-    workout.formScore > 0 ? { id: "form", value: `${workout.formScore}%`, label: t("form") } : null,
+    workout.formScore != null
+      ? { id: "form", value: `${workout.formScore}%`, label: t("form") }
+      : null,
   ].filter((stat) => stat !== null);
 
   return (
@@ -44,7 +45,7 @@ export function LastWorkoutSection({ workout }: LastWorkoutSectionProps) {
           </div>
         ))}
       </dl>
-      {workout.formScore > 0 ? (
+      {workout.formScore != null ? (
         <p className="mt-2 text-xs text-[var(--color-text-muted)]">{t("formHint")}</p>
       ) : null}
 

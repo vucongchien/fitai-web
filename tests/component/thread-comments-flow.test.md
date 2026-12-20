@@ -5,7 +5,7 @@
 1. [Tổng quan](#1-tổng-quan)
 2. [Chi tiết kịch bản kiểm thử](#2-chi-tiết-kịch-bản-kiểm-thử)
    - [Kịch bản 1: Điều hướng từ FeedCard sang Post Detail](#kịch-bản-1-điều-hướng-từ-feedcard-sang-post-detail)
-   - [Kịch bản 2: Hiển thị giao diện Thread và phân cấp bình luận](#kịch-bản-2-hiển-thị-giao-diện-thread-và-phân-cấp-bình-luận)
+   - [Kịch bản 2. Chi tiết bài viết và phân cấp bình luận](#kịch-bản-2-chi-tiết-bài-viết-và-phân-cấp-bình-luận)
    - [Kịch bản 3: Luồng trả lời Facebook-style (Prefill @Name)](#kịch-bản-3-luồng-trả-lời-facebook-style-prefill-name)
    - [Kịch bản 4: Gửi bình luận lồng nhau kèm parentId](#kịch-bản-4-gửi-bình-luận-lồng-nhau-kèm-parentid)
    - [Kịch bản 5: Responsive Input (Desktop Inline & Mobile Sticky)](#kịch-bản-5-responsive-input-desktop-inline--mobile-sticky)
@@ -32,12 +32,12 @@ Kiểm chứng luồng bình luận mới theo chuẩn Threads:
   - `onCommentClick` gọi `router.push('/community/posts/' + item.id)`.
   - Cache bài viết để trang chi tiết hiển thị tức thì không bị giật lag.
 
-### Kịch bản 2: Hiển thị giao diện Thread và phân cấp bình luận
+### Kịch bản 2. Chi tiết bài viết và phân cấp bình luận
 
-- **Mục tiêu**: Khớp giao diện thiết kế Threads:
-  - Header: nút Back (`←`), tiêu đề `Thread`, số lượt xem (`views`), nút tùy chọn (`···`).
-  - Bài viết: Avatar với badge `+`, tên người đăng, verified badge, caption, action bar.
-  - Bình luận: Danh sách phân cấp cha-con, hiển thị huy hiệu `· Author` cho tác giả bài viết.
+- Trang chi tiết có nút quay lại và tiêu đề `Post` trong tiếng Anh hoặc `Bài viết` trong tiếng Việt.
+- Thử bài có 0 và 100 lượt cảm xúc. Cả hai đều không hiển thị số lượt xem suy ra từ cảm xúc.
+- Bảng tin và trang chi tiết không có nút ba chấm trên bài viết.
+- Bình luận giữ phân cấp cha con và huy hiệu `· Author` của tác giả. Khi đổi người xem giữa chủ bình luận và chủ phản hồi, chỉ menu của chính họ xuất hiện. Bấm menu phải thấy nút xóa.
 
 ### Kịch bản 3: Luồng trả lời Facebook-style (Prefill @Name)
 

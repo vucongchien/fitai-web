@@ -13,6 +13,7 @@ import {
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 
 import adminTraining from "../../messages/en/adminTraining.json";
+import { openSelect } from "../support/select-field";
 
 vi.mock("@/features/admin/api/admin-user-training-service", () => ({
   fetchAdminTrainingStats: vi.fn(),
@@ -154,9 +155,10 @@ describe("TrainingStatsView", () => {
     fireEvent.click(screen.getByRole("radio", { name: "30 days" }));
 
     await waitFor(() => expect(fetchAdminTrainingStats).toHaveBeenLastCalledWith(30));
-    const daySelect = await screen.findByRole("combobox", {
-      name: "Sessions for the selected day",
-    });
-    await waitFor(() => expect(within(daySelect).getAllByRole("option")).toHaveLength(30));
+    await screen.findByRole("button", { name: /^Sessions for the selected day:/ });
+    const menu = openSelect("Sessions for the selected day");
+    await waitFor(() =>
+      expect(menu.getAllByRole("menuitemradio", { hidden: true })).toHaveLength(30),
+    );
   });
 });

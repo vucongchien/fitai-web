@@ -35,7 +35,6 @@
     "emptyPageTitle": "No one here yet",
     "emptyPageSubtitle": "Explore the FITAI community to connect with other athletes.",
     "exploreCommunity": "Explore Community",
-    "level": "Level {level}",
     "viewMore": "View {count} more"
   },
   "progress": {
@@ -193,8 +192,8 @@
       "summaryActive": "{sessions} workouts across {days} active days in the last {weeks} weeks",
       "summaryEmpty": "Last {weeks} weeks — complete a workout to light up your calendar",
       "dayAria": "{day}: {count} workouts",
-      "dayDetailOne": "{day} · {count} workout (~{mins} min)",
-      "dayDetailMany": "{day} · {count} workouts (~{mins} min)",
+      "dayDetailOne": "{day} · {count} workout · {sets, plural, one {# set} other {# sets}}",
+      "dayDetailMany": "{day} · {count} workouts · {sets, plural, one {# set} other {# sets}}",
       "restDay": "{day} · Rest day",
       "inspectHint": "Tap or hover any square to inspect",
       "less": "Less",
@@ -289,9 +288,7 @@
     "title": "LEADERBOARD",
     "badge": "XP ARENA",
     "subtitle": "Top athletes ranked by total effort & discipline",
-    "athletesCount": "{count} Athletes",
     "hallOfFameTitle": "GLOBAL HALL OF FAME • ALL-TIME",
-    "updatedLive": "Updated live",
     "allTimeDesc": "Lifetime XP accumulated across all workouts, challenges, and disciplines.",
     "emptyTitle": "Be the First on the Board!",
     "emptyBody": "Complete workouts, maintain your daily streak, and log nutrition to earn XP.",

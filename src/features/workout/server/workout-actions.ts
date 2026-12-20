@@ -39,7 +39,7 @@ export async function getAdhocConfig(): Promise<AdhocConfig> {
       const res = await coachingClient.getActiveRoadmap({});
       const currentWeek = res.roadmap?.weekPlans[0];
       return {
-        targetRpe: currentWeek?.targetRpe ?? 6.5,
+        targetRpe: currentWeek?.targetRpe ?? 0,
         defaultExercises: [],
       };
     } catch (error) {
@@ -48,7 +48,7 @@ export async function getAdhocConfig(): Promise<AdhocConfig> {
   }
 
   return {
-    targetRpe: 7, //Hard code: fallback default RPE when gRPC is offline
+    targetRpe: 0,
     defaultExercises: [],
   };
 }
@@ -134,37 +134,37 @@ export async function getAiRecommendation(
 
   return {
     muscleGroups: res.muscleGroups || [],
-    reasoning: res.reasoning || "AI Coach tailored this workout based on your goals.",
-    estimatedRpe: res.estimatedRpe || 7.0,
+    reasoning: res.reasoning,
+    estimatedRpe: res.estimatedRpe,
     exercises: mainEx.map((ex) => ({
       exerciseId: ex.exerciseId,
       exerciseName: ex.exerciseName,
-      targetSets: ex.targetSets || 3,
-      targetReps: ex.durationSeconds > 0 ? ex.targetReps || 0 : ex.targetReps || 10,
+      targetSets: ex.targetSets,
+      targetReps: ex.targetReps,
       targetWeight: ex.targetWeight > 0 ? ex.targetWeight : undefined,
       durationSeconds: ex.durationSeconds || 0,
       notes: ex.notes || "",
-      restSetSec: ex.restSetSec || 90,
-      restExerciseSec: ex.restExerciseSec || 120,
+      restSetSec: ex.restSetSec,
+      restExerciseSec: ex.restExerciseSec,
       targetRpe: ex.targetRpe > 0 ? ex.targetRpe : undefined,
     })),
     warmUps: warmUps.map((ex) => ({
       exerciseId: ex.exerciseId,
       exerciseName: ex.exerciseName,
-      targetSets: ex.targetSets || 2,
-      targetReps: ex.durationSeconds > 0 ? ex.targetReps || 0 : ex.targetReps || 15,
+      targetSets: ex.targetSets,
+      targetReps: ex.targetReps,
       durationSeconds: ex.durationSeconds || 0,
       notes: ex.notes || "Warm-up",
-      restSetSec: ex.restSetSec || 45,
+      restSetSec: ex.restSetSec,
     })),
     coolDowns: coolDowns.map((ex) => ({
       exerciseId: ex.exerciseId,
       exerciseName: ex.exerciseName,
-      targetSets: ex.targetSets || 2,
-      targetReps: ex.durationSeconds > 0 ? ex.targetReps || 0 : ex.targetReps || 12,
+      targetSets: ex.targetSets,
+      targetReps: ex.targetReps,
       durationSeconds: ex.durationSeconds || 0,
       notes: ex.notes || "Cool-down",
-      restSetSec: ex.restSetSec || 30,
+      restSetSec: ex.restSetSec,
     })),
   };
 }
@@ -252,7 +252,7 @@ export async function logWorkoutSet(
     weight: set.weightKg,
     formScore: set.formScore ?? undefined,
     rpe: set.rpe ?? 0,
-    cameraAngle: set.cameraAngle || "front",
+    cameraAngle: set.cameraAngle,
     reps: (set.reps || []).map((r) => ({
       errorCodes: r.errorCodes || [],
       jointAngles: r.jointAngles || {},

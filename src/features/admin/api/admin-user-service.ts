@@ -36,8 +36,6 @@ function toAdminUser(user: UserInfo): AdminUser {
   const role: AdminUserRole =
     rawRole === "admin" ? "admin" : rawRole === "brand" ? "brand" : "user";
   const email = user.identifier || "";
-  const now = new Date().toISOString();
-  const createdAt = user.createdAt || now;
 
   return {
     userId: user.id,
@@ -47,9 +45,8 @@ function toAdminUser(user: UserInfo): AdminUser {
     status: user.status === "locked" ? "banned" : "active",
     provider: (user.identityType as AdminUser["provider"]) || "email",
     isBot: email.endsWith("@fitai.bot"),
-    createdAt,
-    updatedAt: user.updatedAt || now,
-    lastActiveAt: user.updatedAt || createdAt,
+    createdAt: user.createdAt,
+    updatedAt: user.updatedAt,
   };
 }
 
@@ -149,7 +146,7 @@ export async function fetchAdminUsers({
 export async function toggleUserStatus(
   userId: string,
   currentStatus?: AdminUserStatus,
-): Promise<AdminUser> {
+): Promise<Pick<AdminUser, "userId" | "status">> {
   if (!process.env.FITAI_RPC_URL) {
     throw new Error("[toggleUserStatus] FITAI_RPC_URL not configured or RPC failed.");
   }
@@ -171,14 +168,7 @@ export async function toggleUserStatus(
 
   return {
     userId,
-    email: "",
-    displayName: "",
-    role: "user",
     status: shouldLock ? "banned" : "active",
-    provider: "email",
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-    lastActiveAt: new Date().toISOString(),
   };
 }
 

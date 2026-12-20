@@ -126,6 +126,25 @@ describe(ActiveExerciseScreen, () => {
     expect(container.querySelector(".countdown-ring__arc")).toBeNull();
   });
 
+  it("keeps measured reps visible without a prescribed target", () => {
+    renderWithIntl(
+      <ActiveExerciseScreen
+        {...baseProps}
+        exercise={makeExercise({ durationSeconds: 0, targetReps: 0 })}
+        repCount={4}
+      />,
+    );
+    expect(screen.getByRole("timer")).toHaveTextContent("4");
+    expect(screen.queryByText("4 / 0")).not.toBeInTheDocument();
+  });
+
+  it("does not count wall time as a verified hold before the first second", () => {
+    renderWithIntl(
+      <ActiveExerciseScreen {...baseProps} cameraActive repCount={0} secondsLeft={13} />,
+    );
+    expect(screen.getByText("0s / 30s")).toBeInTheDocument();
+  });
+
   it("depletes the arc as a timed hold runs down", () => {
     const { container } = renderWithIntl(<ActiveExerciseScreen {...baseProps} secondsLeft={15} />);
 

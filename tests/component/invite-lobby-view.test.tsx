@@ -10,6 +10,7 @@ import { InviteLobbyView } from "@/features/solo-match/ui/invite-lobby-view";
 import { CreateInviteResponseSchema } from "@/shared/api/gen/contracts/core/solo_match/v1/message/invite_message_pb";
 
 import { renderWithIntl } from "../support/intl";
+import { chooseOption } from "../support/select-field";
 
 vi.mock("@/features/social/server/social-actions", () => ({ createPostAction: vi.fn() }));
 vi.mock("@/features/solo-match/api/solo-match-client", () => ({
@@ -31,7 +32,7 @@ async function createWithOpenLink(recipient: string) {
   renderWithIntl(
     <InviteLobbyView following={[{ fullName: "Minjun", userId: "friend-1" }]} userId="me" />,
   );
-  fireEvent.change(screen.getByRole("combobox"), { target: { value: recipient } });
+  chooseOption("Send in FITAI (optional)", recipient ? "Minjun" : "Choose a friend");
   fireEvent.click(screen.getByRole("button", { name: "Create invite link" }));
   return screen.findByRole("status");
 }
@@ -82,7 +83,7 @@ it("publishes a confirmed invitation with the selected Community audience", asyn
   fireEvent.click(await screen.findByRole("button", { name: "Share to Community" }));
   expect(createPostAction).not.toHaveBeenCalled();
   fireEvent.change(screen.getByLabelText("Message"), { target: { value: "Squats tonight?" } });
-  fireEvent.change(screen.getByLabelText("Audience"), { target: { value: "FOLLOWERS_ONLY" } });
+  chooseOption("Audience", "Followers only");
   fireEvent.click(screen.getByRole("button", { name: "Post invitation" }));
 
   expect(await screen.findByRole("link", { name: "View post" })).toHaveAttribute(

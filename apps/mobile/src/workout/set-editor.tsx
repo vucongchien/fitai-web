@@ -8,6 +8,7 @@ import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
 import { Action, Body, ErrorMessage, Field, styles } from "../ui/primitives";
+import { isCameraDraft } from "./camera-result";
 import { manualSet, type SetDraft } from "./manual-session";
 import { TimedSetField } from "./timed-set-field";
 import { TrackedSet } from "./tracked-set";
@@ -39,16 +40,14 @@ export function SetEditor({
     draft?.request.targetReps ??
     saved?.targetReps ??
     (timed ? exercise.durationSeconds : exercise.targetReps);
-  const cameraDraft = draft?.request.formScore !== undefined;
+  const cameraDraft = draft != null && isCameraDraft(draft.request);
   const [timing, setTiming] = useState(false);
   const [cameraMode, setCameraMode] = useState(false);
   const [result, setResult] = useState(
-    String(draft?.request.actualReps ?? saved?.actualReps ?? (timed ? 0 : exercise.targetReps)),
+    String(draft?.request.actualReps ?? saved?.actualReps ?? ""),
   );
-  const [weight, setWeight] = useState(
-    String(draft?.request.weight ?? saved?.weight ?? exercise.targetWeight),
-  );
-  const [rpe, setRpe] = useState(String(draft?.request.rpe ?? saved?.rpe ?? 0));
+  const [weight, setWeight] = useState(String(draft?.request.weight ?? saved?.weight ?? ""));
+  const [rpe, setRpe] = useState(String(draft?.request.rpe ?? saved?.rpe ?? ""));
   const [error, setError] = useState("");
 
   const restoreCamera = useCallback((request: ReturnType<typeof manualSet>) => {
@@ -58,7 +57,7 @@ export function SetEditor({
   }, []);
 
   function buildRequest(actual = Number(result)) {
-    if (!weight.trim() || !rpe.trim()) throw new Error("Enter weight and effort first.");
+    if (!weight.trim() && exercise.targetWeight > 0) throw new Error("Enter actual weight first.");
     const request = manualSet({
       sessionId,
       exerciseId: exercise.exerciseId,
@@ -80,8 +79,7 @@ export function SetEditor({
   async function submit(action: typeof onSave) {
     setError("");
     try {
-      if (!result.trim() || !weight.trim() || !rpe.trim())
-        throw new Error("Enter your result, weight and effort first.");
+      if (!result.trim()) throw new Error("Enter your result first.");
       await action(buildRequest());
     } catch (failure) {
       setError(
@@ -104,8 +102,9 @@ export function SetEditor({
       </Body>
       {cameraDraft ? (
         <Body>
-          Saved camera result · Form {draft?.request.formScore}. Movement values are kept with their
-          telemetry.
+          Saved camera result
+          {draft.request.formScore !== undefined ? " · Form " + draft.request.formScore : ""}.
+          Movement values are kept with their telemetry.
         </Body>
       ) : null}
       {exercise.notes ? <Body>{exercise.notes}</Body> : null}
@@ -134,7 +133,7 @@ export function SetEditor({
         editable={!disabled && !cameraMode}
       />
       <Field
-        label="Effort (0 = unrated, 1–10 = RPE)"
+        label="Effort (optional, 1–10 = RPE)"
         keyboardType="decimal-pad"
         value={rpe}
         onChangeText={setRpe}

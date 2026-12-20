@@ -19,7 +19,7 @@ interface KpiSummaryCardsProps {
   targetWeightKg: number;
   currentBodyFatPercent: number;
   targetBodyFatPercent: number;
-  streakDays: number;
+  streakDays: number | null;
   training: TrainingInsights;
   entries: readonly BodyMetricEntry[];
   nutrition?: ProgressNutritionSummary;
@@ -145,23 +145,25 @@ export function KpiSummaryCards({
       </div>
 
       {/* Active Streak Card */}
-      <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-neutral-500 truncate">
-            {t("activeStreak")}
-          </span>
-          <Flame aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
+      {streakDays != null && (
+        <div className="h-full min-w-0 rounded-2xl border border-neutral-200 bg-white p-3.5 sm:p-4 flex flex-col justify-between">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-semibold text-neutral-500 truncate">
+              {t("activeStreak")}
+            </span>
+            <Flame aria-hidden="true" className="shrink-0 text-neutral-400" size={16} />
+          </div>
+          <div className="mt-2 flex items-baseline gap-1.5">
+            <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
+              {streakDays}
+            </strong>
+            <span className="text-xs font-medium text-neutral-500">
+              {streakDays === 1 ? t("daySingular") : t("dayPlural")}
+            </span>
+          </div>
+          <p className="mt-1.5 text-[11px] text-neutral-500">{lifetimeLine(training)}</p>
         </div>
-        <div className="mt-2 flex items-baseline gap-1.5">
-          <strong className="font-display text-xl sm:text-2xl font-bold text-[var(--color-text)] tabular-nums">
-            {streakDays}
-          </strong>
-          <span className="text-xs font-medium text-neutral-500">
-            {streakDays === 1 ? t("daySingular") : t("dayPlural")}
-          </span>
-        </div>
-        <p className="mt-1.5 text-[11px] text-neutral-500">{lifetimeLine(training)}</p>
-      </div>
+      )}
 
       <ThisWeekCard training={training} />
 

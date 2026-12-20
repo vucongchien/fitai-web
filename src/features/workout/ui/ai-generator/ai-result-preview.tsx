@@ -144,11 +144,11 @@ export function AiResultPreview({
                         min={1}
                         onChange={(e) =>
                           onUpdateExercise(idx, {
-                            targetSets: Math.max(1, Number(e.target.value) || 1),
+                            targetSets: Number(e.target.value),
                           })
                         }
                         type="number"
-                        value={ex.targetSets}
+                        value={ex.targetSets || ""}
                       />
                     </label>
 
@@ -162,7 +162,7 @@ export function AiResultPreview({
                           min={5}
                           onChange={(e) =>
                             onUpdateExercise(idx, {
-                              durationSeconds: Math.max(5, Number(e.target.value) || 30),
+                              durationSeconds: Math.max(5, Number(e.target.value)),
                             })
                           }
                           step={5}
@@ -181,11 +181,11 @@ export function AiResultPreview({
                           min={1}
                           onChange={(e) =>
                             onUpdateExercise(idx, {
-                              targetReps: Math.max(1, Number(e.target.value) || 1),
+                              targetReps: Number(e.target.value),
                             })
                           }
                           type="number"
-                          value={ex.targetReps}
+                          value={ex.targetReps || ""}
                         />
                       </label>
                     )}
@@ -199,12 +199,12 @@ export function AiResultPreview({
                         min={10}
                         onChange={(e) =>
                           onUpdateExercise(idx, {
-                            restSetSec: Math.max(10, Number(e.target.value) || 30),
+                            restSetSec: Number(e.target.value),
                           })
                         }
                         step={5}
                         type="number"
-                        value={ex.restSetSec}
+                        value={ex.restSetSec || ""}
                       />
                       <span>s</span>
                     </label>

@@ -17,6 +17,7 @@ import {
   ensureDialogueLoaded,
   preloadMotionAssets,
 } from "@/features/workout/domain/motion-asset-loader";
+import { isTimedExercise } from "@/features/workout/domain/session-guards";
 import type {
   AppLocale,
   CoachingStyle,
@@ -178,6 +179,7 @@ export function resolveVoiceFeedbackCueText(
 }
 
 export function useLiveWorkoutEffects({
+  reviewSet,
   audio,
   camera,
   cameraOn = true,
@@ -186,6 +188,7 @@ export function useLiveWorkoutEffects({
   plan,
   session,
 }: {
+  reviewSet: () => void;
   plan: LiveSessionPlan;
   session: LiveSessionController;
   audio: AudioCoach;
@@ -255,8 +258,10 @@ export function useLiveWorkoutEffects({
     setManualForSet(false);
   }
 
-  const cameraBranch = Boolean(spec) && !manualForSet;
+  const cameraBranch = cameraOn && Boolean(spec) && !manualForSet;
   const sessionStatus = session.status;
+  const statusRef = useRef(sessionStatus);
+  statusRef.current = sessionStatus;
   const wantCameraStream = Boolean(spec) && cameraOn && sessionStatus !== "complete";
 
   const lastCueTimesRef = useRef<Record<string, number>>({});
@@ -342,19 +347,27 @@ export function useLiveWorkoutEffects({
     [audioCooldownSeconds],
   );
 
-  const { abortSession, clearSyncTimer, finishSession, finishSet, finishing, recordFormError } =
-    useWorkoutSessionSync({
-      audio,
-      camera,
-      cameraBranch,
-      elapsedSecRef,
-      exercise,
-      motion,
-      plan,
-      playCueByCode,
-      session,
-      spec,
-    });
+  const {
+    abortSession,
+    capturedCount,
+    preserveCameraSet,
+    clearSyncTimer,
+    finishSession,
+    finishSet,
+    finishing,
+    recordFormError,
+  } = useWorkoutSessionSync({
+    audio,
+    camera,
+    cameraBranch,
+    elapsedSecRef,
+    exercise,
+    motion,
+    plan,
+    playCueByCode,
+    session,
+    spec,
+  });
 
   const startSet = useCallback(
     (listening: boolean) => {
@@ -371,9 +384,25 @@ export function useLiveWorkoutEffects({
     [cameraBranch, exercise, motion, playCueByCode, session.actions],
   );
 
+  const timed = isTimedExercise(exercise, spec);
+  const target = timed ? session.setTotal : (exercise?.targetReps ?? 0);
+  const measured = cameraBranch ? motion.repCount : timed ? session.setTotal - session.setLeft : 0;
+  const completedValue =
+    sessionStatus === "working" &&
+    !session.setPaused &&
+    capturedCount == null &&
+    target > 0 &&
+    measured >= target
+      ? measured
+      : null;
+
   const lastCameraKeyRef = useRef<string>("");
   const lastConfigKeyRef = useRef<string>("");
   const cameraSyncRunIdRef = useRef(0);
+  const resetCameraSync = useCallback(() => {
+    cameraSyncRunIdRef.current += 1;
+    lastCameraKeyRef.current = "";
+  }, []);
   const autoClosed = useRef(false);
 
   const syncEffects = useCallback(
@@ -419,7 +448,6 @@ export function useLiveWorkoutEffects({
               toast.info("Camera is unavailable — this set is logged by hand.");
               return;
             }
-            setManualForSet(false);
             const kind = await mot.prepare(activeSpec, cam.videoRef.current, {
               lang: locale,
               style: resolveCoachingStyle(plan.coachingStyle),
@@ -427,12 +455,13 @@ export function useLiveWorkoutEffects({
             if (myRunId !== cameraSyncRunIdRef.current) return;
             if (kind === "manual") {
               setManualForSet(true);
-              toast.info("AI pose model unavailable — camera preview active with manual logging.");
+              toast.info("AI pose model unavailable — this set is logged by hand.");
               return;
             }
-            if (session.status === "working") {
+            setManualForSet(false);
+            if (statusRef.current === "working") {
               mot.startSet();
-            } else if (session.status === "ready") {
+            } else if (statusRef.current === "ready") {
               mot.startCalibration();
             }
           })();
@@ -446,37 +475,13 @@ export function useLiveWorkoutEffects({
         motionRef.current.stopCalibration();
       }
 
-      if (
-        session.status === "working" &&
-        !session.setPaused &&
-        exercise &&
-        exercise.durationSeconds > 0
-      ) {
-        const targetDuration = session.setTotal > 0 ? session.setTotal : exercise.durationSeconds;
-        const verifiedSeconds = cameraBranch ? motion.repCount : 0;
-        const reachedTarget = cameraBranch
-          ? verifiedSeconds >= targetDuration
-          : session.setLeft === 0;
-
-        if (reachedTarget) {
-          audio.stopCues();
-          const actualSeconds =
-            cameraBranch && verifiedSeconds > 0
-              ? Math.min(verifiedSeconds, targetDuration)
-              : targetDuration;
-          void finishSet(true, { actualSeconds });
-        }
+      if (exercise && completedValue !== null && timed) {
+        audio.stopCues();
+        if (exercise.isWeighted || exercise.targetWeightKg > 0) reviewSet();
+        else void finishSet(true, { actualSeconds: completedValue });
       }
 
-      if (
-        session.status === "working" &&
-        !session.setPaused &&
-        exercise &&
-        exercise.durationSeconds === 0 &&
-        exercise.targetReps > 0 &&
-        cameraBranch &&
-        motion.repCount >= exercise.targetReps
-      ) {
+      if (exercise && completedValue !== null && !timed) {
         if (motion.repCount !== lastTargetRepsRef.current) {
           lastTargetRepsRef.current = motion.repCount;
           if (autoFinishTimerRef.current !== null) {
@@ -495,11 +500,12 @@ export function useLiveWorkoutEffects({
           autoFinishTimerRef.current = setTimeout(() => {
             autoFinishTimerRef.current = null;
             if (session.status === "working") {
-              void finishSet(true);
+              if (exercise.isWeighted || exercise.targetWeightKg > 0) reviewSet();
+              else void finishSet(true);
             }
           }, 3000);
         }
-      } else if (session.status !== "working" || session.setPaused) {
+      } else {
         targetCompletedAnnouncedRef.current = false;
         lastTargetRepsRef.current = 0;
         if (autoFinishTimerRef.current !== null) {
@@ -529,22 +535,21 @@ export function useLiveWorkoutEffects({
       audio,
       camera.customVideoSrc,
       camera.isCustomVideo,
-      cameraBranch,
+      completedValue,
+      timed,
       cameraOn,
       clearSyncTimer,
       exercise,
       exerciseId,
       finishSession,
       finishSet,
+      reviewSet,
       finishing,
       locale,
       motion.repCount,
       plan.coachingStyle,
       playCueByCode,
       session.duration,
-      session.setLeft,
-      session.setPaused,
-      session.setTotal,
       session.status,
       spec,
       wantCameraStream,
@@ -553,6 +558,9 @@ export function useLiveWorkoutEffects({
 
   return {
     abortSession,
+    completedValue,
+    capturedCount,
+    preserveCameraSet,
     cameraBranch,
     exercise,
     finishSession,
@@ -565,6 +573,7 @@ export function useLiveWorkoutEffects({
     online,
     playCueByCode,
     recordFormError,
+    resetCameraSync,
     setManualForSet,
     spec,
     startSet,

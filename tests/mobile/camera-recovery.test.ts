@@ -5,6 +5,7 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite";
 import { expect, it } from "vitest";
 
 import { CameraCheckpointStore } from "../../apps/mobile/src/workout/camera-checkpoint-store";
+import { isCameraDraft, trackedRequest } from "../../apps/mobile/src/workout/camera-result";
 import { manualSet } from "../../apps/mobile/src/workout/manual-session";
 import { EdgeRefereeSession } from "../../src/shared/motion/edge-referee";
 import { parseMotionRule } from "../../src/shared/motion/rule-parser";
@@ -54,11 +55,54 @@ it("restores confirmed movement without counting app downtime or retaining an un
   expect(engine.checkpoint().reps[0].jointAngles!.primary).toBe(80);
 });
 
+it("keeps real reps if neither technique nor range of motion could be measured", () => {
+  const engine = referee();
+  const snapshot = progress();
+  engine.restoreCheckpoint({
+    ...snapshot,
+    scoreCount: 0,
+    scoreSum: 0,
+    reps: snapshot.reps.map((rep) => ({ ...rep, romPercentage: null })),
+  });
+  expect(engine.buildSetTelemetry(0)).toMatchObject({
+    countedReps: 2,
+    averageRom: null,
+    formScore: null,
+    reps: [],
+  });
+  expect(engine.recoveryFrame().formScore).toBeNull();
+});
+it.each([false, true])("saves verified movement without a technique score (timed=%s)", (timed) => {
+  const engine = referee(timed);
+  const snapshot = progress(timed);
+  engine.restoreCheckpoint({ ...snapshot, scoreCount: 0, scoreSum: 0 });
+  const base = manualSet({
+    sessionId: "s",
+    exerciseId: timed ? "plank" : "squat",
+    setNumber: 1,
+    targetReps: 20,
+    actualReps: 1,
+    weight: 0,
+    rpe: 0,
+  });
+  const result = trackedRequest({ referee: engine, frames: 100, valid: 80, base }, timed);
+  expect(result.actualReps).toBe(timed ? 12 : 2);
+  expect(result.formScore).toBeUndefined();
+  expect(isCameraDraft(result)).toBe(true);
+  expect(isCameraDraft(base)).toBe(false);
+  expect(result.reps).toHaveLength(timed ? 0 : 2);
+});
+
 it("keeps seconds separate from reps and rejects changed rules or corrupt saved counters", () => {
   const engine = referee(true);
   engine.restoreCheckpoint(progress(true));
   expect(engine.recoveryFrame().holdDurationSeconds).toBe(12);
-  expect(engine.buildSetTelemetry(0.8).countedReps).toBe(12);
+  expect(engine.buildSetTelemetry(0.8)).toMatchObject({
+    countedReps: 12,
+    averageRom: null,
+    formScore: 95,
+    reps: [],
+  });
   expect(() => referee().restoreCheckpoint(progress(true))).toThrow("does not match");
   expect(() => referee().restoreCheckpoint({ ...progress(), value: NaN })).toThrow();
   expect(() => referee().restoreCheckpoint({ ...progress(), reps: [] })).toThrow();

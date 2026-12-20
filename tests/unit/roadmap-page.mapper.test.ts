@@ -29,6 +29,7 @@ describe("formatWeekDateRange", () => {
 
   it("returns empty string when start date is missing", () => {
     expect(formatWeekDateRange(undefined)).toBe("");
+    expect(formatDate(undefined)).toEqual({ dayStr: "", dateStr: "" });
   });
 });
 
@@ -60,6 +61,8 @@ describe("adaptRoadmapPageData", () => {
     };
 
     const data = adaptRoadmapPageData(roadmapMock as Roadmap);
+    expect(data.currentWeekSessions[0]).toMatchObject({ duration: null, targetRpe: 7 });
+    expect(data.allWeeks?.[0]?.sessions[0].duration).toBeNull();
     expect(data.currentWeekDateRange).toBe("Aug 10–Aug 16");
     expect(data.activeWeek).toBe(1);
     expect(data.currentWeekSessions).toHaveLength(1);

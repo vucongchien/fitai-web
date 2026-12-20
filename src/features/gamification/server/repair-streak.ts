@@ -12,7 +12,7 @@ import { safeBigIntToNumber } from "../model/gamification.mapper";
 export type RepairStreakActionResult =
   | {
       ok: true;
-      streakDays: number;
+      streakDays: number | null;
       isActiveToday: boolean;
       coins: number;
       lastActiveDate: string;
@@ -43,7 +43,7 @@ export async function repairStreakAction(
 
     return {
       ok: true,
-      streakDays: res.streakSummary?.currentStreak ?? 0,
+      streakDays: res.streakSummary?.currentStreak ?? null,
       isActiveToday: res.streakSummary?.isActiveToday ?? false,
       coins: safeBigIntToNumber(res.balanceAfter),
       lastActiveDate: res.streakSummary?.lastActiveDate ?? "",

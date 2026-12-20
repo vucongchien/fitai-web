@@ -73,11 +73,13 @@ export function LeaderboardRow({ entry, currentUserRef }: LeaderboardRowProps) {
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2 mt-0.5">
-          <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
-            {t("levelShort", { level: entry.level })}
-          </span>
-        </div>
+        {entry.level !== null && (
+          <div className="flex items-center gap-2 mt-0.5">
+            <span className="text-[11px] font-semibold text-neutral-500 bg-neutral-100 px-1.5 py-0.5 rounded-md leading-none">
+              {t("levelShort", { level: entry.level })}
+            </span>
+          </div>
+        )}
       </div>
 
       {/* XP Points */}

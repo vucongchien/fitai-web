@@ -2,9 +2,10 @@
 
 import { X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { AdhocExercise } from "@/features/workout/model/adhoc-types";
+import { SelectField } from "@/shared/ui/compact-select";
 
 interface ExerciseEditModalProps {
   exercise: AdhocExercise;
@@ -19,6 +20,7 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
   const [sets, setSets] = useState(exercise.sets || 3);
   const [reps, setReps] = useState(exercise.reps || 10);
   const [weightKg, setWeightKg] = useState<number | undefined>(exercise.weightKg);
+  const restId = useId();
   const [rest, setRest] = useState(exercise.rest || "60 sec");
 
   // React 19 Ref Cleanup: Escape key listener bound to modal lifecycle
@@ -114,21 +116,20 @@ export function ExerciseEditModal({ exercise, onClose, onSave }: ExerciseEditMod
             )}
           </div>
 
-          <label className="edit-field">
-            <span>{t("restPeriod")}</span>
-            <select
-              className="edit-field__input edit-field__select"
-              onChange={(e) => setRest(e.target.value)}
+          <div className="edit-field">
+            <label htmlFor={restId}>{t("restPeriod")}</label>
+            <SelectField
+              id={restId}
+              label={t("restPeriod")}
+              className="edit-field__input"
+              onChange={setRest}
               value={rest}
-            >
-              <option value="30 sec">{t("sec", { s: 30 })}</option>
-              <option value="45 sec">{t("sec", { s: 45 })}</option>
-              <option value="60 sec">{t("sec", { s: 60 })}</option>
-              <option value="75 sec">{t("sec", { s: 75 })}</option>
-              <option value="90 sec">{t("sec", { s: 90 })}</option>
-              <option value="120 sec">{t("sec", { s: 120 })}</option>
-            </select>
-          </label>
+              options={[30, 45, 60, 75, 90, 120].map((s) => ({
+                value: `${s} sec`,
+                label: t("sec", { s }),
+              }))}
+            />
+          </div>
         </div>
 
         <div className="exercise-edit-modal__footer">

@@ -18,6 +18,7 @@ import type {
   TrainingExerciseStats,
 } from "@/shared/api/gen/contracts/core/workout_execution/v1/message/workout_execution_messages_pb";
 import { Button } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 
 import { TrainingStatsCharts } from "./training-stats-charts";
 
@@ -191,18 +192,16 @@ function CompletionPanel({ days }: { days: TrainingDayStats[] }) {
             <label htmlFor="training-stats-day" className="font-semibold">
               {t("dailyDetails")}
             </label>
-            <select
+            <SelectField
               id="training-stats-day"
+              label={t("dailyDetails")}
               value={selected.date}
-              onChange={(event) => setSelectedDate(event.currentTarget.value)}
+              onChange={setSelectedDate}
               className="min-h-10 max-w-full rounded-[var(--radius-input)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-[var(--color-text)]"
-            >
-              {days.toReversed().map((day) => (
-                <option key={day.date} value={day.date}>
-                  {displayDate(day.date)}
-                </option>
-              ))}
-            </select>
+              options={days
+                .toReversed()
+                .map(({ date }) => ({ value: date, label: displayDate(date) }))}
+            />
           </div>
           <dl className="grid grid-cols-2 gap-2 rounded-[var(--radius-input)] bg-[var(--color-surface-subtle)] p-3 text-xs sm:grid-cols-4">
             {statusFields.map((field) => (

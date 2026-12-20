@@ -230,7 +230,6 @@ function toAdminMotionSpecification(
       : "",
     recommendedCameraAngle: item.recommendedCameraAngle || "",
     isReady: hasRules && hasVoice && hasOnnx,
-    updatedAt: new Date().toISOString(),
   };
 }
 
@@ -322,7 +321,6 @@ export async function fetchMotionSpecificationByExerciseId(
     dialogueEngineUrl: "",
     recommendedCameraAngle: "",
     isReady: false,
-    updatedAt: new Date().toISOString(),
   };
 
   if (process.env.FITAI_RPC_URL) {
@@ -348,7 +346,6 @@ export async function fetchMotionSpecificationByExerciseId(
             : "",
           recommendedCameraAngle: res.recommendedCameraAngle || "",
           isReady: hasRules && hasVoice && hasOnnx,
-          updatedAt: new Date().toISOString(),
         };
       }
     } catch (err) {
@@ -430,7 +427,6 @@ export async function updateMotionSpecification(
     dialogueEngineUrl: data.dialogueEngineUrl || "",
     recommendedCameraAngle: data.recommendedCameraAngle || "",
     isReady: hasRules && hasVoice && hasOnnx,
-    updatedAt: new Date().toISOString(),
     poseRules: data.poseRules,
     dialogueEngine: data.dialogueEngine,
   };
@@ -460,7 +456,7 @@ export async function patchMotionSpecificationAsset(
         fileUrl: res.fileUrl,
         updatedAt: res.updatedAt
           ? new Date(Number(res.updatedAt.seconds) * 1000).toISOString()
-          : new Date().toISOString(),
+          : "",
       };
     } catch (err) {
       console.error("[patchMotionSpecificationAsset] RPC failed:", err);

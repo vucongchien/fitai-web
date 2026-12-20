@@ -187,7 +187,6 @@ export interface RawWorkoutSessionForHeatmap {
   date?: { seconds?: bigint | number } | string;
   startedAt?: { seconds?: bigint | number } | string;
   completedAt?: { seconds?: bigint | number } | string;
-  durationMinutes?: number;
   totalVolume?: number;
   totalSets?: number;
   status?: string;
@@ -228,7 +227,7 @@ export function buildConsistencyHeatmap(
   weeks = 12,
   locale = "en-US",
 ): HeatmapWeek[] {
-  const byDate = new Map<string, { count: number; totalMinutes: number }>();
+  const byDate = new Map<string, { count: number; totalSets: number }>();
 
   for (const session of sessions) {
     const status = (session.status || "").toUpperCase();
@@ -239,13 +238,10 @@ export function buildConsistencyHeatmap(
     if (!key) {
       continue;
     }
-    const estimatedMinutes =
-      session.durationMinutes ??
-      (session.totalSets && session.totalSets > 0 ? Math.max(15, session.totalSets * 3) : 30);
-    const prev = byDate.get(key) ?? { count: 0, totalMinutes: 0 };
+    const prev = byDate.get(key) ?? { count: 0, totalSets: 0 };
     byDate.set(key, {
       count: prev.count + 1,
-      totalMinutes: prev.totalMinutes + Math.max(0, estimatedMinutes),
+      totalSets: prev.totalSets + Math.max(0, session.totalSets ?? 0),
     });
   }
 
@@ -283,12 +279,12 @@ export function buildConsistencyHeatmap(
 
       const entry = byDate.get(dateKey);
       const count = entry?.count ?? 0;
-      const totalMinutes = entry?.totalMinutes ?? 0;
+      const totalSets = entry?.totalSets ?? 0;
 
       let intensity: 0 | 1 | 2 | 3 = 0;
-      if (count >= 2 || totalMinutes >= 60) {
+      if (count >= 2 || totalSets >= 20) {
         intensity = 3;
-      } else if (count === 1 && totalMinutes >= 35) {
+      } else if (count === 1 && totalSets >= 12) {
         intensity = 2;
       } else if (count >= 1) {
         intensity = 1;
@@ -302,7 +298,7 @@ export function buildConsistencyHeatmap(
           timeZone: "UTC",
         }),
         count,
-        totalMinutes,
+        totalSets,
         intensity,
       });
     }

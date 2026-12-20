@@ -21,7 +21,7 @@ import {
 
 const DEFAULT_SUMMARY = {
   consumedCalories: 0,
-  targetCalories: 2000,
+  targetCalories: 0,
 };
 
 async function getRealNutritionPageData(

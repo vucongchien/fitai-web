@@ -65,7 +65,7 @@ describe("leaderboard.mapper", () => {
         displayName: "Athlete",
         avatarUrl: "",
         xp: 250,
-        level: 1,
+        level: null,
         isCurrentUser: false,
       });
     });
@@ -79,7 +79,6 @@ describe("leaderboard.mapper", () => {
         podium: [],
         rankedList: [],
         myStanding: null,
-        totalParticipants: 0,
       });
     });
 
@@ -175,7 +174,7 @@ describe("leaderboard.mapper", () => {
         level: 2,
         isCurrentUser: true,
       });
-      expect(result.totalParticipants).toBe(142);
+      expect(result).not.toHaveProperty("totalParticipants");
     });
   });
 });

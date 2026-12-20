@@ -90,7 +90,8 @@ export function LiveWorkoutModals({
           onClose={onCloseConfirmSet}
           onConfirm={onConfirmSet}
           secondsElapsed={secondsElapsed}
-          totalSets={Math.max(1, exercise.targetSets)}
+          spec={spec}
+          totalSets={exercise.targetSets}
         />
       ) : null}
 

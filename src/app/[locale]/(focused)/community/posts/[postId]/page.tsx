@@ -1,9 +1,15 @@
+import { getTranslations } from "next-intl/server";
+
 import { ThreadDetailShell } from "@/features/social/ui/thread-detail-shell";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const instant = false;
-export const metadata = { title: "Thread — FITAI" };
+
+export async function generateMetadata() {
+  const meta = await getTranslations("common.meta");
+  return { title: meta("thread") };
+}
 
 export default function ThreadPage() {
   return (

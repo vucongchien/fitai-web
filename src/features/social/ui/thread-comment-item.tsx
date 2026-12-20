@@ -1,12 +1,10 @@
 "use client";
 
-import { Heart, MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
+import { MessageCircle, MoreHorizontal, Send, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-
-import { hapticFeedback } from "@/shared/lib/haptic-feedback";
 
 import { CommentVM } from "../model/social.types";
 
@@ -49,8 +47,6 @@ export function ThreadCommentItem({
   onDelete,
 }: Props) {
   const t = useTranslations("social.threadComment");
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isPostAuthor = comment.userId === postAuthorId;
@@ -61,13 +57,6 @@ export function ThreadCommentItem({
   const avatarSrc =
     comment.authorAvatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(comment.authorName)}&background=random`;
-
-  function handleLike() {
-    hapticFeedback.repSuccess();
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikeCount((c) => (nextLiked ? c + 1 : Math.max(0, c - 1)));
-  }
 
   return (
     <div className="relative pt-3 pb-2 border-t border-neutral-100 first:border-t-0">
@@ -112,36 +101,40 @@ export function ThreadCommentItem({
               {isPostAuthor && (
                 <span className="text-[11px] font-medium text-neutral-400">{t("authorBadge")}</span>
               )}
-              <span className="text-[11px] text-neutral-400">{timeAgo(comment.createdAt)}</span>
-            </div>
-
-            {/* Actions dropdown / {t("delete")} */}
-            <div className="relative">
-              <button
-                type="button"
-                aria-label={t("commentOptions")}
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
-              >
-                <MoreHorizontal size={14} />
-              </button>
-
-              {menuOpen && isSelf && onDelete && (
-                <div className="absolute right-0 top-7 z-20 w-32 rounded-xl bg-white p-1 shadow-lg ring-1 ring-neutral-200/80">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete(comment.id);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-                  >
-                    <Trash2 size={13} />
-                    <span>{t("delete")}</span>
-                  </button>
-                </div>
+              {comment.createdAt && (
+                <span className="text-[11px] text-neutral-400">{timeAgo(comment.createdAt)}</span>
               )}
             </div>
+
+            {isSelf && onDelete && (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={t("commentOptions")}
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="flex h-6 w-6 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
+                >
+                  <MoreHorizontal size={14} />
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 top-7 z-20 w-32 rounded-xl bg-white p-1 shadow-lg ring-1 ring-neutral-200/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDelete(comment.id);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      <Trash2 size={13} />
+                      <span>{t("delete")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Comment text */}
@@ -149,28 +142,7 @@ export function ThreadCommentItem({
             {comment.content}
           </p>
 
-          {/* Action row (Heart, Reply, Share) */}
           <div className="mt-2 -ml-2 flex items-center gap-4 text-neutral-800">
-            <button
-              type="button"
-              aria-label={t("likeReply")}
-              onClick={handleLike}
-              className="flex items-center gap-1 p-1.5 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer"
-            >
-              <Heart
-                size={16}
-                strokeWidth={1.8}
-                className={liked ? "fill-red-500 text-red-500" : "text-neutral-700"}
-              />
-              {likeCount > 0 && (
-                <span
-                  className={`text-xs ${liked ? "text-red-500 font-semibold" : "text-neutral-500"}`}
-                >
-                  {likeCount}
-                </span>
-              )}
-            </button>
-
             <button
               type="button"
               aria-label={t("replyToComment")}
@@ -229,8 +201,6 @@ function ThreadReplyItem({
   depth?: number;
 }) {
   const t = useTranslations("social.threadComment");
-  const [liked, setLiked] = useState(false);
-  const [likeCount, setLikeCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isPostAuthor = reply.userId === postAuthorId;
@@ -242,13 +212,6 @@ function ThreadReplyItem({
   const avatarSrc =
     reply.authorAvatarUrl ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(reply.authorName)}&background=random`;
-
-  function handleLike() {
-    hapticFeedback.repSuccess();
-    const nextLiked = !liked;
-    setLiked(nextLiked);
-    setLikeCount((c) => (nextLiked ? c + 1 : Math.max(0, c - 1)));
-  }
 
   return (
     <div className="relative">
@@ -297,63 +260,47 @@ function ThreadReplyItem({
               {isPostAuthor && (
                 <span className="text-[11px] font-medium text-neutral-400">{t("authorBadge")}</span>
               )}
-              <span className="text-[11px] text-neutral-400">{timeAgo(reply.createdAt)}</span>
-            </div>
-
-            <div className="relative">
-              <button
-                type="button"
-                aria-label={t("replyOptions")}
-                onClick={() => setMenuOpen(!menuOpen)}
-                className="flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
-              >
-                <MoreHorizontal size={13} />
-              </button>
-
-              {menuOpen && isSelf && onDelete && (
-                <div className="absolute right-0 top-6 z-20 w-32 rounded-xl bg-white p-1 shadow-lg ring-1 ring-neutral-200/80">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onDelete(reply.id);
-                    }}
-                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
-                  >
-                    <Trash2 size={12} />
-                    <span>{t("delete")}</span>
-                  </button>
-                </div>
+              {reply.createdAt && (
+                <span className="text-[11px] text-neutral-400">{timeAgo(reply.createdAt)}</span>
               )}
             </div>
+
+            {isSelf && onDelete && (
+              <div className="relative">
+                <button
+                  type="button"
+                  aria-label={t("replyOptions")}
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((open) => !open)}
+                  className="flex h-5 w-5 items-center justify-center rounded-full text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700 active:scale-90 transition-all cursor-pointer"
+                >
+                  <MoreHorizontal size={13} />
+                </button>
+
+                {menuOpen && (
+                  <div className="absolute right-0 top-6 z-20 w-32 rounded-xl bg-white p-1 shadow-lg ring-1 ring-neutral-200/80">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        onDelete(reply.id);
+                      }}
+                      className="flex w-full items-center gap-2 rounded-lg px-2 py-1 text-xs text-red-600 hover:bg-red-50 cursor-pointer"
+                    >
+                      <Trash2 size={12} />
+                      <span>{t("delete")}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
 
           <p className="mt-0.5 text-[13px] sm:text-[13.5px] text-neutral-800 leading-relaxed whitespace-pre-line">
             {reply.content}
           </p>
 
-          {/* Action row */}
           <div className="mt-1.5 -ml-2 flex items-center gap-3 text-neutral-800">
-            <button
-              type="button"
-              aria-label={t("likeReply")}
-              onClick={handleLike}
-              className="flex items-center gap-1 p-1 rounded-full hover:bg-neutral-50 active:scale-90 transition-all cursor-pointer"
-            >
-              <Heart
-                size={15}
-                strokeWidth={1.8}
-                className={liked ? "fill-red-500 text-red-500" : "text-neutral-700"}
-              />
-              {likeCount > 0 && (
-                <span
-                  className={`text-[11px] ${liked ? "text-red-500 font-semibold" : "text-neutral-500"}`}
-                >
-                  {likeCount}
-                </span>
-              )}
-            </button>
-
             <button
               type="button"
               aria-label={t("replyToComment")}

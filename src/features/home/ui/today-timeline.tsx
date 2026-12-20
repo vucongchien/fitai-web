@@ -75,8 +75,10 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
     return (parts[0] || 0) * 60 + (parts[1] || 0);
   };
 
-  const startMins = items.length > 0 ? parseMinutes(items[0].time) : 0;
-  const endMins = items.length > 1 ? parseMinutes(items[items.length - 1].time) : startMins + 60;
+  const scheduled = items.filter((item) => item.time);
+  const startMins = scheduled.length > 0 ? parseMinutes(scheduled[0].time) : 0;
+  const endMins =
+    scheduled.length > 1 ? parseMinutes(scheduled[scheduled.length - 1].time) : startMins + 60;
 
   let progressPercent = 0;
   if (endMins > startMins) {
@@ -96,7 +98,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
       />
       {items.map((item) => {
         const itemMins = parseMinutes(item.time);
-        const isPassedTime = itemMins <= currentMinutes;
+        const isPassedTime = Boolean(item.time) && itemMins <= currentMinutes;
 
         const effectiveStatus =
           item.status === "complete"

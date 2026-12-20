@@ -313,30 +313,6 @@ export function evaluateRules(rules: FormRule[], pose: Pose): string[] {
   return codes;
 }
 
-export interface FormScoreInput {
-  /** Mean ROM of the counted reps (0-100). */
-  averageRom: number;
-  /** Rule violations recorded during the set. */
-  errorCount: number;
-  /** Reps performed. */
-  repCount: number;
-  /** Mean seconds per rep; outside 1.5-4s costs a little. */
-  secondsPerRep?: number;
-}
-
-export function formScore(input: FormScoreInput): number {
-  const romPart = Math.min(100, Math.max(0, input.averageRom)) * 0.7;
-
-  const errorsPerRep = input.repCount > 0 ? input.errorCount / input.repCount : input.errorCount;
-  const alignmentPart = Math.max(0, 20 - errorsPerRep * 20);
-
-  const tempo = input.secondsPerRep ?? 2.5;
-  const tempoPenalty = tempo < 1.5 ? (1.5 - tempo) * 6 : tempo > 4 ? (tempo - 4) * 3 : 0;
-  const tempoPart = Math.max(0, 10 - tempoPenalty);
-
-  return Math.round(Math.min(100, Math.max(0, romPart + alignmentPart + tempoPart)));
-}
-
 export type CalibrationDistance = "too-far" | "too-close" | "ok" | "unknown";
 export type CalibrationLighting = "low" | "ok";
 

@@ -3,7 +3,7 @@
 import { Code, ConnectError } from "@connectrpc/connect";
 import { Copy, Link2, Share2 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 
 import { cancelSoloInvite, createSoloInvite } from "@/features/solo-match/api/solo-match-client";
 import { formatSecondsClock } from "@/features/solo-match/domain/match-state";
@@ -22,6 +22,7 @@ import { InviteNotificationStatus } from "@/shared/api/gen/contracts/core/solo_m
 import type { UserSocialSummary } from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
 import { invitePath } from "@/shared/auth/solo-invite-redirect";
 import { Button, buttonVariants } from "@/shared/ui/button";
+import { SelectField } from "@/shared/ui/compact-select";
 
 interface InviteLobbyViewProps {
   userId: string;
@@ -36,6 +37,7 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
   const linkInput = useRef<HTMLInputElement>(null);
   const [working, setWorking] = useState(false);
   const [confirmReplace, setConfirmReplace] = useState(false);
+  const inviteeId = useId();
   const [invitee, setInvitee] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
@@ -255,21 +257,25 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
                 <p className="text-sm text-[var(--color-text-muted)]">{t("createHint")}</p>
               )}
               {following.length > 0 ? (
-                <label className="block space-y-2">
-                  <span className="block text-sm font-semibold">{t("sendInFitai")}</span>
-                  <select
+                <div className="space-y-2">
+                  <label className="block text-sm font-semibold" htmlFor={inviteeId}>
+                    {t("sendInFitai")}
+                  </label>
+                  <SelectField
+                    id={inviteeId}
+                    label={t("sendInFitai")}
                     className="min-h-12 w-full rounded-[10px] border border-[var(--color-border)] bg-white px-3"
                     value={invitee}
-                    onChange={(event) => setInvitee(event.currentTarget.value)}
-                  >
-                    <option value="">{t("chooseFriend")}</option>
-                    {following.map((user) => (
-                      <option key={user.userId} value={user.userId}>
-                        {user.fullName || "FITAI athlete"}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    onChange={setInvitee}
+                    options={[
+                      { value: "", label: t("chooseFriend") },
+                      ...following.map((user) => ({
+                        value: user.userId,
+                        label: user.fullName || "FITAI athlete",
+                      })),
+                    ]}
+                  />
+                </div>
               ) : null}
               <Button
                 size="large"

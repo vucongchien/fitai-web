@@ -90,7 +90,8 @@ test("an invitation brings signed-in athletes to the same live arena", async ({
     await linkFollowing(request, page, guest);
     await page.goto(`${app}/challenge`);
     await page.getByRole("link", { name: "Play with a Friend" }).click();
-    await page.getByLabel("Send in FITAI (optional)").selectOption({ label: "Solo Guest" });
+    await page.getByRole("button", { name: /^Send in FITAI/ }).click();
+    await page.getByRole("menuitemradio", { name: "Solo Guest" }).click();
     const createResponse = page.waitForResponse((response) =>
       response.url().endsWith("/CreateInvite"),
     );

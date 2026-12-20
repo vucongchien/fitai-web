@@ -140,7 +140,7 @@ function mapSponsoredPostStat(item: BrandSponsoredPostStatItem): AdminSponsoredP
     promoCode: item.promoCode || "",
     running: item.running,
     endsAt: protoTimestampToIso(item.endsAt),
-    createdAt: protoTimestampToIso(item.createdAt) ?? new Date(0).toISOString(),
+    createdAt: protoTimestampToIso(item.createdAt) ?? "",
     reactionCount: Number(item.reactionCount),
     commentCount: Number(item.commentCount),
   };

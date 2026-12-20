@@ -1,3 +1,5 @@
+export const PROFILE_HISTORY_LIMIT = 100;
+
 export interface StreakRepairOfferVM {
   canRepair: boolean;
   missedDays: number;
@@ -17,17 +19,17 @@ export interface LevelProgressVM {
 }
 
 export interface HomeGamificationVM {
-  streakDays: number;
+  streakDays: number | null;
   isActiveToday: boolean;
-  coins: number;
+  coins: number | null;
   levelProgress?: LevelProgressVM;
   streakRepair?: StreakRepairOfferVM;
 }
 
 export interface ProfileStatsVM {
-  streakDays: number;
-  totalXp: number;
-  completedWorkouts: number;
+  streakDays: number | null;
+  totalXp: number | null;
+  completedWorkouts: number | null;
   leaderboardRank: number | null;
   levelProgress: LevelProgressVM | null;
 }
@@ -40,8 +42,6 @@ export interface BadgeItemVM {
   iconUrl: string;
   isUnlocked: boolean;
   unlockedAt?: string;
-  progressCurrent: number;
-  progressTarget: number;
 }
 
 export interface UserFriendVM {
@@ -49,8 +49,6 @@ export interface UserFriendVM {
   fullName: string;
   avatarUrl: string;
   isFollowing: boolean;
-  level: number;
-  xp?: number;
 }
 
 export interface ProfileGamificationOverviewVM {

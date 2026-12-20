@@ -38,6 +38,7 @@ import {
   MECHANIC_OPTIONS,
   MUSCLE_GROUP_OPTIONS,
 } from "@/shared/exercise/taxonomy";
+import { SelectField } from "@/shared/ui/compact-select";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { toast } from "@/shared/ui/toast";
 
@@ -77,19 +78,14 @@ function EnumSelect<T extends number>({
       <label className={LABEL_CLASS} htmlFor={id}>
         {label}
       </label>
-      <select
+      <SelectField
         id={id}
+        label={label}
         value={value}
-        onChange={(e) => onChange(Number(e.target.value) as T)}
-        className={`${FIELD_CLASS} cursor-pointer`}
-      >
-        {noneLabel ? <option value={0}>{noneLabel}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
+        onChange={onChange}
+        options={noneLabel ? [{ value: 0 as T, label: noneLabel }, ...options] : options}
+        className={FIELD_CLASS}
+      />
     </div>
   );
 }
@@ -337,16 +333,18 @@ export function AdminExerciseForm({ initialExercise }: { initialExercise: AdminE
                 <label className={LABEL_CLASS} htmlFor={`${fieldIdBase}-status`}>
                   {t("statusLabel")}
                 </label>
-                <select
+                <SelectField<AdminExerciseStatus>
                   id={`${fieldIdBase}-status`}
+                  label={t("statusLabel")}
                   value={status}
-                  onChange={(e) => setStatus(e.target.value as AdminExerciseStatus)}
-                  className={`${FIELD_CLASS} cursor-pointer`}
-                >
-                  <option value="created">{t("statusDraft")}</option>
-                  <option value="approved">{t("statusApproved")}</option>
-                  <option value="archived">{t("statusArchived")}</option>
-                </select>
+                  onChange={setStatus}
+                  className={FIELD_CLASS}
+                  options={[
+                    { value: "created", label: t("statusDraft") },
+                    { value: "approved", label: t("statusApproved") },
+                    { value: "archived", label: t("statusArchived") },
+                  ]}
+                />
               </div>
 
               <EnumSelect

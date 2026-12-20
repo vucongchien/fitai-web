@@ -30,14 +30,14 @@ export type MotionEngineEvent =
       frameIndex: number;
       metricName: string;
       angle: number;
-      rom: number;
+      rom: number | null;
       phase: string;
       repCount: number;
       startDeg: number;
       endDeg: number;
       detectedErrors?: string[];
     }
-  | { type: "rep"; count: number; romPercentage: number; counted: boolean }
+  | { type: "rep"; count: number; romPercentage: number | null; counted: boolean }
   // source: "coach-cue" marks referee voice lines (not error codes)
   | {
       type: "form-error";
@@ -57,7 +57,7 @@ export interface SetTelemetry {
   reps: RepLogEntry[];
   countedReps: number;
   /** Mean ROM of counted reps, 0-100. */
-  averageRom: number;
+  averageRom: number | null;
   errorCount: number;
   /** Share of frames with a usable skeleton — BR-CC-02. */
   validFrameRatio: number;
@@ -69,7 +69,7 @@ export interface SetTelemetry {
 export const EMPTY_TELEMETRY: SetTelemetry = {
   reps: [],
   countedReps: 0,
-  averageRom: 0,
+  averageRom: null,
   errorCount: 0,
   validFrameRatio: 0,
   secondsPerRep: 0,
