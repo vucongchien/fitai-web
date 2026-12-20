@@ -182,6 +182,30 @@ describe("Solo Challenge Lobby & Result Views", () => {
     expect(cancelMatchQueueClient).toHaveBeenCalled();
   });
 
+  it("waits for the cancel to finish before searching again", async () => {
+    let finishCancel = (_: boolean) => {};
+    vi.mocked(cancelMatchQueueClient).mockReturnValueOnce(
+      new Promise<boolean>((resolve) => {
+        finishCancel = resolve;
+      }),
+    );
+    vi.mocked(streamJoinQueue).mockClear();
+    vi.mocked(streamJoinQueue).mockImplementation(() => new Promise(() => {}));
+    vi.mocked(checkDuelCamera)
+      .mockResolvedValueOnce({ ready: true })
+      .mockResolvedValueOnce({ ready: true });
+
+    renderWithIntl(<ChallengeLobbyView activeMatch={null} currentUserId="user-me" />);
+    fireEvent.click(screen.getByTestId("find-match-button"));
+    fireEvent.click(await screen.findByTestId("cancel-queue-button"));
+    fireEvent.click(await screen.findByTestId("find-match-button"));
+    await screen.findByTestId("cancel-queue-button");
+    expect(streamJoinQueue).toHaveBeenCalledTimes(1);
+
+    finishCancel(true);
+    await waitFor(() => expect(streamJoinQueue).toHaveBeenCalledTimes(2));
+  });
+
   it("keeps the player out of the queue when camera permission is denied", async () => {
     vi.mocked(streamJoinQueue).mockClear();
     vi.mocked(checkDuelCamera).mockResolvedValueOnce({ ready: false, reason: "permission" });

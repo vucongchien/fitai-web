@@ -26,6 +26,7 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
   );
 
   const abortRef = useRef<AbortController | null>(null);
+  const pendingCancel = useRef<Promise<unknown> | null>(null);
 
   const currentMatchId = state.activeMatch?.matchId ?? null;
   const [recovery, setRecovery] = useState<"checking" | "ready" | "error">(
@@ -166,6 +167,9 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     dispatch({ type: "START_QUEUE" });
 
     try {
+      // A late cancel would remove the ticket this new search is about to create.
+      await pendingCancel.current;
+      if (controller.signal.aborted) return;
       await streamJoinQueue({
         onCancelled: (message) => {
           dispatch({ message, type: "STREAM_CANCELLED" });
@@ -224,11 +228,9 @@ export function useMatchmaking(initialActiveMatch: SoloMatchSummary | null) {
     abortRef.current?.abort();
     abortRef.current = null;
     dispatch({ message: "Search cancelled", type: "STREAM_CANCELLED" });
-    try {
-      await cancelMatchQueueClient("");
-    } catch {
-      // Stream abort already triggers server-side cancellation via ctx.Done()
-    }
+    // The server also releases the ticket when the aborted stream closes.
+    pendingCancel.current = cancelMatchQueueClient("").catch(() => false);
+    await pendingCancel.current;
   }, []);
 
   const waitingMatch =
