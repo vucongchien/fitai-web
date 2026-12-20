@@ -500,6 +500,9 @@
     "title": "Workout rewards",
     "checkAgain": "Check again",
     "continue": "Continue",
+    "levelUp": "Level up!",
+    "levelReached": "Level {level}",
+    "newBadges": "{count, plural, one {New badge!} other {New badges!}}",
     "streakExtended": "Streak extended!",
     "daysInARow": "days in a row"
   },

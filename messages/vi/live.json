@@ -500,6 +500,9 @@
     "title": "Phần thưởng buổi tập",
     "checkAgain": "Kiểm tra lại",
     "continue": "Tiếp tục",
+    "levelUp": "Lên level!",
+    "levelReached": "Level {level}",
+    "newBadges": "{count, plural, other {Huy hiệu mới!}}",
     "streakExtended": "Chuỗi ngày tập được nối dài!",
     "daysInARow": "ngày liên tiếp"
   },

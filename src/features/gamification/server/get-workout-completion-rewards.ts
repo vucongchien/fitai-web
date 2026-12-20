@@ -3,6 +3,12 @@
 import { timestampDate } from "@bufbuild/protobuf/wkt";
 import { createClient } from "@connectrpc/connect";
 
+import type { BadgeItemVM } from "@/features/gamification/model/gamification.types";
+import {
+  badgesUnlockedInWorkout,
+  levelReachedInWorkout,
+  workoutWindow,
+} from "@/features/gamification/model/workout-achievements";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { GamificationService } from "@/shared/api/gen/contracts/supporting/gamification/v1/service/gamification_service_pb";
 import { createServerTransport } from "@/shared/api/server/transport";
@@ -15,6 +21,8 @@ export type WorkoutCompletionRewards = {
   xpProgress?: { level: number; percent: number };
   streakDays: number | null;
   streakExtended: boolean | null;
+  levelUp?: number;
+  newBadges?: BadgeItemVM[];
 };
 
 const RPC_OPTIONS = { timeoutMs: 3_000 };
@@ -34,14 +42,16 @@ export async function getWorkoutCompletionRewards(
   const workouts = createClient(WorkoutExecutionService, transport);
   const rewards = createClient(GamificationService, transport);
 
-  const [session, xpHistory, ledger, streak, streakHistory, xpStatus] = await Promise.allSettled([
-    workouts.getWorkoutSessionDetail({ sessionId }, RPC_OPTIONS),
-    rewards.getXpHistory({ page: 1, pageSize: HISTORY_LIMIT }, RPC_OPTIONS),
-    rewards.listTransactions({ limit: HISTORY_LIMIT }, RPC_OPTIONS),
-    rewards.getStreak({}, RPC_OPTIONS),
-    rewards.getStreakHistory({ limitDays: 2 }, { timeoutMs: 1_500 }),
-    rewards.getMyXp({}, { timeoutMs: 1_500 }),
-  ]);
+  const [session, xpHistory, ledger, streak, streakHistory, xpStatus, badges] =
+    await Promise.allSettled([
+      workouts.getWorkoutSessionDetail({ sessionId }, RPC_OPTIONS),
+      rewards.getXpHistory({ page: 1, pageSize: HISTORY_LIMIT }, RPC_OPTIONS),
+      rewards.listTransactions({ limit: HISTORY_LIMIT }, RPC_OPTIONS),
+      rewards.getStreak({}, RPC_OPTIONS),
+      rewards.getStreakHistory({ limitDays: 2 }, { timeoutMs: 1_500 }),
+      rewards.getMyXp({}, { timeoutMs: 1_500 }),
+      rewards.getMyBadges({}, { timeoutMs: 1_500 }),
+    ]);
 
   if (
     session.status !== "fulfilled" ||
@@ -92,6 +102,13 @@ export async function getWorkoutCompletionRewards(
     !xpEntry?.createdAt ||
     (xpSummary?.updatedAt &&
       timestampDate(xpSummary.updatedAt) >= timestampDate(xpEntry.createdAt));
+  const during = workoutWindow(session.value.startedAt, session.value.endedAt);
+  const levelUp =
+    xpEntry && progressIsCurrent && xpHistory.status === "fulfilled"
+      ? levelReachedInWorkout(xpSummary, xpHistory.value.entries, during)
+      : undefined;
+  const newBadges =
+    badges.status === "fulfilled" ? badgesUnlockedInWorkout(badges.value.badges, during) : [];
 
   return {
     xp: xpEntry?.amount ?? (session.value.totalSets < MINIMUM_XP_SETS ? 0 : null),
@@ -110,6 +127,8 @@ export async function getWorkoutCompletionRewards(
           },
         }
       : {}),
+    ...(levelUp === undefined ? {} : { levelUp }),
+    ...(newBadges.length > 0 ? { newBadges } : {}),
     streakDays,
     streakExtended: mayHaveExtendedStreak ? workoutExtendedStreak : false,
   };

@@ -14,6 +14,7 @@ import { markNotificationAsReadAction } from "@/features/notification/server/not
 import { generationStore } from "@/features/roadmap/model/generation-store";
 import { invalidateCachedThread, socialQueryKeys } from "@/features/social/lib/post-cache";
 import { notificationMascots } from "@/shared/mascots/notifications";
+import { badgeAnnouncements } from "@/shared/push/badge-announcements";
 import { getMessagingIfSupported } from "@/shared/push/firebase-app";
 import { usePushRegistration } from "@/shared/push/use-push-registration";
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
@@ -167,6 +168,11 @@ function dispatchPush(title: string, body: string, data?: Record<string, string>
   if (!noteRoadmapGeneration(data)) {
     // The status watcher already showed this outcome: refresh only.
     pushRefreshCoalescer.schedule(data?.feedItemId);
+    return;
+  }
+
+  if (isBadgeUnlock && data?.badgeCode && !badgeAnnouncements.claim(data.badgeCode, "push")) {
+    pushRefreshCoalescer.schedule();
     return;
   }
 

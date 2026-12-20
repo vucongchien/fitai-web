@@ -1,27 +1,42 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
 import { preload } from "react-dom";
 
-import { getWorkoutCompletionRewards } from "@/features/gamification/server/get-workout-completion-rewards";
+import {
+  getWorkoutCompletionRewards,
+  type WorkoutCompletionRewards as Rewards,
+} from "@/features/gamification/server/get-workout-completion-rewards";
+import {
+  rememberCelebratedWorkout,
+  wasWorkoutCelebrated,
+} from "@/features/workout/model/celebrated-workouts";
 import { WorkoutMascot } from "@/features/workout/ui/live/workout-mascot";
+import { notificationMascots } from "@/shared/mascots/notifications";
 import { workoutSprites } from "@/shared/mascots/sprites";
+import { badgeAnnouncements } from "@/shared/push/badge-announcements";
 import { Button, buttonVariants } from "@/shared/ui/button";
 import { PageTransition } from "@/shared/ui/page-transition";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
-import { RewardCount } from "./reward-count";
+import {
+  CelebrationContinueButton,
+  WorkoutCelebrationScreen,
+  type WorkoutCelebration,
+} from "./workout-celebration-screen";
 import { WorkoutRewardLedger, WorkoutRewardTargets } from "./workout-reward-ledger";
 
 import styles from "./workout-completion-rewards.module.css";
 
 const RECHECK_LIMIT = 4;
 const RECHECK_INTERVAL_MS = 1_500;
-type RewardsScreen = { view: "rewards" | "review" } | { view: "streak"; days: number };
+type RewardsScreen =
+  | { view: "rewards" | "review" }
+  | { view: "celebration"; celebration: WorkoutCelebration };
 
 function focusHeading(heading: HTMLHeadingElement | null) {
   heading?.focus();
@@ -36,45 +51,43 @@ function RewardsHomeLink() {
   );
 }
 
-function StreakScreen({ days, goBack }: { days: number; goBack: () => void }) {
-  const t = useTranslations("live.rewardsUi");
-  return (
-    <PageTransition className={styles.page}>
-      <main className={styles.content}>
-        <Button
-          aria-label={t("backToRewards")}
-          className={styles.back}
-          onClick={goBack}
-          size="icon"
-          type="button"
-          variant="quiet"
-        >
-          <ArrowLeft aria-hidden="true" size={20} />
-        </Button>
-        <header className={`${styles.hero} ${styles.streakHero}`}>
-          <WorkoutMascot moment="streak" />
-          <h1 ref={focusHeading} tabIndex={-1}>
-            {t("streakExtended")}
-          </h1>
-          <p className={styles.streakTotal}>
-            <strong>
-              <RewardCount from={days - 1} value={days} delay={470} duration={520} />
-            </strong>
-            <span>{t("daysInARow")}</span>
-          </p>
-        </header>
-        <RewardsHomeLink />
-      </main>
-    </PageTransition>
-  );
+const CELEBRATION_ORDER = ["level", "badges", "streak"] as const;
+
+function celebrationsFor(
+  rewards: Rewards | null | undefined,
+  alreadyCelebrated: boolean,
+): WorkoutCelebration[] {
+  if (!rewards) return [];
+  const { levelUp, newBadges, streakDays, streakExtended } = rewards;
+  return [
+    ...(levelUp && !alreadyCelebrated ? [{ kind: "level" as const, level: levelUp }] : []),
+    ...(newBadges?.length && !alreadyCelebrated
+      ? [{ badges: newBadges, kind: "badges" as const }]
+      : []),
+    ...(streakExtended && streakDays !== null
+      ? [{ days: streakDays, kind: "streak" as const }]
+      : []),
+  ];
+}
+
+async function loadRewards(sessionId: string): Promise<Rewards | null> {
+  const rewards = await getWorkoutCompletionRewards(sessionId);
+  if (!rewards?.newBadges) return rewards;
+  return {
+    ...rewards,
+    newBadges: rewards.newBadges.filter(({ badgeCode }) =>
+      badgeAnnouncements.claim(badgeCode, `rewards:${sessionId}`),
+    ),
+  };
 }
 
 export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
   const t = useTranslations("live.rewardsUi");
   const [screen, setScreen] = useState<RewardsScreen>({ view: "rewards" });
+  const [alreadyCelebrated] = useState(() => wasWorkoutCelebrated(sessionId));
   const { data, isFetching, isPending, isError, refetch } = useQuery({
     queryKey: ["workout-completion-rewards", sessionId],
-    queryFn: () => getWorkoutCompletionRewards(sessionId),
+    queryFn: () => loadRewards(sessionId),
     gcTime: 0,
     retry: false,
     refetchOnMount: "always",
@@ -88,17 +101,43 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
 
   const xp = data?.xp ?? null;
   const coins = data?.coins ?? null;
-  const streakDays = data?.streakExtended === true ? data.streakDays : null;
+  const celebrations = celebrationsFor(data, alreadyCelebrated);
   const hasMissingReward = xp === null || coins === null;
   const animate = screen.view === "rewards";
 
-  if (streakDays !== null) {
-    preload(workoutSprites.streak, { as: "image", fetchPriority: "low" });
+  for (const { kind } of celebrations) {
+    preload(kind === "streak" ? workoutSprites.streak : notificationMascots.achievement, {
+      as: "image",
+      fetchPriority: "low",
+    });
   }
 
-  if (screen.view === "streak") {
-    return <StreakScreen days={screen.days} goBack={() => setScreen({ view: "review" })} />;
+  if (screen.view === "celebration") {
+    const { celebration } = screen;
+    const position = CELEBRATION_ORDER.indexOf(celebration.kind);
+    // Read from live rewards: the streak can sync after the first screen opened.
+    const following = celebrations.find(({ kind }) => CELEBRATION_ORDER.indexOf(kind) > position);
+    return (
+      <WorkoutCelebrationScreen
+        celebration={celebration}
+        goBack={() => setScreen({ view: "review" })}
+        key={celebration.kind}
+      >
+        {following ? (
+          <CelebrationContinueButton
+            onClick={() => setScreen({ celebration: following, view: "celebration" })}
+          />
+        ) : (
+          <RewardsHomeLink />
+        )}
+      </WorkoutCelebrationScreen>
+    );
   }
+
+  const startCelebrations = () => {
+    rememberCelebratedWorkout(sessionId);
+    setScreen({ celebration: celebrations[0], view: "celebration" });
+  };
 
   return (
     <PageTransition className={styles.page}>
@@ -147,14 +186,8 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
           ) : null}
         </div>
 
-        {streakDays !== null ? (
-          <Button
-            onClick={() => setScreen({ view: "streak", days: streakDays })}
-            size="large"
-            type="button"
-          >
-            {t("continue")} <ArrowRight aria-hidden="true" size={18} />
-          </Button>
+        {celebrations.length > 0 ? (
+          <CelebrationContinueButton onClick={startCelebrations} />
         ) : (
           <RewardsHomeLink />
         )}
