@@ -6,9 +6,12 @@ import {
   getSubmittedSoloParticipant,
   isActiveSoloMatch,
   mapProtoMatchToSummary,
+  startedBeforeMatch,
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
+import { liveSessionHref } from "@/features/workout/model/active-session-conflict";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
+import { getActiveWorkoutSession } from "@/features/workout/server/get-active-workout-session";
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
@@ -64,6 +67,8 @@ export interface SoloMatchSessionPageData {
   onnxReidUrl: string;
   planId: string;
   recommendedCameraAngle: string;
+  /** A workout opened before this match; the referee refuses the player until it ends. */
+  unfinishedWorkout?: { continueHref?: string; sessionId: string };
 }
 
 export interface SoloMatchResultPageData {
@@ -117,7 +122,10 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
   try {
     const transport = createServerTransport(accessToken);
     const soloClient = createClient(SoloMatchService, transport);
-    const matchRes = await soloClient.getMatch({ matchId });
+    const [matchRes, openSession] = await Promise.all([
+      soloClient.getMatch({ matchId }),
+      getActiveWorkoutSession(),
+    ]);
 
     if (!matchRes.match) {
       return defaultResult;
@@ -127,6 +135,18 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     if (!isActiveSoloMatch(match) || getSubmittedSoloParticipant(match, currentUserId)) {
       return { ...defaultResult, match };
     }
+    if (openSession.status === "active" && startedBeforeMatch(openSession.startedAtMs, match)) {
+      return {
+        ...defaultResult,
+        match,
+        unfinishedWorkout: {
+          continueHref: liveSessionHref(openSession.planId),
+          sessionId: openSession.sessionId,
+        },
+      };
+    }
+    // Re-entry must reuse the open session's plan: the referee refuses a different plan id.
+    const openPlanId = openSession.status === "active" ? openSession.planId : "";
     const { exerciseId } = match;
     const [profile, motion, plan] = await Promise.allSettled([
       createClient(ProfileService, transport).getProfile({}),
@@ -136,7 +156,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
             exerciseId,
           })
         : undefined,
-      exerciseId && currentUserId
+      exerciseId && currentUserId && !openPlanId
         ? createClient(CoachingService, transport).createAdhocSessionPlan({
             exerciseIds: [exerciseId],
           })
@@ -166,7 +186,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
           : match,
       onnxPoseUrl: spec?.onnxPoseUrl || "",
       onnxReidUrl: spec?.onnxReidUrl || "",
-      planId: sessionPlan?.sessionPlanId || `solo-${matchId}-${currentUserId}`,
+      planId: openPlanId || sessionPlan?.sessionPlanId || `solo-${matchId}-${currentUserId}`,
       recommendedCameraAngle: spec?.recommendedCameraAngle || "side",
     };
   } catch {

@@ -13,20 +13,27 @@ import {
   ChallengeHistorySkeleton,
   ChallengeLobbySkeleton,
 } from "@/features/solo-match/ui/challenge-skeletons";
+import { SoloUnfinishedWorkout } from "@/features/solo-match/ui/solo-unfinished-workout";
+import { getActiveWorkoutSession } from "@/features/workout/server/get-active-workout-session";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
 import { PageTransition } from "@/shared/ui/page-transition";
 
 export const metadata = { title: "Solo Challenge — 1v1 Live Arena | FITAI" };
 
 async function ChallengeLobbyContent() {
-  const { activeMatch, currentUserId } = await getChallengeLobbyData();
+  const [{ activeMatch, currentUserId }, openSession] = await Promise.all([
+    getChallengeLobbyData(),
+    getActiveWorkoutSession(),
+  ]);
   return (
-    <I18nClientProvider namespaces={["challenge"]}>
-      <ChallengeLobbyView
-        activeMatch={activeMatch}
-        currentUserId={currentUserId}
-        key={`${currentUserId}:${activeMatch?.matchId ?? ""}:${activeMatch?.status ?? ""}`}
-      />
+    <I18nClientProvider namespaces={["challenge", "workout"]}>
+      <SoloUnfinishedWorkout activeMatch={activeMatch} openSession={openSession}>
+        <ChallengeLobbyView
+          activeMatch={activeMatch}
+          currentUserId={currentUserId}
+          key={`${currentUserId}:${activeMatch?.matchId ?? ""}:${activeMatch?.status ?? ""}`}
+        />
+      </SoloUnfinishedWorkout>
     </I18nClientProvider>
   );
 }
@@ -40,7 +47,7 @@ async function ChallengeHistoryContent() {
     return <p className="text-sm text-neutral-600">{t("errors.history")}</p>;
   }
   return (
-    <I18nClientProvider namespaces={["challenge"]}>
+    <I18nClientProvider namespaces={["challenge", "workout"]}>
       <ChallengeHistoryList currentUserId={currentUserId} matches={matches} />
     </I18nClientProvider>
   );

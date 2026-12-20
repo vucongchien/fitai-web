@@ -141,6 +141,17 @@ export function mapProtoMatchToSummary(
   };
 }
 
+export function startedBeforeMatch(
+  startedAtMs: number | undefined,
+  match: Pick<SoloMatchSummary, "checkInSeconds" | "readyDeadlineIso">,
+): boolean {
+  if (startedAtMs === undefined || !match.readyDeadlineIso) {
+    return false;
+  }
+  const checkInMs = (match.checkInSeconds ?? CHECKIN_WINDOW_SECONDS) * 1000;
+  return startedAtMs < Date.parse(match.readyDeadlineIso) - checkInMs;
+}
+
 export function computeRemainingReadySeconds(
   readyDeadlineIso: string | null,
   nowMs = Date.now(),

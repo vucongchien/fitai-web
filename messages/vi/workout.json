@@ -28,7 +28,7 @@
   "conflict": {
     "title": "Bạn đang có một buổi tập chưa hoàn thành",
     "confirmDescription": "Hủy buổi tập đó? Buổi tập sẽ kết thúc ngay và không thể tiếp tục.",
-    "defaultDescription": "Tiếp tục buổi tập đó, hoặc hủy để bắt đầu buổi này.",
+    "defaultDescription": "Tiếp tục buổi tập đó, hoặc hủy để bắt đầu buổi khác.",
     "confirmCancelButton": "Có, hủy buổi tập",
     "keepButton": "Giữ lại",
     "continueButton": "Tiếp tục tập",
