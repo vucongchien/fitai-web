@@ -60,6 +60,10 @@ export function ReactionBar({
   const isLiked =
     current === "LIKE" || current === "FIRE" || current === "MUSCLE" || current === "CLAP";
 
+  const likeLabel = isLiked ? t("unlike") : t("like");
+  const reactionText = formatSocialCount(count);
+  const commentText = formatSocialCount(commentCount);
+
   async function handleToggleLike() {
     if (pending) return;
 
@@ -115,7 +119,7 @@ export function ReactionBar({
       {/* 1. Like / Heart */}
       <button
         type="button"
-        aria-label={isLiked ? t("unlike") : t("like")}
+        aria-label={reactionText ? [likeLabel, reactionText].join(" ") : likeLabel}
         disabled={pending}
         onClick={handleToggleLike}
         className="group flex items-center gap-1.5 p-2 rounded-full hover:bg-neutral-50 active:scale-80 transition-all duration-150"
@@ -137,7 +141,7 @@ export function ReactionBar({
               isLiked ? "text-red-500 font-semibold" : "text-neutral-600",
             ].join(" ")}
           >
-            {formatSocialCount(count)}
+            {reactionText}
           </span>
         )}
       </button>
@@ -145,7 +149,7 @@ export function ReactionBar({
       {/* 2. Comment */}
       <button
         type="button"
-        aria-label={t("comments")}
+        aria-label={commentText ? [t("comments"), commentText].join(" ") : t("comments")}
         onClick={() => {
           hapticFeedback.repSuccess();
           onCommentClick?.();
@@ -158,9 +162,7 @@ export function ReactionBar({
           className="text-neutral-900 group-hover:text-neutral-600"
         />
         {commentCount > 0 && (
-          <span className="text-xs font-medium text-neutral-600 tracking-tight">
-            {formatSocialCount(commentCount)}
-          </span>
+          <span className="text-xs font-medium text-neutral-600 tracking-tight">{commentText}</span>
         )}
       </button>
 

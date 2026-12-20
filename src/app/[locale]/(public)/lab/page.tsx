@@ -74,6 +74,7 @@ export default async function MovementLabPage() {
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-900 hover:border-[var(--color-action)]"
               href="/lab/glossary"
+              prefetch={false}
             >
               <span>{t("labIndex.glossaryLink")}</span>
               <ArrowRight aria-hidden="true" size={15} />
@@ -81,6 +82,7 @@ export default async function MovementLabPage() {
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-neutral-300 bg-white px-4 text-sm font-semibold text-neutral-900 hover:border-[var(--color-action)]"
               href="/guides"
+              prefetch={false}
             >
               <span>{t("labIndex.guidesLink")}</span>
             </Link>
@@ -105,6 +107,7 @@ export default async function MovementLabPage() {
               <Link
                 className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 transition-colors hover:border-[var(--color-action)]"
                 href={`/lab/${exercise.slug}`}
+                prefetch={false}
                 key={exercise.slug}
               >
                 <div className="space-y-2.5">
@@ -142,6 +145,7 @@ export default async function MovementLabPage() {
               <Link
                 className="rounded-2xl border border-neutral-200 bg-white p-5 transition-colors hover:border-[var(--color-action)]"
                 href={`/guides/${guide.slug}`}
+                prefetch={false}
                 key={guide.slug}
               >
                 <p className="font-mono text-xs font-semibold text-neutral-500">{guide.kicker}</p>

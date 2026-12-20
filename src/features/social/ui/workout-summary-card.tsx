@@ -21,7 +21,7 @@ export function WorkoutSummaryCard({ data }: Props) {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase">
           {t("badge")}
         </span>
-        <span className="text-xs font-medium text-neutral-400">
+        <span className="text-xs font-medium text-neutral-600">
           {t("sessionMinutes", { minutes })}
         </span>
       </div>

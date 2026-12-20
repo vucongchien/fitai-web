@@ -73,6 +73,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
           <Link
             className="inline-flex items-center gap-1 hover:text-[var(--color-action)]"
             href="/guides"
+            prefetch={false}
           >
             <ArrowLeft aria-hidden="true" size={14} /> {t("shell.nav.guides")}
           </Link>
@@ -147,6 +148,7 @@ export default async function GuideDetailPage({ params }: GuideDetailProps) {
           <Link
             className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-4 text-sm font-semibold text-white hover:opacity-90"
             href="/lab"
+            prefetch={false}
           >
             <span>{t("guideDetail.labCta.action")}</span>
             <ArrowRight aria-hidden="true" size={14} />

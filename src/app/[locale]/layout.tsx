@@ -13,7 +13,7 @@ import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/shared/seo/site-confi
 import { ToastContainer } from "@/shared/ui/toast/toast-container";
 import { ToastProvider } from "@/shared/ui/toast/toast-context";
 
-import "../globals.css";
+import "../base.css";
 
 const display = localFont({
   adjustFontFallback: false,

@@ -31,24 +31,28 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/"
+                prefetch={false}
               >
                 {t("nav.overview")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/lab"
+                prefetch={false}
               >
                 {t("nav.movementLab")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/lab/glossary"
+                prefetch={false}
               >
                 {t("nav.glossary")}
               </Link>
               <Link
                 className="text-sm font-medium text-neutral-700 hover:text-neutral-950"
                 href="/guides"
+                prefetch={false}
               >
                 {t("nav.guides")}
               </Link>
@@ -60,12 +64,14 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
             <Link
               className="inline-flex min-h-11 items-center rounded-xl px-3.5 text-sm font-medium text-neutral-700 hover:bg-neutral-100"
               href="/login"
+              prefetch={false}
             >
               {t("signIn")}
             </Link>
             <Link
               className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-[var(--color-action)] px-4 text-sm font-semibold text-white hover:opacity-90"
               href="/login"
+              prefetch={false}
             >
               <span>{t("startPlan")}</span>
               <ArrowRight aria-hidden="true" size={15} />
@@ -94,6 +100,7 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
                     <Link
                       className="capitalize text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                       href={`/lab/${item.slug}`}
+                      prefetch={false}
                     >
                       {item.slug.replaceAll("-", " ")}
                     </Link>
@@ -112,6 +119,7 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
                     <Link
                       className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                       href={`/guides/${guide.slug}`}
+                      prefetch={false}
                     >
                       {guide.title}
                     </Link>
@@ -129,6 +137,7 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
                   <Link
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/lab"
+                    prefetch={false}
                   >
                     {t("footer.labDirectory")}
                   </Link>
@@ -137,6 +146,7 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
                   <Link
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/lab/glossary"
+                    prefetch={false}
                   >
                     {t("footer.glossary")}
                   </Link>
@@ -145,6 +155,7 @@ async function PublicLabShell({ children }: PublicLabShellProps) {
                   <Link
                     className="text-neutral-700 hover:text-[var(--color-action)] hover:underline"
                     href="/guides"
+                    prefetch={false}
                   >
                     {t("footer.guides")}
                   </Link>

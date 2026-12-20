@@ -21,7 +21,11 @@ export function TrialConsultActions({ viewer }: { viewer: LandingViewer }) {
       <Link className="fl-btn fl-btn-primary fl-duo-btn" href={viewer ? "/home" : "/login"}>
         {viewer ? t("ctaGoToday") : t("ctaStart")} <ArrowRight size={16} aria-hidden="true" />
       </Link>
-      <Link className="fl-btn fl-btn-secondary fl-duo-btn" href={viewer ? "/roadmap" : "/home"}>
+      <Link
+        className="fl-btn fl-btn-secondary fl-duo-btn"
+        href={viewer ? "/roadmap" : "/home"}
+        prefetch={viewer ? null : false}
+      >
         {viewer ? t("ctaOpenRoadmap") : t("ctaPreview")}
       </Link>
     </div>

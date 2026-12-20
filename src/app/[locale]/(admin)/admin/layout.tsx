@@ -1,3 +1,4 @@
+import "@/app/globals.css";
 import { Code, ConnectError } from "@connectrpc/connect";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
