@@ -15,6 +15,8 @@ export async function generateMetadata() {
   return { title: meta("sessionPrepare") };
 }
 
+export const prefetch = "partial";
+
 /** Hoisted so the array identity is stable across renders. */
 const NAV_BACK = ["nav-back"];
 

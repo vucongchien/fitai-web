@@ -17,6 +17,16 @@ const TIMEOUT_MS = 60000; // 60 seconds max lifetime
 const ESTIMATED_PROCESSING_MS = 7000; // AI generation time ~7s
 
 let completionTimer: ReturnType<typeof setTimeout> | null = null;
+let lastSnapshot: { raw: string; context: AIAdjustmentContext } | null = null;
+/** Plan pages cached in this tab predate the last adjustment. */
+let cachedPlanStale = false;
+
+/** True once per completed adjustment; the caller must refresh the router. */
+export function consumeCachedPlanStale(): boolean {
+  const stale = cachedPlanStale;
+  cachedPlanStale = false;
+  return stale;
+}
 
 export function getAIAdjustmentContext(): AIAdjustmentContext | null {
   if (typeof window === "undefined") {
@@ -25,7 +35,11 @@ export function getAIAdjustmentContext(): AIAdjustmentContext | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
-    const data = JSON.parse(raw) as AIAdjustmentContext;
+    // useSyncExternalStore needs the same object back until the stored value changes.
+    if (lastSnapshot?.raw !== raw) {
+      lastSnapshot = { raw, context: JSON.parse(raw) as AIAdjustmentContext };
+    }
+    const data = lastSnapshot.context;
     if (Date.now() - data.startedAt > TIMEOUT_MS) {
       localStorage.removeItem(STORAGE_KEY);
       return null;
@@ -78,6 +92,7 @@ export function completeAIAdjustment(): void {
 
   const current = getAIAdjustmentContext();
   if (current && current.status !== "completed") {
+    cachedPlanStale = true;
     const updated: AIAdjustmentContext = {
       ...current,
       status: "completed",
