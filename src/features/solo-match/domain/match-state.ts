@@ -10,7 +10,6 @@ import type {
   SoloParticipantResult,
 } from "@/features/solo-match/model/solo-match.types";
 import type { SoloMatchView } from "@/shared/api/gen/contracts/core/solo_match/v1/message/match_message_pb";
-import { computeAngleRomPercent } from "@/shared/motion/edge-referee";
 
 export const CHECKIN_WINDOW_SECONDS = 60;
 export const DEFAULT_SOLO_CEILING_SECONDS = 600;
@@ -236,44 +235,6 @@ export function computeTugOfWarSplit(myValue: number, opponentValue: number): Tu
     myShare,
     opponentShare: 100 - myShare,
   };
-}
-
-const SOLO_EXERCISE_ROM_TABLE: Record<string, { endDeg: number; startDeg: number }> = {
-  bicep_curl: { endDeg: 45, startDeg: 160 },
-  lunge: { endDeg: 90, startDeg: 170 },
-  push_up: { endDeg: 90, startDeg: 170 },
-  sit_up: { endDeg: 55, startDeg: 145 },
-  squat: { endDeg: 90, startDeg: 170 },
-};
-
-const DEFAULT_SOLO_ROM = { endDeg: 90, startDeg: 170 };
-
-export function resolveSoloExerciseRomBounds(exerciseId: string): {
-  endDeg: number;
-  startDeg: number;
-} {
-  const normalized = exerciseId.trim().toLowerCase().replace(/-/g, "_");
-  for (const [key, bounds] of Object.entries(SOLO_EXERCISE_ROM_TABLE)) {
-    if (normalized === key || normalized.includes(key)) {
-      return bounds;
-    }
-  }
-  return DEFAULT_SOLO_ROM;
-}
-
-export function computeSoloRepProgressPercent(params: {
-  challengeType: SoloChallengeType;
-  currentAngle: number;
-  exerciseId: string;
-  myFormScore: number | null;
-}): number | null {
-  if (params.challengeType === "DURATION") {
-    if (params.myFormScore === null) return null;
-    return Math.max(0, Math.min(100, Math.round(params.myFormScore)));
-  }
-
-  const { startDeg, endDeg } = resolveSoloExerciseRomBounds(params.exerciseId);
-  return computeAngleRomPercent(params.currentAngle, startDeg, endDeg);
 }
 
 export function resolveParticipants(

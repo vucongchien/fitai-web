@@ -2,7 +2,6 @@ import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.ty
 import type { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
 import { DuelComboOverlay } from "@/features/solo-match/ui/duel-combo-overlay";
 import { DuelParticleCanvas } from "@/features/solo-match/ui/duel-particle-canvas";
-import { DuelRepGauge } from "@/features/solo-match/ui/duel-rep-gauge";
 import { CameraStage } from "@/features/workout/ui/live/camera-stage";
 import { PoseStencilOverlay } from "@/features/workout/ui/live/pose-stencil-overlay";
 
@@ -56,17 +55,8 @@ export function DuelGameplay({
           />
         ) : null}
 
-        {/* Live Rep / Form Progress Gauge */}
         {!waiting ? (
           <>
-            <DuelRepGauge
-              challengeType={match.challengeType}
-              currentAngle={liveState.currentAngle}
-              exerciseId={match.exerciseId || "push_up"}
-              lastRepConfirmedAtMs={liveState.lastRepConfirmedAtMs}
-              myFormScore={liveState.myFormScore}
-            />
-
             {/* Combo Streak & Milestone Celebrations */}
             <DuelComboOverlay
               comboStreak={liveState.comboStreak}
