@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 import { ActiveSessionConflictBanner } from "@/features/roadmap/ui/active-session-conflict-banner";
-import { startedBeforeMatch } from "@/features/solo-match/domain/match-state";
+import { isPlanOfMatch } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { liveSessionHref } from "@/features/workout/model/active-session-conflict";
 import type { ActiveWorkoutSessionState } from "@/features/workout/server/get-active-workout-session";
@@ -19,7 +19,7 @@ export function SoloUnfinishedWorkout({
 }: SoloUnfinishedWorkoutProps) {
   if (
     openSession.status !== "active" ||
-    (activeMatch && !startedBeforeMatch(openSession.startedAtMs, activeMatch))
+    (activeMatch && isPlanOfMatch(openSession.planId, activeMatch.matchId))
   ) {
     return children;
   }

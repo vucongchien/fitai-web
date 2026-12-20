@@ -6,13 +6,13 @@ import {
   getSubmittedSoloParticipant,
   isActiveSoloMatch,
   mapProtoMatchToSummary,
-  startedBeforeMatch,
+  isPlanOfMatch,
+  soloPlanId,
 } from "@/features/solo-match/domain/match-state";
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { liveSessionHref } from "@/features/workout/model/active-session-conflict";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
 import { getActiveWorkoutSession } from "@/features/workout/server/get-active-workout-session";
-import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { SoloMatchService } from "@/shared/api/gen/contracts/core/solo_match/v1/service/solo_match_service_pb";
 import { WorkoutExecutionService } from "@/shared/api/gen/contracts/core/workout_execution/v1/service/workout_execution_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
@@ -57,8 +57,6 @@ export async function getChallengeHistory() {
 }
 
 export interface SoloMatchSessionPageData {
-  /** Why the coach refused this exercise (e.g. an active injury); the duel must not start. */
-  blockedReason?: string;
   coachingStyle?: CoachingStyle;
   currentUserId: string;
   dialogueEngineUrl?: string;
@@ -67,7 +65,7 @@ export interface SoloMatchSessionPageData {
   onnxReidUrl: string;
   planId: string;
   recommendedCameraAngle: string;
-  /** A workout opened before this match; the referee refuses the player until it ends. */
+  /** An open workout outside this match; the referee refuses the player until it ends. */
   unfinishedWorkout?: { continueHref?: string; sessionId: string };
 }
 
@@ -77,8 +75,7 @@ export interface SoloMatchResultPageData {
   loadError?: "temporary";
 }
 
-// Read-only: the result page only shows the match, so it must not create a
-// session plan the way the arena does.
+// Read-only: the result page only shows the match.
 export async function getSoloMatchResultData(matchId: string): Promise<SoloMatchResultPageData> {
   const { client, currentUserId } = await getChallengeSession();
   if (!matchId || !client) {
@@ -111,7 +108,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     match: null,
     onnxPoseUrl: "",
     onnxReidUrl: "",
-    planId: `solo-${matchId || "default"}`,
+    planId: soloPlanId(matchId, currentUserId),
     recommendedCameraAngle: "side",
   };
 
@@ -135,7 +132,7 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
     if (!isActiveSoloMatch(match) || getSubmittedSoloParticipant(match, currentUserId)) {
       return { ...defaultResult, match };
     }
-    if (openSession.status === "active" && startedBeforeMatch(openSession.startedAtMs, match)) {
+    if (openSession.status === "active" && !isPlanOfMatch(openSession.planId, matchId)) {
       return {
         ...defaultResult,
         match,
@@ -145,20 +142,13 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
         },
       };
     }
-    // Re-entry must reuse the open session's plan: the referee refuses a different plan id.
-    const openPlanId = openSession.status === "active" ? openSession.planId : "";
     const { exerciseId } = match;
-    const [profile, motion, plan] = await Promise.allSettled([
+    const [profile, motion] = await Promise.allSettled([
       createClient(ProfileService, transport).getProfile({}),
       exerciseId
         ? createClient(WorkoutExecutionService, transport).getMotionSpecification({
             coachPersonality: "default",
             exerciseId,
-          })
-        : undefined,
-      exerciseId && currentUserId && !openPlanId
-        ? createClient(CoachingService, transport).createAdhocSessionPlan({
-            exerciseIds: [exerciseId],
           })
         : undefined,
     ]);
@@ -167,18 +157,12 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
       console.warn(`[Solo Match] Failed to fetch MotionSpec for ${exerciseId}`, motion.reason);
     }
     const spec = motion.status === "fulfilled" ? motion.value : undefined;
-    const sessionPlan = plan.status === "fulfilled" ? plan.value?.sessionPlan : undefined;
-    const planError = plan.status === "rejected" ? ConnectError.from(plan.reason) : undefined;
 
     return {
-      blockedReason:
-        planError?.code === Code.FailedPrecondition
-          ? planError.rawMessage || "This exercise cannot be trained right now."
-          : undefined,
+      ...defaultResult,
       coachingStyle: normalizeCoachingStyle(
         profile.status === "fulfilled" ? profile.value.coachStyle : undefined,
       ),
-      currentUserId,
       dialogueEngineUrl: spec?.dialogueEngineUrl,
       match:
         match.status === "PENDING_READY"
@@ -186,7 +170,6 @@ export async function getSoloMatchSessionData(matchId: string): Promise<SoloMatc
           : match,
       onnxPoseUrl: spec?.onnxPoseUrl || "",
       onnxReidUrl: spec?.onnxReidUrl || "",
-      planId: openPlanId || sessionPlan?.sessionPlanId || `solo-${matchId}-${currentUserId}`,
       recommendedCameraAngle: spec?.recommendedCameraAngle || "side",
     };
   } catch {

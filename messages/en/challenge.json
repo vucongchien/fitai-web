@@ -303,7 +303,6 @@
     "shareResult": "Share result"
   },
   "arenaPage": {
-    "cannotStart": "Cannot Start This Challenge",
     "returnLobby": "Return to Solo Lobby",
     "notFound": "Arena Session Not Found",
     "notFoundDescription": "This solo challenge could not be loaded or is no longer active.",

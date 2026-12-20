@@ -68,14 +68,10 @@ describe("ActiveSessionConflictSlot", () => {
   it("offers cancel for the active match's own session only after a conflict", async () => {
     mocks.getActiveWorkoutSession.mockResolvedValue({
       ...ACTIVE,
-      startedAtMs: Date.parse("2026-12-20T05:00:30Z"),
+      planId: "solo-m-1-user-1",
     });
     mocks.getChallengeLobbyData.mockResolvedValue({
-      activeMatch: {
-        checkInSeconds: 60,
-        matchId: "m-1",
-        readyDeadlineIso: "2026-12-20T05:01:00Z",
-      },
+      activeMatch: { matchId: "m-1" },
       currentUserId: "user-1",
     });
 

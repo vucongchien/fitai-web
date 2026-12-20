@@ -1,5 +1,5 @@
 import { ActiveSessionConflictBanner } from "@/features/roadmap/ui/active-session-conflict-banner";
-import { startedBeforeMatch } from "@/features/solo-match/domain/match-state";
+import { isPlanOfMatch } from "@/features/solo-match/domain/match-state";
 import { getChallengeLobbyData } from "@/features/solo-match/server/get-challenge-page-data";
 import {
   ACTIVE_SESSION_CONFLICT,
@@ -18,7 +18,7 @@ export async function ActiveSessionConflictSlot({
   const redirectedHere = conflict === ACTIVE_SESSION_CONFLICT;
   if (state.status === "active") {
     const { activeMatch } = await getChallengeLobbyData();
-    const inMatch = activeMatch && !startedBeforeMatch(state.startedAtMs, activeMatch);
+    const inMatch = activeMatch && isPlanOfMatch(state.planId, activeMatch.matchId);
     if (inMatch && !redirectedHere) return null;
     return (
       <ActiveSessionConflictBanner

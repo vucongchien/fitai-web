@@ -12,11 +12,7 @@ vi.mock("@/features/roadmap/ui/active-session-conflict-banner", () => ({
 
 import { SoloUnfinishedWorkout } from "@/features/solo-match/ui/solo-unfinished-workout";
 
-const MATCH = {
-  checkInSeconds: 60,
-  matchId: "m-1",
-  readyDeadlineIso: "2026-12-20T05:01:00Z",
-} as SoloMatchSummary;
+const MATCH = { matchId: "m-1" } as SoloMatchSummary;
 
 function renderGuard(
   openSession: ActiveWorkoutSessionState,
@@ -29,16 +25,8 @@ function renderGuard(
   );
 }
 
-function openSession(
-  planId: string,
-  startedAt = "2026-12-20T04:00:00Z",
-): ActiveWorkoutSessionState {
-  return {
-    planId,
-    sessionId: "session-1",
-    startedAtMs: Date.parse(startedAt),
-    status: "active",
-  };
+function openSession(planId: string): ActiveWorkoutSessionState {
+  return { planId, sessionId: "session-1", status: "active" };
 }
 
 describe("SoloUnfinishedWorkout", () => {
@@ -63,7 +51,7 @@ describe("SoloUnfinishedWorkout", () => {
   });
 
   it("keeps the lobby when the open session is the current match's own", () => {
-    renderGuard(openSession("plan-a", "2026-12-20T05:00:30Z"), MATCH);
+    renderGuard(openSession("solo-m-1-user-1"), MATCH);
     expect(screen.getByText("Lobby")).toBeTruthy();
   });
 });

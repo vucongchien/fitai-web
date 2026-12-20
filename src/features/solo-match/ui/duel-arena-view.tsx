@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, CheckCircle2, Flag, HelpCircle, ShieldAlert, Swords } from "lucide-react";
+import { AlertCircle, CheckCircle2, Flag, HelpCircle, Swords } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { redirect, useRouter } from "next/navigation";
@@ -27,8 +27,6 @@ import { Button } from "@/shared/ui/button";
 import { NAV_BACK } from "@/shared/ui/transition-types";
 
 export interface DuelArenaViewProps {
-  /** The coach refused this exercise (e.g. an active injury): show why instead of the duel. */
-  blockedReason?: string;
   coachingStyle?: CoachingStyle;
   currentUserId: string;
   dialogueEngineUrl?: string;
@@ -40,7 +38,6 @@ export interface DuelArenaViewProps {
 }
 
 export function DuelArenaView({
-  blockedReason,
   coachingStyle,
   currentUserId,
   dialogueEngineUrl,
@@ -75,8 +72,7 @@ export function DuelArenaView({
     currentUserId,
     dialogueEngineUrl,
     locale: activeLocale,
-    // A blocked duel never starts the camera or the referee.
-    match: blockedReason ? null : match,
+    match,
     onnxPoseUrl,
     onnxReidUrl,
     planId,
@@ -114,30 +110,6 @@ export function DuelArenaView({
     ],
     [],
   );
-
-  if (match && blockedReason) {
-    return (
-      <div className="min-h-screen bg-white px-5 pt-6 pb-12 sm:px-7">
-        <div className="mx-auto max-w-[640px] rounded-[20px] border border-neutral-200 bg-white p-6 sm:p-8 text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[var(--color-action-soft)] text-[var(--color-action)]">
-            <ShieldAlert aria-hidden="true" size={24} />
-          </div>
-          <h1 className="mt-4 text-xl font-bold text-[var(--color-text)]">{t("cannotStart")}</h1>
-          <p className="mt-2 text-sm text-[var(--color-text-muted)]">{blockedReason}</p>
-          <div className="mt-6 flex justify-center">
-            <Link
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-[12px] bg-[var(--color-action)] px-6 text-sm font-bold text-white transition-colors hover:opacity-90"
-              href="/challenge"
-              transitionTypes={NAV_BACK}
-            >
-              <Swords aria-hidden="true" size={17} />
-              {t("returnLobby")}
-            </Link>
-          </div>
-        </div>
-      </div>
-    );
-  }
 
   if (!match) {
     return (

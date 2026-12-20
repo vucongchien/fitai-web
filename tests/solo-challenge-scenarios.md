@@ -19,8 +19,8 @@
 - The lobby also verifies a restored match before showing its countdown and makes Find Match available for cancelled, completed, and forfeited matches even if the active-match lookup briefly returns the old record.
 - A stale queue conflict cannot bring back a cancelled match when the player presses Find Match again.
 - `unit/solo-referee-client.test.ts` checks how the transport reports failed and successful submission sends.
-- `unit/solo-match-session-data.test.ts` checks parallel arena preparation and verifies that spectating a match or viewing a settled match does not create a new training plan.
+- `unit/solo-match-session-data.test.ts` verifies that spectating a match or viewing a settled match does not create a new training plan.
 - `component/solo-unfinished-workout.test.tsx` checks that an unrelated open workout replaces the lobby with the Continue/Cancel banner, while the current match's own session does not.
-- `unit/solo-match-session-data.test.ts` checks that the arena reports a workout opened before the match, and that re-entering a match reuses the open session's plan id.
+- `unit/solo-match-session-data.test.ts` checks that the arena reports an open workout from outside the match, and that the plan id stays the same across reloads without saving a plan to the roadmap.
 - `component/active-session-conflict-slot.test.tsx` checks that the roadmap shows the open workout on a plain visit, without the conflict link, and stays quiet during a duel.
 - `unit/cancel-active-session-action.test.ts` checks that cancelling a workout that already ended counts as done instead of leaving the user stuck on an error.
