@@ -77,87 +77,35 @@ describe("solo match session data", () => {
     vi.unstubAllEnvs();
   });
 
-  it("blocks the duel with the coach's reason when an injury excludes the exercise", async () => {
-    mockCreateAdhocSessionPlan.mockRejectedValue(
-      new ConnectError(
-        "exercise is excluded by an active injury: Bench Press (SHOULDER (MODERATE))",
-        Code.FailedPrecondition,
-      ),
-    );
-
+  it("derives the plan id from the match without saving a plan to the roadmap", async () => {
     const { getSoloMatchSessionData } =
       await import("@/features/solo-match/server/get-challenge-page-data");
-    const data = await getSoloMatchSessionData("m-1");
+    const first = await getSoloMatchSessionData("m-1");
+    const reloaded = await getSoloMatchSessionData("m-1");
 
-    expect(data.match?.matchId).toBe("m-1");
-    expect(data.blockedReason).toBe(
-      "exercise is excluded by an active injury: Bench Press (SHOULDER (MODERATE))",
-    );
-  });
-
-  it("falls back to a match-session id when the athlete has no roadmap", async () => {
-    mockCreateAdhocSessionPlan.mockRejectedValue(
-      new ConnectError("no active roadmap", Code.NotFound),
-    );
-
-    const { getSoloMatchSessionData } =
-      await import("@/features/solo-match/server/get-challenge-page-data");
-    const data = await getSoloMatchSessionData("m-1");
-
-    expect(data.blockedReason).toBeUndefined();
-    expect(data.planId).toBe("solo-m-1-user-1");
-  });
-
-  it("uses the coach's session plan when one is created", async () => {
-    mockCreateAdhocSessionPlan.mockResolvedValue(
-      create(CreateAdhocSessionPlanResponseSchema, { sessionPlan: { sessionPlanId: "plan-9" } }),
-    );
-
-    const { getSoloMatchSessionData } =
-      await import("@/features/solo-match/server/get-challenge-page-data");
-    const data = await getSoloMatchSessionData("m-1");
-
-    expect(data.blockedReason).toBeUndefined();
-    expect(data.planId).toBe("plan-9");
+    expect(first.planId).toBe("solo-m-1-user-1");
+    expect(reloaded.planId).toBe(first.planId);
+    expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
   });
 
   it.each([
-    { label: "before", startedAt: 900n, unfinished: "old-session", planId: "solo-m-1" },
-    { label: "after", startedAt: 1010n, unfinished: undefined, planId: "plan-open" },
-  ])(
-    "handles an open session started $label the match was created",
-    async ({ planId, startedAt, unfinished }) => {
-      // Created at 1000s: the deadline minus the 60s check-in window.
-      mockGetMatch.mockResolvedValue(
-        create(GetMatchResponseSchema, {
-          match: {
-            checkInSeconds: 60,
-            exerciseId: "bench",
-            matchId: "m-1",
-            readyDeadline: { seconds: 1060n },
-            status: "IN_PROGRESS",
-          },
-        }),
-      );
-      mockGetActiveWorkoutSession.mockResolvedValue(
-        create(GetActiveWorkoutSessionResponseSchema, {
-          session: {
-            planId: "plan-open",
-            sessionId: "old-session",
-            startedAt: { seconds: startedAt },
-          },
-        }),
-      );
+    { openPlanId: "plan-open", owner: "another workout", unfinished: "open-session" },
+    { openPlanId: "solo-m-0-user-1", owner: "an older match", unfinished: "open-session" },
+    { openPlanId: "solo-m-1-user-1", owner: "this match", unfinished: undefined },
+  ])("handles an open session of $owner", async ({ openPlanId, unfinished }) => {
+    mockGetActiveWorkoutSession.mockResolvedValue(
+      create(GetActiveWorkoutSessionResponseSchema, {
+        session: { planId: openPlanId, sessionId: "open-session" },
+      }),
+    );
 
-      const { getSoloMatchSessionData } =
-        await import("@/features/solo-match/server/get-challenge-page-data");
-      const data = await getSoloMatchSessionData("m-1");
+    const { getSoloMatchSessionData } =
+      await import("@/features/solo-match/server/get-challenge-page-data");
+    const data = await getSoloMatchSessionData("m-1");
 
-      expect(data.unfinishedWorkout?.sessionId).toBe(unfinished);
-      expect(data.planId).toBe(planId);
-      expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
-    },
-  );
+    expect(data.unfinishedWorkout?.sessionId).toBe(unfinished);
+    expect(data.planId).toBe("solo-m-1-user-1");
+  });
 
   it("loads the result page without creating a session plan", async () => {
     const { getSoloMatchResultData } =
@@ -217,19 +165,5 @@ describe("solo match session data", () => {
     expect(data.match?.participants[0]).toMatchObject({ isCompleted: true, scoreValue: 19 });
     expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
     expect(mockGetMotionSpecification).not.toHaveBeenCalled();
-  });
-
-  it("starts the training plan while the motion specification is still loading", async () => {
-    const motion =
-      Promise.withResolvers<Awaited<ReturnType<WorkoutClient["getMotionSpecification"]>>>();
-    mockGetMotionSpecification.mockReturnValue(motion.promise);
-    mockCreateAdhocSessionPlan.mockResolvedValue(create(CreateAdhocSessionPlanResponseSchema, {}));
-    const { getSoloMatchSessionData } =
-      await import("@/features/solo-match/server/get-challenge-page-data");
-
-    const arena = getSoloMatchSessionData("m-1");
-    await vi.waitFor(() => expect(mockCreateAdhocSessionPlan).toHaveBeenCalled());
-    motion.resolve(create(GetMotionSpecificationResponseSchema, {}));
-    await expect(arena).resolves.toMatchObject({ planId: "solo-m-1-user-1" });
   });
 });

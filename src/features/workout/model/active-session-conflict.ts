@@ -7,7 +7,7 @@ export function activeSessionConflictHref(requestedPlanId: string): string {
   return `/roadmap?conflict=${ACTIVE_SESSION_CONFLICT}&next=${encodeURIComponent(next)}`;
 }
 
-// Solo fallback plans ("solo-<match>") exist only inside their match, so they have no live page.
+// Solo plan ids exist only inside their match, so they have no live page.
 export function liveSessionHref(planId: string): string | undefined {
   return planId.startsWith("solo-") ? undefined : `/workouts/live/${planId}`;
 }

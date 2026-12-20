@@ -141,15 +141,13 @@ export function mapProtoMatchToSummary(
   };
 }
 
-export function startedBeforeMatch(
-  startedAtMs: number | undefined,
-  match: Pick<SoloMatchSummary, "checkInSeconds" | "readyDeadlineIso">,
-): boolean {
-  if (startedAtMs === undefined || !match.readyDeadlineIso) {
-    return false;
-  }
-  const checkInMs = (match.checkInSeconds ?? CHECKIN_WINDOW_SECONDS) * 1000;
-  return startedAtMs < Date.parse(match.readyDeadlineIso) - checkInMs;
+// Derived, not stored: reloading the arena must send the plan id the open session already has.
+export function soloPlanId(matchId: string, userId: string): string {
+  return `solo-${matchId}-${userId}`;
+}
+
+export function isPlanOfMatch(planId: string, matchId: string): boolean {
+  return planId.startsWith(soloPlanId(matchId, ""));
 }
 
 export function computeRemainingReadySeconds(
