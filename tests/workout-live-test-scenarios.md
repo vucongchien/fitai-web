@@ -37,6 +37,12 @@ Tài liệu này ghi chép các kịch bản kiểm thử (Test Scenarios) dành
   6. Mascot màn thưởng trong `tests/component/workout-completion-rewards.test.tsx`.
      - XP và FitCoins hiện cạnh nhau. Số dư ví và thanh XP ở đầu màn thưởng hiển thị giá trị đã xác nhận. Phần thưởng bằng 0 giữ lời giải thích và không chạy hiệu ứng gửi thưởng.
      - Buổi nối chuỗi có nút Continue mở màn ăn mừng với mascot ngọn lửa. Khi quay về màn thưởng, hiệu ứng gửi XP và FitCoins không chạy lại.
+  7. Lên level và huy hiệu mới ở màn thưởng, kiểm tra trong hai file trên và `tests/component/achievement-celebration.test.tsx`.
+     - Continue lần lượt mở màn lên level, huy hiệu mới rồi chuỗi ngày. Chỉ màn cuối có lối về trang chủ.
+     - Chỉ báo lên level khi XP của chính buổi tập (gồm XP phá kỷ lục trong buổi) vượt mốc level. XP từ hoạt động sau đó không được tính.
+     - Chỉ liệt kê huy hiệu mở khóa trong khoảng thời gian của buổi tập. Lỗi tải huy hiệu không chặn phần thưởng khác.
+     - Chuỗi ngày đồng bộ chậm vẫn hiện sau màn level hoặc huy hiệu.
+     - Mở lại buổi cũ không báo lại. Mỗi huy hiệu chỉ được chúc mừng một lần giữa màn thưởng và push.
 
 ---
 

@@ -3,6 +3,7 @@ import type { MessagePayload } from "firebase/messaging";
 import { NextIntlClientProvider } from "next-intl";
 import { expect, it, vi } from "vitest";
 
+import { badgeAnnouncements } from "@/shared/push/badge-announcements";
 import { ForegroundPushListener } from "@/shared/push/foreground-push-listener";
 
 import common from "../../messages/en/common.json";
@@ -85,4 +86,28 @@ it("queues new badges separately and opens achievements when selected", async ()
   expect(screen.getByRole("heading", { name: "Rising Rookie" })).toBeVisible();
   fireEvent.click(screen.getByRole("button", { name: "Dismiss achievement celebration" }));
   expect(screen.queryByRole("complementary", { name: "New Badge Unlocked!" })).toBeNull();
+});
+
+it("stays quiet about a badge the rewards screen already announced", async () => {
+  badgeAnnouncements.claim("LEVEL_10", "rewards:session-1");
+  render(
+    <NextIntlClientProvider locale="en" messages={{ common }}>
+      <ForegroundPushListener />
+    </NextIntlClientProvider>,
+  );
+  await waitFor(() => expect(mocks.receive).toBeDefined());
+  act(() => {
+    mocks.receive?.({
+      messageId: "level-badge",
+      data: {
+        badgeCode: "LEVEL_10",
+        badgeName: "Rising Rookie",
+        eventType: "contracts.supporting.gamification.v1.badgeUnlocked",
+        notificationId: "achievement-3",
+        title: "New Badge Unlocked!",
+      },
+    } as unknown as MessagePayload);
+  });
+
+  expect(screen.queryByRole("heading", { name: "Rising Rookie" })).toBeNull();
 });
