@@ -7,6 +7,7 @@ import { useId, useRef, useState } from "react";
 
 import { cancelSoloInvite, createSoloInvite } from "@/features/solo-match/api/solo-match-client";
 import { formatSecondsClock } from "@/features/solo-match/domain/match-state";
+import { leaveSoloMatch } from "@/features/solo-match/model/leave-match";
 import { useDuelCameraGate } from "@/features/solo-match/model/use-duel-camera-gate";
 import {
   describeClosedInvite,
@@ -31,7 +32,7 @@ interface InviteLobbyViewProps {
 
 export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
   const t = useTranslations("challenge.inviteLobby");
-  const { code, state, watchCode, retry, mount } = useInviteLobby(userId);
+  const { code, state, watchCode, retry, reset, mount } = useInviteLobby(userId);
   const { cameraError, ensureReady, pending } = useDuelCameraGate();
   const actionLock = useRef(false);
   const linkInput = useRef<HTMLInputElement>(null);
@@ -112,6 +113,16 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
     }
   }
 
+  async function leaveMatch(matchId: string) {
+    const message = await leaveSoloMatch(matchId);
+    if (!message) {
+      setConfirmReplace(false);
+      setNotice("");
+      reset();
+    }
+    return message;
+  }
+
   async function copyLink() {
     if (await copyInviteLink(inviteUrl())) {
       setNotice("Link copied.");
@@ -154,6 +165,7 @@ export function InviteLobbyView({ userId, following }: InviteLobbyViewProps) {
           <ChallengeMatchedCard
             currentUserId={userId}
             match={match}
+            onLeave={() => leaveMatch(match.matchId)}
             remainingReadySeconds={matchSeconds}
           />
         </div>

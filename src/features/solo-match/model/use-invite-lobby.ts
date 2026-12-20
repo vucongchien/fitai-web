@@ -121,7 +121,12 @@ class InviteLobbyStore {
     if (this.started && this.state?.phase === "unavailable") this.connect(this.state.code);
   };
 
-  private publish(state: InviteState) {
+  reset = () => {
+    this.cancelWatch();
+    this.publish(null);
+  };
+
+  private publish(state: InviteState | null) {
     this.state = state;
     for (const listener of this.listeners) listener();
   }
@@ -217,5 +222,12 @@ export function useInviteLobby(userId: string) {
     },
     [store],
   );
-  return { code: state?.code ?? "", mount, state, watchCode: store.watchCode, retry: store.retry };
+  return {
+    code: state?.code ?? "",
+    mount,
+    reset: store.reset,
+    retry: store.retry,
+    state,
+    watchCode: store.watchCode,
+  };
 }
