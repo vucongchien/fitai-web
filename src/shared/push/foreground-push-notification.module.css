@@ -1,20 +1,23 @@
 .notification:global(.tst) {
-  --notification-mascot-size: 80px;
-  --tst-radius: 14px;
+  --notification-mascot-size: 88px;
+  --notification-overhang: 18px;
+  --tst-radius: 20px;
   --on: var(--color-text);
 
-  background: transparent;
-  box-shadow: none;
+  overflow: visible;
+  margin-block-start: var(--notification-overhang);
+  background: var(--color-surface);
+  box-shadow:
+    0 0 0 1px rgb(16 18 20 / 6%),
+    0 10px 30px -8px rgb(16 18 20 / 22%);
 }
 
 .notification :global(.tst-icon) {
-  inset-block-start: 4px;
-  inset-inline: 0;
+  inset-block-start: calc(-1 * var(--notification-overhang));
+  inset-inline-start: 6px;
   inline-size: var(--notification-mascot-size);
   block-size: var(--notification-mascot-size);
-  margin-inline: auto;
-  cursor: default;
-  transform-origin: center top;
+  transform-origin: 0 0;
 }
 
 .notification :global(.tst-media) {
@@ -27,38 +30,43 @@
   animation: none;
 }
 
+/* The engine sizes the toast as --tst-size + body width, so the mascot is cleared with padding. */
 .notification :global(.tst-body) {
-  inset-inline-start: calc(var(--tst-size) / 2 - 1px);
-  justify-content: center;
-  inline-size: min(356px, calc(100vw - 2 * var(--tst-pad) - var(--tst-size) - 2px));
-  padding: calc(var(--notification-mascot-size) + 8px) 0 0;
-  filter: none;
-  transform: none;
+  box-sizing: border-box;
+  max-inline-size: min(348px, calc(100vw - 2 * var(--tst-pad) - var(--tst-size)));
+  min-block-size: 76px;
+  padding-inline: calc(var(--notification-mascot-size) - var(--tst-size) + 16px) 20px;
 }
 
 .notification :global(.tst-copy) {
   max-inline-size: 100%;
-  padding: 0 0 12px;
-  text-align: center;
-  text-shadow:
-    0 1px 2px var(--color-canvas),
-    0 0 5px var(--color-canvas);
+  padding-inline: 0;
+  text-align: start;
+}
+
+/* Outgoing copy while one toast morphs into the next. */
+.notification :global(.tst-ghost) {
+  inset-inline-start: calc(var(--notification-mascot-size) - var(--tst-size) + 16px);
 }
 
 .notification :global(.tst-title) {
   font-family: var(--font-display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
+  font-size: 1.0625rem;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
 
 .notification :global(.tst-desc) {
+  display: -webkit-box;
+  overflow: hidden;
   margin-block-start: 4px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: var(--color-text-muted);
-  font-size: 1rem;
+  font-size: 0.875rem;
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.35;
   opacity: 1;
 }
 
