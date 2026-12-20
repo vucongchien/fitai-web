@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient } from "@connectrpc/connect";
+import { cacheLife } from "next/cache";
 
 import { CoachingService } from "@/shared/api/gen/contracts/core/coaching/v1/service/coaching_service_pb";
 import { ProfileService } from "@/shared/api/gen/contracts/supporting/profile/v1/service/profile_service_pb";
@@ -49,19 +50,25 @@ async function getRealSessionPlanData(
   return adaptSessionPlanPageData(sessionRes.sessionPlan, injuryRes, locale);
 }
 
+// Private per-session cache with a 5-minute stale; a failed load expires at once so the next visit
+// retries. revalidatePath / router.refresh() still render it fresh on the server.
 export async function getSessionPlanPageData(
   sessionPlanId: string,
   locale = "en-US",
 ): Promise<SessionPlanPageData> {
+  "use cache: private";
   const { accessToken, userId } = await getAuthenticatedSession();
 
   if (process.env.FITAI_RPC_URL && accessToken) {
     try {
-      return await getRealSessionPlanData(sessionPlanId, accessToken, userId || "", locale);
+      const data = await getRealSessionPlanData(sessionPlanId, accessToken, userId || "", locale);
+      cacheLife("minutes");
+      return data;
     } catch (error) {
       console.warn("[getSessionPlanPageData] gRPC error:", error);
     }
   }
 
+  cacheLife({ stale: 0, revalidate: 1, expire: 60 });
   return getEmptySessionPlanData(sessionPlanId);
 }

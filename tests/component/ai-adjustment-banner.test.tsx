@@ -21,6 +21,7 @@ let currentCtx: MockCtx = null;
 const listeners = new Set<(ctx: MockCtx) => void>();
 
 vi.mock("@/features/roadmap/model/ai-adjustment-store", () => ({
+  consumeCachedPlanStale: () => false,
   getAIAdjustmentContext: () => currentCtx,
   subscribeAIAdjustment: (cb: (ctx: MockCtx) => void) => {
     listeners.add(cb);

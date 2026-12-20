@@ -5,6 +5,7 @@ import { useCallback, useRef, useSyncExternalStore } from "react";
 
 import {
   completeAIAdjustment,
+  consumeCachedPlanStale,
   getAIAdjustmentContext,
   subscribeAIAdjustment,
 } from "@/features/roadmap/model/ai-adjustment-store";
@@ -16,8 +17,15 @@ export function useAIAdjustmentSync() {
 
   const subscribe = useCallback(
     (notify: () => void) => {
+      // An adjustment may have finished while no plan page was on screen.
+      if (consumeCachedPlanStale()) {
+        router.refresh();
+      }
       return subscribeAIAdjustment((updated) => {
         notify();
+        if (updated?.status === "completed") {
+          consumeCachedPlanStale();
+        }
 
         // Trigger router.refresh() exactly ONCE when transitioned to completed
         if (
