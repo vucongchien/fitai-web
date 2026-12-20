@@ -7,16 +7,18 @@ import {
   SESSION_COOKIE_NAMES,
 } from "@/shared/auth/cookies";
 import { refreshSessionTokens } from "@/shared/auth/refresh";
+import { isBrandRole, parseJWTRole } from "@/shared/auth/session";
 import { isPublicSoloInvitePath } from "@/shared/auth/solo-invite-redirect";
 import { LOCALE_COOKIE_NAME, resolveLocale } from "@/shared/i18n/config";
 import { isLocalizedPagePath, stripLocalePrefix, toLocalizedPath } from "@/shared/i18n/routing";
+import { PARTNER_APPROVED_PARAM, PARTNER_DASHBOARD_PATH } from "@/shared/routing/partner";
 import { detectSubdomain, resolveSubdomainRewrite } from "@/shared/routing/subdomain";
 
 const STATIC_EXT_REGEX =
   /\.(ico|png|jpg|jpeg|svg|webp|gif|woff2?|ttf|css|m?js|map|wasm|onnx|webmanifest|mp4)$/i;
 
 function getLoginUrl(request: NextRequest, effectivePathname: string) {
-  if (effectivePathname === "/partner/dashboard") {
+  if (effectivePathname === PARTNER_DASHBOARD_PATH) {
     return new URL("/partner/login", request.url);
   }
 
@@ -110,7 +112,17 @@ export async function proxy(request: NextRequest) {
     }
   };
 
-  const needsRefresh = !accessToken || isTokenExpired(accessToken);
+  const forwardRequest = () =>
+    rewritePath ? NextResponse.rewrite(rewriteUrl(request, rewritePath)) : NextResponse.next();
+
+  const isSessionExpired = !accessToken || isTokenExpired(accessToken);
+  // The role is fixed when a token is signed, so a newly approved brand needs a new token.
+  const needsBrandRole =
+    Boolean(refreshToken) &&
+    effectivePathname === PARTNER_DASHBOARD_PATH &&
+    request.nextUrl.searchParams.has(PARTNER_APPROVED_PARAM) &&
+    !isBrandRole(parseJWTRole(accessToken));
+  const needsRefresh = isSessionExpired || needsBrandRole;
   if (!isPublicRoute && needsRefresh) {
     if (refreshToken) {
       try {
@@ -163,6 +175,9 @@ export async function proxy(request: NextRequest) {
         return response;
       } catch (error) {
         console.warn("[proxy] Token refresh failed:", error);
+        if (!isSessionExpired) {
+          return forwardRequest();
+        }
         if (pathname.startsWith("/rpc") || pathname.startsWith("/api/")) {
           const apiResponse = NextResponse.json(
             { code: "unauthenticated", message: "Session expired, re-authentication required" },
@@ -188,11 +203,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(getLoginUrl(request, effectivePathname));
   }
 
-  if (rewritePath) {
-    return NextResponse.rewrite(rewriteUrl(request, rewritePath));
-  }
-
-  return NextResponse.next();
+  return forwardRequest();
 }
 
 export const config = {

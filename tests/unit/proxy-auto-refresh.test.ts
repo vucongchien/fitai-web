@@ -257,6 +257,76 @@ describe("Middleware Proxy Auto-refresh (src/proxy.ts)", () => {
     expect(response.headers.get("set-cookie")).toContain("fitai_refresh_token=;");
   });
 
+  describe("approved partner link", () => {
+    const approvedPath = "/partner/dashboard?approved=1";
+    const tokenWithRole = (role: string) =>
+      `header.${btoa(JSON.stringify({ role, exp: Math.floor(Date.now() / 1000) + 600 }))}.signature`;
+
+    it.each([
+      ["http://localhost:3000", "/partner/dashboard?approved=1"],
+      ["http://partner.localhost:3000", "/dashboard?approved=1"],
+    ])("loads the new role on %s without another sign-in", async (origin, path) => {
+      const brandToken = tokenWithRole("brand");
+      mockRefreshToken.mockResolvedValue(
+        create(RefreshTokenResponseSchema, {
+          accessToken: brandToken,
+          refreshToken: "new-refresh",
+        }),
+      );
+      const { proxy } = await import("@/proxy");
+      const request = new NextRequest(origin + path, { headers: { host: new URL(origin).host } });
+      request.cookies.set("fitai_access_token", tokenWithRole("user"));
+      request.cookies.set("fitai_refresh_token", "old-refresh");
+      const response = await proxy(request);
+
+      expect(mockRefreshToken).toHaveBeenCalledExactlyOnceWith({ refreshToken: "old-refresh" });
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("set-cookie")).toContain(`fitai_access_token=${brandToken}`);
+      expect(response.headers.get("x-middleware-request-cookie")).toContain(brandToken);
+    });
+
+    it.each([
+      ["a member opens the dashboard directly", "/partner/dashboard", "user"],
+      ["the token already has the brand role", approvedPath, "brand"],
+      ["the flag is on another page", "/home?approved=1", "user"],
+    ])("does not refresh when %s", async (_case, path, role) => {
+      const { proxy } = await import("@/proxy");
+      const response = await proxy(
+        makeNextRequest(path, {
+          fitai_access_token: tokenWithRole(role),
+          fitai_refresh_token: "refresh",
+        }),
+      );
+
+      expect(mockRefreshToken).not.toHaveBeenCalled();
+      expect(response.headers.get("location")).toBeNull();
+    });
+
+    it("keeps a valid session when the role refresh fails", async () => {
+      mockRefreshToken.mockRejectedValue(new Error("backend unavailable"));
+      const { proxy } = await import("@/proxy");
+      const response = await proxy(
+        makeNextRequest(approvedPath, {
+          fitai_access_token: tokenWithRole("user"),
+          fitai_refresh_token: "refresh",
+        }),
+      );
+
+      expect(mockRefreshToken).toHaveBeenCalledTimes(1);
+      expect(response.headers.get("location")).toBeNull();
+      expect(response.headers.get("set-cookie")).toBeNull();
+    });
+
+    it("keeps a valid session that has no refresh token", async () => {
+      const { proxy } = await import("@/proxy");
+      const response = await proxy(
+        makeNextRequest(approvedPath, { fitai_access_token: tokenWithRole("user") }),
+      );
+
+      expect(response.headers.get("location")).toBeNull();
+    });
+  });
+
   it("allows /admin/login without authentication and redirects unauthenticated /admin/* to /admin/login", async () => {
     const { proxy } = await import("@/proxy");
 

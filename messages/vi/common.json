@@ -277,6 +277,7 @@
     "accessRequired": "Cần quyền Đối tác Thương hiệu",
     "noPermission": "Tài khoản hiện tại ({email}, vai trò: {role}) chưa có quyền Đối tác Thương hiệu.",
     "applyPartner": "Đăng ký làm Đối tác Thương hiệu",
+    "alreadyApproved": "Đã được duyệt? Mở bảng điều khiển",
     "backPortal": "Quay lại Cổng Đối tác",
     "title": "Bảng điều khiển Thương hiệu",
     "overview": "Tổng quan Đối tác",

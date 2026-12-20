@@ -93,8 +93,8 @@
     },
     "alreadyBrand": {
       "title": "Your application was already approved",
-      "description": "Sign in again to load your Brand Partner access and open the dashboard.",
-      "signIn": "Sign in again"
+      "description": "Your Brand Partner access is ready. Open the dashboard to get started.",
+      "openDashboard": "Open Brand Dashboard"
     },
     "success": {
       "title": "Application submitted",
@@ -102,7 +102,7 @@
       "nextTitle": "What happens next",
       "nextReview": "Our team reviews your brand details.",
       "nextNotify": "You are notified once the application is approved or rejected.",
-      "nextSignIn": "After approval, sign in again to open the Brand Dashboard.",
+      "nextOpen": "After approval, open the notification to go straight to the Brand Dashboard.",
       "toast": "Brand Partner application submitted"
     },
     "form": {

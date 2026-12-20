@@ -27,7 +27,11 @@ self.addEventListener("push", (event) => {
   const title = notification.title ?? data.title ?? "FITAI";
 
   const body = notification.body ?? data.body ?? "";
-  const url = data.url ?? "/notifications";
+  // Keep in sync with PARTNER_APPROVED_HREF in src/shared/routing/partner.ts.
+  const url =
+    data.type === "BRAND_REQUEST_APPROVED"
+      ? "/partner/dashboard?approved=1"
+      : (data.url ?? "/notifications");
 
   event.waitUntil(
     Promise.all([

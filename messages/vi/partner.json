@@ -93,8 +93,8 @@
     },
     "alreadyBrand": {
       "title": "Đơn đăng ký của bạn đã được phê duyệt",
-      "description": "Đăng nhập lại để tải quyền Đối tác Thương hiệu và mở bảng điều khiển.",
-      "signIn": "Đăng nhập lại"
+      "description": "Quyền Đối tác Thương hiệu của bạn đã sẵn sàng. Mở bảng điều khiển để bắt đầu.",
+      "openDashboard": "Mở Bảng điều khiển Thương hiệu"
     },
     "success": {
       "title": "Đã gửi đơn đăng ký",
@@ -102,7 +102,7 @@
       "nextTitle": "Các bước tiếp theo",
       "nextReview": "Đội ngũ của chúng tôi xem xét thông tin thương hiệu của bạn.",
       "nextNotify": "Bạn sẽ nhận được thông báo khi đơn được phê duyệt hoặc từ chối.",
-      "nextSignIn": "Sau khi được phê duyệt, hãy đăng nhập lại để mở Bảng điều khiển Thương hiệu.",
+      "nextOpen": "Sau khi được phê duyệt, bấm vào thông báo để vào thẳng Bảng điều khiển Thương hiệu.",
       "toast": "Đã gửi đơn đăng ký Đối tác Thương hiệu"
     },
     "form": {

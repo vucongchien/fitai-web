@@ -277,6 +277,7 @@
     "accessRequired": "Brand Partner Access Required",
     "noPermission": "Your current account ({email}, role: {role}) does not have Brand Partner permissions yet.",
     "applyPartner": "Apply as Brand Partner",
+    "alreadyApproved": "Already approved? Open dashboard",
     "backPortal": "Back to Partner Portal",
     "title": "Brand Dashboard",
     "overview": "Partner Overview",
