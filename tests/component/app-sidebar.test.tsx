@@ -34,6 +34,16 @@ describe(AppSidebar, () => {
     expect(activeLink).toHaveAttribute("aria-current", "page");
   });
 
+  it.each(["/en/home", "/vi/home"])(
+    "marks the active route in HTML prerendered at the internal path %s",
+    (pathname) => {
+      vi.mocked(usePathname).mockReturnValue(pathname);
+      renderWithIntl(<AppSidebar />);
+
+      expect(screen.getByRole("link", { name: /today/i })).toHaveAttribute("aria-current", "page");
+    },
+  );
+
   it("does not set aria-current on inactive routes", () => {
     vi.mocked(usePathname).mockReturnValue("/nutrition");
     renderWithIntl(<AppSidebar />);

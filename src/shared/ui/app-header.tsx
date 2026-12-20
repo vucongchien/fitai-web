@@ -3,8 +3,8 @@
 import { ArrowLeft } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 
+import { usePublicPathname } from "@/shared/i18n/use-public-pathname";
 import { cn } from "@/shared/lib/cn";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { HeaderActions } from "@/shared/ui/header-actions";
@@ -13,7 +13,7 @@ import { NAV_BACK } from "@/shared/ui/transition-types";
 
 export function AppHeader() {
   const t = useTranslations("common.header");
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
 
   let backDestination: { href: string; label: string } | null = null;
 
