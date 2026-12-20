@@ -5,6 +5,7 @@
 1. [Subdomain Detection & Rewrite (`tests/unit/subdomain-routing.test.ts`)](#1-subdomain-detection--rewrite)
 2. [Brand Partner Registration (`tests/unit/partner-brand-service.test.ts`)](#2-brand-partner-registration)
 3. [Manual E2E Verification](#3-manual-e2e-verification)
+4. [Approved Partner Link (`tests/unit/proxy-auto-refresh.test.ts`)](#4-approved-partner-link)
 
 ---
 
@@ -32,3 +33,10 @@
 - Truy cập `http://partner.localhost:3000` khi chưa đăng nhập $\rightarrow$ hiển thị Landing Page Partner + nút đăng nhập.
 - Đăng nhập tài khoản `user` $\rightarrow$ gửi form đăng ký Brand Partner $\rightarrow$ xác nhận hiển thị ở `http://admin.localhost:3000/brands`.
 - Admin bấm **Approve** $\rightarrow$ tài khoản có role `brand` truy cập được `http://partner.localhost:3000/dashboard`.
+
+## 4. Approved Partner Link
+
+- **Case 4.1:** Mở `/partner/dashboard?approved=1` với token role `user` $\rightarrow$ refresh một lần, nhận role mới, không phải đăng nhập lại (domain chính và subdomain).
+- **Case 4.2:** Không refresh khi thiếu cờ `approved`, khi token đã là `brand`, hoặc khi cờ nằm ở trang khác.
+- **Case 4.3:** Refresh lỗi hoặc thiếu refresh token nhưng access token còn hạn $\rightarrow$ giữ nguyên phiên.
+- **Case 4.4:** Thông báo `BRAND_REQUEST_APPROVED` (trong app và push) mở link trên dù backend gửi `/partner/login` (`tests/unit/notification-routing.test.ts`).

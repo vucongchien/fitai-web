@@ -48,14 +48,14 @@ describe("Partner portal knows who is looking", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
-  it("an account approved since sign-in is told to sign in again", async () => {
+  it("an account approved since sign-in opens the dashboard without signing in again", async () => {
     registerBrand.mockResolvedValue({ ok: false, reason: "already_brand", error: "brand" });
     renderWithIntl(<PartnerLanding isAuthenticated isBrandAccount={false} userName="Chien" />);
     fillAndSubmit();
     await waitFor(() => expect(screen.getByText(/already approved/i)).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: /sign in again/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /open brand dashboard/i })).toHaveAttribute(
       "href",
-      "/partner/login",
+      "/partner/dashboard?approved=1",
     );
   });
 });

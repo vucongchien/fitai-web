@@ -43,6 +43,10 @@ export function isAdminRole(role?: string): boolean {
   return upper === "ADMIN" || upper === "SUPERADMIN";
 }
 
+export function isBrandRole(role?: string): boolean {
+  return role?.toUpperCase() === "BRAND";
+}
+
 function parseJWTUserId(token?: string): string | undefined {
   if (!token) return undefined;
   try {
@@ -113,6 +117,5 @@ export async function isAdmin(): Promise<boolean> {
 
 export async function isBrand(): Promise<boolean> {
   const { role } = await getAuthenticatedSession();
-  if (!role) return false;
-  return role.toUpperCase() === "BRAND";
+  return isBrandRole(role);
 }

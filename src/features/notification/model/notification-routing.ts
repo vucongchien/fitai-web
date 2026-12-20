@@ -1,4 +1,5 @@
 import type { NotificationItemDTO } from "@/features/notification/server/notification-actions";
+import { PARTNER_APPROVED_HREF } from "@/shared/routing/partner";
 
 export type NotificationIconType = "coach" | "pr" | "plan";
 
@@ -40,6 +41,11 @@ function isSafeInternalPath(value: string): boolean {
 export function resolveNotificationHref(data?: Record<string, string>): string | null {
   if (!data) {
     return null;
+  }
+
+  // The backend links approvals to the sign-in page, which is no longer needed.
+  if (data.type === "BRAND_REQUEST_APPROVED") {
+    return PARTNER_APPROVED_HREF;
   }
 
   const explicitTarget = data.href || data.route || data.url;

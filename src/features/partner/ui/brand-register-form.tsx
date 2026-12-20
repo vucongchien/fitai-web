@@ -23,6 +23,7 @@ import {
   type RegisterBrandInput,
   type RegisterBrandRefusal,
 } from "@/features/partner/model/brand-registration";
+import { PARTNER_APPROVED_HREF } from "@/shared/routing/partner";
 import { FormFeedback, invalidField } from "@/shared/ui/form-feedback";
 import { toast } from "@/shared/ui/toast";
 
@@ -141,11 +142,12 @@ export function BrandRegisterForm({
         </div>
         <p className="text-sm text-[var(--color-text-muted)]">{t("alreadyBrand.description")}</p>
         <Link
-          href="/partner/login"
+          href={PARTNER_APPROVED_HREF}
+          prefetch={false}
           className="inline-flex items-center gap-2 px-5 py-3 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] text-sm font-semibold hover:opacity-90 transition-opacity"
         >
-          <LogIn className="size-4" />
-          {t("alreadyBrand.signIn")}
+          {t("alreadyBrand.openDashboard")}
+          <ArrowRight className="size-4" />
         </Link>
       </div>
     );
@@ -177,7 +179,7 @@ export function BrandRegisterForm({
           <ol className="list-decimal space-y-1 pl-5 text-sm text-[var(--color-text-muted)]">
             <li>{t("success.nextReview")}</li>
             <li>{t("success.nextNotify")}</li>
-            <li>{t("success.nextSignIn")}</li>
+            <li>{t("success.nextOpen")}</li>
           </ol>
         </div>
       </div>

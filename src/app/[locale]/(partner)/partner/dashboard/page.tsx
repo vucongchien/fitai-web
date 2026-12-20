@@ -12,6 +12,7 @@ import { SponsoredPostsPanel } from "@/features/partner/ui/sponsored-posts-panel
 import { getDisplayName } from "@/features/profile/server/get-display-name";
 import { getAuthenticatedSession, isBrand } from "@/shared/auth/session";
 import { I18nClientProvider } from "@/shared/i18n/client-provider";
+import { PARTNER_APPROVED_HREF } from "@/shared/routing/partner";
 import { BrandMark } from "@/shared/ui/brand-mark";
 
 export const metadata: Metadata = {
@@ -61,6 +62,13 @@ async function PartnerDashboardGate() {
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[var(--radius-input)] bg-[var(--color-action)] text-[var(--color-action-contrast)] text-sm font-semibold hover:opacity-90 transition-opacity"
             >
               {t("applyPartner")}
+            </Link>
+            <Link
+              href={PARTNER_APPROVED_HREF}
+              prefetch={false}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-[var(--radius-input)] border border-[var(--color-border)] text-sm font-semibold hover:bg-[var(--color-surface-subtle)] transition-colors"
+            >
+              {t("alreadyApproved")}
             </Link>
             <Link
               href="/partner"

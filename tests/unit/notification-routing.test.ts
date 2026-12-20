@@ -8,6 +8,15 @@ import {
 } from "@/features/notification/model/notification-routing";
 
 describe("resolveNotificationHref", () => {
+  it("opens the dashboard from a brand approval instead of the sign-in page", () => {
+    expect(resolveNotificationHref({ type: "BRAND_REQUEST_APPROVED", url: "/partner/login" })).toBe(
+      "/partner/dashboard?approved=1",
+    );
+    expect(
+      resolveNotificationHref({ type: "BRAND_REQUEST_REJECTED", url: "/partner#register" }),
+    ).toBe("/partner#register");
+  });
+
   it("routes workout reminders to /schedule", () => {
     expect(
       resolveNotificationHref({
