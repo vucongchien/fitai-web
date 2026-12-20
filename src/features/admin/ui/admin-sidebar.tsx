@@ -17,10 +17,11 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 
 import { clearClientSessionStorage } from "@/shared/auth/client-logout";
+import { usePublicPathname } from "@/shared/i18n/use-public-pathname";
 
 import { AdminObservabilityLinks } from "./admin-observability-links";
 
@@ -35,7 +36,7 @@ export function AdminSidebar({
   trainingGroup,
   trainingLabel,
 }: AdminSidebarProps) {
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const t = useTranslations("common.admin.sidebar");
   const router = useRouter();
   const [isLoggingOut, setIsLoggingOut] = useState(false);

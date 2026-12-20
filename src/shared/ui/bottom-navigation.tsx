@@ -2,15 +2,15 @@
 
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 
 import { isNavDestinationActive, NAV_DESTINATIONS } from "@/shared/config/navigation";
+import { usePublicPathname } from "@/shared/i18n/use-public-pathname";
 import { NAV_LATERAL } from "@/shared/ui/transition-types";
 
 function BottomNavigationInner() {
   const t = useTranslations("common");
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
 
   return (
     <nav aria-label={t("nav.primaryNavigation")} className="bottom-navigation md:hidden">

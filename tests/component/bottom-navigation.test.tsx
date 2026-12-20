@@ -34,6 +34,13 @@ describe(BottomNavigation, () => {
     expect(activeLink).toHaveAttribute("aria-current", "page");
   });
 
+  it("marks the active route in HTML prerendered at the internal path", () => {
+    vi.mocked(usePathname).mockReturnValue("/en/home");
+    renderWithIntl(<BottomNavigation />);
+
+    expect(screen.getByRole("link", { name: /today/i })).toHaveAttribute("aria-current", "page");
+  });
+
   it("does NOT set aria-current on inactive routes", () => {
     vi.mocked(usePathname).mockReturnValue("/nutrition");
     renderWithIntl(<BottomNavigation />);

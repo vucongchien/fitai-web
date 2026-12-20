@@ -3,10 +3,10 @@
 import { Bell, Settings } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 
 import { isNavDestinationActive, SIDEBAR_NAV_DESTINATIONS } from "@/shared/config/navigation";
+import { usePublicPathname } from "@/shared/i18n/use-public-pathname";
 import { cn } from "@/shared/lib/cn";
 import { BrandMark } from "@/shared/ui/brand-mark";
 import { notificationBadgeStore } from "@/shared/ui/header-actions";
@@ -18,7 +18,7 @@ interface AppSidebarProps {
 
 function AppSidebarInner({ className }: AppSidebarProps) {
   const t = useTranslations("common");
-  const pathname = usePathname();
+  const pathname = usePublicPathname();
   const hasUnread = useSyncExternalStore(
     notificationBadgeStore.subscribe,
     notificationBadgeStore.getSnapshot,
