@@ -59,7 +59,7 @@
     "scoreSubmitted": "Score Submitted",
     "finalizingResult": "Finalizing Result",
     "waitingForOpponent": "Waiting for Opponent",
-    "watchDuel": "Watch Duel"
+    "viewResult": "View result"
   },
   "history": {
     "emptyTitle": "No recent challenges",
@@ -287,6 +287,10 @@
     "postInvite": "Post invitation"
   },
   "resultPage": {
+    "retrying": "We couldn’t load the result. We’ll try again automatically.",
+    "automaticUpdate": "This page will update automatically when the result is official.",
+    "repChallenge": "Rep challenge",
+    "holdChallenge": "Hold challenge",
     "form": "Form",
     "vs": "vs",
     "playAgain": "Play again",

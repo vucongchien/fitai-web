@@ -69,27 +69,29 @@ export interface SoloMatchSessionPageData {
 export interface SoloMatchResultPageData {
   currentUserId: string;
   match: SoloMatchSummary | null;
+  loadError?: "temporary";
 }
 
 // Read-only: the result page only shows the match, so it must not create a
 // session plan the way the arena does.
 export async function getSoloMatchResultData(matchId: string): Promise<SoloMatchResultPageData> {
-  const cookieStore = await cookies();
-  const accessToken = cookieStore.get("fitai_access_token")?.value;
-  const currentUserId = cookieStore.get("fitai_user_id")?.value ?? "";
-
-  if (!matchId || !process.env.FITAI_RPC_URL || !accessToken) {
+  const { client, currentUserId } = await getChallengeSession();
+  if (!matchId || !client) {
     return { currentUserId, match: null };
   }
 
   try {
-    const soloClient = createClient(SoloMatchService, createServerTransport(accessToken));
-    const matchRes = await soloClient.getMatch({ matchId });
+    const matchRes = await client.getMatch({ matchId });
     return {
       currentUserId,
       match: matchRes.match ? mapProtoMatchToSummary(matchRes.match) : null,
     };
-  } catch {
+  } catch (error) {
+    const { code } = ConnectError.from(error);
+    if (code === Code.Unavailable || code === Code.DeadlineExceeded) {
+      console.warn("[Solo Match] Result lookup temporarily unavailable", { matchId, code });
+      return { currentUserId, match: null, loadError: "temporary" };
+    }
     return { currentUserId, match: null };
   }
 }

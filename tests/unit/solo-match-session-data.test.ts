@@ -120,6 +120,19 @@ describe("solo match session data", () => {
     expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
   });
 
+  it.each([Code.Unavailable, Code.DeadlineExceeded, Code.NotFound])(
+    "retries only transient result lookup failures (RPC code %s)",
+    async (code) => {
+      mockGetMatch.mockRejectedValueOnce(new ConnectError("Lookup failed", code));
+      const { getSoloMatchResultData } =
+        await import("@/features/solo-match/server/get-challenge-page-data");
+      const data = await getSoloMatchResultData("m-1");
+      expect(data.match).toBeNull();
+      expect(data.loadError).toBe(code === Code.NotFound ? undefined : "temporary");
+      expect(mockCreateAdhocSessionPlan).not.toHaveBeenCalled();
+    },
+  );
+
   it("does not prepare an arena for a settled match", async () => {
     mockGetMatch.mockResolvedValue(
       create(GetMatchResponseSchema, {

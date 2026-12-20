@@ -3,7 +3,7 @@
 import { AlertCircle, CheckCircle2, Flag, HelpCircle, ShieldAlert, Swords } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
 import {
@@ -14,7 +14,6 @@ import {
 import type { SoloMatchSummary } from "@/features/solo-match/model/solo-match.types";
 import { useSoloDuel } from "@/features/solo-match/model/use-solo-duel";
 import { DuelGameplay } from "@/features/solo-match/ui/duel-gameplay";
-import { DuelSummary } from "@/features/solo-match/ui/duel-summary";
 import { DuelVersusHud } from "@/features/solo-match/ui/duel-versus-hud";
 import { DuelWaitingNotice } from "@/features/solo-match/ui/duel-waiting-notice";
 import type { CoachingStyle } from "@/features/workout/model/live-session.types";
@@ -164,14 +163,18 @@ export function DuelArenaView({
     );
   }
 
-  const { me, opponent } = resolveParticipants(match, currentUserId);
-  const myDisplayName = me?.displayName || "You";
-  const opponentDisplayName = opponent?.displayName || "Challenger";
-  const showSummary =
+  if (
     Boolean(recordedResult) ||
     liveState.isSettling ||
     liveState.myStatus === "SPECTATING" ||
-    liveState.myStatus === "COMPLETED";
+    liveState.myStatus === "COMPLETED"
+  ) {
+    return redirect(`/challenge/${encodeURIComponent(match.matchId)}/result`);
+  }
+
+  const { me, opponent } = resolveParticipants(match, currentUserId);
+  const myDisplayName = me?.displayName || "You";
+  const opponentDisplayName = opponent?.displayName || "Challenger";
   const requestPending = liveState.finishRequest?.phase === "pending";
   const submitting = requestPending && liveState.finishRequest?.action === "submit";
   const forfeiting = requestPending && liveState.finishRequest?.action === "forfeit";
@@ -185,22 +188,21 @@ export function DuelArenaView({
   return (
     <div
       className="live-screen live-screen--duel"
-      data-camera-active={!showSummary && !waiting}
-      data-spectating={showSummary}
-      data-waiting={!showSummary && waiting}
+      data-camera-active={!waiting}
+      data-waiting={waiting}
     >
       {/* Universal Session Header with Form Guide action button */}
       <SessionHeader
-        actions={waiting || showSummary ? [] : headerActions}
+        actions={waiting ? [] : headerActions}
         onBack={() => {
-          if (leaveFreely || showSummary) router.push("/challenge");
+          if (leaveFreely) router.push("/challenge");
           else if (!requestPending) setConfirmForfeit(true);
         }}
         title={match.exerciseName}
       />
 
       {/* Row 2: Top Arena Scoreboard Strip (OUTSIDE and ABOVE Camera Stage) */}
-      {!showSummary && !waiting ? (
+      {!waiting ? (
         <div className="w-full pt-1 pb-1">
           <DuelVersusHud
             challengeType={match.challengeType}
@@ -218,7 +220,7 @@ export function DuelArenaView({
         </div>
       ) : null}
 
-      {waitingNoticeState && !showSummary ? (
+      {waitingNoticeState ? (
         <DuelWaitingNotice
           player={myDisplayName}
           opponent={opponentDisplayName}
@@ -233,95 +235,79 @@ export function DuelArenaView({
         />
       ) : null}
 
-      {showSummary ? (
-        <DuelSummary
-          currentUserId={currentUserId}
-          liveState={liveState}
-          match={match}
-          recordedResult={recordedResult}
-        />
-      ) : (
-        <DuelGameplay
-          camera={camera}
-          isAligned={isAligned}
-          liveState={liveState}
-          match={match}
-          onAligned={() => setIsAligned(true)}
-          pose={pose}
-          recommendedCameraAngle={recommendedCameraAngle}
-          waiting={waiting}
-        />
-      )}
+      <DuelGameplay
+        camera={camera}
+        isAligned={isAligned}
+        liveState={liveState}
+        match={match}
+        onAligned={() => setIsAligned(true)}
+        pose={pose}
+        recommendedCameraAngle={recommendedCameraAngle}
+        waiting={waiting}
+      />
 
-      {!showSummary && liveState.finishRequest?.phase === "unconfirmed" ? (
+      {liveState.finishRequest?.phase === "unconfirmed" ? (
         <p className="px-4 text-center text-sm text-red-700" role="alert">
           {liveState.finishRequest.action === "forfeit"
             ? "Your forfeit hasn’t been confirmed yet. Try again."
             : "Your score hasn’t been confirmed yet. Try submitting again."}
         </p>
       ) : null}
-      {!showSummary ? (
-        <footer className="live-screen__footer">
-          {waiting && !checkInExpired ? (
-            <Link
-              href="/challenge"
-              className="col-span-3 mx-auto inline-flex min-h-12 items-center px-4 text-sm font-semibold"
+      <footer className="live-screen__footer">
+        {waiting && !checkInExpired ? (
+          <Link
+            href="/challenge"
+            className="col-span-3 mx-auto inline-flex min-h-12 items-center px-4 text-sm font-semibold"
+          >
+            {t("backToChallenge")}
+          </Link>
+        ) : !waiting ? (
+          <>
+            {/* Left: Forfeit secondary action with pepper-grey border */}
+            <button
+              aria-label={forfeiting ? "Forfeiting match" : "Forfeit match"}
+              className="flex h-12 min-w-0 sm:min-w-[4.5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-neutral-300 bg-white/95 px-3 sm:px-4 text-xs font-bold text-neutral-600 shadow-xs transition-all hover:bg-neutral-50 hover:text-neutral-900 active:scale-95 cursor-pointer justify-self-start whitespace-nowrap"
+              data-testid="open-forfeit-modal-button"
+              disabled={requestPending || liveState.matchEnded}
+              onClick={() => setConfirmForfeit(true)}
+              type="button"
             >
-              {t("backToChallenge")}
-            </Link>
-          ) : !waiting ? (
-            <>
-              {/* Left: Forfeit secondary action with pepper-grey border */}
-              <button
-                aria-label={forfeiting ? "Forfeiting match" : "Forfeit match"}
-                className="flex h-12 min-w-0 sm:min-w-[4.5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl border border-neutral-300 bg-white/95 px-3 sm:px-4 text-xs font-bold text-neutral-600 shadow-xs transition-all hover:bg-neutral-50 hover:text-neutral-900 active:scale-95 cursor-pointer justify-self-start whitespace-nowrap"
-                data-testid="open-forfeit-modal-button"
-                disabled={requestPending || liveState.isSettling || liveState.matchEnded}
-                onClick={() => setConfirmForfeit(true)}
-                type="button"
-              >
-                <Flag aria-hidden="true" size={15} />
-                <span>{forfeiting ? "Forfeiting…" : "Forfeit"}</span>
-              </button>
+              <Flag aria-hidden="true" size={15} />
+              <span>{forfeiting ? "Forfeiting…" : "Forfeit"}</span>
+            </button>
 
-              {/* Center: CountdownRing for Ceiling Timer (Ticking second-by-second) */}
-              <div data-testid="duel-ceiling-timer">
-                <CountdownRing
-                  display={
-                    connection === "connecting"
-                      ? "--:--"
-                      : formatSecondsClock(liveState.remainingCeilingSeconds)
-                  }
-                  label={t("ceilingCountdown")}
-                  progress={ceilingProgress}
-                  tone="action"
-                />
-              </div>
-
-              {/* Right: Submit Score primary action (Vibrant Relay Blue) */}
-              <button
-                aria-label={submitting ? "Submitting score" : "Submit Score"}
-                className="flex h-12 min-w-0 sm:min-w-[5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] px-3 sm:px-5 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer justify-self-end whitespace-nowrap"
-                data-testid="submit-score-button"
-                disabled={
-                  requestPending ||
-                  liveState.isSettling ||
-                  liveState.matchEnded ||
-                  connection !== "connected"
+            {/* Center: CountdownRing for Ceiling Timer (Ticking second-by-second) */}
+            <div data-testid="duel-ceiling-timer">
+              <CountdownRing
+                display={
+                  connection === "connecting"
+                    ? "--:--"
+                    : formatSecondsClock(liveState.remainingCeilingSeconds)
                 }
-                onClick={() => void submitScore()}
-                type="button"
-              >
-                <CheckCircle2 aria-hidden="true" size={17} />
-                <span>{submitting ? "Submitting…" : "Submit score"}</span>
-              </button>
-            </>
-          ) : null}
-        </footer>
-      ) : null}
+                label={t("ceilingCountdown")}
+                progress={ceilingProgress}
+                tone="action"
+              />
+            </div>
+
+            {/* Right: Submit Score primary action (Vibrant Relay Blue) */}
+            <button
+              aria-label={submitting ? "Submitting score" : "Submit Score"}
+              className="flex h-12 min-w-0 sm:min-w-[5rem] items-center justify-center gap-1 sm:gap-1.5 rounded-xl bg-[var(--color-action)] hover:bg-[var(--color-action-hover)] px-3 sm:px-5 text-xs font-bold text-white shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer justify-self-end whitespace-nowrap"
+              data-testid="submit-score-button"
+              disabled={requestPending || liveState.matchEnded || connection !== "connected"}
+              onClick={() => void submitScore()}
+              type="button"
+            >
+              <CheckCircle2 aria-hidden="true" size={17} />
+              <span>{submitting ? "Submitting…" : "Submit score"}</span>
+            </button>
+          </>
+        ) : null}
+      </footer>
 
       {/* Slide-over Exercise Form Instructions Sheet */}
-      {guideOpen && !showSummary ? (
+      {guideOpen ? (
         <InstructionsSheet
           exercise={{
             commonMistakes: [
@@ -355,7 +341,7 @@ export function DuelArenaView({
         />
       ) : null}
 
-      {confirmForfeit && !showSummary ? (
+      {confirmForfeit ? (
         <div
           aria-labelledby="duel-forfeit-title"
           aria-modal="true"

@@ -9,11 +9,12 @@ import { DuelArenaView } from "@/features/solo-match/ui/duel-arena-view";
 import { renderWithIntl } from "../support/intl";
 
 const pushMock = vi.fn();
+const redirectMock = vi.hoisted(() => vi.fn());
 
 vi.mock<typeof import("next/navigation")>(import("next/navigation"), () => ({
+  redirect: redirectMock,
   useRouter: () => ({
     push: pushMock,
-    replace: pushMock,
   }),
 }));
 
@@ -28,11 +29,6 @@ vi.mock<typeof import("next/link")>(import("next/link"), () => ({
       {children}
     </a>
   ),
-}));
-
-vi.mock("@/features/social/server/social-actions", () => ({
-  createImageUploadAction: vi.fn(),
-  createPostAction: vi.fn(),
 }));
 
 vi.mock<typeof import("@/features/solo-match/model/use-solo-duel")>(
@@ -166,64 +162,7 @@ describe(DuelArenaView, () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("renders Spectating Mode when player has submitted their score and is waiting for rival", () => {
-    vi.mocked(useSoloDuel).mockReturnValue({
-      camera: {
-        clearCustomVideo: vi.fn(),
-        customVideoSrc: null,
-        facingMode: "user",
-        flip: vi.fn(),
-        isCustomVideo: false,
-        loadVideoFile: vi.fn(),
-        start: vi.fn(),
-        state: "idle",
-        stop: vi.fn(),
-        videoRef: { current: null },
-      },
-      forfeitMatch: vi.fn(),
-      liveState: {
-        connectionPhase: "connected",
-        currentAngle: 0,
-        detectedErrors: [],
-        isSettling: false,
-        lastCoachCue: "",
-        matchEnded: false,
-        myFormScore: 97,
-        myStatus: "SPECTATING",
-        myValue: 30,
-        opponentFormScore: 88,
-        opponentStatus: "ACTIVE",
-        opponentValue: 26,
-        personDetected: false,
-        reconnectAttempt: 0,
-        remainingCeilingSeconds: 120,
-        repPhase: "idle",
-      },
-      pose: null,
-      submitScore: vi.fn(),
-    });
-
-    renderWithIntl(
-      <DuelArenaView
-        currentUserId="user-me"
-        match={buildLiveMatch()}
-        onnxPoseUrl="/models/yolo11n-pose.onnx"
-        recommendedCameraAngle="side"
-      />,
-    );
-
-    expect(screen.getByTestId("duel-summary")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Score submitted" })).toBeInTheDocument();
-    expect(screen.getByTestId("result-my-score")).toHaveTextContent("30 reps");
-    expect(screen.getByText("Waiting for your opponent to finish…")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Back to Solo Challenge" })).toHaveAttribute(
-      "href",
-      "/challenge",
-    );
-    expect(screen.queryByRole("link", { name: "View Match Report" })).not.toBeInTheDocument();
-  });
-
-  it("updates the same score panel from submission to the recorded result", () => {
+  it("keeps retry available until submission is confirmed, then opens the result page", () => {
     const liveMatch = buildLiveMatch();
     const duel: ReturnType<typeof useSoloDuel> = {
       camera: {
@@ -270,43 +209,54 @@ describe(DuelArenaView, () => {
     const arena = () => (
       <DuelArenaView currentUserId="user-me" match={liveMatch} recommendedCameraAngle="side" />
     );
-    pushMock.mockClear();
-    vi.mocked(useSoloDuel).mockReturnValue(duel);
-    const { rerender } = renderWithIntl(arena());
-    const panel = screen.getByTestId("duel-summary");
-    const playerScore = within(panel).getByTestId("result-my-score");
-    expect(within(panel).getByRole("heading", { name: "Score submitted" })).toBeInTheDocument();
-    expect(playerScore).toHaveTextContent("6 reps");
 
+    redirectMock.mockClear();
     vi.mocked(useSoloDuel).mockReturnValue({
       ...duel,
-      liveState: { ...duel.liveState, isSettling: true, opponentStatus: "COMPLETED" },
+      liveState: {
+        ...duel.liveState,
+        myStatus: "ACTIVE",
+        finishRequest: { action: "submit", phase: "pending" },
+      },
     });
-    rerender(arena());
-    expect(within(panel).getByRole("heading", { name: "Finalizing result" })).toBeInTheDocument();
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    const { rerender } = renderWithIntl(arena());
+    expect(screen.getByTestId("submit-score-button")).toBeDisabled();
+    expect(redirectMock).not.toHaveBeenCalled();
 
     vi.mocked(useSoloDuel).mockReturnValue({
       ...duel,
-      liveState: { ...duel.liveState, matchEnded: true },
-      recordedResult: {
-        ...liveMatch,
-        endedAtIso: "2026-11-07T12:00:19.000Z",
-        status: "COMPLETED",
-        winnerId: "user-me",
+      liveState: {
+        ...duel.liveState,
+        myStatus: "ACTIVE",
+        finishRequest: { action: "submit", phase: "unconfirmed" },
       },
     });
     rerender(arena());
-    expect(screen.getByTestId("duel-summary")).toBe(panel);
-    expect(within(panel).getByRole("heading", { name: "Victory!" })).toBeInTheDocument();
-    expect(playerScore).toHaveTextContent("18 reps");
-    expect(within(panel).getByText("19s")).toBeInTheDocument();
-    expect(within(panel).getByRole("button", { name: "Share result" })).toBeInTheDocument();
-    expect(within(panel).getByRole("link", { name: "Play again" })).toHaveAttribute(
-      "href",
-      "/challenge",
-    );
-    expect(pushMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent("Try submitting again");
+    expect(screen.getByTestId("submit-score-button")).toBeEnabled();
+    expect(redirectMock).not.toHaveBeenCalled();
+
+    vi.mocked(useSoloDuel).mockReturnValue(duel);
+    rerender(arena());
+    expect(redirectMock).toHaveBeenCalledWith("/challenge/match-live-777/result");
+    expect(screen.queryByTestId("submit-score-button")).not.toBeInTheDocument();
+
+    redirectMock.mockClear();
+    vi.mocked(useSoloDuel).mockReturnValue({
+      ...duel,
+      liveState: { ...duel.liveState, myStatus: "ACTIVE", isSettling: true },
+    });
+    rerender(arena());
+    expect(redirectMock).toHaveBeenCalledWith("/challenge/match-live-777/result");
+
+    redirectMock.mockClear();
+    vi.mocked(useSoloDuel).mockReturnValue({
+      ...duel,
+      liveState: { ...duel.liveState, myStatus: "WAITING", matchEnded: true },
+      recordedResult: { ...liveMatch, status: "COMPLETED", winnerId: "user-me" },
+    });
+    rerender(arena());
+    expect(redirectMock).toHaveBeenCalledWith("/challenge/match-live-777/result");
   });
 
   it("renders combo streak badge and milestone celebration banner when comboStreak >= 3", () => {

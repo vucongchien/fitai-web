@@ -165,13 +165,15 @@ export function ChallengeMatchedCard({
         <Link
           className="flex h-12 sm:h-13 w-full items-center justify-center gap-2 rounded-xl bg-[var(--color-action)] px-6 text-sm sm:text-base font-bold text-white shadow-xs transition-all hover:bg-[var(--color-action-hover)] active:scale-[0.985] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-action)]"
           data-testid="enter-arena-link"
-          href={`/challenge/${match.matchId}`}
+          href={hasSubmitted ? `/challenge/${match.matchId}/result` : `/challenge/${match.matchId}`}
           prefetch={false}
           transitionTypes={NAV_FORWARD}
         >
-          <ArenaLinkLabel>
-            {hasSubmitted ? t("watchDuel") : isInProgress ? t("resumeLiveDuel") : t("enterArena")}
-          </ArenaLinkLabel>
+          {hasSubmitted ? (
+            t("viewResult")
+          ) : (
+            <ArenaLinkLabel>{isInProgress ? t("resumeLiveDuel") : t("enterArena")}</ArenaLinkLabel>
+          )}
           <ArrowRight aria-hidden="true" size={18} />
         </Link>
         {!isInProgress && onLeave ? (

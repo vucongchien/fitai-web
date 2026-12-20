@@ -338,11 +338,11 @@ describe("Solo Challenge Lobby & Result Views", () => {
       fireEvent.click(screen.getByTestId("find-match-button"));
     });
 
-    expect(screen.getByRole("link", { name: "Watch Duel" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View result" })).toBeInTheDocument();
     expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
   });
 
-  it("switches an active duel to Watch Duel when only the current player has submitted", async () => {
+  it("switches an active duel to View result when only the current player has submitted", async () => {
     const activeMatch = buildSampleMatch({
       participants: buildSampleMatch().participants.map((player) => ({
         ...player,
@@ -360,11 +360,69 @@ describe("Solo Challenge Lobby & Result Views", () => {
     });
     renderWithIntl(<ChallengeLobbyView activeMatch={activeMatch} currentUserId="user-me" />);
 
-    expect(await screen.findByRole("link", { name: "Watch Duel" })).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "View result" })).toHaveAttribute(
+      "href",
+      "/challenge/match-alpha-99/result",
+    );
     expect(screen.queryByTestId("checkin-countdown")).not.toBeInTheDocument();
     expect(screen.getByText("Score Submitted")).toBeInTheDocument();
     expect(screen.getByText("Waiting for Opponent")).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Resume Live Duel" })).not.toBeInTheDocument();
+  });
+
+  it("shows only submitted scores, including zero, while waiting for the opponent", () => {
+    const match = buildSampleMatch({
+      status: "IN_PROGRESS",
+      participants: buildSampleMatch()
+        .participants.map((player) => ({
+          ...player,
+          isCompleted: player.userId === "user-me",
+          scoreValue: player.userId === "user-me" ? 0 : 37,
+        }))
+        .reverse(),
+    });
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={match} />);
+    expect(screen.getByRole("heading", { name: "Waiting for Opponent" })).toBeInTheDocument();
+    expect(screen.getByText(/update automatically/)).toBeInTheDocument();
+    expect(screen.getByTestId("result-my-score")).toHaveTextContent("0 reps");
+    expect(screen.getByText("95%")).toBeInTheDocument();
+    expect(screen.getByText("In progress")).toBeInTheDocument();
+    expect(screen.queryByTestId("result-opponent-score")).not.toBeInTheDocument();
+    expect(screen.queryByText("89%")).not.toBeInTheDocument();
+    expect(screen.queryByText("Match time")).not.toBeInTheDocument();
+    expect(screen.queryByText("Victory!")).not.toBeInTheDocument();
+    expect(screen.queryByText("Share result")).not.toBeInTheDocument();
+    expect(screen.queryByText("Play again")).not.toBeInTheDocument();
+  });
+
+  it("does not infer a submitted score from an active match without confirmation", () => {
+    const match = buildSampleMatch({
+      status: "IN_PROGRESS",
+      participants: buildSampleMatch().participants.map((player) => ({
+        ...player,
+        isCompleted: false,
+      })),
+    });
+    renderWithIntl(<ChallengeResultView currentUserId="user-me" match={match} />);
+    expect(screen.getByRole("heading", { name: "Result pending" })).toBeInTheDocument();
+    expect(screen.queryByText("Score Submitted")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("result-my-score")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("result-opponent-score")).not.toBeInTheDocument();
+  });
+
+  it("retries a temporary failure but stops refreshing a missing record", () => {
+    vi.useFakeTimers();
+    refresh.mockClear();
+    const { rerender } = renderWithIntl(
+      <ChallengeResultView currentUserId="user-me" match={null} loadError="temporary" />,
+    );
+    expect(screen.getByText(/try again automatically/)).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(refresh).toHaveBeenCalledTimes(1);
+    rerender(<ChallengeResultView currentUserId="user-me" match={null} />);
+    expect(screen.getByText("Match record unavailable")).toBeInTheDocument();
+    act(() => vi.advanceTimersByTime(3000));
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("refreshes a pending result until the completed match replaces it", () => {
@@ -377,7 +435,10 @@ describe("Solo Challenge Lobby & Result Views", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { name: "Result pending" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Finalizing Result" })).toBeInTheDocument();
+    expect(screen.getByTestId("result-my-score")).toHaveTextContent("44 reps");
+    expect(screen.getByTestId("result-opponent-score")).toHaveTextContent("37 reps");
+    expect(screen.queryByText("Share result")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Back to Solo Challenge" })).toHaveAttribute(
       "href",
       "/challenge",
@@ -390,6 +451,7 @@ describe("Solo Challenge Lobby & Result Views", () => {
     act(() => vi.advanceTimersByTime(3000));
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("heading", { name: "Victory!" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Share result" })).toBeInTheDocument();
   });
 
   it("renders ChallengeResultView with Victory badge, scores, and form percentages", () => {

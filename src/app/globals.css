@@ -6679,7 +6679,6 @@ button:focus-visible .info-hint__bubble {
   margin-inline: auto;
 }
 
-.live-screen--duel[data-spectating="true"],
 .live-screen--duel[data-waiting="true"] {
   grid-template-rows: auto minmax(0, 1fr) auto;
 }
