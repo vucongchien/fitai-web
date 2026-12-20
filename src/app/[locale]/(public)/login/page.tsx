@@ -1,3 +1,4 @@
+import "@/app/globals.css";
 import { ArrowDown } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";

@@ -19,6 +19,7 @@ export function BrandMark({ className, href = "/home" }: BrandMarkProps) {
       className={cn("brand-mark cursor-default select-none", className)}
       draggable={false}
       href={href}
+      prefetch={href === "/" ? false : null}
     >
       <FitAiMascotSvg className="brand-mark__icon" decorative />
       <span className="brand-mark__wordmark pointer-events-none">

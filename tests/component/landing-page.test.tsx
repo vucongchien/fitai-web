@@ -79,6 +79,8 @@ describe("LandingPage", () => {
     expect(screen.getByText(/1v1 demo/i)).toBeTruthy();
     expect(screen.getByText(/sample post/i)).toBeTruthy();
     expect(screen.getByText("24")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Like 24" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Comments 6" })).toBeEnabled();
   });
 
   it("renders interactive muscle map, PhotoComparisonSlider, and mascot 4-week CTA", async () => {
@@ -86,6 +88,16 @@ describe("LandingPage", () => {
     expect(screen.getByText("Track every muscle and milestone.")).toBeTruthy();
     expect(screen.getByRole("img", { name: "Interactive human body muscle anatomy" })).toBeTruthy();
     expect(screen.getByText("Transformation Gallery")).toBeTruthy();
+    for (const name of ["Before photo from Week 1", "After photo from Week 8"]) {
+      const photo = screen.getByRole("img", { name });
+      expect(photo).toHaveAttribute("srcset", expect.stringContaining("/_next/image"));
+      expect(photo).toHaveAttribute("sizes");
+    }
+    const slider = screen.getByRole("slider", { name: "Before and after comparison slider" });
+    fireEvent.change(slider, { target: { value: "75" } });
+    expect(screen.getByAltText("Before photo from Week 1").parentElement).toHaveStyle({
+      clipPath: "inset(0 25% 0 0)",
+    });
     expect(screen.getByText("Ready for your 4-week plan?")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Lose Fat" }));
     expect(screen.getByText(/fat-loss plan & high-protein meals/i)).toBeTruthy();

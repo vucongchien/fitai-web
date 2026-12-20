@@ -1,3 +1,4 @@
+import "@/app/globals.css";
 import { ArrowLeft, Award, Building2, Clock, ShieldAlert } from "lucide-react";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";

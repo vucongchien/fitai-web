@@ -71,6 +71,7 @@ export async function LandingHeader({ viewer }: { viewer: LandingViewer }) {
                   "min-h-12 px-3 sm:px-4",
                 )}
                 href="/home"
+                prefetch={false}
                 transitionTypes={NAV_FORWARD}
               >
                 <span className="ui-button__label">

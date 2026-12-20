@@ -52,6 +52,7 @@ export default async function GuidesIndexPage() {
             <Link
               className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-6 transition-colors hover:border-[var(--color-action)]"
               href={`/guides/${guide.slug}`}
+              prefetch={false}
               key={guide.slug}
             >
               <div className="space-y-3">

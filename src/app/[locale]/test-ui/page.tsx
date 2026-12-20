@@ -1,5 +1,6 @@
 "use client";
 
+import "@/app/globals.css";
 import { useState } from "react";
 
 import type { LiveExercise } from "@/features/workout/model/live-session.types";

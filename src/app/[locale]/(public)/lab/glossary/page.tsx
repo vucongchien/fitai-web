@@ -49,6 +49,7 @@ async function LabGlossaryPage() {
           <Link
             className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-[var(--color-action)]"
             href="/lab"
+            prefetch={false}
           >
             <ArrowLeft aria-hidden="true" size={14} />
             <span>{t("glossary.back")}</span>
@@ -87,6 +88,7 @@ async function LabGlossaryPage() {
                 <Link
                   className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--color-action)] hover:underline"
                   href={item.relatedPath}
+                  prefetch={false}
                 >
                   <span>{item.relatedLabel}</span>
                   <ArrowRight aria-hidden="true" size={12} />

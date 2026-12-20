@@ -1,3 +1,4 @@
+import "@/app/globals.css";
 import { createClient } from "@connectrpc/connect";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";

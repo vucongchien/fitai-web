@@ -225,7 +225,7 @@ export function DuelVersusHud({
 
         {/* Center: Sleek Horizontal VS + Lead Delta Pill */}
         <div className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200/90 bg-neutral-50/90 pl-2 pr-1 py-0.5 shrink-0">
-          <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-neutral-400 uppercase">
+          <span className="text-[9px] sm:text-[10px] font-black tracking-widest text-neutral-600 uppercase">
             VS
           </span>
           <span

@@ -127,7 +127,7 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
               <span className="sponsored-post__label">{t("sponsored")}</span>
             </>
           ) : item.createdAt ? (
-            <span className="text-xs text-neutral-400 font-normal select-none">
+            <span className="text-xs text-neutral-600 font-normal select-none">
               {timeAgo(item.createdAt, t)}
             </span>
           ) : null}

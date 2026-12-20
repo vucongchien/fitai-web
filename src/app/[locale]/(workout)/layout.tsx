@@ -1,3 +1,4 @@
+import "@/app/globals.css";
 import { Suspense, type ReactNode } from "react";
 
 import { getAuthenticatedSession } from "@/shared/auth/session";

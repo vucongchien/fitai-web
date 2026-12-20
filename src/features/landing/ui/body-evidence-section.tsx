@@ -174,8 +174,7 @@ export function BodyEvidenceSection() {
                 src="/images/landing/after-checkin.jpg"
                 alt={t("afterPhotoAlt")}
                 fill
-                unoptimized
-                sizes="(max-width: 640px) 100vw, 440px"
+                sizes="(max-width: 480px) calc(100vw - 68px), 406px"
                 className="object-cover"
               />
 
@@ -187,8 +186,7 @@ export function BodyEvidenceSection() {
                   src="/images/landing/before-checkin.jpg"
                   alt={t("beforePhotoAlt")}
                   fill
-                  unoptimized
-                  sizes="(max-width: 640px) 100vw, 440px"
+                  sizes="(max-width: 480px) calc(100vw - 68px), 406px"
                   className="object-cover"
                 />
               </div>

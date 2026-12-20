@@ -91,6 +91,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
           <Link
             className="inline-flex items-center gap-1 hover:text-[var(--color-action)]"
             href="/lab"
+            prefetch={false}
           >
             <ArrowLeft aria-hidden="true" size={14} /> {t("shell.nav.movementLab")}
           </Link>
@@ -261,6 +262,7 @@ export default async function LabExerciseDetailPage({ params }: ExercisePageProp
                 <Link
                   className="flex items-center justify-between rounded-xl border border-neutral-200 bg-white p-4 text-sm font-semibold hover:border-[var(--color-action)]"
                   href={`/lab/${item.slug}`}
+                  prefetch={false}
                   key={item.slug}
                 >
                   <span className="capitalize">{item.slug.replaceAll("-", " ")}</span>

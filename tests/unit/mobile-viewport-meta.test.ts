@@ -11,7 +11,7 @@ vi.mock("@/shared/i18n/server", () => ({ currentLocale: async () => "en" }));
 vi.mock("@/shared/i18n/client-provider", () => ({ I18nClientProvider: () => null }));
 
 // Mock CSS imports
-vi.mock("@/app/globals.css", () => ({}));
+vi.mock("@/app/base.css", () => ({}));
 
 describe("Mobile Viewport & Metadata Configuration", () => {
   it("exports viewport with viewportFit cover and initialScale 1 for mobile notch/home-bar support", async () => {
