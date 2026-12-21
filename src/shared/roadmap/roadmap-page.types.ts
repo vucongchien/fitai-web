@@ -34,6 +34,8 @@ export interface SessionSummary {
   isAdapted?: boolean;
   /** Active-recovery session (mobility, stretching, easy cardio), not a training one. */
   isRecovery?: boolean;
+  /** Added by the athlete, not scheduled by the coach. */
+  isAdHoc?: boolean;
   exercises?: PrintExerciseItem[];
 }
 
@@ -103,7 +105,9 @@ export interface SessionPlanPageData {
   date: string;
   duration: number | null;
   targetRpe: number | null;
+  /** Empty for an ad-hoc session: the view describes it. */
   sessionDescription: string;
+  isAdHoc?: boolean;
   exercises: PrescribedExercise[];
   readinessNote: ReadinessNote;
   featureNotes: FeatureNote[];

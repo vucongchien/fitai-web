@@ -7,6 +7,7 @@ import Link from "next/link";
 import type { TodayItemCategory, TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { cn } from "@/shared/lib/cn";
 import { buttonVariants } from "@/shared/ui/button";
+import { AdHocBadge } from "@/shared/ui/training/ad-hoc-badge";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface TodayTimelineProps {
@@ -34,6 +35,7 @@ function EventIcon({
 
 export function TodayTimeline({ items }: TodayTimelineProps) {
   const t = useTranslations("home.timeline");
+  const tAdHoc = useTranslations("common.adHocSession");
   if (items.length === 0) {
     return (
       <div className="timeline-empty-card">
@@ -120,6 +122,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
             <div className="week-route__session">
               <div className="flex flex-wrap items-center gap-2">
                 <h3>{item.title}</h3>
+                {item.isAdHoc ? <AdHocBadge /> : null}
                 {item.status === "next" ? (
                   <span className="timeline-next-badge">{t("nextUp")}</span>
                 ) : null}
@@ -129,7 +132,7 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
                   </span>
                 ) : null}
               </div>
-              <span>{item.subtitle}</span>
+              <span>{item.isAdHoc ? tAdHoc("description") : item.subtitle}</span>
             </div>
             <ChevronRight aria-hidden="true" className="week-route__chevron" size={18} />
           </>

@@ -89,6 +89,20 @@ export function mapPhaseToLabel(phase: RoadmapPhase): string {
   }
 }
 
+export function isAdHocSession(session: Pick<SessionPlan, "source">): boolean {
+  return session.source === SessionPlanSource.USER_ADHOC;
+}
+
+/** True unless the athlete started the session outside the plan: ad-hoc or a solo match. */
+export function isCoachScheduled(session: Pick<SessionPlan, "source">): boolean {
+  return !isAdHocSession(session) && session.source !== SessionPlanSource.SOLO_MATCH;
+}
+
+/** The coach's reasoning; an ad-hoc session only carries an internal note there. */
+function sessionReasoning(session: Pick<SessionPlan, "source" | "reasoning">): string {
+  return isAdHocSession(session) ? "" : session.reasoning?.trim() || "";
+}
+
 function isWeekComplete(week: WeekPlan): boolean {
   if (!week.dayPlans || week.dayPlans.length === 0) {
     return false;
@@ -96,6 +110,7 @@ function isWeekComplete(week: WeekPlan): boolean {
   return week.dayPlans.every((dp) =>
     (dp.sessionPlans || []).every(
       (sp) =>
+        !isCoachScheduled(sp) ||
         sp.status === SessionPlanStatus.COMPLETED ||
         sp.status === SessionPlanStatus.SKIPPED ||
         sp.status === SessionPlanStatus.ABORTED,
@@ -241,7 +256,9 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
       ) {
         const pending = (dp.sessionPlans || []).find(
           (sp) =>
-            sp.status === SessionPlanStatus.PENDING && (sp.targetMuscleGroups?.length ?? 0) > 0,
+            isCoachScheduled(sp) &&
+            sp.status === SessionPlanStatus.PENDING &&
+            (sp.targetMuscleGroups?.length ?? 0) > 0,
         );
         if (pending) {
           targetNextSessionId = pending.sessionPlanId;
@@ -272,7 +289,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
 
         const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
-        const reasoning = sp.reasoning?.trim() || "";
+        const reasoning = sessionReasoning(sp);
         const isAdapted = Boolean(
           reasoning &&
           (reasoning.toLowerCase().includes("injury") ||
@@ -299,6 +316,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
           reasoning: reasoning || undefined,
           isAdapted,
           isRecovery: sp.kind === SessionKind.RECOVERY,
+          isAdHoc: isAdHocSession(sp),
           exercises: mapPrescriptionExercises(sp.prescription),
         });
       }
@@ -369,14 +387,19 @@ function mapScheduleWeeks(
         for (const sp of dp.sessionPlans || []) {
           const isRest = sp.targetMuscleGroups?.length === 0;
           const isPending = sp.status === SessionPlanStatus.PENDING;
-          const isNext = isPending && !isRest && !nextFound && wp.weekNumber === activeWeek;
+          const isNext =
+            isCoachScheduled(sp) &&
+            isPending &&
+            !isRest &&
+            !nextFound &&
+            wp.weekNumber === activeWeek;
           if (isNext) {
             nextFound = true;
           }
 
           const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
-          const reasoning = sp.reasoning?.trim() || "";
+          const reasoning = sessionReasoning(sp);
           const isAdapted = Boolean(
             reasoning &&
             (reasoning.toLowerCase().includes("injury") ||
@@ -403,6 +426,7 @@ function mapScheduleWeeks(
             reasoning: reasoning || undefined,
             isAdapted,
             isRecovery: sp.kind === SessionKind.RECOVERY,
+            isAdHoc: isAdHocSession(sp),
             exercises: mapPrescriptionExercises(sp.prescription),
           });
         }
@@ -450,10 +474,7 @@ export function countPlanned(week: WeekPlan | undefined, recovery: boolean): num
   let n = 0;
   for (const dp of week?.dayPlans || []) {
     for (const sp of dp.sessionPlans || []) {
-      const scheduled =
-        sp.source === SessionPlanSource.COACH_SCHEDULED ||
-        sp.source === SessionPlanSource.UNSPECIFIED;
-      if (scheduled && (sp.kind === SessionKind.RECOVERY) === recovery) n++;
+      if (isCoachScheduled(sp) && (sp.kind === SessionKind.RECOVERY) === recovery) n++;
     }
   }
   return n;
@@ -509,8 +530,10 @@ export function adaptSessionPlanPageData(
     date: dateStr,
     duration,
     targetRpe: targetRpe && targetRpe > 0 ? targetRpe : null,
-    sessionDescription:
-      sessionRes.reasoning || "Personalized workout session tailored for your roadmap.", //Hard code: fallback reasoning string
+    isAdHoc: isAdHocSession(sessionRes),
+    sessionDescription: isAdHocSession(sessionRes)
+      ? ""
+      : sessionRes.reasoning || "Personalized workout session tailored for your roadmap.", //Hard code: fallback reasoning string
     exercises,
     readinessNote,
     featureNotes: [

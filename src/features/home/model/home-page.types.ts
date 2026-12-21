@@ -10,7 +10,9 @@ export interface TodayTimelineItem {
   id: string;
   time: string;
   title: string;
+  /** Empty for an ad-hoc session: the view describes it. */
   subtitle: string;
+  isAdHoc?: boolean;
   category: TodayItemCategory;
   status: SessionStatus;
   href?: string;

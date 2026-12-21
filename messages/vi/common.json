@@ -1,4 +1,8 @@
 {
+  "adHocSession": {
+    "badge": "Tự do",
+    "description": "Buổi tập bạn tự thêm, nằm ngoài kế hoạch của Coach."
+  },
   "equipmentHint": {
     "otherLabel": "Nhóm Other gồm những gì",
     "otherTitle": "Other là dụng cụ ngoài các nhóm chính, ví dụ:",
