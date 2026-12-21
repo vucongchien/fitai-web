@@ -73,7 +73,13 @@
     "push": {
       "label": "Push Notifications",
       "description": "Workout, meal, and PR alerts",
-      "blocked": "Blocked in browser settings"
+      "on": "Workout, meal, and PR alerts. Turning this off applies to all your devices.",
+      "off": "Turn on to get workout, meal, and PR alerts on this device.",
+      "enabling": "Turning on. Choose Allow if your browser asks.",
+      "blocked": "Blocked by your browser. Open this site's browser settings and allow Notifications.",
+      "failed": "Could not turn on for this device. Please try again.",
+      "installFirst": "Add FITAI to your Home Screen and open it from there to turn on notifications.",
+      "unsupported": "Push notifications are not supported here."
     },
     "email": {
       "label": "Email Notifications",

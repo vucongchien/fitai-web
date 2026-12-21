@@ -9,7 +9,11 @@ import {
   updateNotificationSettingsAction,
 } from "@/features/notification/server/notification-actions";
 import { TimeSelectPill } from "@/features/notification/ui/wheel-time-picker";
-import { usePushRegistration } from "@/shared/push/use-push-registration";
+import {
+  needsHomeScreenInstall,
+  type PushStatus,
+  usePushRegistration,
+} from "@/shared/push/use-push-registration";
 import { toast } from "@/shared/ui/toast";
 
 interface NotificationSettingsSectionProps {
@@ -29,27 +33,57 @@ interface ChannelToggleRowProps {
   label: string;
   description: string;
   checked: boolean;
+  disabled?: boolean;
   onToggle: (nextValue: boolean) => void;
 }
 
-function ChannelToggleRow({ id, label, description, checked, onToggle }: ChannelToggleRowProps) {
+/** Why push is not reaching this device, or the plain description when nothing is wrong. */
+function pushDescriptionKey(status: PushStatus, isOn: boolean) {
+  switch (status) {
+    case "asking":
+      return "enabling";
+    case "denied":
+      return "blocked";
+    case "failed":
+      return "failed";
+    case "unsupported":
+      return needsHomeScreenInstall() ? "installFirst" : "unsupported";
+    case "checking":
+      return "description";
+    default:
+      return isOn ? "on" : "off";
+  }
+}
+
+function ChannelToggleRow({
+  id,
+  label,
+  description,
+  checked,
+  disabled = false,
+  onToggle,
+}: ChannelToggleRowProps) {
   return (
     <label
       htmlFor={id}
-      className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer select-none"
+      className={`flex items-center justify-between gap-4 px-5 py-4 select-none ${
+        disabled ? "cursor-not-allowed" : "cursor-pointer"
+      }`}
     >
       <div className="min-w-0">
         <div className="text-[16px] font-bold text-neutral-800 leading-snug truncate">{label}</div>
-        <div className="text-[13px] font-medium text-neutral-400 mt-0.5 truncate">
+        <div id={`${id}-description`} className="text-[13px] font-medium text-neutral-500 mt-0.5">
           {description}
         </div>
       </div>
 
-      <span className="switch">
+      <span className={`switch ${disabled ? "opacity-50" : ""}`}>
         <input
           id={id}
           type="checkbox"
+          aria-describedby={`${id}-description`}
           checked={checked}
+          disabled={disabled}
           onChange={(e) => onToggle(e.target.checked)}
         />
         <span className="switch__track" aria-hidden="true" />
@@ -70,7 +104,11 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
   const [quietStart, setQuietStart] = useState(initialSettings?.quietHoursStart ?? "");
   const [quietEnd, setQuietEnd] = useState(initialSettings?.quietHoursEnd ?? "");
   const requestSeqRef = useRef(0);
+  const latestSettingsRef = useRef(savedSettings);
+  latestSettingsRef.current = savedSettings;
   const { status: pushStatus, enable: enableBrowserPush } = usePushRegistration();
+  const pushOn = savedSettings.enablePush && pushStatus === "granted";
+  const pushLocked = ["checking", "asking", "denied", "unsupported"].includes(pushStatus);
 
   const handleRetryLoad = async () => {
     if (isRetrying) {
@@ -131,19 +169,23 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
     }
   };
 
-  const handleToggleChannel = (
-    key: "enablePush" | "enableEmail" | "enableSms",
-    nextValue: boolean,
-  ) => {
-    if (key === "enablePush" && nextValue && pushStatus !== "granted") {
-      void enableBrowserPush();
-    }
-
+  const handleToggleChannel = (key: "enableEmail" | "enableSms", nextValue: boolean) => {
     const nextSettings: NotificationSettings = {
       ...savedSettings,
       [key]: nextValue,
     };
     void persistSettings(nextSettings, savedSettings);
+  };
+
+  const handleTogglePush = async (nextValue: boolean) => {
+    if (nextValue && pushStatus !== "granted" && (await enableBrowserPush()) !== "granted") {
+      return;
+    }
+    // Other channels can change while the browser dialog is open.
+    const current = latestSettingsRef.current;
+    if (current.enablePush !== nextValue) {
+      await persistSettings({ ...current, enablePush: nextValue }, current);
+    }
   };
 
   const quietHoursDirty =
@@ -216,9 +258,10 @@ export function NotificationSettingsSection({ initialSettings }: NotificationSet
         <ChannelToggleRow
           id="notif-push-toggle"
           label={t("push.label")}
-          description={pushStatus === "denied" ? t("push.blocked") : t("push.description")}
-          checked={savedSettings.enablePush}
-          onToggle={(val) => handleToggleChannel("enablePush", val)}
+          description={t(`push.${pushDescriptionKey(pushStatus, pushOn)}`)}
+          checked={pushOn}
+          disabled={pushLocked}
+          onToggle={(val) => void handleTogglePush(val)}
         />
         <ChannelToggleRow
           id="notif-email-toggle"

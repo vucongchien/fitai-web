@@ -28,6 +28,7 @@ import {
   WorkoutCelebrationScreen,
   type WorkoutCelebration,
 } from "./workout-celebration-screen";
+import { WorkoutPushOffer } from "./workout-push-offer";
 import { WorkoutRewardLedger, WorkoutRewardTargets } from "./workout-reward-ledger";
 
 import styles from "./workout-completion-rewards.module.css";
@@ -128,7 +129,10 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
             onClick={() => setScreen({ celebration: following, view: "celebration" })}
           />
         ) : (
-          <RewardsHomeLink />
+          <>
+            <WorkoutPushOffer />
+            <RewardsHomeLink />
+          </>
         )}
       </WorkoutCelebrationScreen>
     );
@@ -189,7 +193,10 @@ export function WorkoutCompletionRewards({ sessionId }: { sessionId: string }) {
         {celebrations.length > 0 ? (
           <CelebrationContinueButton onClick={startCelebrations} />
         ) : (
-          <RewardsHomeLink />
+          <>
+            {data && !hasMissingReward ? <WorkoutPushOffer /> : null}
+            <RewardsHomeLink />
+          </>
         )}
       </main>
     </PageTransition>

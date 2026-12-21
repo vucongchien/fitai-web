@@ -6,11 +6,6 @@ import { useCallback, useSyncExternalStore } from "react";
 import { getMessagingIfSupported } from "@/shared/push/firebase-app";
 import { registerDeviceToken, unregisterDeviceToken } from "@/shared/push/push-actions";
 
-export interface PushSupport {
-  supported: boolean;
-  reason: string | null;
-}
-
 /** Relative push links open on the origin that showed them; keep local tabs out. */
 export function isLocalOrigin(hostname: string): boolean {
   return (
@@ -25,23 +20,43 @@ function localPushAllowed(): boolean {
   return process.env.NEXT_PUBLIC_ENABLE_LOCAL_PUSH === "true";
 }
 
-export function pushSupport(): PushSupport {
-  if (typeof location !== "undefined" && isLocalOrigin(location.hostname) && !localPushAllowed()) {
-    return { reason: "Notifications are only available on the live site.", supported: false };
+function pushSupported(): boolean {
+  if (isLocalOrigin(location.hostname) && !localPushAllowed()) {
+    return false;
   }
-  if (typeof navigator === "undefined" || !("serviceWorker" in navigator)) {
-    return { reason: "This browser does not support background notifications.", supported: false };
-  }
-  if (typeof PushManager === "undefined") {
-    return { reason: "This browser does not support push messages.", supported: false };
-  }
-  if (typeof Notification === "undefined") {
-    return { reason: "This browser does not support notifications.", supported: false };
-  }
-  return { reason: null, supported: true };
+  return (
+    "serviceWorker" in navigator &&
+    typeof PushManager !== "undefined" &&
+    typeof Notification !== "undefined"
+  );
 }
 
-export type PushStatus = "idle" | "asking" | "granted" | "denied" | "unsupported" | "failed";
+/** iOS only exposes web push to apps opened from the home screen. */
+export function needsHomeScreenInstall(): boolean {
+  if (typeof navigator === "undefined" || typeof Notification !== "undefined") {
+    return false;
+  }
+  const isTouchMac = navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  return isTouchMac || /iPhone|iPad|iPod/.test(navigator.userAgent);
+}
+
+export type PushStatus =
+  | "checking"
+  | "idle"
+  | "asking"
+  | "granted"
+  | "denied"
+  | "unsupported"
+  | "failed";
+
+async function registerDevice(): Promise<PushStatus> {
+  try {
+    return await mintAndRegister();
+  } catch (err) {
+    console.warn("[push] registration failed:", err);
+    return "failed";
+  }
+}
 
 async function mintAndRegister(): Promise<PushStatus> {
   const messaging = await getMessagingIfSupported();
@@ -89,7 +104,7 @@ async function releaseLocalToken(): Promise<void> {
 }
 
 class PushRegistrationStore {
-  private status: PushStatus = "idle";
+  private status: PushStatus = "checking";
   private initialized = false;
   private listeners = new Set<() => void>();
 
@@ -105,7 +120,8 @@ class PushRegistrationStore {
     };
   };
 
-  private notify() {
+  private setStatus(status: PushStatus) {
+    this.status = status;
     this.listeners.forEach((l) => l());
   }
 
@@ -114,48 +130,59 @@ class PushRegistrationStore {
     if (isLocalOrigin(location.hostname) && !localPushAllowed()) {
       void releaseLocalToken().catch(() => undefined);
     }
-    if (!pushSupport().supported) {
-      this.status = "unsupported";
-      this.notify();
+    if (!pushSupported()) {
+      this.setStatus("unsupported");
       return;
     }
+    void this.watchPermission();
+    await this.syncPermission();
+  }
+
+  private async syncPermission() {
     if (Notification.permission === "denied") {
-      this.status = "denied";
-      this.notify();
+      this.setStatus("denied");
       return;
     }
     if (Notification.permission !== "granted") {
+      this.setStatus("idle");
       return;
     }
-
-    // Optimistic: permission is granted
-    this.status = "granted";
-    this.notify();
-
-    const next = await mintAndRegister();
-    this.status = next;
-    this.notify();
+    // Optimistic: returning users should not see the switch flip on every load.
+    this.setStatus("granted");
+    this.setStatus(await registerDevice());
   }
 
-  async enable() {
-    if (!pushSupport().supported) {
-      this.status = "unsupported";
-      this.notify();
-      return;
+  /** Follows changes made in the browser's own site settings. */
+  private async watchPermission() {
+    try {
+      const permission = await navigator.permissions.query({ name: "notifications" });
+      permission.addEventListener("change", () => {
+        const alreadyOn = this.status === "granted" && Notification.permission === "granted";
+        if (this.status !== "asking" && !alreadyOn) {
+          void this.syncPermission();
+        }
+      });
+    } catch {
+      // Not queryable here: the next page load reads the permission again.
     }
-    this.status = "asking";
-    this.notify();
+  }
 
-    // Must be called from a user gesture — browsers reject a bare prompt.
+  async enable(): Promise<PushStatus> {
+    if (!pushSupported()) {
+      this.setStatus("unsupported");
+      return this.status;
+    }
+    this.setStatus("asking");
+
+    // Must be called from a user gesture: browsers reject a bare prompt.
     const permission = await Notification.requestPermission();
-    if (permission !== "granted") {
-      this.status = "denied";
-      this.notify();
-      return;
+    if (permission === "granted") {
+      this.setStatus(await registerDevice());
+    } else {
+      // "default" means the dialog was closed without an answer.
+      this.setStatus(permission === "denied" ? "denied" : "idle");
     }
-
-    this.status = await mintAndRegister();
-    this.notify();
+    return this.status;
   }
 }
 
@@ -165,12 +192,10 @@ export function usePushRegistration() {
   const status = useSyncExternalStore(
     pushStore.subscribe,
     pushStore.getSnapshot,
-    () => "idle" as PushStatus,
+    () => "checking" as PushStatus,
   );
 
-  const enable = useCallback(async () => {
-    await pushStore.enable();
-  }, []);
+  const enable = useCallback(() => pushStore.enable(), []);
 
   return { enable, status };
 }

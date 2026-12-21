@@ -73,7 +73,13 @@
     "push": {
       "label": "Thông báo đẩy",
       "description": "Nhắc nhở tập luyện, bữa ăn và kỷ lục mới",
-      "blocked": "Đang bị chặn trong cài đặt trình duyệt"
+      "on": "Nhắc tập, bữa ăn và kỷ lục mới. Tắt ở đây sẽ tắt trên mọi thiết bị.",
+      "off": "Bật để nhận nhắc tập, bữa ăn và kỷ lục mới trên thiết bị này.",
+      "enabling": "Đang bật. Hãy chọn Cho phép nếu trình duyệt hỏi.",
+      "blocked": "Trình duyệt đang chặn. Mở cài đặt của trang này trong trình duyệt và cho phép Thông báo.",
+      "failed": "Chưa bật được trên thiết bị này. Hãy thử lại.",
+      "installFirst": "Thêm FITAI vào Màn hình chính rồi mở từ đó để bật thông báo.",
+      "unsupported": "Chưa hỗ trợ thông báo đẩy tại đây."
     },
     "email": {
       "label": "Thông báo Email",
