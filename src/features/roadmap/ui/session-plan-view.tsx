@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useAIAdjustmentSync } from "@/features/roadmap/hooks/use-ai-adjustment-sync";
 import type { SessionPlanPageData } from "@/shared/roadmap/roadmap-page.types";
 import { buttonVariants } from "@/shared/ui/button";
+import { AdHocBadge } from "@/shared/ui/training/ad-hoc-badge";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 import { TripleLane } from "@/shared/ui/triple-lane";
 
@@ -31,6 +32,7 @@ const featureIconMap = {
 
 export function SessionPlanView({ data }: SessionPlanViewProps) {
   const t = useTranslations("workout.sessionPlan");
+  const tAdHoc = useTranslations("common.adHocSession");
   const { context } = useAIAdjustmentSync();
   const isAdjusting = Boolean(context?.isAdjusting && context.status === "in_progress");
   return (
@@ -42,7 +44,8 @@ export function SessionPlanView({ data }: SessionPlanViewProps) {
             {data.day ? `${data.day} · ${data.date}` : t("plannedSession")}
           </p>
           <h1>{data.title}</h1>
-          <p>{data.sessionDescription}</p>
+          {data.isAdHoc ? <AdHocBadge /> : null}
+          <p>{data.isAdHoc ? tAdHoc("description") : data.sessionDescription}</p>
           {(data.duration != null || data.targetRpe != null) && (
             <div className="session-facts">
               {data.duration != null && (

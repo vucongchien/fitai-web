@@ -12,6 +12,7 @@ import {
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import {
   adaptRoadmapPageData,
+  adaptSessionPlanPageData,
   countPlanned,
   formatDate,
   formatPrescriptionLine,
@@ -152,6 +153,62 @@ describe("adaptRoadmapPageData", () => {
     const data = adaptRoadmapPageData(roadmapMock as Roadmap);
     expect(data.currentWeekSessions.find((s) => s.id === "sp-train")?.isRecovery).toBe(false);
     expect(data.currentWeekSessions.find((s) => s.id === "sp-recover")?.isRecovery).toBe(true);
+  });
+});
+
+describe("ad-hoc sessions in the roadmap", () => {
+  const today = new Date();
+  const todayDate = {
+    day: today.getDate(),
+    month: today.getMonth() + 1,
+    year: today.getFullYear(),
+  };
+  const adHoc = {
+    reasoning: "ad-hoc session created by user",
+    sessionPlanId: "sp-adhoc",
+    source: SessionPlanSource.USER_ADHOC,
+    status: SessionPlanStatus.PENDING,
+    targetMuscleGroups: ["ABDOMINALS"],
+  };
+  const coach = {
+    reasoning: "Leg strength focus",
+    sessionPlanId: "sp-coach",
+    source: SessionPlanSource.COACH_SCHEDULED,
+    status: SessionPlanStatus.PENDING,
+    targetMuscleGroups: ["QUADRICEPS"],
+  };
+  const roadmapOf = (...weeks: object[][]) =>
+    ({
+      weekPlans: weeks.map((sessionPlans, index) => ({
+        dayPlans: [{ scheduledDate: todayDate, sessionPlans }],
+        weekNumber: index + 1,
+      })),
+    }) as unknown as Roadmap;
+
+  it("marks them, hides the internal note and never makes them the next session", () => {
+    const data = adaptRoadmapPageData(roadmapOf([adHoc, coach]));
+    for (const sessions of [data.currentWeekSessions, data.allWeeks?.[0]?.sessions]) {
+      expect(sessions).toMatchObject([
+        { id: "sp-adhoc", isAdHoc: true, reasoning: undefined, status: "planned" },
+        { id: "sp-coach", isAdHoc: false, reasoning: "Leg strength focus", status: "next" },
+      ]);
+    }
+  });
+
+  it("completes a week whose only open session is an abandoned ad-hoc one", () => {
+    const done = { ...coach, status: SessionPlanStatus.COMPLETED };
+    expect(adaptRoadmapPageData(roadmapOf([done, adHoc], [coach])).activeWeek).toBe(2);
+    expect(adaptRoadmapPageData(roadmapOf([done, coach], [coach])).activeWeek).toBe(1);
+  });
+
+  it("marks the session page and drops the internal note", () => {
+    const page = (session: object) =>
+      adaptSessionPlanPageData(session as never, { injuries: [] } as never);
+    expect(page(adHoc)).toMatchObject({ isAdHoc: true, sessionDescription: "" });
+    expect(page(coach)).toMatchObject({
+      isAdHoc: false,
+      sessionDescription: "Leg strength focus",
+    });
   });
 });
 

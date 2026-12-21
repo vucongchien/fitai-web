@@ -52,6 +52,7 @@ import {
 import { equipmentLabel, muscleGroupCodeLabel, muscleGroupLabel } from "@/shared/exercise/taxonomy";
 import type { ProfileViewModel } from "@/shared/profile/profile.types";
 import { toRoadmapGenerationView } from "@/shared/roadmap/roadmap-generation";
+import { isAdHocSession, isCoachScheduled } from "@/shared/roadmap/roadmap-page.mapper";
 
 // Home waits at most this long for today's menu: a cache miss makes the backend generate it
 // with the LLM (30s+), and it keeps going after we give up, so the next load shows the meals.
@@ -301,11 +302,13 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
                 title:
                   (session.kind === SessionKind.RECOVERY ? "Recovery · " : "") +
                   session.targetMuscleGroups!.map(muscleGroupCodeLabel).join(", "),
-                subtitle:
-                  session.reasoning ||
-                  (matchedWeekPlan && matchedWeekPlan.targetRpe > 0
-                    ? `Target RPE ${matchedWeekPlan.targetRpe}`
-                    : "Planned Workout"),
+                isAdHoc: isAdHocSession(session),
+                subtitle: isAdHocSession(session)
+                  ? ""
+                  : session.reasoning ||
+                    (matchedWeekPlan && matchedWeekPlan.targetRpe > 0
+                      ? `Target RPE ${matchedWeekPlan.targetRpe}`
+                      : "Planned Workout"),
                 category: "workout",
                 status: session.status === SessionPlanStatus.COMPLETED ? "complete" : "planned",
                 href: `/roadmap/${session.sessionPlanId}`,
@@ -435,7 +438,7 @@ export async function getHomePageData(_locale = "en-US"): Promise<HomePageData> 
             muscleGroupCodeLabel,
           );
 
-      const activeSession = matchedDayPlan?.sessionPlans?.[0];
+      const activeSession = matchedDayPlan?.sessionPlans?.find(isCoachScheduled);
       const coachNote = activeSession?.reasoning || null;
 
       const gamification =

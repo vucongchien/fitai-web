@@ -4,6 +4,7 @@ import { getHomePageData } from "@/features/home/server/get-home-page-data";
 import {
   CheckInKind,
   RoadmapPhase,
+  SessionPlanSource,
   SessionPlanStatus,
 } from "@/shared/api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 
@@ -100,6 +101,51 @@ describe("Home Page Today Timeline Routing & Filtering", () => {
     expect(workoutItem).toBeDefined();
     expect(workoutItem?.href).toBe("/roadmap/sp-chest-day-999");
     expect(workoutItem?.title).toBe("Chest, Triceps");
+  });
+
+  it("marks an ad-hoc session and keeps its internal note off Home", async () => {
+    const today = new Date();
+    const session = { status: SessionPlanStatus.PENDING, targetMuscleGroups: ["ABDOMINALS"] };
+    mockGetActiveRoadmap.mockResolvedValue({
+      roadmap: {
+        weekPlans: [
+          {
+            weekNumber: 1,
+            dayPlans: [
+              {
+                scheduledDate: {
+                  year: today.getUTCFullYear(),
+                  month: today.getUTCMonth() + 1,
+                  day: today.getUTCDate(),
+                },
+                sessionPlans: [
+                  {
+                    ...session,
+                    sessionPlanId: "sp-adhoc",
+                    source: SessionPlanSource.USER_ADHOC,
+                    reasoning: "ad-hoc session created by user",
+                  },
+                  {
+                    ...session,
+                    sessionPlanId: "sp-coach",
+                    source: SessionPlanSource.COACH_SCHEDULED,
+                    reasoning: "Core strength focus",
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+    });
+
+    const data = await getHomePageData();
+    const workouts = data.todayTimeline.filter((item) => item.category === "workout");
+    expect(workouts).toMatchObject([
+      { id: "sp-adhoc", isAdHoc: true, subtitle: "" },
+      { id: "sp-coach", isAdHoc: false, subtitle: "Core strength focus" },
+    ]);
+    expect(data.coachNote).toBe("Core strength focus");
   });
 
   it("does not insert any future workout item into Home when today has no scheduled workout", async () => {

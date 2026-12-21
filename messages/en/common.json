@@ -1,4 +1,8 @@
 {
+  "adHocSession": {
+    "badge": "Extra",
+    "description": "A workout you added yourself, outside the coach's plan."
+  },
   "equipmentHint": {
     "otherLabel": "What counts as Other",
     "otherTitle": "Other covers gear outside the main groups, for example:",

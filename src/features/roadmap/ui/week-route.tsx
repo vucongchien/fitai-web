@@ -6,6 +6,7 @@ import Link from "next/link";
 
 import { cn } from "@/shared/lib/cn";
 import type { SessionSummary } from "@/shared/roadmap/roadmap-page.types";
+import { AdHocBadge } from "@/shared/ui/training/ad-hoc-badge";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
 interface WeekRouteProps {
@@ -56,6 +57,11 @@ export function WeekRoute({ sessions }: WeekRouteProps) {
             <div className="week-route__session">
               <strong>
                 {session.title}
+                {session.isAdHoc && (
+                  <span className="ml-2">
+                    <AdHocBadge />
+                  </span>
+                )}
                 {session.isRecovery && (
                   <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-emerald-700">
                     {t("weekRoute.recoveryBadge")}
