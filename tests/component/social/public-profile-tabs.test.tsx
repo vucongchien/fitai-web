@@ -45,6 +45,7 @@ const profile: PublicProfileVM = {
       authorAvatarUrl: "",
       itemType: "POST",
       caption: "Leg day done",
+      mediaUrls: [],
       reactionCount: 0,
       commentCount: 0,
       userReaction: "",

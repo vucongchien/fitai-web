@@ -31,6 +31,7 @@ export function CommunitySoloSection() {
   const feedItem: FeedItemVM = {
     ...DEMO_POST,
     caption: t("demoFeed.caption"),
+    mediaUrls: [],
     workoutData: { ...DEMO_WORKOUT, workoutTitle: t("demoFeed.workoutTitle") },
   };
 

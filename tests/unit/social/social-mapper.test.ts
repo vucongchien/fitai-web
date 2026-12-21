@@ -1,22 +1,28 @@
+import { create } from "@bufbuild/protobuf";
 import { describe, expect, it } from "vitest";
 
 import { mapComment, mapFeedItem, mapSocialSummary } from "@/features/social/model/social.mapper";
+import {
+  FeedItemSchema,
+  FeedItemType,
+} from "@/shared/api/gen/contracts/supporting/social/v1/message/social_messages_pb";
 
 describe("social mapper", () => {
   describe("mapFeedItem", () => {
     it("maps a basic POST item", () => {
-      const protoItem: any = {
+      const protoItem = create(FeedItemSchema, {
         id: "post-1",
         userId: "user-100",
         authorName: "Alice",
         authorAvatarUrl: "https://example.com/alice.jpg",
-        itemType: "FEED_ITEM_TYPE_POST",
+        itemType: FeedItemType.POST,
         caption: "Hello world!",
+        mediaUrls: ["https://cdn.example.com/squat.jpg"],
         reactionCount: 5,
         commentCount: 2,
         userReaction: "LIKE",
         createdAt: { seconds: 1729000000n, nanos: 0 },
-      };
+      });
 
       expect(mapFeedItem({ ...protoItem, createdAt: undefined }).createdAt).toBe("");
       const result = mapFeedItem(protoItem);
@@ -28,6 +34,7 @@ describe("social mapper", () => {
         authorAvatarUrl: "https://example.com/alice.jpg",
         itemType: "POST",
         caption: "Hello world!",
+        mediaUrls: ["https://cdn.example.com/squat.jpg"],
         reactionCount: 5,
         commentCount: 2,
         userReaction: "LIKE",
@@ -37,12 +44,12 @@ describe("social mapper", () => {
     });
 
     it("maps a WORKOUT_ACTIVITY item with workout metrics summary", () => {
-      const protoItem: any = {
+      const protoItem = create(FeedItemSchema, {
         id: "activity-1",
         userId: "user-200",
         authorName: "Bob",
         authorAvatarUrl: "https://example.com/bob.jpg",
-        itemType: "FEED_ITEM_TYPE_WORKOUT_ACTIVITY",
+        itemType: FeedItemType.WORKOUT_ACTIVITY,
         caption: "Crushed Chest Day!",
         reactionCount: 12,
         commentCount: 3,
@@ -56,7 +63,7 @@ describe("social mapper", () => {
           exerciseCount: 5,
           totalSets: 18,
         },
-      };
+      });
 
       const result = mapFeedItem(protoItem);
 
@@ -67,6 +74,7 @@ describe("social mapper", () => {
         authorAvatarUrl: "https://example.com/bob.jpg",
         itemType: "WORKOUT_ACTIVITY",
         caption: "Crushed Chest Day!",
+        mediaUrls: [],
         reactionCount: 12,
         commentCount: 3,
         userReaction: "FIRE",

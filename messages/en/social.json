@@ -15,6 +15,7 @@
     "emptyDescription": "Follow more people to see their latest updates here.",
     "allCaughtUp": "You're all caught up",
     "profileAria": "{name}'s profile",
+    "photoAlt": "Photo {index} by {name}",
     "verifiedPartner": "Verified partner",
     "sponsored": "Sponsored",
     "timeJustNow": "just now",

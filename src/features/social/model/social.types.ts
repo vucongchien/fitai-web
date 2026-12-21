@@ -32,6 +32,7 @@ export type FeedItemVM = {
   authorAvatarUrl: string;
   itemType: "POST" | "WORKOUT_ACTIVITY" | "SPONSORED";
   caption: string;
+  mediaUrls: string[];
   reactionCount: number;
   commentCount: number;
   /** Reaction của user đang xem. "" = chưa react. */
