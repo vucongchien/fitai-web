@@ -504,7 +504,16 @@
     "levelReached": "Level {level}",
     "newBadges": "{count, plural, one {New badge!} other {New badges!}}",
     "streakExtended": "Streak extended!",
-    "daysInARow": "days in a row"
+    "daysInARow": "days in a row",
+    "pushOffer": {
+      "title": "Want a reminder for your next workout?",
+      "body": "FITAI will let you know when it's time to train and when you set a new record.",
+      "enable": "Turn on notifications",
+      "later": "Not now",
+      "granted": "Notifications are on. See you at the next workout!",
+      "denied": "Your browser is blocking notifications. You can allow them again in this site's settings.",
+      "failed": "Could not turn on notifications. Please try again."
+    }
   },
   "adhocUi": {
     "backToHome": "Back to home",

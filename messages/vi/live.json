@@ -504,7 +504,16 @@
     "levelReached": "Level {level}",
     "newBadges": "{count, plural, other {Huy hiệu mới!}}",
     "streakExtended": "Chuỗi ngày tập được nối dài!",
-    "daysInARow": "ngày liên tiếp"
+    "daysInARow": "ngày liên tiếp",
+    "pushOffer": {
+      "title": "Nhắc bạn buổi tập tiếp theo nhé?",
+      "body": "FITAI sẽ báo khi đến giờ tập và khi bạn có kỷ lục mới.",
+      "enable": "Bật thông báo",
+      "later": "Để sau",
+      "granted": "Đã bật thông báo. Hẹn bạn ở buổi tập tới!",
+      "denied": "Trình duyệt đang chặn thông báo. Bạn có thể cho phép lại trong cài đặt của trang này.",
+      "failed": "Chưa bật được thông báo. Hãy thử lại."
+    }
   },
   "adhocUi": {
     "backToHome": "Về trang chủ",
