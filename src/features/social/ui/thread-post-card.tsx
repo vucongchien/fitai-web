@@ -8,6 +8,7 @@ import Link from "next/link";
 import { cacheFeedItem } from "../lib/post-cache";
 import type { FeedItemVM } from "../model/social.types";
 import { PostCaption } from "./post-caption";
+import { PostMedia } from "./post-media";
 import { ReactionBar } from "./reaction-bar";
 import { SponsoredCardBody } from "./sponsored-card-body";
 import { WorkoutSummaryCard } from "./workout-summary-card";
@@ -104,6 +105,10 @@ export function ThreadPostCard({
           caption={post.caption}
           className="mt-3 text-[15px] sm:text-[15.5px] text-neutral-900 leading-relaxed whitespace-pre-line"
         />
+      )}
+
+      {post.itemType !== "SPONSORED" && (
+        <PostMedia authorName={post.authorName} urls={post.mediaUrls} />
       )}
 
       {/* 3. Workout metrics card if workout activity */}

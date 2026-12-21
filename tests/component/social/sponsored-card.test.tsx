@@ -75,6 +75,7 @@ describe("FeedCard with a sponsored item", () => {
       authorAvatarUrl: "https://cdn.example.com/b.png",
       itemType: "SPONSORED",
       caption: "Winter sale",
+      mediaUrls: [],
       reactionCount: 0,
       commentCount: 0,
       userReaction: "",

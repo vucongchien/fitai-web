@@ -81,6 +81,7 @@ it("publishes a confirmed invitation with the selected Community audience", asyn
       authorAvatarUrl: "",
       itemType: "POST",
       caption: "Squats tonight?\n\n/challenge/invite/ABCDEFGH",
+      mediaUrls: [],
       reactionCount: 0,
       commentCount: 0,
       userReaction: "",

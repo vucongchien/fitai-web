@@ -46,11 +46,10 @@ function mapSponsored(data: SponsoredContent): SponsoredVM {
 }
 
 export function mapFeedItem(item: FeedItem): FeedItemVM {
-  const rawType = item.itemType?.toString() ?? "";
   const sponsored = item.itemType === FeedItemType.SPONSORED && item.sponsored;
   const itemType: FeedItemVM["itemType"] = sponsored
     ? "SPONSORED"
-    : rawType.includes("WORKOUT_ACTIVITY")
+    : item.itemType === FeedItemType.WORKOUT_ACTIVITY
       ? "WORKOUT_ACTIVITY"
       : "POST";
 
@@ -61,6 +60,7 @@ export function mapFeedItem(item: FeedItem): FeedItemVM {
     authorAvatarUrl: item.authorAvatarUrl,
     itemType,
     caption: item.caption,
+    mediaUrls: item.mediaUrls,
     reactionCount: item.reactionCount,
     commentCount: item.commentCount,
     userReaction: (item.userReaction ?? "") as ReactionType,

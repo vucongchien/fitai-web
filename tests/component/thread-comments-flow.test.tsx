@@ -43,6 +43,7 @@ const mockPost: FeedItemVM = {
   authorAvatarUrl: "",
   itemType: "POST",
   caption: "Spicing things up with multi-factor authentication.",
+  mediaUrls: [],
   reactionCount: 41,
   commentCount: 8,
   userReaction: "",

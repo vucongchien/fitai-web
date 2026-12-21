@@ -16,6 +16,7 @@ import {
 import type { FeedItemVM } from "../model/social.types";
 import { listCommentsAction } from "../server/social-actions";
 import { PostCaption } from "./post-caption";
+import { PostMedia } from "./post-media";
 import { ReactionBar } from "./reaction-bar";
 import { SponsoredCardBody } from "./sponsored-card-body";
 import { WorkoutSummaryCard } from "./workout-summary-card";
@@ -144,6 +145,12 @@ export function FeedCard({ item, currentUserId, currentUserName, currentUserAvat
             className="mt-1 text-[14.5px] text-neutral-900 leading-relaxed whitespace-pre-line cursor-pointer"
             onOpen={handleNavigateToThread}
           />
+        )}
+
+        {!sponsored && item.mediaUrls.length > 0 && (
+          <div onClick={handleNavigateToThread} className="cursor-pointer">
+            <PostMedia authorName={item.authorName} urls={item.mediaUrls} />
+          </div>
         )}
 
         {/* Workout metrics card (if WORKOUT_ACTIVITY) */}
