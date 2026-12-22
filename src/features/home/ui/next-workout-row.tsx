@@ -14,10 +14,12 @@ interface NextWorkoutRowProps {
 export function NextWorkoutRow({ workout }: NextWorkoutRowProps) {
   const t = useTranslations("home.timeline");
   const format = useFormatter();
-  const day = format.dateTime(new Date(`${workout.date}T00:00:00`), {
+  // A calendar day, not an instant: pin parse and format to UTC so no zone shifts it.
+  const day = format.dateTime(new Date(`${workout.date}T00:00:00Z`), {
     weekday: "short",
     day: "numeric",
     month: "short",
+    timeZone: "UTC",
   });
 
   return (
