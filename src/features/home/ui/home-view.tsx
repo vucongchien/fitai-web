@@ -57,7 +57,6 @@ export function HomeView({ data }: HomeViewProps) {
 
             <TodayTimeline items={data.todayTimeline} />
 
-            {/* The empty (rest day) card carries its own roadmap button. */}
             {data.hasActiveRoadmap && data.todayTimeline.length > 0 ? (
               <Link className="text-action" href="/roadmap" transitionTypes={NAV_FORWARD}>
                 <span>{t("schedule.openRoadmap")}</span>

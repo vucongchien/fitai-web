@@ -1,12 +1,11 @@
 "use client";
 
-import { Apple, Check, ChevronRight, Dumbbell, Sparkles, Soup } from "lucide-react";
+import { Apple, CalendarDays, Check, ChevronRight, Dumbbell, Leaf, Soup } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
 import type { TodayItemCategory, TodayTimelineItem } from "@/features/home/model/home-page.types";
 import { cn } from "@/shared/lib/cn";
-import { buttonVariants } from "@/shared/ui/button";
 import { AdHocBadge } from "@/shared/ui/training/ad-hoc-badge";
 import { NAV_FORWARD } from "@/shared/ui/transition-types";
 
@@ -38,32 +37,22 @@ export function TodayTimeline({ items }: TodayTimelineProps) {
   const tAdHoc = useTranslations("common.adHocSession");
   if (items.length === 0) {
     return (
-      <div className="timeline-empty-card">
-        <div className="timeline-empty-card__icon">
-          <Sparkles size={20} />
-        </div>
-        <div>
+      <div className="timeline-rest">
+        <span className="timeline-rest__icon">
+          <Leaf aria-hidden="true" size={19} />
+        </span>
+        <div className="timeline-rest__content">
           <h3>{t("restDayTitle")}</h3>
-          <p>{t("restDayBody")}</p>
-        </div>
-        <div className="timeline-empty-card__actions">
-          <Link
-            className={buttonVariants({ variant: "primary", size: "medium" })}
-            href="/roadmap"
-            transitionTypes={NAV_FORWARD}
-          >
-            <span className="ui-button__label">{t("viewRoadmap")}</span>
-          </Link>
-          <Link
-            className={buttonVariants({ variant: "secondary", size: "medium" })}
-            href="/workouts/adhoc"
-            transitionTypes={NAV_FORWARD}
-          >
-            <span className="ui-button__label">
-              <Dumbbell size={15} />
+          <div className="timeline-rest__actions">
+            <Link href="/roadmap" transitionTypes={NAV_FORWARD}>
+              <CalendarDays aria-hidden="true" size={15} />
+              {t("viewRoadmap")}
+            </Link>
+            <Link href="/workouts/adhoc" transitionTypes={NAV_FORWARD}>
+              <Dumbbell aria-hidden="true" size={15} />
               {t("startExtraWorkout")}
-            </span>
-          </Link>
+            </Link>
+          </div>
         </div>
       </div>
     );

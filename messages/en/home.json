@@ -57,10 +57,9 @@
   },
   "timeline": {
     "planPending": "Your sessions will show here once your plan is ready.",
-    "restDayTitle": "Rest Day & Active Recovery",
-    "restDayBody": "No workouts or meals scheduled for today. Enjoy active recovery, or review your schedule in Roadmap.",
-    "viewRoadmap": "View Weekly Roadmap",
-    "startExtraWorkout": "Start Extra Workout",
+    "restDayTitle": "Take it easy today",
+    "viewRoadmap": "View week",
+    "startExtraWorkout": "Extra workout",
     "nextUp": "Next up",
     "beginSession": "Begin session",
     "viewItem": "View {title}",

@@ -57,10 +57,9 @@
   },
   "timeline": {
     "planPending": "Các buổi tập của bạn sẽ hiển thị ở đây khi kế hoạch sẵn sàng.",
-    "restDayTitle": "Ngày nghỉ & Phục hồi chủ động",
-    "restDayBody": "Không có buổi tập hay bữa ăn nào được lên lịch hôm nay. Hãy tận hưởng phục hồi chủ động hoặc xem lại lịch trong Lộ trình.",
-    "viewRoadmap": "Xem lộ trình tuần",
-    "startExtraWorkout": "Bắt đầu bài tập bổ sung",
+    "restDayTitle": "Hôm nay nghỉ ngơi nhé",
+    "viewRoadmap": "Xem lịch tuần",
+    "startExtraWorkout": "Tập thêm",
     "nextUp": "Tiếp theo",
     "beginSession": "Bắt đầu buổi tập",
     "viewItem": "Xem {title}",
