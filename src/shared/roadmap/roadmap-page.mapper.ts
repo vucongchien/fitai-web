@@ -10,6 +10,7 @@ import {
   SessionPlanStatus,
 } from "../api/gen/contracts/core/coaching/v1/message/coaching_messages_pb";
 import type { GetInjuryHistoryResponse } from "../api/gen/contracts/supporting/profile/v1/message/profile_messages_pb";
+import { dayKeyFromCalendarDate, type DayKey } from "../calendar/day-key";
 import { muscleGroupCodeLabel, parseMuscleGroupCode } from "../exercise/taxonomy";
 import { describeInjury } from "../profile/injury";
 import type {
@@ -96,6 +97,36 @@ export function isAdHocSession(session: Pick<SessionPlan, "source">): boolean {
 /** True unless the athlete started the session outside the plan: ad-hoc or a solo match. */
 export function isCoachScheduled(session: Pick<SessionPlan, "source">): boolean {
   return !isAdHocSession(session) && session.source !== SessionPlanSource.SOLO_MATCH;
+}
+
+function localDayKey(now = new Date()): DayKey {
+  return dayKeyFromCalendarDate({
+    day: now.getDate(),
+    month: now.getMonth() + 1,
+    year: now.getFullYear(),
+  })!;
+}
+
+/** The earliest open coach session dated today or later; a missed day never stays "next". */
+export function findNextSessionId(weekPlans: readonly WeekPlan[], todayKey: DayKey): string | null {
+  const candidates = weekPlans.flatMap((wp) =>
+    (wp.dayPlans ?? []).flatMap((dp) => {
+      const key = dayKeyFromCalendarDate(dp.scheduledDate);
+      if (!key || key < todayKey) {
+        return [];
+      }
+      return (dp.sessionPlans ?? [])
+        .filter(
+          (sp) =>
+            isCoachScheduled(sp) &&
+            sp.status === SessionPlanStatus.PENDING &&
+            (sp.targetMuscleGroups?.length ?? 0) > 0,
+        )
+        .map((sp) => ({ id: sp.sessionPlanId, key }));
+    }),
+  );
+  const earliest = candidates.toSorted((a, b) => a.key.localeCompare(b.key))[0];
+  return earliest?.id ?? null;
 }
 
 /** The coach's reasoning; an ad-hoc session only carries an internal note there. */
@@ -201,7 +232,11 @@ function mapPrescriptionExercises(prescription?: SessionPlan["prescription"]): P
   ];
 }
 
-export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): RoadmapPageData {
+export function adaptRoadmapPageData(
+  roadmapRes: Roadmap,
+  locale = "en-US",
+  todayKey: DayKey = localDayKey(),
+): RoadmapPageData {
   const weekPlans = roadmapRes.weekPlans || [];
 
   // Xác định trạng thái của từng tuần và tìm tuần active
@@ -237,36 +272,9 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
   // Lấy danh sách session của tuần active
   const activeWeekPlan = weekPlans.find((wp) => wp.weekNumber === activeWeekNumber) || weekPlans[0];
   const currentWeekSessions: SessionSummary[] = [];
+  const nextSessionId = findNextSessionId(weekPlans, todayKey);
 
   if (activeWeekPlan?.dayPlans) {
-    const now = new Date();
-    const curYear = now.getFullYear();
-    const curMonth = now.getMonth() + 1;
-    const curDay = now.getDate();
-
-    let targetNextSessionId: string | null = null;
-
-    // Chỉ bài tập PENDING thuộc đúng ngày thời gian thực (ngày hôm nay) mới được màu xanh (Next session)
-    for (const dp of activeWeekPlan.dayPlans) {
-      if (
-        dp.scheduledDate &&
-        dp.scheduledDate.year === curYear &&
-        dp.scheduledDate.month === curMonth &&
-        dp.scheduledDate.day === curDay
-      ) {
-        const pending = (dp.sessionPlans || []).find(
-          (sp) =>
-            isCoachScheduled(sp) &&
-            sp.status === SessionPlanStatus.PENDING &&
-            (sp.targetMuscleGroups?.length ?? 0) > 0,
-        );
-        if (pending) {
-          targetNextSessionId = pending.sessionPlanId;
-          break;
-        }
-      }
-    }
-
     for (const dp of activeWeekPlan.dayPlans) {
       const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
       if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
@@ -285,7 +293,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
       }
       for (const sp of dp.sessionPlans || []) {
         const isRest = sp.targetMuscleGroups?.length === 0;
-        const isNext = sp.sessionPlanId === targetNextSessionId;
+        const isNext = sp.sessionPlanId === nextSessionId;
 
         const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
@@ -343,7 +351,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
     });
   }
 
-  const allWeeks = mapScheduleWeeks(roadmapRes, activeWeekNumber, weeks, locale);
+  const allWeeks = mapScheduleWeeks(roadmapRes, nextSessionId, weeks, locale);
 
   return {
     activeWeek: activeWeekNumber,
@@ -358,7 +366,7 @@ export function adaptRoadmapPageData(roadmapRes: Roadmap, locale = "en-US"): Roa
 
 function mapScheduleWeeks(
   roadmap: Roadmap,
-  activeWeek: number,
+  nextSessionId: string | null,
   weekSummaries: WeekSummary[],
   locale: string,
 ): ScheduleWeek[] {
@@ -367,7 +375,6 @@ function mapScheduleWeeks(
 
     const sessions: SessionSummary[] = [];
     if (wp.dayPlans) {
-      let nextFound = false;
       for (const dp of wp.dayPlans) {
         const { dayStr, dateStr } = formatDate(dp.scheduledDate as any, locale);
         if (!dp.sessionPlans || dp.sessionPlans.length === 0) {
@@ -386,16 +393,7 @@ function mapScheduleWeeks(
         }
         for (const sp of dp.sessionPlans || []) {
           const isRest = sp.targetMuscleGroups?.length === 0;
-          const isPending = sp.status === SessionPlanStatus.PENDING;
-          const isNext =
-            isCoachScheduled(sp) &&
-            isPending &&
-            !isRest &&
-            !nextFound &&
-            wp.weekNumber === activeWeek;
-          if (isNext) {
-            nextFound = true;
-          }
+          const isNext = sp.sessionPlanId === nextSessionId;
 
           const duration = sp.estimatedDurationMinutes > 0 ? sp.estimatedDurationMinutes : null;
 
@@ -446,8 +444,12 @@ function mapScheduleWeeks(
   });
 }
 
-export function adaptSchedulePageData(roadmap: Roadmap, locale = "en-US"): SchedulePageData {
-  const roadmapData = adaptRoadmapPageData(roadmap, locale);
+export function adaptSchedulePageData(
+  roadmap: Roadmap,
+  locale = "en-US",
+  todayKey: DayKey = localDayKey(),
+): SchedulePageData {
+  const roadmapData = adaptRoadmapPageData(roadmap, locale, todayKey);
   return {
     activeWeek: roadmapData.activeWeek,
     weeks: roadmapData.allWeeks ?? [],

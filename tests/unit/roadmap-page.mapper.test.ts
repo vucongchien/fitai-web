@@ -317,3 +317,48 @@ describe("countPlanned", () => {
     expect(countPlanned(undefined, false)).toBe(0);
   });
 });
+
+describe("next session in the roadmap", () => {
+  const coachOn = (day: number, id: string) => ({
+    scheduledDate: { day, month: 12, year: 2026 },
+    sessionPlans: [
+      {
+        sessionPlanId: id,
+        source: SessionPlanSource.COACH_SCHEDULED,
+        status: SessionPlanStatus.PENDING,
+        targetMuscleGroups: ["CHEST"],
+      },
+    ],
+  });
+  const roadmap = {
+    weekPlans: [
+      { weekNumber: 1, dayPlans: [coachOn(20, "sun"), coachOn(21, "mon"), coachOn(23, "wed")] },
+      { weekNumber: 2, dayPlans: [coachOn(27, "next-sun")] },
+    ],
+  } as unknown as Roadmap;
+  const statuses = (sessions: { id: string; status: string }[] = []) =>
+    Object.fromEntries(sessions.map((s) => [s.id, s.status]));
+
+  it("skips sessions whose day has passed, in both week views", () => {
+    const data = adaptRoadmapPageData(roadmap, "en-US", "2026-12-22");
+    const expected = { sun: "planned", mon: "planned", wed: "next" };
+    expect(statuses(data.currentWeekSessions)).toStrictEqual(expected);
+    expect(statuses(data.allWeeks?.[0]?.sessions)).toStrictEqual(expected);
+    expect(statuses(data.allWeeks?.[1]?.sessions)).toStrictEqual({ "next-sun": "planned" });
+  });
+
+  it("keeps today's open session as next", () => {
+    const data = adaptRoadmapPageData(roadmap, "en-US", "2026-12-21");
+    expect(statuses(data.allWeeks?.[0]?.sessions)).toMatchObject({ mon: "next", wed: "planned" });
+  });
+
+  it("moves next into the following week once this week's sessions are past", () => {
+    const data = adaptRoadmapPageData(roadmap, "en-US", "2026-12-24");
+    expect(statuses(data.allWeeks?.[0]?.sessions)).toStrictEqual({
+      sun: "planned",
+      mon: "planned",
+      wed: "planned",
+    });
+    expect(statuses(data.allWeeks?.[1]?.sessions)).toStrictEqual({ "next-sun": "next" });
+  });
+});

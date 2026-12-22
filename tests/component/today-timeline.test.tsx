@@ -7,6 +7,7 @@ import { TodayTimeline } from "@/features/home/ui/today-timeline";
 
 import { renderWithIntl } from "../support/intl";
 
+const emptySchedule: TodayTimelineItem[] = [];
 const mockTodayItems: TodayTimelineItem[] = [
   {
     id: "breakfast",
@@ -56,6 +57,22 @@ const mockTodayItems: TodayTimelineItem[] = [
 ];
 
 describe("todayTimeline Component", () => {
+  it("offers the weekly plan and an extra workout only when the schedule is empty", () => {
+    expect.assertions(5);
+    const { rerender } = renderWithIntl(<TodayTimeline items={emptySchedule} />);
+
+    expect(screen.getByRole("heading", { name: "Take it easy today" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "View week" })).toHaveAttribute("href", "/roadmap");
+    expect(screen.getByRole("link", { name: "Extra workout" })).toHaveAttribute(
+      "href",
+      "/workouts/adhoc",
+    );
+
+    rerender(<TodayTimeline items={mockTodayItems} />);
+    expect(screen.queryByRole("heading", { name: "Take it easy today" })).not.toBeInTheDocument();
+    expect(screen.queryAllByRole("link", { name: /^(View week|Extra workout)$/u })).toHaveLength(0);
+  });
+
   it("renders all 5 items including 4 meals and 1 workout session", () => {
     const { container } = renderWithIntl(<TodayTimeline items={mockTodayItems} />);
 
